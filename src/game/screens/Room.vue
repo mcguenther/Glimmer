@@ -17,6 +17,18 @@
         :style="boxStyle(spot.bbox)" aria-hidden="true"></div>
       <div v-if="room.searchFirst && !targetSpot" v-for="spot in availableSpots" :key="spot.id"
         class="glimmer-uncovered pointer-events-none absolute" :style="boxStyle(spot.bbox)" aria-hidden="true"></div>
+      <template v-if="game.roomSession && !searching">
+        <button v-if="room.exitBox" type="button" class="scene-door" :style="boxStyle(room.exitBox)"
+          :aria-label="sessionText.back" @click.stop="store.leave()">
+          <span><DoorOpen aria-hidden="true" />{{ sessionText.back }}</span>
+        </button>
+        <button v-for="spot in room.covered" :key="'search-' + spot.id" type="button" class="scene-search"
+          :style="boxStyle(spot.bbox)" :aria-label="sessionText.openSearch" @click.stop="beginSearch">
+          <Search aria-hidden="true" />
+        </button>
+        <button v-for="spot in room.interactions" :key="'inspect-' + spot.id" type="button" class="scene-inspect"
+          :style="boxStyle(spot.bbox)" :aria-label="sessionText.look" @click.stop="interact(spot)"></button>
+      </template>
       <!-- A used interaction spot stays lit (e.g. the lantern bloom brightening a dark corner). -->
       <!-- Using an item frees another one: it lifts and shimmers, so the change is visible in the picture. -->
       <img v-if="revealItem" :key="'r-' + revealItem.id" :src="itemAsset(revealItem.id, 'sprite.webp')" alt="" draggable="false"
@@ -39,14 +51,12 @@
     </div>
     <!-- Bar: controls · helper · items · inventory (below the scene: one row; beside it: a column that may scroll). -->
     <!-- Side bar on the left (the menu sits where reading starts); only the item list scrolls, the rest stays put. -->
-    <div class="glimmer-bar relative z-10 flex min-h-0 min-w-0 shrink-0 overflow-hidden bg-bg" :style="barStyle"
+    <component v-if="game.roomSession" :is="game.roomSession.toolbar" ref="tools" @settings="$emit('settings')" />
+    <div v-else class="glimmer-bar relative z-10 flex min-h-0 min-w-0 shrink-0 overflow-hidden bg-bg" :style="barStyle"
       :class="side ? 'order-first flex-col gap-[.9em] border-r border-line p-[.9em]' : 'items-stretch gap-[1em] border-t border-line px-[1em] py-[.6em]'">
       <div class="flex shrink-0 gap-[.6em]" :class="side ? 'order-first flex-col' : 'order-last flex-col justify-center'">
         <div class="flex gap-[.35em]" :class="side ? '' : 'justify-end'">
           <GameButton v-if="showMenu" variant="bar" :label="game.ui('game.menu')" @click="$emit('menu')"><Menu class="h-[1.25em] w-[1.25em]" aria-hidden="true" /></GameButton>
-          <GameButton v-else-if="game.roomSession" variant="bar" class="!h-11 !w-11" :label="sessionText.back" @click="store.leave()">
-            <DoorOpen class="h-[1.4em] w-[1.4em]" aria-hidden="true" />
-          </GameButton>
           <GameButton variant="bar" :label="game.ui('game.settings')" @click="$emit('settings')"><Settings class="h-[1.25em] w-[1.25em]" aria-hidden="true" /></GameButton>
           <GameButton v-if="game.fullscreenAvailable" variant="bar" :label="game.ui(game.fullscreen ? 'game.fullscreenExit' : 'game.fullscreen')" @click="game.toggleFullscreen()">
             <component :is="game.fullscreen ? 'Minimize' : 'Maximize'" class="h-[1.25em] w-[1.25em]" aria-hidden="true" />
@@ -72,7 +82,7 @@ import { hintCircle, hintTarget, helperCharge, DEFAULT_COOLDOWN_MS } from '../..
 import { collectableItems, isCollectable, lockingInteraction, openInteractions, interactionOutcome, roomComplete } from '../../engine/progress.js';
 import { wordCues } from '../../engine/subtitles.js';
 import { speakLine } from '../speech.js';
-import { DoorOpen, Menu, Settings, Maximize, Minimize } from 'lucide-vue-next';
+import { Search, DoorOpen, Menu, Settings, Maximize, Minimize } from 'lucide-vue-next';
 import GameButton from '../ui/GameButton.vue';
 import HintHelper from '../ui/HintHelper.vue';
 import ItemList from '../ui/ItemList.vue';
@@ -116,8 +126,9 @@ function boxMask(bbox, scene, scale = 8) {
 /** The hidden-object scene: find items, use inventory items on interaction spots, ask the helper. */
 export default {
   name: 'Room',
-  components: { GameButton, HintHelper, ItemList, Inventory, Subtitles, Toast, DoorOpen, Menu, Settings, Maximize, Minimize },
+  components: { GameButton, HintHelper, ItemList, Inventory, Subtitles, Toast, Search, DoorOpen, Menu, Settings, Maximize, Minimize },
   inject: ['game'],
+  provide() { return { roomView: this }; },
   props: {
     room: { type: Object, required: true },
     index: { type: Number, required: true },
@@ -127,11 +138,19 @@ export default {
   emits: ['complete', 'menu', 'settings'],
   data() {
     return {
-      masks: {}, selectedItem: null, selectedInv: null, hint: null, lastHintAt: null, now: Date.now(),
+      masks: {}, selectedItem: null, linearSelection: null, hint: null, lastHintAt: null, now: Date.now(),
       bark: '', toast: '', revealed: null, misses: [], bubble: null, pointerType: 'mouse', completing: false,
     };
   },
   computed: {
+    searching() { return !this.game.roomSession || this.store.state.save.searching; },
+    selectedInv: {
+      get() { return this.game.roomSession ? this.store.state.selected : this.linearSelection; },
+      set(id) {
+        if (this.game.roomSession) this.store.select(id);
+        else this.linearSelection = id;
+      },
+    },
     sessionText() { return this.game.roomSession?.ui[this.game.lang]; },
     store() { return this.game.store; },
     layout() { return this.game.layout; },
@@ -223,6 +242,12 @@ export default {
       return x >= x0 - tolScenePx && x <= x1 + tolScenePx && y >= y0 - tolScenePx && y <= y1 + tolScenePx;
     },
 
+    beginSearch() {
+      this.closeBubble();
+      this.selectedInv = null;
+      this.showToast('', 0);
+      this.store.search();
+    },
     onSceneClick(e) {
       if (this.completing) return;
       if (this.bubble) this.closeBubble();
@@ -232,6 +257,7 @@ export default {
       const tol = TOLERANCE[this.pointerType] ?? TOLERANCE.mouse;
       const tolScenePx = tol * (this.size.w / rect.width);
 
+      if (!this.searching) return;
       // 1. A collectable item.
       const open = new Set(collectableItems(this.room, this.found, this.used));
       const candidates = this.sceneItems().filter((it) => open.has(it.id));
@@ -267,6 +293,10 @@ export default {
     },
 
     interact(spot) {
+      if (this.game.roomSession && this.selectedInv && this.selectedInv !== spot.needs) {
+        this.showToast(this.sessionText.wrong, 2400);
+        return;
+      }
       const outcome = interactionOutcome(spot, this.used, this.selectedInv);
       if (outcome === 'use') {
         if (this.store.useInteraction(this.room.id, spot, this.selectedInv) === false) return;
@@ -293,6 +323,10 @@ export default {
       if (this.room.covered?.some((spot) => spot.needs === id)) {
         this.selectedInv = null;
         this.showToast(this.sessionText.blocked, 3200);
+        return;
+      }
+      if (this.game.roomSession && !this.targetSpot) {
+        this.showToast(this.sessionText.elsewhere, 2400);
         return;
       }
       const name = this.game.itemName(id);
@@ -376,7 +410,10 @@ export default {
     /** Sprite flies from the scene to its slot in the list (skipped with reduced motion). */
     flyToList(item, rect) {
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      const target = this.$refs.list?.slotRect(item.id);
+      const kept = Boolean(item.inventory && this.game.roomSession);
+      const target = this.game.roomSession
+        ? this.$refs.tools?.receiveItem(item.id, kept)
+        : this.$refs.list?.slotRect(item.id);
       if (!target) return;
       const k = rect.width / this.size.w;
       const [x0, y0, x1, y1] = item.bbox;
@@ -387,13 +424,13 @@ export default {
       img.className = 'glimmer-flyer';
       Object.assign(img.style, { left: `${rect.left + x0 * k}px`, top: `${rect.top + y0 * k}px`, width: `${w}px`, height: `${h}px` });
       document.body.appendChild(img);
-      const dx = target.left + target.height * 0.55 - (rect.left + x0 * k + w / 2);
+      const dx = target.left + (kept ? target.width / 2 : target.height * 0.55) - (rect.left + x0 * k + w / 2);
       const dy = target.top + target.height / 2 - (rect.top + y0 * k + h / 2);
-      const s = Math.min(1, (target.height * 0.8) / Math.max(w, h));
+      const s = Math.min(1, (target.height * (kept ? 0.38 : 0.8)) / Math.max(w, h));
       const anim = img.animate([
         { transform: 'translate(0, 0) scale(1)', opacity: 1 },
         { transform: `translate(${dx * 0.35}px, ${dy * 0.2 - 40}px) scale(${Math.max(s, 1.15)})`, opacity: 1, offset: 0.35 },
-        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.9 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: kept ? 0 : 0.9 },
       ], { duration: 900, easing: 'cubic-bezier(.5,0,.3,1)' });
       this.flyers.add(anim);
       const remove = () => {

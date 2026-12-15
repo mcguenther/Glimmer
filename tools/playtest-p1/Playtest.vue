@@ -20,18 +20,7 @@
     </div>
   </main>
 
-  <main v-else class="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-bg">
-    <header class="briefing">
-      <img :src="portrait" alt="" width="50" height="50" />
-      <div role="status" aria-live="polite">
-        <strong>{{ session.mission.helper.name[lang] }}</strong>
-        <p>{{ cue }}</p>
-      </div>
-      <template v-if="!location">
-        <button type="button" class="btn min-h-11" @click="confirmStart">{{ ui.start }}</button>
-        <button type="button" class="btn min-h-11" @click="exit">{{ ui.exit }}</button>
-      </template>
-    </header>
+  <main v-else class="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-bg">
     <Game v-if="location" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session" />
     <section v-else class="hall" :aria-label="ui.hall">
       <div class="passage">
@@ -40,6 +29,19 @@
         </button>
       </div>
     </section>
+    <footer v-if="!location" class="instrument-panel briefing">
+      <img :src="portrait" alt="" width="50" height="50" />
+      <div role="status" aria-live="polite">
+        <strong>{{ session.mission.helper.name[lang] }}</strong>
+        <p>{{ cue }}</p>
+        <p v-if="session.store.state.selected">{{ ui.held }} · {{ text.items[session.store.state.selected] }}</p>
+      </div>
+      <div class="session-controls">
+        <button type="button" class="btn min-h-11" @click="confirmStart">{{ ui.start }}</button>
+        <button type="button" class="btn min-h-11" @click="exit">{{ ui.exit }}</button>
+      </div>
+      <ToolCase :ui="ui" :entries="inventory" :selected="session.store.state.selected" @select="session.store.select($event)" />
+    </footer>
   </main>
 
   <dialog ref="confirm" class="m-auto w-[min(90%,30rem)] rounded-theme border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/60"
@@ -55,6 +57,9 @@
 </template>
 
 <script>
+import { markRaw } from 'vue';
+import AdventureBar from './AdventureBar.vue';
+import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
 import { detectLanguage } from '../../src/engine/language.js';
 import { interactionsAvailable } from '../../src/engine/roomVisit.js';
@@ -63,12 +68,13 @@ import { fixture, revision } from 'virtual:glimmer-playtest';
 
 export default {
   name: 'Playtest',
-  components: { Game },
+  components: { Game, ToolCase },
+  provide() { return { playtest: this }; },
   data() {
     return {
       lang: detectLanguage(navigator.languages),
       roomIds: Object.keys(fixture.rooms),
-      session: { ...fixture, store: createRoomSession(fixture.rooms) },
+      session: { ...fixture, toolbar: markRaw(AdventureBar), store: createRoomSession(fixture.rooms) },
       playing: false,
       revision,
     };
@@ -76,7 +82,13 @@ export default {
   computed: {
     ui() { return fixture.ui[this.lang]; },
     text() { return fixture.texts[this.lang]; },
-    portrait() { return '/missions/' + fixture.mission.id + '/' + fixture.mission.helper.image; },
+    portrait() { return this.asset(fixture.mission.helper.image); },
+    inventory() {
+      return this.session.store.state.save.inventory.map(({ room, id }) => ({
+        id, name: this.text.items[id],
+        icon: this.asset('rooms/' + room + '/items/' + id + '/icon.webp'),
+      }));
+    },
     location() { return this.session.store.state.save.location; },
     cue() {
       const { room, interaction, needs } = fixture.goal;
@@ -86,7 +98,7 @@ export default {
       if (store.used(room).includes(interaction)) return this.ui.done;
       if (!this.location) return carrying ? this.ui.carry : ready ? this.ui.need : this.ui.intro;
       if (this.location !== room) return carrying ? this.ui.returnWith : this.ui.cabinet;
-      if (!ready) return this.ui.search;
+      if (!ready) return store.state.save.searching ? this.ui.search : this.ui.explore;
       if (carrying) return this.ui.use;
       const seen = store.state.inspected;
       return seen?.roomId === room && seen.spotId === interaction ? this.ui.need : this.ui.uncovered;
@@ -102,6 +114,7 @@ export default {
     },
   },
   methods: {
+    asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
     confirmStart() { this.$refs.confirm.showModal(); },
     start() {
       this.$refs.confirm.close();
@@ -118,15 +131,13 @@ export default {
 
 <style scoped>
 .launch { background: linear-gradient(#071a24a8, #071a24d9), url('./corridor.svg') center / cover; }
-.briefing {
-  display: flex; align-items: center; gap: 1rem; padding: .6rem 2vw;
-  background: #10232c; color: #fff6df; border-bottom: 2px solid #b98c54;
-}
+.briefing { align-items: center; height: clamp(110px, 15vh, 156px); padding-inline: 1.3vw; }
 .briefing img { flex: none; }
 .briefing strong { color: #85ecde; }
-.briefing div { flex: 1; }
-.briefing button { color: #fff6df; border: 1px solid #849da2; white-space: nowrap; }
-.briefing button:hover { background: #284956; }
+.briefing div[role=status] { flex: 1; text-wrap: pretty; }
+.session-controls { display: grid; gap: .25em; }
+.session-controls button { justify-content: center; padding: .2em .9em; color: #fff6df; border: 1px solid #849da2; white-space: nowrap; }
+.session-controls button:hover { background: #284956; }
 .hall {
   container-type: size; display: grid; place-items: center;
   background: radial-gradient(ellipse, #305359, #061218);
