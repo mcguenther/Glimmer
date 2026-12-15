@@ -1,25 +1,39 @@
 import { allItemsFound, collectableItems, interactionOutcome } from './progress.js';
 
 export function emptyRoomVisit() {
-  return { location: null, found: {}, used: {}, inventory: [], consumed: [] };
+  return { location: null, searching: false, found: {}, used: {}, inventory: [], consumed: [] };
 }
 
 export function visitRoom(state, rooms, roomId) {
   if (!Object.hasOwn(rooms, roomId) || state.location === roomId) return state;
-  return { ...state, location: roomId };
+  return { ...state, location: roomId, searching: !rooms[roomId].exitBox };
+}
+
+export function enterSearch(state, rooms) {
+  const room = rooms[state.location];
+  if (!room?.exitBox || state.searching || allItemsFound(room, state.found[state.location])) return state;
+  return { ...state, searching: true };
+}
+
+export function leaveArea(state, rooms) {
+  const nested = state.searching && rooms[state.location]?.exitBox;
+  return { ...state, searching: false, location: nested ? state.location : null };
 }
 
 export function findRoomItem(state, rooms, roomId, itemId) {
   if (state.location !== roomId || !Object.hasOwn(rooms, roomId)) return state;
   const room = rooms[roomId];
+  if (!state.searching) return state;
   const found = state.found[roomId] ?? [];
   if (!collectableItems(room, found, state.used[roomId]).includes(itemId)) return state;
 
   const item = room.items.find((entry) => entry.id === itemId);
+  const nextFound = [...found, itemId];
   const known = [...state.inventory, ...state.consumed].some((entry) => entry.id === itemId);
   return {
     ...state,
-    found: { ...state.found, [roomId]: [...found, itemId] },
+    searching: !room.exitBox || !allItemsFound(room, nextFound),
+    found: { ...state.found, [roomId]: nextFound },
     inventory: item.inventory && !known ? [...state.inventory, { room: roomId, id: itemId }] : state.inventory,
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyRoomVisit, findRoomItem, useRoomItem, visitRoom } from '../../src/engine/roomVisit.js';
+import { enterSearch, leaveArea, emptyRoomVisit, findRoomItem, useRoomItem, visitRoom } from '../../src/engine/roomVisit.js';
 
 const rooms = {
   source: { items: [{ id: 'tool', inventory: true }, { id: 'extra' }] },
@@ -71,4 +71,19 @@ it('requires the complete local search before use, even on a return with the rig
   expect(state.used.destination).toEqual(['fixture']);
   expect(state.inventory).toEqual([]);
   expect(use()).toBe(state);
+});
+
+it('separates exploration, interrupted search, room exit and completed search', () => {
+  const areas = { lab: { exitBox: [1, 2, 3, 4], items: [{ id: 'a' }, { id: 'b' }] } };
+  let s = visitRoom(emptyRoomVisit(), areas, 'lab');
+  expect(findRoomItem(s, areas, 'lab', 'a')).toBe(s);
+  s = findRoomItem(enterSearch(s, areas), areas, 'lab', 'a');
+  s = leaveArea(s, areas);
+  expect(s).toMatchObject({ location: 'lab', searching: false });
+  s = leaveArea(s, areas);
+  expect(s.location).toBeNull();
+  s = enterSearch(visitRoom(s, areas, 'lab'), areas);
+  s = findRoomItem(s, areas, 'lab', 'b');
+  expect(s).toMatchObject({ location: 'lab', searching: false, found: { lab: ['a', 'b'] } });
+  expect(enterSearch(s, areas)).toBe(s);
 });

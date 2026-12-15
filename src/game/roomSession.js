@@ -1,10 +1,10 @@
 import { reactive } from 'vue';
-import { emptyRoomVisit, findRoomItem, useRoomItem, visitRoom } from '../engine/roomVisit.js';
+import { emptyRoomVisit, enterSearch, leaveArea, findRoomItem, useRoomItem, visitRoom } from '../engine/roomVisit.js';
 import { defaultSettings, normalizeSettings } from '../engine/save.js';
 
 /** In-memory room visits with the state interface used by Room and SettingsDialog. */
 export function createRoomSession(rooms) {
-  const state = reactive({ inspected: null, save: emptyRoomVisit(), settings: defaultSettings() });
+  const state = reactive({ selected: null, inspected: null, save: emptyRoomVisit(), settings: defaultSettings() });
   const update = (next) => {
     if (next === state.save) return false;
     state.save = next;
@@ -16,13 +16,17 @@ export function createRoomSession(rooms) {
     inspect(roomId, spotId) { state.inspected = { roomId, spotId }; },
     found(roomId) { return state.save.found[roomId] ?? []; },
     used(roomId) { return state.save.used[roomId] ?? []; },
-    leave() { return update({ ...state.save, location: null }); },
+    select(id) {
+      state.selected = state.save.inventory.some((entry) => entry.id === id) ? id : null;
+    },
+    search() { return update(enterSearch(state.save, rooms)); },
+    leave() { return update(leaveArea(state.save, rooms)); },
     visit(roomId) { return update(visitRoom(state.save, rooms, roomId)); },
     markFound(roomId, item) { return update(findRoomItem(state.save, rooms, roomId, item?.id)); },
     useInteraction(roomId, interaction, selectedItemId) {
       return update(useRoomItem(state.save, rooms, roomId, interaction?.id, selectedItemId));
     },
     setSettings(patch) { state.settings = normalizeSettings({ ...state.settings, ...patch }); },
-    reset() { state.inspected = null; state.save = emptyRoomVisit(); },
+    reset() { state.selected = null; state.inspected = null; state.save = emptyRoomVisit(); },
   };
 }
