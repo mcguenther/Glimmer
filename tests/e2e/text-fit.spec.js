@@ -72,6 +72,26 @@ for (const [w, h] of SIZES) {
   }
 }
 
+test('a long German item name wraps inside the sidebar with fallback fonts', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.route('https://fonts.bunny.net/**', (route) => route.abort());
+  await openRoom(page, FULL, 'de');
+  await page.evaluate(() => document.fonts.ready);
+
+  const name = page.locator('.glimmer-bar .overflow-y-auto').getByText('Zerknüllter Entwurf Nr. 12', { exact: true });
+  await expect(name).toHaveCSS('-webkit-line-clamp', 'none');
+  const { lineCount, allInside } = await name.evaluate((label) => {
+    const text = document.createRange();
+    text.selectNodeContents(label);
+    const lines = [...text.getClientRects()];
+    const { top, right, bottom, left } = label.closest('button').getBoundingClientRect();
+    const allInside = lines.every((line) => line.top >= top - 1 && line.right <= right + 1 && line.bottom <= bottom + 1 && line.left >= left - 1);
+    return { lineCount: lines.length, allInside };
+  });
+  expect(lineCount).toBeGreaterThan(1);
+  expect(allInside).toBe(true);
+});
+
 test('no cut-off text on the mission map', async ({ page }) => {
   for (const [w, h] of [[1366, 768], [1920, 1080], [2560, 1080]]) {
     await page.setViewportSize({ width: w, height: h });

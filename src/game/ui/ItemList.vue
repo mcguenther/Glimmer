@@ -9,7 +9,7 @@
         @click="$emit('select', selected === it.id ? null : it.id)">
         <img v-if="it.found" :src="it.icon" alt="" class="h-[1.7em] w-[1.7em] shrink-0 object-contain" draggable="false" />
         <svg v-else-if="it.key" class="spark h-[.8em] w-[.8em] shrink-0 text-glow" aria-hidden="true"><use href="#spark" /></svg>
-        <span class="min-w-0 hyphens-auto" :class="[lines > 2 ? 'line-clamp-3' : 'line-clamp-2', { 'line-through decoration-accent/70 decoration-2': it.found }]" :lang="game.lang">{{ it.name }}</span>
+        <span class="min-w-0 hyphens-auto" :class="[column ? 'wrap-anywhere' : lines > 2 ? 'line-clamp-3' : 'line-clamp-2', { 'line-through decoration-accent/70 decoration-2': it.found }]" :lang="game.lang">{{ it.name }}</span>
       </button>
     </li>
   </ul>
