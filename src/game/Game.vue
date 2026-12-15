@@ -1,5 +1,5 @@
 <template>
-  <div class="glimmer-game grid h-full w-full place-items-center bg-black" :style="rootStyle">
+  <div ref="gameRoot" class="glimmer-game grid h-full w-full place-items-center bg-black" :style="rootStyle">
     <p v-if="narrow" class="max-w-sm px-6 text-center text-white/80" role="status">{{ ui('game.narrow') }}</p>
     <div v-else ref="stage" class="glimmer-stage relative overflow-hidden bg-bg font-body text-ink" :style="stageStyle" :lang="lang">
       <div v-if="status === 'loading'" class="absolute inset-0 grid place-items-center text-muted" role="status">
@@ -14,7 +14,8 @@
       <template v-else>
         <MissionMap v-if="screen === 'map'" @start="start" @replay="replay" @restart="resetMission" @settings="settingsOpen = true" />
         <Cutscene v-else-if="screen === 'cutscene' && scene" :key="scene.key" :cutscene="scene.data" @done="onSceneDone" />
-        <Room v-else-if="screen === 'room' && room" :key="room.id + '-' + (roomKey ?? 0)" :room="room" :index="roomIndex"
+        <Room v-else-if="screen === 'room' && renderedRoom" :key="renderedRoom.id + '-' + roomKey" :room="renderedRoom" :index="roomIndex"
+          :auto-complete="!roomSession" :show-menu="!roomSession"
           @complete="continueRoom" @menu="screen = 'map'" @settings="settingsOpen = true" />
         <Minigame v-else-if="screen === 'minigame' && room" :key="'mg-' + room.id" :minigame="room.minigame" :background="`${base}rooms/${room.id}/scene-1376.webp`" @done="onMinigameDone" />
         <Epilogue v-else-if="screen === 'epilogue'" @replay="playOutro" @map="screen = 'map'" />
@@ -59,7 +60,11 @@ export default {
   name: 'Game',
   components: { MissionMap, Cutscene, Room, Minigame, Epilogue, SettingsDialog },
   provide() { return { game: this }; },
-  props: { missionId: { type: String, required: true }, lang: { type: String, required: true } },
+  props: {
+    missionId: { type: String, required: true },
+    lang: { type: String, required: true },
+    roomSession: { type: Object, default: null },
+  },
   data() {
     return {
       status: 'loading', roomKey: 0, replaying: false, mission: null, text: null, store: null, audio: null,
@@ -76,6 +81,10 @@ export default {
       // The manifest has no "raised" colour: derive it from surface and text so it fits light and dark themes.
       return `${themeStyle(this.mission.theme)}; --c-raised: color-mix(in srgb, var(--c-surface) 84%, var(--c-text))`;
     },
+    renderedRoom() {
+      if (!this.roomSession) return this.room;
+      return this.roomSession.rooms[this.store?.state.save.location] ?? null;
+    },
     /** Room screen: scene + bar, as large as the window allows (engine/layout.js). Other screens: 16:9. */
     layout() {
       const { w, h, coarse } = this.win;
@@ -83,8 +92,8 @@ export default {
     },
     /** Item-free margin at each edge of the scene (minus a safety margin): may be cut off instead of black margins. */
     roomCrop() {
-      const r = this.room;
-      if (!r?.items?.length) return {};
+      const r = this.renderedRoom;
+      if (this.roomSession || !r?.items?.length) return {};
       const boxes = [...r.items.map((i) => i.bbox), ...(r.interactions ?? []).map((i) => i.bbox)];
       const { width: W, height: H } = r.scene, m = 0.03;
       return {
@@ -106,6 +115,10 @@ export default {
   async mounted() {
     this.onResize();
     window.addEventListener('resize', this.onResize);
+    if (this.roomSession) {
+      this.resizeObserver = new ResizeObserver(this.onResize);
+      this.resizeObserver.observe(this.$refs.gameRoot);
+    }
     document.addEventListener('visibilitychange', this.onVisibility);
     this.fullscreenAvailable = Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
     document.addEventListener('fullscreenchange', this.onFullscreenChange);
@@ -113,17 +126,19 @@ export default {
     window.addEventListener('pointerdown', this.unlockAudio, { once: false, capture: true });
     window.addEventListener('keydown', this.unlockAudio, { capture: true });
     try {
-      const [mission, text] = await Promise.all([
+      const session = this.roomSession;
+      const [mission, text] = session ? [session.mission, session.texts[this.lang]] : await Promise.all([
         fetchJson(`${this.base}mission.json`),
         fetchJson(`${this.base}text/${this.lang}.json`),
       ]);
       this.mission = mission;
       this.text = text;
-      this.loadFonts(mission.theme?.fonts);
-      this.store = createStore(this.missionId);
+      if (!session) this.loadFonts(mission.theme?.fonts);
+      this.store = session?.store ?? createStore(this.missionId);
       this.audio = createAudioPlayer({ base: this.base, tracks: mission.music?.tracks ?? [], getSettings: () => this.store.state.settings });
       this.status = 'ready';
-      this.preloadScenes();
+      if (session) this.screen = 'room';
+      else this.preloadScenes();
     } catch (e) {
       console.error(e);
       this.status = 'error';
@@ -132,10 +147,13 @@ export default {
   beforeUnmount() {
     document.removeEventListener('visibilitychange', this.onVisibility);
     window.removeEventListener('resize', this.onResize);
+    this.resizeObserver?.disconnect();
     document.removeEventListener('fullscreenchange', this.onFullscreenChange);
     document.removeEventListener('webkitfullscreenchange', this.onFullscreenChange);
     window.removeEventListener('pointerdown', this.unlockAudio, { capture: true });
     window.removeEventListener('keydown', this.unlockAudio, { capture: true });
+  },
+  unmounted() {
     this.audio?.destroy();
   },
   methods: {
@@ -154,8 +172,10 @@ export default {
     roomName(id) { return this.text?.rooms?.[id] ?? humanize(id); },
     pick(list) { return list?.length ? list[Math.floor(Math.random() * list.length)] : ''; },
     onResize() {
-      this.narrow = window.innerWidth < NARROW_PX;
-      this.win = { w: window.innerWidth, h: window.innerHeight, coarse: Boolean(window.matchMedia?.('(pointer: coarse)').matches) };
+      const w = this.roomSession ? this.$refs.gameRoot.clientWidth : window.innerWidth;
+      const h = this.roomSession ? this.$refs.gameRoot.clientHeight : window.innerHeight;
+      this.narrow = w < NARROW_PX;
+      this.win = { w, h, coarse: Boolean(window.matchMedia?.('(pointer: coarse)').matches) };
     },
     onFullscreenChange() { this.fullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement); },
     /** Fullscreen API with the webkit fallback (iPad); a refusal by the browser changes nothing. */

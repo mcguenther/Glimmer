@@ -1,0 +1,154 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+import { MISSION } from './helpers.js';
+
+test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+
+const readRoom = (id) => JSON.parse(readFileSync(new URL(`../../public/missions/${MISSION}/rooms/${id}/room.json`, import.meta.url)));
+const core = readRoom('core');
+const cabinet = readRoom('cabinet');
+const consoleBox = core.interactions.find((spot) => spot.id === 'song-console').bbox;
+const doorBox = core.interactions.find((spot) => spot.id === 'core-door').bbox;
+const light = (page) => page.locator('.glimmer-light');
+const patch = (page, id) => page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`);
+const forkButton = (page) => page.getByRole('button', { name: /^(Use .*tuning fork|.*Stimmgabel benutzen)$/i });
+
+async function clickScene(page, x, y, touch = false) {
+  const box = await page.locator('.glimmer-scene').boundingBox();
+  const point = [box.x + box.width * x, box.y + box.height * y];
+  if (touch) await page.touchscreen.tap(...point);
+  else await page.mouse.click(...point);
+}
+
+async function clickSpot(page, [x0, y0, x1, y1], touch = false) {
+  await clickScene(page, (x0 + x1 + 1) / 2 / core.scene.width, (y0 + y1 + 1) / 2 / core.scene.height, touch);
+}
+
+/** Use the actual mask rather than assuming an item's painted pixels fill its box. */
+async function clickItem(page, id, touch = false) {
+  const { bbox } = cabinet.items.find((item) => item.id === id);
+  const [x, y] = await page.evaluate(async ({ path, bbox }) => {
+    const image = new Image();
+    image.src = path;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    const [x0, y0, x1, y1] = bbox.map((value) => Math.floor(value / 2));
+    const { data } = context.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    const pixel = data.findIndex((value, index) => index % 4 === 0 && value === 255) / 4;
+    if (pixel < 0) throw new Error(`No painted pixel in ${path}`);
+    const px = x0 + pixel % (x1 - x0 + 1);
+    const py = y0 + Math.floor(pixel / (x1 - x0 + 1));
+    return [(px + 0.5) / canvas.width, (py + 0.5) / canvas.height];
+  }, { path: `/missions/${MISSION}/rooms/cabinet/items/${id}/mask.png`, bbox });
+  await clickScene(page, x, y, touch);
+}
+
+async function start(page, label) {
+  await page.getByRole('button', { name: label, exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: label, exact: true }).click();
+  await expect(page.locator('.glimmer-scene')).toBeVisible();
+}
+
+test('Core first: inspect, leave early, keep both removal patches, use once and reset', async ({ page }) => {
+  await page.goto('/');
+  const sentinels = {
+    [`glimmer:save:${MISSION}`]: 'save sentinel',
+    'glimmer:settings': '{"muted":true}',
+    'glimmer:lang': 'de',
+  };
+  await page.evaluate((data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value)), sentinels);
+  await page.reload();
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('en');
+  await expect(page.getByText('Revision', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start fresh' })).toBeDisabled();
+  await page.getByText('The Core', { exact: true }).click();
+  await page.getByRole('button', { name: 'Start fresh' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('.glimmer-scene')).toHaveCount(0);
+  await start(page, 'Start fresh');
+
+  await clickSpot(page, doorBox);
+  await expect(page.locator('.glimmer-light, .glimmer-reveal')).toHaveCount(0);
+  await clickSpot(page, consoleBox);
+  await expect(page.getByText(/needs a clean reference tone/)).toBeVisible();
+  await expect(light(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Cabinet of Curiosities', exact: true }).click();
+
+  await expect(page.locator('.glimmer-patch')).toHaveCount(3);
+  await clickItem(page, 'quill');
+  await expect(patch(page, 'quill')).toHaveClass(/\bon\b/);
+  await clickItem(page, 'tuning-fork');
+  await expect(patch(page, 'tuning-fork')).toHaveClass(/\bon\b/);
+  await expect(page.getByText(/gives the song console/)).toBeVisible();
+  await forkButton(page).click();
+  await expect(page.getByText(/in another room/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'The Core', exact: true }).click();
+  await clickSpot(page, consoleBox);
+  await expect(light(page)).toHaveCount(0);
+  await expect(forkButton(page)).toHaveCount(1);
+  await forkButton(page).click();
+  await expect(page.locator('.glimmer-target')).toHaveCount(1);
+  await clickSpot(page, consoleBox);
+  await expect(light(page)).toHaveCount(1);
+  await expect(forkButton(page)).toHaveCount(0);
+  await expect(page.getByText(/The song console is lit/)).toBeVisible();
+  await expect(page.getByText(/Now we can tune the song/)).toBeVisible();
+  await clickSpot(page, consoleBox);
+  await expect(light(page)).toHaveCount(1);
+
+  await page.screenshot({ path: '/tmp/glimmer-p1-en.png' });
+  await page.getByRole('button', { name: 'Cabinet of Curiosities', exact: true }).click();
+  await expect(patch(page, 'quill')).toHaveClass(/\bon\b/);
+  await expect(patch(page, 'tuning-fork')).toHaveClass(/\bon\b/);
+  await clickItem(page, 'tuning-fork');
+  await expect(forkButton(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'The Core', exact: true }).click();
+  await expect(light(page)).toHaveCount(1);
+  await start(page, 'Start fresh');
+  await expect(light(page)).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Exit', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Glimmer playtest' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start fresh' })).toBeDisabled();
+  expect(await page.evaluate((keys) => Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)])), Object.keys(sentinels))).toEqual(sentinels);
+  expect(await page.evaluate(async () => ({
+    controlled: !!navigator.serviceWorker.controller,
+    registrations: (await navigator.serviceWorker.getRegistrations()).length,
+  }))).toEqual({ controlled: false, registrations: 0 });
+});
+
+test.describe('landscape touch in German', () => {
+  test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, locale: 'de-DE' });
+  test('Cabinet first: find the fork with Pip, finish while muted and lose progress on reload', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled'); } });
+    });
+    await page.goto('/');
+    await expect(page.getByText('Hilf dem Schiff, den richtigen Ton zu finden.')).toBeVisible();
+    await page.getByText('Kuriositätenkabinett', { exact: true }).click();
+    await start(page, 'Neu starten');
+    await page.getByRole('button', { name: /Einstellungen/ }).click();
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: /Schließen/ }).click();
+    await page.locator('.glimmer-bar button[aria-label*="Pip"], .glimmer-bar button[aria-label*="Hilfe"]').first().click();
+    await expect(page.getByText(/Pip sucht:.*Stimmgabel/)).toBeVisible();
+    await clickItem(page, 'tuning-fork', true);
+    await expect(forkButton(page)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Der Kern', exact: true }).click();
+    await forkButton(page).click();
+    await clickSpot(page, consoleBox, true);
+    await expect(light(page)).toHaveCount(1);
+    await expect(page.getByText('Die Liedkonsole leuchtet. Das Schiff hat seinen Referenzton.')).toBeVisible();
+    await page.screenshot({ path: '/tmp/glimmer-p1-de.png' });
+    await page.reload();
+    await expect(page.getByText(/Beim Neuladen oder Verlassen endet diese Sitzung/)).toBeVisible();
+    await expect(light(page)).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Glimmer-Spieltest' })).toBeVisible();
+  });
+});

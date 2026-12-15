@@ -1,0 +1,41 @@
+{
+  "mission": "small-misunderstanding",
+  "rooms": {
+    "cabinet": { "items": ["tuning-fork", "quill", "monocle"], "interactions": [] },
+    "core": { "items": ["prototype-wing"], "interactions": ["song-console"] }
+  },
+  "goal": { "room": "core", "interaction": "song-console" },
+  "music": ["aboard"],
+  "ui": {
+    "en": {
+      "title": "Glimmer playtest",
+      "language": "Language",
+      "destination": "Choose a destination",
+      "revision": "Revision",
+      "temporary": "This session ends when you reload or exit.",
+      "goal": "Help the ship find its pitch.",
+      "carrying": "The silver tuning fork gives the song console in the Core a reference tone.",
+      "done": "The song console is lit. The ship has its reference tone.",
+      "start": "Start fresh",
+      "cancel": "Cancel",
+      "exit": "Exit",
+      "confirm": "Start a fresh session in the selected room?",
+      "restart": "Discard your finds and start a fresh session in this room?"
+    },
+    "de": {
+      "title": "Glimmer-Spieltest",
+      "language": "Sprache",
+      "destination": "Wähle ein Ziel",
+      "revision": "Revision",
+      "temporary": "Beim Neuladen oder Verlassen endet diese Sitzung.",
+      "goal": "Hilf dem Schiff, den richtigen Ton zu finden.",
+      "carrying": "Die silberne Stimmgabel liefert der Liedkonsole im Kern einen Referenzton.",
+      "done": "Die Liedkonsole leuchtet. Das Schiff hat seinen Referenzton.",
+      "start": "Neu starten",
+      "cancel": "Abbrechen",
+      "exit": "Verlassen",
+      "confirm": "Eine neue Sitzung im ausgewählten Raum starten?",
+      "restart": "Deine Funde verwerfen und in diesem Raum neu starten?"
+    }
+  }
+}

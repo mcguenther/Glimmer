@@ -22,11 +22,11 @@ export function loadWords(base, lang, lineId) {
  * Start a line. `onTick(activeIndex)` is called while it plays; activeIndex = cues.length means "show all".
  * @returns {Promise<{cues:Array, durationMs:number, voiced:boolean, stop:Function}>}
  */
-export async function speakLine({ base, lang, lineId, text, audio, onTick, hasVoice = true }) {
+export async function speakLine({ base, lang, lineId, text, audio, onTick, hasVoice = true, isCurrent = () => true }) {
   // Missions list the languages that have recordings; without them, no request is made at all.
   const words = hasVoice ? await loadWords(base, lang, lineId) : [];
   let el = null;
-  if (words.length && audio?.unlocked) el = await audio.playVoice(`${base}audio/voice/${lang}/${lineId}.mp3`);
+  if (words.length && audio?.unlocked && isCurrent()) el = await audio.playVoice(`${base}audio/voice/${lang}/${lineId}.mp3`);
   const voiced = Boolean(el);
   const cues = wordCues(text, voiced ? words : []);
   let raf = null;

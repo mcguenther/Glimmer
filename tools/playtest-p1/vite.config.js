@@ -1,0 +1,62 @@
+import { execFile } from 'node:child_process';
+import { createReadStream, readFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import vue from '@vitejs/plugin-vue';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+import { loadFixture } from './loadFixture.js';
+
+const root = fileURLToPath(new URL('.', import.meta.url));
+const repo = fileURLToPath(new URL('../..', import.meta.url));
+const moduleId = 'virtual:glimmer-playtest';
+const type = {
+  '.json': 'application/json',
+  '.mp3': 'audio/mpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+};
+
+async function playtest() {
+  const git = promisify(execFile);
+  const [head, status] = await Promise.all([
+    git('git', ['rev-parse', '--short', 'HEAD'], { cwd: repo }),
+    git('git', ['status', '--porcelain'], { cwd: repo }),
+  ]);
+  const revision = head.stdout.trim() + (status.stdout.trim() ? ' + worktree' : '');
+  const definition = JSON.parse(readFileSync(join(root, 'fixture.json'), 'utf8'));
+  const { fixture, assets } = loadFixture(join(repo, 'public'), definition);
+
+  return {
+    name: 'glimmer-playtest',
+    resolveId(id) { return id === moduleId ? '\0' + moduleId : null; },
+    load(id) {
+      if (id === '\0' + moduleId) {
+        return `export const fixture = ${JSON.stringify(fixture)}; export const revision = ${JSON.stringify(revision)};`;
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = (request.url ?? '').split('?')[0];
+        const asset = assets.get(path.slice(1));
+        if (!asset) return next();
+        response.setHeader('Content-Type', type[extname(asset)]);
+        createReadStream(asset).pipe(response);
+      });
+    },
+    generateBundle() {
+      for (const [fileName, path] of assets) {
+        this.emitFile({ type: 'asset', fileName, source: readFileSync(path) });
+      }
+    },
+  };
+}
+
+export default defineConfig(async () => ({
+  root,
+  publicDir: false,
+  plugins: [vue(), tailwindcss(), await playtest()],
+  server: { host: 'localhost', port: 4401, strictPort: true, fs: { allow: [repo] } },
+}));

@@ -39,7 +39,7 @@
       :class="side ? 'order-first flex-col gap-[.9em] border-r border-line p-[.9em]' : 'items-stretch gap-[1em] border-t border-line px-[1em] py-[.6em]'">
       <div class="flex shrink-0 gap-[.6em]" :class="side ? 'order-first flex-col' : 'order-last flex-col justify-center'">
         <div class="flex gap-[.35em]" :class="side ? '' : 'justify-end'">
-          <GameButton variant="bar" :label="game.ui('game.menu')" @click="$emit('menu')"><Menu class="h-[1.25em] w-[1.25em]" aria-hidden="true" /></GameButton>
+          <GameButton v-if="showMenu" variant="bar" :label="game.ui('game.menu')" @click="$emit('menu')"><Menu class="h-[1.25em] w-[1.25em]" aria-hidden="true" /></GameButton>
           <GameButton variant="bar" :label="game.ui('game.settings')" @click="$emit('settings')"><Settings class="h-[1.25em] w-[1.25em]" aria-hidden="true" /></GameButton>
           <GameButton v-if="game.fullscreenAvailable" variant="bar" :label="game.ui(game.fullscreen ? 'game.fullscreenExit' : 'game.fullscreen')" @click="game.toggleFullscreen()">
             <component :is="game.fullscreen ? 'Minimize' : 'Maximize'" class="h-[1.25em] w-[1.25em]" aria-hidden="true" />
@@ -111,7 +111,12 @@ export default {
   name: 'Room',
   components: { GameButton, HintHelper, ItemList, Inventory, Subtitles, Toast, Menu, Settings, Maximize, Minimize },
   inject: ['game'],
-  props: { room: { type: Object, required: true }, index: { type: Number, required: true } },
+  props: {
+    room: { type: Object, required: true },
+    index: { type: Number, required: true },
+    autoComplete: { type: Boolean, default: true },
+    showMenu: { type: Boolean, default: true },
+  },
   emits: ['complete', 'menu', 'settings'],
   data() {
     return {
@@ -176,6 +181,8 @@ export default {
     this.bark = this.game.pick(this.game.text.helper?.idle);
     this.clock = setInterval(() => { this.now = Date.now(); }, 100);
     this.missTimes = [];
+    this.missTimers = new Set();
+    this.flyers = new Set();
     // Masks load in parallel; until one is there, its box stands in.
     await Promise.all(this.room.items.map(async (it) => {
       const m = await loadMask(this.itemAsset(it.id, 'mask.png'));
@@ -188,9 +195,9 @@ export default {
     clearTimeout(this.toastTimer);
     clearTimeout(this.revealTimer);
     clearTimeout(this.completeTimer);
-    clearTimeout(this.bubbleTimer);
-    this.bubbleSpeech?.stop();
-    this.game.audio?.hold('bubble', false);
+    this.closeBubble();
+    for (const timer of this.missTimers) clearTimeout(timer);
+    for (const flyer of this.flyers) flyer.cancel();
   },
   methods: {
     itemAsset(id, file) { return this.game.asset(`rooms/${this.room.id}/items/${id}/${file}`); },
@@ -235,7 +242,7 @@ export default {
 
     collect(id, rect) {
       const item = this.room.items.find((it) => it.id === id);
-      this.store.markFound(this.room.id, item);
+      if (this.store.markFound(this.room.id, item) === false) return;
       this.game.audio?.sfx('found');
       this.flyToList(item, rect);
       if (this.hint?.key === `item:${id}`) this.hint = null;
@@ -248,7 +255,7 @@ export default {
     interact(spot) {
       const outcome = interactionOutcome(spot, this.used, this.selectedInv);
       if (outcome === 'use') {
-        this.store.useInteraction(this.room.id, spot);
+        if (this.store.useInteraction(this.room.id, spot, this.selectedInv) === false) return;
         this.selectedInv = null;
         this.showToast('', 0);
         if (spot.unlocks) {
@@ -276,7 +283,11 @@ export default {
     miss(fx, fy) {
       const id = Math.random();
       this.misses.push({ id, x: fx, y: fy });
-      setTimeout(() => { this.misses = this.misses.filter((m) => m.id !== id); }, 600);
+      const timer = setTimeout(() => {
+        this.missTimers.delete(timer);
+        this.misses = this.misses.filter((m) => m.id !== id);
+      }, 600);
+      this.missTimers.add(timer);
       // Many quick misses: a gentle nudge by the helper, no penalty.
       const now = Date.now();
       this.missTimes = [...this.missTimes.filter((t) => now - t < MISS_BURST.windowMs), now];
@@ -318,6 +329,7 @@ export default {
       const speech = await speakLine({
         base: this.game.base, lang: this.game.lang, lineId, text: line.text, audio: this.game.audio,
         hasVoice: Boolean(this.game.mission?.voices?.includes(this.game.lang)),
+        isCurrent: () => token === this.bubbleToken && document.visibilityState !== 'hidden',
         onTick: (i) => { if (token === this.bubbleToken && this.bubble) this.bubble.active = i; },
       });
       if (token !== this.bubbleToken) { speech.stop(); return; }
@@ -328,6 +340,7 @@ export default {
     closeBubble() {
       clearTimeout(this.bubbleTimer);
       this.bubbleSpeech?.stop();
+      if (this.bubble) this.game.audio?.stopVoice();
       this.bubbleSpeech = null;
       this.bubbleToken = (this.bubbleToken ?? 0) + 1;
       this.bubble = null;
@@ -362,12 +375,17 @@ export default {
         { transform: `translate(${dx * 0.35}px, ${dy * 0.2 - 40}px) scale(${Math.max(s, 1.15)})`, opacity: 1, offset: 0.35 },
         { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.9 },
       ], { duration: 900, easing: 'cubic-bezier(.5,0,.3,1)' });
-      anim.onfinish = () => img.remove();
-      anim.oncancel = () => img.remove();
+      this.flyers.add(anim);
+      const remove = () => {
+        this.flyers.delete(anim);
+        img.remove();
+      };
+      anim.onfinish = remove;
+      anim.oncancel = remove;
     },
 
     checkComplete() {
-      if (this.completing || !roomComplete(this.room, this.found, this.used)) return;
+      if (!this.autoComplete || this.completing || !roomComplete(this.room, this.found, this.used)) return;
       this.completing = true;
       this.hint = null;
       this.completeTimer = setTimeout(() => {

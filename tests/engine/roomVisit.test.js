@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { emptyRoomVisit, findRoomItem, useRoomItem, visitRoom } from '../../src/engine/roomVisit.js';
+
+const rooms = {
+  source: { items: [{ id: 'tool', inventory: true }, { id: 'extra' }] },
+  destination: { items: [], interactions: [{ id: 'fixture', needs: 'tool' }] },
+};
+
+describe('room visits', () => {
+  it.each(['source', 'destination'])('allows starting in %s and keeps progress across visits', (start) => {
+    let state = visitRoom(emptyRoomVisit(), rooms, start);
+    expect(state.location).toBe(start);
+    if (start === 'destination') expect(useRoomItem(state, rooms, 'destination', 'fixture', null)).toBe(state);
+
+    state = visitRoom(state, rooms, 'source');
+    state = findRoomItem(state, rooms, 'source', 'tool');
+    expect(state.inventory).toEqual([{ room: 'source', id: 'tool' }]);
+
+    state = visitRoom(state, rooms, 'destination');
+    expect(useRoomItem(state, rooms, 'destination', 'fixture')).toBe(state);
+    state = useRoomItem(state, rooms, 'destination', 'fixture', 'tool');
+    expect(state.inventory).toEqual([]);
+    expect(state.consumed).toEqual([{ room: 'source', id: 'tool', by: 'destination' }]);
+    expect(state.used.destination).toEqual(['fixture']);
+
+    state = visitRoom(state, rooms, 'source');
+    expect(state.found.source).toEqual(['tool']);
+    expect(findRoomItem(state, rooms, 'source', 'tool')).toBe(state);
+    state = findRoomItem(state, rooms, 'source', 'extra');
+    expect(state.inventory).toEqual([]);
+
+    state = visitRoom(state, rooms, 'destination');
+    expect(state.used.destination).toEqual(['fixture']);
+    expect(useRoomItem(state, rooms, 'destination', 'fixture', 'tool')).toBe(state);
+    expect(state.consumed).toHaveLength(1);
+  });
+
+  it('rejects unknown, inactive, wrong-room, and unowned inputs without mutating state', () => {
+    const source = visitRoom(emptyRoomVisit(), rooms, 'source');
+    expect(visitRoom(source, rooms, 'unlisted')).toBe(source);
+    expect(visitRoom(source, rooms, 'toString')).toBe(source);
+    expect(findRoomItem(source, rooms, 'source', 'inactive')).toBe(source);
+    expect(findRoomItem(source, rooms, 'destination', 'tool')).toBe(source);
+
+    const carrying = findRoomItem(source, rooms, 'source', 'tool');
+    expect(useRoomItem(carrying, rooms, 'destination', 'fixture', 'tool')).toBe(carrying);
+    const destination = visitRoom(carrying, rooms, 'destination');
+    expect(useRoomItem(destination, rooms, 'destination', 'unlisted', 'tool')).toBe(destination);
+    expect(useRoomItem(destination, rooms, 'destination', 'fixture', 'extra')).toBe(destination);
+
+    const empty = visitRoom(emptyRoomVisit(), rooms, 'destination');
+    expect(useRoomItem(empty, rooms, 'destination', 'fixture', 'tool')).toBe(empty);
+  });
+});

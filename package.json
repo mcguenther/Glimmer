@@ -10,7 +10,9 @@
     "preview": "astro preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "dev:p1": "vite --config tools/playtest-p1/vite.config.js",
+    "build:p1": "vite build --config tools/playtest-p1/vite.config.js"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -26,6 +28,8 @@
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "@vite-pwa/astro": "^2.0.4",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "vite": "^8.4.0",
     "vitest": "^5.1.2"
   }
 }

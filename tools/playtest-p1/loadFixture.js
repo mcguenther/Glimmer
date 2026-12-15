@@ -1,0 +1,112 @@
+import { readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+function readJson(path) {
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+function select(entries, ids, path) {
+  if (new Set(ids).size !== ids.length) throw new Error(`${path}: duplicate selection`);
+  return ids.map((id) => {
+    const entry = entries.find((candidate) => candidate.id === id);
+    if (!entry) throw new Error(`${path}: missing ${id}`);
+    return entry;
+  });
+}
+
+/** Check fixture selections against the shipped pack and collect only their media. */
+export function loadFixture(publicDir, definition) {
+  const base = `missions/${definition.mission}`;
+  const source = (path) => join(publicDir, base, path);
+  const assets = new Map();
+  function include(path) {
+    const url = `${base}/${path}`;
+    const file = source(path);
+    if (!statSync(file).isFile()) throw new Error(`${file}: expected a file`);
+    assets.set(url, file);
+  }
+
+  const manifestPath = source('mission.json');
+  const { id, theme, helper, cast, voices } = readJson(manifestPath);
+  const rooms = {};
+  const items = new Map();
+  const interactions = [];
+  if (helper) include(helper.image);
+
+  for (const [roomId, selection] of Object.entries(definition.rooms)) {
+    const roomFolder = `rooms/${roomId}`;
+    const path = source(`${roomFolder}/room.json`);
+    const room = readJson(path);
+    const activeItems = select(room.items, selection.items, path);
+    const activeSpots = select(room.interactions ?? [], selection.interactions, path);
+    rooms[roomId] = { id: room.id, scene: room.scene, items: activeItems, interactions: activeSpots };
+    if (room.id !== roomId) throw new Error(`${path}: expected room ${roomId}`);
+
+    include(`${roomFolder}/scene.webp`);
+    include(`${roomFolder}/scene-1376.webp`);
+    for (const item of activeItems) {
+      if (items.has(item.id)) throw new Error(`${path}: duplicate item ${item.id}`);
+      items.set(item.id, item);
+      const lock = room.interactions?.find((spot) => spot.unlocks === item.id);
+      if (lock && !activeSpots.includes(lock)) throw new Error(`${path}: ${item.id} requires inactive ${lock.id}`);
+      for (const media of ['mask.png', 'patch.webp', 'sprite.webp', 'icon.webp']) {
+        include(`${roomFolder}/items/${item.id}/${media}`);
+      }
+    }
+    for (const spot of activeSpots) {
+      if (spot.unlocks && !activeItems.some((item) => item.id === spot.unlocks)) {
+        throw new Error(`${path}: ${spot.id} unlocks inactive ${spot.unlocks}`);
+      }
+      interactions.push({ spot, path });
+    }
+  }
+
+  const consumed = new Set();
+  for (const { spot, path } of interactions) {
+    if (!items.get(spot.needs)?.inventory) throw new Error(`${path}: ${spot.id} requires missing inventory item ${spot.needs}`);
+    if (consumed.has(spot.needs)) throw new Error(`${path}: multiple interactions consume ${spot.needs}`);
+    consumed.add(spot.needs);
+  }
+
+  const goal = definition.goal;
+  const goalSpot = rooms[goal.room]?.interactions.find((spot) => spot.id === goal.interaction);
+  if (!goalSpot) throw new Error(`${source(`rooms/${goal.room}/room.json`)}: missing active goal ${goal.interaction}`);
+
+  for (const track of definition.music) include(`audio/music/${track}.mp3`);
+  const texts = {};
+  for (const lang of ['en', 'de']) {
+    const path = source(`text/${lang}.json`);
+    const text = readJson(path);
+    const lines = {};
+    for (const { spot } of interactions) {
+      for (const lineId of [spot.lineWithout, spot.lineDone]) {
+        if (!text.lines[lineId]) throw new Error(`${path}: missing line ${lineId}`);
+        lines[lineId] = text.lines[lineId];
+        if (voices?.includes(lang)) {
+          include(`audio/voice/${lang}/${lineId}.mp3`);
+          include(`audio/voice/${lang}/${lineId}.words.json`);
+        }
+      }
+    }
+    for (const roomId of Object.keys(rooms)) {
+      if (!text.rooms[roomId]) throw new Error(`${path}: missing room name ${roomId}`);
+    }
+    for (const itemId of items.keys()) {
+      if (!text.items[itemId]) throw new Error(`${path}: missing item name ${itemId}`);
+    }
+    texts[lang] = {
+      items: Object.fromEntries([...items.keys()].map((itemId) => [itemId, text.items[itemId]])),
+      rooms: Object.fromEntries(Object.keys(rooms).map((roomId) => [roomId, text.rooms[roomId]])),
+      helper: text.helper,
+      lines,
+    };
+  }
+
+  return {
+    assets,
+    fixture: {
+      mission: { id, theme, helper, cast, voices, music: { tracks: definition.music } },
+      rooms, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
+    },
+  };
+}
