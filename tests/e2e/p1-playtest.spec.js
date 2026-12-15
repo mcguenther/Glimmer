@@ -8,10 +8,23 @@ const readRoom = (id) => JSON.parse(readFileSync(new URL(`../../public/missions/
 const core = readRoom('core');
 const cabinet = readRoom('cabinet');
 const consoleBox = core.interactions.find((spot) => spot.id === 'song-console').bbox;
-const doorBox = core.interactions.find((spot) => spot.id === 'core-door').bbox;
 const light = (page) => page.locator('.glimmer-light');
 const patch = (page, id) => page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`);
-const forkButton = (page) => page.getByRole('button', { name: /^(Use .*tuning fork|.*Stimmgabel benutzen)$/i });
+const forkButton = (page) => page.locator('.case-item').filter({ hasText: /tuning fork|Stimmgabel/i });
+const toolCase = (page) => page.locator('.tool-case');
+async function selectFork(page) {
+  await toolCase(page).click();
+  await forkButton(page).click();
+  await expect(page.locator('.case-dialog')).not.toBeVisible();
+}
+
+async function startSearch(page) {
+  await expect(page.locator('.leave-area')).toHaveCount(0);
+  await page.locator('.scene-search').click();
+  await expect(page.locator('.finds')).toBeVisible();
+  await expect(page.locator('.scene-door')).toHaveCount(0);
+  await expectRoomInsideViewport(page);
+}
 
 async function clickScene(page, x, y, touch = false) {
   const box = await page.locator('.glimmer-scene').boundingBox();
@@ -67,14 +80,17 @@ async function enter(page, label) {
 }
 
 async function leave(page) {
-  await page.getByRole('button', { name: /Back to the corridor|Zurück zum Flur/ }).click();
+  await page.locator('.leave-area, .scene-door').click();
+  if (await page.locator('.scene-door').count()) await page.locator('.scene-door').click();
   await expect(page.locator('.door')).toHaveCount(2);
 }
 
 async function expectRoomInsideViewport(page) {
   await expect.poll(() => page.evaluate(() => {
     const controlsAndScene = document.querySelectorAll('.glimmer-bar button, .glimmer-scene');
+    const exit = document.querySelector('.leave-area')?.getBoundingClientRect();
     const bar = document.querySelector('.glimmer-bar').getBoundingClientRect();
+    if (exit && (exit.height < bar.height * .8 || innerWidth - exit.right > 18)) return false;
     if (bar.top < document.querySelector('.glimmer-scene').getBoundingClientRect().bottom - 1) return false;
     return [...controlsAndScene].every((element) => {
       const { left, right, top, bottom } = element.getBoundingClientRect();
@@ -100,23 +116,30 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.glimmer-scene')).toHaveCount(0);
   await start(page, 'Start fresh');
 
-  await expect(page.getByText(/find the song console in the Core/)).toBeVisible();
+  await expect(page.getByText(/song console in the Core/)).toBeVisible();
+  await expect(page.locator('.leave-area')).toHaveCount(0);
+  await toolCase(page).click();
+  await expect(page.locator('.case-empty')).toBeVisible();
+  await page.keyboard.press('Escape');
   await enter(page, 'The Core');
   await expect(page.locator('.glimmer-shutter')).toBeVisible();
-  await clickSpot(page, consoleBox);
-  await expect(page.getByText(/The cover is stuck/)).toBeVisible();
+  await clickItem(page, 'prototype-wing');
+  await expect(patch(page, 'prototype-wing')).not.toHaveClass(/\bon\b/);
+  await startSearch(page);
   await clickItem(page, 'prototype-wing');
   await leave(page);
   await enter(page, 'The Core');
   await expect(patch(page, 'prototype-wing')).toHaveClass(/\bon\b/);
+  await startSearch(page);
   await clickItem(page, 'origami-star');
   await expect(page.locator('.glimmer-shutter')).toBeVisible();
   await clickItem(page, 'folded-map');
   await expect(page.locator('.glimmer-uncovered')).toBeVisible();
-  await clickSpot(page, doorBox);
+  await expect(page.locator('.leave-area')).toHaveCount(0);
+  await expect(page.locator('.scene-door')).toBeVisible();
   await expect(page.locator('.glimmer-light, .glimmer-reveal')).toHaveCount(0);
   await clickSpot(page, consoleBox);
-  await expect(page.getByText(/I left my silver tuning fork/)).toBeVisible();
+  await expect(page.locator('.guide p')).toHaveCount(0);
   await expect(page.getByText(/needs a clean reference tone/)).toBeVisible();
   await expect(light(page)).toHaveCount(0);
   await leave(page);
@@ -127,20 +150,28 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(patch(page, 'quill')).toHaveClass(/\bon\b/);
   await clickItem(page, 'tuning-fork');
   await expect(patch(page, 'tuning-fork')).toHaveClass(/\bon\b/);
-  await expect(page.getByText(/There’s the tuning fork/)).toBeVisible();
-  await forkButton(page).click();
-  await expect(page.getByText(/in another room/)).toBeVisible();
+  await expect(page.getByText(/The tuning fork is in the case/)).toBeVisible();
+  await clickItem(page, 'monocle');
+  await expect(page.locator('.case-count')).toHaveText('2');
+  await toolCase(page).click();
+  await forkButton(page).hover();
+  await expect(forkButton(page).locator('.case-mouse-hints')).toHaveCSS('opacity', '1');
+  await forkButton(page).click({ button: 'right' });
+  await expect(page.locator('.case-detail')).toContainText('musical note');
+  await page.locator('.case-back').click();
+  await page.locator('.case-item').filter({ hasText: /Monocle/ }).click();
+  await expect(page.getByText(/doesn’t fit here/)).toBeVisible();
 
   await leave(page);
   await enter(page, 'The Core');
   await clickSpot(page, consoleBox);
   await expect(light(page)).toHaveCount(0);
-  await expect(forkButton(page)).toHaveCount(1);
-  await forkButton(page).click();
+  await expect(page.getByText(/doesn’t respond/)).toBeVisible();
+  await selectFork(page);
   await expect(page.locator('.glimmer-target')).toHaveCount(1);
   await clickSpot(page, consoleBox);
   await expect(light(page)).toHaveCount(1);
-  await expect(forkButton(page)).toHaveCount(0);
+  await expect(page.locator('.case-count')).toHaveText('1');
   await expect(page.getByText(/The ship has its pitch back/)).toBeVisible();
   await expect(page.getByText(/Now we can tune the song/)).toBeVisible();
   await clickSpot(page, consoleBox);
@@ -152,7 +183,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(patch(page, 'quill')).toHaveClass(/\bon\b/);
   await expect(patch(page, 'tuning-fork')).toHaveClass(/\bon\b/);
   await clickItem(page, 'tuning-fork');
-  await expect(forkButton(page)).toHaveCount(0);
+  await expect(page.locator('.case-count')).toHaveText('1');
   await leave(page);
   await enter(page, 'The Core');
   await expect(light(page)).toHaveCount(1);
@@ -194,19 +225,22 @@ test.describe('landscape touch in German', () => {
     await page.locator('.glimmer-bar button[aria-label*="Pip"], .glimmer-bar button[aria-label*="Hilfe"]').first().click();
     await expect(page.getByText(/Pip sucht:.*Stimmgabel/)).toBeVisible();
     await clickItem(page, 'tuning-fork', true);
-    await expect(forkButton(page)).toBeVisible();
-
+    await expect(page.locator('.case-count')).toHaveText('1');
+    await toolCase(page).tap();
+    await page.getByRole('button', { name: /Untersuchen · Silberne/ }).tap();
+    await expect(page.locator('.case-detail')).toContainText('Gravur');
+    await page.keyboard.press('Escape');
     await leave(page);
     await enter(page, 'Der Kern');
-    await forkButton(page).click();
+    await selectFork(page);
     await expect(page.locator('.glimmer-target')).toHaveCount(0);
-    await clickSpot(page, consoleBox, true);
+    await expect(page.locator('.case-count')).toHaveText('1');
+    await expect(toolCase(page)).not.toHaveClass(/has-selection/);
+    await startSearch(page);
     await expect(light(page)).toHaveCount(0);
-    await expect(forkButton(page)).toBeVisible();
-    await expect(forkButton(page)).toHaveAttribute('aria-pressed', 'false');
     for (const id of ['folded-map', 'prototype-wing', 'origami-star']) await clickItem(page, id, true);
     await expect(page.locator('.glimmer-uncovered')).toBeVisible();
-    await forkButton(page).click();
+    await selectFork(page);
     await clickSpot(page, consoleBox, true);
     await expect(light(page)).toHaveCount(1);
     await expect(page.getByText('Das Schiff hat seinen Ton wieder! Für heute ist unsere Arbeit getan.')).toBeVisible();
@@ -216,4 +250,35 @@ test.describe('landscape touch in German', () => {
     await expect(light(page)).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Glimmer-Spieltest' })).toBeVisible();
   });
+});
+
+test('kept finds fly into the case and can be put back without losing them', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  await enter(page, 'Cabinet of Curiosities');
+  await clickItem(page, 'monocle');
+  const flyer = page.locator('.glimmer-flyer');
+  await expect(flyer).toHaveCount(1);
+  expect(await page.locator('.case-lid').evaluate((lid) => lid.getAnimations().length)).toBeGreaterThan(0);
+  const distance = await flyer.evaluate((el) => {
+    const animation = el.getAnimations()[0];
+    animation.pause();
+    animation.currentTime = 899;
+    const a = el.getBoundingClientRect();
+    const b = document.querySelector('.case-icon').getBoundingClientRect();
+    return Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2);
+  });
+  expect(distance).toBeLessThan(8);
+  await flyer.evaluate((el) => el.getAnimations()[0].finish());
+  await expect(flyer).toHaveCount(0);
+  await leave(page);
+  await toolCase(page).click();
+  await page.locator('.case-item').press('Enter');
+  await expect(toolCase(page)).toHaveClass(/has-selection/);
+  await toolCase(page).click();
+  await page.getByRole('button', { name: /Put back · Monocle/ }).click();
+  await expect(toolCase(page)).not.toHaveClass(/has-selection/);
+  await expect(page.locator('.case-count')).toHaveText('1');
 });
