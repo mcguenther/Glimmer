@@ -1,0 +1,21 @@
+# Mission content and asset tools
+
+Also consult this guide for `assets-src/` and `public/missions/`. Keep instructions and
+review artifacts out of `public/` because Astro ships its contents.
+
+- Follow the [pack layout](../docs/STRUCTURE.md#mission-folder) and preserve bilingual IDs.
+  Playable rooms have 10–12 items. Keep their tests intact when experimenting with subsets.
+  Keep music per mission with pauses between tracks.
+- Vary viewpoint, palette and light by room. Use each striking motif at most once per mission.
+  Reuse shipped assets before considering a new export. Check names against the actual art.
+- Read [paint-in guidance](README.md#paint-in-rooms-preferred) and the [asset findings](../docs/LEARNINGS.md)
+  before generating. The later paint-in workflow supersedes the older grid advice.
+  Export in isolation. The exporter replaces item directories and some hand-edited caches
+  are absent from version control. Recheck all interaction boxes after export.
+- For technical checks compare dimensions, mask coverage and inclusive patch bounds.
+  Prepare `python3 tools/check/room_sheet.py <mission> <room> /tmp/glimmer-sheet.png`
+  from the repository root. Ask a human to search the unmarked scene before seeing overlays.
+  Check multiple removals together in the real renderer. Do not use vision models for QA.
+- Record voices last, after editorial and cost approval. Preserve existing takes and timings.
+  Use isolated unvoiced drafts for changed lines. The recording script can spend credits
+  immediately after printing its estimate. Do not invoke it to calculate cost.
