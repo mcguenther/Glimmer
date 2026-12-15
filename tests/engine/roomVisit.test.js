@@ -52,3 +52,23 @@ describe('room visits', () => {
     expect(useRoomItem(empty, rooms, 'destination', 'fixture', 'tool')).toBe(empty);
   });
 });
+
+it('requires the complete local search before use, even on a return with the right item', () => {
+  const gated = {
+    ...rooms,
+    destination: { ...rooms.destination, searchFirst: true, items: [{ id: 'one' }, { id: 'two' }] },
+  };
+  let state = visitRoom(emptyRoomVisit(), gated, 'destination');
+  state = findRoomItem(state, gated, 'destination', 'one');
+  state = visitRoom(state, gated, 'source');
+  state = findRoomItem(state, gated, 'source', 'tool');
+  state = visitRoom(state, gated, 'destination');
+  const use = () => useRoomItem(state, gated, 'destination', 'fixture', 'tool');
+  expect(use()).toBe(state);
+  expect(state.inventory).toHaveLength(1);
+  state = findRoomItem(state, gated, 'destination', 'two');
+  state = use();
+  expect(state.used.destination).toEqual(['fixture']);
+  expect(state.inventory).toEqual([]);
+  expect(use()).toBe(state);
+});

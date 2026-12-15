@@ -15,6 +15,7 @@ export function createRoomSession(rooms) {
     state,
     found(roomId) { return state.save.found[roomId] ?? []; },
     used(roomId) { return state.save.used[roomId] ?? []; },
+    leave() { return update({ ...state.save, location: null }); },
     visit(roomId) { return update(visitRoom(state.save, rooms, roomId)); },
     markFound(roomId, item) { return update(findRoomItem(state.save, rooms, roomId, item?.id)); },
     useInteraction(roomId, interaction, selectedItemId) {

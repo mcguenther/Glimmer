@@ -1,4 +1,4 @@
-import { collectableItems, interactionOutcome } from './progress.js';
+import { allItemsFound, collectableItems, interactionOutcome } from './progress.js';
 
 export function emptyRoomVisit() {
   return { location: null, found: {}, used: {}, inventory: [], consumed: [] };
@@ -24,9 +24,15 @@ export function findRoomItem(state, rooms, roomId, itemId) {
   };
 }
 
+/** The renderer and the action guard share the same search prerequisite. */
+export function interactionsAvailable(room, found) {
+  return !room.searchFirst || allItemsFound(room, found);
+}
+
 export function useRoomItem(state, rooms, roomId, interactionId, selectedItemId) {
   if (state.location !== roomId || !Object.hasOwn(rooms, roomId)) return state;
 
+  if (!interactionsAvailable(rooms[roomId], state.found[roomId])) return state;
   const used = state.used[roomId] ?? [];
   const spot = (rooms[roomId].interactions ?? []).find((entry) => entry.id === interactionId);
   if (!spot || interactionOutcome(spot, used, selectedItemId) !== 'use') return state;

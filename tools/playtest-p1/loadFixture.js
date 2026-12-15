@@ -39,7 +39,7 @@ export function loadFixture(publicDir, definition) {
     const room = readJson(path);
     const activeItems = select(room.items, selection.items, path);
     const activeSpots = select(room.interactions ?? [], selection.interactions, path);
-    rooms[roomId] = { id: room.id, scene: room.scene, items: activeItems, interactions: activeSpots };
+    rooms[roomId] = { id: room.id, scene: room.scene, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
     if (room.id !== roomId) throw new Error(`${path}: expected room ${roomId}`);
 
     include(`${roomFolder}/scene.webp`);

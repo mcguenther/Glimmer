@@ -2,7 +2,7 @@
   "mission": "small-misunderstanding",
   "rooms": {
     "cabinet": { "items": ["tuning-fork", "quill", "monocle"], "interactions": [] },
-    "core": { "items": ["prototype-wing"], "interactions": ["song-console"] }
+    "core": { "searchFirst": true, "items": ["prototype-wing", "folded-map", "origami-star"], "interactions": ["song-console"] }
   },
   "goal": { "room": "core", "interaction": "song-console" },
   "music": ["aboard"],
