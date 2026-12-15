@@ -37,9 +37,12 @@ export function loadFixture(publicDir, definition) {
     const roomFolder = `rooms/${roomId}`;
     const path = source(`${roomFolder}/room.json`);
     const room = readJson(path);
-    const activeItems = select(room.items, selection.items, path);
+    const selected = select(room.items, selection.items, path);
+    const keep = select(selected, selection.keep ?? [], path);
+    const activeItems = selected.map((item) => keep.includes(item) ? { ...item, inventory: true } : item);
+    const exitBox = selection.exit ? select(room.interactions, [selection.exit], path)[0].bbox : null;
     const activeSpots = select(room.interactions ?? [], selection.interactions, path);
-    rooms[roomId] = { id: room.id, scene: room.scene, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
+    rooms[roomId] = { id: room.id, scene: room.scene, exitBox, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
     if (room.id !== roomId) throw new Error(`${path}: expected room ${roomId}`);
 
     include(`${roomFolder}/scene.webp`);
@@ -92,6 +95,9 @@ export function loadFixture(publicDir, definition) {
       if (!text.rooms[roomId]) throw new Error(`${path}: missing room name ${roomId}`);
     }
     for (const itemId of items.keys()) {
+      if (items.get(itemId).inventory && !definition.ui[lang].descriptions[itemId]) {
+        throw new Error(`fixture.json: missing ${lang} description for ${itemId}`);
+      }
       if (!text.items[itemId]) throw new Error(`${path}: missing item name ${itemId}`);
     }
     texts[lang] = {
