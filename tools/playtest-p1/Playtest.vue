@@ -30,7 +30,7 @@
     </div>
   </main>
 
-  <main v-else class="grid h-dvh grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-bg">
+  <main v-else class="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-bg">
     <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-2">
       <div class="grow">
         <p class="font-semibold">{{ ui.goal }}</p>
@@ -46,7 +46,7 @@
         <button type="button" class="btn btn-ghost min-h-11" @click="exit">{{ ui.exit }}</button>
       </div>
     </header>
-    <Game :key="run" :mission-id="session.mission.id" :lang="lang" :room-session="session" />
+    <Game :key="run" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session" />
   </main>
 
   <dialog ref="confirm" class="m-auto w-[min(90%,30rem)] rounded-theme border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/60"

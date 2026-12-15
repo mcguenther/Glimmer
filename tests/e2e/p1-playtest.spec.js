@@ -53,6 +53,16 @@ async function start(page, label) {
   await expect(page.locator('.glimmer-scene')).toBeVisible();
 }
 
+async function expectRoomInsideViewport(page) {
+  await expect.poll(() => page.evaluate(() => {
+    const controlsAndScene = document.querySelectorAll('main > header button, .glimmer-scene');
+    return [...controlsAndScene].every((element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      return left >= -1 && right <= innerWidth + 1 && top >= -1 && bottom <= innerHeight + 1;
+    });
+  })).toBe(true);
+}
+
 test('Core first: inspect, leave early, keep both removal patches, use once and reset', async ({ page }) => {
   await page.goto('/');
   const sentinels = {
@@ -132,6 +142,11 @@ test.describe('landscape touch in German', () => {
     await expect(page.getByText('Hilf dem Schiff, den richtigen Ton zu finden.')).toBeVisible();
     await page.getByText('Kuriositätenkabinett', { exact: true }).click();
     await start(page, 'Neu starten');
+    await expectRoomInsideViewport(page);
+    await page.setViewportSize({ width: 960, height: 720 });
+    await expectRoomInsideViewport(page);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expectRoomInsideViewport(page);
     await page.getByRole('button', { name: /Einstellungen/ }).click();
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: /Schließen/ }).click();
