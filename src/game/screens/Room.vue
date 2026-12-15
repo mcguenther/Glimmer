@@ -13,6 +13,10 @@
         class="absolute inset-0 h-full w-full select-none" draggable="false" />
       <img v-for="it in room.items" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
         class="glimmer-patch pointer-events-none absolute" :class="{ on: isFound(it.id) }" :style="boxStyle(it.patch)" />
+      <div v-for="spot in room.covered" :key="spot.id" class="glimmer-shutter pointer-events-none absolute"
+        :style="boxStyle(spot.bbox)" aria-hidden="true"></div>
+      <div v-if="room.searchFirst && !targetSpot" v-for="spot in availableSpots" :key="spot.id"
+        class="glimmer-uncovered pointer-events-none absolute" :style="boxStyle(spot.bbox)" aria-hidden="true"></div>
       <!-- A used interaction spot stays lit (e.g. the lantern bloom brightening a dark corner). -->
       <!-- Using an item frees another one: it lifts and shimmers, so the change is visible in the picture. -->
       <img v-if="revealItem" :key="'r-' + revealItem.id" :src="itemAsset(revealItem.id, 'sprite.webp')" alt="" draggable="false"
@@ -40,6 +44,9 @@
       <div class="flex shrink-0 gap-[.6em]" :class="side ? 'order-first flex-col' : 'order-last flex-col justify-center'">
         <div class="flex gap-[.35em]" :class="side ? '' : 'justify-end'">
           <GameButton v-if="showMenu" variant="bar" :label="game.ui('game.menu')" @click="$emit('menu')"><Menu class="h-[1.25em] w-[1.25em]" aria-hidden="true" /></GameButton>
+          <GameButton v-else-if="game.roomSession" variant="bar" class="!h-11 !w-11" :label="sessionText.back" @click="store.leave()">
+            <DoorOpen class="h-[1.4em] w-[1.4em]" aria-hidden="true" />
+          </GameButton>
           <GameButton variant="bar" :label="game.ui('game.settings')" @click="$emit('settings')"><Settings class="h-[1.25em] w-[1.25em]" aria-hidden="true" /></GameButton>
           <GameButton v-if="game.fullscreenAvailable" variant="bar" :label="game.ui(game.fullscreen ? 'game.fullscreenExit' : 'game.fullscreen')" @click="game.toggleFullscreen()">
             <component :is="game.fullscreen ? 'Minimize' : 'Maximize'" class="h-[1.25em] w-[1.25em]" aria-hidden="true" />
@@ -65,7 +72,7 @@ import { hintCircle, hintTarget, helperCharge, DEFAULT_COOLDOWN_MS } from '../..
 import { collectableItems, isCollectable, lockingInteraction, openInteractions, interactionOutcome, roomComplete } from '../../engine/progress.js';
 import { wordCues } from '../../engine/subtitles.js';
 import { speakLine } from '../speech.js';
-import { Menu, Settings, Maximize, Minimize } from 'lucide-vue-next';
+import { DoorOpen, Menu, Settings, Maximize, Minimize } from 'lucide-vue-next';
 import GameButton from '../ui/GameButton.vue';
 import HintHelper from '../ui/HintHelper.vue';
 import ItemList from '../ui/ItemList.vue';
@@ -109,7 +116,7 @@ function boxMask(bbox, scene, scale = 8) {
 /** The hidden-object scene: find items, use inventory items on interaction spots, ask the helper. */
 export default {
   name: 'Room',
-  components: { GameButton, HintHelper, ItemList, Inventory, Subtitles, Toast, Menu, Settings, Maximize, Minimize },
+  components: { GameButton, HintHelper, ItemList, Inventory, Subtitles, Toast, DoorOpen, Menu, Settings, Maximize, Minimize },
   inject: ['game'],
   props: {
     room: { type: Object, required: true },
@@ -125,6 +132,7 @@ export default {
     };
   },
   computed: {
+    sessionText() { return this.game.roomSession?.ui[this.game.lang]; },
     store() { return this.game.store; },
     layout() { return this.game.layout; },
     side() { return this.layout.mode === 'side'; },
@@ -155,6 +163,7 @@ export default {
       if (!this.revealed || this.isFound(this.revealed)) return null;
       return this.room.items.find((it) => it.id === this.revealed) ?? null;
     },
+    availableSpots() { return openInteractions(this.room, this.used); },
     litSpots() { return (this.room.interactions ?? []).filter((i) => this.used.includes(i.id)); },
     roomName() { return this.game.roomName(this.room.id); },
     sceneSmall() { return this.game.asset(`rooms/${this.room.id}/scene-1376.webp`); },
@@ -229,6 +238,11 @@ export default {
       const hit = findHit(candidates, new Set(), fx, fy, { toleranceScreenPx: tol, sceneWidthPx: rect.width });
       if (hit) { this.collect(hit.id, rect); return; }
 
+      if (this.room.covered?.some((spot) => this.inBox(spot.bbox, fx, fy, tolScenePx))) {
+        this.showToast(this.sessionText.blocked, 3200);
+        return;
+      }
+
       // 2. An interaction spot.
       const spot = (this.room.interactions ?? []).find((i) => this.inBox(i.bbox, fx, fy, tolScenePx));
       if (spot) { this.interact(spot); return; }
@@ -275,6 +289,10 @@ export default {
     selectInventory(id) {
       this.selectedInv = id;
       if (!id) return;
+      if (this.room.covered?.some((spot) => spot.needs === id)) {
+        this.showToast(this.sessionText.blocked, 3200);
+        return;
+      }
       const name = this.game.itemName(id);
       // Show where it belongs: the matching spot in this room glows; otherwise say it is needed elsewhere.
       this.showToast(this.game.ui(this.targetSpot ? 'game.inventoryHere' : 'game.inventoryLater', { name }), 3200);
@@ -399,6 +417,25 @@ export default {
 </script>
 
 <style>
+.glimmer-shutter {
+  background: repeating-linear-gradient(175deg, #19323b 0 7%, #47636b 8%, #0c202a 11%);
+  border: .22em ridge #b58853;
+  border-radius: 12%;
+  box-shadow: inset 0 0 1.2em #06131f, 0 .25em .6em #0009;
+  transform: perspective(14em) rotateX(18deg) scale(1.05);
+}
+.glimmer-shutter::after {
+  content: '';
+  position: absolute;
+  inset: 40% 36%;
+  border-radius: .2em;
+  background: repeating-linear-gradient(125deg,#d9a153 0 15%,#282925 16% 30%);
+  box-shadow: 0 0 0 .15em #19232d;
+}
+.glimmer-uncovered {
+  border-radius: 35%;
+  box-shadow: 0 0 1em #7fffea, inset 0 0 1em #7fffea99;
+}
 .glimmer-target { border: 3px solid var(--c-accent); border-radius: 1em; box-shadow: 0 0 1.5em var(--c-accent), inset 0 0 1.5em color-mix(in srgb, var(--c-accent) 40%, transparent); animation: glimmer-target 1.4s ease-in-out infinite; }
 @keyframes glimmer-target { 50% { opacity: .45; } }
 /* Warm light over a used interaction spot; screen blending brightens dark areas, fades in once. */

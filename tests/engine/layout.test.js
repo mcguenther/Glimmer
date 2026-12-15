@@ -88,3 +88,12 @@ describe('room layout with croppable item-free edges', () => {
     expect(l.sceneW).toBeLessThan(1366);
   });
 });
+
+it('keeps the search list below the entire scene when requested, even on widescreen', () => {
+  for (const [w, h] of sizes) {
+    const layout = roomLayout(w, h, { bottomOnly: true, coarse: true });
+    expect(layout.mode).toBe('bottom');
+    expect(layout.sceneH + layout.barH).toBeLessThanOrEqual(h);
+    expect(layout.barW).toBe(w);
+  }
+});

@@ -29,6 +29,7 @@
 </template>
 
 <script>
+import { interactionsAvailable } from '../engine/roomVisit.js';
 import { themeStyle, bunnyFontUrl } from '../engine/theme.js';
 import { missionStep, currentRoomIndex, roomStep, afterRoom } from '../engine/progress.js';
 import { t, localizedPath } from '../i18n/index.js';
@@ -83,12 +84,14 @@ export default {
     },
     renderedRoom() {
       if (!this.roomSession) return this.room;
-      return this.roomSession.rooms[this.store?.state.save.location] ?? null;
+      const room = this.roomSession.rooms[this.store?.state.save.location];
+      if (!room || interactionsAvailable(room, this.store.found(room.id))) return room;
+      return { ...room, covered: room.interactions, interactions: [] };
     },
     /** Room screen: scene + bar, as large as the window allows (engine/layout.js). Other screens: 16:9. */
     layout() {
       const { w, h, coarse } = this.win;
-      return this.screen === 'room' ? roomLayout(w, h, { coarse, crop: this.roomCrop }) : { mode: 'stage', ...stageLayout(w, h) };
+      return this.screen === 'room' ? roomLayout(w, h, { coarse, bottomOnly: Boolean(this.roomSession), crop: this.roomCrop }) : { mode: 'stage', ...stageLayout(w, h) };
     },
     /** Item-free margin at each edge of the scene (minus a safety margin): may be cut off instead of black margins. */
     roomCrop() {

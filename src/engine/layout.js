@@ -37,11 +37,11 @@ function fitScene(mode, w, h, coarse) {
 /**
  * @param {number} w window width in px
  * @param {number} h window height in px
- * @param {{coarse?: boolean, crop?: {top?:number, bottom?:number, left?:number, right?:number}}} [opts]
+ * @param {{coarse?: boolean, bottomOnly?: boolean, crop?: {top?:number, bottom?:number, left?:number, right?:number}}} [opts]
  *   coarse: touch screen (bigger tap targets); crop: fractions of the picture at each edge that hold no item
  *   and may be cut off, so the picture can fill the window instead of leaving black margins
  */
-export function roomLayout(w, h, { coarse = false, crop = {} } = {}) {
+export function roomLayout(w, h, { coarse = false, bottomOnly = false, crop = {} } = {}) {
   const c = (k) => Math.max(0, Math.min(0.2, crop[k] ?? 0));
   const cx = c('left') + c('right'), cy = c('top') + c('bottom');
   const fit = (mode) => {
@@ -68,7 +68,7 @@ export function roomLayout(w, h, { coarse = false, crop = {} } = {}) {
     }
     return Math.max(0, sw);
   };
-  const mode = plain('side') > plain('bottom') ? 'side' : 'bottom';
+  const mode = !bottomOnly && plain('side') > plain('bottom') ? 'side' : 'bottom';
   const b = fit('bottom'), sd = fit('side');
   const r = mode === 'side' ? sd : b;
   const imgW = Math.floor(r.imgW), imgH = Math.floor(r.imgW / SCENE_RATIO);
