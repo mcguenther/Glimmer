@@ -1,41 +1,81 @@
 {
   "mission": "small-misunderstanding",
   "rooms": {
-    "cabinet": { "items": ["tuning-fork", "quill", "monocle"], "interactions": [] },
-    "core": { "searchFirst": true, "items": ["prototype-wing", "folded-map", "origami-star"], "interactions": ["song-console"] }
+    "cabinet": {
+      "items": [
+        "tuning-fork",
+        "quill",
+        "monocle"
+      ],
+      "interactions": []
+    },
+    "core": {
+      "searchFirst": true,
+      "items": [
+        "prototype-wing",
+        "folded-map",
+        "origami-star"
+      ],
+      "interactions": [
+        "song-console"
+      ]
+    }
   },
-  "goal": { "room": "core", "interaction": "song-console" },
-  "music": ["aboard"],
+  "goal": {
+    "room": "core",
+    "interaction": "song-console"
+  },
+  "music": [
+    "aboard"
+  ],
   "ui": {
     "en": {
       "title": "Glimmer playtest",
       "language": "Language",
-      "destination": "Choose a destination",
       "revision": "Revision",
       "temporary": "This session ends when you reload or exit.",
-      "goal": "Help the ship find its pitch.",
-      "carrying": "The silver tuning fork gives the song console in the Core a reference tone.",
-      "done": "The song console is lit. The ship has its reference tone.",
+      "goal": "The ship has lost its pitch. Find the song console and help the ship sing again.",
+      "done": "The ship has its pitch back! Our work here is done for today.",
       "start": "Start fresh",
       "cancel": "Cancel",
       "exit": "Exit",
-      "confirm": "Start a fresh session in the selected room?",
-      "restart": "Discard your finds and start a fresh session in this room?"
+      "confirm": "Start in the corridor?",
+      "restart": "Discard all finds and start again in the corridor?",
+      "back": "Back to the corridor",
+      "hall": "Ship corridor",
+      "intro": "Hear that? Not a sound. We need to find the song console in the Core. Take the door with the musical note.",
+      "search": "The song console cover is jammed! Pick up the three loose things on the list below so I can open it.",
+      "blocked": "The cover is stuck. Clear the items on the list first.",
+      "uncovered": "There it is! Tap the glowing panel on the song console to hear what the ship needs.",
+      "cabinet": "I keep the tuning fork for the song console here. Look among my treasures. You can pick up the quill and monocle too.",
+      "returnWith": "There’s the tuning fork! The song console in the Core needs its pitch. Use the door below to head back.",
+      "carry": "Take the tuning fork through the door with the musical note to the song console in the Core.",
+      "need": "The song console needs a reference tone. I left my silver tuning fork in the Cabinet of Curiosities.",
+      "use": "The cover is open! Select the tuning fork in your inventory and tap the glowing song console."
     },
     "de": {
       "title": "Glimmer-Spieltest",
       "language": "Sprache",
-      "destination": "Wähle ein Ziel",
       "revision": "Revision",
       "temporary": "Beim Neuladen oder Verlassen endet diese Sitzung.",
-      "goal": "Hilf dem Schiff, den richtigen Ton zu finden.",
-      "carrying": "Die silberne Stimmgabel liefert der Liedkonsole im Kern einen Referenzton.",
-      "done": "Die Liedkonsole leuchtet. Das Schiff hat seinen Referenzton.",
+      "goal": "Das Schiff hat seinen Ton verloren. Finde die Liedkonsole und hilf ihm, wieder zu singen.",
+      "done": "Das Schiff hat seinen Ton wieder! Für heute ist unsere Arbeit getan.",
       "start": "Neu starten",
       "cancel": "Abbrechen",
       "exit": "Verlassen",
-      "confirm": "Eine neue Sitzung im ausgewählten Raum starten?",
-      "restart": "Deine Funde verwerfen und in diesem Raum neu starten?"
+      "confirm": "Im Flur beginnen?",
+      "restart": "Alle Funde verwerfen und von vorn im Flur beginnen?",
+      "back": "Zurück zum Flur",
+      "hall": "Schiffsflur",
+      "intro": "Hörst du das? Kein Ton. Wir müssen die Liedkonsole im Kern finden. Durch die Tür mit der Note kommst du hin.",
+      "search": "Die Schutzklappe der Liedkonsole klemmt! Sammle die drei losen Teile unten auf der Liste ein. Dann kann ich sie öffnen.",
+      "blocked": "Die Klappe klemmt noch. Räume zuerst die Teile auf der Liste weg.",
+      "uncovered": "Geschafft! Die Liedkonsole liegt frei. Tippe auf das leuchtende Feld und hör, was das Schiff braucht.",
+      "cabinet": "Hier bewahre ich die Stimmgabel für die Liedkonsole auf. Such sie zwischen meinen Schätzen. Federkiel und Monokel kannst du auch einsammeln.",
+      "returnWith": "Da ist die Stimmgabel! Die Liedkonsole im Kern braucht genau diesen Ton. Durch die Tür unten geht’s zurück.",
+      "carry": "Bring die Stimmgabel durch die Tür mit der Note zur Liedkonsole im Kern.",
+      "need": "Die Liedkonsole braucht einen Ton zum Stimmen. Im Kuriositätenkabinett liegt meine silberne Stimmgabel.",
+      "use": "Die Klappe ist offen! Wähle die Stimmgabel im Inventar und tippe auf die leuchtende Liedkonsole."
     }
   }
 }
