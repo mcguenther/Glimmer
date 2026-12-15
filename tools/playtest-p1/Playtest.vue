@@ -87,7 +87,9 @@ export default {
       if (!this.location) return carrying ? this.ui.carry : ready ? this.ui.need : this.ui.intro;
       if (this.location !== room) return carrying ? this.ui.returnWith : this.ui.cabinet;
       if (!ready) return this.ui.search;
-      return carrying ? this.ui.use : this.ui.uncovered;
+      if (carrying) return this.ui.use;
+      const seen = store.state.inspected;
+      return seen?.roomId === room && seen.spotId === interaction ? this.ui.need : this.ui.uncovered;
     },
   },
   watch: {

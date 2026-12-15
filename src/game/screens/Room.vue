@@ -282,6 +282,7 @@ export default {
         this.say(spot.lineDone);
         this.checkComplete();
       } else {
+        if (outcome === 'without') this.store.inspect?.(this.room.id, spot.id);
         this.say(outcome === 'done' ? spot.lineDone : spot.lineWithout);
       }
     },
@@ -290,6 +291,7 @@ export default {
       this.selectedInv = id;
       if (!id) return;
       if (this.room.covered?.some((spot) => spot.needs === id)) {
+        this.selectedInv = null;
         this.showToast(this.sessionText.blocked, 3200);
         return;
       }

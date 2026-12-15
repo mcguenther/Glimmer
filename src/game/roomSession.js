@@ -4,7 +4,7 @@ import { defaultSettings, normalizeSettings } from '../engine/save.js';
 
 /** In-memory room visits with the state interface used by Room and SettingsDialog. */
 export function createRoomSession(rooms) {
-  const state = reactive({ save: emptyRoomVisit(), settings: defaultSettings() });
+  const state = reactive({ inspected: null, save: emptyRoomVisit(), settings: defaultSettings() });
   const update = (next) => {
     if (next === state.save) return false;
     state.save = next;
@@ -13,6 +13,7 @@ export function createRoomSession(rooms) {
 
   return {
     state,
+    inspect(roomId, spotId) { state.inspected = { roomId, spotId }; },
     found(roomId) { return state.save.found[roomId] ?? []; },
     used(roomId) { return state.save.used[roomId] ?? []; },
     leave() { return update({ ...state.save, location: null }); },
@@ -22,6 +23,6 @@ export function createRoomSession(rooms) {
       return update(useRoomItem(state.save, rooms, roomId, interaction?.id, selectedItemId));
     },
     setSettings(patch) { state.settings = normalizeSettings({ ...state.settings, ...patch }); },
-    reset() { state.save = emptyRoomVisit(); },
+    reset() { state.inspected = null; state.save = emptyRoomVisit(); },
   };
 }
