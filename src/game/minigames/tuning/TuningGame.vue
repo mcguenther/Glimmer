@@ -27,24 +27,29 @@ import { PARAMS, normalizeConfig, waveform, wavePath, isTuned, closeness } from 
 export default {
   name: 'TuningGame',
   inject: ['game'],
-  props: { config: { type: Object, default: () => ({}) }, solved: { type: Boolean, default: false } },
-  emits: ['solved'],
+  props: {
+    config: { type: Object, default: () => ({}) },
+    current: { type: Object, default: null },
+    solved: { type: Boolean, default: false },
+  },
+  emits: ['change', 'solved'],
   data() {
     const cfg = normalizeConfig(this.config);
-    return { W: 800, H: 240, params: PARAMS, target: cfg.target, tolerance: cfg.tolerance, values: { ...cfg.start } };
+    return { W: 800, H: 240, params: PARAMS, target: cfg.target, tolerance: cfg.tolerance, localValues: cfg.start };
   },
   computed: {
+    values() { return this.current ?? this.localValues; },
     targetPath() { return wavePath(waveform(this.target), this.W, this.H); },
     currentPath() { return wavePath(waveform(this.values), this.W, this.H); },
     match() { return closeness(this.values, this.target); },
   },
   methods: {
     set(p, v) {
-      this.values[p] = v;
-      if (isTuned(this.values, this.target, this.tolerance)) {
-        this.values = { ...this.target };
-        this.$emit('solved');
-      }
+      const values = { ...this.values, [p]: v };
+      const tuned = isTuned(values, this.target, this.tolerance);
+      if (!this.current) this.localValues = tuned ? { ...this.target } : values;
+      this.$emit('change', values);
+      if (tuned) this.$emit('solved');
     },
   },
 };

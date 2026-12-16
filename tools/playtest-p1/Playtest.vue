@@ -4,7 +4,8 @@
       <header class="grid gap-2">
         <h1 class="font-display text-4xl font-semibold">{{ ui.title }}</h1>
         <p>{{ ui.goal }}</p>
-        <p class="text-sm text-muted">{{ ui.temporary }}</p>
+        <p class="text-sm text-muted">{{ storageFailed ? ui.storage : ui.temporary }}</p>
+        <p v-if="invalid" role="alert">{{ ui.invalid }} {{ invalid }}</p>
       </header>
       <div class="flex items-center gap-3">
         <label for="playtest-language">{{ ui.language }}</label>
@@ -14,9 +15,17 @@
         </select>
       </div>
       <div class="flex flex-wrap items-center gap-4">
-        <button type="button" class="btn btn-primary min-h-11" @click="confirmStart">{{ ui.start }}</button>
+        <button v-if="saved" class="btn btn-primary min-h-11" @click="resume">{{ ui.resume }}</button>
+        <button type="button" class="btn btn-primary min-h-11" @click="confirmStart()">{{ ui.start }}</button>
         <p class="text-sm text-muted">{{ ui.revision }} <code>{{ revision }}</code></p>
       </div>
+      <details>
+        <summary class="cursor-pointer text-muted">{{ ui.checkpoints }}</summary>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <button v-for="step in ['empty', 'carrying', 'inserted', 'partial']" :key="step" class="btn btn-ghost min-h-11"
+            :data-checkpoint="step" @click="confirmStart(step)">{{ ui[step === 'empty' ? 'emptyConsole' : step] }}</button>
+        </div>
+      </details>
     </div>
   </main>
 
@@ -37,17 +46,18 @@
         <p v-if="session.store.state.selected">{{ ui.held }} · {{ text.items[session.store.state.selected] }}</p>
       </div>
       <div class="session-controls">
-        <button type="button" class="btn min-h-11" @click="confirmStart">{{ ui.start }}</button>
+        <button type="button" class="btn min-h-11" @click="confirmStart()">{{ ui.start }}</button>
         <button type="button" class="btn min-h-11" @click="exit">{{ ui.exit }}</button>
       </div>
       <ToolCase :ui="ui" :entries="inventory" :selected="session.store.state.selected" @select="session.store.select($event)" />
     </footer>
   </main>
 
+  <p v-if="playing && storageFailed" role="alert" class="pointer-events-none fixed inset-x-0 top-0 z-30 bg-black/80 text-center text-sm text-white">{{ ui.storage }}</p>
   <dialog ref="confirm" class="m-auto w-[min(90%,30rem)] rounded-theme border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/60"
     aria-labelledby="confirm-title">
     <form method="dialog" class="grid gap-4">
-      <p id="confirm-title">{{ playing ? ui.restart : ui.confirm }}</p>
+      <p id="confirm-title">{{ playing ? ui.restart : saved || invalid ? ui.replace : step === 'start' ? ui.confirm : ui[step === 'empty' ? 'emptyConsole' : step] }}</p>
       <div class="flex flex-wrap justify-end gap-2">
         <button type="submit" class="btn btn-ghost min-h-11" autofocus>{{ ui.cancel }}</button>
         <button type="button" class="btn btn-primary min-h-11" @click="start">{{ ui.start }}</button>
@@ -63,8 +73,10 @@ import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
 import { detectLanguage } from '../../src/engine/language.js';
 import { interactionsAvailable } from '../../src/engine/roomVisit.js';
-import { createRoomSession } from '../../src/game/roomSession.js';
+import { checkpoint, restore, snapshot } from './runs.js';
 import { fixture, revision } from 'virtual:glimmer-playtest';
+
+const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:${revision}`;
 
 export default {
   name: 'Playtest',
@@ -74,10 +86,20 @@ export default {
     return {
       lang: detectLanguage(navigator.languages),
       roomIds: Object.keys(fixture.rooms),
-      session: { ...fixture, toolbar: markRaw(AdventureBar), store: createRoomSession(fixture.rooms) },
-      playing: false,
+      session: { ...fixture, toolbar: markRaw(AdventureBar), store: checkpoint(fixture, 'start') },
+      playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision,
     };
+  },
+  created() {
+    let raw;
+    try { raw = window.sessionStorage.getItem(storageKey); }
+    catch { this.storageFailed = true; }
+    if (!raw) return;
+    try {
+      this.saved = restore(fixture, revision, raw);
+      this.lang = this.saved.lang;
+    } catch { this.invalid = revision; }
   },
   computed: {
     ui() { return fixture.ui[this.lang]; },
@@ -95,7 +117,7 @@ export default {
       const { store } = this.session;
       const carrying = store.state.save.inventory.some((entry) => entry.id === needs);
       const ready = interactionsAvailable(fixture.rooms[room], store.found(room));
-      if (store.used(room).includes(interaction)) return this.ui.done;
+      if (store.used(room).includes(interaction)) return store.state.save.puzzle?.result ? this.ui.done : this.ui.tune;
       if (!this.location) return carrying ? this.ui.carry : ready ? this.ui.need : this.ui.intro;
       if (this.location !== room) return carrying ? this.ui.returnWith : this.ui.cabinet;
       if (!ready) return store.state.save.searching ? this.ui.search : this.ui.explore;
@@ -105,6 +127,8 @@ export default {
     },
   },
   watch: {
+    'session.store.state.save': { flush: 'sync', handler() { this.persist(); } },
+    'session.store.state.settings': { flush: 'sync', handler() { this.persist(); } },
     lang: {
       immediate: true,
       handler(lang) {
@@ -122,15 +146,38 @@ export default {
       // A missed combination must not collect the item underneath the pointer.
       if (event.target.closest('.glimmer-scene') && !event.target.closest('button')) event.stopPropagation();
     },
-    confirmStart() { this.$refs.confirm.showModal(); },
+    confirmStart(step = 'start') {
+      this.step = step;
+      this.$refs.confirm.showModal();
+    },
+    persist() {
+      if (!this.playing) return;
+      try {
+        window.sessionStorage.setItem(storageKey, snapshot(this.session.store, revision, this.lang));
+        this.storageFailed = false;
+      } catch { this.storageFailed = true; }
+    },
+    resume() {
+      this.session.store = this.saved.store;
+      this.playing = true;
+      this.persist();
+    },
     start() {
       this.$refs.confirm.close();
-      this.session.store.reset();
-      this.playing = true;
+      try {
+        const store = checkpoint(fixture, this.step);
+        store.state.settings = this.session.store.state.settings;
+        this.session.store = store;
+        this.invalid = '';
+        this.playing = true;
+        this.persist();
+      } catch (error) {
+        this.invalid = [revision, this.step, error.message].join(' · ');
+      }
     },
     exit() {
-      this.session.store.reset();
       this.playing = false;
+      this.saved = { store: this.session.store, lang: this.lang };
     },
   },
 };
