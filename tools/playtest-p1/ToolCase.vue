@@ -41,10 +41,18 @@
           </ul>
         </div>
 
-        <div v-if="entries.length" class="case-pip" role="status">
+        <div v-if="entries.length" class="case-pip" :class="{ 'case-success': combinationSucceeded }" role="status">
           <img :src="playtest.portrait" alt="" />
           <p><strong>{{ playtest.session.mission.helper.name[playtest.lang] }}</strong>
-            {{ comment || (selectedEntry ? ui.combineHint : ui.inspectHint) }}
+            <template v-if="combinationSucceeded">
+              <span class="sr-only">{{ ui.pairResult }}</span>
+              <span aria-hidden="true">
+                <template v-for="(word, index) in successWords" :key="index">
+                  <span class="case-success-word" :style="{ animationDelay: index * 125 + 'ms' }">{{ word }}</span>{{ index < successWords.length - 1 ? ' ' : '' }}
+                </template>
+              </span>
+            </template>
+            <template v-else>{{ comment || (selectedEntry ? ui.combineHint : ui.inspectHint) }}</template>
           </p>
         </div>
         <Teleport to="body" :disabled="opened">
@@ -70,10 +78,18 @@ export default {
   emits: ['select'],
   expose: ['receive', 'slotRect'],
   data() {
-    return { titleId: useId(), opened: false, pointer: null, comment: null, receiveAnimations: [] };
+    return {
+      titleId: useId(),
+      opened: false,
+      pointer: null,
+      comment: null,
+      combinationSucceeded: false,
+      receiveAnimations: [],
+    };
   },
   computed: {
     selectedEntry() { return this.entries.find(({ id }) => id === this.selected); },
+    successWords() { return this.ui.pairResult.trim().split(/\s+/); },
     openerLabel() {
       const label = `${this.ui.caseLabel} (${this.entries.length})`;
       return this.selectedEntry ? `${label} · ${this.selectedEntry.name}` : label;
@@ -89,16 +105,22 @@ export default {
     for (const animation of this.receiveAnimations) animation.cancel();
   },
   methods: {
-    open() {
+    clearComment() {
       this.comment = null;
+      this.combinationSucceeded = false;
+    },
+    open() {
+      this.clearComment();
       this.opened = true;
       this.$refs.dialog.showModal();
     },
     close() {
+      this.clearComment();
       this.opened = false;
       this.$refs.dialog.close();
     },
     returnFocus() {
+      this.clearComment();
       this.opened = false;
       this.$refs.opener?.focus();
     },
@@ -136,17 +158,19 @@ export default {
     activate(entry, event) {
       if (!this.selectedEntry || this.selected === entry.id) return this.take(entry, event);
       const pair = this.playtest.session.pair;
-      this.comment = pair.includes(this.selected) && pair.includes(entry.id) ? this.ui.pairResult : this.ui.noMatch;
+      this.combinationSucceeded = pair.includes(this.selected) && pair.includes(entry.id);
+      this.comment = this.combinationSucceeded ? null : this.ui.noMatch;
       this.release();
     },
     take(entry, event) {
-      this.comment = null;
+      this.clearComment();
       if (this.selected === entry.id) return this.release();
       this.$emit('select', entry.id);
       if (event.pointerType === 'mouse') this.positionIcon(event);
       else this.pointer = null;
     },
     inspect(entry) {
+      this.combinationSucceeded = false;
       this.comment = this.ui.descriptions[entry.id];
     },
     slotRect() { return this.$refs.icon.getBoundingClientRect(); },
@@ -384,6 +408,20 @@ export default {
 }
 .case-pip img { width: 3rem; flex: none; }
 .case-pip strong { color: #b6f3e5; margin-right: .25rem; }
+.case-success {
+  box-shadow: inset 0 0 0 1px #be9355;
+}
+.case-success-word { color: #ffe0a2; }
+@media (prefers-reduced-motion: no-preference) {
+  .case-success { animation: case-success-glow 900ms ease-out; }
+  .case-success-word { animation: case-success-emphasis 120ms ease-out both; }
+}
+@keyframes case-success-glow {
+  35% { box-shadow: inset 0 0 0 1px #ffe0a2, inset 0 0 .85rem #ffd78b42; }
+}
+@keyframes case-success-emphasis {
+  from { color: #b0b9b4; }
+}
 .held-cursor {
   position: fixed;
   z-index: 9999;
