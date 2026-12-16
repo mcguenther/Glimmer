@@ -79,6 +79,7 @@ async function start(page, label) {
   await expect(page.locator('.door')).toHaveCount(2);
   await expect(toolCase(page)).toHaveCSS('width', '96px');
   await expect(toolCase(page)).toHaveCSS('height', '104px');
+  await expect(page.locator('.briefing')).toHaveCSS('height', '124px');
   await expect(page.locator('.passage')).toBeVisible();
   await expect(page.locator('.passage')).toHaveCSS('background-image', /corridor.*svg/);
   for (const sign of await page.locator('.door span').all()) {
@@ -115,6 +116,7 @@ async function expectRoomInsideViewport(page) {
     const controlsAndScene = document.querySelectorAll('.glimmer-bar button, .glimmer-scene');
     const exit = document.querySelector('.leave-area')?.getBoundingClientRect();
     const bar = document.querySelector('.glimmer-bar').getBoundingClientRect();
+    if (bar.height !== 124) return false;
     if (exit && (exit.height < bar.height * .8 || innerWidth - exit.right > 18)) return false;
     if (bar.top < document.querySelector('.glimmer-scene').getBoundingClientRect().bottom - 1) return false;
     return [...controlsAndScene].every((element) => {
@@ -166,9 +168,9 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await clickSpot(page, consoleBox);
   await expect(page.locator('.guide p')).toHaveCount(0);
   await expectPipBesideText(page);
-  await expect(page.locator('.socket')).toContainText('needs a clean reference tone');
+  await expect(page.locator('.glimmer-subs')).toContainText('needs a clean reference tone');
   await expect(page.locator('.tuning-assist')).toHaveCount(0);
-  await page.locator('.socket button').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(light(page)).toHaveCount(0);
   await leave(page);
   await enter(page, 'Cabinet of Curiosities');
@@ -178,7 +180,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(patch(page, 'quill')).toHaveClass(/\bon\b/);
   await clickItem(page, 'tuning-fork');
   await expect(patch(page, 'tuning-fork')).toHaveClass(/\bon\b/);
-  await expect(page.getByText(/The tuning fork is in the case/)).toBeVisible();
+  await expect(page.locator('.case-count')).toHaveText('0');
   await clickItem(page, 'monocle');
   await expect(page.locator('.case-count')).toHaveText('2');
   await toolCase(page).click();
@@ -190,7 +192,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await monocle.click();
   await expect(page.locator('.case-dialog .held-cursor')).toBeVisible();
   await forkButton(page).click();
-  await expect(page.locator('.case-pip')).toContainText('Through the monocle');
+  await expect(page.locator('.case-success')).toContainText('Through the monocle');
   await expect(page.locator('.held-cursor')).toHaveCount(0);
   await expect(page.locator('.case-item')).toHaveCount(2);
   await page.keyboard.press('Escape');
@@ -271,7 +273,10 @@ test.describe('landscape touch in German', () => {
     await page.locator('.glimmer-bar button[aria-label*="Pip"], .glimmer-bar button[aria-label*="Hilfe"]').first().click();
     await expect(page.getByText(/Pip sucht:.*Stimmgabel/)).toBeVisible();
     await clickItem(page, 'tuning-fork', true);
-    await expect(page.locator('.case-count')).toHaveText('1');
+    await expect(page.locator('.case-count')).toHaveText('0');
+    await clickItem(page, 'monocle', true);
+    await clickItem(page, 'quill', true);
+    await expect(page.locator('.case-count')).toHaveText('2');
     await toolCase(page).tap();
     await page.getByRole('button', { name: /Untersuchen · Silberne/ }).tap();
     await expect(page.locator('.case-pip')).toContainText('Gravur');
@@ -284,19 +289,23 @@ test.describe('landscape touch in German', () => {
     await expect(page.locator('.held-cursor')).toHaveCount(0);
     await page.getByRole('button', { name: 'Zur Szene' }).tap();
     await expect(page.locator('.glimmer-target')).toHaveCount(0);
-    await expect(page.locator('.case-count')).toHaveText('1');
+    await expect(page.locator('.case-count')).toHaveText('2');
     await expect(toolCase(page)).toHaveClass(/has-selection/);
     await startSearch(page);
     await expect(toolCase(page)).not.toHaveClass(/has-selection/);
     await expect(light(page)).toHaveCount(0);
     for (const id of ['folded-map', 'prototype-wing', 'origami-star']) await clickItem(page, id, true);
     await expect(page.locator('.glimmer-uncovered')).toBeVisible();
+    await clickSpot(page, consoleBox, true);
+    await expect(page.locator('.glimmer-subs')).toContainText('Schau im Koffer nach');
+    await expect(page.locator('dialog[open], .installed-part')).toHaveCount(0);
     await toolCase(page).tap();
     await page.getByRole('button', { name: /Nehmen · Silberne/ }).tap();
     await expect(page.locator('.held-cursor')).toHaveCount(0);
     await page.getByRole('button', { name: 'Zur Szene' }).tap();
     await clickSpot(page, consoleBox, true);
     await expect(light(page)).toHaveCount(1);
+    await expect(page.locator('.installed-part img')).toBeVisible();
     await page.locator('.scene-inspect').tap();
     await page.locator('.tuning-assist').tap();
     await expect(page.locator('.console-reaction')).toContainText('Es wackelt');
@@ -318,34 +327,43 @@ test('kept finds fly into the case and can be put back without losing them', asy
   await start(page, 'Start fresh');
   await enter(page, 'Cabinet of Curiosities');
   await clickItem(page, 'monocle');
-  const flyer = page.locator('.glimmer-flyer');
-  await expect(flyer).toHaveCount(1);
-  expect(await page.locator('.case-lid').evaluate((lid) => lid.getAnimations().length)).toBeGreaterThan(0);
-  const distance = await flyer.evaluate((el) => {
-    const animation = el.getAnimations()[0];
-    animation.pause();
-    animation.currentTime = 899;
-    const a = el.getBoundingClientRect();
-    const b = document.querySelector('.case-icon').getBoundingClientRect();
-    return Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2);
-  });
-  expect(distance).toBeLessThan(8);
-  await flyer.evaluate((el) => el.getAnimations()[0].finish());
+  await expect(page.locator('.case-count')).toHaveText('0');
+  await clickItem(page, 'tuning-fork');
+  await clickItem(page, 'quill');
+  const flyer = page.locator('.reward-icon');
+  await expect(page.locator('.reward-shade')).toBeVisible();
+  for (const [index, name] of ['Silver tuning fork', 'Monocle'].entries()) {
+    await expect(page.locator('.reward-feature strong')).toHaveText(name, { ignoreCase: true });
+    await expect(page.locator('.case-count')).toHaveText(String(index));
+    await expect.poll(() => page.locator('.case-lid').evaluate(lid => lid.getAnimations().length)).toBeGreaterThan(0);
+    const distance = await flyer.evaluate(el => {
+      const flight = el.getAnimations().at(-1);
+      flight.pause();
+      flight.currentTime = 709;
+      const a = el.getBoundingClientRect();
+      const b = document.querySelector('.case-icon').getBoundingClientRect();
+      const error = Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2);
+      flight.finish();
+      return error;
+    });
+    expect(distance).toBeLessThan(8);
+    await page.locator('.case-lid').evaluate(lid => lid.getAnimations().forEach(anim => anim.finish()));
+  }
   await expect(flyer).toHaveCount(0);
   await leave(page);
   await toolCase(page).click();
-  await page.locator('.case-item').press('Enter');
+  await page.locator('.case-item').filter({ hasText: 'Monocle' }).press('Enter');
   await expect(toolCase(page)).toHaveClass(/has-selection/);
   await page.getByRole('button', { name: /Put back · Monocle/ }).click();
   await expect(toolCase(page)).not.toHaveClass(/has-selection/);
-  await expect(page.locator('.case-count')).toHaveText('1');
+  await expect(page.locator('.case-count')).toHaveText('2');
 });
 
 test('case artwork and caption stay centered together on tall and wide screens', async ({ page }) => {
   await page.goto('/');
   await start(page, 'Start fresh');
   await enter(page, 'Cabinet of Curiosities');
-  for (const [width, height] of [[1024, 768], [1280, 720], [1920, 1080]]) {
+  for (const [width, height] of [[1024, 768], [1326, 1018], [1280, 720], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     await expectRoomInsideViewport(page);
     await expect(toolCase(page)).toHaveCSS('width', '96px');
@@ -398,7 +416,8 @@ test('tuning resumes after travel and reload, including success before Continue'
   await page.getByRole('button', { name: 'Resume' }).click();
   await open();
   await expect(sliders.first()).toHaveValue('201');
-  await expect(page.locator('.case-count')).toHaveText('0');
+  await expect(page.locator('.case-count')).toHaveText('1');
+  await expect(page.locator('.installed-part img')).toBeVisible();
   for (const [index, value] of ['800', '700', '550'].entries()) await sliders.nth(index).fill(value);
   await expect(page.locator('.console-status')).toHaveText('Tuned');
   await page.reload();

@@ -20,39 +20,38 @@
     </div>
     <ItemList v-if="view.searching" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
-    <ToolCase ref="case" :ui="ui" :entries="view.inventory" :selected="view.selectedInv" @select="view.selectInventory($event)" />
+    <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     <button v-if="view.searching" type="button" class="leave-area" @click="leave">
       <DoorOpen aria-hidden="true" />
       <span>{{ view.room.exitBox ? ui.backRoom : ui.back }}</span>
     </button>
-    <dialog ref="socket" class="socket" :aria-label="ui.look">
-      <AudioLines aria-hidden="true" />
-      <h2 class="font-display">{{ ui.slot }}</h2>
-      <p v-if="spot">{{ game.line(spot.lineWithout).text }}</p>
-      <div class="mt-5 flex flex-wrap justify-center gap-3">
-        <button v-if="spot && view.inventory.some(item => item.id === spot.needs)" class="btn btn-primary min-h-11"
-          @click="insert">{{ ui.insert }}</button>
-        <button class="btn btn-ghost min-h-11" @click="$refs.socket.close()">{{ ui.close }}</button>
-      </div>
-    </dialog>
+    <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
+      :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
     <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
       @change="tune('change', $event)" @assist="tune('assist')" @reset="tune('reset')" @close="open = false" />
   </div>
 </template>
 
 <script>
+import RewardFlight from './RewardFlight.vue';
 import TuningConsole from './TuningConsole.vue';
-import { AudioLines, DoorOpen, Settings, Maximize, Minimize } from 'lucide-vue-next';
+import { DoorOpen, Settings, Maximize, Minimize } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
 import ToolCase from './ToolCase.vue';
 
 export default {
   name: 'AdventureBar',
-  components: { AudioLines, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
+  components: { RewardFlight, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
-  data() { return { open: false, spot: null }; },
+  data() { return { open: false, flying: false, pending: [] }; },
+  mounted() { window.addEventListener('resize', this.finishFlights); },
+  beforeUnmount() {
+    window.removeEventListener('resize', this.finishFlights);
+    clearTimeout(this.rewardTimer);
+  },
   computed: {
+    visibleEntries() { return this.view.inventory.filter(entry => !this.pending.some(item => item.id === entry.id)); },
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
     canHint() { return this.view.searching && this.view.found.length < this.view.listItems.length; },
@@ -61,26 +60,31 @@ export default {
     openConsole(spot) {
       this.view.showToast('', 0);
       if (this.puzzle) this.open = true;
-      else {
-        this.spot = spot;
-        this.$refs.socket.showModal();
-        this.view.say(spot.lineWithout);
-      }
-    },
-    insert() {
-      this.$refs.socket.close();
-      this.view.selectedInv = this.spot.needs;
-      this.view.interact(this.spot);
+      else if (this.view.inventory.some(item => item.id === spot.needs)) {
+        this.view.say(null, { speaker: 'pip', text: this.ui.caseHint });
+      } else this.view.say(spot.lineWithout);
     },
     tune(action, values) {
       if (!this.open || !this.view.store.tune(action, values)) return;
       if (this.puzzle.result) this.view.say(this.game.roomSession.tuning.lineDone);
     },
-    receiveItem(id, kept) {
-      if (!kept) return this.$refs.list?.slotRect(id);
-      const target = this.$refs.case.slotRect();
-      this.$refs.case.receive();
-      return target;
+    listSlot(id) { return this.$refs.list?.slotRect(id); },
+    award(entries) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      this.pending = this.view.inventory.filter(item => entries.some(entry => entry.id === item.id));
+      this.rewardTimer = setTimeout(() => {
+        this.view.showToast('', 0);
+        this.flying = true;
+      }, 900);
+    },
+    land() {
+      this.pending.shift();
+      if (!this.pending.length) this.finishFlights();
+    },
+    finishFlights() {
+      clearTimeout(this.rewardTimer);
+      this.flying = false;
+      this.pending = [];
     },
     leave() {
       this.view.hint = null;
@@ -93,15 +97,7 @@ export default {
 </script>
 
 <style scoped>
-.socket {
-  margin: auto; width: min(90vw, 29rem); text-align: center; padding: 2rem;
-  background: linear-gradient(155deg,#1b3943,#0d212b); border: 1px solid #bc965c;
-  border-radius: 1rem; color: #fff6df; font-size: 1.1rem;
-}
-.socket::backdrop { background: #041019b8; }
-.socket svg { margin: auto; width: 4rem; height: 4rem; color: #85ecde; }
-.socket h2 { font-size: 1.5rem; color: #ffda92; margin-block: .65rem; }
-.instrument-panel { flex: none; max-height: max(124px, 8em); }
+.instrument-panel { flex: none; }
 .switches { display: grid; align-content: center; gap: .25em; }
 .switches button {
   display: grid; place-items: center; width: 44px; height: 44px; color: #b6d9d4;

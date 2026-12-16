@@ -34,6 +34,12 @@
       <img v-if="revealItem" :key="'r-' + revealItem.id" :src="itemAsset(revealItem.id, 'sprite.webp')" alt="" draggable="false"
         class="glimmer-reveal pointer-events-none absolute" :style="boxStyle(revealItem.bbox)" />
       <div v-for="sp in litSpots" :key="'l-' + sp.id" class="glimmer-light pointer-events-none absolute" :style="boxStyle(sp.bbox)"></div>
+      <template v-if="game.roomSession">
+        <div v-for="spot in installed" :key="'part-' + spot.id" class="installed-part pointer-events-none absolute"
+          :style="boxStyle(spot.bbox)">
+          <img :src="spot.icon" :alt="game.itemName(spot.needs)" />
+        </div>
+      </template>
       <!-- The spot where the selected inventory item belongs. -->
       <div v-if="targetSpot" :key="'t-' + targetSpot.id" class="glimmer-target pointer-events-none absolute" :style="boxStyle(targetSpot.bbox)"></div>
       <div v-if="hint" :key="hint.key + hint.level" class="glimmer-hint pointer-events-none absolute rounded-full" :class="'l' + hint.level" :style="hintStyle"></div>
@@ -173,6 +179,12 @@ export default {
     },
     found() { return this.store.found(this.room.id); },
     used() { return this.store.used(this.room.id); },
+    installed() {
+      return this.litSpots.flatMap(spot => {
+        const part = this.store.state.save.consumed.find(entry => entry.by === this.room.id && entry.id === spot.needs);
+        return part ? [{ ...spot, icon: this.game.asset(`rooms/${part.room}/items/${part.id}/icon.webp`) }] : [];
+      });
+    },
     /** Open interaction spot in this room that needs the selected inventory item. */
     targetSpot() {
       if (!this.selectedInv) return null;
@@ -282,9 +294,13 @@ export default {
 
     collect(id, rect) {
       const item = this.room.items.find((it) => it.id === id);
+      const previous = this.game.roomSession && this.store.state.save.inventory;
       if (this.store.markFound(this.room.id, item) === false) return;
       this.game.audio?.sfx('found');
       this.flyToList(item, rect);
+      if (previous && this.store.state.save.inventory.length > previous.length) {
+        this.$refs.tools.award(this.store.state.save.inventory.slice(previous.length));
+      }
       if (this.hint?.key === `item:${id}`) this.hint = null;
       if (this.selectedItem === id) this.selectedItem = null;
       this.showToast(this.game.ui('game.foundToast'));
@@ -374,8 +390,8 @@ export default {
       this.game.audio?.sfx('hint');
     },
 
-    async say(lineId) {
-      const line = this.game.line(lineId);
+    async say(lineId, draft = null) {
+      const line = draft ?? this.game.line(lineId);
       if (!line) return;
       this.closeBubble();
       const token = (this.bubbleToken = (this.bubbleToken ?? 0) + 1);
@@ -383,7 +399,7 @@ export default {
       this.game.audio?.hold('bubble');
       const speech = await speakLine({
         base: this.game.base, lang: this.game.lang, lineId, text: line.text, audio: this.game.audio,
-        hasVoice: Boolean(this.game.mission?.voices?.includes(this.game.lang)),
+        hasVoice: !draft && Boolean(this.game.mission?.voices?.includes(this.game.lang)),
         isCurrent: () => token === this.bubbleToken && document.visibilityState !== 'hidden',
         onTick: (i) => { if (token === this.bubbleToken && this.bubble) this.bubble.active = i; },
       });
@@ -411,9 +427,8 @@ export default {
     /** Sprite flies from the scene to its slot in the list (skipped with reduced motion). */
     flyToList(item, rect) {
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      const kept = Boolean(item.inventory && this.game.roomSession);
       const target = this.game.roomSession
-        ? this.$refs.tools?.receiveItem(item.id, kept)
+        ? this.$refs.tools?.listSlot(item.id)
         : this.$refs.list?.slotRect(item.id);
       if (!target) return;
       const k = rect.width / this.size.w;
@@ -425,13 +440,13 @@ export default {
       img.className = 'glimmer-flyer';
       Object.assign(img.style, { left: `${rect.left + x0 * k}px`, top: `${rect.top + y0 * k}px`, width: `${w}px`, height: `${h}px` });
       document.body.appendChild(img);
-      const dx = target.left + (kept ? target.width / 2 : target.height * 0.55) - (rect.left + x0 * k + w / 2);
+      const dx = target.left + target.height * 0.55 - (rect.left + x0 * k + w / 2);
       const dy = target.top + target.height / 2 - (rect.top + y0 * k + h / 2);
-      const s = Math.min(1, (target.height * (kept ? 0.38 : 0.8)) / Math.max(w, h));
+      const s = Math.min(1, (target.height * 0.8) / Math.max(w, h));
       const anim = img.animate([
         { transform: 'translate(0, 0) scale(1)', opacity: 1 },
         { transform: `translate(${dx * 0.35}px, ${dy * 0.2 - 40}px) scale(${Math.max(s, 1.15)})`, opacity: 1, offset: 0.35 },
-        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: kept ? 0 : 0.9 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.9 },
       ], { duration: 900, easing: 'cubic-bezier(.5,0,.3,1)' });
       this.flyers.add(anim);
       const remove = () => {
