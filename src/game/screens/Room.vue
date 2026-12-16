@@ -13,6 +13,8 @@
         class="absolute inset-0 h-full w-full select-none" draggable="false" />
       <img v-for="it in room.items" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
         class="glimmer-patch pointer-events-none absolute" :class="{ on: isFound(it.id) }" :style="boxStyle(it.patch)" />
+      <div v-if="room.resonance && !isFound(room.resonance.id)" class="echo-light pointer-events-none absolute"
+        :style="boxStyle(room.resonance.bbox)" aria-hidden="true"></div>
       <div v-for="spot in room.covered" :key="spot.id" class="glimmer-shutter pointer-events-none absolute"
         :style="boxStyle(spot.bbox)" aria-hidden="true"></div>
       <div v-if="room.searchFirst && !targetSpot" v-for="spot in availableSpots" :key="spot.id"
@@ -182,7 +184,9 @@ export default {
     installed() {
       return this.litSpots.flatMap(spot => {
         const part = this.store.state.save.consumed.find(entry => entry.by === this.room.id && entry.id === spot.needs);
-        return part ? [{ ...spot, icon: this.game.asset(`rooms/${part.room}/items/${part.id}/icon.webp`) }] : [];
+        if (!part) return [];
+        const icon = this.game.roomSession.attachments?.[spot.id] ?? this.game.asset(`rooms/${part.room}/items/${part.id}/icon.webp`);
+        return [{ ...spot, icon }];
       });
     },
     /** Open interaction spot in this room that needs the selected inventory item. */
@@ -202,7 +206,7 @@ export default {
     size() { return { w: this.room.scene.width, h: this.room.scene.height }; },
     charge() { return helperCharge(this.now, this.lastHintAt, DEFAULT_COOLDOWN_MS); },
     listItems() {
-      return this.room.items.map((it) => ({
+      return (this.room.targets ?? this.room.items).map((it) => ({
         id: it.id, name: this.game.itemName(it.id), found: this.isFound(it.id), key: it.key,
         icon: this.itemAsset(it.id, 'icon.webp'),
       }));
@@ -303,7 +307,10 @@ export default {
       }
       if (this.hint?.key === `item:${id}`) this.hint = null;
       if (this.selectedItem === id) this.selectedItem = null;
-      this.showToast(this.game.ui('game.foundToast'));
+      if (id === this.room.resonance?.id) {
+        this.showToast('', 0);
+        this.say(this.game.roomSession.echo.memory);
+      } else this.showToast(this.game.ui('game.foundToast'));
       if (Math.random() < 0.5) this.bark = this.game.pick(this.game.text.helper?.found);
       this.checkComplete();
     },

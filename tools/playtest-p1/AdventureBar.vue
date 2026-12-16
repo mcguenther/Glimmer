@@ -13,12 +13,14 @@
       </button>
       <img v-else :src="game.helper.image" class="mascot" alt="" />
       <div role="status">
-        <strong>{{ view.roomName }} <span v-if="view.searching"> · {{ view.found.length }}/{{ view.listItems.length }}</span></strong>
+        <strong>{{ view.roomName }} <span v-if="view.searching"> · {{ foundCount }}/{{ view.listItems.length }}</span></strong>
         <p v-if="!view.bubble || view.litSpots.length">{{ view.hintTargetText || playtest.cue }}</p>
         <p v-if="view.selectedInv" class="held">{{ ui.held }} · {{ game.itemName(view.selectedInv) }}</p>
       </div>
     </div>
-    <ItemList v-if="view.searching" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
+    <button v-if="view.room.resonance && playtest.memoryFound" type="button" class="memory-replay"
+      @click="view.say(game.roomSession.echo.memory)"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
+    <ItemList v-else-if="view.searching" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     <button v-if="view.searching" type="button" class="leave-area" @click="leave">
@@ -35,13 +37,13 @@
 <script>
 import RewardFlight from './RewardFlight.vue';
 import TuningConsole from './TuningConsole.vue';
-import { DoorOpen, Settings, Maximize, Minimize } from 'lucide-vue-next';
+import { Music2, DoorOpen, Settings, Maximize, Minimize } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
 import ToolCase from './ToolCase.vue';
 
 export default {
   name: 'AdventureBar',
-  components: { RewardFlight, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
+  components: { Music2, RewardFlight, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
   data() { return { open: false, flying: false, pending: [] }; },
@@ -57,7 +59,8 @@ export default {
     visibleEntries() { return this.view.inventory.filter(entry => !this.pending.some(item => item.id === entry.id)); },
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
-    canHint() { return this.view.searching && this.view.found.length < this.view.listItems.length; },
+    foundCount() { return this.view.listItems.filter(item => item.found).length; },
+    canHint() { return this.view.searching && this.foundCount < this.view.listItems.length; },
   },
   methods: {
     openConsole(spot) {
@@ -68,7 +71,7 @@ export default {
       } else this.view.say(spot.lineWithout);
     },
     tune(action, values) {
-      if (!this.open || !this.view.store.tune(action, values)) return;
+      if (this.open) this.view.store.tune(action, values);
     },
     closeConsole() {
       this.open = false;
@@ -107,6 +110,11 @@ export default {
 
 <style scoped>
 .instrument-panel { flex: none; }
+.memory-replay {
+  display: flex; align-items: center; gap: .6em; align-self: center; padding: 1em;
+  color: #ffda92; background: #10232e; border: 1px solid #bc965c; border-radius: .65em; cursor: pointer;
+}
+.memory-replay:hover { background: #285056; }
 .switches { display: grid; align-content: center; gap: .25em; }
 .switches button {
   display: grid; place-items: center; width: 44px; height: 44px; color: #b6d9d4;

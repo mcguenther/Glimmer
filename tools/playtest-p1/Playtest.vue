@@ -22,7 +22,7 @@
       <details>
         <summary class="cursor-pointer text-muted">{{ ui.checkpoints }}</summary>
         <div class="mt-2 grid grid-cols-2 gap-2">
-          <button v-for="step in ['empty', 'carrying', 'inserted', 'partial']" :key="step" class="btn btn-ghost min-h-11"
+          <button v-for="step in ['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory']" :key="step" class="btn btn-ghost min-h-11"
             :data-checkpoint="step" @click="confirmStart(step)">{{ ui[step === 'empty' ? 'emptyConsole' : step] }}</button>
         </div>
       </details>
@@ -33,7 +33,7 @@
     <Game v-if="location" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session" />
     <section v-else class="hall" :aria-label="ui.hall">
       <div class="passage">
-        <button v-for="id in roomIds" :key="id" class="door" type="button" @click="session.store.visit(id)">
+        <button v-for="id in roomIds" :key="id" class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button" @click="session.store.visit(id)">
           <span>{{ text.rooms[id] }}</span>
         </button>
       </div>
@@ -68,6 +68,7 @@
 
 <script>
 import { markRaw } from 'vue';
+import installedFork from './installed-fork.svg';
 import AdventureBar from './AdventureBar.vue';
 import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
@@ -86,7 +87,7 @@ export default {
     return {
       lang: detectLanguage(navigator.languages),
       roomIds: Object.keys(fixture.rooms),
-      session: { ...fixture, toolbar: markRaw(AdventureBar), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, attachments: { [fixture.goal.interaction]: installedFork }, toolbar: markRaw(AdventureBar), store: checkpoint(fixture, 'start') },
       playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision,
     };
@@ -112,12 +113,16 @@ export default {
       }));
     },
     location() { return this.session.store.state.save.location; },
+    memoryFound() { return this.session.store.found(fixture.echo.room).includes(fixture.echo.item); },
+    echoPending() { return Boolean(this.session.store.state.save.puzzle?.result) && !this.memoryFound; },
     cue() {
       const { room, interaction, needs } = fixture.goal;
       const { store } = this.session;
       const carrying = store.state.save.inventory.some((entry) => entry.id === needs);
       const ready = interactionsAvailable(fixture.rooms[room], store.found(room));
-      if (store.used(room).includes(interaction)) return store.state.save.puzzle?.result ? this.ui.done : this.ui.tune;
+      if (this.memoryFound) return this.ui.done;
+      if (this.echoPending) return this.location === fixture.echo.room ? this.ui.echoCue : this.ui.returnCue;
+      if (store.used(room).includes(interaction)) return this.ui.tune;
       if (!this.location) return carrying ? this.ui.carry : ready ? this.ui.need : this.ui.intro;
       if (this.location !== room) return carrying ? this.ui.returnWith : this.ui.cabinet;
       if (!ready) return store.state.save.searching ? this.ui.search : this.ui.explore;
@@ -203,6 +208,14 @@ export default {
 .door {
   position: absolute; top: 23.333%; left: 12%; width: 22.875%; height: 57.222%;
   border-radius: 22% 22% 4% 4%; cursor: pointer; transition: box-shadow .18s;
+}
+.door.resonating {
+  box-shadow: inset 0 0 2.5cqw #f7bd5977, 0 0 1.4cqw #f7bd5966;
+  outline: 2px solid #ffd88b;
+}
+.door.resonating::after {
+  content: '♫'; position: absolute; top: 26%; left: 44%; color: #ffe4a3;
+  font-size: 3cqw; text-shadow: 0 0 .45em #ffae48, 0 2px 3px #20150a;
 }
 .door + .door { left: 65.125%; }
 .door:hover, .door:focus-visible { box-shadow: inset 0 0 3cqw #91ffeb99, 0 0 1.4cqw #a9fbf988; outline: 2px solid #ffdc97; }

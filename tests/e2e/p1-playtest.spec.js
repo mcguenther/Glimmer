@@ -176,6 +176,9 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await enter(page, 'Cabinet of Curiosities');
 
   await expect(page.locator('.glimmer-patch')).toHaveCount(3);
+  await clickItem(page, 'music-box-key');
+  await expect(page.locator('.echo-light, .memory-replay')).toHaveCount(0);
+  await expect(page.locator('.finds')).not.toContainText('Winding key');
   await clickItem(page, 'quill');
   await expect(patch(page, 'quill')).toHaveClass(/\bon\b/);
   await clickItem(page, 'tuning-fork');
@@ -225,7 +228,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.glimmer-subs')).toHaveCount(0);
   await expect(page.locator('.tuning-console')).toHaveCount(0);
   await expect(page.locator('.glimmer-subs')).toContainText('It still wobbles');
-  await expect(page.locator('.guide')).toContainText('The ship has its pitch back');
+  await expect(page.locator('.guide')).toContainText('echoing in the Cabinet');
   await page.screenshot({ path: '/tmp/glimmer-p1-en.png' });
   await leave(page);
   await enter(page, 'Cabinet of Curiosities');
@@ -312,7 +315,17 @@ test.describe('landscape touch in German', () => {
     await page.locator('.tuning-assist').tap();
     await expect(page.locator('.tuning-console')).toHaveCount(0);
     await expect(page.locator('.glimmer-subs')).toContainText('Es wackelt');
-    await expect(page.getByText('Das Schiff hat seinen Ton wieder! Für heute ist unsere Arbeit getan.')).toBeVisible();
+    await expect(page.locator('.guide')).toContainText('Das Lied klingt im Kuriositätenkabinett nach');
+    await leave(page);
+    await expect(page.locator('.door.resonating')).toHaveCount(1);
+    await enter(page, 'Kuriositätenkabinett');
+    await expect(page.locator('.finds button')).toHaveCount(1);
+    await expect(page.locator('.guide')).toContainText('0/1');
+    await page.locator('.pip').tap();
+    await expect(page.locator('.guide')).toContainText('Aufziehschlüssel');
+    await clickItem(page, 'music-box-key', true);
+    await expect(page.locator('.glimmer-subs')).toContainText('Vor zweihundert Jahren');
+    await expect(page.locator('.echo-light')).toHaveCount(0);
     await expectPipBesideText(page);
     await page.screenshot({ path: '/tmp/glimmer-p1-de.png' });
     await page.reload();
@@ -425,6 +438,11 @@ test('tuning resumes after travel and reload, including success before Continue'
   await expect(page.locator('.console-status')).toHaveText('Tuned');
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(page.locator('.glimmer-subs')).toContainText('It still wobbles');
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(page.locator('.glimmer-scene')).toBeVisible();
+  await expect(page.locator('.glimmer-subs')).toHaveCount(0);
   await open();
   await expect(sliders.first()).toBeDisabled();
   await expect(page.locator('.console-status')).toHaveText('Tuned');
@@ -448,4 +466,28 @@ test('incompatible preview data stays intact until a fresh start is confirmed', 
   expect(await page.evaluate(key => sessionStorage.getItem(key), key)).toBe('{"version":0}');
   await start(page, 'Start fresh');
   expect(await page.evaluate(() => sessionStorage.getItem('another-run'))).toBe('untouched');
+});
+
+test('echo survives travel, then the memory can be replayed without granting another item', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('summary').click();
+  await page.locator('[data-checkpoint=echo]').click();
+  await page.locator('dialog[open] .btn-primary').click();
+  await expect(page.locator('.echo-light')).toBeVisible();
+  await leave(page);
+  await expect(page.locator('.door.resonating')).toContainText('Cabinet');
+  await enter(page, 'Cabinet of Curiosities');
+  await expect(page.locator('.glimmer-patch.on')).toHaveCount(3);
+  await expect(page.locator('.finds button')).toHaveCount(1);
+  await clickItem(page, 'music-box-key');
+  await expect(page.locator('.glimmer-subs')).toContainText('Two hundred years ago');
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(page.locator('.glimmer-patch.on')).toHaveCount(4);
+  await expect(page.locator('.echo-light, .glimmer-subs')).toHaveCount(0);
+  await page.locator('.memory-replay').click();
+  await expect(page.locator('.glimmer-subs')).toContainText('Two hundred years ago');
+  await expect(page.locator('.case-count')).toHaveText('1');
+  await leave(page);
+  await expect(page.locator('.door.resonating')).toHaveCount(0);
 });
