@@ -185,7 +185,7 @@ export default {
 
 <style scoped>
 .launch { background: linear-gradient(#071a24a8, #071a24d9), url('./corridor.svg') center / cover; }
-.briefing { align-items: center; height: clamp(110px, 15vh, 156px); padding-inline: 1.3vw; }
+.briefing { align-items: center; height: 124px; padding-inline: 1.3vw; }
 .briefing img { flex: none; }
 .briefing strong { color: #85ecde; }
 .briefing div[role=status] { flex: 1; text-wrap: pretty; }

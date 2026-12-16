@@ -47,7 +47,7 @@ export function roomLayout(w, h, { coarse = false, bottomOnly = false, crop = {}
   const fit = (mode) => {
     let vw = Math.min(w, h * SCENE_RATIO), res;
     for (let i = 0; i < 20; i++) {
-      const base = barBase(mode, vw, coarse);
+      const base = bottomOnly ? BAR_TOUCH_PX.bottom : barBase(mode, vw, coarse);
       const view = mode === 'bottom' ? { w, h: h - base } : { w: w - base, h };
       const imgW = Math.max(0, Math.min(view.w / (1 - cx), (view.h * SCENE_RATIO) / (1 - cy)));
       const imgH = imgW / SCENE_RATIO;
@@ -79,8 +79,9 @@ export function roomLayout(w, h, { coarse = false, bottomOnly = false, crop = {}
   const fontPx = fontFor(Math.min(sceneW, sceneH * SCENE_RATIO));
   const base = barBase(mode, sceneW, coarse);
   if (mode === 'bottom') {
-    // The bar takes all remaining height, so nothing is left black above or below.
-    const barH = Math.floor(Math.max(base, h - sceneH));
+    // A persistent adventure toolbar stays the same size across rooms. The scene
+    // column fills the remaining space with the existing blurred extension.
+    const barH = bottomOnly ? BAR_TOUCH_PX.bottom : Math.floor(Math.max(base, h - sceneH));
     return { mode, sceneW, sceneH, imgW, imgH, offsetX, offsetY, barW: Math.floor(w), barH, stageW: Math.floor(w), stageH: Math.max(Math.floor(h), sceneH + barH), fontPx };
   }
   const barW = Math.floor(Math.max(base, w - sceneW));
