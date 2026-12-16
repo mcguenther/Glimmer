@@ -30,7 +30,7 @@ export default {
     };
     this.animations = [];
     const play = (element, frames, duration) => {
-      const animation = element.animate(frames, { duration, fill: 'both', easing: 'ease-in-out' });
+      const animation = element.animate(frames, { duration: duration * 1.5, fill: 'both', easing: 'ease-in-out' });
       this.animations.push(animation);
       return animation.finished;
     };

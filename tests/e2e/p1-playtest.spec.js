@@ -222,7 +222,9 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.tuning-console')).toBeVisible();
   await page.locator('.tuning-assist').click();
   await expect(page.locator('.console-status')).toHaveText('Tuned by Pip');
-  await page.locator('.tuning-close').click();
+  await expect(page.locator('.glimmer-subs')).toHaveCount(0);
+  await expect(page.locator('.tuning-console')).toHaveCount(0);
+  await expect(page.locator('.glimmer-subs')).toContainText('It still wobbles');
   await expect(page.locator('.guide')).toContainText('The ship has its pitch back');
   await page.screenshot({ path: '/tmp/glimmer-p1-en.png' });
   await leave(page);
@@ -308,8 +310,8 @@ test.describe('landscape touch in German', () => {
     await expect(page.locator('.installed-part img')).toBeVisible();
     await page.locator('.scene-inspect').tap();
     await page.locator('.tuning-assist').tap();
-    await expect(page.locator('.console-reaction')).toContainText('Es wackelt');
-    await page.locator('.tuning-close').tap();
+    await expect(page.locator('.tuning-console')).toHaveCount(0);
+    await expect(page.locator('.glimmer-subs')).toContainText('Es wackelt');
     await expect(page.getByText('Das Schiff hat seinen Ton wieder! Für heute ist unsere Arbeit getan.')).toBeVisible();
     await expectPipBesideText(page);
     await page.screenshot({ path: '/tmp/glimmer-p1-de.png' });
@@ -339,7 +341,8 @@ test('kept finds fly into the case and can be put back without losing them', asy
     const distance = await flyer.evaluate(el => {
       const flight = el.getAnimations().at(-1);
       flight.pause();
-      flight.currentTime = 709;
+      if (flight.effect.getTiming().duration !== 1065) throw new Error('Unexpected flight duration');
+      flight.currentTime = 1064;
       const a = el.getBoundingClientRect();
       const b = document.querySelector('.case-icon').getBoundingClientRect();
       const error = Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2);

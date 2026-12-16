@@ -32,6 +32,11 @@ export function createRoomSession(rooms, { goal, tuning } = {}) {
     tune(action, values) {
       return Boolean(tuning) && update(tune(state.save, goal, tuning, action, values));
     },
+    acknowledgeTuning() {
+      const { save } = state;
+      if (!save.puzzle?.result || save.announced || save.location !== goal.room) return false;
+      return update({ ...save, announced: true });
+    },
     setSettings(patch) { state.settings = normalizeSettings({ ...state.settings, ...patch }); },
     reset() { state.selected = null; state.inspected = null; state.save = emptyRoomVisit(); },
   };

@@ -178,7 +178,7 @@ export default {
       for (const animation of this.receiveAnimations) animation.cancel();
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-      const timing = { duration: 900, easing: 'ease-in-out' };
+      const timing = { duration: 1350, easing: 'ease-in-out' };
       this.receiveAnimations = [
         this.$refs.lid.animate([
           { transform: 'rotateX(0)' },

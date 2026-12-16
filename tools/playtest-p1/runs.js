@@ -62,6 +62,7 @@ export function restore(fixture, revision, raw) {
     install(store, fixture);
     const { result, values } = save.puzzle;
     requireStep(store.tune(result === 'assisted' ? 'assist' : 'change', values), 'values');
+    if (save.announced) requireStep(store.acknowledgeTuning(), 'announcement');
     store.leave();
   }
   if (save.location !== null) {

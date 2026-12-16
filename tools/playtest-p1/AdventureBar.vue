@@ -28,7 +28,7 @@
     <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
       :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
     <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
-      @change="tune('change', $event)" @assist="tune('assist')" @reset="tune('reset')" @close="open = false" />
+      @change="tune('change', $event)" @assist="tune('assist')" @reset="tune('reset')" @close="closeConsole" />
   </div>
 </template>
 
@@ -45,7 +45,10 @@ export default {
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
   data() { return { open: false, flying: false, pending: [] }; },
-  mounted() { window.addEventListener('resize', this.finishFlights); },
+  mounted() {
+    window.addEventListener('resize', this.finishFlights);
+    this.announceResult();
+  },
   beforeUnmount() {
     window.removeEventListener('resize', this.finishFlights);
     clearTimeout(this.rewardTimer);
@@ -66,7 +69,13 @@ export default {
     },
     tune(action, values) {
       if (!this.open || !this.view.store.tune(action, values)) return;
-      if (this.puzzle.result) this.view.say(this.game.roomSession.tuning.lineDone);
+    },
+    closeConsole() {
+      this.open = false;
+      this.$nextTick(this.announceResult);
+    },
+    announceResult() {
+      if (this.view.store.acknowledgeTuning()) this.view.say(this.game.roomSession.tuning.lineDone);
     },
     listSlot(id) { return this.$refs.list?.slotRect(id); },
     award(entries) {

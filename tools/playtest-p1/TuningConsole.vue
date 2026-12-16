@@ -20,11 +20,6 @@
         @change="$emit('change', $event)" />
     </div>
 
-    <div v-if="puzzle.result && reaction" class="console-reaction" role="status">
-      <strong>{{ game.speakerName(reaction.speaker) }}</strong>
-      <p>{{ reaction.text }}</p>
-    </div>
-
     <footer class="console-actions">
       <button v-if="!puzzle.result" type="button" class="tuning-assist" @click="$emit('assist')">
         <img :src="game.helper.image" alt="" />
@@ -94,17 +89,26 @@ export default {
   },
   computed: {
     ui() { return text[this.game.lang] ?? text.en; },
-    reaction() { return this.game.line(this.game.roomSession.tuning.lineDone); },
   },
   watch: {
     'puzzle.result'(result) {
-      if (result) this.$nextTick(() => this.$refs.close?.focus());
+      if (!result) return;
+      this.$nextTick(() => this.$refs.close?.focus());
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) {
+        this.$refs.dialog.animate([
+          { opacity: 1, transform: 'scale(1)', offset: .8 },
+          { opacity: 0, transform: 'scale(.98)' },
+        ], { duration: 1400, easing: 'ease-out' });
+      }
+      this.finishTimer = setTimeout(() => this.$refs.dialog.close(), reduced ? 850 : 1400);
     },
   },
   mounted() {
     this.$refs.dialog.showModal();
   },
   beforeUnmount() {
+    clearTimeout(this.finishTimer);
     this.$refs.dialog.close();
   },
 };
@@ -227,13 +231,6 @@ export default {
   cursor: pointer;
 }
 .console-tuning :deep(input:disabled) { cursor: default; }
-.console-reaction {
-  margin-top: .6rem;
-  padding: .42rem .7rem;
-  border-inline-start: 2px solid #d5ab73;
-  background: #12282e;
-}
-.console-reaction strong { color: #ffda92; font-size: .86rem; }
 .console-actions {
   display: flex;
   flex-wrap: wrap;
@@ -281,6 +278,5 @@ export default {
   .console-tuning :deep(.grid-cols-3) { grid-area: 1 / 2 / span 2; grid-template-columns: minmax(0, 1fr); gap: .25rem; }
   .console-tuning :deep(label) { grid-template-columns: minmax(5.4rem, 31%) minmax(0, 1fr); align-items: center; padding: 0 .55rem; }
   .console-actions { grid-column: 1 / -1; }
-  .console-reaction + .console-actions { grid-column: 2; align-self: center; margin-inline-start: .65rem; }
 }
 </style>
