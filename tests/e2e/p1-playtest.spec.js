@@ -166,7 +166,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.scene-door')).toBeVisible();
   await expect(page.locator('.glimmer-light, .glimmer-reveal')).toHaveCount(0);
   await clickSpot(page, consoleBox);
-  await expect(page.locator('.guide p')).toHaveCount(0);
+  await expect(page.locator('.objective')).toHaveText('Look for the tuning fork in the Cabinet.');
   await expectPipBesideText(page);
   await expect(page.locator('.glimmer-subs')).toContainText('needs a clean reference tone');
   await expect(page.locator('.tuning-assist')).toHaveCount(0);
@@ -228,7 +228,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.glimmer-subs')).toHaveCount(0);
   await expect(page.locator('.tuning-console')).toHaveCount(0);
   await expect(page.locator('.glimmer-subs')).toContainText('It still wobbles');
-  await expect(page.locator('.guide')).toContainText('echoing in the Cabinet');
+  await expect(page.locator('.guide')).toContainText('Follow the echo to the Cabinet');
   await page.screenshot({ path: '/tmp/glimmer-p1-en.png' });
   await leave(page);
   await enter(page, 'Cabinet of Curiosities');
@@ -315,7 +315,7 @@ test.describe('landscape touch in German', () => {
     await page.locator('.tuning-assist').tap();
     await expect(page.locator('.tuning-console')).toHaveCount(0);
     await expect(page.locator('.glimmer-subs')).toContainText('Es wackelt');
-    await expect(page.locator('.guide')).toContainText('Das Lied klingt im Kuriositätenkabinett nach');
+    await expect(page.locator('.guide')).toContainText('Folge dem Echo ins Kuriositätenkabinett.');
     await leave(page);
     await expect(page.locator('.door.resonating')).toHaveCount(1);
     await enter(page, 'Kuriositätenkabinett');
@@ -490,4 +490,36 @@ test('echo survives travel, then the memory can be replayed without granting ano
   await expect(page.locator('.case-count')).toHaveText('1');
   await leave(page);
   await expect(page.locator('.door.resonating')).toHaveCount(0);
+});
+
+test('entry dialogue leaves a short task and only repeats on a fresh run', async ({ page }) => {
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  const speech = page.locator('.glimmer-subs');
+  const objective = page.locator('.objective');
+  const request = page.waitForRequest(/cabinet-enter\.pip-order\.mp3/);
+  await enter(page, 'Cabinet of Curiosities');
+  await request;
+  await expect(speech).toContainText('Everything has moved overnight');
+  await expect(objective).toHaveText('Find the three objects.');
+  await clickItem(page, 'quill');
+  await expect(speech).toHaveCount(0);
+  await leave(page);
+  await enter(page, 'Cabinet of Curiosities');
+  await expect(speech).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(objective).toHaveText('Find the three objects.');
+  await expect(speech).toHaveCount(0);
+  await leave(page);
+  await enter(page, 'The Core');
+  await expect(speech).toContainText('My heart');
+  await expect(objective).toHaveText('Inspect the cover.');
+  await startSearch(page);
+  await expect(speech).toContainText('Three loose things');
+  await expect(objective).toHaveText('Clear the three objects off the cover.');
+  await leave(page);
+  await start(page, 'Start fresh');
+  await enter(page, 'Cabinet of Curiosities');
+  await expect(speech).toContainText('Everything has moved overnight');
 });
