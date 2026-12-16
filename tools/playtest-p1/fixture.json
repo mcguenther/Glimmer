@@ -10,7 +10,8 @@
       "interactions": [],
       "keep": [
         "monocle"
-      ]
+      ],
+      "rewardOnComplete": true
     },
     "core": {
       "searchFirst": true,
@@ -51,11 +52,11 @@
       "search": "Three loose things are jamming the cover. Help me tidy up?",
       "blocked": "The cover is stuck. Clear the items on the list first.",
       "uncovered": "Free at last! What does the song console have to say?",
-      "cabinet": "The tuning fork for the ship is here somewhere. And my monocle … in case you happen to see it.",
-      "returnWith": "The tuning fork is in the case. Will it give the ship its pitch back?",
+      "cabinet": "Help me find all three things. Then we’ll pack what we need for the console.",
+      "returnWith": "The tuning fork and monocle are in the case. Back to the song console in the Core!",
       "carry": "The song console in the Core is waiting.",
       "need": "My last clear note? I left it in the cabinet.",
-      "use": "The cover is open. The tuning fork is in the case.",
+      "use": "Take the tuning fork from the case and use it on the console.",
       "caseLabel": "Tool case",
       "take": "Take",
       "inspect": "Examine",
@@ -89,8 +90,8 @@
       "partial": "Partly tuned song",
       "replace": "Replace the current run in this tab?",
       "openConsole": "Tune the song",
-      "slot": "The socket is empty.",
-      "insert": "Insert tuning fork"
+      "caseHint": "We already have the fork! Look in the case and try it on the console.",
+      "reward": "For the tool case"
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -110,11 +111,11 @@
       "search": "Drei lose Teile blockieren die Klappe. Hilfst du mir beim Aufräumen?",
       "blocked": "Die Klappe klemmt noch. Räume zuerst die Teile auf der Liste weg.",
       "uncovered": "Endlich frei! Was hat die Liedkonsole uns zu sagen?",
-      "cabinet": "Hier liegt irgendwo die Stimmgabel für das Schiff. Und mein Monokel … falls du das zufällig siehst.",
-      "returnWith": "Die Stimmgabel ist im Koffer. Ob das Schiff damit seinen Ton wiederfindet?",
+      "cabinet": "Hilf mir, die drei Dinge zu finden. Danach packen wir ein, was wir für die Konsole brauchen.",
+      "returnWith": "Stimmgabel und Monokel sind im Koffer. Zurück zur Liedkonsole im Kern!",
       "carry": "Die Liedkonsole im Kern wartet schon.",
       "need": "Mein letzter klarer Ton? Den habe ich im Kabinett gelassen.",
-      "use": "Die Klappe ist offen. Die Stimmgabel liegt im Koffer.",
+      "use": "Die Stimmgabel liegt im Koffer. Nimm sie heraus und setze sie an der Konsole ein.",
       "caseLabel": "Koffer",
       "take": "Nehmen",
       "inspect": "Untersuchen",
@@ -148,8 +149,8 @@
       "partial": "Lied teilweise gestimmt",
       "replace": "Den aktuellen Spielstand in diesem Tab ersetzen?",
       "openConsole": "Lied stimmen",
-      "slot": "Die Fassung ist leer.",
-      "insert": "Stimmgabel einsetzen"
+      "caseHint": "Die Stimmgabel haben wir schon! Schau im Koffer nach und probier sie an der Konsole aus.",
+      "reward": "Für den Koffer"
     }
   },
   "pair": [

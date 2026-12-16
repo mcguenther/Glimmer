@@ -20,7 +20,9 @@ export function checkpoint(fixture, step) {
   requireStep(['empty', 'carrying', 'inserted', 'partial'].includes(step), 'checkpoint');
   if (step !== 'empty') {
     const source = Object.values(rooms).find((room) => room.items.some(i => i.id === goal.needs));
-    requireStep(source && store.visit(source.id) && store.markFound(source.id, { id: goal.needs }), 'collect');
+    requireStep(source && store.visit(source.id), 'source');
+    for (const item of source.items) requireStep(store.markFound(source.id, item), 'collect');
+    requireStep(store.state.save.inventory.some(entry => entry.id === goal.needs), 'reward');
     store.leave();
   }
   requireStep(store.visit(goal.room), 'visit');

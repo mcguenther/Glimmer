@@ -29,12 +29,18 @@ export function findRoomItem(state, rooms, roomId, itemId) {
 
   const item = room.items.find((entry) => entry.id === itemId);
   const nextFound = [...found, itemId];
-  const known = [...state.inventory, ...state.consumed].some((entry) => entry.id === itemId);
+  // A completed search can grant several keepsakes in one atomic transition.
+  const rewards = room.rewardOnComplete
+    ? (allItemsFound(room, nextFound) ? room.items : [])
+    : [item];
+  const known = new Set([...state.inventory, ...state.consumed].map(entry => entry.id));
+  const grants = rewards.filter(entry => entry.inventory && !known.has(entry.id))
+    .map(entry => ({ room: roomId, id: entry.id }));
   return {
     ...state,
     searching: !room.exitBox || !allItemsFound(room, nextFound),
     found: { ...state.found, [roomId]: nextFound },
-    inventory: item.inventory && !known ? [...state.inventory, { room: roomId, id: itemId }] : state.inventory,
+    inventory: grants.length ? [...state.inventory, ...grants] : state.inventory,
   };
 }
 

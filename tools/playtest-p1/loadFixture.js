@@ -46,7 +46,7 @@ export function loadFixture(publicDir, definition) {
     const activeItems = selected.map((item) => keep.includes(item) ? { ...item, inventory: true } : item);
     const exitBox = selection.exit ? select(room.interactions, [selection.exit], path)[0].bbox : null;
     const activeSpots = select(room.interactions ?? [], selection.interactions, path);
-    rooms[roomId] = { id: room.id, scene: room.scene, exitBox, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
+    rooms[roomId] = { id: room.id, scene: room.scene, exitBox, rewardOnComplete: Boolean(selection.rewardOnComplete), items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
     if (room.id !== roomId) throw new Error(`${path}: expected room ${roomId}`);
 
     include(`${roomFolder}/scene.webp`);

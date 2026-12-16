@@ -46,3 +46,18 @@ describe('tuning in an isolated visit', () => {
     expect(() => loadFixture('public', { ...definition, tuning: { ...tuning, type: 'unknown' } })).toThrow();
   });
 });
+
+it('holds keepsakes until the last find, even after leaving and resuming', () => {
+  const store = checkpoint(fixture, 'start');
+  store.visit('cabinet');
+  for (const id of ['tuning-fork', 'monocle']) store.markFound('cabinet', { id });
+  store.leave();
+  const next = resume(store);
+  expect(next.state.save.inventory).toEqual([]);
+  next.visit('cabinet');
+  next.markFound('cabinet', { id: 'quill' });
+  next.leave();
+  next.visit('cabinet');
+  expect(next.markFound('cabinet', { id: 'quill' })).toBe(false);
+  expect(resume(next).state.save.inventory.map(i => i.id)).toEqual(['tuning-fork', 'monocle']);
+});
