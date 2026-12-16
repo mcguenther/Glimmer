@@ -12,10 +12,22 @@ const light = (page) => page.locator('.glimmer-light');
 const patch = (page, id) => page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`);
 const forkButton = (page) => page.locator('.case-item').filter({ hasText: /tuning fork|Stimmgabel/i });
 const toolCase = (page) => page.locator('.tool-case');
+async function carryOutside(page) {
+  const box = await page.locator('.case-dialog').boundingBox();
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x - 12, y);
+  await expect(page.locator('.case-dialog')).toBeVisible();
+  await page.mouse.move(box.x - 48, y);
+  await expect(page.locator('.case-dialog')).not.toBeVisible();
+  await expect(page.locator('.held-cursor')).toBeVisible();
+  const icon = await page.locator('.held-cursor').boundingBox();
+  expect(Math.abs(icon.x - (box.x - 48))).toBeLessThan(16);
+}
+
 async function selectFork(page) {
   await toolCase(page).click();
   await forkButton(page).click();
-  await expect(page.locator('.case-dialog')).not.toBeVisible();
+  await carryOutside(page);
 }
 
 async function startSearch(page) {
@@ -154,19 +166,31 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await clickItem(page, 'monocle');
   await expect(page.locator('.case-count')).toHaveText('2');
   await toolCase(page).click();
-  await forkButton(page).hover();
-  await expect(forkButton(page).locator('.case-mouse-hints')).toHaveCSS('opacity', '1');
+  const monocle = page.locator('.case-item').filter({ hasText: /Monocle/ });
+  await expect(page.getByRole('button', { name: /Take · Silver/ })).toBeVisible();
   await forkButton(page).click({ button: 'right' });
-  await expect(page.locator('.case-detail')).toContainText('musical note');
-  await page.locator('.case-back').click();
-  await page.locator('.case-item').filter({ hasText: /Monocle/ }).click();
-  await expect(page.getByText(/doesn’t fit here/)).toBeVisible();
-
+  await expect(page.locator('.case-pip')).toContainText('tiny engraving');
+  await expect(page.locator('.case-item')).toHaveCount(2);
+  await monocle.click();
+  await expect(page.locator('.case-dialog .held-cursor')).toBeVisible();
+  await forkButton(page).click();
+  await expect(page.locator('.case-pip')).toContainText('Through the monocle');
+  await expect(page.locator('.held-cursor')).toHaveCount(0);
+  await expect(page.locator('.case-item')).toHaveCount(2);
+  await page.keyboard.press('Escape');
   await leave(page);
   await enter(page, 'The Core');
+  await selectFork(page);
+  await clickScene(page, .25, .3);
+  await expect(page.locator('.held-cursor, .glimmer-target')).toHaveCount(0);
+  await expect(page.locator('.case-count')).toHaveText('2');
+  await toolCase(page).click();
+  await monocle.click();
+  await carryOutside(page);
   await clickSpot(page, consoleBox);
   await expect(light(page)).toHaveCount(0);
   await expect(page.getByText(/doesn’t respond/)).toBeVisible();
+  await expect(page.locator('.held-cursor')).toHaveCount(0);
   await selectFork(page);
   await expect(page.locator('.glimmer-target')).toHaveCount(1);
   await clickSpot(page, consoleBox);
@@ -228,19 +252,26 @@ test.describe('landscape touch in German', () => {
     await expect(page.locator('.case-count')).toHaveText('1');
     await toolCase(page).tap();
     await page.getByRole('button', { name: /Untersuchen · Silberne/ }).tap();
-    await expect(page.locator('.case-detail')).toContainText('Gravur');
+    await expect(page.locator('.case-pip')).toContainText('Gravur');
     await page.keyboard.press('Escape');
     await leave(page);
     await enter(page, 'Der Kern');
-    await selectFork(page);
+    await toolCase(page).tap();
+    await page.getByRole('button', { name: /Nehmen · Silberne/ }).tap();
+    await expect(page.locator('.held-cursor')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Zur Szene' }).tap();
     await expect(page.locator('.glimmer-target')).toHaveCount(0);
     await expect(page.locator('.case-count')).toHaveText('1');
-    await expect(toolCase(page)).not.toHaveClass(/has-selection/);
+    await expect(toolCase(page)).toHaveClass(/has-selection/);
     await startSearch(page);
+    await expect(toolCase(page)).not.toHaveClass(/has-selection/);
     await expect(light(page)).toHaveCount(0);
     for (const id of ['folded-map', 'prototype-wing', 'origami-star']) await clickItem(page, id, true);
     await expect(page.locator('.glimmer-uncovered')).toBeVisible();
-    await selectFork(page);
+    await toolCase(page).tap();
+    await page.getByRole('button', { name: /Nehmen · Silberne/ }).tap();
+    await expect(page.locator('.held-cursor')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Zur Szene' }).tap();
     await clickSpot(page, consoleBox, true);
     await expect(light(page)).toHaveCount(1);
     await expect(page.getByText('Das Schiff hat seinen Ton wieder! Für heute ist unsere Arbeit getan.')).toBeVisible();
@@ -277,8 +308,25 @@ test('kept finds fly into the case and can be put back without losing them', asy
   await toolCase(page).click();
   await page.locator('.case-item').press('Enter');
   await expect(toolCase(page)).toHaveClass(/has-selection/);
-  await toolCase(page).click();
   await page.getByRole('button', { name: /Put back · Monocle/ }).click();
   await expect(toolCase(page)).not.toHaveClass(/has-selection/);
   await expect(page.locator('.case-count')).toHaveText('1');
+});
+
+test('case artwork and caption stay centered together on tall and wide screens', async ({ page }) => {
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  await enter(page, 'Cabinet of Curiosities');
+  for (const [width, height] of [[1024, 768], [1280, 720], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await expectRoomInsideViewport(page);
+    const gaps = await toolCase(page).evaluate((button) => {
+      const bounds = button.getBoundingClientRect();
+      const top = button.querySelector('.case-handle').getBoundingClientRect().top - bounds.top;
+      const bottom = bounds.bottom - button.querySelector('.case-caption').getBoundingClientRect().bottom;
+      return { top, bottom, height: bounds.height };
+    });
+    expect(Math.abs(gaps.top - gaps.bottom)).toBeLessThan(10);
+    expect(gaps.top).toBeLessThan(gaps.height * .25);
+  }
 });
