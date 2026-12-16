@@ -1,4 +1,5 @@
 import { readFileSync, statSync } from 'node:fs';
+import { validTuning } from '../../src/engine/visitTuning.js';
 import { join } from 'node:path';
 
 function readJson(path) {
@@ -28,6 +29,8 @@ export function loadFixture(publicDir, definition) {
 
   const manifestPath = source('mission.json');
   const { id, theme, helper, cast, voices } = readJson(manifestPath);
+  const { tuning } = definition;
+  if (!validTuning(tuning)) throw new Error('fixture.json: invalid tuning configuration');
   const rooms = {};
   const items = new Map();
   const interactions = [];
@@ -37,6 +40,7 @@ export function loadFixture(publicDir, definition) {
     const roomFolder = `rooms/${roomId}`;
     const path = source(`${roomFolder}/room.json`);
     const room = readJson(path);
+    if (roomId === definition.goal.room && room.minigame?.type !== tuning.type) throw new Error(`${path}: expected tuning`);
     const selected = select(room.items, selection.items, path);
     const keep = select(selected, selection.keep ?? [], path);
     const activeItems = selected.map((item) => keep.includes(item) ? { ...item, inventory: true } : item);
@@ -86,7 +90,7 @@ export function loadFixture(publicDir, definition) {
     const text = readJson(path);
     const lines = {};
     for (const { spot } of interactions) {
-      for (const lineId of [spot.lineWithout, spot.lineDone]) {
+      for (const lineId of [spot.lineWithout, spot.lineDone, tuning.lineDone]) {
         if (!text.lines[lineId]) throw new Error(`${path}: missing line ${lineId}`);
         lines[lineId] = text.lines[lineId];
         if (voices?.includes(lang)) {
@@ -116,7 +120,7 @@ export function loadFixture(publicDir, definition) {
     assets,
     fixture: {
       mission: { id, theme, helper, cast, voices, music: { tracks: definition.music } },
-      rooms, pair, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
+      rooms, pair, tuning, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };
 }

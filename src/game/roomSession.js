@@ -1,9 +1,10 @@
+import { installTuning, tune } from '../engine/visitTuning.js';
 import { reactive } from 'vue';
 import { emptyRoomVisit, enterSearch, leaveArea, findRoomItem, useRoomItem, visitRoom } from '../engine/roomVisit.js';
 import { defaultSettings, normalizeSettings } from '../engine/save.js';
 
 /** In-memory room visits with the state interface used by Room and SettingsDialog. */
-export function createRoomSession(rooms) {
+export function createRoomSession(rooms, { goal, tuning } = {}) {
   const state = reactive({ selected: null, inspected: null, save: emptyRoomVisit(), settings: defaultSettings() });
   const update = (next) => {
     if (next === state.save) return false;
@@ -24,7 +25,12 @@ export function createRoomSession(rooms) {
     visit(roomId) { return update(visitRoom(state.save, rooms, roomId)); },
     markFound(roomId, item) { return update(findRoomItem(state.save, rooms, roomId, item?.id)); },
     useInteraction(roomId, interaction, selectedItemId) {
-      return update(useRoomItem(state.save, rooms, roomId, interaction?.id, selectedItemId));
+      const next = useRoomItem(state.save, rooms, roomId, interaction?.id, selectedItemId);
+      if (next === state.save) return false;
+      return update(tuning ? installTuning(next, goal, tuning) : next);
+    },
+    tune(action, values) {
+      return Boolean(tuning) && update(tune(state.save, goal, tuning, action, values));
     },
     setSettings(patch) { state.settings = normalizeSettings({ ...state.settings, ...patch }); },
     reset() { state.selected = null; state.inspected = null; state.save = emptyRoomVisit(); },

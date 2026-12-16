@@ -37,7 +37,7 @@
       "title": "Glimmer playtest",
       "language": "Language",
       "revision": "Revision",
-      "temporary": "This session ends when you reload or exit.",
+      "temporary": "Progress survives reloads in this tab.",
       "goal": "The ship has lost its pitch. Find the song console and help the ship sing again.",
       "done": "The ship has its pitch back! Our work here is done for today.",
       "start": "Start fresh",
@@ -77,13 +77,26 @@
       "combineHint": "Click the other item to combine them, or take your find into the scene.",
       "inspectHint": "What have you found? Let me take a look.",
       "pairResult": "Through the monocle I can read the tiny engraving. That note belongs to the song console in the Core!",
-      "noMatch": "Those don’t go together."
+      "noMatch": "Those don’t go together.",
+      "resume": "Resume",
+      "storage": "Storage unavailable. Reloading will lose progress.",
+      "invalid": "This save is incompatible with the preview. Start a new game.",
+      "tune": "The fork is in place! Tap the glowing console in the Core to tune the song.",
+      "checkpoints": "Test checkpoints",
+      "emptyConsole": "Uncovered console",
+      "carrying": "Fork in the case",
+      "inserted": "Fork inserted",
+      "partial": "Partly tuned song",
+      "replace": "Replace the current run in this tab?",
+      "openConsole": "Tune the song",
+      "slot": "The socket is empty.",
+      "insert": "Insert tuning fork"
     },
     "de": {
       "title": "Glimmer-Spieltest",
       "language": "Sprache",
       "revision": "Revision",
-      "temporary": "Beim Neuladen oder Verlassen endet diese Sitzung.",
+      "temporary": "Der Fortschritt bleibt in diesem Tab beim Neuladen erhalten.",
       "goal": "Das Schiff hat seinen Ton verloren. Finde die Liedkonsole und hilf ihm, wieder zu singen.",
       "done": "Das Schiff hat seinen Ton wieder! Für heute ist unsere Arbeit getan.",
       "start": "Neu starten",
@@ -106,7 +119,7 @@
       "take": "Nehmen",
       "inspect": "Untersuchen",
       "close": "Schließen",
-      "empty": "Dein Werkzeugkoffer ist noch leer.",
+      "empty": "Dein Werkzeugkoffer ist leer.",
       "putBack": "Zurücklegen",
       "descriptions": {
         "tuning-fork": "Hör mal, wie klar sie klingt! Am Griff ist eine winzige Gravur.",
@@ -123,11 +136,40 @@
       "combineHint": "Klicke zum Kombinieren auf den anderen Gegenstand. Oder nimm deinen Fund mit in die Szene.",
       "inspectHint": "Was hast du denn da gefunden? Ich schau’s mir gern an.",
       "pairResult": "Durch das Monokel erkenne ich die winzige Gravur. Die Note gehört zur Liedkonsole im Kern!",
-      "noMatch": "Das passt nicht zusammen."
+      "noMatch": "Das passt nicht zusammen.",
+      "resume": "Fortsetzen",
+      "storage": "Speichern nicht möglich. Beim Neuladen geht der Fortschritt verloren.",
+      "invalid": "Dieser Spielstand passt nicht zur Vorschau. Starte ein neues Spiel.",
+      "tune": "Die Stimmgabel sitzt! Tippe im Kern auf die leuchtende Konsole, um das Lied zu stimmen.",
+      "checkpoints": "Test-Einstiege",
+      "emptyConsole": "Freigelegte Konsole",
+      "carrying": "Stimmgabel im Koffer",
+      "inserted": "Stimmgabel eingesetzt",
+      "partial": "Lied teilweise gestimmt",
+      "replace": "Den aktuellen Spielstand in diesem Tab ersetzen?",
+      "openConsole": "Lied stimmen",
+      "slot": "Die Fassung ist leer.",
+      "insert": "Stimmgabel einsetzen"
     }
   },
   "pair": [
     "monocle",
     "tuning-fork"
-  ]
+  ],
+  "tuning": {
+    "type": "tuning",
+    "id": "song-v1",
+    "lineDone": "core.minigame-done",
+    "start": {
+      "pitch": 0.2,
+      "warmth": 0.3,
+      "volume": 0.4
+    },
+    "target": {
+      "pitch": 0.8,
+      "warmth": 0.7,
+      "volume": 0.6
+    },
+    "tolerance": 0.06
+  }
 }
