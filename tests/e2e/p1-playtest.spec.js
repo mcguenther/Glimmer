@@ -97,6 +97,17 @@ async function leave(page) {
   await expect(page.locator('.door')).toHaveCount(2);
 }
 
+async function expectPipBesideText(page) {
+  const guide = page.locator('.guide');
+  await expect(guide.locator('.mascot')).toBeVisible();
+  await expect.poll(() => guide.evaluate((row) => {
+    const pip = row.querySelector('.mascot').getBoundingClientRect();
+    const text = row.querySelector('[role=status]').getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(row).columnGap);
+    return Math.max(Math.abs(pip.left - row.getBoundingClientRect().left), Math.abs(text.left - pip.right - gap));
+  })).toBeLessThan(1);
+}
+
 async function expectRoomInsideViewport(page) {
   await expect.poll(() => page.evaluate(() => {
     const controlsAndScene = document.querySelectorAll('.glimmer-bar button, .glimmer-scene');
@@ -152,6 +163,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.glimmer-light, .glimmer-reveal')).toHaveCount(0);
   await clickSpot(page, consoleBox);
   await expect(page.locator('.guide p')).toHaveCount(0);
+  await expectPipBesideText(page);
   await expect(page.getByText(/needs a clean reference tone/)).toBeVisible();
   await expect(light(page)).toHaveCount(0);
   await leave(page);
@@ -256,6 +268,7 @@ test.describe('landscape touch in German', () => {
     await page.keyboard.press('Escape');
     await leave(page);
     await enter(page, 'Der Kern');
+    await expectPipBesideText(page);
     await toolCase(page).tap();
     await page.getByRole('button', { name: /Nehmen · Silberne/ }).tap();
     await expect(page.locator('.held-cursor')).toHaveCount(0);
@@ -275,6 +288,7 @@ test.describe('landscape touch in German', () => {
     await clickSpot(page, consoleBox, true);
     await expect(light(page)).toHaveCount(1);
     await expect(page.getByText('Das Schiff hat seinen Ton wieder! Für heute ist unsere Arbeit getan.')).toBeVisible();
+    await expectPipBesideText(page);
     await page.screenshot({ path: '/tmp/glimmer-p1-de.png' });
     await page.reload();
     await expect(page.getByText(/Beim Neuladen oder Verlassen endet diese Sitzung/)).toBeVisible();

@@ -73,7 +73,8 @@ export default {
 .guide .held { color: #91e6da; font-weight: 700; }
 .pip { flex: none; padding: .3em; font-size: .8em; font-weight: bold; color: #97eddb; cursor: pointer; }
 .pip:disabled { opacity: .65; }
-.mascot, .pip img { width: 3.8rem; flex: none; margin: auto; }
+.mascot, .pip img { width: 3.8rem; flex: none; }
+.pip img { margin: auto; }
 .pip:hover img { filter: drop-shadow(0 0 .45rem #8af8df); }
 .finds { flex: 1; min-height: 0; }
 .finds :deep(button) {
