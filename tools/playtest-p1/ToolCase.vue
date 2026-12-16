@@ -140,19 +140,22 @@ export default {
 <style scoped>
 .case-action {
   flex: none;
-  width: 6em;
+  width: 6.35em;
   height: 100%;
   min-height: 44px;
 }
+@media (max-aspect-ratio: 7/5) {
+  .case-action { width: clamp(6.35em, 12vw, 8.5em); }
+}
 .tool-case {
-  display: grid;
+  display: flex;
   width: 100%;
   height: 100%;
-  grid-template-rows: minmax(0, 1fr) auto;
-  justify-items: center;
-  align-items: end;
-  gap: .12em;
-  padding: .12em .25em .22em;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  padding: .32em .22em;
   border: 1px solid #618d8b;
   border-radius: .65em;
   background: linear-gradient(165deg, #1d383d, #0d2028);
@@ -173,9 +176,9 @@ export default {
 }
 .case-icon {
   position: relative;
-  width: 82%;
-  height: 100%;
-  max-height: 3.2em;
+  width: 96%;
+  aspect-ratio: 1.18;
+  max-height: 77%;
   min-height: .9em;
   perspective: 5em;
 }
