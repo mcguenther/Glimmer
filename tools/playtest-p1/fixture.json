@@ -62,10 +62,9 @@
       "close": "Close",
       "empty": "Your tool case is empty.",
       "putBack": "Put back",
-      "backToCase": "Back to case",
       "descriptions": {
-        "tuning-fork": "A tiny musical note is engraved on the handle. The prongs ring with one clear tone. Just what the ship is missing.",
-        "monocle": "The brass rim says “Pip”. And he swore his sensors were in perfect working order."
+        "tuning-fork": "Listen to that clear tone! There’s a tiny engraving on the handle.",
+        "monocle": "My monocle! I can read even the tiniest writing with it."
       },
       "backRoom": "To Core",
       "openSearch": "Clear the console",
@@ -74,7 +73,11 @@
       "help": "Hint",
       "look": "Inspect song console",
       "wrong": "The console doesn’t respond to that.",
-      "elsewhere": "That doesn’t fit here. You can put it back in the case."
+      "toScene": "Use in scene",
+      "combineHint": "Click the other item to combine them, or take your find into the scene.",
+      "inspectHint": "What have you found? Let me take a look.",
+      "pairResult": "Through the monocle I can read the tiny engraving. That note belongs to the song console in the Core!",
+      "noMatch": "Those don’t go together."
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -105,10 +108,9 @@
       "close": "Schließen",
       "empty": "Dein Werkzeugkoffer ist noch leer.",
       "putBack": "Zurücklegen",
-      "backToCase": "Zum Koffer",
       "descriptions": {
-        "tuning-fork": "Eine kleine Gravur zeigt eine Note. Wenn ich die Zinken anschlage, klingt ein einzelner, klarer Ton. Genau das fehlt dem Schiff.",
-        "monocle": "Im Messingrand steht „Pip“. Dabei hat er mir hoch und heilig versichert, dass seine Sensoren perfekt funktionieren."
+        "tuning-fork": "Hör mal, wie klar sie klingt! Am Griff ist eine winzige Gravur.",
+        "monocle": "Mein Monokel! Damit kann ich sogar die winzigste Schrift lesen."
       },
       "backRoom": "Zum Kern",
       "openSearch": "Konsole freiräumen",
@@ -117,7 +119,15 @@
       "help": "Hinweis",
       "look": "Liedkonsole ansehen",
       "wrong": "Damit reagiert die Konsole nicht.",
-      "elsewhere": "Hier passt das nicht. Du kannst es im Koffer zurücklegen."
+      "toScene": "Zur Szene",
+      "combineHint": "Klicke zum Kombinieren auf den anderen Gegenstand. Oder nimm deinen Fund mit in die Szene.",
+      "inspectHint": "Was hast du denn da gefunden? Ich schau’s mir gern an.",
+      "pairResult": "Durch das Monokel erkenne ich die winzige Gravur. Die Note gehört zur Liedkonsole im Kern!",
+      "noMatch": "Das passt nicht zusammen."
     }
-  }
+  },
+  "pair": [
+    "monocle",
+    "tuning-fork"
+  ]
 }

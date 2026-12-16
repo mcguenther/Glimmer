@@ -294,6 +294,7 @@ export default {
 
     interact(spot) {
       if (this.game.roomSession && this.selectedInv && this.selectedInv !== spot.needs) {
+        this.selectedInv = null;
         this.showToast(this.sessionText.wrong, 2400);
         return;
       }
@@ -320,13 +321,8 @@ export default {
     selectInventory(id) {
       this.selectedInv = id;
       if (!id) return;
-      if (this.room.covered?.some((spot) => spot.needs === id)) {
-        this.selectedInv = null;
-        this.showToast(this.sessionText.blocked, 3200);
-        return;
-      }
-      if (this.game.roomSession && !this.targetSpot) {
-        this.showToast(this.sessionText.elsewhere, 2400);
+      if (this.game.roomSession) {
+        this.showToast('', 0);
         return;
       }
       const name = this.game.itemName(id);

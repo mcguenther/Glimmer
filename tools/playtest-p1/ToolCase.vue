@@ -14,30 +14,26 @@
     </button>
 
     <Teleport to="body">
-      <dialog ref="dialog" class="case-dialog" :aria-labelledby="titleId" @close="returnFocus">
+      <dialog ref="dialog" class="case-dialog" :aria-labelledby="titleId" @close="returnFocus" @cancel="release" @click="dismiss">
         <header class="case-header">
           <h2 :id="titleId">{{ ui.caseLabel }}</h2>
-          <button type="button" autofocus @click="close">{{ ui.close }}</button>
+          <button type="button" autofocus @click="close">{{ selectedEntry ? ui.toScene : ui.close }}</button>
         </header>
 
-        <div v-show="!detailEntry">
+        <div>
           <p v-if="!entries.length" class="case-empty">{{ ui.empty }}</p>
           <ul v-else class="case-items">
             <li v-for="entry in entries" :key="entry.id" class="case-card" :class="{ 'is-selected': selected === entry.id }">
               <button type="button" class="case-item" :aria-pressed="selected === entry.id"
-                @click="take(entry)" @contextmenu.prevent="inspect(entry, $event)">
+                @click="activate(entry, $event)" @contextmenu.prevent="inspect(entry)">
                 <img :src="entry.icon" alt="" />
                 <span>{{ entry.name }}</span>
-                <span class="case-mouse-hints" aria-hidden="true">
-                  <span><i class="mouse mouse-left"></i>{{ takeLabel(entry) }}</span>
-                  <span><i class="mouse mouse-right"></i>{{ ui.inspect }}</span>
-                </span>
               </button>
               <div class="case-controls">
-                <button type="button" :aria-label="actionLabel(takeLabel(entry), entry)" @click="take(entry)">
+                <button type="button" :aria-label="actionLabel(takeLabel(entry), entry)" @click="take(entry, $event)">
                   {{ takeLabel(entry) }}
                 </button>
-                <button type="button" :aria-label="actionLabel(ui.inspect, entry)" @click="inspect(entry, $event)">
+                <button type="button" :aria-label="actionLabel(ui.inspect, entry)" @click="inspect(entry)">
                   {{ ui.inspect }}
                 </button>
               </div>
@@ -45,17 +41,16 @@
           </ul>
         </div>
 
-        <section v-if="detailEntry" class="case-detail">
-          <button ref="back" class="case-back" type="button" @click="backToCase">{{ ui.backToCase }}</button>
-          <div class="case-detail-body">
-            <img :src="detailEntry.icon" alt="" />
-            <div>
-              <h3>{{ detailEntry.name }}</h3>
-              <p>{{ ui.descriptions[detailEntry.id] }}</p>
-            </div>
-          </div>
-          <button type="button" @click="take(detailEntry)">{{ takeLabel(detailEntry) }}</button>
-        </section>
+        <div v-if="entries.length" class="case-pip" role="status">
+          <img :src="playtest.portrait" alt="" />
+          <p><strong>{{ playtest.session.mission.helper.name[playtest.lang] }}</strong>
+            {{ comment || (selectedEntry ? ui.combineHint : ui.inspectHint) }}
+          </p>
+        </div>
+        <Teleport to="body" :disabled="opened">
+          <img v-if="selectedEntry && pointer" class="held-cursor" :src="selectedEntry.icon" alt=""
+            :style="{ left: pointer.x + 'px', top: pointer.y + 'px' }" />
+        </Teleport>
       </dialog>
     </Teleport>
   </div>
@@ -66,6 +61,7 @@ import { useId } from 'vue';
 
 export default {
   name: 'ToolCase',
+  inject: ['playtest'],
   props: {
     ui: { type: Object, required: true },
     entries: { type: Array, required: true },
@@ -74,43 +70,84 @@ export default {
   emits: ['select'],
   expose: ['receive', 'slotRect'],
   data() {
-    return { titleId: useId(), inspected: null, inspectTrigger: null, receiveAnimations: [] };
+    return { titleId: useId(), opened: false, pointer: null, comment: null, receiveAnimations: [] };
   },
   computed: {
-    detailEntry() { return this.entries.find(({ id }) => id === this.inspected); },
     selectedEntry() { return this.entries.find(({ id }) => id === this.selected); },
     openerLabel() {
       const label = `${this.ui.caseLabel} (${this.entries.length})`;
       return this.selectedEntry ? `${label} · ${this.selectedEntry.name}` : label;
     },
   },
+  mounted() {
+    window.addEventListener('pointermove', this.follow);
+    window.addEventListener('keydown', this.cancelHeld);
+  },
   beforeUnmount() {
+    window.removeEventListener('pointermove', this.follow);
+    window.removeEventListener('keydown', this.cancelHeld);
     for (const animation of this.receiveAnimations) animation.cancel();
   },
   methods: {
-    open() { this.$refs.dialog.showModal(); },
-    close() { this.$refs.dialog.close(); },
+    open() {
+      this.comment = null;
+      this.opened = true;
+      this.$refs.dialog.showModal();
+    },
+    close() {
+      this.opened = false;
+      this.$refs.dialog.close();
+    },
     returnFocus() {
-      this.inspected = null;
-      this.inspectTrigger = null;
+      this.opened = false;
       this.$refs.opener?.focus();
+    },
+    release() {
+      this.$emit('select', null);
+      this.pointer = null;
+    },
+    cancelHeld(event) {
+      if (event.key === 'Escape' && this.selectedEntry) this.release();
+    },
+    dismiss(event) {
+      if (event.target.closest('button')) return;
+      const box = this.$refs.dialog.getBoundingClientRect();
+      this.release();
+      if (event.clientX < box.left || event.clientX > box.right ||
+          event.clientY < box.top || event.clientY > box.bottom) this.close();
+    },
+    follow(event) {
+      if (!this.selectedEntry || event.pointerType !== 'mouse') return;
+      this.positionIcon(event);
+      if (!this.opened) return;
+      const box = this.$refs.dialog.getBoundingClientRect();
+      const dx = Math.max(box.left - event.clientX, event.clientX - box.right, 0);
+      const dy = Math.max(box.top - event.clientY, event.clientY - box.bottom, 0);
+      if (Math.hypot(dx, dy) > 32) this.close();
+    },
+    positionIcon({ clientX, clientY }) {
+      this.pointer = {
+        x: clientX + (clientX > innerWidth - 60 ? -52 : 12),
+        y: clientY + (clientY > innerHeight - 60 ? -52 : 12),
+      };
     },
     takeLabel(entry) { return this.selected === entry.id ? this.ui.putBack : this.ui.take; },
     actionLabel(action, entry) { return `${action} · ${entry.name}`; },
-    take(entry) {
-      this.$emit('select', this.selected === entry.id ? null : entry.id);
-      this.close();
+    activate(entry, event) {
+      if (!this.selectedEntry || this.selected === entry.id) return this.take(entry, event);
+      const pair = this.playtest.session.pair;
+      this.comment = pair.includes(this.selected) && pair.includes(entry.id) ? this.ui.pairResult : this.ui.noMatch;
+      this.release();
     },
-    inspect(entry, event) {
-      this.inspected = entry.id;
-      this.inspectTrigger = event.currentTarget;
-      this.$nextTick(() => this.$refs.back?.focus());
+    take(entry, event) {
+      this.comment = null;
+      if (this.selected === entry.id) return this.release();
+      this.$emit('select', entry.id);
+      if (event.pointerType === 'mouse') this.positionIcon(event);
+      else this.pointer = null;
     },
-    backToCase() {
-      const trigger = this.inspectTrigger;
-      this.inspected = null;
-      this.inspectTrigger = null;
-      this.$nextTick(() => trigger?.focus());
+    inspect(entry) {
+      this.comment = this.ui.descriptions[entry.id];
     },
     slotRect() { return this.$refs.icon.getBoundingClientRect(); },
     receive() {
@@ -269,7 +306,7 @@ export default {
   margin-bottom: .85rem;
   border-bottom: 1px solid #658b86;
 }
-.case-header h2, .case-detail h3 {
+.case-header h2 {
   margin: 0;
   color: #b6f3e5;
   font-weight: 700;
@@ -336,62 +373,26 @@ export default {
   justify-content: center;
 }
 .case-controls button { flex: 1 1 auto; }
-.case-mouse-hints {
-  position: absolute;
-  inset: auto .18rem 1.85rem;
+.case-pip {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .2rem .55rem;
-  padding: .24rem .36rem;
-  border-radius: .25rem;
-  background: #071d23ed;
-  color: #edfff9;
-  opacity: 0;
-  pointer-events: none;
-  font-size: .73rem;
-  font-weight: 500;
-}
-.case-mouse-hints span { display: inline-flex; align-items: center; gap: .25rem; }
-.case-item:focus-visible .case-mouse-hints { opacity: 1; }
-@media (hover: hover) {
-  .case-item:hover .case-mouse-hints { opacity: 1; }
-}
-.mouse {
-  position: relative;
-  display: inline-block;
-  box-sizing: border-box;
-  width: .73rem;
-  height: 1rem;
-  border: 1px solid currentColor;
-  border-radius: 42%;
-  overflow: hidden;
-  background: linear-gradient(currentColor, currentColor) 0 44% / 100% 1px no-repeat;
-}
-.mouse::before {
-  position: absolute;
-  top: 0;
-  width: 50%;
-  height: 44%;
-  border-inline-end: 1px solid currentColor;
-  background: #f3ad7d;
-  content: '';
-}
-.mouse-left::before { left: 0; }
-.mouse-right::before { right: 0; border-inline-end: 0; border-inline-start: 1px solid currentColor; }
-.case-detail { display: grid; justify-items: start; gap: .8rem; }
-.case-detail-body {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
+  align-items: center;
   gap: .85rem;
+  margin-top: .9rem;
+  padding: .65rem .85rem;
+  min-height: 5rem;
+  border-radius: .6rem;
+  background: #0e2429;
+  line-height: 1.3;
 }
-.case-detail-body img {
-  width: min(100%, 6rem);
-  height: 6rem;
+.case-pip img { width: 3rem; flex: none; }
+.case-pip strong { color: #b6f3e5; margin-right: .25rem; }
+.held-cursor {
+  position: fixed;
+  z-index: 9999;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
-  filter: drop-shadow(0 .18rem .22rem #060d12);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px #001c26);
 }
-.case-detail-body div { flex: 1 1 min(100%, 12rem); }
-.case-detail-body p { margin: .3rem 0 0; }
 </style>

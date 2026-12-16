@@ -71,6 +71,10 @@ export function loadFixture(publicDir, definition) {
     consumed.add(spot.needs);
   }
 
+  const pair = definition.pair;
+  if (new Set(pair).size !== 2 || pair.length !== 2 || !pair.every((id) => items.get(id)?.inventory)) {
+    throw new Error('fixture.json: expected two distinct retained items for inspection');
+  }
   const goal = definition.goal;
   const goalSpot = rooms[goal.room]?.interactions.find((spot) => spot.id === goal.interaction);
   if (!goalSpot) throw new Error(`${source(`rooms/${goal.room}/room.json`)}: missing active goal ${goal.interaction}`);
@@ -112,7 +116,7 @@ export function loadFixture(publicDir, definition) {
     assets,
     fixture: {
       mission: { id, theme, helper, cast, voices, music: { tracks: definition.music } },
-      rooms, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
+      rooms, pair, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };
 }

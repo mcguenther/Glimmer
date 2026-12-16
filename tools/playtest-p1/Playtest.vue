@@ -20,7 +20,7 @@
     </div>
   </main>
 
-  <main v-else class="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-bg">
+  <main v-else @click.capture="releaseOnMiss" class="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-bg">
     <Game v-if="location" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session" />
     <section v-else class="hall" :aria-label="ui.hall">
       <div class="passage">
@@ -115,6 +115,13 @@ export default {
   },
   methods: {
     asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
+    releaseOnMiss(event) {
+      const { store } = this.session;
+      if (!store.state.selected || event.target.closest('.tool-case, .scene-inspect')) return;
+      store.select(null);
+      // A missed combination must not collect the item underneath the pointer.
+      if (event.target.closest('.glimmer-scene') && !event.target.closest('button')) event.stopPropagation();
+    },
     confirmStart() { this.$refs.confirm.showModal(); },
     start() {
       this.$refs.confirm.close();
