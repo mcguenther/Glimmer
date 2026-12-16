@@ -408,3 +408,22 @@ test('tuning resumes after travel and reload, including success before Continue'
   await expect(page.locator('.console-status')).toHaveText('Tuned');
   await expect(page.locator('.tuning-assist')).toHaveCount(0);
 });
+
+test('incompatible preview data stays intact until a fresh start is confirmed', async ({ page }) => {
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  const key = await page.evaluate(() => {
+    const key = Object.keys(sessionStorage).find(key => key.startsWith('glimmer:preview:'));
+    sessionStorage.setItem(key, '{"version":0}');
+    sessionStorage.setItem('another-run', 'untouched');
+    return key;
+  });
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText('incompatible');
+  await expect(page.getByRole('button', { name: 'Resume' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Start fresh' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  expect(await page.evaluate(key => sessionStorage.getItem(key), key)).toBe('{"version":0}');
+  await start(page, 'Start fresh');
+  expect(await page.evaluate(() => sessionStorage.getItem('another-run'))).toBe('untouched');
+});

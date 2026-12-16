@@ -119,7 +119,7 @@
       "take": "Nehmen",
       "inspect": "Untersuchen",
       "close": "Schließen",
-      "empty": "Dein Werkzeugkoffer ist leer.",
+      "empty": "Dein Werkzeugkoffer ist noch leer.",
       "putBack": "Zurücklegen",
       "descriptions": {
         "tuning-fork": "Hör mal, wie klar sie klingt! Am Griff ist eine winzige Gravur.",
