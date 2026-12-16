@@ -115,23 +115,25 @@ export default {
     location() { return this.session.store.state.save.location; },
     memoryFound() { return this.session.store.found(fixture.echo.room).includes(fixture.echo.item); },
     echoPending() { return Boolean(this.session.store.state.save.puzzle?.result) && !this.memoryFound; },
-    cue() {
+    cue() { return this.ui[this.objective]; },
+    objective() {
       const { room, interaction, needs } = fixture.goal;
       const { store } = this.session;
       const carrying = store.state.save.inventory.some((entry) => entry.id === needs);
       const ready = interactionsAvailable(fixture.rooms[room], store.found(room));
-      if (this.memoryFound) return this.ui.done;
-      if (this.echoPending) return this.location === fixture.echo.room ? this.ui.echoCue : this.ui.returnCue;
-      if (store.used(room).includes(interaction)) return this.ui.tune;
-      if (!this.location) return carrying ? this.ui.carry : ready ? this.ui.need : this.ui.intro;
-      if (this.location !== room) return carrying ? this.ui.returnWith : this.ui.cabinet;
-      if (!ready) return store.state.save.searching ? this.ui.search : this.ui.explore;
-      if (carrying) return this.ui.use;
+      if (this.memoryFound) return 'done';
+      if (this.echoPending) return this.location === fixture.echo.room ? 'echoCue' : 'returnCue';
+      if (store.used(room).includes(interaction)) return 'tune';
+      if (!this.location) return carrying ? 'carry' : ready ? 'need' : 'intro';
+      if (this.location !== room) return carrying ? 'returnWith' : 'cabinet';
+      if (!ready) return store.state.save.searching ? 'search' : 'explore';
+      if (carrying) return 'use';
       const seen = store.state.inspected;
-      return seen?.roomId === room && seen.spotId === interaction ? this.ui.need : this.ui.uncovered;
+      return seen?.roomId === room && seen.spotId === interaction ? 'need' : 'uncovered';
     },
   },
   watch: {
+    'session.store.state.entries': { flush: 'sync', handler() { this.persist(); } },
     'session.store.state.save': { flush: 'sync', handler() { this.persist(); } },
     'session.store.state.settings': { flush: 'sync', handler() { this.persist(); } },
     lang: {

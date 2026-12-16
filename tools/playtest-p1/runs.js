@@ -46,8 +46,8 @@ export function checkpoint(fixture, step) {
 }
 
 export function snapshot(store, revision, lang) {
-  const { save, settings } = store.state;
-  return JSON.stringify({ version: 1, revision, lang, save, settings });
+  const { save, settings, entries } = store.state;
+  return JSON.stringify({ version: 1, revision, lang, save, settings, entries });
 }
 
 /** Rebuild via legal finds and use. Reject contradictory inventories, locks or outcomes. */
@@ -85,6 +85,9 @@ export function restore(fixture, revision, raw) {
     if (save.searching && !store.state.save.searching) requireStep(store.search(), 'search');
   }
   requireStep(JSON.stringify(store.state.save) === JSON.stringify(save), 'inconsistent save');
+  const known = new Set([...Object.keys(fixture.entryLines), ...Object.keys(fixture.ui[data.lang].entryText)]);
+  requireStep(Array.isArray(data.entries) && data.entries.every(key => known.has(key)), 'entries');
+  store.state.entries = [...new Set(data.entries)];
   store.state.settings = normalizeSettings(data.settings);
   return { store, lang: data.lang };
 }

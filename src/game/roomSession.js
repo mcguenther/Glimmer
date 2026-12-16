@@ -5,7 +5,7 @@ import { defaultSettings, normalizeSettings } from '../engine/save.js';
 
 /** In-memory room visits with the state interface used by Room and SettingsDialog. */
 export function createRoomSession(rooms, { goal, tuning } = {}) {
-  const state = reactive({ selected: null, inspected: null, save: emptyRoomVisit(), settings: defaultSettings() });
+  const state = reactive({ entries: [], selected: null, inspected: null, save: emptyRoomVisit(), settings: defaultSettings() });
   const update = (next) => {
     if (next === state.save) return false;
     state.save = next;
@@ -38,6 +38,6 @@ export function createRoomSession(rooms, { goal, tuning } = {}) {
       return update({ ...save, announced: true });
     },
     setSettings(patch) { state.settings = normalizeSettings({ ...state.settings, ...patch }); },
-    reset() { state.selected = null; state.inspected = null; state.save = emptyRoomVisit(); },
+    reset() { state.entries = []; state.selected = null; state.inspected = null; state.save = emptyRoomVisit(); },
   };
 }

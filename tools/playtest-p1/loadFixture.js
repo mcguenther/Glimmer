@@ -29,7 +29,7 @@ export function loadFixture(publicDir, definition) {
 
   const manifestPath = source('mission.json');
   const { id, theme, helper, cast, voices } = readJson(manifestPath);
-  const { tuning, echo } = definition;
+  const { tuning, echo, entryLines } = definition;
   if (!definition.rooms[echo?.room] || !echo.item || !echo.memory) throw new Error('fixture.json: invalid echo');
   if (!validTuning(tuning)) throw new Error('fixture.json: invalid tuning configuration');
   const rooms = {};
@@ -97,14 +97,17 @@ export function loadFixture(publicDir, definition) {
     const path = source(`text/${lang}.json`);
     const text = readJson(path);
     const lines = {};
+    const lineIds = new Set([tuning.lineDone, echo.memory, ...Object.values(entryLines)]);
     for (const { spot } of interactions) {
-      for (const lineId of [spot.lineWithout, spot.lineDone, tuning.lineDone, echo.memory]) {
-        if (!text.lines[lineId]) throw new Error(`${path}: missing line ${lineId}`);
-        lines[lineId] = text.lines[lineId];
-        if (voices?.includes(lang)) {
-          include(`audio/voice/${lang}/${lineId}.mp3`);
-          include(`audio/voice/${lang}/${lineId}.words.json`);
-        }
+      lineIds.add(spot.lineWithout);
+      lineIds.add(spot.lineDone);
+    }
+    for (const lineId of lineIds) {
+      if (!text.lines[lineId]) throw new Error(`${path}: missing line ${lineId}`);
+      lines[lineId] = text.lines[lineId];
+      if (voices?.includes(lang)) {
+        include(`audio/voice/${lang}/${lineId}.mp3`);
+        include(`audio/voice/${lang}/${lineId}.words.json`);
       }
     }
     for (const roomId of Object.keys(rooms)) {
@@ -128,7 +131,7 @@ export function loadFixture(publicDir, definition) {
     assets,
     fixture: {
       mission: { id, theme, helper, cast, voices, music: { tracks: definition.music } },
-      rooms, pair, tuning, echo, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
+      rooms, pair, tuning, echo, entryLines, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };
 }

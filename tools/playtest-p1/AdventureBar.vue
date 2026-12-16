@@ -14,7 +14,7 @@
       <img v-else :src="game.helper.image" class="mascot" alt="" />
       <div role="status">
         <strong>{{ view.roomName }} <span v-if="view.searching"> · {{ foundCount }}/{{ view.listItems.length }}</span></strong>
-        <p v-if="!view.bubble || view.litSpots.length">{{ view.hintTargetText || playtest.cue }}</p>
+        <p class="objective">{{ view.hintTargetText || playtest.cue }}</p>
         <p v-if="view.selectedInv" class="held">{{ ui.held }} · {{ game.itemName(view.selectedInv) }}</p>
       </div>
     </div>
@@ -49,7 +49,11 @@ export default {
   data() { return { open: false, flying: false, pending: [] }; },
   mounted() {
     window.addEventListener('resize', this.finishFlights);
-    this.announceResult();
+    this.game.unlockAudio();
+    if (!this.announceResult()) this.introduce();
+  },
+  watch: {
+    'view.searching'(active) { if (active) this.introduce(); },
   },
   beforeUnmount() {
     window.removeEventListener('resize', this.finishFlights);
@@ -63,11 +67,21 @@ export default {
     canHint() { return this.view.searching && this.foundCount < this.view.listItems.length; },
   },
   methods: {
+    introduce() {
+      const key = this.playtest.objective;
+      const state = this.view.store.state;
+      const line = this.game.roomSession.entryLines[key];
+      const text = this.ui.entryText[key];
+      if ((!line && !text) || state.entries.includes(key)) return;
+      state.entries = [...state.entries, key];
+      if (line) this.view.say(line);
+      else this.view.say(null, { speaker: 'pip', text });
+    },
     openConsole(spot) {
       this.view.showToast('', 0);
       if (this.puzzle) this.open = true;
       else if (this.view.inventory.some(item => item.id === spot.needs)) {
-        this.view.say(null, { speaker: 'pip', text: this.ui.caseHint });
+        this.view.say(null, { speaker: 'pip', text: this.ui.entryText.use });
       } else this.view.say(spot.lineWithout);
     },
     tune(action, values) {
@@ -78,7 +92,9 @@ export default {
       this.$nextTick(this.announceResult);
     },
     announceResult() {
-      if (this.view.store.acknowledgeTuning()) this.view.say(this.game.roomSession.tuning.lineDone);
+      if (!this.view.store.acknowledgeTuning()) return false;
+      this.view.say(this.game.roomSession.tuning.lineDone);
+      return true;
     },
     listSlot(id) { return this.$refs.list?.slotRect(id); },
     award(entries) {

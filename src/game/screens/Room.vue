@@ -413,9 +413,16 @@ export default {
       if (token !== this.bubbleToken) { speech.stop(); return; }
       this.bubbleSpeech = speech;
       if (this.bubble) this.bubble.cues = speech.cues;
+      if (draft && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.bubble.active = 0;
+        this.readTimer = setInterval(() => {
+          if (++this.bubble.active >= speech.cues.length - 1) clearInterval(this.readTimer);
+        }, Math.min(190, speech.durationMs * .65 / speech.cues.length));
+      }
       this.bubbleTimer = setTimeout(() => { if (token === this.bubbleToken) this.closeBubble(); }, speech.durationMs + 600);
     },
     closeBubble() {
+      clearInterval(this.readTimer);
       clearTimeout(this.bubbleTimer);
       this.bubbleSpeech?.stop();
       if (this.bubble) this.game.audio?.stopVoice();
