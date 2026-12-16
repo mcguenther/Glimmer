@@ -60,7 +60,7 @@ export default {
 </script>
 
 <style scoped>
-.instrument-panel { flex: none; }
+.instrument-panel { flex: none; max-height: max(124px, 8em); }
 .switches { display: grid; align-content: center; gap: .25em; }
 .switches button {
   display: grid; place-items: center; width: 44px; height: 44px; color: #b6d9d4;

@@ -344,3 +344,19 @@ test('case artwork and caption stay centered together on tall and wide screens',
     expect(gaps.top).toBeLessThan(gaps.height * .25);
   }
 });
+
+test('Cabinet bar stays compact on repeated visits and after resizing', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 850 });
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  for (const height of [850, 720, 850]) {
+    await page.setViewportSize({ width: 960, height });
+    await enter(page, 'Cabinet of Curiosities');
+    const bar = page.locator('.glimmer-bar');
+    expect((await bar.boundingBox()).height).toBeLessThanOrEqual(124);
+    for (const control of await bar.locator('.guide, .finds, .leave-area, .tool-case').all()) {
+      expect(await control.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+    }
+    await leave(page);
+  }
+});
