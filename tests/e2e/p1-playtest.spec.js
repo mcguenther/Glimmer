@@ -77,6 +77,8 @@ async function start(page, label) {
   await page.getByRole('button', { name: label, exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: label, exact: true }).click();
   await expect(page.locator('.door')).toHaveCount(2);
+  await expect(toolCase(page)).toHaveCSS('width', '96px');
+  await expect(toolCase(page)).toHaveCSS('height', '104px');
   await expect(page.locator('.passage')).toBeVisible();
   await expect(page.locator('.passage')).toHaveCSS('background-image', /corridor.*svg/);
   for (const sign of await page.locator('.door span').all()) {
@@ -334,6 +336,8 @@ test('case artwork and caption stay centered together on tall and wide screens',
   for (const [width, height] of [[1024, 768], [1280, 720], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     await expectRoomInsideViewport(page);
+    await expect(toolCase(page)).toHaveCSS('width', '96px');
+    await expect(toolCase(page)).toHaveCSS('height', '104px');
     const gaps = await toolCase(page).evaluate((button) => {
       const bounds = button.getBoundingClientRect();
       const top = button.querySelector('.case-handle').getBoundingClientRect().top - bounds.top;

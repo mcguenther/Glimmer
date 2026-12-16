@@ -177,12 +177,10 @@ export default {
 <style scoped>
 .case-action {
   flex: none;
-  width: 6.35em;
-  height: 100%;
-  min-height: 44px;
-}
-@media (max-aspect-ratio: 7/5) {
-  .case-action { width: clamp(6.35em, 12vw, 8.5em); }
+  align-self: center;
+  width: 96px;
+  height: 104px;
+  font-size: 15px;
 }
 .tool-case {
   display: flex;
