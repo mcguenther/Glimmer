@@ -166,7 +166,9 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await clickSpot(page, consoleBox);
   await expect(page.locator('.guide p')).toHaveCount(0);
   await expectPipBesideText(page);
-  await expect(page.getByText(/needs a clean reference tone/)).toBeVisible();
+  await expect(page.locator('.socket')).toContainText('needs a clean reference tone');
+  await expect(page.locator('.tuning-assist')).toHaveCount(0);
+  await page.locator('.socket button').click();
   await expect(light(page)).toHaveCount(0);
   await leave(page);
   await enter(page, 'Cabinet of Curiosities');
@@ -210,11 +212,16 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await clickSpot(page, consoleBox);
   await expect(light(page)).toHaveCount(1);
   await expect(page.locator('.case-count')).toHaveText('1');
-  await expect(page.getByText(/The ship has its pitch back/)).toBeVisible();
+  await expect(page.locator('.guide')).toContainText('glowing console');
   await expect(page.getByText(/Now we can tune the song/)).toBeVisible();
   await clickSpot(page, consoleBox);
   await expect(light(page)).toHaveCount(1);
 
+  await expect(page.locator('.tuning-console')).toBeVisible();
+  await page.locator('.tuning-assist').click();
+  await expect(page.locator('.console-status')).toHaveText('Tuned by Pip');
+  await page.locator('.tuning-close').click();
+  await expect(page.locator('.guide')).toContainText('The ship has its pitch back');
   await page.screenshot({ path: '/tmp/glimmer-p1-en.png' });
   await leave(page);
   await enter(page, 'Cabinet of Curiosities');
@@ -244,8 +251,9 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
 
 test.describe('landscape touch in German', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, locale: 'de-DE' });
-  test('Cabinet first: find the fork with Pip, finish while muted and lose progress on reload', async ({ page }) => {
+  test('Cabinet first: find the fork with Pip, finish while muted without storage', async ({ page }) => {
     await page.addInitScript(() => {
+      Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('Storage disabled'); } });
       Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled'); } });
     });
     await page.goto('/');
@@ -289,11 +297,15 @@ test.describe('landscape touch in German', () => {
     await page.getByRole('button', { name: 'Zur Szene' }).tap();
     await clickSpot(page, consoleBox, true);
     await expect(light(page)).toHaveCount(1);
+    await page.locator('.scene-inspect').tap();
+    await page.locator('.tuning-assist').tap();
+    await expect(page.locator('.console-reaction')).toContainText('Es wackelt');
+    await page.locator('.tuning-close').tap();
     await expect(page.getByText('Das Schiff hat seinen Ton wieder! Für heute ist unsere Arbeit getan.')).toBeVisible();
     await expectPipBesideText(page);
     await page.screenshot({ path: '/tmp/glimmer-p1-de.png' });
     await page.reload();
-    await expect(page.getByText(/Beim Neuladen oder Verlassen endet diese Sitzung/)).toBeVisible();
+    await expect(page.getByText(/Speichern nicht möglich/)).toBeVisible();
     await expect(light(page)).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Glimmer-Spieltest' })).toBeVisible();
   });
@@ -363,4 +375,36 @@ test('Cabinet bar stays compact on repeated visits and after resizing', async ({
     }
     await leave(page);
   }
+});
+
+test('tuning resumes after travel and reload, including success before Continue', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('summary').click();
+  await page.locator('[data-checkpoint=partial]').click();
+  await page.locator('dialog[open] .btn-primary').click();
+  const open = () => page.locator('.scene-inspect').click();
+  const sliders = page.locator('.tuning-console input');
+  await open();
+  await expect(sliders.first()).toHaveValue('800');
+  await page.locator('.tuning-reset').click();
+  await expect(sliders.first()).toHaveValue('200');
+  await sliders.first().press('ArrowRight');
+  await page.keyboard.press('Escape');
+  await leave(page);
+  await enter(page, 'The Core');
+  await open();
+  await expect(sliders.first()).toHaveValue('201');
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await open();
+  await expect(sliders.first()).toHaveValue('201');
+  await expect(page.locator('.case-count')).toHaveText('0');
+  for (const [index, value] of ['800', '700', '550'].entries()) await sliders.nth(index).fill(value);
+  await expect(page.locator('.console-status')).toHaveText('Tuned');
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await open();
+  await expect(sliders.first()).toBeDisabled();
+  await expect(page.locator('.console-status')).toHaveText('Tuned');
+  await expect(page.locator('.tuning-assist')).toHaveCount(0);
 });

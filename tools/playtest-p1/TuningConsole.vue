@@ -3,7 +3,7 @@
     @close="$emit('close')">
     <header class="console-header">
       <AudioLines class="console-mark" aria-hidden="true" />
-      <h2 :id="titleId" ref="title" tabindex="-1" autofocus class="font-display">{{ ui.title }}</h2>
+      <h2 :id="titleId" tabindex="-1" autofocus class="font-display">{{ ui.title }}</h2>
       <span class="console-status" :class="{ 'is-tuned': puzzle.result }" role="status">
         {{ puzzle.result ? ui[puzzle.result] : ui.ready }}
       </span>
@@ -268,5 +268,19 @@ export default {
 @media (max-width: 28rem) {
   .console-tuning :deep(.grid-cols-3) { grid-template-columns: minmax(0, 1fr); }
   .console-tuning :deep(label) { grid-template-columns: minmax(5.3rem, 28%) minmax(0, 1fr); align-items: center; padding: 0 .55rem; }
+}
+@media (min-width: 39rem) and (max-height: 31rem) {
+  .tuning-console[open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: .8rem; }
+  .console-header, .console-instructions, .console-instrument { grid-column: 1 / -1; }
+  .console-header { padding-bottom: .45rem; }
+  .console-instructions { padding-block: .45rem; }
+  .console-instrument { padding: .55rem; }
+  .console-tuning { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: .85rem; }
+  .console-tuning :deep(svg) { height: 7rem; }
+  .console-tuning :deep(.tabular-nums) { grid-column: 1; }
+  .console-tuning :deep(.grid-cols-3) { grid-area: 1 / 2 / span 2; grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  .console-tuning :deep(label) { grid-template-columns: minmax(5.4rem, 31%) minmax(0, 1fr); align-items: center; padding: 0 .55rem; }
+  .console-actions { grid-column: 1 / -1; }
+  .console-reaction + .console-actions { grid-column: 2; align-self: center; margin-inline-start: .65rem; }
 }
 </style>

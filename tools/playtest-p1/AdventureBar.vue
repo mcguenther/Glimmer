@@ -25,24 +25,57 @@
       <DoorOpen aria-hidden="true" />
       <span>{{ view.room.exitBox ? ui.backRoom : ui.back }}</span>
     </button>
+    <dialog ref="socket" class="socket" :aria-label="ui.look">
+      <AudioLines aria-hidden="true" />
+      <h2 class="font-display">{{ ui.slot }}</h2>
+      <p v-if="spot">{{ game.line(spot.lineWithout).text }}</p>
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <button v-if="spot && view.inventory.some(item => item.id === spot.needs)" class="btn btn-primary min-h-11"
+          @click="insert">{{ ui.insert }}</button>
+        <button class="btn btn-ghost min-h-11" @click="$refs.socket.close()">{{ ui.close }}</button>
+      </div>
+    </dialog>
+    <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
+      @change="tune('change', $event)" @assist="tune('assist')" @reset="tune('reset')" @close="open = false" />
   </div>
 </template>
 
 <script>
-import { DoorOpen, Settings, Maximize, Minimize } from 'lucide-vue-next';
+import TuningConsole from './TuningConsole.vue';
+import { AudioLines, DoorOpen, Settings, Maximize, Minimize } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
 import ToolCase from './ToolCase.vue';
 
 export default {
   name: 'AdventureBar',
-  components: { ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
+  components: { AudioLines, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
+  data() { return { open: false, spot: null }; },
   computed: {
+    puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
     canHint() { return this.view.searching && this.view.found.length < this.view.listItems.length; },
   },
   methods: {
+    openConsole(spot) {
+      this.view.showToast('', 0);
+      if (this.puzzle) this.open = true;
+      else {
+        this.spot = spot;
+        this.$refs.socket.showModal();
+        this.view.say(spot.lineWithout);
+      }
+    },
+    insert() {
+      this.$refs.socket.close();
+      this.view.selectedInv = this.spot.needs;
+      this.view.interact(this.spot);
+    },
+    tune(action, values) {
+      if (!this.open || !this.view.store.tune(action, values)) return;
+      if (this.puzzle.result) this.view.say(this.game.roomSession.tuning.lineDone);
+    },
     receiveItem(id, kept) {
       if (!kept) return this.$refs.list?.slotRect(id);
       const target = this.$refs.case.slotRect();
@@ -60,6 +93,14 @@ export default {
 </script>
 
 <style scoped>
+.socket {
+  margin: auto; width: min(90vw, 29rem); text-align: center; padding: 2rem;
+  background: linear-gradient(155deg,#1b3943,#0d212b); border: 1px solid #bc965c;
+  border-radius: 1rem; color: #fff6df; font-size: 1.1rem;
+}
+.socket::backdrop { background: #041019b8; }
+.socket svg { margin: auto; width: 4rem; height: 4rem; color: #85ecde; }
+.socket h2 { font-size: 1.5rem; color: #ffda92; margin-block: .65rem; }
 .instrument-panel { flex: none; max-height: max(124px, 8em); }
 .switches { display: grid; align-content: center; gap: .25em; }
 .switches button {

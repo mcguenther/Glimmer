@@ -27,7 +27,7 @@
           <Search aria-hidden="true" />
         </button>
         <button v-for="spot in room.interactions" :key="'inspect-' + spot.id" type="button" class="scene-inspect"
-          :style="boxStyle(spot.bbox)" :aria-label="sessionText.look" @click.stop="interact(spot)"></button>
+          :style="boxStyle(spot.bbox)" :aria-label="used.includes(spot.id) ? sessionText.openConsole : sessionText.look" @click.stop="interact(spot)"></button>
       </template>
       <!-- A used interaction spot stays lit (e.g. the lantern bloom brightening a dark corner). -->
       <!-- Using an item frees another one: it lifts and shimmers, so the change is visible in the picture. -->
@@ -314,6 +314,11 @@ export default {
         this.checkComplete();
       } else {
         if (outcome === 'without') this.store.inspect?.(this.room.id, spot.id);
+        if (this.game.roomSession?.tuning) {
+          this.closeBubble();
+          this.$refs.tools.openConsole(spot);
+          return;
+        }
         this.say(outcome === 'done' ? spot.lineDone : spot.lineWithout);
       }
     },
