@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import { interactionsAvailable } from '../engine/roomVisit.js';
+import { interactionsAvailable, roomForVisit } from '../engine/roomVisit.js';
 import { themeStyle, bunnyFontUrl } from '../engine/theme.js';
 import { missionStep, currentRoomIndex, roomStep, afterRoom } from '../engine/progress.js';
 import { t, localizedPath } from '../i18n/index.js';
@@ -84,7 +84,7 @@ export default {
     },
     renderedRoom() {
       if (!this.roomSession) return this.room;
-      const room = this.roomSession.rooms[this.store?.state.save.location];
+      const room = roomForVisit(this.roomSession.rooms[this.store?.state.save.location], this.store?.state.save);
       if (!room || interactionsAvailable(room, this.store.found(room.id))) return room;
       return { ...room, covered: room.interactions, interactions: [] };
     },

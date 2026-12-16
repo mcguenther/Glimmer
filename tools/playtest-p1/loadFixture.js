@@ -29,7 +29,8 @@ export function loadFixture(publicDir, definition) {
 
   const manifestPath = source('mission.json');
   const { id, theme, helper, cast, voices } = readJson(manifestPath);
-  const { tuning } = definition;
+  const { tuning, echo } = definition;
+  if (!definition.rooms[echo?.room] || !echo.item || !echo.memory) throw new Error('fixture.json: invalid echo');
   if (!validTuning(tuning)) throw new Error('fixture.json: invalid tuning configuration');
   const rooms = {};
   const items = new Map();
@@ -51,7 +52,14 @@ export function loadFixture(publicDir, definition) {
 
     include(`${roomFolder}/scene.webp`);
     include(`${roomFolder}/scene-1376.webp`);
-    for (const item of activeItems) {
+    const mediaItems = [...activeItems];
+    if (roomId === echo.room) {
+      const [echoItem] = select(room.items, [echo.item], path);
+      if (echoItem.inventory) throw new Error(`${path}: the memory target cannot grant inventory`);
+      rooms[roomId].echoItem = echoItem;
+      mediaItems.push(echoItem);
+    }
+    for (const item of mediaItems) {
       if (items.has(item.id)) throw new Error(`${path}: duplicate item ${item.id}`);
       items.set(item.id, item);
       const lock = room.interactions?.find((spot) => spot.unlocks === item.id);
@@ -90,7 +98,7 @@ export function loadFixture(publicDir, definition) {
     const text = readJson(path);
     const lines = {};
     for (const { spot } of interactions) {
-      for (const lineId of [spot.lineWithout, spot.lineDone, tuning.lineDone]) {
+      for (const lineId of [spot.lineWithout, spot.lineDone, tuning.lineDone, echo.memory]) {
         if (!text.lines[lineId]) throw new Error(`${path}: missing line ${lineId}`);
         lines[lineId] = text.lines[lineId];
         if (voices?.includes(lang)) {
@@ -120,7 +128,7 @@ export function loadFixture(publicDir, definition) {
     assets,
     fixture: {
       mission: { id, theme, helper, cast, voices, music: { tracks: definition.music } },
-      rooms, pair, tuning, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
+      rooms, pair, tuning, echo, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };
 }

@@ -17,7 +17,7 @@ export function checkpoint(fixture, step) {
   const { rooms, goal, tuning } = fixture;
   const store = createRoomSession(rooms, fixture);
   if (step === 'start') return store;
-  requireStep(['empty', 'carrying', 'inserted', 'partial'].includes(step), 'checkpoint');
+  requireStep(['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory'].includes(step), 'checkpoint');
   if (step !== 'empty') {
     const source = Object.values(rooms).find((room) => room.items.some(i => i.id === goal.needs));
     requireStep(source && store.visit(source.id), 'source');
@@ -36,6 +36,12 @@ export function checkpoint(fixture, step) {
     store.leave();
     requireStep(store.visit(goal.room), 'return');
   }
+  if (step === 'echo' || step === 'memory') {
+    requireStep(store.tune('change', tuning.target) && store.acknowledgeTuning(), 'tuning');
+    store.leave();
+    requireStep(store.visit(fixture.echo.room), 'echo');
+    if (step === 'memory') requireStep(store.markFound(fixture.echo.room, { id: fixture.echo.item }), 'memory');
+  }
   return store;
 }
 
@@ -53,7 +59,11 @@ export function restore(fixture, revision, raw) {
   for (const [room, ids] of Object.entries(save.found)) {
     requireStep(Array.isArray(ids) && store.visit(room), 'room');
     if (!store.state.save.searching) requireStep(store.search(), 'search');
-    for (const id of ids) requireStep(store.markFound(room, { id }), 'find');
+    for (const id of ids) {
+      // The response can only be collected after the installed console has been tuned.
+      if (room === fixture.echo.room && id === fixture.echo.item) continue;
+      requireStep(store.markFound(room, { id }), 'find');
+    }
     store.leave();
     if (store.state.save.location) store.leave();
   }
@@ -63,6 +73,11 @@ export function restore(fixture, revision, raw) {
     const { result, values } = save.puzzle;
     requireStep(store.tune(result === 'assisted' ? 'assist' : 'change', values), 'values');
     if (save.announced) requireStep(store.acknowledgeTuning(), 'announcement');
+    store.leave();
+  }
+  const { room, item } = fixture.echo;
+  if (save.found[room]?.includes(item)) {
+    requireStep(store.visit(room) && store.markFound(room, { id: item }), 'memory');
     store.leave();
   }
   if (save.location !== null) {

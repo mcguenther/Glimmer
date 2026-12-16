@@ -8,7 +8,7 @@ const { tuning } = fixture;
 const resume = (store) => restore(fixture, 'rev', snapshot(store, 'rev', 'de')).store;
 
 describe('tuning in an isolated visit', () => {
-  it.each(['start', 'empty', 'carrying', 'inserted', 'partial'])('restores %s using legal transitions', step => {
+  it.each(['start', 'empty', 'carrying', 'inserted', 'partial', 'echo', 'memory'])('restores %s using legal transitions', step => {
     const store = checkpoint(fixture, step);
     expect(resume(store).state.save).toEqual(store.state.save);
     if (!store.state.save.puzzle) {
@@ -60,4 +60,33 @@ it('holds keepsakes until the last find, even after leaving and resuming', () =>
   next.visit('cabinet');
   expect(next.markFound('cabinet', { id: 'quill' })).toBe(false);
   expect(resume(next).state.save.inventory.map(i => i.id)).toEqual(['tuning-fork', 'monocle']);
+});
+
+describe('the cabinet response', () => {
+  const { room, item } = fixture.echo;
+
+  it.each(['change', 'assist'])('gates the second search on %s and preserves its outcome', action => {
+    const store = checkpoint(fixture, 'inserted');
+    store.leave();
+    store.visit(room);
+    expect(store.markFound(room, { id: item })).toBe(false);
+    store.leave();
+    store.visit(fixture.goal.room);
+    expect(store.tune(action, tuning.target)).toBe(true);
+    const next = resume(store);
+    expect(next.acknowledgeTuning()).toBe(true);
+    expect(resume(next).acknowledgeTuning()).toBe(false);
+    next.leave();
+    next.visit(room);
+    expect(next.markFound(room, { id: item })).toBe(true);
+    expect(resume(next).markFound(room, { id: item })).toBe(false);
+    expect(next.state.save.inventory.map(i => i.id)).toEqual(['monocle']);
+    expect(next.state.save.consumed).toHaveLength(1);
+  });
+
+  it('rejects a memory injected before tuning', () => {
+    const data = JSON.parse(snapshot(checkpoint(fixture, 'inserted'), 'rev', 'en'));
+    data.save.found[room].push(item);
+    expect(() => restore(fixture, 'rev', JSON.stringify(data))).toThrow();
+  });
 });

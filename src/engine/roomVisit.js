@@ -20,9 +20,21 @@ export function leaveArea(state, rooms) {
   return { ...state, searching: false, location: nested ? state.location : null };
 }
 
+/** The second visit keeps earlier patches and exposes just the new search plus unfinished targets. */
+export function roomForVisit(room, state) {
+  if (!room?.echoItem || !state.puzzle?.result) return room;
+  const found = state.found[room.id] ?? [];
+  return {
+    ...room,
+    items: [...room.items, room.echoItem],
+    targets: [...room.items.filter(item => !found.includes(item.id)), room.echoItem],
+    resonance: room.echoItem,
+  };
+}
+
 export function findRoomItem(state, rooms, roomId, itemId) {
   if (state.location !== roomId || !Object.hasOwn(rooms, roomId)) return state;
-  const room = rooms[roomId];
+  const room = roomForVisit(rooms[roomId], state);
   if (!state.searching) return state;
   const found = state.found[roomId] ?? [];
   if (!collectableItems(room, found, state.used[roomId]).includes(itemId)) return state;

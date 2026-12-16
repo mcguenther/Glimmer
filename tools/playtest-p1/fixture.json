@@ -40,7 +40,7 @@
       "revision": "Revision",
       "temporary": "Progress survives reloads in this tab.",
       "goal": "The ship has lost its pitch. Find the song console and help the ship sing again.",
-      "done": "The ship has its pitch back! Our work here is done for today.",
+      "done": "The song stirred up a memory. Now I know how the ship got its name!",
       "start": "Start fresh",
       "cancel": "Cancel",
       "exit": "Exit",
@@ -91,7 +91,12 @@
       "replace": "Replace the current run in this tab?",
       "openConsole": "Tune the song",
       "caseHint": "We already have the fork! Look in the case and try it on the console.",
-      "reward": "For the tool case"
+      "reward": "For the tool case",
+      "echo": "Echo in the cabinet",
+      "memory": "The ship’s memory",
+      "returnCue": "The song is echoing in the Cabinet of Curiosities! Can you hear something answering?",
+      "echoCue": "The winding key is vibrating in time with the song. Can you find it?",
+      "replay": "Replay memory"
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -99,7 +104,7 @@
       "revision": "Revision",
       "temporary": "Der Fortschritt bleibt in diesem Tab beim Neuladen erhalten.",
       "goal": "Das Schiff hat seinen Ton verloren. Finde die Liedkonsole und hilf ihm, wieder zu singen.",
-      "done": "Das Schiff hat seinen Ton wieder! Für heute ist unsere Arbeit getan.",
+      "done": "Das Lied hat eine Erinnerung geweckt. Jetzt weiß ich, wie das Schiff zu seinem Namen kam!",
       "start": "Neu starten",
       "cancel": "Abbrechen",
       "exit": "Verlassen",
@@ -150,7 +155,12 @@
       "replace": "Den aktuellen Spielstand in diesem Tab ersetzen?",
       "openConsole": "Lied stimmen",
       "caseHint": "Die Stimmgabel haben wir schon! Schau im Koffer nach und probier sie an der Konsole aus.",
-      "reward": "Für den Koffer"
+      "reward": "Für den Koffer",
+      "echo": "Das Echo im Kabinett",
+      "memory": "Die Erinnerung des Schiffs",
+      "returnCue": "Das Lied klingt im Kuriositätenkabinett nach! Hörst du, wie dort etwas antwortet?",
+      "echoCue": "Der Aufziehschlüssel schwingt im Takt des Liedes. Wo steckt er?",
+      "replay": "Erinnerung anhören"
     }
   },
   "pair": [
@@ -172,5 +182,10 @@
       "volume": 0.6
     },
     "tolerance": 0.06
+  },
+  "echo": {
+    "room": "cabinet",
+    "item": "music-box-key",
+    "memory": "shard.name"
   }
 }
