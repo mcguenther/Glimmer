@@ -24,6 +24,30 @@
         "song-console"
       ],
       "exit": "core-door"
+    },
+    "arboretum": {
+      "items": [
+        "lantern-bloom",
+        "painted-snail",
+        "watering-can",
+        "birds-nest",
+        "lost-sandal",
+        "garden-gnome",
+        "fallen-pear",
+        "trowel",
+        "dragonfly",
+        "goat-bell"
+      ],
+      "interactions": [],
+      "rewardOnComplete": true
+    },
+    "observation-deck": {
+      "items": [
+        "focusing-prism"
+      ],
+      "interactions": [
+        "dark-corner"
+      ]
     }
   },
   "goal": {
@@ -65,7 +89,8 @@
       "putBack": "Put back",
       "descriptions": {
         "tuning-fork": "Listen to that clear tone! There’s a tiny engraving on the handle.",
-        "monocle": "My monocle! I can read even the tiniest writing with it."
+        "monocle": "My monocle! I can read even the tiniest writing with it.",
+        "lantern-bloom": "Even the petals glow. A little lamp with no batteries!"
       },
       "backRoom": "To Core",
       "openSearch": "Clear the console",
@@ -101,8 +126,26 @@
         "echoCue": "The winding key is vibrating in time with the song. Can you find it?",
         "use": "We already have the fork! Look in the case and try it on the console.",
         "cleared": "The cover is open! Inspect the uncovered console.",
-        "returnWith": "There’s the tuning fork! Let’s take it to the song console in the Core."
-      }
+        "returnWith": "There’s the tuning fork! Let’s take it to the song console in the Core.",
+        "garden": "The lantern bloom is tangled in all this clutter. Help me clear it out!",
+        "bringLight": "Look how it glows! Let’s take it to the dark corner on the Observation Deck.",
+        "light": "It’s pitch black here. Let’s try the bloom in your case.",
+        "transferDone": "There it is! Look at all the colours the prism scatters across the deck."
+      },
+      "upper": "Upper deck · 10 finds",
+      "short": "Upper deck · 3 finds",
+      "up": "Upper deck",
+      "down": "Main deck",
+      "lookDark": "Inspect the dark corner",
+      "ascend": "Take the lift to the upper deck.",
+      "garden": "Gather the listed objects.",
+      "seekLight": "Find a light in the Arboretum.",
+      "dark": "Investigate the dark corner.",
+      "bringLight": "Bring the bloom to the Observation Deck.",
+      "light": "Light the corner with the bloom.",
+      "prism": "Find the focusing prism on the Observation Deck.",
+      "transferDone": "Prism recovered. Playtest complete.",
+      "wrongSpot": "That won’t give us any light."
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -135,7 +178,8 @@
       "putBack": "Zurücklegen",
       "descriptions": {
         "tuning-fork": "Hör mal, wie klar sie klingt! Am Griff ist eine winzige Gravur.",
-        "monocle": "Mein Monokel! Damit kann ich sogar die winzigste Schrift lesen."
+        "monocle": "Mein Monokel! Damit kann ich sogar die winzigste Schrift lesen.",
+        "lantern-bloom": "Sogar die Blütenblätter leuchten. Eine Lampe ganz ohne Batterien!"
       },
       "backRoom": "Zum Kern",
       "openSearch": "Konsole freiräumen",
@@ -171,8 +215,26 @@
         "echoCue": "Der Aufziehschlüssel schwingt im Takt des Liedes. Wo steckt er?",
         "use": "Die Stimmgabel haben wir schon! Schau im Koffer nach und probier sie an der Konsole aus.",
         "cleared": "Die Klappe ist offen! Untersuche die freigelegte Konsole.",
-        "returnWith": "Da ist die Stimmgabel! Bringen wir sie zur Liedkonsole im Kern."
-      }
+        "returnWith": "Da ist die Stimmgabel! Bringen wir sie zur Liedkonsole im Kern.",
+        "garden": "Die Laternenblüte steckt mitten in dem Durcheinander. Hilfst du mir, sie zu befreien?",
+        "bringLight": "Schau, wie sie leuchtet! Damit bekommen wir die dunkle Ecke auf dem Aussichtsdeck hell.",
+        "light": "Hier ist es stockdunkel. Probier mal die Blüte aus deinem Koffer.",
+        "transferDone": "Da ist es! Schau mal, wie das Prisma das Licht in alle Regenbogenfarben zerlegt."
+      },
+      "upper": "Oberdeck · 10 Funde",
+      "short": "Oberdeck · 3 Funde",
+      "up": "Zum Oberdeck",
+      "down": "Zum Hauptdeck",
+      "lookDark": "Dunkle Ecke untersuchen",
+      "ascend": "Fahre mit dem Aufzug aufs Oberdeck.",
+      "garden": "Finde die Dinge auf der Liste.",
+      "seekLight": "Suche im Arboretum nach Licht.",
+      "dark": "Untersuche die dunkle Ecke.",
+      "bringLight": "Bring die Blüte zum Aussichtsdeck.",
+      "light": "Erhelle die Ecke mit der Blüte.",
+      "prism": "Finde das Prisma auf dem Aussichtsdeck.",
+      "transferDone": "Prisma gefunden. Spieltest abgeschlossen.",
+      "wrongSpot": "Damit wird es hier nicht heller."
     }
   },
   "pair": [
@@ -203,6 +265,12 @@
   },
   "entryLines": {
     "explore": "core-enter.ship-heart",
-    "cabinet": "cabinet-enter.pip-order"
+    "cabinet": "cabinet-enter.pip-order",
+    "dark": "observation-deck.dark-corner-without"
+  },
+  "transfer": {
+    "source": "arboretum",
+    "room": "observation-deck",
+    "interaction": "dark-corner"
   }
 }

@@ -83,6 +83,14 @@ export function loadFixture(publicDir, definition) {
     consumed.add(spot.needs);
   }
 
+  const { source: garden, room: deck, interaction } = definition.transfer;
+  const lock = rooms[deck]?.interactions.find(spot => spot.id === interaction);
+  if (!lock?.unlocks || !rooms[garden]?.items.some(item => item.id === lock.needs)) {
+    throw new Error('fixture.json: invalid transfer');
+  }
+  const transfer = { ...definition.transfer, needs: lock.needs, target: lock.unlocks };
+  for (const id of [garden, deck]) rooms[id].requires = { room: echo.room, item: echo.item };
+
   const pair = definition.pair;
   if (new Set(pair).size !== 2 || pair.length !== 2 || !pair.every((id) => items.get(id)?.inventory)) {
     throw new Error('fixture.json: expected two distinct retained items for inspection');
@@ -131,7 +139,7 @@ export function loadFixture(publicDir, definition) {
     assets,
     fixture: {
       mission: { id, theme, helper, cast, voices, music: { tracks: definition.music } },
-      rooms, pair, tuning, echo, entryLines, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
+      rooms, pair, tuning, echo, transfer, entryLines, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };
 }

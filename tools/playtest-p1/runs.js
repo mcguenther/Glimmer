@@ -5,19 +5,26 @@ function requireStep(ok, step) {
   if (!ok) throw new Error(step);
 }
 
-function install(store, fixture) {
-  const { room, interaction, needs } = fixture.goal;
+function install(store, { room, interaction, needs }) {
   store.select(needs);
   requireStep(store.useInteraction(room, { id: interaction }, store.state.selected), 'insert');
   store.select(null);
 }
 
 /** Prepare in a detached session. A failed action never replaces the current run. */
-export function checkpoint(fixture, step) {
-  const { rooms, goal, tuning } = fixture;
+export function checkpoint(fixture, step, compact = step === 'short') {
+  const { goal, tuning, transfer } = fixture;
+  const rooms = { ...fixture.rooms };
+  if (compact) {
+    const source = rooms[transfer.source];
+    rooms[source.id] = { ...source, items: source.items.slice(0, 3) };
+  }
   const store = createRoomSession(rooms, fixture);
+  store.rooms = rooms;
+  store.compact = compact;
+  store.state.upper = ['upper', 'short'].includes(step);
   if (step === 'start') return store;
-  requireStep(['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory'].includes(step), 'checkpoint');
+  requireStep(['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory', 'upper', 'short'].includes(step), 'checkpoint');
   if (step !== 'empty') {
     const source = Object.values(rooms).find((room) => room.items.some(i => i.id === goal.needs));
     requireStep(source && store.visit(source.id), 'source');
@@ -30,24 +37,25 @@ export function checkpoint(fixture, step) {
   requireStep(store.search(), 'search');
   for (const item of rooms[goal.room].items) requireStep(store.markFound(goal.room, item), item.id);
   if (step === 'empty') store.inspect(goal.room, goal.interaction);
-  else install(store, fixture);
+  else install(store, fixture.goal);
   if (step === 'partial') {
     requireStep(store.tune('change', { ...tuning.start, pitch: .8 }) && !store.state.save.puzzle.result, 'partial');
     store.leave();
     requireStep(store.visit(goal.room), 'return');
   }
-  if (step === 'echo' || step === 'memory') {
+  if (step === 'echo' || step === 'memory' || store.state.upper) {
     requireStep(store.tune('change', tuning.target) && store.acknowledgeTuning(), 'tuning');
     store.leave();
     requireStep(store.visit(fixture.echo.room), 'echo');
-    if (step === 'memory') requireStep(store.markFound(fixture.echo.room, { id: fixture.echo.item }), 'memory');
+    if (step !== 'echo') requireStep(store.markFound(fixture.echo.room, { id: fixture.echo.item }), 'memory');
+    if (store.state.upper) store.leave();
   }
   return store;
 }
 
 export function snapshot(store, revision, lang) {
   const { save, settings, entries } = store.state;
-  return JSON.stringify({ version: 1, revision, lang, save, settings, entries });
+  return JSON.stringify({ version: 1, revision, lang, save, settings, entries, compact: store.compact, upper: store.state.upper });
 }
 
 /** Rebuild via legal finds and use. Reject contradictory inventories, locks or outcomes. */
@@ -55,8 +63,11 @@ export function restore(fixture, revision, raw) {
   const data = JSON.parse(raw);
   requireStep(data.version === 1 && data.revision === revision && ['en', 'de'].includes(data.lang), 'version');
   const { save } = data;
-  const store = checkpoint(fixture, 'start');
+  requireStep(typeof data.compact === 'boolean' && typeof data.upper === 'boolean', 'variant');
+  const store = checkpoint(fixture, 'start', data.compact);
+  const transfer = fixture.transfer;
   for (const [room, ids] of Object.entries(save.found)) {
+    if (room === transfer.source || room === transfer.room) continue;
     requireStep(Array.isArray(ids) && store.visit(room), 'room');
     if (!store.state.save.searching) requireStep(store.search(), 'search');
     for (const id of ids) {
@@ -69,7 +80,7 @@ export function restore(fixture, revision, raw) {
   }
   if (save.puzzle) {
     store.visit(fixture.goal.room);
-    install(store, fixture);
+    install(store, fixture.goal);
     const { result, values } = save.puzzle;
     requireStep(store.tune(result === 'assisted' ? 'assist' : 'change', values), 'values');
     if (save.announced) requireStep(store.acknowledgeTuning(), 'announcement');
@@ -78,6 +89,16 @@ export function restore(fixture, revision, raw) {
   const { room, item } = fixture.echo;
   if (save.found[room]?.includes(item)) {
     requireStep(store.visit(room) && store.markFound(room, { id: item }), 'memory');
+    store.leave();
+  }
+  if (data.upper || data.compact) requireStep(store.found(room).includes(item), 'locked deck');
+  store.state.upper = data.upper;
+  for (const id of [transfer.source, transfer.room]) {
+    const used = id === transfer.room && save.used[id]?.includes(transfer.interaction);
+    if (!used && !save.found[id]) continue;
+    requireStep(store.visit(id), 'upper room');
+    if (used) install(store, transfer);
+    for (const found of save.found[id] ?? []) requireStep(store.markFound(id, { id: found }), 'upper find');
     store.leave();
   }
   if (save.location !== null) {

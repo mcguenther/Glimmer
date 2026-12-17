@@ -90,3 +90,26 @@ describe('the cabinet response', () => {
     expect(() => restore(fixture, 'rev', JSON.stringify(data))).toThrow();
   });
 });
+
+it.each([['short', 3], ['upper', 10]])('requires the memory, complete %s search and light before the prism', (step, count) => {
+  const { source, room, needs, interaction, target } = fixture.transfer;
+  expect(checkpoint(fixture, 'echo').visit(source)).toBe(false);
+  const store = checkpoint(fixture, step);
+  store.visit(room);
+  expect(store.markFound(room, { id: target })).toBe(false);
+  store.leave();
+  store.visit(source);
+  const items = store.rooms[source].items;
+  expect(items).toHaveLength(count);
+  for (const item of items.slice(0, -1)) expect(store.markFound(source, item)).toBe(true);
+  const next = resume(store);
+  expect(next.state.save.inventory.map(i => i.id)).not.toContain(needs);
+  expect(next.markFound(source, items.at(-1))).toBe(true);
+  next.leave();
+  next.visit(room);
+  expect(next.useInteraction(room, { id: interaction }, needs)).toBe(true);
+  const lit = resume(next);
+  expect(lit.useInteraction(room, { id: interaction }, needs)).toBe(false);
+  expect(lit.markFound(room, { id: target })).toBe(true);
+  expect(resume(lit).found(room)).toEqual([target]);
+});

@@ -6,6 +6,8 @@ export function emptyRoomVisit() {
 
 export function visitRoom(state, rooms, roomId) {
   if (!Object.hasOwn(rooms, roomId) || state.location === roomId) return state;
+  const gate = rooms[roomId].requires;
+  if (gate && !state.found[gate.room]?.includes(gate.item)) return state;
   return { ...state, location: roomId, searching: !rooms[roomId].exitBox };
 }
 
