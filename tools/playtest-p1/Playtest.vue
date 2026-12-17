@@ -19,6 +19,7 @@
         <button type="button" class="btn btn-primary min-h-11" @click="confirmStart()">{{ ui.start }}</button>
         <p class="text-sm text-muted">{{ ui.revision }} <code>{{ revision }}</code></p>
       </div>
+      <a class="btn btn-ghost min-h-11 justify-self-start" :href="`?encounter=door&lang=${lang}`">{{ doorUi[lang].title }}</a>
       <details>
         <summary class="cursor-pointer text-muted">{{ ui.checkpoints }}</summary>
         <div class="mt-2 grid grid-cols-2 gap-2">
@@ -33,20 +34,18 @@
     <Game :key="runId" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session">
       <template #hall>
         <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
-          <section class="hall" :aria-label="ui.hall">
-            <div class="passage" :class="{ upper }">
-              <button v-for="id in roomIds" :key="id" class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button" @click="session.store.visit(id)">
-                <span>{{ text.rooms[id] }}</span>
-              </button>
-              <button v-if="upper && hasPrism" type="button" class="hatch" @click="session.store.visit(session.circuit.room)">
-                <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
-              </button>
-              <button v-if="memoryFound" class="lift" type="button" @click="session.store.state.upper = !upper">
-                <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
-                {{ upper ? ui.down : ui.up }}
-              </button>
-            </div>
-          </section>
+          <CorridorScene :label="ui.hall" :upper="upper">
+            <button v-for="id in roomIds" :key="id" class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button" @click="session.store.visit(id)">
+              <span class="door-sign">{{ text.rooms[id] }}</span>
+            </button>
+            <button v-if="upper && hasPrism" type="button" class="hatch" @click="session.store.visit(session.circuit.room)">
+              <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
+            </button>
+            <button v-if="memoryFound" class="lift" type="button" @click="session.store.state.upper = !upper">
+              <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
+              {{ upper ? ui.down : ui.up }}
+            </button>
+          </CorridorScene>
           <PanelFrame class="briefing" :title="upper ? ui.upperHall : ui.hall">
             <template #inventory>
               <ToolCase :ui="ui" :entries="inventory" :selected="session.store.state.selected" @select="session.store.select($event)" />
@@ -77,6 +76,8 @@
 </template>
 
 <script>
+import CorridorScene from './CorridorScene.vue';
+import { doorUi } from './doorDialogue.js';
 import PanelFrame from './PanelFrame.vue';
 import { ChevronsUp, ChevronsDown, Wrench } from 'lucide-vue-next';
 import { markRaw } from 'vue';
@@ -94,14 +95,14 @@ const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:$
 
 export default {
   name: 'Playtest',
-  components: { PanelFrame, Game, ToolCase, ChevronsUp, ChevronsDown, Wrench },
+  components: { CorridorScene, PanelFrame, Game, ToolCase, ChevronsUp, ChevronsDown, Wrench },
   provide() { return { playtest: this }; },
   data() {
     return {
       lang: detectLanguage(navigator.languages),
       session: { ...fixture, icons: { [fixture.recipe.output]: lens }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, toolbar: markRaw(AdventureBar), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
-      revision,
+      revision, doorUi,
     };
   },
   created() {
@@ -228,14 +229,6 @@ export default {
 
 <style scoped>
 .launch { background: linear-gradient(#071a24a8, #071a24d9), url('./corridor.svg') center / cover; }
-.hall {
-  container-type: size; display: grid; place-items: center;
-  background: radial-gradient(ellipse, #305359, #061218);
-}
-.passage {
-  position: relative; width: min(100cqw, 177.777cqh); aspect-ratio: 16/9;
-  background: url('./corridor.svg') center / contain no-repeat; container-type: inline-size;
-}
 .hatch {
   position: absolute; left: 50%; top: 21%; transform: translateX(-50%); width: 21%;
   display: grid; justify-items: center; gap: .3em; padding: 1em .45em;
@@ -246,7 +239,6 @@ export default {
 }
 .hatch svg { width: 2em; height: 2em; }
 .hatch:hover, .hatch:focus-visible { box-shadow: 0 0 1.5em #ffcf78; }
-.upper { background-blend-mode: soft-light; background-color: #427976; }
 .lift {
   position: absolute; top: 46%; left: 50%; transform: translateX(-50%);
   display: grid; justify-items: center; padding: .6em 1.1em; gap: .25em;
@@ -256,23 +248,4 @@ export default {
 }
 .lift svg { width: 2em; height: 2em; color: #96f6dd; }
 .lift:hover, .lift:focus-visible { box-shadow: 0 0 1.2em #96f6dd; }
-.door {
-  position: absolute; top: 23.333%; left: 12%; width: 22.875%; height: 57.222%;
-  border-radius: 22% 22% 4% 4%; cursor: pointer; transition: box-shadow .18s;
-}
-.door.resonating {
-  box-shadow: inset 0 0 2.5cqw #f7bd5977, 0 0 1.4cqw #f7bd5966;
-  outline: 2px solid #ffd88b;
-}
-.door.resonating::after {
-  content: '♫'; position: absolute; top: 26%; left: 44%; color: #ffe4a3;
-  font-size: 3cqw; text-shadow: 0 0 .45em #ffae48, 0 2px 3px #20150a;
-}
-.door + .door { left: 65.125%; }
-.door:hover, .door:focus-visible { box-shadow: inset 0 0 3cqw #91ffeb99, 0 0 1.4cqw #a9fbf988; outline: 2px solid #ffdc97; }
-.door span {
-  position: absolute; top: 8.75%; left: 14%; width: 72%; height: 11.7%;
-  display: grid; place-items: center; text-align: center; color: #fff2c0;
-  font-size: 1.45cqw; font-weight: 700; line-height: 1.05; text-shadow: 0 1px 3px #000;
-}
 </style>
