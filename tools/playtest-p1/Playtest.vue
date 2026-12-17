@@ -22,7 +22,7 @@
       <details>
         <summary class="cursor-pointer text-muted">{{ ui.checkpoints }}</summary>
         <div class="mt-2 grid grid-cols-2 gap-2">
-          <button v-for="step in ['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory', 'upper', 'short']" :key="step" class="btn btn-ghost min-h-11"
+          <button v-for="step in ['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory', 'short', 'upper']" :key="step" class="btn btn-ghost min-h-11"
             :data-checkpoint="step" @click="confirmStart(step)">{{ ui[step === 'empty' ? 'emptyConsole' : step] }}</button>
         </div>
       </details>

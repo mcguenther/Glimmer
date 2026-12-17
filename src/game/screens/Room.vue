@@ -47,7 +47,7 @@
         </div>
       </template>
       <!-- The spot where the selected inventory item belongs. -->
-      <div v-if="targetSpot" :key="'t-' + targetSpot.id" class="glimmer-target pointer-events-none absolute" :style="boxStyle(targetSpot.bbox)"></div>
+      <div v-if="targetSpot && !(game.roomSession && targetSpot.unlocks)" :key="'t-' + targetSpot.id" class="glimmer-target pointer-events-none absolute" :style="boxStyle(targetSpot.bbox)"></div>
       <div v-if="hint" :key="hint.key + hint.level" class="glimmer-hint pointer-events-none absolute rounded-full" :class="'l' + hint.level" :style="hintStyle"></div>
       <div v-for="m in misses" :key="m.id" class="glimmer-miss pointer-events-none absolute" :style="{ left: m.x * 100 + '%', top: m.y * 100 + '%' }"></div>
     </div>
@@ -314,7 +314,7 @@ export default {
       if (this.selectedItem === id) this.selectedItem = null;
       if (id === this.room.resonance?.id) {
         this.showToast('', 0);
-        this.say(this.game.roomSession.echo.memory);
+        this.$refs.tools.playMemory();
       } else this.showToast(this.game.ui('game.foundToast'));
       if (Math.random() < 0.5) this.bark = this.game.pick(this.game.text.helper?.found);
       this.checkComplete();
@@ -322,8 +322,11 @@ export default {
 
     interact(spot) {
       if (this.game.roomSession && this.selectedInv && this.selectedInv !== spot.needs) {
+        const text = this.sessionText.mismatches[this.selectedInv + ':' + spot.id]
+          ?? (spot.unlocks ? this.sessionText.wrongSpot : this.sessionText.wrong);
         this.selectedInv = null;
-        this.showToast(spot.unlocks ? this.sessionText.wrongSpot : this.sessionText.wrong, 2400);
+        this.showToast('', 0);
+        this.say(null, { speaker: 'pip', text });
         return;
       }
       const outcome = interactionOutcome(spot, this.used, this.selectedInv);
@@ -344,9 +347,7 @@ export default {
         if (outcome === 'without') this.store.inspect?.(this.room.id, spot.id);
         if (this.game.roomSession && spot.unlocks) {
           if (outcome === 'done') return;
-          if (this.inventory.some(entry => entry.id === spot.needs)) {
-            this.say(null, { speaker: 'pip', text: this.sessionText.entryText.light });
-          } else this.say(spot.lineWithout);
+          this.say(null, { speaker: 'pip', text: this.sessionText.entryText.dark });
           return;
         }
         if (this.game.roomSession?.goal.interaction === spot.id) {
@@ -409,7 +410,7 @@ export default {
       this.game.audio?.sfx('hint');
     },
 
-    async say(lineId, draft = null, inline = false) {
+    async say(lineId, draft = null, inline = false, onEnd = null) {
       const line = draft ?? this.game.line(lineId);
       if (!line) return;
       this.closeBubble();
@@ -431,7 +432,11 @@ export default {
           if (++this.bubble.active >= speech.cues.length - 1) clearInterval(this.readTimer);
         }, Math.min(190, speech.durationMs * .65 / speech.cues.length));
       }
-      this.bubbleTimer = setTimeout(() => { if (token === this.bubbleToken) this.closeBubble(); }, speech.durationMs + 600);
+      this.bubbleTimer = setTimeout(() => {
+        if (token !== this.bubbleToken) return;
+        this.closeBubble();
+        onEnd?.();
+      }, speech.durationMs + 600);
     },
     closeBubble() {
       clearInterval(this.readTimer);

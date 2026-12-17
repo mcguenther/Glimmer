@@ -12,7 +12,7 @@ function install(store, { room, interaction, needs }) {
 }
 
 /** Prepare in a detached session. A failed action never replaces the current run. */
-export function checkpoint(fixture, step, compact = step === 'short') {
+export function checkpoint(fixture, step, compact = step !== 'upper') {
   const { goal, tuning, transfer } = fixture;
   const rooms = { ...fixture.rooms };
   if (compact) {
@@ -91,7 +91,7 @@ export function restore(fixture, revision, raw) {
     requireStep(store.visit(room) && store.markFound(room, { id: item }), 'memory');
     store.leave();
   }
-  if (data.upper || data.compact) requireStep(store.found(room).includes(item), 'locked deck');
+  if (data.upper || !data.compact) requireStep(store.found(room).includes(item), 'locked deck');
   store.state.upper = data.upper;
   for (const id of [transfer.source, transfer.room]) {
     const used = id === transfer.room && save.used[id]?.includes(transfer.interaction);

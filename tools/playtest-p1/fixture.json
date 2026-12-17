@@ -47,6 +47,9 @@
       ],
       "interactions": [
         "dark-corner"
+      ],
+      "keep": [
+        "focusing-prism"
       ]
     }
   },
@@ -90,7 +93,8 @@
       "descriptions": {
         "tuning-fork": "Listen to that clear tone! There’s a tiny engraving on the handle.",
         "monocle": "My monocle! I can read even the tiniest writing with it.",
-        "lantern-bloom": "Even the petals glow. A little lamp with no batteries!"
+        "lantern-bloom": "Even the petals glow. A little lamp with no batteries!",
+        "focusing-prism": "A tiny rainbow in our case. Mind the pointy end!"
       },
       "backRoom": "To Core",
       "openSearch": "Clear the console",
@@ -128,24 +132,33 @@
         "cleared": "The cover is open! Inspect the uncovered console.",
         "returnWith": "There’s the tuning fork! Let’s take it to the song console in the Core.",
         "garden": "The lantern bloom is tangled in all this clutter. Help me clear it out!",
-        "bringLight": "Look how it glows! Let’s take it to the dark corner on the Observation Deck.",
-        "light": "It’s pitch black here. Let’s try the bloom in your case.",
-        "transferDone": "There it is! Look at all the colours the prism scatters across the deck."
+        "bringLight": "Look how it glows! Even my shadow has a shadow.",
+        "light": "I could swear I saw something sparkle in that corner. Now it’s gone.",
+        "transferDone": "There it is! Look at all the colours the prism scatters across the deck.",
+        "dark": "I could swear I saw something sparkle in that corner. Now it’s gone.",
+        "ascend": "Did you hear that? The lift in the corridor is moving again. Let’s see what’s upstairs!"
       },
-      "upper": "Upper deck · 10 finds",
+      "upper": "Extra · 10 finds",
       "short": "Upper deck · 3 finds",
       "up": "Upper deck",
       "down": "Main deck",
       "lookDark": "Inspect the dark corner",
-      "ascend": "Take the lift to the upper deck.",
+      "ascend": "Take the lift in the corridor to the upper deck.",
       "garden": "Gather the listed objects.",
-      "seekLight": "Find a light in the Arboretum.",
+      "seekLight": "Explore the upper deck.",
       "dark": "Investigate the dark corner.",
-      "bringLight": "Bring the bloom to the Observation Deck.",
-      "light": "Light the corner with the bloom.",
+      "bringLight": "Explore the upper deck.",
+      "light": "Investigate the dark corner.",
       "prism": "Find the focusing prism on the Observation Deck.",
       "transferDone": "Prism recovered. Playtest complete.",
-      "wrongSpot": "That won’t give us any light."
+      "wrongSpot": "That won’t give us any light.",
+      "end": "End of the prototype",
+      "nextHint": "Another hint",
+      "solution": "Show solution",
+      "helpTitle": "Ask Pip",
+      "mismatches": {
+        "monocle:dark-corner": "Ah, yes. Now I can see the darkness in exquisite detail."
+      }
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -179,7 +192,8 @@
       "descriptions": {
         "tuning-fork": "Hör mal, wie klar sie klingt! Am Griff ist eine winzige Gravur.",
         "monocle": "Mein Monokel! Damit kann ich sogar die winzigste Schrift lesen.",
-        "lantern-bloom": "Sogar die Blütenblätter leuchten. Eine Lampe ganz ohne Batterien!"
+        "lantern-bloom": "Sogar die Blütenblätter leuchten. Eine Lampe ganz ohne Batterien!",
+        "focusing-prism": "Ein kleiner Regenbogen für unseren Koffer. Vorsicht, die Spitze piekst!"
       },
       "backRoom": "Zum Kern",
       "openSearch": "Konsole freiräumen",
@@ -217,24 +231,33 @@
         "cleared": "Die Klappe ist offen! Untersuche die freigelegte Konsole.",
         "returnWith": "Da ist die Stimmgabel! Bringen wir sie zur Liedkonsole im Kern.",
         "garden": "Die Laternenblüte steckt mitten in dem Durcheinander. Hilfst du mir, sie zu befreien?",
-        "bringLight": "Schau, wie sie leuchtet! Damit bekommen wir die dunkle Ecke auf dem Aussichtsdeck hell.",
-        "light": "Hier ist es stockdunkel. Probier mal die Blüte aus deinem Koffer.",
-        "transferDone": "Da ist es! Schau mal, wie das Prisma das Licht in alle Regenbogenfarben zerlegt."
+        "bringLight": "Schau, wie sie leuchtet! Sogar mein Schatten hat jetzt einen Schatten.",
+        "light": "Da hinten hat doch gerade etwas gefunkelt. Jetzt sehe ich gar nichts mehr.",
+        "transferDone": "Da ist es! Schau mal, wie das Prisma das Licht in alle Regenbogenfarben zerlegt.",
+        "dark": "Da hinten hat doch gerade etwas gefunkelt. Jetzt sehe ich gar nichts mehr.",
+        "ascend": "Hörst du das? Der Aufzug im Flur fährt wieder. Schauen wir mal, was da oben ist!"
       },
-      "upper": "Oberdeck · 10 Funde",
+      "upper": "Extra · 10 Funde",
       "short": "Oberdeck · 3 Funde",
       "up": "Zum Oberdeck",
       "down": "Zum Hauptdeck",
       "lookDark": "Dunkle Ecke untersuchen",
-      "ascend": "Fahre mit dem Aufzug aufs Oberdeck.",
+      "ascend": "Nimm im Flur den Aufzug aufs Oberdeck.",
       "garden": "Finde die Dinge auf der Liste.",
-      "seekLight": "Suche im Arboretum nach Licht.",
+      "seekLight": "Erkunde das Oberdeck.",
       "dark": "Untersuche die dunkle Ecke.",
-      "bringLight": "Bring die Blüte zum Aussichtsdeck.",
-      "light": "Erhelle die Ecke mit der Blüte.",
+      "bringLight": "Erkunde das Oberdeck.",
+      "light": "Untersuche die dunkle Ecke.",
       "prism": "Finde das Prisma auf dem Aussichtsdeck.",
       "transferDone": "Prisma gefunden. Spieltest abgeschlossen.",
-      "wrongSpot": "Damit wird es hier nicht heller."
+      "wrongSpot": "Damit wird es hier nicht heller.",
+      "end": "Ende des Prototyps",
+      "nextHint": "Noch ein Tipp",
+      "solution": "Lösung zeigen",
+      "helpTitle": "Pip fragen",
+      "mismatches": {
+        "monocle:dark-corner": "Ah, ja. Jetzt erkenne ich die Dunkelheit in allen Einzelheiten."
+      }
     }
   },
   "pair": [
@@ -265,8 +288,7 @@
   },
   "entryLines": {
     "explore": "core-enter.ship-heart",
-    "cabinet": "cabinet-enter.pip-order",
-    "dark": "observation-deck.dark-corner-without"
+    "cabinet": "cabinet-enter.pip-order"
   },
   "transfer": {
     "source": "arboretum",

@@ -19,7 +19,7 @@
       </div>
     </div>
     <button v-if="view.room.resonance && playtest.memoryFound" type="button" class="memory-replay"
-      @click="view.say(game.roomSession.echo.memory)"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
+      @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
     <ItemList v-else-if="showList" :class="{ dense: view.listItems.length > 4 }" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
@@ -29,6 +29,7 @@
     </button>
     <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
       :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
+    <strong v-if="ending" role="status" class="prototype-end">{{ ui.end }}</strong>
     <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
       @change="tune('change', $event)" @assist="tune('assist')" @reset="tune('reset')" @close="closeConsole" />
   </div>
@@ -46,16 +47,13 @@ export default {
   components: { Music2, RewardFlight, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
-  data() { return { open: false, flying: false, pending: [] }; },
+  data() { return { open: false, ending: false, flying: false, pending: [] }; },
   mounted() {
     window.addEventListener('resize', this.finishFlights);
     this.game.unlockAudio();
     if (!this.announceResult()) this.introduce();
   },
   watch: {
-    'playtest.objective'(key) {
-      if (key === 'transferDone') this.introduce(key);
-    },
     'view.searching'(active) {
       if (active) this.introduce();
       else if (this.view.room.searchFirst && this.foundCount === this.view.room.items.length) {
@@ -66,6 +64,7 @@ export default {
   beforeUnmount() {
     window.removeEventListener('resize', this.finishFlights);
     clearTimeout(this.rewardTimer);
+    clearTimeout(this.endTimer);
   },
   computed: {
     visibleEntries() { return this.view.inventory.filter(entry => !this.pending.some(item => item.id === entry.id)); },
@@ -76,12 +75,21 @@ export default {
     canHint() { return this.showList && this.foundCount < this.view.listItems.length; },
   },
   methods: {
+    playMemory() {
+      this.view.say(this.game.roomSession.echo.memory, null, false, () => {
+        if (this.playtest.objective === 'ascend') this.introduce('ascend');
+      });
+    },
     introduce(key = this.playtest.objective) {
       const state = this.view.store.state;
       const line = this.game.roomSession.entryLines[key];
       const text = this.ui.entryText[key];
       if ((!line && !text) || state.entries.includes(key)) return;
       this.view.showToast('', 0);
+      if (key === 'transferDone') {
+        this.ending = true;
+        this.endTimer = setTimeout(() => { this.ending = false; }, 4800);
+      }
       state.entries = [...state.entries, key];
       if (line) this.view.say(line);
       else this.view.say(null, { speaker: 'pip', text });
@@ -116,15 +124,14 @@ export default {
     },
     land() {
       this.pending.shift();
-      if (!this.pending.length) {
-        this.finishFlights();
-        this.introduce();
-      }
+      if (!this.pending.length) this.finishFlights();
     },
     finishFlights() {
       clearTimeout(this.rewardTimer);
+      const awarded = this.flying || this.pending.length;
       this.flying = false;
       this.pending = [];
+      if (awarded) this.introduce();
     },
     leave() {
       this.view.hint = null;
@@ -138,6 +145,12 @@ export default {
 
 <style scoped>
 .instrument-panel { flex: none; }
+.prototype-end {
+  position: fixed; top: 6%; left: 50%; transform: translateX(-50%); z-index: 25;
+  border: 2px solid #e8ba74; border-radius: .65em; color: #ffdf9a;
+  background: #10232ef5; padding: .8em 1.5em; font-size: 1.35em;
+  box-shadow: 0 .4em 2em #04111baa; pointer-events: none; text-align: center;
+}
 .memory-replay {
   display: flex; align-items: center; gap: .6em; align-self: center; padding: 1em;
   color: #ffda92; background: #10232e; border: 1px solid #bc965c; border-radius: .65em; cursor: pointer;
