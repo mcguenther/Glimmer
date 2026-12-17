@@ -17,7 +17,7 @@
         :style="boxStyle(room.resonance.bbox)" aria-hidden="true"></div>
       <div v-for="spot in room.covered" :key="spot.id" class="glimmer-shutter pointer-events-none absolute"
         :style="boxStyle(spot.bbox)" aria-hidden="true"></div>
-      <div v-if="room.searchFirst && !targetSpot" v-for="spot in availableSpots" :key="spot.id"
+      <div v-if="room.searchFirst && !searching && !targetSpot" v-for="spot in availableSpots" :key="spot.id"
         class="glimmer-uncovered pointer-events-none absolute" :style="boxStyle(spot.bbox)" aria-hidden="true"></div>
       <template v-if="game.roomSession && !searching">
         <button v-if="room.exitBox" type="button" class="scene-door" :style="boxStyle(room.exitBox)"
@@ -32,6 +32,11 @@
           :style="boxStyle(spot.bbox)" :aria-label="used.includes(spot.id) ? sessionText.openConsole : sessionText.look" @click.stop="interact(spot)"></button>
       </template>
       <template v-if="game.roomSession && searching">
+        <button v-for="spot in sockets" :key="spot.id" type="button" class="scene-inspect lens-socket"
+          :class="{ powered: store.state.save.circuit?.result }" :style="boxStyle(spot.bbox)"
+          :aria-label="used.includes(spot.id) ? sessionText.circuitTitle : sessionText.mount" @click.stop="interact(spot)">
+          <span v-if="!used.includes(spot.id)" aria-hidden="true">△</span>
+        </button>
         <button v-for="spot in lockedAreas" :key="spot.id" type="button" class="scene-inspect dark-area"
           :style="boxStyle(spot.bbox)" :aria-label="sessionText.lookDark" @click.stop="interact(spot)"></button>
       </template>
@@ -202,6 +207,7 @@ export default {
       if (!this.revealed || this.isFound(this.revealed)) return null;
       return this.room.items.find((it) => it.id === this.revealed) ?? null;
     },
+    sockets() { return this.room.interactions?.filter(spot => spot.circuit) ?? []; },
     lockedAreas() { return this.availableSpots.filter(spot => spot.unlocks); },
     availableSpots() { return openInteractions(this.room, this.used); },
     litSpots() { return (this.room.interactions ?? []).filter((i) => this.used.includes(i.id)); },
@@ -286,7 +292,7 @@ export default {
       if (hit) { this.collect(hit.id, rect); return; }
 
       if (this.room.covered?.some((spot) => this.inBox(spot.bbox, fx, fy, tolScenePx))) {
-        this.showToast(this.sessionText.blocked, 3200);
+        this.showToast(this.room.covered.some(spot => spot.circuit) ? this.sessionText.clearBench : this.sessionText.blocked, 3200);
         return;
       }
 
@@ -323,7 +329,7 @@ export default {
     interact(spot) {
       if (this.game.roomSession && this.selectedInv && this.selectedInv !== spot.needs) {
         const text = this.sessionText.mismatches[this.selectedInv + ':' + spot.id]
-          ?? (spot.unlocks ? this.sessionText.wrongSpot : this.sessionText.wrong);
+          ?? (spot.circuit ? this.sessionText.wrongMount : spot.unlocks ? this.sessionText.wrongSpot : this.sessionText.wrong);
         this.selectedInv = null;
         this.showToast('', 0);
         this.say(null, { speaker: 'pip', text });
@@ -341,10 +347,16 @@ export default {
         }
         this.game.audio?.sfx('use');
         if (this.hint?.key === `int:${spot.id}`) this.hint = null;
-        this.say(spot.lineDone);
+        if (spot.circuit) this.$refs.tools.introduce('connect');
+        else this.say(spot.lineDone);
         this.checkComplete();
       } else {
         if (outcome === 'without') this.store.inspect?.(this.room.id, spot.id);
+        if (this.game.roomSession && spot.circuit) {
+          if (outcome === 'done') this.$refs.tools.openCircuit();
+          else this.say(null, { speaker: 'pip', text: this.sessionText.emptyMount });
+          return;
+        }
         if (this.game.roomSession && spot.unlocks) {
           if (outcome === 'done') return;
           this.say(null, { speaker: 'pip', text: this.sessionText.entryText.dark });

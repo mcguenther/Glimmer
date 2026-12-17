@@ -1,5 +1,10 @@
 // The last line is only shown on explicit request. Search scenes use their own shrinking circles.
 const de = {
+  transferDone: ['Auf dem Glas ist ein Stempel.', 'Oben im Flur ist eine Luke aufgegangen.', 'Klicke auf dem Oberdeck über dem Aufzug auf die Werkstatt.'],
+  socket: ['Etwas am Sender fehlt.', 'Die Fassung ist dreieckig.', 'Nimm das Bündelprisma aus dem Koffer und klicke auf das Dreieck.'],
+  connect: ['Der Sender hat keinen Strom.', 'Unter der Linse liegen Leitungen.', 'Klicke auf die eingesetzte Linse und verbinde die Leitungen.'],
+  wiring: ['Folge der leuchtenden Leitung von links.', 'Kurz vor dem Ziel macht der Strom einen Umweg nach unten.', 'Verbinde die ersten vier Felder oben. Gehe eins nach unten, eins nach rechts und wieder hoch zum Ausgang.'],
+
   intro: ['Wo könnte das Schiff seine Stimme haben?', 'Sein Herz liegt im Kern.', 'Nimm die rechte Tür im Flur und untersuche die Klappe unter dem Kristall.'],
   explore: ['Die Säule klingt ganz schief.', 'Schau dir ihren Sockel genauer an.', 'Klicke auf die Lupe an der Schutzklappe.'],
   uncovered: ['Jetzt kommen wir an die Technik heran.', 'Am Sockel ist eine Konsole.', 'Klicke auf die freigelegte Konsole unter dem Kristall.'],
@@ -14,6 +19,11 @@ const de = {
   prism: ['Das Licht hat etwas sichtbar gemacht.', 'Auf dem Aussichtsdeck funkelt etwas.', 'Suche auf dem Aussichtsdeck rechts unterhalb der Blüte nach dem Prisma.'],
 };
 const en = {
+  transferDone: ['There’s a stamp on the glass.', 'A hatch opened upstairs.', 'On the upper deck click the workshop above the lift.'],
+  socket: ['The transmitter is missing a part.', 'Look at the triangular mount.', 'Take the focusing prism from your case and click the triangle.'],
+  connect: ['The transmitter needs power.', 'The wiring is beneath the lens.', 'Click the installed lens to connect the circuit.'],
+  wiring: ['Follow the glowing pipe from the left.', 'Near the end the path dips down.', 'Connect the first four tiles across the top. Go down one, right one and back up to the exit.'],
+
   intro: ['Where does the ship keep its voice?', 'Its heart is in the Core.', 'Take the right door in the corridor and inspect the cover under the crystal.'],
   explore: ['That column sounds out of tune.', 'Look closer at its base.', 'Click the magnifying glass on the cover.'],
   uncovered: ['Now we can reach the controls.', 'There’s a console at the base.', 'Click the exposed console below the crystal.'],

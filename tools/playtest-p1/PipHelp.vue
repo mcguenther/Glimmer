@@ -20,12 +20,12 @@ import { guidance } from './guidance.js';
 export default {
   name: 'PipHelp',
   inject: ['playtest'],
-  props: { compact: Boolean },
+  props: { compact: Boolean, circuit: Boolean },
   emits: ['ask'],
   data() { return { level: 0 }; },
   computed: {
     ui() { return this.playtest.ui; },
-    topic() { return this.compact ? 'sliders' : this.playtest.objective; },
+    topic() { return this.circuit ? 'wiring' : this.compact ? 'sliders' : this.playtest.objective; },
     tips() { return guidance[this.playtest.lang][this.topic] ?? [this.playtest.cue]; },
   },
   watch: {

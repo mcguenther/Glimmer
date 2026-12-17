@@ -22,7 +22,7 @@
       <details>
         <summary class="cursor-pointer text-muted">{{ ui.checkpoints }}</summary>
         <div class="mt-2 grid grid-cols-2 gap-2">
-          <button v-for="step in ['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory', 'short', 'upper']" :key="step" class="btn btn-ghost min-h-11"
+          <button v-for="step in ['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory', 'short', 'workshop', 'upper']" :key="step" class="btn btn-ghost min-h-11"
             :data-checkpoint="step" @click="confirmStart(step)">{{ ui[step === 'empty' ? 'emptyConsole' : step] }}</button>
         </div>
       </details>
@@ -36,6 +36,9 @@
         <button v-for="id in roomIds" :key="id" class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button" @click="session.store.visit(id)">
           <span>{{ text.rooms[id] }}</span>
         </button>
+        <button v-if="upper && hasPrism" type="button" class="hatch" @click="session.store.visit(session.circuit.room)">
+          <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
+        </button>
         <button v-if="memoryFound" class="lift" type="button" @click="session.store.state.upper = !upper">
           <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
           {{ upper ? ui.down : ui.up }}
@@ -43,7 +46,7 @@
       </div>
     </section>
     <footer v-if="!location" class="instrument-panel briefing">
-      <PipHelp v-if="objective !== 'transferDone'" />
+      <PipHelp v-if="objective !== 'finished'" />
       <img v-else :src="portrait" alt="" width="50" height="50" />
       <div role="status" aria-live="polite">
         <strong>{{ session.mission.helper.name[lang] }}</strong>
@@ -73,7 +76,7 @@
 
 <script>
 import PipHelp from './PipHelp.vue';
-import { ChevronsUp, ChevronsDown } from 'lucide-vue-next';
+import { ChevronsUp, ChevronsDown, Wrench } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import installedFork from './installed-fork.svg';
 import AdventureBar from './AdventureBar.vue';
@@ -88,7 +91,7 @@ const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:$
 
 export default {
   name: 'Playtest',
-  components: { PipHelp, Game, ToolCase, ChevronsUp, ChevronsDown },
+  components: { PipHelp, Game, ToolCase, ChevronsUp, ChevronsDown, Wrench },
   provide() { return { playtest: this }; },
   data() {
     return {
@@ -100,7 +103,7 @@ export default {
   },
   created() {
     let raw;
-    try { raw = window.sessionStorage.getItem(storageKey); }
+    try { raw = window.localStorage.getItem(storageKey); }
     catch { this.storageFailed = true; }
     if (!raw) return;
     try {
@@ -110,7 +113,8 @@ export default {
   },
   computed: {
     upper() { return this.session.store.state.upper; },
-    roomIds() { return Object.keys(fixture.rooms).filter(id => Boolean(fixture.rooms[id].requires) === this.upper); },
+    hasPrism() { return this.session.store.found(fixture.transfer.room).includes(fixture.transfer.target); },
+    roomIds() { return this.upper ? [fixture.transfer.source, fixture.transfer.room] : [fixture.echo.room, fixture.goal.room]; },
     ui() { return fixture.ui[this.lang]; },
     text() { return fixture.texts[this.lang]; },
     portrait() { return this.asset(fixture.mission.helper.image); },
@@ -130,9 +134,15 @@ export default {
       const carrying = store.state.save.inventory.some((entry) => entry.id === needs);
       const ready = interactionsAvailable(fixture.rooms[room], store.found(room));
       if (this.memoryFound) {
-        const { source, room: deck, needs: bloom, interaction: corner, target } = fixture.transfer;
-        if (store.found(deck).includes(target)) return 'transferDone';
+        const { source, room: deck, needs: bloom, interaction: corner } = fixture.transfer;
+        if (store.state.save.circuit?.result) return 'finished';
         if (!this.upper) return 'ascend';
+        if (this.hasPrism) {
+          const bench = fixture.circuit.room;
+          if (this.location !== bench) return 'transferDone';
+          if (store.used(bench).includes(fixture.circuit.interaction)) return 'connect';
+          return interactionsAvailable(fixture.rooms[bench], store.found(bench)) ? 'socket' : 'clearBench';
+        }
         if (store.used(deck).includes(corner)) return 'prism';
         if (store.state.save.inventory.some(entry => entry.id === bloom)) {
           return this.location === deck ? 'light' : 'bringLight';
@@ -179,7 +189,7 @@ export default {
     persist() {
       if (!this.playing) return;
       try {
-        window.sessionStorage.setItem(storageKey, snapshot(this.session.store, revision, this.lang));
+        window.localStorage.setItem(storageKey, snapshot(this.session.store, revision, this.lang));
         this.storageFailed = false;
       } catch { this.storageFailed = true; }
     },
@@ -228,6 +238,16 @@ export default {
   position: relative; width: min(100cqw, 177.777cqh); aspect-ratio: 16/9;
   background: url('./corridor.svg') center / contain no-repeat; container-type: inline-size;
 }
+.hatch {
+  position: absolute; left: 50%; top: 21%; transform: translateX(-50%); width: 21%;
+  display: grid; justify-items: center; gap: .3em; padding: 1em .45em;
+  background: linear-gradient(160deg,#36575c,#102632); color: #ffe4a1;
+  border: .22em double #e6bc76; border-radius: 2em 2em .6em .6em;
+  box-shadow: inset 0 0 1em #091521, 0 0 1.4em #ffcf7855;
+  font-size: 1.35cqw; font-weight: bold; cursor: pointer;
+}
+.hatch svg { width: 2em; height: 2em; }
+.hatch:hover, .hatch:focus-visible { box-shadow: 0 0 1.5em #ffcf78; }
 .upper { background-blend-mode: soft-light; background-color: #427976; }
 .lift {
   position: absolute; top: 46%; left: 50%; transform: translateX(-50%);

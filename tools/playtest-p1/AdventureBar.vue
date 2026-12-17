@@ -11,7 +11,7 @@
         :disabled="view.charge < 1" @click="view.askHint()">
         <img :src="game.helper.image" alt="" />{{ ui.help }}
       </button>
-      <PipHelp v-else-if="playtest.objective !== 'transferDone'" @ask="view.closeBubble()" />
+      <PipHelp v-else-if="playtest.objective !== 'finished'" @ask="view.closeBubble()" />
       <img v-else :src="game.helper.image" class="mascot" alt="" />
       <div role="status">
         <strong>{{ view.roomName }} <span v-if="showList"> · {{ foundCount }}/{{ view.listItems.length }}</span></strong>
@@ -21,6 +21,7 @@
     </div>
     <button v-if="view.room.resonance && playtest.memoryFound" type="button" class="memory-replay"
       @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
+    <button v-else-if="inWorkshop && circuit?.result" class="memory-replay" @click="finale"><Music2 />{{ ui.replayEnd }}</button>
     <ItemList v-else-if="showList" :class="{ dense: view.listItems.length > 4 }" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
@@ -31,12 +32,14 @@
     <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
       :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
     <strong v-if="ending" role="status" class="prototype-end">{{ ui.end }}</strong>
+    <CircuitPanel v-if="wiring" @close="closeCircuit" />
     <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
       @change="tune('change', $event)" @assist="tune('assist')" @reset="tune('reset')" @close="closeConsole" />
   </div>
 </template>
 
 <script>
+import CircuitPanel from './CircuitPanel.vue';
 import PipHelp from './PipHelp.vue';
 import RewardFlight from './RewardFlight.vue';
 import TuningConsole from './TuningConsole.vue';
@@ -46,16 +49,20 @@ import ToolCase from './ToolCase.vue';
 
 export default {
   name: 'AdventureBar',
-  components: { PipHelp, Music2, RewardFlight, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
+  components: { CircuitPanel, PipHelp, Music2, RewardFlight, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
-  data() { return { open: false, ending: false, flying: false, pending: [] }; },
+  data() { return { open: false, wiring: false, ending: false, flying: false, pending: [] }; },
   mounted() {
     window.addEventListener('resize', this.finishFlights);
     this.game.unlockAudio();
-    if (!this.announceResult()) this.introduce();
+    if (this.inWorkshop && this.circuit?.result && !this.view.store.state.entries.includes('sent')) this.finale();
+    else if (!this.announceResult()) this.introduce();
   },
   watch: {
+    'playtest.objective'(key) {
+      if (key === 'socket') this.introduce(key);
+    },
     'view.searching'(active) {
       if (active) this.introduce();
       else if (this.view.room.searchFirst && this.foundCount === this.view.room.items.length) {
@@ -73,7 +80,12 @@ export default {
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
     foundCount() { return this.view.listItems.filter(item => item.found).length; },
-    showList() { return this.view.searching && !this.view.lockedAreas.length; },
+    inWorkshop() { return this.view.room.id === this.game.roomSession.circuit.room; },
+    circuit() { return this.view.store.state.save.circuit; },
+    showList() {
+      return this.view.searching && !this.view.lockedAreas.length &&
+        (!this.inWorkshop || this.playtest.objective === 'clearBench');
+    },
     canHint() { return this.showList && this.foundCount < this.view.listItems.length; },
   },
   methods: {
@@ -88,13 +100,30 @@ export default {
       const text = this.ui.entryText[key];
       if ((!line && !text) || state.entries.includes(key)) return;
       this.view.showToast('', 0);
-      if (key === 'transferDone') {
-        this.ending = true;
-        this.endTimer = setTimeout(() => { this.ending = false; }, 4800);
-      }
       state.entries = [...state.entries, key];
       if (line) this.view.say(line);
       else this.view.say(null, { speaker: 'pip', text });
+    },
+    openCircuit() {
+      this.view.closeBubble();
+      if (this.circuit?.result) this.finale();
+      else this.wiring = true;
+    },
+    closeCircuit() {
+      this.wiring = false;
+      if (this.circuit?.result) this.$nextTick(this.finale);
+    },
+    finale() {
+      const state = this.view.store.state;
+      if (!state.entries.includes('sent')) state.entries = [...state.entries, 'sent'];
+      this.ending = true;
+      clearTimeout(this.endTimer);
+      this.endTimer = setTimeout(() => { this.ending = false; }, 4800);
+      this.view.say(null, { speaker: 'pip', text: this.ui.entryText.sent }, false, () => {
+        this.view.say(this.game.roomSession.circuit.answer, null, false, () => {
+          this.view.say(null, { speaker: 'pip', text: this.ui.lastNote });
+        });
+      });
     },
     openConsole(spot) {
       this.view.showToast('', 0);

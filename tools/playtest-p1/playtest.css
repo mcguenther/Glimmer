@@ -77,3 +77,15 @@
   left: 45%; bottom: 56%; width: 24%; height: 24%;
   filter: drop-shadow(0 0 1em #ffe288);
 }
+
+.lens-socket {
+  border: .22em double #deb477;
+  box-shadow: 0 .4em .8em #100c14b0, inset 0 0 1em #020d16;
+  background: repeating-linear-gradient(175deg, #19313b 0 8%, #24434a 9% 12%);
+  color: #ffdc97;
+}
+.lens-socket span { font-size: clamp(2rem,4vw,5rem); line-height: 1; }
+.lens-socket.powered {
+  box-shadow: 0 0 2em #ffdf97, inset 0 0 2em #9affea;
+  background: linear-gradient(120deg,#ff9164,#fff7aa,#70e4d3,#8e98ff);
+}

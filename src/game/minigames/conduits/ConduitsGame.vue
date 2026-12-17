@@ -39,10 +39,11 @@ const SEG = { [N]: 'M50 50 V0', [E]: 'M50 50 H100', [S]: 'M50 50 V100', [W]: 'M5
 export default {
   name: 'ConduitsGame',
   inject: ['game'],
-  props: { config: { type: Object, default: () => ({}) }, solved: { type: Boolean, default: false } },
-  emits: ['solved'],
+  props: { initialTiles: Array, config: { type: Object, default: () => ({}) }, solved: { type: Boolean, default: false } },
+  emits: ['solved', 'turn'],
   data() {
     const grid = generate(this.config);
+    if (this.initialTiles) grid.tiles = this.initialTiles;
     return { grid, start: grid.tiles.map((row) => row.slice()), turns: grid.tiles.map((row) => row.map(() => 0)) };
   },
   computed: {
@@ -56,6 +57,7 @@ export default {
       if (this.solved) return;
       this.grid = rotateTile(this.grid, r, c);
       this.turns[r][c]++;
+      this.$emit('turn', { r, c });
       if (isSolved(this.grid)) this.$emit('solved');
     },
   },
