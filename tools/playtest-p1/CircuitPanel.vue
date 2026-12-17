@@ -1,5 +1,6 @@
 <template>
   <dialog ref="panel" class="circuit-panel" :aria-label="ui.circuitTitle" @close="$emit('close')">
+    <DebugSkip v-if="!result" @skip="view.store.wire('assist')" />
     <h2>{{ ui.circuitTitle }}</h2>
     <div role="status" class="brief">
       <strong v-if="result">{{ ui.powered }}</strong>
@@ -17,13 +18,14 @@
 </template>
 
 <script>
+import DebugSkip from './DebugSkip.vue';
 import ConduitsGame from '../../src/game/minigames/conduits/ConduitsGame.vue';
 import Subtitles from '../../src/game/ui/Subtitles.vue';
 import PipHelp from './PipHelp.vue';
 
 export default {
   name: 'CircuitPanel',
-  components: { ConduitsGame, Subtitles, PipHelp },
+  components: { DebugSkip, ConduitsGame, Subtitles, PipHelp },
   inject: { game: 'game', view: 'roomView', playtest: 'playtest' },
   emits: ['close'],
   computed: {

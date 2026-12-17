@@ -1,6 +1,7 @@
 <template>
   <dialog ref="dialog" class="tuning-console" :aria-labelledby="titleId" :aria-describedby="instructionsId"
     @close="$emit('close')">
+    <DebugSkip v-if="!puzzle.result" @skip="$emit('assist')" />
     <header class="console-header">
       <AudioLines class="console-mark" aria-hidden="true" />
       <h2 :id="titleId" tabindex="-1" autofocus class="font-display">{{ ui.title }}</h2>
@@ -42,6 +43,7 @@
 </template>
 
 <script>
+import DebugSkip from './DebugSkip.vue';
 import PipHelp from './PipHelp.vue';
 import Subtitles from '../../src/game/ui/Subtitles.vue';
 import { useId } from 'vue';
@@ -83,7 +85,7 @@ const text = {
 
 export default {
   name: 'TuningConsole',
-  components: { PipHelp, Subtitles, ArrowRight, AudioLines, RotateCcw, TuningGame },
+  components: { DebugSkip, PipHelp, Subtitles, ArrowRight, AudioLines, RotateCcw, TuningGame },
   inject: { game: 'game', view: 'roomView' },
   props: {
     config: { type: Object, required: true },

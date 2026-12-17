@@ -185,7 +185,9 @@
       "emptyMount": "Three sides, just like the mark on the workbench. What fits here?",
       "wrongMount": "That won’t fit the mount.",
       "lastNote": "They’re nervous too! Shall we send them another song? Maybe a little quieter this time.",
-      "upperHall": "Upper deck"
+      "upperHall": "Upper deck",
+      "skipSearch": "Test · Skip search",
+      "skipPuzzle": "Test · Skip puzzle"
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -302,7 +304,9 @@
       "emptyMount": "Drei Seiten, wie die Markierung auf der Werkbank. Was passt da wohl hinein?",
       "wrongMount": "Das passt nicht in die Fassung.",
       "lastNote": "Die sind ja genauso nervös wie wir! Sollen wir ihnen noch ein Lied schicken? Diesmal vielleicht ein bisschen leiser.",
-      "upperHall": "Oberdeck"
+      "upperHall": "Oberdeck",
+      "skipSearch": "Test · Wimmelbild überspringen",
+      "skipPuzzle": "Test · Rätsel überspringen"
     }
   },
   "pair": [

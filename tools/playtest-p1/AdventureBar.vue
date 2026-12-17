@@ -16,6 +16,7 @@
       <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     </template>
   </PanelFrame>
+  <DebugSkip v-if="canHint" search @skip="skipSearch" />
   <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
     :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
   <strong v-if="ending" role="status" class="prototype-end">{{ ui.end }}</strong>
@@ -25,6 +26,7 @@
 </template>
 
 <script>
+import DebugSkip from './DebugSkip.vue';
 import CircuitPanel from './CircuitPanel.vue';
 import PanelFrame from './PanelFrame.vue';
 import RewardFlight from './RewardFlight.vue';
@@ -35,7 +37,7 @@ import ToolCase from './ToolCase.vue';
 
 export default {
   name: 'AdventureBar',
-  components: { CircuitPanel, PanelFrame, Music2, RewardFlight, TuningConsole, ToolCase, ItemList },
+  components: { DebugSkip, CircuitPanel, PanelFrame, Music2, RewardFlight, TuningConsole, ToolCase, ItemList },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
   data() { return { open: false, wiring: false, ending: false, flying: false, pending: [] }; },
@@ -79,6 +81,21 @@ export default {
     canHint() { return this.showList && this.foundCount < this.view.listItems.length; },
   },
   methods: {
+    skipSearch() {
+      if (!this.canHint) return;
+      const view = this.view;
+      view.closeBubble();
+      view.showToast('', 0);
+      view.hint = null;
+      view.selectedItem = null;
+      // Use the ordinary find guard and atomic rewards. Leave locked targets and later visits alone.
+      const before = view.inventory.length;
+      for (const item of view.listItems) {
+        if (!item.found && !view.store.markFound(view.room.id, item)) return;
+      }
+      if (view.room.resonance) this.playMemory();
+      else if (view.inventory.length > before) this.introduce();
+    },
     playMemory() {
       this.view.say(this.game.roomSession.echo.memory, null, false, () => {
         if (this.playtest.objective === 'ascend') this.introduce('ascend');
