@@ -22,7 +22,7 @@
       <details>
         <summary class="cursor-pointer text-muted">{{ ui.checkpoints }}</summary>
         <div class="mt-2 grid grid-cols-2 gap-2">
-          <button v-for="step in ['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory']" :key="step" class="btn btn-ghost min-h-11"
+          <button v-for="step in ['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory', 'upper', 'short']" :key="step" class="btn btn-ghost min-h-11"
             :data-checkpoint="step" @click="confirmStart(step)">{{ ui[step === 'empty' ? 'emptyConsole' : step] }}</button>
         </div>
       </details>
@@ -32,9 +32,13 @@
   <main v-else @click.capture="releaseOnMiss" class="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-bg">
     <Game v-if="location" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session" />
     <section v-else class="hall" :aria-label="ui.hall">
-      <div class="passage">
+      <div class="passage" :class="{ upper }">
         <button v-for="id in roomIds" :key="id" class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button" @click="session.store.visit(id)">
           <span>{{ text.rooms[id] }}</span>
+        </button>
+        <button v-if="memoryFound" class="lift" type="button" @click="session.store.state.upper = !upper">
+          <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
+          {{ upper ? ui.down : ui.up }}
         </button>
       </div>
     </section>
@@ -67,6 +71,7 @@
 </template>
 
 <script>
+import { ChevronsUp, ChevronsDown } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import installedFork from './installed-fork.svg';
 import AdventureBar from './AdventureBar.vue';
@@ -81,12 +86,11 @@ const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:$
 
 export default {
   name: 'Playtest',
-  components: { Game, ToolCase },
+  components: { Game, ToolCase, ChevronsUp, ChevronsDown },
   provide() { return { playtest: this }; },
   data() {
     return {
       lang: detectLanguage(navigator.languages),
-      roomIds: Object.keys(fixture.rooms),
       session: { ...fixture, attachments: { [fixture.goal.interaction]: installedFork }, toolbar: markRaw(AdventureBar), store: checkpoint(fixture, 'start') },
       playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision,
@@ -103,6 +107,8 @@ export default {
     } catch { this.invalid = revision; }
   },
   computed: {
+    upper() { return this.session.store.state.upper; },
+    roomIds() { return Object.keys(fixture.rooms).filter(id => Boolean(fixture.rooms[id].requires) === this.upper); },
     ui() { return fixture.ui[this.lang]; },
     text() { return fixture.texts[this.lang]; },
     portrait() { return this.asset(fixture.mission.helper.image); },
@@ -121,7 +127,17 @@ export default {
       const { store } = this.session;
       const carrying = store.state.save.inventory.some((entry) => entry.id === needs);
       const ready = interactionsAvailable(fixture.rooms[room], store.found(room));
-      if (this.memoryFound) return 'done';
+      if (this.memoryFound) {
+        const { source, room: deck, needs: bloom, interaction: corner, target } = fixture.transfer;
+        if (store.found(deck).includes(target)) return 'transferDone';
+        if (!this.upper) return 'ascend';
+        if (store.used(deck).includes(corner)) return 'prism';
+        if (store.state.save.inventory.some(entry => entry.id === bloom)) {
+          return this.location === deck ? 'light' : 'bringLight';
+        }
+        if (this.location === source) return 'garden';
+        return this.location === deck ? 'dark' : 'seekLight';
+      }
       if (this.echoPending) return this.location === fixture.echo.room ? 'echoCue' : 'returnCue';
       if (store.used(room).includes(interaction)) return 'tune';
       if (!this.location) return carrying ? 'carry' : ready ? 'need' : 'intro';
@@ -133,6 +149,7 @@ export default {
     },
   },
   watch: {
+    'session.store.state.upper'() { this.persist(); },
     'session.store.state.entries': { flush: 'sync', handler() { this.persist(); } },
     'session.store.state.save': { flush: 'sync', handler() { this.persist(); } },
     'session.store.state.settings': { flush: 'sync', handler() { this.persist(); } },
@@ -166,6 +183,7 @@ export default {
     },
     resume() {
       this.session.store = this.saved.store;
+      this.session.rooms = this.saved.store.rooms;
       this.playing = true;
       this.persist();
     },
@@ -175,6 +193,7 @@ export default {
         const store = checkpoint(fixture, this.step);
         store.state.settings = this.session.store.state.settings;
         this.session.store = store;
+        this.session.rooms = store.rooms;
         this.invalid = '';
         this.playing = true;
         this.persist();
@@ -207,6 +226,16 @@ export default {
   position: relative; width: min(100cqw, 177.777cqh); aspect-ratio: 16/9;
   background: url('./corridor.svg') center / contain no-repeat; container-type: inline-size;
 }
+.upper { background-blend-mode: soft-light; background-color: #427976; }
+.lift {
+  position: absolute; top: 46%; left: 50%; transform: translateX(-50%);
+  display: grid; justify-items: center; padding: .6em 1.1em; gap: .25em;
+  color: #ffe2a6; font-size: 1.45cqw; font-weight: bold; cursor: pointer;
+  border: .14em solid #d5a866; border-radius: .8em; background: linear-gradient(#214047,#081d29);
+  box-shadow: 0 .35em .6em #08151799, inset 0 0 0 .2em #081517;
+}
+.lift svg { width: 2em; height: 2em; color: #96f6dd; }
+.lift:hover, .lift:focus-visible { box-shadow: 0 0 1.2em #96f6dd; }
 .door {
   position: absolute; top: 23.333%; left: 12%; width: 22.875%; height: 57.222%;
   border-radius: 22% 22% 4% 4%; cursor: pointer; transition: box-shadow .18s;

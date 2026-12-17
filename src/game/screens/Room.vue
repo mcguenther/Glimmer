@@ -31,13 +31,17 @@
         <button v-for="spot in room.interactions" :key="'inspect-' + spot.id" type="button" class="scene-inspect"
           :style="boxStyle(spot.bbox)" :aria-label="used.includes(spot.id) ? sessionText.openConsole : sessionText.look" @click.stop="interact(spot)"></button>
       </template>
+      <template v-if="game.roomSession && searching">
+        <button v-for="spot in lockedAreas" :key="spot.id" type="button" class="scene-inspect dark-area"
+          :style="boxStyle(spot.bbox)" :aria-label="sessionText.lookDark" @click.stop="interact(spot)"></button>
+      </template>
       <!-- A used interaction spot stays lit (e.g. the lantern bloom brightening a dark corner). -->
       <!-- Using an item frees another one: it lifts and shimmers, so the change is visible in the picture. -->
       <img v-if="revealItem" :key="'r-' + revealItem.id" :src="itemAsset(revealItem.id, 'sprite.webp')" alt="" draggable="false"
         class="glimmer-reveal pointer-events-none absolute" :style="boxStyle(revealItem.bbox)" />
       <div v-for="sp in litSpots" :key="'l-' + sp.id" class="glimmer-light pointer-events-none absolute" :style="boxStyle(sp.bbox)"></div>
       <template v-if="game.roomSession">
-        <div v-for="spot in installed" :key="'part-' + spot.id" class="installed-part pointer-events-none absolute"
+        <div v-for="spot in installed" :key="'part-' + spot.id" class="installed-part pointer-events-none absolute" :class="{ lamp: spot.unlocks }"
           :style="boxStyle(spot.bbox)">
           <img :src="spot.icon" :alt="game.itemName(spot.needs)" />
         </div>
@@ -198,6 +202,7 @@ export default {
       if (!this.revealed || this.isFound(this.revealed)) return null;
       return this.room.items.find((it) => it.id === this.revealed) ?? null;
     },
+    lockedAreas() { return this.availableSpots.filter(spot => spot.unlocks); },
     availableSpots() { return openInteractions(this.room, this.used); },
     litSpots() { return (this.room.interactions ?? []).filter((i) => this.used.includes(i.id)); },
     roomName() { return this.game.roomName(this.room.id); },
@@ -318,7 +323,7 @@ export default {
     interact(spot) {
       if (this.game.roomSession && this.selectedInv && this.selectedInv !== spot.needs) {
         this.selectedInv = null;
-        this.showToast(this.sessionText.wrong, 2400);
+        this.showToast(spot.unlocks ? this.sessionText.wrongSpot : this.sessionText.wrong, 2400);
         return;
       }
       const outcome = interactionOutcome(spot, this.used, this.selectedInv);
@@ -337,7 +342,14 @@ export default {
         this.checkComplete();
       } else {
         if (outcome === 'without') this.store.inspect?.(this.room.id, spot.id);
-        if (this.game.roomSession?.tuning) {
+        if (this.game.roomSession && spot.unlocks) {
+          if (outcome === 'done') return;
+          if (this.inventory.some(entry => entry.id === spot.needs)) {
+            this.say(null, { speaker: 'pip', text: this.sessionText.entryText.light });
+          } else this.say(spot.lineWithout);
+          return;
+        }
+        if (this.game.roomSession?.goal.interaction === spot.id) {
           this.closeBubble();
           this.$refs.tools.openConsole(spot);
           return;

@@ -13,14 +13,14 @@
       </button>
       <img v-else :src="game.helper.image" class="mascot" alt="" />
       <div role="status">
-        <strong>{{ view.roomName }} <span v-if="view.searching"> · {{ foundCount }}/{{ view.listItems.length }}</span></strong>
+        <strong>{{ view.roomName }} <span v-if="showList"> · {{ foundCount }}/{{ view.listItems.length }}</span></strong>
         <p class="objective">{{ view.hintTargetText || playtest.cue }}</p>
         <p v-if="view.selectedInv" class="held">{{ ui.held }} · {{ game.itemName(view.selectedInv) }}</p>
       </div>
     </div>
     <button v-if="view.room.resonance && playtest.memoryFound" type="button" class="memory-replay"
       @click="view.say(game.roomSession.echo.memory)"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
-    <ItemList v-else-if="view.searching" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
+    <ItemList v-else-if="showList" :class="{ dense: view.listItems.length > 4 }" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     <button v-if="view.searching" type="button" class="leave-area" @click="leave">
@@ -53,6 +53,9 @@ export default {
     if (!this.announceResult()) this.introduce();
   },
   watch: {
+    'playtest.objective'(key) {
+      if (key === 'transferDone') this.introduce(key);
+    },
     'view.searching'(active) {
       if (active) this.introduce();
       else if (this.view.room.searchFirst && this.foundCount === this.view.room.items.length) {
@@ -69,7 +72,8 @@ export default {
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
     foundCount() { return this.view.listItems.filter(item => item.found).length; },
-    canHint() { return this.view.searching && this.foundCount < this.view.listItems.length; },
+    showList() { return this.view.searching && !this.view.lockedAreas.length; },
+    canHint() { return this.showList && this.foundCount < this.view.listItems.length; },
   },
   methods: {
     introduce(key = this.playtest.objective) {
@@ -173,5 +177,16 @@ export default {
   .guide p { font-size: .82em; }
   .mascot, .pip img { width: 2.85rem; }
   .finds { flex: .9; }
+}
+.finds.dense {
+  flex: 3; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.dense :deep(button) { height: 100%; padding-inline: .25em; }
+@media (max-width: 1150px) {
+  .guide:has(+ .dense) { flex-direction: column; justify-content: center; gap: .15em; text-align: center; }
+  .guide:has(+ .dense) .pip { display: flex; align-items: center; gap: .4em; }
+  .guide:has(+ .dense) img { width: 2rem; }
+  .dense :deep(button:disabled img) { display: none; }
 }
 </style>

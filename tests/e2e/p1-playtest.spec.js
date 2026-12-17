@@ -6,6 +6,8 @@ test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 90
 
 const readRoom = (id) => JSON.parse(readFileSync(new URL(`../../public/missions/${MISSION}/rooms/${id}/room.json`, import.meta.url)));
 const core = readRoom('core');
+const garden = readRoom('arboretum');
+const deck = readRoom('observation-deck');
 const cabinet = readRoom('cabinet');
 const consoleBox = core.interactions.find((spot) => spot.id === 'song-console').bbox;
 const light = (page) => page.locator('.glimmer-light');
@@ -51,7 +53,7 @@ async function clickSpot(page, [x0, y0, x1, y1], touch = false) {
 
 /** Use the actual mask rather than assuming an item's painted pixels fill its box. */
 async function clickItem(page, id, touch = false) {
-  const room = cabinet.items.some((item) => item.id === id) ? cabinet : core;
+  const room = [cabinet, core, garden, deck].find(r => r.items.some(item => item.id === id));
   const { bbox } = room.items.find((item) => item.id === id);
   const [x, y] = await page.evaluate(async ({ path, bbox }) => {
     const image = new Image();
@@ -369,6 +371,7 @@ test('kept finds fly into the case and can be put back without losing them', asy
     await page.locator('.case-lid').evaluate(lid => lid.getAnimations().forEach(anim => anim.finish()));
   }
   await expect(flyer).toHaveCount(0);
+  await expect(page.locator('.glimmer-subs')).toContainText('There’s the tuning fork');
   await leave(page);
   await toolCase(page).click();
   await page.locator('.case-item').filter({ hasText: 'Monocle' }).press('Enter');
@@ -526,3 +529,43 @@ test('entry dialogue leaves a short task and only repeats on a fresh run', async
   await enter(page, 'Cabinet of Curiosities');
   await expect(speech).toContainText('Everything has moved overnight');
 });
+
+for (const [step, count] of [['short', 3], ['upper', 10]]) {
+  test(`upper deck with ${count} finds, persistent light and a final prism`, async ({ page }) => {
+    await page.goto('/');
+    await page.locator('summary').click();
+    await page.locator(`[data-checkpoint=${step}]`).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Start fresh' }).click();
+    await page.locator('.lift').click();
+    await expect(page.locator('.door')).toContainText(['Cabinet', 'Core']);
+    await page.locator('.lift').click();
+    await enter(page, 'Observation Deck');
+    await expect(page.locator('.finds')).toHaveCount(0);
+    await clickItem(page, 'focusing-prism');
+    await expect(page.locator('.dark-area')).toBeVisible();
+    await leave(page);
+    await page.setViewportSize({ width: 960, height: 720 });
+    await enter(page, 'Arboretum');
+    await expect(page.locator('.glimmer-subs')).toContainText('lantern bloom');
+    await expect(page.locator('.finds button')).toHaveCount(count);
+    const targets = garden.items.filter(item => item.id !== 'seed-crystal').slice(0, count);
+    for (const { id } of targets) await clickItem(page, id);
+    await expect(page.locator('.case-count')).toHaveText('2');
+    await expect(page.locator('.glimmer-subs')).toContainText('Look how it glows');
+    await leave(page);
+    await enter(page, 'Observation Deck');
+    await toolCase(page).click();
+    await page.locator('.case-item').filter({ hasText: /Lantern bloom/i }).click();
+    await carryOutside(page);
+    await page.locator('.dark-area').click();
+    await expect(page.locator('.glimmer-light')).toBeVisible();
+    await expect(page.locator('.glimmer-subs')).toBeVisible();
+    await page.reload();
+    await page.getByRole('button', { name: 'Resume' }).click();
+    await expect(page.locator('.lamp img')).toBeVisible();
+    await expect(page.locator('.case-count')).toHaveText('1');
+    await clickItem(page, 'focusing-prism');
+    await expect(page.locator('.glimmer-subs')).toContainText('colours');
+    await expect(page.locator('.objective')).toContainText('Playtest complete');
+  });
+}
