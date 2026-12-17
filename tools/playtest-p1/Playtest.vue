@@ -43,7 +43,8 @@
       </div>
     </section>
     <footer v-if="!location" class="instrument-panel briefing">
-      <img :src="portrait" alt="" width="50" height="50" />
+      <PipHelp v-if="objective !== 'transferDone'" />
+      <img v-else :src="portrait" alt="" width="50" height="50" />
       <div role="status" aria-live="polite">
         <strong>{{ session.mission.helper.name[lang] }}</strong>
         <p>{{ cue }}</p>
@@ -71,6 +72,7 @@
 </template>
 
 <script>
+import PipHelp from './PipHelp.vue';
 import { ChevronsUp, ChevronsDown } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import installedFork from './installed-fork.svg';
@@ -86,7 +88,7 @@ const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:$
 
 export default {
   name: 'Playtest',
-  components: { Game, ToolCase, ChevronsUp, ChevronsDown },
+  components: { PipHelp, Game, ToolCase, ChevronsUp, ChevronsDown },
   provide() { return { playtest: this }; },
   data() {
     return {

@@ -113,3 +113,8 @@ it.each([['short', 3], ['upper', 10]])('requires the memory, complete %s search 
   expect(lit.markFound(room, { id: target })).toBe(true);
   expect(resume(lit).found(room)).toEqual([target]);
 });
+
+it('defaults to three garden finds even on a fresh run and after resume', () => {
+  const store = checkpoint(fixture, 'start');
+  expect(resume(store).rooms[fixture.transfer.source].items).toHaveLength(3);
+});

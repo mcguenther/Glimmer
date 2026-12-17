@@ -11,6 +11,7 @@
         :disabled="view.charge < 1" @click="view.askHint()">
         <img :src="game.helper.image" alt="" />{{ ui.help }}
       </button>
+      <PipHelp v-else-if="playtest.objective !== 'transferDone'" @ask="view.closeBubble()" />
       <img v-else :src="game.helper.image" class="mascot" alt="" />
       <div role="status">
         <strong>{{ view.roomName }} <span v-if="showList"> · {{ foundCount }}/{{ view.listItems.length }}</span></strong>
@@ -36,6 +37,7 @@
 </template>
 
 <script>
+import PipHelp from './PipHelp.vue';
 import RewardFlight from './RewardFlight.vue';
 import TuningConsole from './TuningConsole.vue';
 import { Music2, DoorOpen, Settings, Maximize, Minimize } from 'lucide-vue-next';
@@ -44,7 +46,7 @@ import ToolCase from './ToolCase.vue';
 
 export default {
   name: 'AdventureBar',
-  components: { Music2, RewardFlight, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
+  components: { PipHelp, Music2, RewardFlight, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
   data() { return { open: false, ending: false, flying: false, pending: [] }; },
@@ -168,7 +170,7 @@ export default {
 .guide .held { color: #91e6da; font-weight: 700; }
 .pip { flex: none; padding: .3em; font-size: .8em; font-weight: bold; color: #97eddb; cursor: pointer; }
 .pip:disabled { opacity: .65; }
-.mascot, .pip img { width: 3.8rem; flex: none; }
+img.mascot, .pip img { width: 3.8rem; flex: none; }
 .pip img { margin: auto; }
 .pip:hover img { filter: drop-shadow(0 0 .45rem #8af8df); }
 .finds { flex: 1; min-height: 0; }
@@ -188,7 +190,7 @@ export default {
 .leave-area span { font-size: .85em; font-weight: 750; }
 @media (max-width: 1050px) {
   .guide p { font-size: .82em; }
-  .mascot, .pip img { width: 2.85rem; }
+  img.mascot, .pip img { width: 2.85rem; }
   .finds { flex: .9; }
 }
 .finds.dense {

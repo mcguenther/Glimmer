@@ -24,6 +24,7 @@
     </div>
 
     <footer class="console-actions">
+      <PipHelp v-if="!puzzle.result" compact @ask="view.closeBubble()" />
       <button v-if="!puzzle.result" type="button" class="tuning-assist" @click="$emit('assist')">
         <img :src="game.helper.image" alt="" />
         {{ ui.assist }}
@@ -41,6 +42,7 @@
 </template>
 
 <script>
+import PipHelp from './PipHelp.vue';
 import Subtitles from '../../src/game/ui/Subtitles.vue';
 import { useId } from 'vue';
 import { ArrowRight, AudioLines, RotateCcw } from 'lucide-vue-next';
@@ -81,7 +83,7 @@ const text = {
 
 export default {
   name: 'TuningConsole',
-  components: { Subtitles, ArrowRight, AudioLines, RotateCcw, TuningGame },
+  components: { PipHelp, Subtitles, ArrowRight, AudioLines, RotateCcw, TuningGame },
   inject: { game: 'game', view: 'roomView' },
   props: {
     config: { type: Object, required: true },

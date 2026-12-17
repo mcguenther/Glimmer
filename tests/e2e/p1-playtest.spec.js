@@ -213,7 +213,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await carryOutside(page);
   await clickSpot(page, consoleBox);
   await expect(light(page)).toHaveCount(0);
-  await expect(page.getByText(/doesn’t respond/)).toBeVisible();
+  await expect(page.locator('.glimmer-subs')).toContainText('doesn’t respond');
   await expect(page.locator('.held-cursor')).toHaveCount(0);
   await selectFork(page);
   await expect(page.locator('.glimmer-target')).toHaveCount(1);
@@ -227,6 +227,13 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
 
   await expect(page.locator('.tuning-console')).toBeVisible();
   await expect(page.locator('.tuning-console .glimmer-subs')).toBeVisible();
+  await page.locator('.tuning-console .pip-help').click();
+  const advice = page.locator('.pip-advice[open]');
+  await expect(advice).toContainText('Compare the shapes');
+  await advice.locator('.more').click();
+  await advice.locator('.more').click();
+  await expect(advice).toContainText('80%');
+  await page.keyboard.press('Escape');
   await page.locator('.tuning-assist').click();
   await expect(page.locator('.console-status')).toHaveText('Tuned by Pip');
   await expect(page.locator('.glimmer-subs')).toHaveCount(0);
@@ -490,7 +497,8 @@ test('echo survives travel, then the memory can be replayed without granting ano
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(page.locator('.glimmer-patch.on')).toHaveCount(4);
-  await expect(page.locator('.echo-light, .glimmer-subs')).toHaveCount(0);
+  await expect(page.locator('.echo-light')).toHaveCount(0);
+  await expect(page.locator('.glimmer-subs')).toContainText('lift in the corridor');
   await page.locator('.memory-replay').click();
   await expect(page.locator('.glimmer-subs')).toContainText('Two hundred years ago');
   await expect(page.locator('.case-count')).toHaveText('1');
@@ -552,10 +560,26 @@ for (const [step, count] of [['short', 3], ['upper', 10]]) {
     for (const { id } of targets) await clickItem(page, id);
     await expect(page.locator('.case-count')).toHaveText('2');
     await expect(page.locator('.glimmer-subs')).toContainText('Look how it glows');
+    await expect(page.locator('.glimmer-subs')).not.toContainText('Observation Deck');
+    await expect(page.locator('.objective')).not.toContainText('Observation Deck');
     await leave(page);
     await enter(page, 'Observation Deck');
     await toolCase(page).click();
+    await page.locator('.case-item').filter({ hasText: /Monocle/i }).click();
+    await carryOutside(page);
+    await page.locator('.dark-area').click();
+    await expect(page.locator('.glimmer-subs')).toContainText('exquisite detail');
+    await page.locator('.pip-help').click();
+    const advice = page.locator('.pip-advice[open]');
+    await expect(advice).toContainText('Where would a little light help');
+    await advice.locator('.more').click();
+    await expect(advice).not.toContainText('lantern bloom');
+    await advice.getByRole('button', { name: 'Show solution' }).click();
+    await expect(advice).toContainText('Take the lantern bloom');
+    await page.keyboard.press('Escape');
+    await toolCase(page).click();
     await page.locator('.case-item').filter({ hasText: /Lantern bloom/i }).click();
+    await expect(page.locator('.glimmer-target')).toHaveCount(0);
     await carryOutside(page);
     await page.locator('.dark-area').click();
     await expect(page.locator('.glimmer-light')).toBeVisible();
@@ -567,5 +591,9 @@ for (const [step, count] of [['short', 3], ['upper', 10]]) {
     await clickItem(page, 'focusing-prism');
     await expect(page.locator('.glimmer-subs')).toContainText('colours');
     await expect(page.locator('.objective')).toContainText('Playtest complete');
+    await expect(page.locator('.prototype-end')).toHaveText('End of the prototype');
+    await expect(page.locator('.case-count')).toHaveText('2');
+    await toolCase(page).click();
+    await expect(page.locator('.case-item').filter({ hasText: /prism/i })).toBeVisible();
   });
 }
