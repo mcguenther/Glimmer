@@ -187,7 +187,12 @@
       "lastNote": "They’re nervous too! Shall we send them another song? Maybe a little quieter this time.",
       "upperHall": "Upper deck",
       "skipSearch": "Test · Skip search",
-      "skipPuzzle": "Test · Skip puzzle"
+      "skipPuzzle": "Test · Skip puzzle",
+      "objective": "Current objective",
+      "here": "You are here",
+      "opening": "Pip is opening the hatch …",
+      "loadError": "Pip lost the signal. The room could not be loaded.",
+      "retry": "Try again"
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -306,7 +311,12 @@
       "lastNote": "Die sind ja genauso nervös wie wir! Sollen wir ihnen noch ein Lied schicken? Diesmal vielleicht ein bisschen leiser.",
       "upperHall": "Oberdeck",
       "skipSearch": "Test · Wimmelbild überspringen",
-      "skipPuzzle": "Test · Rätsel überspringen"
+      "skipPuzzle": "Test · Rätsel überspringen",
+      "objective": "Aktuelles Ziel",
+      "here": "Du bist hier",
+      "opening": "Pip öffnet die Luke …",
+      "loadError": "Pip hat das Signal verloren. Der Raum konnte nicht geladen werden.",
+      "retry": "Erneut versuchen"
     }
   },
   "pair": [

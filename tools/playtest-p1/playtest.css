@@ -105,3 +105,14 @@
   max-width: min(90%, 65ch); inset-inline: 0; margin-inline: auto;
   font-size: clamp(14px, 1.1vw, 18px); text-wrap: pretty;
 }
+
+.room-opening {
+  position: absolute; z-index: 2; max-width: min(90%, 32rem); padding: 1.15rem 2rem;
+  text-align: center; background: #0c202bde; color: #fff3da; border-radius: 1rem;
+  box-shadow: 0 1rem 3rem #06101866; border: 1px solid #d5ab7366; font-size: 1rem;
+}
+.room-opening strong { color: #ffda92; font-size: 1.2em; }
+.room-opening button {
+  cursor: pointer; margin-top: 1em; padding: .65em 1em; border-radius: .55em;
+  color: #98f4de; border: 1px solid #98f4de;
+}

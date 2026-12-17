@@ -1,5 +1,11 @@
 <template>
-  <PanelFrame class="glimmer-bar" :listing="showList && !replay" :replay="replay" :title="title" :hint="view.hintTargetText"
+  <PanelFrame v-if="!view.ready" class="glimmer-bar" :title="view.roomName" :back="view.searching && view.room.exitBox ? ui.backRoom : ui.back" @leave="leave">
+    <template #help><button type="button" class="pip-help" disabled><img :src="game.helper.image" alt="" />{{ ui.help }}</button></template>
+    <template #inventory>
+      <ToolCase inert :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" />
+    </template>
+  </PanelFrame>
+  <PanelFrame v-else class="glimmer-bar" :listing="showList && !replay" :replay="replay" :title="view.roomName" :progress="progress" :hint="view.hintTargetText"
     :back="view.searching ? (view.room.exitBox ? ui.backRoom : ui.back) : ''" @leave="leave" @ask="view.closeBubble()">
     <template v-if="canHint" #help>
       <button type="button" class="pip pip-help tap" :aria-label="game.ui('game.helper', { name: game.helper.name })"
@@ -16,7 +22,7 @@
       <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     </template>
   </PanelFrame>
-  <DebugSkip v-if="canHint" search @skip="skipSearch" />
+  <DebugSkip v-if="view.ready && canHint" search @skip="skipSearch" />
   <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
     :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
   <strong v-if="ending" role="status" class="prototype-end">{{ ui.end }}</strong>
@@ -44,14 +50,15 @@ export default {
   mounted() {
     window.addEventListener('resize', this.finishFlights);
     this.game.unlockAudio();
-    if (this.inWorkshop && this.circuit?.result && !this.view.store.state.entries.includes('sent')) this.finale();
-    else if (!this.announceResult()) this.introduce();
+    if (this.view.ready) this.arrive();
   },
   watch: {
+    'view.ready'(ready) { if (ready) this.arrive(); },
     'playtest.objective'(key) {
       if (key === 'socket') this.introduce(key);
     },
     'view.searching'(active) {
+      if (!this.view.ready) return;
       if (active) this.introduce();
       else if (this.view.room.searchFirst && this.foundCount === this.view.room.items.length) {
         this.introduce('cleared');
@@ -68,8 +75,8 @@ export default {
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
     replay() { return Boolean((this.view.room.resonance && this.playtest.memoryFound) || (this.inWorkshop && this.circuit?.result)); },
-    title() {
-      return this.view.roomName + (this.showList ? ' · ' + this.foundCount + '/' + this.view.listItems.length : '');
+    progress() {
+      return (this.showList ? ' · ' + this.foundCount + '/' + this.view.listItems.length : '');
     },
     foundCount() { return this.view.listItems.filter(item => item.found).length; },
     inWorkshop() { return this.view.room.id === this.game.roomSession.circuit.room; },
@@ -81,6 +88,10 @@ export default {
     canHint() { return this.showList && this.foundCount < this.view.listItems.length; },
   },
   methods: {
+    arrive() {
+      if (this.inWorkshop && this.circuit?.result && !this.view.store.state.entries.includes('sent')) this.finale();
+      else if (!this.announceResult()) this.introduce();
+    },
     skipSearch() {
       if (!this.canHint) return;
       const view = this.view;

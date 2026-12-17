@@ -4,12 +4,18 @@
     <!-- Scene column: the picture centred; any leftover space shows a blurred extension instead of black. -->
     <div class="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-black">
     <img :src="sceneSmall" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" draggable="false" />
-    <div class="relative shrink-0 overflow-hidden" :style="sceneStyle">
+    <div v-if="!ready && (slow || failed)" class="room-opening" :role="failed ? 'alert' : 'status'">
+      <strong>{{ roomName }}</strong>
+      <p>{{ failed ? sessionText.loadError : sessionText.opening }}</p>
+      <button v-if="failed" type="button" @click="prepareScene">{{ sessionText.retry }}</button>
+    </div>
+    <div :key="attempt" class="relative shrink-0 overflow-hidden" :style="sceneStyle" :inert="!ready"
+      :class="{ invisible: !ready }">
     <!-- The full picture; when the layout crops item-free edges (instead of black margins), it is shifted inside the view. -->
     <div ref="scene" class="glimmer-scene absolute left-0" :style="imageStyle"
       :class="{ 'cursor-crosshair': selectedInv }" role="application" :aria-label="game.ui('game.scene')"
       @pointerdown="pointerType = $event.pointerType" @click="onSceneClick">
-      <img :src="sceneSmall" :srcset="`${sceneSmall} 1376w, ${sceneLarge} 2752w`" :sizes="`${layout.imgW ?? layout.sceneW}px`" :alt="roomName"
+      <img ref="background" :src="alternate || sceneSmall" :srcset="alternate ? null : `${sceneSmall} 1376w, ${sceneLarge} 2752w`" :sizes="`${layout.imgW ?? layout.sceneW}px`" :alt="roomName"
         class="absolute inset-0 h-full w-full select-none" draggable="false" />
       <img v-for="it in room.items" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
         class="glimmer-patch pointer-events-none absolute" :class="{ on: isFound(it.id) }" :style="boxStyle(it.patch)" />
@@ -155,6 +161,7 @@ export default {
   emits: ['complete', 'menu', 'settings'],
   data() {
     return {
+      ready: !this.game.roomSession, slow: false, failed: false, attempt: 0, alternate: null,
       masks: {}, selectedItem: null, linearSelection: null, hint: null, lastHintAt: null, now: Date.now(),
       bark: '', toast: '', revealed: null, misses: [], bubble: null, pointerType: 'mouse', completing: false,
     };
@@ -238,6 +245,7 @@ export default {
     this.missTimes = [];
     this.missTimers = new Set();
     this.flyers = new Set();
+    if (this.game.roomSession) return this.prepareScene();
     // Masks load in parallel; until one is there, its box stands in.
     await Promise.all(this.room.items.map(async (it) => {
       const m = await loadMask(this.itemAsset(it.id, 'mask.png'));
@@ -246,6 +254,7 @@ export default {
     this.checkComplete();
   },
   beforeUnmount() {
+    this.cancelLoad?.();
     clearInterval(this.clock);
     clearTimeout(this.toastTimer);
     clearTimeout(this.revealTimer);
@@ -255,6 +264,50 @@ export default {
     for (const flyer of this.flyers) flyer.cancel();
   },
   methods: {
+    async prepareScene() {
+      this.cancelLoad?.();
+      this.failed = this.slow = false;
+      this.alternate = null;
+      let stopped = false;
+      const notice = setTimeout(() => { this.slow = true; }, 400);
+      let timeout;
+      this.cancelLoad = () => {
+        stopped = true;
+        clearTimeout(notice);
+        clearTimeout(timeout);
+      };
+      // The blurry extension is decorative. Decode the actual responsive image, patches
+      // and installed parts before enabling the room or marking its dialogue as heard.
+      for (let pass = 0; pass < 2; pass++) {
+        if (pass || this.attempt) this.attempt++;
+        await this.$nextTick();
+        if (stopped) return;
+        const background = this.$refs.background;
+        const layers = [...this.$refs.scene.querySelectorAll('img')];
+        const masks = this.room.items.map(it => loadMask(this.itemAsset(it.id, 'mask.png')));
+        try {
+          const [loaded] = await Promise.race([
+            Promise.all([Promise.all(masks), ...layers.map(image => image.decode())]),
+            new Promise((_, reject) => { timeout = setTimeout(reject, 15000); }),
+          ]);
+          if (stopped) return;
+          if (loaded.some(mask => !mask)) throw new Error('Missing hit mask');
+          this.room.items.forEach((item, index) => { this.masks[item.id] = loaded[index]; });
+          this.ready = true;
+          break;
+        } catch {
+          if (stopped) return;
+          if (pass) this.failed = true;
+          else if (!background.naturalWidth) {
+            this.alternate = background.currentSrc === new URL(this.sceneLarge, document.baseURI).href
+              ? this.sceneSmall : this.sceneLarge;
+          }
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+      clearTimeout(notice);
+    },
     itemAsset(id, file) { return this.game.asset(`rooms/${this.room.id}/items/${id}/${file}`); },
     isFound(id) { return this.found.includes(id); },
     boxStyle([x0, y0, x1, y1]) {

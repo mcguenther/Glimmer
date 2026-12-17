@@ -720,7 +720,9 @@ test('fixed controls and preview skips follow the whole mission without bypassin
   await page.locator('.lift').click();
   await samePanel();
   await expect(location).toBeDisabled();
-  await expect(location).toHaveText('Upper deck');
+  await expect(location).toContainText('You are here');
+  await expect(location).toContainText('Upper deck');
+  await expect(page.locator('.guide strong')).toHaveText('Current objective');
   await enter(page, 'Arboretum');
   await skip();
   await leave(page);
@@ -755,4 +757,47 @@ test('fixed controls and preview skips follow the whole mission without bypassin
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(page.locator('.objective')).toContainText('Mission complete');
   await expect(button).toHaveCount(0);
+});
+
+test('the real workshop image gates dialogue and input even when the blur is ready', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  let release;
+  const waiting = new Promise(resolve => { release = resolve; });
+  await page.route('**/rooms/workshop/scene.webp', async route => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto('/');
+  await page.locator('summary').click();
+  await page.locator('[data-checkpoint=workshop]').click();
+  await page.locator('dialog[open] .btn-primary').click();
+  await page.locator('.hatch').click();
+  await expect(page.locator('.room-opening')).toContainText('opening the hatch');
+  await expect(page.locator('.glimmer-scene')).not.toBeVisible();
+  await expect(page.locator('.glimmer-subs, .debug-skip')).toHaveCount(0);
+  release();
+  await expect(page.locator('.glimmer-scene')).toBeVisible();
+  await expect(page.locator('.glimmer-subs')).toContainText('transmitter');
+  await expect(page.locator('.room-opening')).toHaveCount(0);
+});
+
+test('failed backgrounds fall back in resolution and allow a fresh attempt without losing the arrival', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.route('**/rooms/core/scene.webp', route => route.abort());
+  await page.route('**/rooms/cabinet/scene*.webp', route => route.abort());
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  await expect(page.locator('.location-control .lucide-rocket')).toBeVisible();
+  await enter(page, 'The Core');
+  await expect(page.locator('.glimmer-subs')).toContainText('My heart');
+  await expect(page.locator('.location-control')).toContainText('You are here');
+  await expect(page.locator('.guide strong')).toHaveText('Current objective');
+  await leave(page);
+  await page.locator('.door').first().click();
+  await expect(page.locator('.room-opening[role=alert]')).toBeVisible();
+  await expect(page.locator('.glimmer-subs')).toHaveCount(0);
+  await page.unroute('**/rooms/cabinet/scene*.webp');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.glimmer-subs')).toContainText('Everything has moved');
+  await expect(page.locator('.debug-skip')).toBeVisible();
 });

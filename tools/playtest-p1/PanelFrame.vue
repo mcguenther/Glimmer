@@ -13,7 +13,7 @@
     </slot>
     <div class="guide" :class="{ listing, replay }">
       <div role="status">
-        <strong>{{ title }}</strong>
+        <strong>{{ ui.objective }}{{ progress }}</strong>
         <p class="objective">{{ hint || playtest.cue }}</p>
         <p v-if="selected" class="held">{{ ui.held }} · {{ game.itemName(selected) }}</p>
       </div>
@@ -21,21 +21,22 @@
     </div>
     <slot name="inventory" />
     <button type="button" class="location-control" :class="{ 'leave-area': back }" :disabled="!back" @click="$emit('leave')">
-      <component :is="back ? 'DoorOpen' : playtest.location ? 'Orbit' : playtest.upper ? 'Telescope' : 'Ship'" aria-hidden="true" />
+      <small v-if="!back">{{ ui.here }}</small>
+      <component :is="back ? 'DoorOpen' : playtest.location ? 'Orbit' : playtest.upper ? 'Telescope' : 'Rocket'" aria-hidden="true" />
       <span>{{ back || title }}</span>
     </button>
   </footer>
 </template>
 
 <script>
-import { DoorOpen, Maximize, Minimize, Orbit, Settings, Ship, Telescope } from 'lucide-vue-next';
+import { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope } from 'lucide-vue-next';
 import PipHelp from './PipHelp.vue';
 
 export default {
   name: 'PanelFrame',
-  components: { DoorOpen, Maximize, Minimize, Orbit, Settings, Ship, Telescope, PipHelp },
+  components: { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope, PipHelp },
   inject: ['game', 'playtest'],
-  props: { listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String },
+  props: { progress: { type: String, default: '' }, listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String },
   emits: ['leave', 'ask'],
   computed: {
     ui() { return this.playtest.ui; },
@@ -77,6 +78,8 @@ button:disabled { cursor: default; opacity: .65; }
 }
 .leave-area:hover { background: #714825; color: white; }
 .location-control svg { width: 3.1em; height: 3.1em; stroke-width: 1.55; }
+.location-control small { font-size: .73em; line-height: 1.1; }
+.location-control:disabled svg { width: 2.45em; height: 2.45em; }
 .location-control span { font-size: .85em; font-weight: 750; line-height: 1.15; }
 @media (max-width: 1050px) {
   .guide { gap: .55em; font-size: .9em; }
