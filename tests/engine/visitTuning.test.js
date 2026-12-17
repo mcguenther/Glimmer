@@ -118,3 +118,31 @@ it('defaults to three garden finds even on a fresh run and after resume', () => 
   const store = checkpoint(fixture, 'start');
   expect(resume(store).rooms[fixture.transfer.source].items).toHaveLength(3);
 });
+
+describe('the workshop transmitter', () => {
+  const { room, needs, interaction } = fixture.circuit;
+  const insert = store => store.useInteraction(room, { id: interaction }, needs);
+  it('requires the prism and clear bench, restores turns and rejects impossible pieces', () => {
+    expect(checkpoint(fixture, 'short').visit(room)).toBe(false);
+    const store = checkpoint(fixture, 'workshop');
+    expect(store.visit(room)).toBe(true);
+    expect(insert(store)).toBe(false);
+    for (const item of store.rooms[room].items) expect(store.markFound(room, item)).toBe(true);
+    expect(store.wire('assist')).toBe(false);
+    expect(insert(store)).toBe(true);
+    expect(insert(store)).toBe(false);
+    expect(store.wire('turn', { r: 0, c: 2 })).toBe(true);
+    expect(store.wire('turn', { r: 4, c: 0 })).toBe(false);
+    const broken = JSON.parse(snapshot(store, 'rev', 'en'));
+    broken.save.circuit.tiles[0][0] = 15;
+    expect(() => restore(fixture, 'rev', JSON.stringify(broken))).toThrow();
+    store.leave();
+    expect(store.wire('assist')).toBe(false);
+    const next = resume(store);
+    expect(next.state.save.circuit.tiles).toEqual(store.state.save.circuit.tiles);
+    next.visit(room);
+    expect(next.wire('assist')).toBe(true);
+    expect(resume(next).state.save.circuit.result).toBe('assisted');
+    expect(next.wire('turn', { r: 1, c: 3 })).toBe(false);
+  });
+});

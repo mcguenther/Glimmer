@@ -51,6 +51,15 @@
       "keep": [
         "focusing-prism"
       ]
+    },
+    "workshop": {
+      "items": [
+        "tiny-top-hat",
+        "oil-can",
+        "spanner"
+      ],
+      "interactions": [],
+      "searchFirst": true
     }
   },
   "goal": {
@@ -65,14 +74,14 @@
       "title": "Glimmer playtest",
       "language": "Language",
       "revision": "Revision",
-      "temporary": "Progress survives reloads in this tab.",
-      "goal": "The ship has lost its pitch. Find the song console and help the ship sing again.",
+      "temporary": "This preview saves progress in this browser.",
+      "goal": "The ship wants to greet the Silent Singers with a song. Find the song console in the Core and help send the first note.",
       "done": "Ship’s memory discovered.",
       "start": "Start fresh",
       "cancel": "Cancel",
       "exit": "Exit",
       "confirm": "Start in the corridor?",
-      "restart": "Discard all finds and start again in the corridor?",
+      "restart": "Discard this preview run and start again?",
       "back": "To corridor",
       "hall": "Ship corridor",
       "intro": "Find the song console in the Core.",
@@ -117,7 +126,7 @@
       "carrying": "Fork in the case",
       "inserted": "Fork inserted",
       "partial": "Partly tuned song",
-      "replace": "Replace the current run in this tab?",
+      "replace": "Replace the saved preview in this browser?",
       "openConsole": "Tune the song",
       "reward": "For the tool case",
       "echo": "Echo in the cabinet",
@@ -134,9 +143,13 @@
         "garden": "The lantern bloom is tangled in all this clutter. Help me clear it out!",
         "bringLight": "Look how it glows! Even my shadow has a shadow.",
         "light": "I could swear I saw something sparkle in that corner. Now it’s gone.",
-        "transferDone": "There it is! Look at all the colours the prism scatters across the deck.",
+        "transferDone": "Look at those colours! There’s a workshop stamp on the prism. The hatch beside the lift just lit up.",
         "dark": "I could swear I saw something sparkle in that corner. Now it’s gone.",
-        "ascend": "Did you hear that? The lift in the corridor is moving again. Let’s see what’s upstairs!"
+        "ascend": "Did you hear that? The lift in the corridor is moving again. Let’s see what’s upstairs!",
+        "clearBench": "There’s our transmitter! We need the resonance lens to send the song. Can you clear a space for me?",
+        "socket": "A tiny top hat? Very fetching. Now we can see the empty mount on the transmitter.",
+        "connect": "The lens fits! Open the panel so we can get power to the transmitter.",
+        "sent": "The song is on its way to Hush. Listen …"
       },
       "upper": "Extra · 10 finds",
       "short": "Upper deck · 3 finds",
@@ -150,28 +163,41 @@
       "bringLight": "Explore the upper deck.",
       "light": "Investigate the dark corner.",
       "prism": "Find the focusing prism on the Observation Deck.",
-      "transferDone": "Prism recovered. Playtest complete.",
+      "transferDone": "Visit the workshop on the upper deck.",
       "wrongSpot": "That won’t give us any light.",
-      "end": "End of the prototype",
+      "end": "Mission complete · End of the prototype",
       "nextHint": "Another hint",
       "solution": "Show solution",
       "helpTitle": "Ask Pip",
       "mismatches": {
         "monocle:dark-corner": "Ah, yes. Now I can see the darkness in exquisite detail."
-      }
+      },
+      "workshop": "Workshop · prism in case",
+      "clearBench": "Clear the workbench.",
+      "socket": "Examine the empty mount.",
+      "connect": "Open the circuit at the workbench.",
+      "circuitTitle": "Resonance lens",
+      "circuitHelp": "Let Pip connect it",
+      "powered": "Signal sent!",
+      "finished": "The Silent Singers answered. Mission complete.",
+      "replayEnd": "Replay ending",
+      "mount": "Lens mount",
+      "emptyMount": "Three sides, just like the mark on the workbench. What fits here?",
+      "wrongMount": "That won’t fit the mount.",
+      "lastNote": "They’re nervous too! Shall we send them another song? Maybe a little quieter this time."
     },
     "de": {
       "title": "Glimmer-Spieltest",
       "language": "Sprache",
       "revision": "Revision",
-      "temporary": "Der Fortschritt bleibt in diesem Tab beim Neuladen erhalten.",
-      "goal": "Das Schiff hat seinen Ton verloren. Finde die Liedkonsole und hilf ihm, wieder zu singen.",
+      "temporary": "Diese Vorschau speichert deinen Fortschritt in diesem Browser.",
+      "goal": "Das Schiff will die Stillsänger von Hush mit einem Lied begrüßen. Finde die Liedkonsole im Kern und hilf ihm, den ersten Ton zu senden.",
       "done": "Erinnerung des Schiffs entdeckt.",
       "start": "Neu starten",
       "cancel": "Abbrechen",
       "exit": "Verlassen",
       "confirm": "Im Flur beginnen?",
-      "restart": "Alle Funde verwerfen und von vorn im Flur beginnen?",
+      "restart": "Diesen Spielstand verwerfen und neu starten?",
       "back": "Zum Flur",
       "hall": "Schiffsflur",
       "intro": "Finde die Liedkonsole im Kern.",
@@ -216,7 +242,7 @@
       "carrying": "Stimmgabel im Koffer",
       "inserted": "Stimmgabel eingesetzt",
       "partial": "Lied teilweise gestimmt",
-      "replace": "Den aktuellen Spielstand in diesem Tab ersetzen?",
+      "replace": "Gespeicherten Spielstand dieser Vorschau ersetzen?",
       "openConsole": "Lied stimmen",
       "reward": "Für den Koffer",
       "echo": "Das Echo im Kabinett",
@@ -233,9 +259,13 @@
         "garden": "Die Laternenblüte steckt mitten in dem Durcheinander. Hilfst du mir, sie zu befreien?",
         "bringLight": "Schau, wie sie leuchtet! Sogar mein Schatten hat jetzt einen Schatten.",
         "light": "Da hinten hat doch gerade etwas gefunkelt. Jetzt sehe ich gar nichts mehr.",
-        "transferDone": "Da ist es! Schau mal, wie das Prisma das Licht in alle Regenbogenfarben zerlegt.",
+        "transferDone": "Schau dir die Farben an! Auf dem Prisma ist der Stempel der Werkstatt. Im Flur leuchtet jetzt die Luke beim Aufzug.",
         "dark": "Da hinten hat doch gerade etwas gefunkelt. Jetzt sehe ich gar nichts mehr.",
-        "ascend": "Hörst du das? Der Aufzug im Flur fährt wieder. Schauen wir mal, was da oben ist!"
+        "ascend": "Hörst du das? Der Aufzug im Flur fährt wieder. Schauen wir mal, was da oben ist!",
+        "clearBench": "Da ist der Sender! Damit die Stillsänger unser Lied hören, brauchen wir die Resonanzlinse. Machst du mir etwas Platz?",
+        "socket": "Ein Zylinder in meiner Größe! Jetzt sehe ich auch die leere Fassung am Sender.",
+        "connect": "Die Linse sitzt! Öffne das Schaltfeld, damit wir den Sender mit Strom versorgen können.",
+        "sent": "Unser Lied ist unterwegs nach Hush. Hör mal …"
       },
       "upper": "Extra · 10 Funde",
       "short": "Oberdeck · 3 Funde",
@@ -249,15 +279,28 @@
       "bringLight": "Erkunde das Oberdeck.",
       "light": "Untersuche die dunkle Ecke.",
       "prism": "Finde das Prisma auf dem Aussichtsdeck.",
-      "transferDone": "Prisma gefunden. Spieltest abgeschlossen.",
+      "transferDone": "Besuche die Werkstatt auf dem Oberdeck.",
       "wrongSpot": "Damit wird es hier nicht heller.",
-      "end": "Ende des Prototyps",
+      "end": "Mission erfüllt · Ende des Prototyps",
       "nextHint": "Noch ein Tipp",
       "solution": "Lösung zeigen",
       "helpTitle": "Pip fragen",
       "mismatches": {
         "monocle:dark-corner": "Ah, ja. Jetzt erkenne ich die Dunkelheit in allen Einzelheiten."
-      }
+      },
+      "workshop": "Werkstatt · Prisma im Koffer",
+      "clearBench": "Räume die Werkbank frei.",
+      "socket": "Untersuche die leere Fassung.",
+      "connect": "Öffne die Leitungen an der Werkbank.",
+      "circuitTitle": "Resonanzlinse",
+      "circuitHelp": "Pip verbinden lassen",
+      "powered": "Signal gesendet!",
+      "finished": "Die Stillsänger haben geantwortet. Mission erfüllt.",
+      "replayEnd": "Schluss anhören",
+      "mount": "Linsenfassung",
+      "emptyMount": "Drei Seiten, wie die Markierung auf der Werkbank. Was passt da wohl hinein?",
+      "wrongMount": "Das passt nicht in die Fassung.",
+      "lastNote": "Die sind ja genauso nervös wie wir! Sollen wir ihnen noch ein Lied schicken? Diesmal vielleicht ein bisschen leiser."
     }
   },
   "pair": [
@@ -294,5 +337,22 @@
     "source": "arboretum",
     "room": "observation-deck",
     "interaction": "dark-corner"
+  },
+  "circuit": {
+    "room": "workshop",
+    "interaction": "lens-socket",
+    "bbox": [
+      1150,
+      660,
+      1570,
+      960
+    ],
+    "grid": {
+      "rows": 3,
+      "cols": 5,
+      "seed": 23
+    },
+    "lineStart": "workshop.minigame-start",
+    "answer": "epilogue.ship-answer"
   }
 }

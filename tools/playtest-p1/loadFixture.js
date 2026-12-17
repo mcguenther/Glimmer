@@ -91,6 +91,13 @@ export function loadFixture(publicDir, definition) {
   const transfer = { ...definition.transfer, needs: lock.needs, target: lock.unlocks };
   for (const id of [garden, deck]) rooms[id].requires = { room: echo.room, item: echo.item };
 
+  const circuit = { ...definition.circuit, needs: transfer.target };
+  const workshop = rooms[circuit.room];
+  if (!workshop?.searchFirst || !items.get(circuit.needs)?.inventory || consumed.has(circuit.needs)
+    || !Number.isInteger(circuit.grid.seed)) throw new Error('fixture.json: invalid circuit');
+  workshop.requires = { room: deck, item: transfer.target };
+  workshop.interactions.push({ id: circuit.interaction, bbox: circuit.bbox, needs: circuit.needs, circuit: true });
+
   const pair = definition.pair;
   if (new Set(pair).size !== 2 || pair.length !== 2 || !pair.every((id) => items.get(id)?.inventory)) {
     throw new Error('fixture.json: expected two distinct retained items for inspection');
@@ -105,7 +112,7 @@ export function loadFixture(publicDir, definition) {
     const path = source(`text/${lang}.json`);
     const text = readJson(path);
     const lines = {};
-    const lineIds = new Set([tuning.lineStart, tuning.lineDone, echo.memory, ...Object.values(entryLines)]);
+    const lineIds = new Set([circuit.lineStart, circuit.answer, tuning.lineStart, tuning.lineDone, echo.memory, ...Object.values(entryLines)]);
     for (const { spot } of interactions) {
       lineIds.add(spot.lineWithout);
       lineIds.add(spot.lineDone);
@@ -139,7 +146,7 @@ export function loadFixture(publicDir, definition) {
     assets,
     fixture: {
       mission: { id, theme, helper, cast, voices, music: { tracks: definition.music } },
-      rooms, pair, tuning, echo, transfer, entryLines, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
+      rooms, pair, tuning, echo, transfer, circuit, entryLines, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };
 }

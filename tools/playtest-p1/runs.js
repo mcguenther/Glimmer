@@ -22,9 +22,9 @@ export function checkpoint(fixture, step, compact = step !== 'upper') {
   const store = createRoomSession(rooms, fixture);
   store.rooms = rooms;
   store.compact = compact;
-  store.state.upper = ['upper', 'short'].includes(step);
+  store.state.upper = ['upper', 'short', 'workshop'].includes(step);
   if (step === 'start') return store;
-  requireStep(['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory', 'upper', 'short'].includes(step), 'checkpoint');
+  requireStep(['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory', 'upper', 'short', 'workshop'].includes(step), 'checkpoint');
   if (step !== 'empty') {
     const source = Object.values(rooms).find((room) => room.items.some(i => i.id === goal.needs));
     requireStep(source && store.visit(source.id), 'source');
@@ -50,6 +50,15 @@ export function checkpoint(fixture, step, compact = step !== 'upper') {
     if (step !== 'echo') requireStep(store.markFound(fixture.echo.room, { id: fixture.echo.item }), 'memory');
     if (store.state.upper) store.leave();
   }
+  if (step === 'workshop') {
+    requireStep(store.visit(transfer.source), 'garden');
+    for (const item of rooms[transfer.source].items) requireStep(store.markFound(transfer.source, item), 'garden find');
+    store.leave();
+    requireStep(store.visit(transfer.room), 'deck');
+    install(store, transfer);
+    requireStep(store.markFound(transfer.room, { id: transfer.target }), 'prism');
+    store.leave();
+  }
   return store;
 }
 
@@ -65,9 +74,9 @@ export function restore(fixture, revision, raw) {
   const { save } = data;
   requireStep(typeof data.compact === 'boolean' && typeof data.upper === 'boolean', 'variant');
   const store = checkpoint(fixture, 'start', data.compact);
-  const transfer = fixture.transfer;
+  const { transfer, circuit } = fixture;
   for (const [room, ids] of Object.entries(save.found)) {
-    if (room === transfer.source || room === transfer.room) continue;
+    if (room === circuit.room || room === transfer.source || room === transfer.room) continue;
     requireStep(Array.isArray(ids) && store.visit(room), 'room');
     if (!store.state.save.searching) requireStep(store.search(), 'search');
     for (const id of ids) {
@@ -101,7 +110,15 @@ export function restore(fixture, revision, raw) {
     for (const found of save.found[id] ?? []) requireStep(store.markFound(id, { id: found }), 'upper find');
     store.leave();
   }
+  if (save.found[circuit.room]) {
+    requireStep(store.visit(circuit.room), 'workshop');
+    for (const id of save.found[circuit.room]) requireStep(store.markFound(circuit.room, { id }), 'bench');
+    if (save.used[circuit.room]?.includes(circuit.interaction)) install(store, circuit);
+    if (save.circuit) requireStep(store.wire(save.circuit.result === 'assisted' ? 'assist' : 'restore', save.circuit.tiles), 'circuit');
+    store.leave();
+  }
   if (save.location !== null) {
+    requireStep(Boolean(store.rooms[save.location]?.requires) === data.upper, 'floor');
     requireStep(store.visit(save.location), 'location');
     if (save.searching && !store.state.save.searching) requireStep(store.search(), 'search');
   }
