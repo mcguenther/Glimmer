@@ -826,7 +826,7 @@ test('leaving during a slow mask request keeps the first dialogue for the next v
   await page.route(mask, async route => {
     await waiting;
     await route.continue();
-  });
+  }, { times: 1 });
   await page.goto('/');
   await start(page, 'Start fresh');
   await page.locator('.door').first().click();
@@ -834,7 +834,6 @@ test('leaving during a slow mask request keeps the first dialogue for the next v
   await expect(page.locator('.glimmer-subs')).toHaveCount(0);
   await page.locator('.leave-area').click();
   await expect(page.locator('.briefing')).toBeVisible();
-  await page.unroute(mask);
   release();
   await enter(page, 'Cabinet of Curiosities');
   await expect(page.locator('.glimmer-subs')).toContainText('Everything has moved');
