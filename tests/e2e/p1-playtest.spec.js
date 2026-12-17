@@ -818,3 +818,25 @@ test('failed backgrounds fall back in resolution and allow a fresh attempt witho
   await expect(page.locator('.glimmer-subs')).toContainText('Everything has moved');
   await expect(page.locator('.debug-skip')).toBeVisible();
 });
+
+test('leaving during a slow mask request keeps the first dialogue for the next visit', async ({ page }) => {
+  let release;
+  const waiting = new Promise(resolve => { release = resolve; });
+  const mask = '**/cabinet/items/quill/mask.png';
+  await page.route(mask, async route => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  await page.locator('.door').first().click();
+  await expect(page.locator('.room-opening')).toBeVisible();
+  await expect(page.locator('.glimmer-subs')).toHaveCount(0);
+  await page.locator('.leave-area').click();
+  await expect(page.locator('.briefing')).toBeVisible();
+  await page.unroute(mask);
+  release();
+  await enter(page, 'Cabinet of Curiosities');
+  await expect(page.locator('.glimmer-subs')).toContainText('Everything has moved');
+  await expect(page.locator('.guide strong')).toHaveText('Current objective · 0/3');
+});
