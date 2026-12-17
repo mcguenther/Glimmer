@@ -9,7 +9,10 @@
       </span>
     </header>
 
-    <p :id="instructionsId" class="console-instructions">{{ puzzle.result ? ui.done : ui.instructions }}</p>
+    <div :id="instructionsId" class="console-instructions">
+      <Subtitles v-if="view.bubble?.inline" v-bind="view.bubble" size="text-base" />
+      <template v-else>{{ puzzle.result ? ui.done : ui.instructions }}</template>
+    </div>
 
     <div class="console-instrument">
       <ul class="signal-key" :aria-label="ui.signals">
@@ -38,6 +41,7 @@
 </template>
 
 <script>
+import Subtitles from '../../src/game/ui/Subtitles.vue';
 import { useId } from 'vue';
 import { ArrowRight, AudioLines, RotateCcw } from 'lucide-vue-next';
 import TuningGame from '../../src/game/minigames/tuning/TuningGame.vue';
@@ -77,8 +81,8 @@ const text = {
 
 export default {
   name: 'TuningConsole',
-  components: { ArrowRight, AudioLines, RotateCcw, TuningGame },
-  inject: ['game'],
+  components: { Subtitles, ArrowRight, AudioLines, RotateCcw, TuningGame },
+  inject: { game: 'game', view: 'roomView' },
   props: {
     config: { type: Object, required: true },
     puzzle: { type: Object, required: true },
@@ -93,6 +97,7 @@ export default {
   watch: {
     'puzzle.result'(result) {
       if (!result) return;
+      this.view.closeBubble();
       this.$nextTick(() => this.$refs.close?.focus());
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduced) {
@@ -106,8 +111,10 @@ export default {
   },
   mounted() {
     this.$refs.dialog.showModal();
+    if (!this.puzzle.result) this.view.say(this.config.lineStart, null, true);
   },
   beforeUnmount() {
+    if (this.view.bubble?.inline) this.view.closeBubble();
     clearTimeout(this.finishTimer);
     this.$refs.dialog.close();
   },
@@ -187,6 +194,8 @@ export default {
   background: #12392f;
   color: #afffe5;
 }
+.console-instructions :deep(.grid) { display: block; }
+.console-instructions :deep(p) { display: inline; margin-right: .5em; }
 .console-instructions {
   padding-block: .6rem;
   line-height: 1.3;

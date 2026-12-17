@@ -50,7 +50,7 @@
       <Toast :message="toast" />
       <Transition name="glimmer-fade">
         <!-- Click-through: the bubble never blocks items underneath; it closes by itself. -->
-        <div v-if="bubble" class="pointer-events-none absolute inset-x-[10%] bottom-[1em] z-20 rounded-theme border border-line bg-bg/85 px-[1.4em] py-[1em] shadow-xl backdrop-blur-sm">
+        <div v-if="bubble && !bubble.inline" class="pointer-events-none absolute inset-x-[10%] bottom-[1em] z-20 rounded-theme border border-line bg-bg/85 px-[1.4em] py-[1em] shadow-xl backdrop-blur-sm">
           <Subtitles :speaker="bubble.speaker" :cues="bubble.cues" :active="bubble.active" size="text-[1.15em]" />
         </div>
       </Transition>
@@ -397,12 +397,12 @@ export default {
       this.game.audio?.sfx('hint');
     },
 
-    async say(lineId, draft = null) {
+    async say(lineId, draft = null, inline = false) {
       const line = draft ?? this.game.line(lineId);
       if (!line) return;
       this.closeBubble();
       const token = (this.bubbleToken = (this.bubbleToken ?? 0) + 1);
-      this.bubble = { speaker: this.game.speakerName(line.speaker), cues: wordCues(line.text, []), active: Infinity };
+      this.bubble = { inline, speaker: this.game.speakerName(line.speaker), cues: wordCues(line.text, []), active: Infinity };
       this.game.audio?.hold('bubble');
       const speech = await speakLine({
         base: this.game.base, lang: this.game.lang, lineId, text: line.text, audio: this.game.audio,

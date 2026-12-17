@@ -53,7 +53,12 @@ export default {
     if (!this.announceResult()) this.introduce();
   },
   watch: {
-    'view.searching'(active) { if (active) this.introduce(); },
+    'view.searching'(active) {
+      if (active) this.introduce();
+      else if (this.view.room.searchFirst && this.foundCount === this.view.room.items.length) {
+        this.introduce('cleared');
+      }
+    },
   },
   beforeUnmount() {
     window.removeEventListener('resize', this.finishFlights);
@@ -67,12 +72,12 @@ export default {
     canHint() { return this.view.searching && this.foundCount < this.view.listItems.length; },
   },
   methods: {
-    introduce() {
-      const key = this.playtest.objective;
+    introduce(key = this.playtest.objective) {
       const state = this.view.store.state;
       const line = this.game.roomSession.entryLines[key];
       const text = this.ui.entryText[key];
       if ((!line && !text) || state.entries.includes(key)) return;
+      this.view.showToast('', 0);
       state.entries = [...state.entries, key];
       if (line) this.view.say(line);
       else this.view.say(null, { speaker: 'pip', text });
@@ -98,7 +103,7 @@ export default {
     },
     listSlot(id) { return this.$refs.list?.slotRect(id); },
     award(entries) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return this.$nextTick(() => this.introduce());
       this.pending = this.view.inventory.filter(item => entries.some(entry => entry.id === item.id));
       this.rewardTimer = setTimeout(() => {
         this.view.showToast('', 0);
@@ -107,7 +112,10 @@ export default {
     },
     land() {
       this.pending.shift();
-      if (!this.pending.length) this.finishFlights();
+      if (!this.pending.length) {
+        this.finishFlights();
+        this.introduce();
+      }
     },
     finishFlights() {
       clearTimeout(this.rewardTimer);

@@ -97,7 +97,7 @@ export function loadFixture(publicDir, definition) {
     const path = source(`text/${lang}.json`);
     const text = readJson(path);
     const lines = {};
-    const lineIds = new Set([tuning.lineDone, echo.memory, ...Object.values(entryLines)]);
+    const lineIds = new Set([tuning.lineStart, tuning.lineDone, echo.memory, ...Object.values(entryLines)]);
     for (const { spot } of interactions) {
       lineIds.add(spot.lineWithout);
       lineIds.add(spot.lineDone);

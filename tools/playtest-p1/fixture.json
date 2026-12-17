@@ -99,7 +99,9 @@
       "entryText": {
         "search": "Three loose things are jamming the cover. Help me tidy up?",
         "echoCue": "The winding key is vibrating in time with the song. Can you find it?",
-        "use": "We already have the fork! Look in the case and try it on the console."
+        "use": "We already have the fork! Look in the case and try it on the console.",
+        "cleared": "The cover is open! Inspect the uncovered console.",
+        "returnWith": "There’s the tuning fork! Let’s take it to the song console in the Core."
       }
     },
     "de": {
@@ -167,7 +169,9 @@
       "entryText": {
         "search": "Drei lose Teile blockieren die Klappe. Hilfst du mir beim Aufräumen?",
         "echoCue": "Der Aufziehschlüssel schwingt im Takt des Liedes. Wo steckt er?",
-        "use": "Die Stimmgabel haben wir schon! Schau im Koffer nach und probier sie an der Konsole aus."
+        "use": "Die Stimmgabel haben wir schon! Schau im Koffer nach und probier sie an der Konsole aus.",
+        "cleared": "Die Klappe ist offen! Untersuche die freigelegte Konsole.",
+        "returnWith": "Da ist die Stimmgabel! Bringen wir sie zur Liedkonsole im Kern."
       }
     }
   },
@@ -178,6 +182,7 @@
   "tuning": {
     "type": "tuning",
     "id": "song-v1",
+    "lineStart": "core.minigame-start",
     "lineDone": "core.minigame-done",
     "start": {
       "pitch": 0.2,

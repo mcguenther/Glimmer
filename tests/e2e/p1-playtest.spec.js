@@ -162,6 +162,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.glimmer-shutter')).toBeVisible();
   await clickItem(page, 'folded-map');
   await expect(page.locator('.glimmer-uncovered')).toBeVisible();
+  await expect(page.locator('.glimmer-subs')).toContainText('Inspect the uncovered console');
   await expect(page.locator('.leave-area')).toHaveCount(0);
   await expect(page.locator('.scene-door')).toBeVisible();
   await expect(page.locator('.glimmer-light, .glimmer-reveal')).toHaveCount(0);
@@ -223,6 +224,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(light(page)).toHaveCount(1);
 
   await expect(page.locator('.tuning-console')).toBeVisible();
+  await expect(page.locator('.tuning-console .glimmer-subs')).toBeVisible();
   await page.locator('.tuning-assist').click();
   await expect(page.locator('.console-status')).toHaveText('Tuned by Pip');
   await expect(page.locator('.glimmer-subs')).toHaveCount(0);
@@ -301,6 +303,7 @@ test.describe('landscape touch in German', () => {
     await expect(light(page)).toHaveCount(0);
     for (const id of ['folded-map', 'prototype-wing', 'origami-star']) await clickItem(page, id, true);
     await expect(page.locator('.glimmer-uncovered')).toBeVisible();
+    await expect(page.locator('.glimmer-subs')).toContainText('Untersuche die freigelegte Konsole');
     await clickSpot(page, consoleBox, true);
     await expect(page.locator('.glimmer-subs')).toContainText('Schau im Koffer nach');
     await expect(page.locator('dialog[open], .installed-part')).toHaveCount(0);
