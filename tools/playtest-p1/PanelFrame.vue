@@ -81,4 +81,10 @@ button:disabled { cursor: default; opacity: .65; }
 @media (max-width: 1050px) {
   .guide { gap: .55em; font-size: .9em; }
 }
+@media (max-width: 860px) {
+  .guide.replay { padding-left: 0; }
+  .guide.replay [role=status] { max-width: none; }
+  .guide.replay :deep(.memory-replay) { position: static; width: 6rem; padding: .5em; }
+  .guide.replay :deep(.memory-replay svg) { display: none; }
+}
 </style>
