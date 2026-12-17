@@ -8,6 +8,7 @@ const readRoom = (id) => JSON.parse(readFileSync(new URL(`../../public/missions/
 const core = readRoom('core');
 const garden = readRoom('arboretum');
 const deck = readRoom('observation-deck');
+const workshop = readRoom('workshop');
 const cabinet = readRoom('cabinet');
 const consoleBox = core.interactions.find((spot) => spot.id === 'song-console').bbox;
 const light = (page) => page.locator('.glimmer-light');
@@ -53,7 +54,7 @@ async function clickSpot(page, [x0, y0, x1, y1], touch = false) {
 
 /** Use the actual mask rather than assuming an item's painted pixels fill its box. */
 async function clickItem(page, id, touch = false) {
-  const room = [cabinet, core, garden, deck].find(r => r.items.some(item => item.id === id));
+  const room = [cabinet, core, garden, deck, workshop].find(r => r.items.some(item => item.id === id));
   const { bbox } = room.items.find((item) => item.id === id);
   const [x, y] = await page.evaluate(async ({ path, bbox }) => {
     const image = new Image();
@@ -466,9 +467,9 @@ test('incompatible preview data stays intact until a fresh start is confirmed', 
   await page.goto('/');
   await start(page, 'Start fresh');
   const key = await page.evaluate(() => {
-    const key = Object.keys(sessionStorage).find(key => key.startsWith('glimmer:preview:'));
-    sessionStorage.setItem(key, '{"version":0}');
-    sessionStorage.setItem('another-run', 'untouched');
+    const key = Object.keys(localStorage).find(key => key.startsWith('glimmer:preview:'));
+    localStorage.setItem(key, '{"version":0}');
+    localStorage.setItem('another-run', 'untouched');
     return key;
   });
   await page.reload();
@@ -476,9 +477,9 @@ test('incompatible preview data stays intact until a fresh start is confirmed', 
   await expect(page.getByRole('button', { name: 'Resume' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Start fresh' }).click();
   await page.getByRole('button', { name: 'Cancel' }).click();
-  expect(await page.evaluate(key => sessionStorage.getItem(key), key)).toBe('{"version":0}');
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe('{"version":0}');
   await start(page, 'Start fresh');
-  expect(await page.evaluate(() => sessionStorage.getItem('another-run'))).toBe('untouched');
+  expect(await page.evaluate(() => localStorage.getItem('another-run'))).toBe('untouched');
 });
 
 test('echo survives travel, then the memory can be replayed without granting another item', async ({ page }) => {
@@ -539,7 +540,7 @@ test('entry dialogue leaves a short task and only repeats on a fresh run', async
 });
 
 for (const [step, count] of [['short', 3], ['upper', 10]]) {
-  test(`upper deck with ${count} finds, persistent light and a final prism`, async ({ page }) => {
+  test(`upper deck with ${count} finds, persistent light and a prism for the workshop`, async ({ page }) => {
     await page.goto('/');
     await page.locator('summary').click();
     await page.locator(`[data-checkpoint=${step}]`).click();
@@ -590,10 +591,72 @@ for (const [step, count] of [['short', 3], ['upper', 10]]) {
     await expect(page.locator('.case-count')).toHaveText('1');
     await clickItem(page, 'focusing-prism');
     await expect(page.locator('.glimmer-subs')).toContainText('colours');
-    await expect(page.locator('.objective')).toContainText('Playtest complete');
-    await expect(page.locator('.prototype-end')).toHaveText('End of the prototype');
+    await expect(page.locator('.objective')).toContainText('workshop');
+    await expect(page.locator('.prototype-end')).toHaveCount(0);
     await expect(page.locator('.case-count')).toHaveText('2');
     await toolCase(page).click();
     await expect(page.locator('.case-item').filter({ hasText: /prism/i })).toBeVisible();
   });
 }
+
+for (const assist of [false, true]) {
+  test('workshop circuit and ending ' + (assist ? 'with Pip' : 'by hand'), async ({ page }) => {
+    await page.goto('/');
+    await page.locator('summary').click();
+    await page.locator('[data-checkpoint=workshop]').click();
+    await page.locator('dialog[open] .btn-primary').click();
+    await enter(page, 'Workshop and Fabricator');
+    await expect(page.locator('.lens-socket')).toHaveCount(0);
+    for (const id of ['tiny-top-hat', 'oil-can', 'spanner']) await clickItem(page, id);
+    await expect(page.locator('.glimmer-subs')).toContainText('empty mount');
+    await page.locator('.lens-socket').click();
+    await expect(page.locator('.glimmer-subs')).toContainText('Three sides');
+    await toolCase(page).click();
+    await page.locator('.case-item').filter({ hasText: /prism/i }).click();
+    await carryOutside(page);
+    await page.locator('.lens-socket').click();
+    await expect(page.locator('.case-count')).toHaveText('1');
+    await expect(page.locator('.glimmer-subs')).toContainText('lens fits');
+    await page.locator('.lens-socket').click();
+    const tiles = page.locator('.circuit-board button');
+    await expect(tiles).toHaveCount(15);
+    await tiles.nth(2).click();
+    await page.locator('.close-board').click();
+    await leave(page);
+    await page.reload();
+    await page.getByRole('button', { name: 'Resume' }).click();
+    await enter(page, 'Workshop and Fabricator');
+    await page.locator('.lens-socket').click();
+    await expect(tiles.nth(2).locator('.glimmer-pipe')).toHaveClass(/on/);
+    if (assist) await page.locator('.wire-assist').click();
+    else for (const index of [4, 8, 9]) await tiles.nth(index).click();
+    await expect(page.locator('.circuit-panel')).toContainText('Signal sent');
+    await expect(page.locator('.circuit-panel')).toHaveCount(0);
+    await expect(page.locator('.prototype-end')).toContainText('Mission complete');
+    await expect(page.locator('.glimmer-subs')).toContainText('on its way');
+    await page.reload();
+    await page.getByRole('button', { name: 'Resume' }).click();
+    await expect(page.locator('.lens-socket.powered')).toBeVisible();
+    await expect(page.locator('.objective')).toContainText('Mission complete');
+    await page.locator('.memory-replay').click();
+    await expect(page.locator('.glimmer-subs')).toContainText('on its way');
+  });
+}
+
+test('the preview resumes a partial workshop in another tab without changing the linear save', async ({ page, context }) => {
+  await page.goto('/');
+  const key = 'glimmer:save:' + MISSION;
+  await page.evaluate(key => localStorage.setItem(key, 'untouched'), key);
+  await page.locator('summary').click();
+  await page.locator('[data-checkpoint=workshop]').click();
+  await page.locator('dialog[open] .btn-primary').click();
+  await enter(page, 'Workshop and Fabricator');
+  await clickItem(page, 'oil-can');
+  const next = await context.newPage();
+  await page.close();
+  await next.goto('/');
+  await next.getByRole('button', { name: 'Resume' }).click();
+  await expect(next.locator('.guide')).toContainText('1/3');
+  await expect(next.locator('.case-count')).toHaveText('2');
+  expect(await next.evaluate(key => localStorage.getItem(key), key)).toBe('untouched');
+});
