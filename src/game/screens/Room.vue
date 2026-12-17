@@ -231,7 +231,7 @@ export default {
     },
     inventory() {
       return this.store.state.save.inventory.map((e) => ({
-        id: e.id, name: this.game.itemName(e.id), icon: this.game.asset(`rooms/${e.room}/items/${e.id}/icon.webp`),
+        id: e.id, name: this.game.itemName(e.id), icon: this.game.roomSession?.icons?.[e.id] ?? this.game.asset(`rooms/${e.room}/items/${e.id}/icon.webp`),
       }));
     },
     hintStyle() {
@@ -407,7 +407,8 @@ export default {
         if (outcome === 'without') this.store.inspect?.(this.room.id, spot.id);
         if (this.game.roomSession && spot.circuit) {
           if (outcome === 'done') this.$refs.tools.openCircuit();
-          else this.say(null, { speaker: 'pip', text: this.sessionText.emptyMount });
+          else this.say(null, { speaker: 'pip', text: this.inventory.some(entry => entry.id === spot.needs)
+            ? this.sessionText.mountReady : this.sessionText.emptyMount });
           return;
         }
         if (this.game.roomSession && spot.unlocks) {

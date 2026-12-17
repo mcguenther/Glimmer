@@ -129,6 +129,9 @@ describe('the workshop transmitter', () => {
     expect(insert(store)).toBe(false);
     for (const item of store.rooms[room].items) expect(store.markFound(room, item)).toBe(true);
     expect(store.wire('assist')).toBe(false);
+    expect(insert(store)).toBe(false);
+    expect(store.useInteraction(room, { id: interaction }, fixture.transfer.target)).toBe(false);
+    expect(store.combine(...fixture.recipe.inputs)).toBe(true);
     expect(insert(store)).toBe(true);
     expect(insert(store)).toBe(false);
     expect(store.wire('turn', { r: 0, c: 2 })).toBe(true);
@@ -145,4 +148,24 @@ describe('the workshop transmitter', () => {
     expect(resume(next).state.save.circuit.result).toBe('assisted');
     expect(next.wire('turn', { r: 1, c: 3 })).toBe(false);
   });
+});
+
+it('assembles the lens once in either order and restores it before installation', () => {
+  const { inputs, output } = fixture.recipe;
+  const [a, b] = inputs;
+  expect(checkpoint(fixture, 'short').combine(a, b)).toBe(false);
+  for (const pair of [inputs, [b, a]]) {
+    const store = checkpoint(fixture, 'workshop');
+    const before = store.state.save;
+    expect(store.combine(a, a)).toBe(false);
+    expect(store.combine(b, 'other')).toBe(false);
+    expect(store.state.save).toBe(before);
+    expect(store.combine(...pair)).toBe(true);
+    const next = resume(store);
+    expect(next.state.save.inventory.map(e => e.id)).toEqual([output]);
+    expect(next.combine(...pair)).toBe(false);
+    const forged = JSON.parse(snapshot(next, 'rev', 'de'));
+    forged.save.consumed.pop();
+    expect(() => restore(fixture, 'rev', JSON.stringify(forged))).toThrow();
+  }
 });

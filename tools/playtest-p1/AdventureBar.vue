@@ -55,7 +55,7 @@ export default {
   watch: {
     'view.ready'(ready) { if (ready) this.arrive(); },
     'playtest.objective'(key) {
-      if (key === 'socket') this.introduce(key);
+      if ((key === 'socket' || key === 'assemble') && this.foundCount === this.view.room.items.length && !this.view.store.state.entries.includes('assemble')) this.introduce(key);
     },
     'view.searching'(active) {
       if (!this.view.ready) return;

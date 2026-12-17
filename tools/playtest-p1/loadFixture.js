@@ -91,9 +91,15 @@ export function loadFixture(publicDir, definition) {
   const transfer = { ...definition.transfer, needs: lock.needs, target: lock.unlocks };
   for (const id of [garden, deck]) rooms[id].requires = { room: echo.room, item: echo.item };
 
-  const circuit = { ...definition.circuit, needs: transfer.target };
+  const { recipe } = definition;
+  if (!recipe.output || items.has(recipe.output) || recipe.inputs.length !== 2 ||
+      new Set(recipe.inputs).size !== 2 || !recipe.inputs.includes(transfer.target) ||
+      !recipe.inputs.every(id => items.get(id)?.inventory && !consumed.has(id))) {
+    throw new Error('fixture.json: invalid lens recipe');
+  }
+  const circuit = { ...definition.circuit, needs: recipe.output };
   const workshop = rooms[circuit.room];
-  if (!workshop?.searchFirst || !items.get(circuit.needs)?.inventory || consumed.has(circuit.needs)
+  if (!workshop?.searchFirst
     || !Number.isInteger(circuit.grid.seed)) throw new Error('fixture.json: invalid circuit');
   workshop.requires = { room: deck, item: transfer.target };
   workshop.interactions.push({ id: circuit.interaction, bbox: circuit.bbox, needs: circuit.needs, circuit: true });
@@ -134,8 +140,9 @@ export function loadFixture(publicDir, definition) {
       }
       if (!text.items[itemId]) throw new Error(`${path}: missing item name ${itemId}`);
     }
+    if (!definition.ui[lang].descriptions[recipe.output]) throw new Error('fixture.json: missing lens description');
     texts[lang] = {
-      items: Object.fromEntries([...items.keys()].map((itemId) => [itemId, text.items[itemId]])),
+      items: { ...Object.fromEntries([...items.keys()].map(itemId => [itemId, text.items[itemId]])), [recipe.output]: definition.ui[lang].circuitTitle },
       rooms: Object.fromEntries(Object.keys(rooms).map((roomId) => [roomId, text.rooms[roomId]])),
       helper: text.helper,
       lines,
@@ -146,7 +153,7 @@ export function loadFixture(publicDir, definition) {
     assets,
     fixture: {
       mission: { id, theme, helper, cast, voices, music: { tracks: definition.music } },
-      rooms, pair, tuning, echo, transfer, circuit, entryLines, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
+      rooms, pair, recipe, tuning, echo, transfer, circuit, entryLines, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };
 }

@@ -33,6 +33,19 @@ async function selectFork(page) {
   await carryOutside(page);
 }
 
+async function assembleLens(page, reverse = false) {
+  const monocle = page.locator('.case-item').filter({ hasText: /Monocle/i });
+  const prism = page.locator('.case-item').filter({ hasText: /prism/i });
+  await (reverse ? monocle : prism).click();
+  await (reverse ? prism : monocle).click();
+  await expect(page.locator('.case-success')).toContainText('brass ring');
+  await expect(page.locator('.case-item')).toHaveCount(1);
+  const lens = page.locator('.case-item').filter({ hasText: /Resonance lens/i });
+  await expect(lens.locator('img')).toBeVisible();
+  await lens.click();
+  await carryOutside(page);
+}
+
 async function startSearch(page) {
   await expect(page.locator('.leave-area')).toHaveCount(0);
   await page.locator('.scene-search').click();
@@ -614,7 +627,12 @@ for (const assist of [false, true]) {
     await page.locator('.case-item').filter({ hasText: /prism/i }).click();
     await carryOutside(page);
     await page.locator('.lens-socket').click();
-    await expect(page.locator('.case-count')).toHaveText('1');
+    await expect(page.locator('.glimmer-subs')).toContainText('slips right through');
+    await expect(page.locator('.case-count')).toHaveText('2');
+    await toolCase(page).click();
+    await assembleLens(page, assist);
+    await page.locator('.lens-socket').click();
+    await expect(page.locator('.case-count')).toHaveText('0');
     await expect(page.locator('.glimmer-subs')).toContainText('lens fits');
     await page.locator('.lens-socket').click();
     const tiles = page.locator('.circuit-board button');
@@ -747,8 +765,7 @@ test('fixed controls and preview skips follow the whole mission without bypassin
     })).toBe(true);
   }
   await toolCase(page).click();
-  await page.locator('.case-item').filter({ hasText: /prism/i }).click();
-  await carryOutside(page);
+  await assembleLens(page);
   await page.locator('.lens-socket').click();
   await page.locator('.lens-socket').click();
   await page.locator('.circuit-panel .debug-skip').click();

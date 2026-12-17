@@ -81,3 +81,17 @@ export function useRoomItem(state, rooms, roomId, interactionId, selectedItemId)
     consumed: [...state.consumed, { ...state.inventory[index], by: roomId }],
   };
 }
+
+/** Assemble a single case item, independent of selection order. Never consume a partial match. */
+export function assembleItem(state, recipe, first, second) {
+  if (!recipe || !first || !second || first === second ||
+      !recipe.inputs.includes(first) || !recipe.inputs.includes(second)) return state;
+  const parts = state.inventory.filter(entry => recipe.inputs.includes(entry.id));
+  if (parts.length !== 2 || parts[0].id === parts[1].id ||
+      [...state.inventory, ...state.consumed].some(entry => entry.id === recipe.output)) return state;
+  return {
+    ...state,
+    inventory: [...state.inventory.filter(entry => !parts.includes(entry)), { room: 'case', id: recipe.output }],
+    consumed: [...state.consumed, ...parts.map(entry => ({ ...entry, by: recipe.output }))],
+  };
+}

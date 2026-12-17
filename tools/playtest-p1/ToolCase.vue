@@ -45,7 +45,7 @@
           <img :src="playtest.portrait" alt="" />
           <p><strong>{{ playtest.session.mission.helper.name[playtest.lang] }}</strong>
             <template v-if="combinationSucceeded">
-              <span class="sr-only">{{ ui.pairResult }}</span>
+              <span class="sr-only">{{ comment }}</span>
               <span aria-hidden="true">
                 <template v-for="(word, index) in successWords" :key="index">
                   <span class="case-success-word" :style="{ animationDelay: index * 125 + 'ms' }">{{ word }}</span>{{ index < successWords.length - 1 ? ' ' : '' }}
@@ -89,7 +89,7 @@ export default {
   },
   computed: {
     selectedEntry() { return this.entries.find(({ id }) => id === this.selected); },
-    successWords() { return this.ui.pairResult.trim().split(/\s+/); },
+    successWords() { return (this.comment ?? '').trim().split(/\s+/); },
     openerLabel() {
       const label = `${this.ui.caseLabel} (${this.entries.length})`;
       return this.selectedEntry ? `${label} · ${this.selectedEntry.name}` : label;
@@ -158,8 +158,10 @@ export default {
     activate(entry, event) {
       if (!this.selectedEntry || this.selected === entry.id) return this.take(entry, event);
       const pair = this.playtest.session.pair;
-      this.combinationSucceeded = pair.includes(this.selected) && pair.includes(entry.id);
-      this.comment = this.combinationSucceeded ? null : this.ui.noMatch;
+      const inspection = pair.includes(this.selected) && pair.includes(entry.id);
+      const assembled = this.playtest.session.store.combine(this.selected, entry.id);
+      this.combinationSucceeded = inspection || assembled;
+      this.comment = assembled ? this.ui.assemblyResult : inspection ? this.ui.pairResult : this.ui.noMatch;
       this.release();
     },
     take(entry, event) {

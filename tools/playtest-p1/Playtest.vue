@@ -80,6 +80,7 @@
 import PanelFrame from './PanelFrame.vue';
 import { ChevronsUp, ChevronsDown, Wrench } from 'lucide-vue-next';
 import { markRaw } from 'vue';
+import lens from './resonance-lens.svg';
 import installedFork from './installed-fork.svg';
 import AdventureBar from './AdventureBar.vue';
 import ToolCase from './ToolCase.vue';
@@ -98,7 +99,7 @@ export default {
   data() {
     return {
       lang: detectLanguage(navigator.languages),
-      session: { ...fixture, attachments: { [fixture.goal.interaction]: installedFork }, toolbar: markRaw(AdventureBar), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, toolbar: markRaw(AdventureBar), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision,
     };
@@ -123,7 +124,7 @@ export default {
     inventory() {
       return this.session.store.state.save.inventory.map(({ room, id }) => ({
         id, name: this.text.items[id],
-        icon: this.asset('rooms/' + room + '/items/' + id + '/icon.webp'),
+        icon: this.session.icons[id] ?? this.asset('rooms/' + room + '/items/' + id + '/icon.webp'),
       }));
     },
     location() { return this.session.store.state.save.location; },
@@ -143,7 +144,8 @@ export default {
           const bench = fixture.circuit.room;
           if (this.location !== bench) return 'transferDone';
           if (store.used(bench).includes(fixture.circuit.interaction)) return 'connect';
-          return interactionsAvailable(fixture.rooms[bench], store.found(bench)) ? 'socket' : 'clearBench';
+          if (!interactionsAvailable(fixture.rooms[bench], store.found(bench))) return 'clearBench';
+          return store.state.save.inventory.some(entry => entry.id === fixture.recipe.output) ? 'socket' : 'assemble';
         }
         if (store.used(deck).includes(corner)) return 'prism';
         if (store.state.save.inventory.some(entry => entry.id === bloom)) {

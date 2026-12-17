@@ -1,7 +1,8 @@
 // The last line is only shown on explicit request. Search scenes use their own shrinking circles.
 const de = {
   transferDone: ['Auf dem Glas ist ein Stempel.', 'Oben im Flur ist eine Luke aufgegangen.', 'Klicke auf dem Oberdeck über dem Aufzug auf die Werkstatt.'],
-  socket: ['Etwas am Sender fehlt.', 'Die Fassung ist dreieckig.', 'Nimm das Bündelprisma aus dem Koffer und klicke auf das Dreieck.'],
+  assemble: ['Das Glas allein hält nicht.', 'Im Koffer ist schon ein Messingring um ein anderes Glas.', 'Nimm im Koffer das Monokel und klicke dort auf das Bündelprisma.'],
+  socket: ['Der Sender wartet auf sein letztes Teil.', 'Die Fassung ist dreieckig.', 'Nimm die Resonanzlinse aus dem Koffer und klicke auf das Dreieck.'],
   connect: ['Der Sender hat keinen Strom.', 'Unter der Linse liegen Leitungen.', 'Klicke auf die eingesetzte Linse und verbinde die Leitungen.'],
   wiring: ['Folge der leuchtenden Leitung von links.', 'Kurz vor dem Ziel macht der Strom einen Umweg nach unten.', 'Verbinde die ersten vier Felder oben. Gehe eins nach unten, eins nach rechts und wieder hoch zum Ausgang.'],
 
@@ -20,7 +21,8 @@ const de = {
 };
 const en = {
   transferDone: ['There’s a stamp on the glass.', 'A hatch opened upstairs.', 'On the upper deck click the workshop above the lift.'],
-  socket: ['The transmitter is missing a part.', 'Look at the triangular mount.', 'Take the focusing prism from your case and click the triangle.'],
+  assemble: ['The glass needs a frame.', 'There is a brass ring around another piece of glass in your case.', 'Take the monocle in the case and click the focusing prism there.'],
+  socket: ['The transmitter is missing a part.', 'Look at the triangular mount.', 'Take the resonance lens from your case and click the triangle.'],
   connect: ['The transmitter needs power.', 'The wiring is beneath the lens.', 'Click the installed lens to connect the circuit.'],
   wiring: ['Follow the glowing pipe from the left.', 'Near the end the path dips down.', 'Connect the first four tiles across the top. Go down one, right one and back up to the exit.'],
 

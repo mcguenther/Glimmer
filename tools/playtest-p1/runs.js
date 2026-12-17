@@ -110,6 +110,9 @@ export function restore(fixture, revision, raw) {
     for (const found of save.found[id] ?? []) requireStep(store.markFound(id, { id: found }), 'upper find');
     store.leave();
   }
+  if (save.consumed.some(part => part.by === fixture.recipe.output)) {
+    requireStep(store.combine(...fixture.recipe.inputs), 'assembly');
+  }
   if (save.found[circuit.room]) {
     requireStep(store.visit(circuit.room), 'workshop');
     for (const id of save.found[circuit.room]) requireStep(store.markFound(circuit.room, { id }), 'bench');

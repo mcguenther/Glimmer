@@ -101,9 +101,10 @@
       "putBack": "Put back",
       "descriptions": {
         "tuning-fork": "Listen to that clear tone! There’s a tiny engraving on the handle.",
-        "monocle": "My monocle! I can read even the tiniest writing with it.",
+        "monocle": "My monocle! The brass ring opens with a little catch.",
         "lantern-bloom": "Even the petals glow. A little lamp with no batteries!",
-        "focusing-prism": "A tiny rainbow in our case. Mind the pointy end!"
+        "focusing-prism": "A tiny rainbow! There’s a groove along the edge, as if something used to hold it.",
+        "resonance-lens": "My brass ring holds the prism steady. Now the song can travel all the way to Hush."
       },
       "backRoom": "To Core",
       "openSearch": "Clear the console",
@@ -149,7 +150,8 @@
         "clearBench": "There’s our transmitter! We need the resonance lens to send the song. Can you clear a space for me?",
         "socket": "A tiny top hat? Very fetching. Now we can see the empty mount on the transmitter.",
         "connect": "The lens fits! Open the panel so we can get power to the transmitter.",
-        "sent": "The song is on its way to Hush. Listen …"
+        "sent": "The song is on its way to Hush. Listen …",
+        "assemble": "A tiny top hat? Very fetching. Now we can see the empty mount on the transmitter."
       },
       "upper": "Extra · 10 finds",
       "short": "Upper deck · 3 finds",
@@ -170,11 +172,13 @@
       "solution": "Show solution",
       "helpTitle": "Ask Pip",
       "mismatches": {
-        "monocle:dark-corner": "Ah, yes. Now I can see the darkness in exquisite detail."
+        "monocle:dark-corner": "Ah, yes. Now I can see the darkness in exquisite detail.",
+        "focusing-prism:lens-socket": "It slips right through! We need a rim to hold it in place.",
+        "monocle:lens-socket": "The ring fits, but now the transmitter can only read very small print."
       },
       "workshop": "Workshop · prism in case",
       "clearBench": "Clear the workbench.",
-      "socket": "Examine the empty mount.",
+      "socket": "Fit the lens into the transmitter.",
       "connect": "Open the circuit at the workbench.",
       "circuitTitle": "Resonance lens",
       "circuitHelp": "Let Pip connect it",
@@ -182,7 +186,7 @@
       "finished": "Signal sent to Hush. Mission complete.",
       "replayEnd": "Replay ending",
       "mount": "Lens mount",
-      "emptyMount": "Three sides, just like the mark on the workbench. What fits here?",
+      "emptyMount": "Three sides inside a brass ring. Where have I seen a ring like that before?",
       "wrongMount": "That won’t fit the mount.",
       "lastNote": "They’re nervous too! Shall we send them another song? Maybe a little quieter this time.",
       "upperHall": "Upper deck",
@@ -192,7 +196,10 @@
       "here": "You are here",
       "opening": "Pip is opening the hatch …",
       "loadError": "Pip lost the signal. The room could not be loaded.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "assemblyResult": "Click! The prism fits perfectly inside the brass ring of my monocle. Our resonance lens is ready!",
+      "mountReady": "That socket looks just like our new lens.",
+      "assemble": "Complete the resonance lens."
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -225,9 +232,10 @@
       "putBack": "Zurücklegen",
       "descriptions": {
         "tuning-fork": "Hör mal, wie klar sie klingt! Am Griff ist eine winzige Gravur.",
-        "monocle": "Mein Monokel! Damit kann ich sogar die winzigste Schrift lesen.",
+        "monocle": "Mein Monokel! Mit dem kleinen Verschluss lässt sich der Messingring öffnen.",
         "lantern-bloom": "Sogar die Blütenblätter leuchten. Eine Lampe ganz ohne Batterien!",
-        "focusing-prism": "Ein kleiner Regenbogen für unseren Koffer. Vorsicht, die Spitze piekst!"
+        "focusing-prism": "Ein winziger Regenbogen! Am Rand ist eine Rille. Da war wohl mal etwas drumherum.",
+        "resonance-lens": "Mein Messingring hält das Prisma fest. Jetzt kann das Lied bis nach Hush reisen."
       },
       "backRoom": "Zum Kern",
       "openSearch": "Konsole freiräumen",
@@ -273,7 +281,8 @@
         "clearBench": "Da ist der Sender! Damit die Stillsänger unser Lied hören, brauchen wir die Resonanzlinse. Machst du mir etwas Platz?",
         "socket": "Ein Zylinder in meiner Größe! Jetzt sehe ich auch die leere Fassung am Sender.",
         "connect": "Die Linse sitzt! Öffne das Schaltfeld, damit wir den Sender mit Strom versorgen können.",
-        "sent": "Unser Lied ist unterwegs nach Hush. Hör mal …"
+        "sent": "Unser Lied ist unterwegs nach Hush. Hör mal …",
+        "assemble": "Ein Zylinder in meiner Größe! Jetzt sehe ich auch die leere Fassung am Sender."
       },
       "upper": "Extra · 10 Funde",
       "short": "Oberdeck · 3 Funde",
@@ -294,11 +303,13 @@
       "solution": "Lösung zeigen",
       "helpTitle": "Pip fragen",
       "mismatches": {
-        "monocle:dark-corner": "Ah, ja. Jetzt erkenne ich die Dunkelheit in allen Einzelheiten."
+        "monocle:dark-corner": "Ah, ja. Jetzt erkenne ich die Dunkelheit in allen Einzelheiten.",
+        "focusing-prism:lens-socket": "Huch, es rutscht durch! Da fehlt ein Ring, der es festhält.",
+        "monocle:lens-socket": "Der Ring passt! Jetzt kann der Sender immerhin das Kleingedruckte lesen."
       },
       "workshop": "Werkstatt · Prisma im Koffer",
       "clearBench": "Räume die Werkbank frei.",
-      "socket": "Untersuche die leere Fassung.",
+      "socket": "Setze die Linse in den Sender ein.",
       "connect": "Öffne die Leitungen an der Werkbank.",
       "circuitTitle": "Resonanzlinse",
       "circuitHelp": "Pip verbinden lassen",
@@ -306,7 +317,7 @@
       "finished": "Signal nach Hush gesendet. Mission erfüllt.",
       "replayEnd": "Schluss anhören",
       "mount": "Linsenfassung",
-      "emptyMount": "Drei Seiten, wie die Markierung auf der Werkbank. Was passt da wohl hinein?",
+      "emptyMount": "Drei Seiten in einem Messingring. Wo habe ich so einen Ring schon mal gesehen?",
       "wrongMount": "Das passt nicht in die Fassung.",
       "lastNote": "Die sind ja genauso nervös wie wir! Sollen wir ihnen noch ein Lied schicken? Diesmal vielleicht ein bisschen leiser.",
       "upperHall": "Oberdeck",
@@ -316,7 +327,10 @@
       "here": "Du bist hier",
       "opening": "Pip öffnet die Luke …",
       "loadError": "Pip hat das Signal verloren. Der Raum konnte nicht geladen werden.",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "assemblyResult": "Klick! Das Prisma sitzt genau im Messingring meines Monokels. Unsere Resonanzlinse ist fertig!",
+      "mountReady": "Die Fassung sieht genau wie unsere neue Linse aus.",
+      "assemble": "Vervollständige die Resonanzlinse."
     }
   },
   "pair": [
@@ -370,5 +384,12 @@
     },
     "lineStart": "workshop.minigame-start",
     "answer": "epilogue.ship-answer"
+  },
+  "recipe": {
+    "inputs": [
+      "monocle",
+      "focusing-prism"
+    ],
+    "output": "resonance-lens"
   }
 }

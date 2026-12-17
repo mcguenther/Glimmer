@@ -1,11 +1,11 @@
 import { circuitAction } from '../engine/visitCircuit.js';
 import { installTuning, tune } from '../engine/visitTuning.js';
 import { reactive } from 'vue';
-import { emptyRoomVisit, enterSearch, leaveArea, findRoomItem, useRoomItem, visitRoom } from '../engine/roomVisit.js';
+import { assembleItem, emptyRoomVisit, enterSearch, leaveArea, findRoomItem, useRoomItem, visitRoom } from '../engine/roomVisit.js';
 import { defaultSettings, normalizeSettings } from '../engine/save.js';
 
 /** In-memory room visits with the state interface used by Room and SettingsDialog. */
-export function createRoomSession(rooms, { goal, tuning, circuit } = {}) {
+export function createRoomSession(rooms, { goal, tuning, circuit, recipe } = {}) {
   const state = reactive({ entries: [], selected: null, inspected: null, save: emptyRoomVisit(), settings: defaultSettings() });
   const update = (next) => {
     if (next === state.save) return false;
@@ -20,6 +20,11 @@ export function createRoomSession(rooms, { goal, tuning, circuit } = {}) {
     used(roomId) { return state.save.used[roomId] ?? []; },
     select(id) {
       state.selected = state.save.inventory.some((entry) => entry.id === id) ? id : null;
+    },
+    combine(first, second) {
+      if (!update(assembleItem(state.save, recipe, first, second))) return false;
+      state.selected = null;
+      return true;
     },
     search() { return update(enterSearch(state.save, rooms)); },
     leave() { return update(leaveArea(state.save, rooms)); },
