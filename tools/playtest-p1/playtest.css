@@ -3,7 +3,8 @@
 
 .instrument-panel {
   font-size: 15px;
-  display: flex;
+  display: grid; grid-template-columns: 44px 96px minmax(0,1fr) 96px 96px;
+  flex: none;
   align-items: stretch;
   gap: clamp(6px, .75vw, 18px);
   padding: .45em .55em;
@@ -88,4 +89,19 @@
 .lens-socket.powered {
   box-shadow: 0 0 2em #ffdf97, inset 0 0 2em #9affea;
   background: linear-gradient(120deg,#ff9164,#fff7aa,#70e4d3,#8e98ff);
+}
+
+.instrument-panel .pip-help:not(.compact) {
+  flex: none; display: grid; justify-items: center; align-content: center;
+  font-weight: bold; color: #97eddb; cursor: pointer; font-size: .82em;
+  border: 1px solid #54777b; border-radius: .7em; background: #10232e;
+  align-self: center; width: 96px; height: 104px;
+}
+.instrument-panel .pip-help:not(.compact) img { width: 3.5rem; }
+
+.instrument-panel .pip-help:disabled { opacity: .65; cursor: default; }
+.instrument-panel .pip-help:enabled:hover { background: #30595f; }
+.adventure-line {
+  max-width: min(90%, 65ch); inset-inline: 0; margin-inline: auto;
+  font-size: clamp(14px, 1.1vw, 18px); text-wrap: pretty;
 }

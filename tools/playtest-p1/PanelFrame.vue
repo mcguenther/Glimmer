@@ -1,0 +1,84 @@
+<template>
+  <footer class="instrument-panel" :style="{ height: game.layout.barH + 'px' }">
+    <div class="switches">
+      <button type="button" :aria-label="game.ui('game.settings')" @click="game.settingsOpen = true"><Settings /></button>
+      <button type="button" :disabled="!game.fullscreenAvailable"
+        :aria-label="game.ui(game.fullscreen ? 'game.fullscreenExit' : 'game.fullscreen')" @click="game.toggleFullscreen()">
+        <component :is="game.fullscreen ? 'Minimize' : 'Maximize'" />
+      </button>
+    </div>
+    <slot name="help">
+      <PipHelp v-if="playtest.objective !== 'finished'" @ask="$emit('ask')" />
+      <button v-else type="button" disabled class="pip-help"><img :src="game.helper.image" alt="" />{{ ui.help }}</button>
+    </slot>
+    <div class="guide" :class="{ listing, replay }">
+      <div role="status">
+        <strong>{{ title }}</strong>
+        <p class="objective">{{ hint || playtest.cue }}</p>
+        <p v-if="selected" class="held">{{ ui.held }} · {{ game.itemName(selected) }}</p>
+      </div>
+      <slot />
+    </div>
+    <slot name="inventory" />
+    <button type="button" class="location-control" :class="{ 'leave-area': back }" :disabled="!back" @click="$emit('leave')">
+      <component :is="back ? 'DoorOpen' : playtest.location ? 'Orbit' : playtest.upper ? 'Telescope' : 'Ship'" aria-hidden="true" />
+      <span>{{ back || title }}</span>
+    </button>
+  </footer>
+</template>
+
+<script>
+import { DoorOpen, Maximize, Minimize, Orbit, Settings, Ship, Telescope } from 'lucide-vue-next';
+import PipHelp from './PipHelp.vue';
+
+export default {
+  name: 'PanelFrame',
+  components: { DoorOpen, Maximize, Minimize, Orbit, Settings, Ship, Telescope, PipHelp },
+  inject: ['game', 'playtest'],
+  props: { listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String },
+  emits: ['leave', 'ask'],
+  computed: {
+    ui() { return this.playtest.ui; },
+    selected() { return this.game.store.state.selected; },
+  },
+};
+</script>
+
+<style scoped>
+.switches { display: grid; align-content: center; gap: .25em; }
+.switches button {
+  display: grid; place-items: center; width: 44px; height: 44px; color: #b6d9d4;
+  border-radius: .55em; cursor: pointer; background: #06182299;
+}
+.switches button:enabled:hover { color: #fff; background: #376269; }
+button:disabled { cursor: default; opacity: .65; }
+.guide {
+  position: relative;
+  display: flex; align-items: stretch; justify-content: center; min-width: 0;
+  gap: 1em; padding-inline-start: 52px;
+}
+.guide [role=status] {
+  flex: 1 1 0; align-self: center; min-width: 0; max-width: 55ch;
+  line-height: 1.3; text-align: center; text-wrap: balance;
+}
+.guide.replay [role=status] { max-width: min(55ch, 100% - 17rem); }
+.guide strong { color: #ffda92; }
+.guide p { margin-top: .22em; font-size: .95em; }
+.guide .held { color: #91e6da; font-weight: 700; }
+.guide.listing { padding-inline-start: 0; }
+.guide.listing [role=status] { max-width: 25ch; }
+.location-control {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  height: 104px; align-self: center; gap: .35em; border-radius: .65em; border: 1px solid #618d8b;
+  background: #10232e; color: #c1e0df;
+}
+.leave-area {
+  background: linear-gradient(150deg,#63472d,#34291f); color: #ffdf9a; border-color: #e8ba74; cursor: pointer;
+}
+.leave-area:hover { background: #714825; color: white; }
+.location-control svg { width: 3.1em; height: 3.1em; stroke-width: 1.55; }
+.location-control span { font-size: .85em; font-weight: 750; line-height: 1.15; }
+@media (max-width: 1050px) {
+  .guide { gap: .55em; font-size: .9em; }
+}
+</style>

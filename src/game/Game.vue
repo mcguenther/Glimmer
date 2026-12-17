@@ -12,7 +12,8 @@
         </div>
       </div>
       <template v-else>
-        <MissionMap v-if="screen === 'map'" @start="start" @replay="replay" @restart="resetMission" @settings="settingsOpen = true" />
+        <slot v-if="roomSession && !renderedRoom" name="hall" />
+        <MissionMap v-else-if="screen === 'map'" @start="start" @replay="replay" @restart="resetMission" @settings="settingsOpen = true" />
         <Cutscene v-else-if="screen === 'cutscene' && scene" :key="scene.key" :cutscene="scene.data" @done="onSceneDone" />
         <Room v-else-if="screen === 'room' && renderedRoom" :key="renderedRoom.id + '-' + roomKey" :room="renderedRoom" :index="roomIndex"
           :auto-complete="!roomSession" :show-menu="!roomSession"
@@ -23,7 +24,9 @@
           <svg class="spark glimmer-pulse text-accent"><use href="#spark" /></svg>
         </div>
       </template>
-      <SettingsDialog :open="settingsOpen" @close="settingsOpen = false" />
+      <SettingsDialog :open="settingsOpen" @close="settingsOpen = false">
+        <slot name="settings" :close="() => settingsOpen = false" />
+      </SettingsDialog>
     </div>
   </div>
 </template>

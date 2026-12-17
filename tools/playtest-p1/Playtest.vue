@@ -30,35 +30,37 @@
   </main>
 
   <main v-else @click.capture="releaseOnMiss" class="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-bg">
-    <Game v-if="location" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session" />
-    <section v-else class="hall" :aria-label="ui.hall">
-      <div class="passage" :class="{ upper }">
-        <button v-for="id in roomIds" :key="id" class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button" @click="session.store.visit(id)">
-          <span>{{ text.rooms[id] }}</span>
-        </button>
-        <button v-if="upper && hasPrism" type="button" class="hatch" @click="session.store.visit(session.circuit.room)">
-          <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
-        </button>
-        <button v-if="memoryFound" class="lift" type="button" @click="session.store.state.upper = !upper">
-          <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
-          {{ upper ? ui.down : ui.up }}
-        </button>
-      </div>
-    </section>
-    <footer v-if="!location" class="instrument-panel briefing">
-      <PipHelp v-if="objective !== 'finished'" />
-      <img v-else :src="portrait" alt="" width="50" height="50" />
-      <div role="status" aria-live="polite">
-        <strong>{{ session.mission.helper.name[lang] }}</strong>
-        <p>{{ cue }}</p>
-        <p v-if="session.store.state.selected">{{ ui.held }} · {{ text.items[session.store.state.selected] }}</p>
-      </div>
-      <div class="session-controls">
-        <button type="button" class="btn min-h-11" @click="confirmStart()">{{ ui.start }}</button>
-        <button type="button" class="btn min-h-11" @click="exit">{{ ui.exit }}</button>
-      </div>
-      <ToolCase :ui="ui" :entries="inventory" :selected="session.store.state.selected" @select="session.store.select($event)" />
-    </footer>
+    <Game :key="runId" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session">
+      <template #hall>
+        <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
+          <section class="hall" :aria-label="ui.hall">
+            <div class="passage" :class="{ upper }">
+              <button v-for="id in roomIds" :key="id" class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button" @click="session.store.visit(id)">
+                <span>{{ text.rooms[id] }}</span>
+              </button>
+              <button v-if="upper && hasPrism" type="button" class="hatch" @click="session.store.visit(session.circuit.room)">
+                <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
+              </button>
+              <button v-if="memoryFound" class="lift" type="button" @click="session.store.state.upper = !upper">
+                <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
+                {{ upper ? ui.down : ui.up }}
+              </button>
+            </div>
+          </section>
+          <PanelFrame class="briefing" :title="upper ? ui.upperHall : ui.hall">
+            <template #inventory>
+              <ToolCase :ui="ui" :entries="inventory" :selected="session.store.state.selected" @select="session.store.select($event)" />
+            </template>
+          </PanelFrame>
+        </div>
+      </template>
+      <template #settings="{ close }">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn btn-ghost min-h-11" @click="close(); confirmStart()">{{ ui.start }}</button>
+          <button type="button" class="btn btn-ghost min-h-11" @click="close(); exit()">{{ ui.exit }}</button>
+        </div>
+      </template>
+    </Game>
   </main>
 
   <p v-if="playing && storageFailed" role="alert" class="pointer-events-none fixed inset-x-0 top-0 z-30 bg-black/80 text-center text-sm text-white">{{ ui.storage }}</p>
@@ -75,7 +77,7 @@
 </template>
 
 <script>
-import PipHelp from './PipHelp.vue';
+import PanelFrame from './PanelFrame.vue';
 import { ChevronsUp, ChevronsDown, Wrench } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import installedFork from './installed-fork.svg';
@@ -91,13 +93,13 @@ const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:$
 
 export default {
   name: 'Playtest',
-  components: { PipHelp, Game, ToolCase, ChevronsUp, ChevronsDown, Wrench },
+  components: { PanelFrame, Game, ToolCase, ChevronsUp, ChevronsDown, Wrench },
   provide() { return { playtest: this }; },
   data() {
     return {
       lang: detectLanguage(navigator.languages),
       session: { ...fixture, attachments: { [fixture.goal.interaction]: installedFork }, toolbar: markRaw(AdventureBar), store: checkpoint(fixture, 'start') },
-      playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
+      runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision,
     };
   },
@@ -204,6 +206,7 @@ export default {
       try {
         const store = checkpoint(fixture, this.step);
         store.state.settings = this.session.store.state.settings;
+        this.runId++;
         this.session.store = store;
         this.session.rooms = store.rooms;
         this.invalid = '';
@@ -223,13 +226,6 @@ export default {
 
 <style scoped>
 .launch { background: linear-gradient(#071a24a8, #071a24d9), url('./corridor.svg') center / cover; }
-.briefing { align-items: center; height: 124px; padding-inline: 1.3vw; }
-.briefing img { flex: none; }
-.briefing strong { color: #85ecde; }
-.briefing div[role=status] { flex: 1; text-wrap: pretty; }
-.session-controls { display: grid; gap: .25em; }
-.session-controls button { justify-content: center; padding: .2em .9em; color: #fff6df; border: 1px solid #849da2; white-space: nowrap; }
-.session-controls button:hover { background: #284956; }
 .hall {
   container-type: size; display: grid; place-items: center;
   background: radial-gradient(ellipse, #305359, #061218);

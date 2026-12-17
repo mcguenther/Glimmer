@@ -59,7 +59,7 @@
       <Toast :message="toast" />
       <Transition name="glimmer-fade">
         <!-- Click-through: the bubble never blocks items underneath; it closes by itself. -->
-        <div v-if="bubble && !bubble.inline" class="pointer-events-none absolute inset-x-[10%] bottom-[1em] z-20 rounded-theme border border-line bg-bg/85 px-[1.4em] py-[1em] shadow-xl backdrop-blur-sm">
+        <div v-if="bubble && !bubble.inline" :class="{ 'adventure-line': game.roomSession }" class="pointer-events-none absolute inset-x-[10%] bottom-[1em] z-20 rounded-theme border border-line bg-bg/85 px-[1.4em] py-[1em] shadow-xl backdrop-blur-sm">
           <Subtitles :speaker="bubble.speaker" :cues="bubble.cues" :active="bubble.active" size="text-[1.15em]" />
         </div>
       </Transition>

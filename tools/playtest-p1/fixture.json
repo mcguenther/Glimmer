@@ -184,7 +184,8 @@
       "mount": "Lens mount",
       "emptyMount": "Three sides, just like the mark on the workbench. What fits here?",
       "wrongMount": "That won’t fit the mount.",
-      "lastNote": "They’re nervous too! Shall we send them another song? Maybe a little quieter this time."
+      "lastNote": "They’re nervous too! Shall we send them another song? Maybe a little quieter this time.",
+      "upperHall": "Upper deck"
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -300,7 +301,8 @@
       "mount": "Linsenfassung",
       "emptyMount": "Drei Seiten, wie die Markierung auf der Werkbank. Was passt da wohl hinein?",
       "wrongMount": "Das passt nicht in die Fassung.",
-      "lastNote": "Die sind ja genauso nervös wie wir! Sollen wir ihnen noch ein Lied schicken? Diesmal vielleicht ein bisschen leiser."
+      "lastNote": "Die sind ja genauso nervös wie wir! Sollen wir ihnen noch ein Lied schicken? Diesmal vielleicht ein bisschen leiser.",
+      "upperHall": "Oberdeck"
     }
   },
   "pair": [

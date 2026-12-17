@@ -41,13 +41,6 @@ export default {
 </script>
 
 <style scoped>
-.pip-help {
-  flex: none; display: grid; justify-items: center; align-content: center;
-  font-weight: bold; color: #97eddb; cursor: pointer; font-size: .82em;
-  border: 1px solid #54777b; border-radius: .7em; background: #10232e;
-  width: 4.65rem; height: 6rem;
-}
-.pip-help img { width: 3.5rem; }
 .pip-help.compact { width: auto; height: auto; display: flex; padding: .5rem; gap: .4rem; }
 .compact img { width: 1.8rem; }
 .pip-advice {

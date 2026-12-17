@@ -77,6 +77,7 @@ async function clickItem(page, id, touch = false) {
 }
 
 async function start(page, label) {
+  if (await page.locator('.switches').isVisible()) await page.locator('.switches button').first().click();
   await page.getByRole('button', { name: label, exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: label, exact: true }).click();
   await expect(page.locator('.door')).toHaveCount(2);
@@ -103,14 +104,11 @@ async function leave(page) {
   await expect(page.locator('.door')).toHaveCount(2);
 }
 
-async function expectPipBesideText(page) {
-  const guide = page.locator('.guide');
-  await expect(guide.locator('.mascot')).toBeVisible();
-  await expect.poll(() => guide.evaluate((row) => {
-    const pip = row.querySelector('.mascot').getBoundingClientRect();
-    const text = row.querySelector('[role=status]').getBoundingClientRect();
-    const gap = parseFloat(getComputedStyle(row).columnGap);
-    return Math.max(Math.abs(pip.left - row.getBoundingClientRect().left), Math.abs(text.left - pip.right - gap));
+async function expectCenteredGuide(page) {
+  await expect(page.locator('.instrument-panel .mascot')).toBeVisible();
+  await expect.poll(() => page.locator('.guide [role=status]').evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return Math.abs(rect.left + rect.width / 2 - innerWidth / 2);
   })).toBeLessThan(1);
 }
 
@@ -171,7 +169,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.glimmer-light, .glimmer-reveal')).toHaveCount(0);
   await clickSpot(page, consoleBox);
   await expect(page.locator('.objective')).toHaveText('Look for the tuning fork in the Cabinet.');
-  await expectPipBesideText(page);
+  await expectCenteredGuide(page);
   await expect(page.locator('.glimmer-subs')).toContainText('needs a clean reference tone');
   await expect(page.locator('.tuning-assist')).toHaveCount(0);
   await expect(page.locator('dialog[open]')).toHaveCount(0);
@@ -258,6 +256,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(light(page)).toHaveCount(0);
   await leave(page);
 
+  await page.locator('.switches button').first().click();
   await page.getByRole('button', { name: 'Exit', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Glimmer playtest' })).toBeVisible();
   await expect(page.locator('input[type=radio]')).toHaveCount(0);
@@ -300,7 +299,7 @@ test.describe('landscape touch in German', () => {
     await page.keyboard.press('Escape');
     await leave(page);
     await enter(page, 'Der Kern');
-    await expectPipBesideText(page);
+    await expectCenteredGuide(page);
     await toolCase(page).tap();
     await page.getByRole('button', { name: /Nehmen · Silberne/ }).tap();
     await expect(page.locator('.held-cursor')).toHaveCount(0);
@@ -339,7 +338,7 @@ test.describe('landscape touch in German', () => {
     await clickItem(page, 'music-box-key', true);
     await expect(page.locator('.glimmer-subs')).toContainText('Vor zweihundert Jahren');
     await expect(page.locator('.echo-light')).toHaveCount(0);
-    await expectPipBesideText(page);
+    await expectCenteredGuide(page);
     await page.screenshot({ path: '/tmp/glimmer-p1-de.png' });
     await page.reload();
     await expect(page.getByText(/Speichern nicht möglich/)).toBeVisible();

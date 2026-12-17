@@ -22,6 +22,7 @@
         <input type="checkbox" class="h-[1.4em] w-[1.4em]" style="accent-color: var(--c-accent)" :checked="settings.muted" @change="set({ muted: $event.target.checked })" />
         {{ game.ui('game.settings.mute') }}
       </label>
+      <slot />
       <div class="flex justify-end border-t border-line pt-[1em]">
         <button type="submit" class="tap btn btn-primary">{{ game.ui('game.settings.close') }}</button>
       </div>

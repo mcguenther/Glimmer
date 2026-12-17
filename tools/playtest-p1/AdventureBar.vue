@@ -1,55 +1,41 @@
 <template>
-  <div class="glimmer-bar instrument-panel" :style="view.barStyle">
-    <div class="switches">
-      <button type="button" :aria-label="game.ui('game.settings')" @click="$emit('settings')"><Settings /></button>
-      <button v-if="game.fullscreenAvailable" type="button" :aria-label="game.ui(game.fullscreen ? 'game.fullscreenExit' : 'game.fullscreen')" @click="game.toggleFullscreen()">
-        <component :is="game.fullscreen ? 'Minimize' : 'Maximize'" />
-      </button>
-    </div>
-    <div class="guide">
-      <button v-if="canHint" type="button" class="pip tap" :aria-label="game.ui('game.helper', { name: game.helper.name })"
+  <PanelFrame class="glimmer-bar" :listing="showList && !replay" :replay="replay" :title="title" :hint="view.hintTargetText"
+    :back="view.searching ? (view.room.exitBox ? ui.backRoom : ui.back) : ''" @leave="leave" @ask="view.closeBubble()">
+    <template v-if="canHint" #help>
+      <button type="button" class="pip pip-help tap" :aria-label="game.ui('game.helper', { name: game.helper.name })"
         :disabled="view.charge < 1" @click="view.askHint()">
         <img :src="game.helper.image" alt="" />{{ ui.help }}
       </button>
-      <PipHelp v-else-if="playtest.objective !== 'finished'" @ask="view.closeBubble()" />
-      <img v-else :src="game.helper.image" class="mascot" alt="" />
-      <div role="status">
-        <strong>{{ view.roomName }} <span v-if="showList"> · {{ foundCount }}/{{ view.listItems.length }}</span></strong>
-        <p class="objective">{{ view.hintTargetText || playtest.cue }}</p>
-        <p v-if="view.selectedInv" class="held">{{ ui.held }} · {{ game.itemName(view.selectedInv) }}</p>
-      </div>
-    </div>
+    </template>
     <button v-if="view.room.resonance && playtest.memoryFound" type="button" class="memory-replay"
       @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
     <button v-else-if="inWorkshop && circuit?.result" class="memory-replay" @click="finale"><Music2 />{{ ui.replayEnd }}</button>
     <ItemList v-else-if="showList" :class="{ dense: view.listItems.length > 4 }" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
-    <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
-    <button v-if="view.searching" type="button" class="leave-area" @click="leave">
-      <DoorOpen aria-hidden="true" />
-      <span>{{ view.room.exitBox ? ui.backRoom : ui.back }}</span>
-    </button>
-    <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
-      :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
-    <strong v-if="ending" role="status" class="prototype-end">{{ ui.end }}</strong>
-    <CircuitPanel v-if="wiring" @close="closeCircuit" />
-    <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
-      @change="tune('change', $event)" @assist="tune('assist')" @reset="tune('reset')" @close="closeConsole" />
-  </div>
+    <template #inventory>
+      <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
+    </template>
+  </PanelFrame>
+  <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
+    :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
+  <strong v-if="ending" role="status" class="prototype-end">{{ ui.end }}</strong>
+  <CircuitPanel v-if="wiring" @close="closeCircuit" />
+  <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
+    @change="tune('change', $event)" @assist="tune('assist')" @reset="tune('reset')" @close="closeConsole" />
 </template>
 
 <script>
 import CircuitPanel from './CircuitPanel.vue';
-import PipHelp from './PipHelp.vue';
+import PanelFrame from './PanelFrame.vue';
 import RewardFlight from './RewardFlight.vue';
 import TuningConsole from './TuningConsole.vue';
-import { Music2, DoorOpen, Settings, Maximize, Minimize } from 'lucide-vue-next';
+import { Music2 } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
 import ToolCase from './ToolCase.vue';
 
 export default {
   name: 'AdventureBar',
-  components: { CircuitPanel, PipHelp, Music2, RewardFlight, TuningConsole, ToolCase, ItemList, DoorOpen, Settings, Maximize, Minimize },
+  components: { CircuitPanel, PanelFrame, Music2, RewardFlight, TuningConsole, ToolCase, ItemList },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
   data() { return { open: false, wiring: false, ending: false, flying: false, pending: [] }; },
@@ -79,6 +65,10 @@ export default {
     visibleEntries() { return this.view.inventory.filter(entry => !this.pending.some(item => item.id === entry.id)); },
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
+    replay() { return Boolean((this.view.room.resonance && this.playtest.memoryFound) || (this.inWorkshop && this.circuit?.result)); },
+    title() {
+      return this.view.roomName + (this.showList ? ' · ' + this.foundCount + '/' + this.view.listItems.length : '');
+    },
     foundCount() { return this.view.listItems.filter(item => item.found).length; },
     inWorkshop() { return this.view.room.id === this.game.roomSession.circuit.room; },
     circuit() { return this.view.store.state.save.circuit; },
@@ -175,7 +165,7 @@ export default {
 </script>
 
 <style scoped>
-.instrument-panel { flex: none; }
+
 .prototype-end {
   position: fixed; top: 6%; left: 50%; transform: translateX(-50%); z-index: 25;
   border: 2px solid #e8ba74; border-radius: .65em; color: #ffdf9a;
@@ -183,54 +173,24 @@ export default {
   box-shadow: 0 .4em 2em #04111baa; pointer-events: none; text-align: center;
 }
 .memory-replay {
+  position: absolute; right: 0; width: 8rem; font-size: .9em; line-height: 1.2;
   display: flex; align-items: center; gap: .6em; align-self: center; padding: 1em;
   color: #ffda92; background: #10232e; border: 1px solid #bc965c; border-radius: .65em; cursor: pointer;
 }
 .memory-replay:hover { background: #285056; }
-.switches { display: grid; align-content: center; gap: .25em; }
-.switches button {
-  display: grid; place-items: center; width: 44px; height: 44px; color: #b6d9d4;
-  border-radius: .55em; cursor: pointer; background: #06182299;
-}
-.switches button:hover { color: #fff; background: #376269; }
-.guide { flex: 1; display: flex; align-items: center; gap: .65em; min-width: 0; }
-.guide strong { color: #ffda92; font-size: .93em; }
-.guide p { margin-top: .22em; font-size: .87em; line-height: 1.24; text-wrap: pretty; }
-.guide .held { color: #91e6da; font-weight: 700; }
-.pip { flex: none; padding: .3em; font-size: .8em; font-weight: bold; color: #97eddb; cursor: pointer; }
-.pip:disabled { opacity: .65; }
-img.mascot, .pip img { width: 3.8rem; flex: none; }
-.pip img { margin: auto; }
-.pip:hover img { filter: drop-shadow(0 0 .45rem #8af8df); }
-.finds { flex: 1; min-height: 0; }
+.finds { flex: 2; max-width: 47rem; min-height: 0; }
 .finds :deep(button) {
   border-radius: .65em; color: #f9f2da; background: #10232e;
   border: 1px solid #587376; min-height: 3.2em; cursor: pointer;
 }
 .finds :deep(button[aria-pressed=true]), .finds :deep(button:hover) { border-color: #f6c46f; }
 .finds :deep(button:disabled) { color: #b7cecc; border-color: transparent; background: #0c2129; cursor: default; }
-.leave-area {
-  flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center;
-  height: 100%; gap: .32em; width: 6.35em; border-radius: .65em; border: 1px solid #e8ba74;
-  background: linear-gradient(150deg,#63472d,#34291f); color: #ffdf9a; cursor: pointer;
-}
-.leave-area:hover { background: #714825; color: white; }
-.leave-area svg { width: 3.1em; height: 3.1em; stroke-width: 1.55; }
-.leave-area span { font-size: .85em; font-weight: 750; }
-@media (max-width: 1050px) {
-  .guide p { font-size: .82em; }
-  img.mascot, .pip img { width: 2.85rem; }
-  .finds { flex: .9; }
-}
 .finds.dense {
   flex: 3; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 .dense :deep(button) { height: 100%; padding-inline: .25em; }
 @media (max-width: 1150px) {
-  .guide:has(+ .dense) { flex-direction: column; justify-content: center; gap: .15em; text-align: center; }
-  .guide:has(+ .dense) .pip { display: flex; align-items: center; gap: .4em; }
-  .guide:has(+ .dense) img { width: 2rem; }
   .dense :deep(button:disabled img) { display: none; }
 }
 </style>
