@@ -6,19 +6,19 @@ References: [#17](https://github.com/mcguenther/Glimmer/issues/17), [story flow 
 
 ## 1. Owner feedback and design principles
 
-- Keep two independently pursueable repair paths: prepare the greeting's sound and repair the transmitter. Start in a small lower-deck tutorial; the upper deck may initially be inaccessible, provided a comprehensible adventure puzzle opens the lift. **Do not require completion of the sound path before opening the lift.**
+- Keep two independently pursueable repair paths: prepare the greeting's sound and repair the transmitter. Start in a small arrival vestibule adjoining the lower corridor; the upper deck may initially be inaccessible, provided a comprehensible adventure puzzle opens the lift. **Do not require completion of the sound path before opening the lift.**
 - Hidden-object searches are a core Glimmer mechanic, not just individual pickups of quest inventory. Several objects per search should matter. A character can reasonably request help tidying, sorting, locating scattered supplies or clearing access before offering an important clue. A complete search may be a meaningful prerequisite. Do not impose identical full-list gates on all rooms.
-- Combine searches with point-and-click inspection, conversations, applying objects to physical targets, showing objects to characters without consumption, inventory combinations and compact puzzles. Some knowledge comes through choices, but a player who understands an action may legitimately perform it directly.
+- Combine searches with point-and-click inspection, conversations, applying objects to physical targets, showing objects to characters without consumption, inventory combinations and compact puzzles. Some knowledge comes through choices, but a player who understands an action may legitimately perform it directly. Search completion may reveal a separate reward that was not itself a listed target. Explain the discovery in dialogue and physically reveal it (e.g. the cell beneath sorted tools), instead of an unexplained reward.
 - German terminology: avoid player-facing **„Lied stimmen“** and prefer **„Klangkonsole“** rather than „Liedkonsole“. The overall goal is „Die Begrüßung vorbereiten“; the technical task is „Klang einstellen“ / „Klangkonsole kalibrieren“. The tuning fork supplies a reference tone. Internal existing IDs (e.g. `song-console`, `tuning`) need not change.
 - **Creative script work is German only for now.** Draft all spoken dialogue, player choices, object responses and story clues in natural German. Do not translate each draft into EN in parallel; the game still requires both playable languages later, and existing approved technical prototype's language scope is unchanged. Repository planning prose stays English per AGENTS.md. Avoid constant short portentous lines; the first-act cliffhanger is an intentional exception.
-- Ranke's watering-can/lantern-bloom puzzle is worth testing. Both corridors should eventually have distinct coherent illustrations matching the existing five room scenes. Prototype with existing geometry/art and temporary hotspots first; no generation in this planning pass.
-- The initial greeting's first sentence is fixed. The previous working continuation „Diesmal waren wir dran“ does not sound natural to the owner and is **not approved**. See alternatives in section 5 before writing the final line.
+- Ranke's watering-can/lantern-bloom puzzle is worth testing. Both corridors should eventually have distinct coherent illustrations matching the existing five room scenes. See [art direction and one arrival concept brief](STILLGRUND-ART-DIRECTION.md). Prototype existing geometry/art and temporary hotspots first. One concept image may be commissioned in a future explicitly dispatched slice; no generation in this planning pass.
+- Owner-approved greeting: **„Schön, dass du wieder da bist. Jetzt sind wir so weit.“**. See section 5.
 
 Preserve the five rooms, existing case and interactions, concealed painted targets, removal masks/patches, music, hint conventions and optional puzzle assistance. The [release requirements](REQUIREMENTS.md) still call for 10–12 painted items per room. Shorter contextual searches may operate on subsets; do not quietly change the room counts. The new small corridor tutorial is a suggested exception in a navigation scene; explicitly review its final count rather than changing the general requirement. No random reset of found objects or saved milestones. No premature Act II letter, garden tag or archive evidence.
 
 ## 2. Spatial layout
 
-The lower corridor is the first playable location after the short introduction. It connects the Cabinet and Core and a visibly disabled lift. The upper corridor connects the Workshop, Arboretum and Observation Deck. The lift connects the two; all visited rooms remain returnable, except the already agreed brief Act II conversation with Schwelle.
+A small arrival vestibule (proposed extra navigation background, or a separately framed crop of the lower corridor if it works) is the first playable location. Pip greets the visitor and helps them open the inner hatch. The ship speaks for the first time on entering the lower corridor. It connects the Cabinet and Core and a visibly disabled lift. The upper corridor connects the Workshop, Arboretum and Observation Deck. The lift connects the two; all visited rooms remain returnable, except the already agreed brief Act II conversation with Schwelle.
 
 ```mermaid
 flowchart BT
@@ -28,7 +28,8 @@ flowchart BT
     UH --- W[Workshop: Flick]
   end
   subgraph L[Lower deck — start]
-    K[Cabinet: Register] --- LH[Lower corridor — tutorial with Pip]
+    A[Arrival vestibule — Pip tutorial] --- LH[Lower corridor]
+    K[Cabinet: Register] --- LH
     LH --- C[Core: Klangkonsole]
   end
   LH --- E[[Lift: initially locked for maintenance]]
@@ -37,41 +38,26 @@ flowchart BT
 
 Prototype already has both corridor views, but uses `tools/playtest-p1/corridor.svg` for them. Final design proposal: two separate hand-painted backgrounds with consistent materials/proportions, light, palette and recognisable door/lift language matching Glimmer's existing art.
 
-- **Lower corridor:** a welcoming entry/transfer area, visitor shelf or luggage/maintenance station, visible Pip, door to Cabinet, Core entrance (Schwelle), lift and accessible maintenance grille/panel. More cozy clutter for the mini search; no clutter obscuring navigation.
+- **Arrival vestibule:** small maintenance/visitor shelf area, closed hatch to the lower corridor; several naturally painted search items. Pip remains in the companion slot. Keep scope small; one concept for review.
+- **Lower corridor:** entry/transfer area, door to Cabinet, Core entrance (Schwelle), lift and accessible maintenance grille/panel. No clutter obscuring navigation.
 - **Upper corridor:** lighter and more purposeful passage to the garden, observatory and workshop, with distinctive doors/signals and the same lift appearance. Make directions intuitive; no requirement for another full search here.
 - Use current corridor art and labeled overlays in the prototype. New painted props/masks/patches (scanner cell and service key, small tutorial items, any newly visible target) need later approved artwork; geometry and accessibility need visual review. Not a request for paid generation now.
 
 ## 3. Revised quest beats
 
-### I-01 — Invitation in the lower corridor
+### I-01 — Pip welcomes the visitor (arrival vestibule)
 
-Stillgrund's independent musical beacon is received. Include a recurring unusual whistle/motif, without saying it is the Windturm. The ship feels familiar unease but expects contact with an unknown society. It wants to answer with its song, yet the transmitter lens is disassembled. The visitor is available because everyone else is engrossed in a project. No first-contact claim about the Stillsänger never having met *anyone* before.
+Pip establishes in his first two lines that the visitor answered the call for help while everyone else was busy with hobbies, and that the ship wants to answer a signal from a distant planet but has technical trouble. The ship itself does not speak until the visitor reaches the lower corridor. The entrance needs a visitor registration; Pip's scanner is missing its cell. Pip can talk and move without it.
 
-**DE opening example (not a locked script):**
+The actual German draft, including dialogue, stable IDs, event order and an optional numbered conversation after the ship's welcome, lives in [act-i.de.json](stillgrund-script/act-i.de.json). It is not a runtime schema or implementation dispatch. The ship names Stillgrund once they enter the lower corridor; no prior visit or historical spoilers.
 
-> **Schiff:** „Wir haben ein Signal von einem Planeten namens Stillgrund empfangen. Normalerweise stellen sich die Leute vor, bevor sie anfangen zu musizieren, aber die Stillsänger haben das offenbar andersherum gemacht. Sie laden uns ein, zu antworten. Ich würde ihnen gern mein eigenes Lied vorspielen.“
->
-> **Pip:** „Eine ausgezeichnete Idee. Nur fehlt uns seit heute Morgen ein ziemlich wichtiges Teil vom Sender.“
->
-> **Schiff:** „Eine kleine Störung, Pip. Nichts, was wir nicht beheben könnten.“
->
-> **Pip:** „Ich untersuche das schon. Hat sich sonst niemand gemeldet?“
->
-> **Schiff:** „Ich habe herumgefragt. Register ist mit seinem Kabinett beschäftigt, Flick arbeitet an irgendeiner Kollektion. Und irgendwo strickt jemand etwas von bemerkenswerten Ausmaßen. Du hast nicht zufällig ein bisschen Zeit?“
+### I-02 — Mini tutorial: find tools, install Pip's cell, enter
 
-Possible choices: ask about the signal, the missing item, who is knitting what (optional funny reply and return), or close the conversation and explore. The player speaks only after selecting an explicit choice. Pip initially suspects sabotage; the ship is evasive about current disassembly, not knowingly hiding erased memories.
-
-### I-02 — Mini tutorial: get Pip's scanner working (lower corridor)
-
-**New working puzzle proposal:** Pip has opened a maintenance kit (or unpacked the contents of a visitor shelf) to prepare for the investigation. A number of scattered objects need to be found and sorted. His scanner's small power cell is also missing. Pip can talk and move independently while his scanner is unpowered; ordinary assistance remains accessible during the tutorial.
-
-> **Pip:** „Bevor wir loslegen, brauche ich eigentlich meinen Scanner. Ich hatte die Energiezelle vorhin zum Laden herausgenommen, und jetzt ist sie zwischen all den Sachen verschwunden. Daran erkennt man einen guten Ermittler: Er beginnt direkt am eigenen Tatort.“
-
-- Mini hidden-object search, roughly 3–4 carefully painted targets in the corridor shelf area (provisional: cloth, brush, screwdriver and energy cell). The other items are the things Pip is retrieving/sorting, and the needed cell appears in the case after the short search. No lone obvious item masquerading as a hidden-object game.
-- Open the tool case, choose/carry the energy cell, apply it to Pip's identifiable scanner spot, using existing mouse/touch interaction conventions; one-time install. Pip's scanner lights up; it can now comment on and scan things. Teach one optional hint, not a compulsory hint click. Non-punitive wrong-target feedback and a retry.
-- Lower-deck navigation becomes the next clear activity. Cabinet and Core both available; lift is visibly out of service. Tutorial uses the two fundamental gameplay modes in a small context. Preserve completed state when revisiting.
-
-Alternative if changing Pip's scanner state proves expensive: use the same search to recover a missing removable door-control piece and insert it in the corridor's access panel. Decide only after seeing the simplest preview. The Pip variant has the advantage of introducing the companion and item-on-character interaction with humour.
+- Four provisional search targets: screwdriver, brush, cloth, oil can. On completion the visibly cleared clutter reveals the missing cell; Pip explains why it was underneath the tools. Tools are sorted, not placed in the inventory; the cell enters the case once.
+- Pip should be a persistent identifiable companion in the bottom-left control area across rooms (not overlapping scene targets). The existing preview has a Pip hint button in the instrument panel; at present clicking opens a hint modal, not a character/item target. Desired convention: normally click Pip to talk/ask for help; with a carried item selected, click Pip to apply or show it. Keep explicit optional hints accessible, separate from the carried-item action. Mouse/touch follow the established case conventions.
+- Install the cell by using it on Pip, consume it once and light his scanner. It enables visitor registration and opens the inner hatch. Incorrect item use is harmless and retains the item. Most later item-show interactions simply retain the item and produce a contextual reaction; explicit installation is the exception.
+- Enter the lower corridor; ship welcomes visitor, names Stillgrund and sets sound and sender goals. The optional preliminary conversation can include a silly cake question and return to choices. The visitor is silent outside explicit chosen replies. Cabinet and Core are immediately available; lift is visibly out of service. Preserve tutorial and hatch state on revisit.
+- The separate compact arrival scene / cropped vestibule is an editorial suggestion, not a locked new full-size room; confirm production scope after one concept and prototype.
 
 ### I-03 — Register and the lower-deck search (Cabinet)
 
@@ -156,11 +142,12 @@ Optional brief numbered choice (selected visitor reply only): listen again, offe
 
 ```mermaid
 flowchart TD
-  Start[Invitation at lower corridor]
+  Start[Pip in arrival vestibule]
   Start --> Tutorial[Mini search: kit / cell]
   Tutorial --> Activate[Use cell on Pip]
-  Activate --> Cabinet[Register: cataloguing search]
-  Activate --> Core[Core: clear console]
+  Activate --> Corridor[Enter lower corridor; ship welcomes]
+  Corridor --> Cabinet[Register: cataloguing search]
+  Corridor --> Core[Core: clear console]
   Cabinet --> Fork[Loan fork]
   Cabinet --> Magnet[Loan magnet]
   Cabinet --> Ring[Loan monocle]
@@ -186,7 +173,8 @@ flowchart TD
 
 | Scene | Wimmelbild task / purpose | Inventory/action outcome |
 | --- | --- | --- |
-| Lower corridor | 3–4 targets: Pip's scattered kit, mini tutorial | Cell installed on Pip; scanner ready |
+| Arrival vestibule | Four targets: Pip's scattered kit, mini tutorial | Cell revealed and installed on Pip; scanner ready; hatch opens |
+| Lower corridor | No mandatory search | Ship welcomes and establishes both goals |
 | Cabinet | 5–7 missing objects in Register's catalogue | Fork, monocle, magnet loaned; lookup/clues |
 | Core | Short meaningful clearing of the console area | Access to reference slot and calibration |
 | Lift | Direct targeted action, no obligatory Wimmelbild here | Magnet retrieves key, key unlocks passage |
@@ -198,24 +186,17 @@ Numbers are experimental active-list sizes, not a lowering of the 10–12 painte
 
 **Legal path examples:** after tutorial, Cabinet-first or Core-first. Obtain fork and magnet through the Cabinet search. (a) Clear Core and calibrate → unlock lift → garden/deck/workshop → send. (b) Unlock lift first → garden/deck/workshop → return to Core and calibrate → return to Workshop and send. (c) Explore upper rooms in any order; make an additional lower-deck trip for the monocle/fork only if necessary. No story/room gate depends on the unrelated winding key or arbitrary failure to inspect the prism. Previously solved minigames and installations persist.
 
-## 5. A6 — reply alternatives for owner choice
+## 5. A6 — owner-approved reply
 
-The initial sentence is agreed. The old second sentence is retired as working wording pending the owner's selection. Six German alternatives, deliberately brief:
+**„Schön, dass du wieder da bist. Jetzt sind wir so weit.“**
 
-1. „Schön, dass du wieder da bist. Jetzt sind wir so weit.“
-2. „Schön, dass du wieder da bist. Hat etwas länger gedauert als gedacht.“
-3. „Schön, dass du wieder da bist. Wir haben es geschafft.“
-4. „Schön, dass du wieder da bist. Wir haben unser Versprechen gehalten.“
-5. „Schön, dass du wieder da bist. Jetzt können wir dich endlich selbst erreichen.“
-6. „Schön, dass du wieder da bist. Wir haben dich nicht vergessen.“
-
-Recommendation for review: 1 (cryptic pact hint) or 2 (natural, warm understatement). 4 and 5 are more explicit, 6 more emotional. Do not use any as a locked continuation until the owner selects/refines it. Do not expose Tamu's identity at A6. Keep the reply on its own and let the silence/surprise have space; longer conversations elsewhere.
+Owner selected alternative 1 on 2026-12-18. Keep the delivery brief and cryptic; do not identify Tamu. The line and short surprised reactions are in [the German script draft](stillgrund-script/act-i.de.json). Do not explain the old pact yet.
 
 ## 6. Production and sequencing review
 
-- Creative next work: establish actual German dialogue and exact search/item lists for the tutorial and lower deck, then the upper path. Check motivations, physical placement, allowed alternative orders and clue quality. Draft the two illustrated corridor layouts before any generation approval. Reserve all B2/B4/B5 evidence for Act II.
+- Creative next work: Review the drafted German intro and tutorial; then establish actual German dialogue and exact search/item lists for the lower deck and upper path. Keep future scripts in [the structured draft](stillgrund-script/README.md) until migration into the shared game/workbench source. Check motivations, physical placement, allowed alternative orders and clue quality. Draft the two corridor layouts and review a single provisional arrival concept before additional generation. Reserve all B2/B4/B5 evidence for Act II.
 - The first technical slice specific to this revision should be **small**: tutorial search with one item-on-target action plus the existing lower room entrances, or test a simple isolated magnet/lift puzzle using placeholder markers. Do not combine a wholesale new Act I, all character dialogue and new art into one initial dispatch. Existing choice prototype can be reviewed independently first. #18 remains blocked and its original technical scope is not silently replaced.
 - Once interaction and layout are demonstrated, validate both repair orders and deliberately motivated Wimmelbild lists, then integrate consent/explicit send and the chosen reply. Owner review before widening into Act II. Existing release item-count/layout/replay requirements remain binding until explicitly renegotiated; no uncontrolled scope increase.
 - Reuse the initial P5.2 geometry as reference, existing room sprites, fork/monocle/lodestone, watering can, bloom, prism and panels. No new portrait or planet level needed. Plan separate lower/upper corridor final art, existing room variations and new target masks only after the layout and puzzles are approved. Artwork quality is not inferred from placeholder positions.
 
-**Verification:** this is a paper design based on the referenced prototype, not an implementation. The exact tutorial and lift props, active lists, geometry, target bounds, final greeting and artwork still require review. No new game tests, media generation, localisation or code performed; no production/other branch change.
+**Verification:** this is a paper design based on the referenced prototype, not an implementation. The exact tutorial and lift props, active lists, geometry, target bounds, remaining dialogue and artwork still require review. No new game tests, media generation, localisation or code performed; no production/other branch change.
