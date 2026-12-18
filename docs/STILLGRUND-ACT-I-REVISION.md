@@ -63,17 +63,11 @@ The actual German draft, including dialogue, stable IDs, event order and an opti
 
 Register is halfway through cataloguing a set of objects and cannot find several. Help complete a meaningful Wimmelbild task (proposed 5–7 targets, chosen from actual painted objects). The search and discussion can be started whether the visitor first inspects Core, lift or Cabinet. Register can then lend the needed objects or offer a related clue.
 
-Examples to check against existing actual art:
-- `tuning-fork` (reference tone for Core)
-- `monocle` (detachable brass ring for lens, purpose not yet apparent)
-- `lodestone` (existing painted inventory item, useful to recover the lift key)
-- `quill`, `clockwork-beetle`, `fossil-shell` or similar unrelated catalogue objects (go back to the curator, not everything belongs in the case).
+The [German script draft](stillgrund-script/act-i.de.json) specifies six real painted item IDs: `tuning-fork`, `lodestone`, `monocle`, `quill`, `clockwork-beetle` and `fossil-shell`. Register has changed its filing system from size to provenance and cannot find the missing objects. After completing its inventory, it lends the tuning fork for the ship, and Pip asks to borrow his misplaced monocle and the magnet as investigation tools. The other three objects are filed by Register, not added to the case. Grant all three loans once on completion and preserve removal patches. Existing target boxes are known; verify visual grouping, accessibility and patch overlap against actual art.
 
-The reason for a search may be that Register wants to finish recording the loans before handing over the tools. Find and acknowledge all selected objects as actual help, not an arbitrary extra reward. Preserve already removed items. Decide whether items enter the case immediately or are formally loaned together after the search; either can work if the narrative matches. Do not require the player to know what they need before the first visit.
+Optional numbered dialogue offers a question about the fork, a question about the lift (once inspected), and a silly request to become an exhibit; each returns to the choices. Choosing the inventory list starts the search; the direct physical list interaction is an alternative. Reopening the conversation after completion does not repeat the search. Register and Pip have optional item-show reactions; showing does not transfer or consume the item. These are German drafts, not an implementation contract.
 
-> **Register:** „Ich muss die Stücke noch einmal mit meinem Verzeichnis abgleichen. Jemand hat nach Material sortiert. An sich keine schlechte Methode, nur habe ich leider nach Herkunft sortiert. Wenn du mir beim Suchen hilfst, können wir das gleich erledigen.“
-
-A small choice list allows asking about the Stimmgabel, the lift, or Register's peculiar filing practices. Give accurate but non-spoiling hints. The Act II letter, plant/maintenance keys and sealed record are not exposed by this search.
+The Act II letter, plant/maintenance keys and sealed record are not exposed by this search.
 
 ### I-04 — The lift has a missing service key (lower corridor)
 
@@ -81,7 +75,7 @@ A small choice list allows asking about the Stimmgabel, the lift, or Register's 
 
 - Inspect lift panel and grille. Pip hints something small and magnetic might help, with progressively explicit optional hints, not an immediate full solution.
 - Get the existing `lodestone` (Magnetstein) from the Cabinet search. Carry it onto the grille to draw out the service key. The magnet is a non-consuming tool (retained; never silently respawns). The service key is granted once.
-- Use the recovered key at the lift's labeled control. The lift is now available in both directions. The visual panel status persists.
+- Use the recovered key at the lift's labeled control. It remains physically installed (leaves the case). The lift is now available in both directions. The visual panel status persists; preserve trapped/carried/installed states even on revisit. Applying the magnet directly without first inspecting the grille is legal. Pip has optional progressive hints and a specific reaction when shown the magnet after inspection.
 
 The key is a new quest object/overlay in the corridor; do not repurpose the existing `music-box-key` in the Cabinet in a way that creates a duplicate or changes the unrelated keepsake. A minimal placeholder suffices to test the logic. If the magnet retrieval is more complexity than needed, the smaller fallback is an ordinary service key held by Register after its cataloguing search. Recommendation: test magnet because it makes a useful intermediate inventory action, rather than a key simply appearing.
 
@@ -89,13 +83,13 @@ The key is a new quest object/overlay in the corridor; do not repurpose the exis
 
 ### I-05 — Sound path: calibrate the Klangkonsole (Core)
 
-The ship's greeting needs a clean reference tone. Core is a cluttered personal space; the existing console cover is blocked by objects from the ship's preparation/keepsakes. A meaningful contextual Wimmelbild search (existing `prototype-wing`, `folded-map`, `origami-star`, possibly more if the actual art supports it) clears the work area. This is a perfectly reasonable mandatory room search, provided the picture and dialogue support the obstruction. Pip directs the player to help clear it, not to click arbitrary unrelated distant items for a magic reward.
+The ship's greeting needs a clean reference tone. Core is a cluttered personal space; the existing console cover is blocked by objects from the ship's preparation/keepsakes. A small contextual Wimmelbild search uses the existing compact preview's `prototype-wing`, `folded-map`, `origami-star` and clears the work area. These are a draft first pass, not a production reduction in item count. This is a perfectly reasonable mandatory room search, provided the picture and dialogue support the obstruction. Pip directs the player to help clear it, not to click arbitrary unrelated distant items for a magic reward.
 
 > **Schiff:** „Irgendetwas stimmt heute mit dem Klang meiner Begrüßung nicht. Ich würde gern mit einem sauberen Referenzton anfangen. Im Kabinett müsste die passende Stimmgabel liegen.“
 
-Use the fork on the cleared console. It stays installed. Keep the existing wave/three-slider calibration puzzle (pitch, warmth, loudness), partial progression and optional assistance. Use the German objective „Klang einstellen“ rather than „Lied stimmen“. This solves only the sound path.
+Use the fork on the cleared console. It stays installed. Keep the existing wave/three-slider calibration puzzle (pitch, warmth, loudness), partial progression and optional assistance. Use the German objective „Klang einstellen“ rather than „Lied stimmen“. This solves only the sound path; use the conditional completed dialogue if the sender has already been repaired. An optional short conversation includes questions about the ship's humming and keepsakes plus a joke about drinking water; the questions return to the menu. The small voice comments quietly on the finished sound, without explaining its significance.
 
-An optional existing pairing with Pip's monocle can reveal the fork's engraving; not mandatory if the player already knows where it belongs. After calibration, an old winding key in the Cabinet may resonate, inviting a later return for the unrelated `shard.name` anecdote (the older, overly loud greeting two hundred years ago). It humanizes the ship without revealing Stillgrund. The lift no longer depends on finding this key. If someone skips the detour, the final conversation still makes sense.
+An optional existing pairing with Pip's monocle can reveal the fork's engraving; not mandatory if the player already knows where it belongs. After calibration, Pip reports that Register noticed a rattling object in the Cabinet. On a voluntary return, the optional vibrating `music-box-key` is available as a single contextual find (not a repeat of the catalogue list). It cues the unrelated `shard.name` anecdote about the overly loud greeting two hundred years ago and origin of the ship's name. Register retains the key; no new inventory dependency. Prior finds remain removed and the moment can be replayed. The lift, sender and Act II do not depend on the detour.
 
 ### I-06 — Sender path: inspect the Workshop and Observation Deck
 
