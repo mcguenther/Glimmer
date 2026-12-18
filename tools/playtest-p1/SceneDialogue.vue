@@ -7,7 +7,8 @@
       </svg>
       <div class="speech-band" :class="'beside-' + placement.side" :style="bandStyle">
         <span v-if="kind === 'companion'" ref="symbol" class="companion-symbol"><img :src="playtest.portrait" alt="" /></span>
-        <div ref="bubble" class="speech-bubble" :class="[kind, { anchored: Boolean(target) }]" :data-speaker="step.line.speaker">
+        <div ref="bubble" class="speech-bubble" :class="[kind, { anchored: Boolean(target) }]" :data-speaker="step.line.speaker"
+          :data-voice="voiced || null">
           <p class="speaker-name">
             <Radio v-if="kind === 'intercom'" class="signal" aria-hidden="true" />
             <span>{{ name }}</span>
@@ -47,6 +48,7 @@
 import { ChevronRight, Radio, X } from 'lucide-vue-next';
 import { advanceDialogue, bubblePlacement, chooseReply, dialogueStep, pointerWedge, startDialogue } from '../../src/engine/dialogue.js';
 import { dialogueUi, speakers } from './dialogues.js';
+import { speakLine } from '../../src/game/speech.js';
 
 /**
  * In-scene conversation: the latest counterpart line in an upper bubble, numbered replies in a
@@ -55,7 +57,7 @@ import { dialogueUi, speakers } from './dialogues.js';
 export default {
   name: 'SceneDialogue',
   components: { ChevronRight, Radio, X },
-  inject: ['playtest'],
+  inject: ['playtest', 'game'],
   props: {
     dialogue: { type: Object, required: true },
     /** Named places in this scene: `{ name: { box: [left, top, width, height] in percent, aim } }`. */
@@ -63,7 +65,7 @@ export default {
   },
   emits: ['finish', 'close'],
   data() {
-    return { state: startDialogue(this.dialogue), paused: false, wedge: '' };
+    return { state: startDialogue(this.dialogue), paused: false, wedge: '', voiced: null };
   },
   computed: {
     lang() { return this.playtest.lang; },
@@ -93,14 +95,20 @@ export default {
     step: {
       handler(step, previous) {
         if (step.phase === 'end' && previous?.phase !== 'end') this.$emit('finish');
+        this.speak();
         this.focusLine();
         this.$nextTick(this.measure);
       },
     },
-    paused(paused) { if (!paused) this.$nextTick(this.measure); },
+    paused(paused) {
+      if (paused) this.silence();
+      else this.$nextTick(this.measure);
+    },
   },
   mounted() {
     window.addEventListener('keydown', this.onKeydown);
+    // The game unlocks audio on the first gesture; the browser allows playback once it is complete.
+    window.addEventListener('pointerup', this.retryVoice, { capture: true });
     this.resizer = new ResizeObserver(() => this.measure());
     this.resizer.observe(this.$refs.root);
     this.resizer.observe(this.$refs.bubble);
@@ -110,11 +118,14 @@ export default {
     this.modals.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
     this.checkModals();
     if (this.step.phase === 'end') this.$emit('finish');
+    this.speak();
     this.focusLine();
     this.measure();
   },
   beforeUnmount() {
     window.removeEventListener('keydown', this.onKeydown);
+    window.removeEventListener('pointerup', this.retryVoice, { capture: true });
+    this.silence();
     this.resizer.disconnect();
     this.modals.disconnect();
   },
@@ -142,6 +153,35 @@ export default {
         points = pointerWedge(rect, point, { gap: 6, halfWidth: 12 });
       }
       this.wedge = points ? points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ') : '';
+    },
+    /**
+     * An existing mission line keeps its recorded voice; new lines are text only. Audio never
+     * advances the conversation, and a new line, pause or exit stops the previous recording.
+     */
+    async speak() {
+      this.silence();
+      const { lineId } = this.step.line;
+      const { game } = this;
+      if (!lineId || this.paused || !game.audio?.unlocked || !game.mission?.voices?.includes(this.lang)) return;
+      const token = this.voiceToken;
+      const speech = await speakLine({
+        base: game.base, lang: this.lang, lineId, text: this.text, audio: game.audio,
+        isCurrent: () => token === this.voiceToken && !this.paused && document.visibilityState !== 'hidden',
+      });
+      if (token !== this.voiceToken) { speech.stop(); return; }
+      this.speech = speech;
+      if (speech.voiced) this.voiced = lineId;
+    },
+    silence() {
+      this.voiceToken = (this.voiceToken ?? 0) + 1;
+      this.speech?.stop();
+      this.speech = null;
+      this.voiced = null;
+    },
+    /** Browsers block playback before the first gesture. A tap on the scene or line then plays the current line. */
+    retryVoice(event) {
+      if (this.voiced || !this.step.line.lineId || event.target?.closest?.('button, a, dialog')) return;
+      this.$nextTick(this.speak);
     },
     choose(index, event) {
       if (this.paused || event?.detail > 1) return;

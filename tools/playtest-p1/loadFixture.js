@@ -16,7 +16,7 @@ function select(entries, ids, path) {
 }
 
 /** Check fixture selections against the shipped pack and collect only their media. */
-/** `textLines` are extra line references shown as unvoiced text only (preview dialogues). */
+/** `textLines` are extra existing lines referenced by preview dialogues, with their recorded voices. */
 export function loadFixture(publicDir, definition, textLines = []) {
   const base = `missions/${definition.mission}`;
   const source = (path) => join(publicDir, base, path);
@@ -134,7 +134,12 @@ export function loadFixture(publicDir, definition, textLines = []) {
     }
     for (const lineId of textLines) {
       if (!text.lines[lineId]) throw new Error(`${path}: missing line ${lineId}`);
-      lines[lineId] ??= text.lines[lineId];
+      if (lines[lineId]) continue;
+      lines[lineId] = text.lines[lineId];
+      if (voices?.includes(lang)) {
+        include(`audio/voice/${lang}/${lineId}.mp3`);
+        include(`audio/voice/${lang}/${lineId}.words.json`);
+      }
     }
     for (const roomId of Object.keys(rooms)) {
       if (!text.rooms[roomId]) throw new Error(`${path}: missing room name ${roomId}`);

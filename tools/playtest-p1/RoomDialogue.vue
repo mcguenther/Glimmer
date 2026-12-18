@@ -1,5 +1,5 @@
 <template>
-  <SceneDialogue v-if="active" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue"
+  <SceneDialogue v-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue"
     :anchors="sceneAnchors" @finish="playtest.finishConversation()" @close="playtest.endConversation()" />
 </template>
 
@@ -12,7 +12,9 @@ export default {
   name: 'RoomDialogue',
   components: { SceneDialogue },
   inject: { view: 'roomView', playtest: 'playtest' },
+  data() { return { shown: false }; },
   computed: {
+    /** The conversation belongs to this room. */
     active() {
       const conversation = this.playtest.conversation;
       return Boolean(this.view.ready && conversation && conversation.dialogue.scene === this.view.room.id);
@@ -26,20 +28,25 @@ export default {
     },
   },
   watch: {
-    active: { immediate: true, handler: 'holdScene' },
-    // The conversation has the floor: a timed line cannot appear on top of it.
-    'view.bubble'(bubble) { if (bubble && this.active) this.view.closeBubble(); },
+    active: { immediate: true, handler: 'update' },
+    'view.bubble': 'update',
+    shown: 'holdScene',
   },
   beforeUnmount() { this.holdScene(false); },
   methods: {
+    /**
+     * A timed line that is already playing finishes first (with its follow-up) before the conversation
+     * appears; lines that arrive later wait in the instrument bar until the conversation has ended.
+     */
+    update() {
+      if (!this.active) this.shown = false;
+      else if (!this.view.bubble) this.shown = true;
+    },
     /** Keep keyboard focus and clicks out of the scene below while the conversation is open. */
-    holdScene(active) {
-      if (active) {
-        this.view.closeBubble();
-        this.view.showToast('', 0);
-      }
+    holdScene(shown) {
+      if (shown) this.view.showToast('', 0);
       const scene = this.view.$refs.scene;
-      if (scene) scene.inert = Boolean(active);
+      if (scene) scene.inert = Boolean(shown);
     },
   },
 };

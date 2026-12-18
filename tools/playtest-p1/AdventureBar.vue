@@ -46,7 +46,7 @@ export default {
   components: { DebugSkip, CircuitPanel, PanelFrame, Music2, RewardFlight, TuningConsole, ToolCase, ItemList },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
-  data() { return { open: false, wiring: false, ending: false, flying: false, pending: [] }; },
+  data() { return { open: false, wiring: false, ending: false, flying: false, pending: [], deferred: [] }; },
   mounted() {
     window.addEventListener('resize', this.finishFlights);
     this.game.unlockAudio();
@@ -54,6 +54,8 @@ export default {
   },
   watch: {
     'view.ready'(ready) { if (ready) this.arrive(); },
+    conversing: 'pump',
+    'view.bubble': 'pump',
     'playtest.objective'(key) {
       if ((key === 'socket' || key === 'assemble') && this.foundCount === this.view.room.items.length && !this.view.store.state.entries.includes('assemble')) this.introduce(key);
     },
@@ -71,6 +73,8 @@ export default {
     clearTimeout(this.endTimer);
   },
   computed: {
+    /** A conversation in this room has the floor; timed lines wait for it instead of being dropped. */
+    conversing() { return this.playtest.conversation?.dialogue.scene === this.view.room.id; },
     visibleEntries() { return this.view.inventory.filter(entry => !this.pending.some(item => item.id === entry.id)); },
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
@@ -88,6 +92,18 @@ export default {
     canHint() { return this.showList && this.foundCount < this.view.listItems.length; },
   },
   methods: {
+    /** Ordinary timed speech. Outside a conversation it behaves exactly like the room's own `say`. */
+    say(...line) {
+      if (!this.conversing && !this.deferred.length) return this.view.say(...line);
+      this.deferred.push(line);
+      this.pump();
+    },
+    /** Play waiting lines in order once the conversation has ended and the previous line is over. */
+    pump() {
+      if (this.conversing || this.view.bubble || !this.deferred.length) return;
+      this.view.say(...this.deferred.shift());
+      this.$nextTick(this.pump);
+    },
     arrive() {
       if (this.inWorkshop && this.circuit?.result && !this.view.store.state.entries.includes('sent')) this.finale();
       else if (!this.announceResult()) this.introduce();
@@ -108,7 +124,7 @@ export default {
       else if (view.inventory.length > before) this.introduce();
     },
     playMemory() {
-      this.view.say(this.game.roomSession.echo.memory, null, false, () => {
+      this.say(this.game.roomSession.echo.memory, null, false, () => {
         if (this.playtest.objective === 'ascend') this.introduce('ascend');
       });
     },
@@ -119,8 +135,8 @@ export default {
       if ((!line && !text) || state.entries.includes(key)) return;
       this.view.showToast('', 0);
       state.entries = [...state.entries, key];
-      if (line) this.view.say(line);
-      else this.view.say(null, { speaker: 'pip', text });
+      if (line) this.say(line);
+      else this.say(null, { speaker: 'pip', text });
     },
     openCircuit() {
       this.view.closeBubble();
@@ -137,9 +153,9 @@ export default {
       this.ending = true;
       clearTimeout(this.endTimer);
       this.endTimer = setTimeout(() => { this.ending = false; }, 4800);
-      this.view.say(null, { speaker: 'pip', text: this.ui.entryText.sent }, false, () => {
-        this.view.say(this.game.roomSession.circuit.answer, null, false, () => {
-          this.view.say(null, { speaker: 'pip', text: this.ui.lastNote });
+      this.say(null, { speaker: 'pip', text: this.ui.entryText.sent }, false, () => {
+        this.say(this.game.roomSession.circuit.answer, null, false, () => {
+          this.say(null, { speaker: 'pip', text: this.ui.lastNote });
         });
       });
     },
@@ -147,8 +163,8 @@ export default {
       this.view.showToast('', 0);
       if (this.puzzle) this.open = true;
       else if (this.view.inventory.some(item => item.id === spot.needs)) {
-        this.view.say(null, { speaker: 'pip', text: this.ui.entryText.use });
-      } else this.view.say(spot.lineWithout);
+        this.say(null, { speaker: 'pip', text: this.ui.entryText.use });
+      } else this.say(spot.lineWithout);
     },
     tune(action, values) {
       if (this.open) this.view.store.tune(action, values);
@@ -159,7 +175,7 @@ export default {
     },
     announceResult() {
       if (!this.view.store.acknowledgeTuning()) return false;
-      this.view.say(this.game.roomSession.tuning.lineDone);
+      this.say(this.game.roomSession.tuning.lineDone);
       return true;
     },
     listSlot(id) { return this.$refs.list?.slotRect(id); },

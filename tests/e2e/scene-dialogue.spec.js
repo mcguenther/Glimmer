@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { dialogues, dialogueUi } from '../../tools/playtest-p1/dialogues.js';
+import { dialogueLines, dialogues, dialogueUi } from '../../tools/playtest-p1/dialogues.js';
 import { guidance } from '../../tools/playtest-p1/guidance.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -38,6 +38,11 @@ async function expectResponse(page, choice, lang) {
 
 /** Bubble on top, replies low over the scene with space above the bar; nothing overlaps. */
 async function expectLayout(page) {
+  // A resize settles over a frame or two; check the layout once it has.
+  await expect(async () => checkLayout(page)).toPass({ timeout: 5000 });
+}
+
+async function checkLayout(page) {
   const scene = await page.locator('.scene-dialogue').boundingBox();
   const top = await bubble(page).boundingBox();
   const panel = await page.locator('.reply-panel').boundingBox();
@@ -49,7 +54,7 @@ async function expectLayout(page) {
   expect(panel.y + panel.height).toBeGreaterThan(scene.y + scene.height * .85);
   expect(Math.abs(panel.x + panel.width / 2 - (scene.x + scene.width / 2))).toBeLessThan(2);
   for (const reply of await replies(page).all()) {
-    await expect(reply).toBeInViewport({ ratio: 1 });
+    await expect(reply).toBeInViewport({ ratio: 1, timeout: 500 });
     expect((await reply.boundingBox()).height).toBeGreaterThanOrEqual(44);
   }
 }
@@ -190,7 +195,8 @@ test.describe('landscape touch', () => {
     }
     expect(await page.evaluate(() => Object.fromEntries(Object.entries(localStorage)))).toEqual(storage);
     expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
-    expect(voices).toEqual([]);
+    // Only the existing lines reused by the Core example may load their recordings; new lines have none.
+    expect(voices.filter(url => !dialogueLines().some(id => url.includes(`/audio/voice/de/${id}.`)))).toEqual([]);
 
     await page.getByRole('link', { name: dialogueUi.de.back }).tap();
     await expect(page.getByRole('button', { name: 'Neu starten' }).or(page.getByRole('button', { name: 'Start fresh' }))).toBeVisible();
@@ -382,4 +388,128 @@ test('the preview save and resume ignore speaker examples, and production carrie
     const content = readFileSync(file, 'utf8');
     for (const marker of markers) expect(content.includes(marker), `${file}: ${marker}`).toBe(false);
   }
+});
+
+/** Track which audio elements are playing, at which volume. */
+async function watchAudio(page) {
+  await page.addInitScript(() => {
+    window.__voices = [];
+    const { play, pause } = HTMLMediaElement.prototype;
+    const playing = new Set();
+    window.__playing = () => [...playing].filter(el => !el.paused && !el.ended && el.src.includes('/voice/')).map(el => el.src.split('/').pop());
+    // Only playback the browser actually started counts (it blocks audio before the first gesture).
+    HTMLMediaElement.prototype.play = function (...args) {
+      return play.apply(this, args).then((result) => {
+        playing.add(this);
+        if (this.src.includes('/voice/')) window.__voices.push([this.src.split('/').pop(), this.volume]);
+        return result;
+      });
+    };
+    HTMLMediaElement.prototype.pause = function (...args) { playing.delete(this); return pause.apply(this, args); };
+  });
+}
+const playing = (page) => page.evaluate(() => window.__playing());
+
+test('reused lines keep their recorded voice, new lines stay silent and audio never advances', async ({ page }) => {
+  await watchAudio(page);
+  await page.goto('/?encounter=core&lang=en');
+  const core = dialogues.core.nodes;
+  await expect(speech(page)).toHaveText('It is warming up. Like everything in here.');
+  // Audio is locked until the first gesture; a tap on the line then plays its recording.
+  await speech(page).click();
+  await expect(bubble(page)).toHaveAttribute('data-voice', 'core-enter.ship-warming');
+  await expect.poll(() => playing(page)).toEqual(['core-enter.ship-warming.mp3']);
+  await continueButton(page).click();
+  // The next line replaces the previous recording; nothing keeps playing underneath.
+  await expect(bubble(page)).toHaveAttribute('data-voice', 'core-enter.voice-look');
+  await expect.poll(() => playing(page)).toEqual(['core-enter.voice-look.mp3']);
+  await continueButton(page).click();
+  await expect(bubble(page)).toHaveAttribute('data-voice', 'core-enter.pip-hum');
+  await page.keyboard.press('2');
+  await expect(speech(page)).toHaveText(core.hum.choices[1].response.en);
+  await expect(bubble(page)).not.toHaveAttribute('data-voice');
+  await expect.poll(() => playing(page)).toEqual([]);
+  // However long a line plays or waits, only explicit input moves on.
+  await page.waitForTimeout(4000);
+  await expect(page.locator('.spoken-choice')).toContainText(core.hum.choices[1].label.en);
+  await continueButton(page).click();
+  await closeButton(page).click();
+  await expect(overlay(page)).toHaveCount(0);
+  expect(await playing(page)).toEqual([]);
+  // New lines never request a recording.
+  expect((await page.evaluate(() => window.__voices)).map(([name]) => name)).toEqual([
+    'core-enter.ship-warming.mp3', 'core-enter.voice-look.mp3', 'core-enter.pip-hum.mp3',
+  ]);
+});
+
+test('muted play and missing recordings neither block nor advance the conversation', async ({ page }) => {
+  await watchAudio(page);
+  await page.goto('/?encounter=core&lang=de');
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.locator('.glimmer-dialog[open] input[type=checkbox]').check();
+  await page.keyboard.press('Escape');
+  await expect(overlay(page)).toBeVisible();
+  await speech(page).click();
+  await expect.poll(() => page.evaluate(() => window.__voices)).toEqual([['core-enter.ship-warming.mp3', 0]]);
+  await page.waitForTimeout(3500);
+  await expect(speech(page)).toHaveText('Es wärmt sich noch auf. Wie alles hier drin.');
+  await continueButton(page, 'de').click();
+  await expect(bubble(page)).toHaveClass(/muted/);
+
+  // A recording that fails to load leaves the text and the controls as they are.
+  await page.route('**/audio/voice/**', route => route.abort());
+  await page.getByRole('button', { name: dialogueUi.de.replay }).click();
+  await speech(page).click();
+  await page.waitForTimeout(1500);
+  await expect(bubble(page)).not.toHaveAttribute('data-voice');
+  await expect(speech(page)).toHaveText('Es wärmt sich noch auf. Wie alles hier drin.');
+  await continueButton(page, 'de').click();
+  await continueButton(page, 'de').click();
+  await expect(speech(page)).toHaveText('Dein Summen ist schief, Schiff. Das ist es sonst nie.');
+  await expect(replies(page)).toHaveCount(dialogues.core.nodes.hum.choices.length);
+});
+
+/** The real bar component that plays the preview's ordinary timed lines (dev build only). */
+const sayTimed = (page, text) => page.evaluate((line) => {
+  const bar = document.querySelector('.instrument-panel').__vueParentComponent.parent.proxy;
+  window.__timed = window.__timed ?? [];
+  bar.say(null, { speaker: 'pip', text: line }, false, () => window.__timed.push(line));
+}, text);
+const timedDone = (page) => page.evaluate(() => window.__timed ?? []);
+
+test('timed lines wait for a conversation and keep their follow-up, but play as before otherwise', async ({ page }) => {
+  await page.goto('/?encounter=deck-pip&lang=en');
+  const pip = dialogues['deck-pip'].nodes;
+  await expectPrompt(page, pip.telescope, 'en');
+  await sayTimed(page, 'First timed line.');
+  await sayTimed(page, 'Second timed line.');
+  // Nothing appears over the conversation, and no callback runs early.
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.glimmer-subs')).toHaveCount(0);
+  expect(await timedDone(page)).toEqual([]);
+  await page.keyboard.press('2');
+  await continueButton(page).click();
+  await closeButton(page).click();
+  await expect(overlay(page)).toHaveCount(0);
+  // Both lines then play in order, each followed by its callback.
+  await expect(page.locator('.glimmer-subs')).toContainText('First timed line.');
+  await expect.poll(() => timedDone(page), { timeout: 10000 }).toEqual(['First timed line.']);
+  await expect(page.locator('.glimmer-subs')).toContainText('Second timed line.');
+  await expect.poll(() => timedDone(page), { timeout: 10000 }).toEqual(['First timed line.', 'Second timed line.']);
+  await expect(page.locator('.glimmer-subs')).toHaveCount(0);
+
+  // Without a conversation a timed line shows at once and a newer one replaces it, as before.
+  await sayTimed(page, 'Third timed line.');
+  await expect(page.locator('.glimmer-subs')).toContainText('Third timed line.');
+  await sayTimed(page, 'Fourth timed line.');
+  await expect(page.locator('.glimmer-subs')).toContainText('Fourth timed line.');
+  await expect(page.locator('.glimmer-subs')).not.toContainText('Third');
+
+  // A conversation started during a timed line appears once the line and its follow-up are done.
+  await page.evaluate(() => document.querySelector('#playtest').__vue_app__._instance.proxy.converse());
+  await expect(page.locator('.glimmer-subs')).toContainText('Fourth timed line.');
+  await expect(overlay(page)).toHaveCount(0);
+  await expect.poll(() => timedDone(page), { timeout: 10000 }).toContain('Fourth timed line.');
+  await expectPrompt(page, pip.telescope, 'en');
+  await expect(page.locator('.glimmer-subs')).toHaveCount(0);
 });
