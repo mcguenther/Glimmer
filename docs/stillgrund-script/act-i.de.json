@@ -1,7 +1,7 @@
 {
   "status": "editorial-draft-not-runtime",
   "language": "de",
-  "source": "Stillgrund Act I revision; approved reply and terminology; arrival and lower-deck dialogue/quest draft pending owner review",
+  "source": "Complete German Act I editorial pass, from arrival through the approved Stillgrund reply; pending owner read-through and playtest",
   "objectives": {
     "stillgrund.sound": "Klang einstellen",
     "stillgrund.sender": "Sender reparieren",
@@ -343,6 +343,182 @@
     "stillgrund.cabinet.echo-ship-end": {
       "speaker": "ship",
       "text": "Den Namen mag ich immer noch. Nur die Lautstärke stelle ich seitdem etwas vorsichtiger ein."
+    },
+    "stillgrund.upper.pip-arrival": {
+      "speaker": "pip",
+      "text": "So, das Oberdeck. Da drüben ist die Werkstatt. Und wenn du erst mal sehen willst, wo wir angekommen sind: Das Aussichtsdeck ist gleich nebenan."
+    },
+    "stillgrund.garden.ranke-arrival": {
+      "speaker": "ranke",
+      "text": "Ich wollte wissen, ob die Laternenblüte näher am Fenster besser wächst. Bisher weiß ich nur, dass ich jedes Mal über dieselbe Sandale stolpere, wenn ich die Gießkanne suche."
+    },
+    "stillgrund.garden.ranke-task": {
+      "speaker": "ranke",
+      "text": "Falls du die Kanne findest, kannst du den kleinen Topf an der Scheibe gleich gießen. Die Sachen daneben wollte ich ohnehin noch wegräumen."
+    },
+    "stillgrund.garden.choice-bloom": {
+      "speaker": "player",
+      "text": "Wozu braucht eine Pflanze denn eine eingebaute Lampe?"
+    },
+    "stillgrund.garden.ranke-bloom": {
+      "speaker": "ranke",
+      "text": "Vielleicht will sie einfach sehen, wo sie hinwächst. Meine jedenfalls macht meist erst dann das Licht an, wenn sie genug Wasser hat."
+    },
+    "stillgrund.garden.choice-sandal": {
+      "speaker": "player",
+      "text": "Hast du auch den Fuß zur Sandale gefunden?"
+    },
+    "stillgrund.garden.ranke-sandal": {
+      "speaker": "ranke",
+      "text": "Nein. Ich warte, bis er sich von selbst meldet."
+    },
+    "stillgrund.garden.choice-search": {
+      "speaker": "player",
+      "text": "Ich schau mal nach der Kanne."
+    },
+    "stillgrund.garden.ranke-can-found": {
+      "speaker": "ranke",
+      "text": "Da ist sie ja. Da müsste noch genug Wasser drin sein."
+    },
+    "stillgrund.garden.ranke-done": {
+      "speaker": "ranke",
+      "text": "Danke fürs Aufräumen. Wenn sich jemand nach der Sandale erkundigt, sag ich Bescheid."
+    },
+    "stillgrund.garden.ranke-gift": {
+      "speaker": "ranke",
+      "text": "Ah, da ist das Licht. Den kleinen Topf kannst du dir ausleihen. Wenn du ihn irgendwo abstellst, wo er nützlich ist, hat sich mein Umräumen heute immerhin für einen von uns gelohnt."
+    },
+    "stillgrund.garden.ranke-return": {
+      "speaker": "ranke",
+      "text": "Der Platz an der Scheibe ist wieder frei. Ich hab schon eine Pflanze im Auge, die ihn ausdrücklich nicht haben will."
+    },
+    "stillgrund.garden.ranke-wrong": {
+      "speaker": "ranke",
+      "text": "Schau dir mal die Erde an. Die bräuchte vor allem ein bisschen Wasser."
+    },
+    "stillgrund.deck.pip-glint": {
+      "speaker": "pip",
+      "text": "Da hinten hat doch gerade etwas gefunkelt. Ich seh's nur, wenn ich mich ein bisschen zur Seite bewege."
+    },
+    "stillgrund.deck.ship-shutters": {
+      "speaker": "ship",
+      "text": "Könnten die Blenden noch unten bleiben? Ich habe heute schon lange genug hinausgeschaut. Eine kleine Lampe in der Ecke wäre in Ordnung."
+    },
+    "stillgrund.deck.pip-garden": {
+      "speaker": "pip",
+      "text": "Vielleicht hat Ranke etwas, das wir hier abstellen können. Im Arboretum leuchtet ja sogar das Grünzeug."
+    },
+    "stillgrund.deck.pip-light": {
+      "speaker": "pip",
+      "text": "Ah, daher kam das Funkeln. Da steckt was zwischen dem Boden und der Wand."
+    },
+    "stillgrund.deck.pip-prism": {
+      "speaker": "pip",
+      "text": "Ein Prisma! Der Rand hat eine Rille. Da war wohl mal ein Rahmen drumherum."
+    },
+    "stillgrund.deck.pip-wrong": {
+      "speaker": "pip",
+      "text": "Damit bekomme ich die Ecke noch nicht hell."
+    },
+    "stillgrund.workshop.flick-intro": {
+      "speaker": "flick",
+      "text": "Ach, willkommen! Wenn du deine Hand ein bisschen stillhältst, kann ich dir einen Hut für den Daumen anpassen."
+    },
+    "stillgrund.workshop.flick-mount": {
+      "speaker": "flick",
+      "text": "Die Linse fehlt. Das Prisma lag zuletzt auf dem Aussichtsdeck, und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
+    },
+    "stillgrund.workshop.pip-potato": {
+      "speaker": "pip",
+      "text": "Hast du schon einen Hut für eine Kartoffel?"
+    },
+    "stillgrund.workshop.flick-potato": {
+      "speaker": "flick",
+      "text": "Noch nicht. Ist das dringend?"
+    },
+    "stillgrund.workshop.flick-clear": {
+      "speaker": "flick",
+      "text": "Wir müssen nachher an das Schaltfeld unter der Fassung. Wenn du mir die Sachen auf der Werkbank zeigst, räume ich sie weg. Den kleinen Zylinder bitte vorsichtig. Der ist fertig."
+    },
+    "stillgrund.workshop.flick-cleared": {
+      "speaker": "flick",
+      "text": "So. Jetzt kommt man an alles ran. Und den Zylinder hab ich in Sicherheit gebracht."
+    },
+    "stillgrund.workshop.flick-prism": {
+      "speaker": "flick",
+      "text": "Das Glas ist heil. Es braucht nur etwas, das es am Rand festhält. Der neue Ring muss nicht aussehen wie der alte. Er muss bloß passen."
+    },
+    "stillgrund.workshop.flick-monocle": {
+      "speaker": "flick",
+      "text": "Der Ring lässt sich abnehmen. Falls Pip einverstanden ist, kannst du ihn bestimmt für etwas anderes verwenden."
+    },
+    "stillgrund.workshop.pip-assemble": {
+      "speaker": "pip",
+      "text": "Klack! Mein Monokel war schon immer vielseitig. Das Glas leg ich weg, bis wir den Ring irgendwann wieder brauchen."
+    },
+    "stillgrund.workshop.pip-missing-prism": {
+      "speaker": "pip",
+      "text": "Der Ring passt, aber das ist noch keine Linse. Da fehlt das Prisma."
+    },
+    "stillgrund.workshop.pip-missing-ring": {
+      "speaker": "pip",
+      "text": "Das Glas rutscht durch. Uns fehlt etwas, das den Rand festhält."
+    },
+    "stillgrund.workshop.flick-other": {
+      "speaker": "flick",
+      "text": "Das passt nicht in die Fassung. Für einen Hut könnte ich es mir allerdings vorstellen."
+    },
+    "stillgrund.workshop.flick-installed": {
+      "speaker": "flick",
+      "text": "Sitzt! Jetzt kannst du unten am Schaltfeld die Leitungen wieder verbinden."
+    },
+    "stillgrund.workshop.flick-power": {
+      "speaker": "flick",
+      "text": "Der Sender hat wieder Strom."
+    },
+    "stillgrund.workshop.ship-need-sound": {
+      "speaker": "ship",
+      "text": "Den Klang müssen wir noch unten im Kern einstellen. Den Sender kannst du so lassen, wie er jetzt ist."
+    },
+    "stillgrund.workshop.pip-return-ready": {
+      "speaker": "pip",
+      "text": "Linse sitzt, Strom ist da, und den Klang haben wir auch eingestellt. Ist noch irgendetwas, Schiff?"
+    },
+    "stillgrund.workshop.ship-confession": {
+      "speaker": "ship",
+      "text": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden. Ich weiß nicht, warum mir das ausgerechnet heute so schwerfällt."
+    },
+    "stillgrund.workshop.pip-goat": {
+      "speaker": "pip",
+      "text": "Dann kann ich die Ziege von meiner Liste streichen. Gut. Ich hatte ohnehin nur einen sehr vagen Verdacht."
+    },
+    "stillgrund.workshop.choice-send": {
+      "speaker": "player",
+      "text": "Möchtest du es jetzt versuchen?"
+    },
+    "stillgrund.workshop.ship-consent": {
+      "speaker": "ship",
+      "text": "Ja. Ich glaube schon. Drück auf Senden, wenn du so weit bist."
+    },
+    "stillgrund.workshop.choice-wait": {
+      "speaker": "player",
+      "text": "Wir können uns noch einen Moment Zeit lassen."
+    },
+    "stillgrund.workshop.ship-wait": {
+      "speaker": "ship",
+      "text": "Danke. Ruf mich einfach, wenn du wieder hier bist."
+    },
+    "stillgrund.workshop.choice-goat": {
+      "speaker": "player",
+      "text": "Wollen wir vorher noch die Ziege fragen?"
+    },
+    "stillgrund.workshop.pip-goat-answer": {
+      "speaker": "pip",
+      "text": "Die wird behaupten, sie hätte die Linse gefressen. Sie streitet immer das Falsche ab."
+    },
+    "stillgrund.workshop.pip-sending": {
+      "speaker": "pip",
+      "text": "Unser Gruß ist unterwegs."
     }
   },
   "scenes": [
@@ -923,12 +1099,405 @@
       "note": "Preserve existing wave comparison/three sliders, visual cues, optional assistance, partial progress. Existing internal IDs song-console/tuning are not renamed by this draft. Player-facing objective Klang einstellen. No history or diary reveal here."
     },
     {
+      "id": "stillgrund.upper-corridor",
+      "location": "upper-corridor",
+      "events": [
+        {
+          "id": "arrival",
+          "trigger": "first entry after lift unlock",
+          "lines": [
+            "stillgrund.upper.pip-arrival"
+          ],
+          "effect": "Open Arboretum, Observation Deck and Workshop entrances immediately. Remain bidirectional regardless of repair order."
+        }
+      ]
+    },
+    {
+      "id": "stillgrund.arboretum",
+      "location": "arboretum",
+      "events": [
+        {
+          "id": "first-visit",
+          "trigger": "first entry",
+          "lines": [
+            "stillgrund.garden.ranke-arrival",
+            "stillgrund.garden.ranke-task"
+          ],
+          "effect": "Make the garden search and relevant interactions available even if the other upper rooms have not been visited."
+        },
+        {
+          "id": "can-found",
+          "trigger": "find watering-can in care search",
+          "lines": [
+            "stillgrund.garden.ranke-can-found"
+          ],
+          "effect": "Place watering-can in case once immediately. Remaining four targets stay available but do not gate watering."
+        },
+        {
+          "id": "search-complete",
+          "trigger": "all five care-search targets found",
+          "lines": [
+            "stillgrund.garden.ranke-done"
+          ],
+          "effect": "Resolve optional remaining tidying without extra inventory rewards. Retain all removals."
+        },
+        {
+          "id": "water-plant",
+          "trigger": "use watering-can on small lantern-bloom pot for the first time",
+          "lines": [
+            "stillgrund.garden.ranke-gift"
+          ],
+          "effect": "Set plant watered, show glow, hand the portable pot over during dialogue and persist departure from garden. No refill task; keep watering-can.",
+          "itemGrants": [
+            {
+              "itemId": "lantern-bloom",
+              "sourceSpeakerId": "ranke",
+              "afterLineId": "stillgrund.garden.ranke-gift",
+              "mode": "dialogue-handover"
+            }
+          ],
+          "prototypeFallback": "If character-to-inventory transfer is unavailable, the line offers the now-glowing pot and the visitor takes it at the plant hotspot. Use either source and commit exactly once."
+        },
+        {
+          "id": "wrong-use",
+          "trigger": "use incompatible item on unwatered plant",
+          "lines": [
+            "stillgrund.garden.ranke-wrong"
+          ],
+          "effect": "Retain item and allow retry."
+        },
+        {
+          "id": "return-after-loan",
+          "trigger": "first reentry after portable pot loan",
+          "lines": [
+            "stillgrund.garden.ranke-return"
+          ],
+          "effect": "Keep emptied pot spot and old removals. Remaining search targets can still be found."
+        }
+      ],
+      "searches": [
+        {
+          "id": "stillgrund.arboretum.care-search",
+          "targets": [
+            {
+              "id": "watering-can",
+              "label": "Gießkanne"
+            },
+            {
+              "id": "trowel",
+              "label": "Kupferkelle"
+            },
+            {
+              "id": "lost-sandal",
+              "label": "Verlorene Sandale"
+            },
+            {
+              "id": "fallen-pear",
+              "label": "Heruntergefallene Birne"
+            },
+            {
+              "id": "goat-bell",
+              "label": "Ziegenglocke"
+            }
+          ],
+          "note": "Only the can is a required find. After the can can be used immediately; other props are filed by Ranke and can be found before or afterwards. The garden gnome remains in place for Act II."
+        }
+      ],
+      "conversations": [
+        {
+          "id": "stillgrund.arboretum.ranke-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "choices": [
+                {
+                  "id": "bloom",
+                  "line": "stillgrund.garden.choice-bloom",
+                  "response": [
+                    "stillgrund.garden.ranke-bloom"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "sandal",
+                  "line": "stillgrund.garden.choice-sandal",
+                  "response": [
+                    "stillgrund.garden.ranke-sandal"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "search",
+                  "line": "stillgrund.garden.choice-search",
+                  "response": [],
+                  "next": null,
+                  "effect": "Open care search"
+                }
+              ]
+            }
+          },
+          "note": "Before watering. Optional; the scene can open the same search directly."
+        }
+      ]
+    },
+    {
+      "id": "stillgrund.observation-deck",
+      "location": "observation-deck",
+      "events": [
+        {
+          "id": "inspect-dark-corner",
+          "trigger": "inspect dark corner before light",
+          "lines": [
+            "stillgrund.deck.pip-glint",
+            "stillgrund.deck.ship-shutters",
+            "stillgrund.deck.pip-garden"
+          ],
+          "effect": "Give location-specific hint. Blinds remain closed. No gate on accepting a light."
+        },
+        {
+          "id": "place-bloom",
+          "trigger": "use lantern-bloom at dark corner",
+          "lines": [
+            "stillgrund.deck.pip-light"
+          ],
+          "effect": "Place portable pot and remove it from case once. Illuminate the corner persistently and expose focusing-prism without prior dialogue or inspection."
+        },
+        {
+          "id": "find-prism",
+          "trigger": "take focusing-prism in lit corner",
+          "lines": [
+            "stillgrund.deck.pip-prism"
+          ],
+          "effect": "Grant prism once. Keep pot and glow, remove prism from room, keep other finds unchanged on revisit."
+        },
+        {
+          "id": "wrong-light",
+          "trigger": "use incompatible item on dark corner before light",
+          "lines": [
+            "stillgrund.deck.pip-wrong"
+          ],
+          "effect": "Retain item."
+        }
+      ],
+      "searches": [
+        {
+          "id": "stillgrund.observation-deck.reveal-prism",
+          "targets": [
+            {
+              "id": "focusing-prism",
+              "label": "Bündelprisma"
+            }
+          ],
+          "note": "One targeted pickup, available only once the bloom lights the corner. No repeat whole-room search."
+        }
+      ]
+    },
+    {
+      "id": "stillgrund.workshop",
+      "location": "workshop",
+      "events": [
+        {
+          "id": "first-visit",
+          "trigger": "first Workshop entry",
+          "lines": [
+            "stillgrund.workshop.flick-intro",
+            "stillgrund.workshop.flick-clear"
+          ],
+          "effect": "Offer an inspectable mount and the workshop search regardless of inventory or sound state. The visible Flick embodiment is separate from the sender."
+        },
+        {
+          "id": "inspect-empty-mount",
+          "trigger": "inspect unfilled mount",
+          "lines": [
+            "stillgrund.workshop.flick-mount",
+            "stillgrund.workshop.pip-potato",
+            "stillgrund.workshop.flick-potato"
+          ],
+          "effect": "Point the player to the Observation Deck. First inspection only plays the exchange; leave a short replayable clue."
+        },
+        {
+          "id": "bench-cleared",
+          "trigger": "find all workshop workbench targets",
+          "lines": [
+            "stillgrund.workshop.flick-cleared"
+          ],
+          "effect": "Persist clear bench and removal patches. Enable installation, no inventory reward."
+        },
+        {
+          "id": "show-prism",
+          "trigger": "show carried focusing-prism to Flick",
+          "lines": [
+            "stillgrund.workshop.flick-prism"
+          ],
+          "effect": "Retain prism. No prerequisite on seeing the bench, and no gate on combining."
+        },
+        {
+          "id": "show-monocle",
+          "trigger": "show carried monocle to Flick",
+          "lines": [
+            "stillgrund.workshop.flick-monocle"
+          ],
+          "effect": "Retain monocle; optional hint."
+        },
+        {
+          "id": "assemble-lens",
+          "trigger": "combine focusing-prism and monocle in case anywhere",
+          "lines": [
+            "stillgrund.workshop.pip-assemble"
+          ],
+          "effect": "Use existing recipe to replace parts with resonance-lens once. Available without any Flick conversation."
+        },
+        {
+          "id": "wrong-mount-ring",
+          "trigger": "apply monocle to a clear mount",
+          "lines": [
+            "stillgrund.workshop.pip-missing-prism"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "wrong-mount-prism",
+          "trigger": "apply prism to a clear mount",
+          "lines": [
+            "stillgrund.workshop.pip-missing-ring"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "wrong-mount-other",
+          "trigger": "apply any other incompatible item to clear mount",
+          "lines": [
+            "stillgrund.workshop.flick-other"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "install-lens",
+          "trigger": "apply assembled lens to clear mount",
+          "lines": [
+            "stillgrund.workshop.flick-installed"
+          ],
+          "effect": "Remove lens from case, show it in the mount and enable existing conduit puzzle permanently."
+        },
+        {
+          "id": "sender-powered",
+          "trigger": "complete conduit puzzle after lens installed with sound unfinished",
+          "lines": [
+            "stillgrund.workshop.flick-power",
+            "stillgrund.workshop.ship-need-sound"
+          ],
+          "effect": "Set sender-ready; leave other progress intact and direct player back to Core."
+        },
+        {
+          "id": "sender-powered-sound-ready",
+          "trigger": "complete conduit puzzle with sound already ready",
+          "lines": [
+            "stillgrund.workshop.flick-power"
+          ],
+          "effect": "Set sender-ready and enable the before-sending conversation."
+        },
+        {
+          "id": "before-sending",
+          "trigger": "first inspect/talk at ready sender while both repair flags present",
+          "lines": [
+            "stillgrund.workshop.pip-return-ready",
+            "stillgrund.workshop.ship-confession",
+            "stillgrund.workshop.pip-goat"
+          ],
+          "effect": "Record confession and offer choice menu. Never rewrite historical memories here. If deferred, return to choices without repeating confession."
+        },
+        {
+          "id": "send",
+          "trigger": "explicitly activate Send after both repair flags and ship's consent",
+          "lines": [
+            "stillgrund.workshop.pip-sending"
+          ],
+          "effect": "Transmit player's greeting only once and start reply event. If revisiting after send, allow reading recorded reply rather than sending or granting progress again."
+        }
+      ],
+      "searches": [
+        {
+          "id": "stillgrund.workshop.clear-bench",
+          "targets": [
+            {
+              "id": "tiny-top-hat",
+              "label": "Winziger Zylinder"
+            },
+            {
+              "id": "coil-spring",
+              "label": "Spiralfeder"
+            },
+            {
+              "id": "magnifying-visor",
+              "label": "Lupenbrille"
+            },
+            {
+              "id": "oil-can",
+              "label": "Ölkännchen"
+            },
+            {
+              "id": "spanner",
+              "label": "Schraubenschlüssel"
+            },
+            {
+              "id": "measuring-tape",
+              "label": "Maßband"
+            },
+            {
+              "id": "soldering-iron",
+              "label": "Lötkolben"
+            }
+          ],
+          "note": "Flick sorts props and tools after finding them. Actual art grouping and removal patch overlaps need playtest. Reserve blueprint-roll for Act II."
+        }
+      ],
+      "conversations": [
+        {
+          "id": "stillgrund.workshop.ready-to-send-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "choices": [
+                {
+                  "id": "send",
+                  "line": "stillgrund.workshop.choice-send",
+                  "response": [
+                    "stillgrund.workshop.ship-consent"
+                  ],
+                  "next": null,
+                  "effect": "Set consent; enable explicit Send control only."
+                },
+                {
+                  "id": "wait",
+                  "line": "stillgrund.workshop.choice-wait",
+                  "response": [
+                    "stillgrund.workshop.ship-wait"
+                  ],
+                  "next": null,
+                  "effect": "Close menu; both repairs remain complete. Return to this menu from sender with no penalty."
+                },
+                {
+                  "id": "goat",
+                  "line": "stillgrund.workshop.choice-goat",
+                  "response": [
+                    "stillgrund.workshop.pip-goat-answer"
+                  ],
+                  "next": "questions"
+                }
+              ]
+            }
+          },
+          "note": "Available when both repairs are ready, confession heard, and player has not sent. All paths allow consent later. No gameplay clock."
+        }
+      ]
+    },
+    {
       "id": "stillgrund.act1.cliffhanger",
       "location": "workshop",
       "events": [
         {
           "id": "reply",
-          "trigger": "both repair paths completed, ship consents and player sends greeting",
+          "trigger": "after stillgrund.workshop event send",
           "lines": [
             "stillgrund.act1.reply",
             "stillgrund.act1.pip-surprise",
@@ -937,7 +1506,7 @@
           "speakerDisplayOverrides": {
             "tamu": "Stimme aus Stillgrund"
           },
-          "effect": "Persist reply; set investigation goal; do not identify Tamu or end mission."
+          "effect": "Persist reply and reactions. For isolated Act I playtest end here with the reply available to reread; full adventure can activate the Act II investigation later. Keep Tamu unidentified."
         }
       ]
     }
@@ -1012,16 +1581,15 @@
     },
     {
       "id": "stillgrund.expansion.ranke-gift",
-      "status": "optional-not-implemented",
+      "status": "drafted-not-implemented",
       "anchor": {
-        "proposedLocation": "arboretum",
-        "proposedBeat": "I-07",
-        "futureAnchor": "Replace with actual Ranke event ID once drafted"
+        "sceneId": "stillgrund.arboretum",
+        "eventId": "water-plant"
       },
       "title": "Ranke überreicht eine Laternenblüte",
       "reason": "Wenn wir der Pflanze beim Wachsen helfen, kann Ranke aus Dank oder zur Unterstützung der Reparatur eine Blüte schenken.",
-      "design": "Nach Gießhandlung und kurzem Gespräch gibt Ranke dem Spieler eine Laternenblüte. Kein zusätzliches einzelnes Suchziel nur zum Erwerb nötig. Als Alternative zur unmittelbaren Abholung an der Pflanze prüfen; keine doppelte Belohnung.",
-      "workbench": "Bei künftigem Gießereignis mit Gegenstandsübergabe verknüpfen.",
+      "design": "Ranke überreicht den leuchtenden Topf nach dem Gießen im Gespräch. Bei einem frühen Test ohne #20 darf man den Topf stattdessen nach der Leihzusage am Pflanzplatz aufnehmen. Genau eine Quelle freischalten.",
+      "workbench": "Gegenstandsübergabe und mögliche Testvariante am Gießereignis anzeigen.",
       "issues": [
         20
       ]
