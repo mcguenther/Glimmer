@@ -8,7 +8,7 @@ Existing characterization and speaker IDs are grounded in the earlier story disc
 
 ## How to use the cards
 
-- **Write German first.** Distinguish the voices through sentence rhythm, idiom, interests, attention and reactions; do not make all speakers dry or terse. Longer, ordinary exchanges are welcome. Reserve a very short line for a punchline, a vulnerable interruption or the cryptic A6 greeting. Translate intent naturally into EN later; both languages are required for playable content.
+- **Write German only during the creative script phase.** Distinguish the voices through sentence rhythm, idiom, interests, attention and reactions; do not make all speakers dry or terse. Longer, ordinary exchanges are welcome. Reserve a very short line for a punchline, a vulnerable interruption or the cryptic A6 greeting. Translate intent naturally into EN later; both languages are required for playable content.
 - Let humour arise from personalities, local circumstances and occasional absurd details. Do not constantly make jokes, explain the theme of autonomy or comment on the player's use of hints. The visitor is silent outside explicit selected dialogue options; optional silly choices can lead back to the same selection; no forced personality or negative evaluation of assistance.
 - Each card has one stable **speaker ID** for reference. `ship`, `pip`, `small-voice` are already used by the manifest; all additional IDs are proposed. Use a single character card per actual narrative voice. New display names in EN and final vocal performance remain for review.
 - Keep facts a character privately knows separate from what the player has established. Use the knowledge boundaries below and the beat IDs A1–C3 in the story flow. A character can decline to speculate, but should not conveniently forget facts just to preserve a puzzle.
@@ -176,9 +176,11 @@ Existing characterization and speaker IDs are grounded in the earlier story disc
 
 **Information boundary:** knows the former visits, council dispute, pact, memory deletion and release arrangement. He recognizes the ship's song and can legitimately issue a fresh invitation to release the record in its metadata. He does not casually explain the past in the first acknowledgement; time and space to decide whether to read are part of respecting the ship. C3 can talk openly, after the ship reads its own record. He need not claim every Stillsänger shares his opinion, and does not dictate the ship's emotions.
 
-**Example (A6, currently preferred wording):**
+**Example (A6, fixed opening; brief continuation pending owner choice):**
 
-> „Schön, dass du wieder da bist. Diesmal waren wir dran.“
+> „Schön, dass du wieder da bist.“
+
+See the [six alternatives](STILLGRUND-ACT-I-REVISION.md#5-a6--reply-alternatives-for-owner-choice).
 
 **Example (C3, after recognition):**
 
