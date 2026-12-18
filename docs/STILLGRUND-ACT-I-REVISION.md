@@ -1,6 +1,6 @@
 # Stillgrund — Act I adventure revision
 
-**Review proposal · updated 2026-12-18 following owner feedback · no implementation dispatch**
+**Complete creative draft · updated 2026-12-18 · pending read-through and playtest**
 
 References: [#17](https://github.com/mcguenther/Glimmer/issues/17), [story flow and Windturm backstory](STILLGRUND-STORY-FLOW.md), [character cards](STILLGRUND-CHARACTERS.md), P5.2 [fixture](../tools/playtest-p1/fixture.json), [owner requirements](REQUIREMENTS.md). This is a revised creative design for Act I, not an instruction to rewrite the current experiment. Do not start implementation, generate assets, change main or deploy. The running minimal multiple-choice prototype and the blocked #18 remain separate.
 
@@ -91,46 +91,29 @@ Use the fork on the cleared console. It stays installed. Keep the existing wave/
 
 An optional existing pairing with Pip's monocle can reveal the fork's engraving; not mandatory if the player already knows where it belongs. After calibration, Pip reports that Register noticed a rattling object in the Cabinet. On a voluntary return, the optional vibrating `music-box-key` is available as a single contextual find (not a repeat of the catalogue list). It cues the unrelated `shard.name` anecdote about the overly loud greeting two hundred years ago and origin of the ship's name. Register retains the key; no new inventory dependency. Prior finds remain removed and the moment can be replayed. The lift, sender and Act II do not depend on the detour. **Optional richer revisit:** resonance unlatches a movable sorting shelf, drawers open and remaining curiosities slide into a collecting tray. Register asks for help with a fresh themed Wimmelbild including the winding key. A second artwork/target layout could show the shifted shelf, newly visible objects and changed positions. Keep the same logical room and prior removals/loans; no new gates or repeated rewards. The current compact echo is the fallback. See the `stillgrund.expansion.cabinet-resonance` opportunity in the [script draft](stillgrund-script/act-i.de.json) and #21. Not authorized for asset generation.
 
-### I-06 — Sender path: inspect the Workshop and Observation Deck
+### I-06 — Explore the upper deck
 
-The lift accesses all three upper rooms. The visitor can inspect the sender in the Workshop before obtaining the needed parts, or come to the Observation Deck or Arboretum first. Flick's visible reader is a local conversation/inspection target. It is engrossed in miniature hats, not routine repairs.
+Once the lift is unlocked, all three upper rooms are accessible. Workshop-first exposes the empty mount and Flick's clue to the Observation Deck. Observation-Deck-first reveals the glint and the need for local light. Garden-first can yield the portable bloom before either clue. Existing blinding/glow artwork and exact navigation targets need visual review. Use the same logical rooms when their states change.
 
-The sender visibly has an empty mount; the focusing prism and supporting ring are missing. Flick can point towards the deck where the ship last worked on the prism. The ship lowered the shutters because looking at the planet made it uneasy; it downplays this as glare. The player sees a reflection in a genuinely dark part of the Observation Deck. The ship consents to a small local light and mentions that Ranke knows about portable lights. Do not require the player to inspect one specific spot before accepting a sensible item use.
+### I-07 — Ranke's light and the dark corner
 
-Both Wimmelbilder and tools can coexist here:
-- Flick may reasonably request help finishing its pile of misplaced props/tools before it can examine the mount or the visitor's find. Use a short themed workshop search (e.g. `tiny-top-hat`, `oil-can`, `spanner`, `measuring-tape`, `sorry-card`), not necessarily the same mandatory list if the current art/obstruction differs.
-- On the Observation Deck, illumination can reveal a smaller search grouping (prism plus a few actually relevant scattered things in the illuminated area) or directly reveal the prism. Check mask positions, do not claim distant items are in the dark region. Not every scene needs a full mandatory list; the other required searches supply the Wimmelbild core.
+Ranke moved its pots to observe growth near the window. Find the watering can, copper trowel, sandal, fallen pear and goat bell among the existing painted targets. The watering can is granted on its own find and can be used immediately. The other four objects finish Ranke's tidying voluntarily and do not gate the transmitter. Preserve any unfinished list for later. Leave the gnome available for Act II.
 
-### I-07 — Ranke's light and a real plant-care action (Arboretum)
+Water the small pot at the window. It lights up and Ranke loans it after the line in the [German script](stillgrund-script/act-i.de.json). A preview without #20 can use one direct pickup after the same offer. Both paths describe the same physical item, so use one grant source. The can needs no refill and stays available. Keep the empty plant spot on reentry.
 
-Ranke is rearranging the care station and has trouble locating a few things. Integrate a contextual Wimmelbild task (roughly 4–6 existing painted items; watering can, trowel, some fallen/lost objects such as pear and sandal, if appropriate to the visible scene). The reason is to put away what has accumulated near the bed, find the actual gardening tools and get the portable light ready. Not a requirement to find every decoration, and the garden gnome remains available for B4. Actual search grouping should be reviewed against existing art; prototype asset reuse only.
+The ship has lowered the shutters and prefers them closed for now. Inspecting the glint gives a clue to Ranke. The player can also place the bloom in the corner directly. The pot leaves the case and remains in the scene. The light reveals the actual `focusing-prism`, which is a single targeted pickup and remains removed. Both changes are visible after reentry. This deliberate single-clue action complements the longer searches elsewhere.
 
-> **Ranke:** „Ich habe ein paar sehr schöne Laternenblüten. Bei der hier müsste ich allerdings noch ein bisschen nachhelfen, bevor sie dir draußen nützt. Die Erde ist in der neuen Ecke ziemlich trocken geworden. Wenn du irgendwo meine Gießkanne siehst, darfst du sie gerne gleich mitnehmen; ich stecke hier gerade mitten in der Bewässerungsanlage.“
+### I-08 — Flick's workbench and the sender
 
-- Locate the existing `watering-can`; it becomes a retained carryable tool.
-- Use it at the plant/care target; bloom lights up and can be collected once Ranke agrees, or Ranke can explicitly hand over a bloom during the following dialogue (optional alternative, #20). Do not grant both. No unnecessary fill-the-can subtask for the first experiment. Other search objects go to care, not to the player's case.
-- Carry `lantern-bloom` to the Observation Deck and place it in the dark corner. It illuminates the prism permanently; find/take `focusing-prism` (possibly with the small context search described above). Keep the glow and removal patches on reentry.
-- The original plant stays unharmed; the bloom is a loaned light, not a destroyed sentient plant. If watering turns out to be a redundant errand, keep the cross-room bloom-to-prism use and simplify, rather than dropping the hidden-object portion.
+Flick's taken over the bench for miniature hats. Take stock of the tiny top hat, coil spring, magnifying visor, oil can, spanner, measuring tape and soldering iron to help clear the workbench. The search can be completed independently of the prism and tone calibration. Reserve the blueprint roll for Act II. Seven is a first draft based on existing painted assets. Check masks, visibility and proximity to the workbench.
 
-### I-08 — Assemble and restore the sender (Workshop)
+Show the prism to Flick for the detachable-rim clue, or combine it directly with Pip's monocle in the case. Showing retains the item. The existing lens recipe consumes both parts into the assembled lens. Fit it to the cleared sender, then solve the existing conduit puzzle. Keep all previously cleared props, the mounted lens and circuit progress on reentry. If calibration is pending, Flick and the ship direct the visitor back to Core. If calibration is done, the ready sender can be inspected immediately.
 
-Flick can have a separate conversation and be shown the prism directly via the case (non-consuming use). It recognizes the part and provides a useful clue.
+### I-09 — The ship chooses to send
 
-> **Flick:** „Ja, genau das ist es. Ich habe die Fassung damals so gebaut, dass man sie abnehmen konnte. Ich fürchte nur, die ist nirgends zu sehen. Wenn du etwas Ringförmiges findest, könnte es trotzdem gehen. Der Durchmesser ist nämlich gar nicht so ungewöhnlich.“
+Both repair flags converge on the first interaction with the ready sender. The ship admits it dismantled the lens to delay its greeting and could not explain its own reluctance. Keep the fuller historical reasons, the pact and Tamu for later acts. Pip drops its goat suspicion. From the optional responses, offer to wait (leave the menu and come back freely), suggest asking the goat (a joke and return to choices), or ask whether the ship wants to try. The ship gives consent. Only explicit visitor activation of the visible Send control starts the transmission.
 
-Flick's tip should not spell out the monocle solution by default; Pip can offer a more specific optional hint. A clever player can directly combine the prism and monocle in the case without showing it first. Pip permits borrowing the detachable rim. Preserve existing lens recipe, mount it and solve the existing conduit/power puzzle. The original frame of the disassembled lens is not an extra fetch. The lens stays mounted. If the Klangkonsole has not yet been calibrated, the remaining task points back downstairs.
-
-### I-09 — The ship consents, then the mysterious reply
-
-Both technical paths must be ready: calibration and power/restored lens. The ship's current self-sabotage is resolved in a natural conversation. It admits it dismantled the lens to delay the greeting. It does not understand why this particular welcome felt so overwhelming. No memory, Tamu, Windturm, council dispute or deletion spoilers.
-
-> **Pip:** „Das ist mir alles etwas unheimlich. Die Stimmgabel war im Kabinett, das Prisma lag in der dunklen Ecke auf dem Aussichtsdeck, und vom Rahmen fehlt jede Spur. Ich glaube, irgendjemand wollte ganz bewusst verhindern, dass wir diesen Gruß senden.“
->
-> **Schiff:** „Pip, ich habe die Linse auseinandergebaut. Ich hatte mir vorgenommen, sie noch einmal ordentlich zu prüfen, und dann habe ich das Prüfen irgendwie immer weiter aufgeschoben. Wenn sie nicht fertig war, konnte ich den Gruß auch nicht senden. Warum mir das ausgerechnet heute so schwerfällt, weiß ich selbst nicht.“
->
-> **Pip:** „Dann kann ich zumindest die Ziege von meiner Liste streichen. Es war eine ziemlich schlechte Liste, wenn ich ehrlich bin.“
-
-Optional brief numbered choice (selected visitor reply only): listen again, offer to wait until the ship is ready, or suggest the goat as an expert (funny reaction and same list). Do not duplicate the long supportive conversation from B1. The ship chooses to send. The visitor explicitly activates the sender; completing either puzzle does not send automatically. Show the outgoing song and the incoming reply as visual/text cues independent of voice or sound. End on the short greeting in section 5 and a surprised response, not mission completion.
+Show both outgoing greeting and incoming reply with visual/text cues. Retain the approved reply and short reactions. An Act-I-only review ends here with the reply available to reread. The full adventure can activate the investigation from the same event later.
 
 ## 4. Dependency and Wimmelbild overview
 
@@ -148,7 +131,7 @@ flowchart TD
   Core --> Sound[Insert fork and calibrate Klangkonsole]
   Fork --> Sound
   Magnet --> Lift[Retrieve service key; use on lift]
-  Lift --> Garden[Ranke: garden search and watering]
+  Lift --> Garden[Ranke: find watering can, water, borrow bloom]
   Lift --> Deck[Inspect dark corner]
   Lift --> Workshop[Inspect / clear sender with Flick]
   Garden --> Light[Place lantern bloom on deck]
@@ -169,12 +152,12 @@ flowchart TD
 | --- | --- | --- |
 | Arrival vestibule | Four targets: Pip's scattered kit, mini tutorial | Cell revealed and installed on Pip; scanner ready; hatch opens |
 | Lower corridor | No mandatory search | Ship welcomes and establishes both goals |
-| Cabinet | 5–7 missing objects in Register's catalogue | Fork, monocle, magnet loaned; lookup/clues |
+| Cabinet | Six missing objects in Register's catalogue | Fork, monocle, magnet loaned through dialogue |
 | Core | Short meaningful clearing of the console area | Access to reference slot and calibration |
 | Lift | Direct targeted action, no obligatory Wimmelbild here | Magnet retrieves key, key unlocks passage |
-| Arboretum | Several misplaced garden/care items | Watering can and use; portable bloom |
-| Observation Deck | Optional or small contextual search after local illumination | Prism uncovered |
-| Workshop | Themed hats/tools or clearing actual physical working area | Hint from Flick and accessible sender |
+| Arboretum | Five targets, four optional after the can becomes available | Water plant, borrow portable bloom from Ranke |
+| Observation Deck | One targeted pickup after local illumination | Place bloom, take prism |
+| Workshop | Seven themed workbench targets | Combine lens, install, reconnect power |
 
 Numbers are experimental active-list sizes, not a lowering of the 10–12 painted-item production requirement. Production artwork needs coherent grouping at both scales, meaningful search variety, and preserved finds; do not count inactive painted clutter as the sole answer to the Wimmelbild pacing question. Aim for more than merely finding one key per room. Exact target lists and whether some rewards appear on individual find vs. upon a completed motivated search are review topics.
 
@@ -186,11 +169,20 @@ Numbers are experimental active-list sizes, not a lowering of the 10–12 painte
 
 Owner selected alternative 1 on 2026-12-18. Keep the delivery brief and cryptic; do not identify Tamu. The line and short surprised reactions are in [the German script draft](stillgrund-script/act-i.de.json). Do not explain the old pact yet.
 
-## 6. Production and sequencing review
+## 6. First Act I playtest scope
 
-- Creative next work: Review the drafted German intro and tutorial; then establish actual German dialogue and exact search/item lists for the lower deck and upper path. Keep future scripts in [the structured draft](stillgrund-script/README.md) until migration into the shared game/workbench source. Check motivations, physical placement, allowed alternative orders and clue quality. Draft the two corridor layouts and review a single provisional arrival concept before additional generation. Reserve all B2/B4/B5 evidence for Act II.
-- The first technical slice specific to this revision should be **small**: tutorial search with one item-on-target action plus the existing lower room entrances, or test a simple isolated magnet/lift puzzle using placeholder markers. Do not combine a wholesale new Act I, all character dialogue and new art into one initial dispatch. Existing choice prototype can be reviewed independently first. #18 remains blocked and its original technical scope is not silently replaced.
-- Once interaction and layout are demonstrated, validate both repair orders and deliberately motivated Wimmelbild lists, then integrate consent/explicit send and the chosen reply. Owner review before widening into Act II. Existing release item-count/layout/replay requirements remain binding until explicitly renegotiated; no uncontrolled scope increase.
-- Reuse the initial P5.2 geometry as reference, existing room sprites, fork/monocle/lodestone, watering can, bloom, prism and panels. No new portrait or planet level needed. Plan separate lower/upper corridor final art, existing room variations and new target masks only after the layout and puzzles are approved. Artwork quality is not inferred from placeholder positions.
+The German editorial draft now covers all beats from Pip's entrance through the first reply. Its events and asset references were checked as authoring data. The proposed flow still needs a read-through and a human playtest.
 
-**Verification:** this is a paper design based on the referenced prototype, not an implementation. The exact tutorial and lift props, active lists, geometry, target bounds, remaining dialogue and artwork still require review. No new game tests, media generation, localisation or code performed; no production/other branch change.
+| Route to exercise | Expected outcome |
+| --- | --- |
+| Cabinet → tune Core → lift → start upstairs at the Arboretum | Direct flower use on the deck, direct lens assembly allowed, consent available once sender has power. |
+| Core-first → Cabinet → lift → start upstairs in Workshop → complete sender before tuning | Early clearing stays complete. Sender remains powered and lens remains installed while the player goes back downstairs. Return to Workshop to ask the ship and send. |
+| Upper deck starts at Observation Deck | Glint and closed shutters point to Ranke. Lamp can also be placed without the initial inspection. |
+| Leave a search or revisit after an item pickup | Found items and room state persist. The four remaining Arboretum targets do not block watering or transmit readiness. Item handovers occur once. |
+| Wait at consent and come back, or choose the goat joke | The player may leave and return with the same repairs complete. Only consent followed by Send gives the reply. |
+
+For a narrow first implementation review, use an isolated upper-deck slice with the lift already active and the monocle available from an explicitly identified test entry. Ask whether players discover the light-to-prism-to-lens chain, understand what they can do independently, and recognize the reply as a surprise. The prepared state is only for that slice. Use a fresh start for overall clarity tests when the tutorial and lower deck are also playable. Existing case UI, fixture assets and panels are the economical first choice. For the bloom, one pickup after Ranke's line is enough until #20 is available. If art placement or a local cue is unclear, record it for human review rather than commissioning a full second room.
+
+Future room variants (#21), bigger searches, both corridor illustrations, final voicing and localization stay subject to review. Stop the Act I trial after the reply. #18 remains separately gated and does not become an Act I implementation ticket.
+
+**Verification limits:** review of design, line references, and proposed search IDs only. Timing, on-screen placement, input, and persistence still require playtesting. The visual state cues and exact grouping of existing targets are proposed.
