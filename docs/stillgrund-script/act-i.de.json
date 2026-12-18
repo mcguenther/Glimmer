@@ -503,7 +503,28 @@
             "stillgrund.cabinet.pip-loans",
             "stillgrund.cabinet.register-loans"
           ],
-          "effect": "Grant tuning-fork, monocle and lodestone once; other found objects are filed by Register. Persist removal patches and loans; do not require inspecting the Core or lift first."
+          "effect": "After catalogue search, Register explicitly hands over the loaned tools during dialogue, once per item. Other found objects are filed by Register. Persist removal patches and loans; do not require inspecting the Core or lift first.",
+          "itemGrants": [
+            {
+              "itemId": "tuning-fork",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.register-complete",
+              "mode": "dialogue-handover"
+            },
+            {
+              "itemId": "monocle",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.register-loans",
+              "mode": "dialogue-handover"
+            },
+            {
+              "itemId": "lodestone",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.register-loans",
+              "mode": "dialogue-handover"
+            }
+          ],
+          "note": "Proposed event annotations only (#20). The item grant belongs to this dialogue event, not also to search completion; one acquisition per physical item. Reuse acquisition animation with NPC origin if possible, otherwise existing fallback. Grant independent of animation execution and safe on replay/reload."
         },
         {
           "id": "return",
@@ -610,12 +631,8 @@
               "label": "Fossile Muschel"
             }
           ],
-          "completionReward": [
-            "tuning-fork",
-            "lodestone",
-            "monocle"
-          ],
-          "note": "Actual painted item IDs; six targets, all removals persist. Three appear in case as loans after completion; query/map/inspection of item positions and overlap still required."
+          "note": "Actual painted item IDs; six targets, all removals persist. Three appear in case as loans through the dialogue event catalogue-complete, not as a separate automatic search reward; actual placement and overlap require review.",
+          "onCompleteEventId": "catalogue-complete"
         },
         {
           "id": "stillgrund.cabinet.echo",
@@ -922,6 +939,91 @@
           },
           "effect": "Persist reply; set investigation goal; do not identify Tamu or end mission."
         }
+      ]
+    }
+  ],
+  "editorialOpportunities": [
+    {
+      "id": "stillgrund.expansion.cabinet-catalogue",
+      "status": "optional-not-implemented",
+      "anchor": {
+        "sceneId": "stillgrund.cabinet",
+        "searchId": "stillgrund.cabinet.catalogue"
+      },
+      "title": "Bestandsaufnahme ausbauen",
+      "reason": "Register hat eine umfangreiche Sammlung, deshalb kann seine Inventur glaubwürdig mehr als sechs Stücke umfassen.",
+      "design": "Aktuelle sechs Funde als spielbaren Ausschnitt behandeln. Für reguläre Wimmelbilder auf etwa 8–12 aktive Funde zielen; bei guter Bildkomposition auch 12–16 oder mehr. Weitere unkritische Stücke bzw. neu gemalte Alltagskuriositäten ergänzen. Überlappungen und schrittweise freigelegte Dinge nur nach Prüfung der Masken und der Erkennbarkeit. Den Aufziehschlüssel und die späteren Beweise nicht vorzeitig einsammeln.",
+      "workbench": "An der Inventur eine Ausbau-Notiz mit aktueller Suchliste, weiteren möglichen Funden und Zielumfang anzeigen.",
+      "issues": [
+        21
+      ]
+    },
+    {
+      "id": "stillgrund.expansion.core-search",
+      "status": "optional-not-implemented",
+      "anchor": {
+        "sceneId": "stillgrund.core",
+        "searchId": "stillgrund.core.clear-console"
+      },
+      "title": "Größere Aufräumaktion im Kern",
+      "reason": "Das Schiff hat bei der Vorbereitung seine persönlichen Andenken und Unterlagen auf der Arbeitsfläche verteilt; Pip möchte einen freien Zugang zur Klangkonsole schaffen.",
+      "design": "Die drei vorhandenen Ziele sind der erste Prototyp. Zusätzliche vorhandene neutralere Gegenstände zur Prüfung: toy-rocket, polishing-cloth, beach-pebble; bei passenden Bildpositionen auch childs-drawing oder old-name-plate, sofern keine spätere Geschichte vorweggenommen wird. Später neue Gegenstände dazumalen oder teilweise verdecken. Den thank-you-letter für Akt II und die nicht zu diesem Ablauf gehörende mounting-ring nicht freigeben. Nicht behaupten, Gegenstände weit entfernt von der Klappe blockierten sie physisch; die Motivation ist die gesamte Arbeitsfläche.",
+      "workbench": "Am Suchereignis Ausbaupotential mit den Kandidaten und reservierten Objekten anzeigen.",
+      "issues": [
+        21
+      ]
+    },
+    {
+      "id": "stillgrund.expansion.cabinet-resonance",
+      "status": "optional-not-implemented",
+      "anchor": {
+        "sceneId": "stillgrund.cabinet",
+        "eventId": "echo-visit",
+        "searchId": "stillgrund.cabinet.echo",
+        "triggerSceneId": "stillgrund.core",
+        "triggerEventId": "sound-ready"
+      },
+      "title": "Kabinett nach der Resonanz — zweite Raumfassung",
+      "reason": "Das Einstellen des Klangs hat die Arretierung eines beweglichen Sortierregals zum Vibrieren gebracht. Das Regal ist ein kleines Stück gerollt, einige Schubladen sind aufgegangen, lose Kuriositäten sind in eine Auffangschale gerutscht. Nichts ist kaputt.",
+      "design": "Bei freiwilliger Rückkehr erscheint eine erkennbare zweite Bildfassung desselben Kabinetts: verschobene Regalelemente, offene Fächer, neue sichtbare Gegenstände. Mögliches zweites Wimmelbild mit mehreren bisher nicht gefundenen bzw. neu freigelegten Dingen; darunter der Aufziehschlüssel. Nach der Suche kann er die bekannte optionale Namensgeschichte auslösen. Keine Wiederholung der zuvor gefundenen sechs Objekte oder doppelten Leihgaben; keine Veränderung der Beweiszugänge zu Akt II. Der kompakte Einzelfund bleibt die günstige Alternative. Die Abweichung ist rein optional und blockiert die zwei Reparaturpfade nicht.",
+      "conceptDialogue": [
+        {
+          "speaker": "register",
+          "text": "Seit du im Kern den Klang eingestellt hast, ist mein Sortierregal ein Stück weitergerollt. Ein paar Schubladen sind aufgegangen. Zum Glück lagen darunter meine Auffangschalen."
+        },
+        {
+          "speaker": "pip",
+          "text": "Dann hast du jetzt ein drittes Ordnungssystem."
+        },
+        {
+          "speaker": "register",
+          "text": "Ja. Nach dem Ort, an dem die Dinge gelandet sind."
+        },
+        {
+          "speaker": "register",
+          "text": "Wenn du mir beim Einsortieren hilfst, können wir mal sehen, was da alles zum Vorschein gekommen ist."
+        }
+      ],
+      "workbench": "An der Rückkehr zur selben room ID zwei Zustände mit Auslöser, Vorher/Nachher-Bildplatzhalter und jeweiliger Suchliste zeigen; die erweiterte zweite Fassung als ungebaut markieren. Verzweigung für beide sound-ready Ereignisse; kein zweites physisches Kabinett.",
+      "issues": [
+        21,
+        14
+      ]
+    },
+    {
+      "id": "stillgrund.expansion.ranke-gift",
+      "status": "optional-not-implemented",
+      "anchor": {
+        "proposedLocation": "arboretum",
+        "proposedBeat": "I-07",
+        "futureAnchor": "Replace with actual Ranke event ID once drafted"
+      },
+      "title": "Ranke überreicht eine Laternenblüte",
+      "reason": "Wenn wir der Pflanze beim Wachsen helfen, kann Ranke aus Dank oder zur Unterstützung der Reparatur eine Blüte schenken.",
+      "design": "Nach Gießhandlung und kurzem Gespräch gibt Ranke dem Spieler eine Laternenblüte. Kein zusätzliches einzelnes Suchziel nur zum Erwerb nötig. Als Alternative zur unmittelbaren Abholung an der Pflanze prüfen; keine doppelte Belohnung.",
+      "workbench": "Bei künftigem Gießereignis mit Gegenstandsübergabe verknüpfen.",
+      "issues": [
+        20
       ]
     }
   ]
