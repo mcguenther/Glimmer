@@ -1,0 +1,250 @@
+{
+  "status": "editorial-draft-not-runtime",
+  "language": "de",
+  "source": "Stillgrund Act I revision; approved reply and terminology; other dialogue pending owner review",
+  "objectives": {
+    "stillgrund.sound": "Klang einstellen",
+    "stillgrund.sender": "Sender reparieren"
+  },
+  "lines": {
+    "stillgrund.opening.pip-welcome": {
+      "speaker": "pip",
+      "text": "Da bist du ja! Schön, dass du dich auf unseren Aufruf gemeldet hast. Alle anderen sind offenbar gerade mit ihren Hobbys beschäftigt."
+    },
+    "stillgrund.opening.pip-mission": {
+      "speaker": "pip",
+      "text": "Unser Schiff hat ein Signal von einem fernen Planeten empfangen und möchte darauf antworten. Allerdings gibt es da ein paar technische Schwierigkeiten. Genau mein Spezialgebiet!"
+    },
+    "stillgrund.opening.pip-scanner": {
+      "speaker": "pip",
+      "text": "Ich müsste dich eigentlich noch an Bord anmelden. Aber ich habe vorhin die Batteriezelle aus meinem Scanner genommen und finde sie jetzt nicht mehr wieder."
+    },
+    "stillgrund.opening.pip-search": {
+      "speaker": "pip",
+      "text": "Könntest du mir kurz beim Aufräumen helfen?"
+    },
+    "stillgrund.opening.pip-cell-found": {
+      "speaker": "pip",
+      "text": "Ah, da ist ja die Batteriezelle! Unter dem ganzen Werkzeug. Dabei hatte ich sie extra an einen Ort gelegt, an dem ich sie nicht verlieren kann."
+    },
+    "stillgrund.opening.pip-cell-installed": {
+      "speaker": "pip",
+      "text": "Hervorragend! Scanner einsatzbereit. Ich würde sagen, unsere Zusammenarbeit läuft ausgesprochen gut."
+    },
+    "stillgrund.opening.pip-wrong-item": {
+      "speaker": "pip",
+      "text": "Das passt leider nicht in meinen Scanner. Ich brauche die Batteriezelle."
+    },
+    "stillgrund.opening.ship-welcome": {
+      "speaker": "ship",
+      "text": "Willkommen an Bord! Ich bin Eigentlich Nur Ein Kleines Missverständnis. Pip hat dir vermutlich schon von unserem Vorhaben erzählt."
+    },
+    "stillgrund.opening.ship-mission": {
+      "speaker": "ship",
+      "text": "Die Nachricht stammt von einem Planeten namens Stillgrund. Sie haben uns eine Art musikalischen Gruß geschickt. Ich würde ihnen gerne antworten, aber mein Sender funktioniert im Moment nicht richtig. Und mit dem Klang bin ich auch noch nicht zufrieden."
+    },
+    "stillgrund.opening.pip-two-problems": {
+      "speaker": "pip",
+      "text": "Zwei Probleme auf einmal! Das hat sich ja richtig gelohnt, dass du gekommen bist."
+    },
+    "stillgrund.opening.choice.signal": {
+      "speaker": "player",
+      "text": "Was stand denn in der Nachricht?"
+    },
+    "stillgrund.opening.ship-signal": {
+      "speaker": "ship",
+      "text": "Eigentlich stand gar nichts darin. Es war eine Melodie, mit ein paar sehr eigentümlichen Tönen. Ich habe sie als Einladung verstanden, selbst etwas zu senden."
+    },
+    "stillgrund.opening.choice.sound": {
+      "speaker": "player",
+      "text": "Wie stelle ich den Klang ein?"
+    },
+    "stillgrund.opening.ship-sound": {
+      "speaker": "ship",
+      "text": "Im Kern steht meine Klangkonsole. Dort können wir uns anhören, was noch nicht stimmt."
+    },
+    "stillgrund.opening.choice.hobby": {
+      "speaker": "player",
+      "text": "Hast du schon mal versucht, die anderen mit Kuchen anzulocken?"
+    },
+    "stillgrund.opening.pip-cake": {
+      "speaker": "pip",
+      "text": "Ich habe es mit einer sehr freundlichen Rundmail versucht. Kuchen wäre natürlich einen Versuch wert. Hast du zufällig welchen dabei?"
+    },
+    "stillgrund.opening.choice.start": {
+      "speaker": "player",
+      "text": "Na dann, legen wir los!"
+    },
+    "stillgrund.opening.pip-start": {
+      "speaker": "pip",
+      "text": "Ich bin dabei!"
+    },
+    "stillgrund.act1.reply": {
+      "speaker": "tamu",
+      "text": "Schön, dass du wieder da bist. Jetzt sind wir so weit."
+    },
+    "stillgrund.act1.pip-surprise": {
+      "speaker": "pip",
+      "text": "Wieder?"
+    },
+    "stillgrund.act1.ship-surprise": {
+      "speaker": "ship",
+      "text": "Das ... dürfte eigentlich nicht möglich sein."
+    }
+  },
+  "scenes": [
+    {
+      "id": "stillgrund.opening",
+      "location": "arrival-vestibule",
+      "events": [
+        {
+          "id": "arrival",
+          "trigger": "first entry",
+          "lines": [
+            "stillgrund.opening.pip-welcome",
+            "stillgrund.opening.pip-mission"
+          ],
+          "stageDirection": "Pip tries the closed entrance; nothing happens."
+        },
+        {
+          "id": "scanner-needed",
+          "trigger": "after arrival dialogue",
+          "lines": [
+            "stillgrund.opening.pip-scanner",
+            "stillgrund.opening.pip-search"
+          ],
+          "opensSearch": "stillgrund.opening.tools"
+        },
+        {
+          "id": "tools-complete",
+          "trigger": "search stillgrund.opening.tools completed",
+          "lines": [
+            "stillgrund.opening.pip-cell-found"
+          ],
+          "effect": "Reveal beneath clutter and grant scanner-cell once"
+        },
+        {
+          "id": "scanner-install",
+          "trigger": "use scanner-cell on pip companion target",
+          "lines": [
+            "stillgrund.opening.pip-cell-installed"
+          ],
+          "effect": "Consume cell once; light scanner; unlock entrance to lower corridor"
+        },
+        {
+          "id": "wrong-scanner-item",
+          "trigger": "attempt an incompatible item while scanner unpowered",
+          "lines": [
+            "stillgrund.opening.pip-wrong-item"
+          ],
+          "effect": "Retain item and permit retry"
+        }
+      ],
+      "searches": [
+        {
+          "id": "stillgrund.opening.tools",
+          "targets": [
+            {
+              "id": "tutorial-screwdriver",
+              "label": "Schraubendreher"
+            },
+            {
+              "id": "tutorial-brush",
+              "label": "Pinsel"
+            },
+            {
+              "id": "tutorial-cloth",
+              "label": "Reinigungstuch"
+            },
+            {
+              "id": "tutorial-oil-can",
+              "label": "Ölkännchen"
+            }
+          ],
+          "completionReward": "scanner-cell",
+          "note": "Provisional art-dependent target IDs; the cell is beneath the clutter, not a fifth required target. Tools are sorted, not retained."
+        }
+      ]
+    },
+    {
+      "id": "stillgrund.lower-corridor",
+      "location": "lower-corridor",
+      "events": [
+        {
+          "id": "first-welcome",
+          "trigger": "first entry after scanner install",
+          "lines": [
+            "stillgrund.opening.ship-welcome",
+            "stillgrund.opening.ship-mission",
+            "stillgrund.opening.pip-two-problems"
+          ],
+          "effect": "Activate sound and sender goals; offer optional conversation; ordinary room exploration available"
+        }
+      ],
+      "conversations": [
+        {
+          "id": "stillgrund.opening.questions",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "choices": [
+                {
+                  "id": "signal",
+                  "line": "stillgrund.opening.choice.signal",
+                  "response": [
+                    "stillgrund.opening.ship-signal"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "sound",
+                  "line": "stillgrund.opening.choice.sound",
+                  "response": [
+                    "stillgrund.opening.ship-sound"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "cake",
+                  "line": "stillgrund.opening.choice.hobby",
+                  "response": [
+                    "stillgrund.opening.pip-cake"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "leave",
+                  "line": "stillgrund.opening.choice.start",
+                  "response": [
+                    "stillgrund.opening.pip-start"
+                  ],
+                  "next": null
+                }
+              ]
+            }
+          },
+          "note": "Optional exploratory conversation; silly branch returns to same options. No requirement to talk before exploring. Number labels derive from displayed order; only selected player lines are spoken."
+        }
+      ]
+    },
+    {
+      "id": "stillgrund.act1.cliffhanger",
+      "location": "workshop",
+      "events": [
+        {
+          "id": "reply",
+          "trigger": "both repair paths completed, ship consents and player sends greeting",
+          "lines": [
+            "stillgrund.act1.reply",
+            "stillgrund.act1.pip-surprise",
+            "stillgrund.act1.ship-surprise"
+          ],
+          "speakerDisplayOverrides": {
+            "tamu": "Stimme aus Stillgrund"
+          },
+          "effect": "Persist reply; set investigation goal; do not identify Tamu or end mission."
+        }
+      ]
+    }
+  ]
+}
