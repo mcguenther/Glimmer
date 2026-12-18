@@ -1,10 +1,11 @@
 {
   "status": "editorial-draft-not-runtime",
   "language": "de",
-  "source": "Stillgrund Act I revision; approved reply and terminology; other dialogue pending owner review",
+  "source": "Stillgrund Act I revision; approved reply and terminology; arrival and lower-deck dialogue/quest draft pending owner review",
   "objectives": {
     "stillgrund.sound": "Klang einstellen",
-    "stillgrund.sender": "Sender reparieren"
+    "stillgrund.sender": "Sender reparieren",
+    "stillgrund.lift": "Aufzug wieder in Betrieb nehmen"
   },
   "lines": {
     "stillgrund.opening.pip-welcome": {
@@ -90,6 +91,258 @@
     "stillgrund.act1.ship-surprise": {
       "speaker": "ship",
       "text": "Das ... dürfte eigentlich nicht möglich sein."
+    },
+    "stillgrund.cabinet.ship-intro": {
+      "speaker": "ship",
+      "text": "Mein Kuriositätenkabinett. Vier Jahrhunderte voller Andenken. Vor ein paar Tagen hat Register angefangen, alles neu zu sortieren."
+    },
+    "stillgrund.cabinet.register-intro": {
+      "speaker": "register",
+      "text": "Nach Herkunft statt nach Größe. Ich bin bisher sehr zufrieden mit dem Ergebnis. Nur finde ich jetzt ein paar Dinge nicht mehr wieder."
+    },
+    "stillgrund.cabinet.pip-intro": {
+      "speaker": "pip",
+      "text": "Das ist uns heute auch schon passiert."
+    },
+    "stillgrund.cabinet.register-request": {
+      "speaker": "register",
+      "text": "Ach, du bist zum Helfen hier? Dann könnten wir gleich gemeinsam meine Bestandsliste durchgehen."
+    },
+    "stillgrund.cabinet.register-questions": {
+      "speaker": "register",
+      "text": "Kann ich dir irgendwie behilflich sein?"
+    },
+    "stillgrund.cabinet.choice.fork": {
+      "speaker": "player",
+      "text": "Ich suche eine Stimmgabel."
+    },
+    "stillgrund.cabinet.register-fork": {
+      "speaker": "register",
+      "text": "Eine silberne Stimmgabel müsste hier irgendwo liegen. Das Schiff hat sie mir zum Katalogisieren gegeben. Wenn wir sie finden, kannst du sie gerne mitnehmen."
+    },
+    "stillgrund.cabinet.choice.lift": {
+      "speaker": "player",
+      "text": "Der Aufzug funktioniert nicht."
+    },
+    "stillgrund.cabinet.register-lift": {
+      "speaker": "register",
+      "text": "Der Aufzug? Dafür ist eigentlich die Haustechnik zuständig. Aber wenn du etwas Bestimmtes suchst, kann ich dir vielleicht helfen."
+    },
+    "stillgrund.cabinet.choice.curiosity": {
+      "speaker": "player",
+      "text": "Kann ich mich selbst in die Sammlung aufnehmen lassen?"
+    },
+    "stillgrund.cabinet.register-curiosity": {
+      "speaker": "register",
+      "text": "Natürlich. Hast du denn eine interessante Herkunft? Mindestens dreihundert Jahre alt wäre von Vorteil."
+    },
+    "stillgrund.cabinet.choice.search": {
+      "speaker": "player",
+      "text": "Zeig mir deine Bestandsliste."
+    },
+    "stillgrund.cabinet.register-search": {
+      "speaker": "register",
+      "text": "Ausgezeichnet. Ich habe die Liste schon vorbereitet."
+    },
+    "stillgrund.cabinet.register-complete": {
+      "speaker": "register",
+      "text": "Wunderbar, jetzt ist die Liste vollständig. Die Stimmgabel kannst du gerne mitnehmen."
+    },
+    "stillgrund.cabinet.pip-loans": {
+      "speaker": "pip",
+      "text": "Mein Monokel! Ich habe es überall gesucht. Und wenn wir schon dabei sind, könnten wir uns vielleicht auch den Magnetstein ausleihen. Ein guter Ermittler kann nie genug Werkzeug dabeihaben."
+    },
+    "stillgrund.cabinet.register-loans": {
+      "speaker": "register",
+      "text": "Einverstanden. Ich vermerke alle drei als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebenen Inventarnummern darauf."
+    },
+    "stillgrund.cabinet.register-return": {
+      "speaker": "register",
+      "text": "Alles am richtigen Platz. Jetzt muss ich nur noch eine Rubrik für Gegenstände finden, deren Zweck niemand kennt."
+    },
+    "stillgrund.cabinet.register-fork-shown": {
+      "speaker": "register",
+      "text": "Ja, die silberne Stimmgabel. Die gehört zur Klangkonsole im Kern. Bitte am Griff anfassen, sonst klingt sie nicht so schön."
+    },
+    "stillgrund.cabinet.register-magnet-shown": {
+      "speaker": "register",
+      "text": "Ein Magnetstein. Hält erstaunlich gut an Eisen. Eine Zeit lang hatte ich ihn aus Platzgründen am Regal befestigt."
+    },
+    "stillgrund.cabinet.register-monocle-shown": {
+      "speaker": "register",
+      "text": "Pips Monokel. Bemerkenswerterweise besitzt er keine Nase, auf die er es setzen könnte."
+    },
+    "stillgrund.cabinet.pip-monocle-shown": {
+      "speaker": "pip",
+      "text": "Ja, das ist meines! Mit dem kleinen Verschluss kann ich sogar den Messingring abnehmen. Praktisch, nicht wahr?"
+    },
+    "stillgrund.cabinet.pip-fork-shown": {
+      "speaker": "pip",
+      "text": "Damit können wir den Klang im Kern einstellen. Am Griff ist übrigens eine ganz kleine Gravur."
+    },
+    "stillgrund.cabinet.pip-magnet-shown": {
+      "speaker": "pip",
+      "text": "Ein Stück Stein, das sich sein Werkzeug selbst aussucht. Faszinierend!"
+    },
+    "stillgrund.lift.ship-locked": {
+      "speaker": "ship",
+      "text": "Der Aufzug steht noch auf Wartung. Zum Zurückschalten brauchen wir den kleinen Schlüssel am Bedienfeld."
+    },
+    "stillgrund.lift.pip-missing-key": {
+      "speaker": "pip",
+      "text": "Das ist ungünstig. Ich sehe ihn da unten hinter dem Gitter liegen. Er ist wohl durch den Spalt gerutscht."
+    },
+    "stillgrund.lift.inspect-grille": {
+      "speaker": "pip",
+      "text": "Da ist er. Aus Metall, und zu weit weg für meine Greifzange."
+    },
+    "stillgrund.lift.hint-one": {
+      "speaker": "pip",
+      "text": "Wir brauchen etwas, mit dem wir den Schlüssel durch das Gitter ziehen können."
+    },
+    "stillgrund.lift.hint-two": {
+      "speaker": "pip",
+      "text": "Vielleicht etwas, das Metall anzieht? Im Kabinett sammelt Register wirklich alles Mögliche."
+    },
+    "stillgrund.lift.hint-three": {
+      "speaker": "pip",
+      "text": "Versuch mal, den Magnetstein aus dem Koffer an das Gitter zu halten."
+    },
+    "stillgrund.lift.pip-key-retrieved": {
+      "speaker": "pip",
+      "text": "Da kommt er! Das nenne ich mal einen Schlüssel, der sich zu seiner Aufgabe hingezogen fühlt."
+    },
+    "stillgrund.lift.ship-unlocked": {
+      "speaker": "ship",
+      "text": "Danke. Das Oberdeck ist wieder erreichbar."
+    },
+    "stillgrund.lift.pip-unlocked": {
+      "speaker": "pip",
+      "text": "Dann hätten wir noch drei Räume zu untersuchen. Oder wir kümmern uns erst einmal um den Klang. Ganz wie du möchtest."
+    },
+    "stillgrund.lift.wrong-item": {
+      "speaker": "pip",
+      "text": "Damit komme ich leider nicht an den Schlüssel heran."
+    },
+    "stillgrund.lift.wrong-panel": {
+      "speaker": "ship",
+      "text": "In das Schloss passt nur der Wartungsschlüssel."
+    },
+    "stillgrund.lift.pip-magnet-shown-after-inspection": {
+      "speaker": "pip",
+      "text": "Ein Magnet! Damit könnten wir vielleicht den Schlüssel hinter dem Gitter herausziehen."
+    },
+    "stillgrund.core.ship-welcome": {
+      "speaker": "ship",
+      "text": "Das ist der Kern. Sozusagen mein Herz. Ein bisschen voll geworden im Lauf der Jahre, wie du siehst."
+    },
+    "stillgrund.core.pip-hum": {
+      "speaker": "pip",
+      "text": "Sag mal, Schiff, summst du da vor dich hin? Du klingst irgendwie anders als sonst."
+    },
+    "stillgrund.core.ship-hum": {
+      "speaker": "ship",
+      "text": "Ich übe. Normalerweise klingt es besser. Ich würde gerne erst einmal den Klang richtig einstellen, bevor wir den Gruß senden."
+    },
+    "stillgrund.core.pip-cover": {
+      "speaker": "pip",
+      "text": "Dann sollten wir an die Klangkonsole kommen. Da liegen noch ein paar Sachen auf der Schutzklappe und drumherum. Hilfst du mir, sie wegzuräumen?"
+    },
+    "stillgrund.core.ship-cleared": {
+      "speaker": "ship",
+      "text": "Ah, wunderbar. Jetzt lässt sich die Klappe öffnen."
+    },
+    "stillgrund.core.ship-need-fork": {
+      "speaker": "ship",
+      "text": "Die Konsole braucht einen Referenzton. Meine silberne Stimmgabel liegt im Kuriositätenkabinett. Register wollte sie katalogisieren."
+    },
+    "stillgrund.core.ship-have-fork": {
+      "speaker": "ship",
+      "text": "Die Konsole braucht einen Referenzton. Du hast die passende Stimmgabel ja schon dabei. Sie kommt in die kleine Halterung hier."
+    },
+    "stillgrund.core.ship-fork-installed": {
+      "speaker": "ship",
+      "text": "Da ist er, der richtige Ton. Kannst du die Einstellungen so verändern, dass meine Klangkurve möglichst gut dazu passt?"
+    },
+    "stillgrund.core.pip-tune-overview": {
+      "speaker": "pip",
+      "text": "Tonhöhe, Klangwärme, Lautstärke. Drei Regler, das sollte doch machbar sein."
+    },
+    "stillgrund.core.ship-tuned": {
+      "speaker": "ship",
+      "text": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt brauchen wir nur noch einen funktionierenden Sender."
+    },
+    "stillgrund.core.ship-tuned-sender-ready": {
+      "speaker": "ship",
+      "text": "Viel besser. Ich glaube, so gefällt mir mein Klang. Und der Sender ist auch wieder einsatzbereit."
+    },
+    "stillgrund.core.small-voice-tuned": {
+      "speaker": "small-voice",
+      "text": "Ja. So klingt es schön."
+    },
+    "stillgrund.core.pip-echo": {
+      "speaker": "pip",
+      "text": "Register hat gerade gemeldet, dass drüben im Kabinett irgendetwas mitgescheppert hat. Wenn du noch mal vorbeikommst, können wir nachsehen."
+    },
+    "stillgrund.core.pip-return": {
+      "speaker": "pip",
+      "text": "Hier klingt es schon richtig gut."
+    },
+    "stillgrund.core.wrong-fork-slot": {
+      "speaker": "ship",
+      "text": "Das passt leider nicht in die Halterung für die Stimmgabel."
+    },
+    "stillgrund.core.choice.hum": {
+      "speaker": "player",
+      "text": "Was summst du da?"
+    },
+    "stillgrund.core.ship-song": {
+      "speaker": "ship",
+      "text": "Einen Teil meines Grußes. Ich möchte nicht einfach nur meinen Namen übermitteln. Musik sagt manchmal schon etwas darüber aus, wer man ist."
+    },
+    "stillgrund.core.choice.water": {
+      "speaker": "player",
+      "text": "Hast du es schon mit einem Glas Wasser versucht?"
+    },
+    "stillgrund.core.ship-water": {
+      "speaker": "ship",
+      "text": "Ich habe drei Kühlkreisläufe. Ich glaube nicht, dass es an Flüssigkeitsmangel liegt."
+    },
+    "stillgrund.core.choice.collection": {
+      "speaker": "player",
+      "text": "Sind das alles deine Andenken?"
+    },
+    "stillgrund.core.ship-keepsakes": {
+      "speaker": "ship",
+      "text": "Ja. Die meisten haben keinen großen Wert, aber ich weiß noch, von wem ich sie bekommen habe. Na ja, bei einigen müsste ich tatsächlich Register fragen."
+    },
+    "stillgrund.core.choice.leave": {
+      "speaker": "player",
+      "text": "Dann mache ich mich mal an die Arbeit."
+    },
+    "stillgrund.core.ship-continue": {
+      "speaker": "ship",
+      "text": "Vielen Dank. Ich bin gespannt, wie es am Ende klingt."
+    },
+    "stillgrund.cabinet.echo-register": {
+      "speaker": "register",
+      "text": "Als der Ton aus dem Kern kam, hat hier etwas mitgeschwungen. Es ist ein alter Aufziehschlüssel. Ich kann ihn gerade nicht finden. Schau doch einmal nach, wenn du magst."
+    },
+    "stillgrund.cabinet.echo-register-found": {
+      "speaker": "register",
+      "text": "Ah, da ist er. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
+    },
+    "stillgrund.cabinet.echo-ship": {
+      "speaker": "ship",
+      "text": "Oh, den Schlüssel habe ich schon eine ganze Weile. Vor zweihundert Jahren habe ich eine Delegation mit meinem Lied begrüßt. Ich hatte die Lautstärke versehentlich ganz hoch eingestellt. Ihre Fenster bekamen Risse, aber sie haben noch die ganze Woche darüber gelacht. Am nächsten Morgen habe ich mich umbenannt."
+    },
+    "stillgrund.cabinet.echo-pip": {
+      "speaker": "pip",
+      "text": "Eigentlich nur ein kleines Missverständnis. Jetzt ergibt das plötzlich viel mehr Sinn."
+    },
+    "stillgrund.cabinet.echo-ship-end": {
+      "speaker": "ship",
+      "text": "Den Namen mag ich immer noch. Nur die Lautstärke stelle ich seitdem etwas vorsichtiger ein."
     }
   },
   "scenes": [
@@ -226,6 +479,430 @@
           "note": "Optional exploratory conversation; silly branch returns to same options. No requirement to talk before exploring. Number labels derive from displayed order; only selected player lines are spoken."
         }
       ]
+    },
+    {
+      "id": "stillgrund.cabinet",
+      "location": "cabinet",
+      "events": [
+        {
+          "id": "first-visit",
+          "trigger": "first entry",
+          "lines": [
+            "stillgrund.cabinet.ship-intro",
+            "stillgrund.cabinet.register-intro",
+            "stillgrund.cabinet.pip-intro",
+            "stillgrund.cabinet.register-request"
+          ],
+          "effect": "Offer Register's conversation or inspect inventory list to start search."
+        },
+        {
+          "id": "catalogue-complete",
+          "trigger": "search stillgrund.cabinet.catalogue completed",
+          "lines": [
+            "stillgrund.cabinet.register-complete",
+            "stillgrund.cabinet.pip-loans",
+            "stillgrund.cabinet.register-loans"
+          ],
+          "effect": "Grant tuning-fork, monocle and lodestone once; other found objects are filed by Register. Persist removal patches and loans; do not require inspecting the Core or lift first."
+        },
+        {
+          "id": "return",
+          "trigger": "subsequent entry after catalogue, except when echo event is available",
+          "lines": [
+            "stillgrund.cabinet.register-return"
+          ],
+          "effect": "Optional one-time return dialogue; never restart the catalogue."
+        },
+        {
+          "id": "show-fork",
+          "trigger": "show tuning-fork to Register",
+          "lines": [
+            "stillgrund.cabinet.register-fork-shown"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "show-magnet",
+          "trigger": "show lodestone to Register",
+          "lines": [
+            "stillgrund.cabinet.register-magnet-shown"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "show-monocle",
+          "trigger": "show monocle to Register",
+          "lines": [
+            "stillgrund.cabinet.register-monocle-shown"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "show-pip-monocle",
+          "trigger": "show monocle to Pip when available",
+          "lines": [
+            "stillgrund.cabinet.pip-monocle-shown"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "show-pip-fork",
+          "trigger": "show tuning-fork to Pip when available",
+          "lines": [
+            "stillgrund.cabinet.pip-fork-shown"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "show-pip-magnet",
+          "trigger": "show lodestone to Pip before lift grille inspected",
+          "lines": [
+            "stillgrund.cabinet.pip-magnet-shown"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "echo-visit",
+          "trigger": "first Cabinet entry after sound calibrated and echo not resolved",
+          "lines": [
+            "stillgrund.cabinet.echo-register"
+          ],
+          "effect": "Optional direct search for vibrating music-box-key; preserve Cabinet's prior removals; no gate on lift, sender or Act II."
+        },
+        {
+          "id": "echo-key",
+          "trigger": "find music-box-key during optional echo",
+          "lines": [
+            "stillgrund.cabinet.echo-register-found",
+            "stillgrund.cabinet.echo-ship",
+            "stillgrund.cabinet.echo-pip",
+            "stillgrund.cabinet.echo-ship-end"
+          ],
+          "effect": "Play unrelated old name anecdote, Register retains key; persist resolved/replayable memory. Do not mix with Stillgrund evidence."
+        }
+      ],
+      "searches": [
+        {
+          "id": "stillgrund.cabinet.catalogue",
+          "targets": [
+            {
+              "id": "tuning-fork",
+              "label": "Silberne Stimmgabel"
+            },
+            {
+              "id": "lodestone",
+              "label": "Magnetstein"
+            },
+            {
+              "id": "monocle",
+              "label": "Monokel"
+            },
+            {
+              "id": "quill",
+              "label": "Federkiel"
+            },
+            {
+              "id": "clockwork-beetle",
+              "label": "Goldkäfer"
+            },
+            {
+              "id": "fossil-shell",
+              "label": "Fossile Muschel"
+            }
+          ],
+          "completionReward": [
+            "tuning-fork",
+            "lodestone",
+            "monocle"
+          ],
+          "note": "Actual painted item IDs; six targets, all removals persist. Three appear in case as loans after completion; query/map/inspection of item positions and overlap still required."
+        },
+        {
+          "id": "stillgrund.cabinet.echo",
+          "targets": [
+            {
+              "id": "music-box-key",
+              "label": "Aufziehschlüssel"
+            }
+          ],
+          "note": "Optional contextual single find once sound ready; not a new full Wimmelbild; key rattles/glints on return, no new inventory item."
+        }
+      ],
+      "conversations": [
+        {
+          "id": "stillgrund.cabinet.register-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "line": "stillgrund.cabinet.register-questions",
+              "choices": [
+                {
+                  "id": "fork",
+                  "line": "stillgrund.cabinet.choice.fork",
+                  "response": [
+                    "stillgrund.cabinet.register-fork"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "lift",
+                  "line": "stillgrund.cabinet.choice.lift",
+                  "response": [
+                    "stillgrund.cabinet.register-lift"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "curiosity",
+                  "line": "stillgrund.cabinet.choice.curiosity",
+                  "response": [
+                    "stillgrund.cabinet.register-curiosity"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "search",
+                  "line": "stillgrund.cabinet.choice.search",
+                  "response": [
+                    "stillgrund.cabinet.register-search"
+                  ],
+                  "next": null,
+                  "effect": "Open catalogue search"
+                }
+              ]
+            }
+          },
+          "note": "Before search completion only. Leave via ordinary scene navigation/cancel. Questions and joke are optional loops; direct list inspection can start search without dialogue. Once complete use return/item-show lines instead of offering search again."
+        }
+      ]
+    },
+    {
+      "id": "stillgrund.lift",
+      "location": "lower-corridor",
+      "events": [
+        {
+          "id": "first-inspection",
+          "trigger": "inspect lift panel before unlocking",
+          "lines": [
+            "stillgrund.lift.ship-locked",
+            "stillgrund.lift.pip-missing-key"
+          ],
+          "effect": "Show maintenance state and visible service key behind grille; no prerequisite beyond tutorial. Offer explicit optional hint tiers; do not immediately announce solution."
+        },
+        {
+          "id": "grille-inspection",
+          "trigger": "inspect grille while service key behind it",
+          "lines": [
+            "stillgrund.lift.inspect-grille"
+          ],
+          "effect": "Make reachable item visually clear."
+        },
+        {
+          "id": "retrieve-key",
+          "trigger": "use carried lodestone on grille while key is behind it",
+          "lines": [
+            "stillgrund.lift.pip-key-retrieved"
+          ],
+          "effect": "Reveal/grant lift-service-key once, remove visible key behind grille; retain lodestone, no need to inspect beforehand."
+        },
+        {
+          "id": "unlock-lift",
+          "trigger": "use lift-service-key on panel",
+          "lines": [
+            "stillgrund.lift.ship-unlocked",
+            "stillgrund.lift.pip-unlocked"
+          ],
+          "effect": "Install key in panel/consume from case once; green/ready status, allow bidirectional lift independent of sound."
+        },
+        {
+          "id": "wrong-item-grille",
+          "trigger": "incompatible carried item used at grille while key present",
+          "lines": [
+            "stillgrund.lift.wrong-item"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "wrong-item-panel",
+          "trigger": "incompatible carried item used at locked lift panel",
+          "lines": [
+            "stillgrund.lift.wrong-panel"
+          ],
+          "effect": "Retain item."
+        },
+        {
+          "id": "pip-magnet",
+          "trigger": "show lodestone to Pip after grille inspected and before key retrieved",
+          "lines": [
+            "stillgrund.lift.pip-magnet-shown-after-inspection"
+          ],
+          "effect": "Retain item; only explicit show/hint reveals solution, not default dialogue."
+        }
+      ],
+      "hints": [
+        {
+          "id": "stillgrund.lift.retrieve",
+          "when": "key behind grille and lift locked",
+          "lines": [
+            "stillgrund.lift.hint-one",
+            "stillgrund.lift.hint-two",
+            "stillgrund.lift.hint-three"
+          ]
+        }
+      ],
+      "note": "Draft lift-service-key is a new quest object distinct from music-box-key. Visible key beneath grille and in case are one physical object; after insertion leave installed at panel. Revisit/reload must preserve three states: trapped, carried, installed. No repeated awards."
+    },
+    {
+      "id": "stillgrund.core",
+      "location": "core",
+      "events": [
+        {
+          "id": "first-visit",
+          "trigger": "first entry to Core",
+          "lines": [
+            "stillgrund.core.ship-welcome",
+            "stillgrund.core.pip-hum",
+            "stillgrund.core.ship-hum",
+            "stillgrund.core.pip-cover"
+          ],
+          "effect": "Offer optional conversation and clear-console search."
+        },
+        {
+          "id": "console-cleared",
+          "trigger": "search stillgrund.core.clear-console completed",
+          "lines": [
+            "stillgrund.core.ship-cleared"
+          ],
+          "effect": "Remove existing patches, show accessible socket/console. Next inspection line depends on inventory."
+        },
+        {
+          "id": "inspect-without-fork",
+          "trigger": "inspect cleared console before insertion, tuning-fork not in case",
+          "lines": [
+            "stillgrund.core.ship-need-fork"
+          ],
+          "effect": "Point toward Cabinet."
+        },
+        {
+          "id": "inspect-with-fork",
+          "trigger": "inspect cleared console before insertion, tuning-fork in case",
+          "lines": [
+            "stillgrund.core.ship-have-fork"
+          ],
+          "effect": "Highlight reference slot."
+        },
+        {
+          "id": "insert-fork",
+          "trigger": "apply carried tuning-fork to cleared console",
+          "lines": [
+            "stillgrund.core.ship-fork-installed",
+            "stillgrund.core.pip-tune-overview"
+          ],
+          "effect": "Install once; remove from case; open existing sound minigame. No conversation or prior inspection is required."
+        },
+        {
+          "id": "sound-ready",
+          "trigger": "complete calibration, both manually and assisted, sender not ready",
+          "lines": [
+            "stillgrund.core.ship-tuned",
+            "stillgrund.core.small-voice-tuned",
+            "stillgrund.core.pip-echo"
+          ],
+          "effect": "Set sound-ready once, enable optional Cabinet echo; sender path unchanged."
+        },
+        {
+          "id": "sound-ready-sender-ready",
+          "trigger": "complete calibration when sender already repaired",
+          "lines": [
+            "stillgrund.core.ship-tuned-sender-ready",
+            "stillgrund.core.small-voice-tuned",
+            "stillgrund.core.pip-echo"
+          ],
+          "effect": "Set sound-ready once, enable optional Cabinet echo; do not send automatically; Workshop consent/explicit send remain."
+        },
+        {
+          "id": "return-tuned",
+          "trigger": "later Core entry when sound ready",
+          "lines": [
+            "stillgrund.core.pip-return"
+          ],
+          "effect": "Optional one-time feedback; console lit, fork installed and search remains cleared."
+        },
+        {
+          "id": "wrong-slot-item",
+          "trigger": "apply incompatible carried item to cleared reference socket",
+          "lines": [
+            "stillgrund.core.wrong-fork-slot"
+          ],
+          "effect": "Retain item."
+        }
+      ],
+      "searches": [
+        {
+          "id": "stillgrund.core.clear-console",
+          "targets": [
+            {
+              "id": "prototype-wing",
+              "label": "Pips Prototyp-Flügel"
+            },
+            {
+              "id": "folded-map",
+              "label": "Gefaltete Karte"
+            },
+            {
+              "id": "origami-star",
+              "label": "Origami-Stern"
+            }
+          ],
+          "note": "Same items/search and cover mechanic as existing compact playtest. Items are cleared from work area, not case rewards. Review actual Art and placement; do not imply all unrelated props physically jam the exact cover. Act II letter remains untouched."
+        }
+      ],
+      "conversations": [
+        {
+          "id": "stillgrund.core.ship-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "choices": [
+                {
+                  "id": "hum",
+                  "line": "stillgrund.core.choice.hum",
+                  "response": [
+                    "stillgrund.core.ship-song"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "water",
+                  "line": "stillgrund.core.choice.water",
+                  "response": [
+                    "stillgrund.core.ship-water"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "keepsakes",
+                  "line": "stillgrund.core.choice.collection",
+                  "response": [
+                    "stillgrund.core.ship-keepsakes"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "leave",
+                  "line": "stillgrund.core.choice.leave",
+                  "response": [
+                    "stillgrund.core.ship-continue"
+                  ],
+                  "next": null
+                }
+              ]
+            }
+          },
+          "note": "Optional during initial visit before sound is ready. Numbered player choices only if selected; no gate on search or inventory action."
+        }
+      ],
+      "note": "Preserve existing wave comparison/three sliders, visual cues, optional assistance, partial progress. Existing internal IDs song-console/tuning are not renamed by this draft. Player-facing objective Klang einstellen. No history or diary reveal here."
     },
     {
       "id": "stillgrund.act1.cliffhanger",
