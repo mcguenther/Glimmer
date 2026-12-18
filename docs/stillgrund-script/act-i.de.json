@@ -650,7 +650,8 @@
                   "response": [
                     "stillgrund.cabinet.register-lift"
                   ],
-                  "next": "questions"
+                  "next": "questions",
+                  "when": "lift panel or grille inspected before unlock"
                 },
                 {
                   "id": "curiosity",
@@ -687,7 +688,7 @@
             "stillgrund.lift.ship-locked",
             "stillgrund.lift.pip-missing-key"
           ],
-          "effect": "Show maintenance state and visible service key behind grille; no prerequisite beyond tutorial. Offer explicit optional hint tiers; do not immediately announce solution."
+          "effect": "Show maintenance state and visible service key behind grille; no prerequisite beyond tutorial. Offer explicit optional hint tiers; do not immediately announce solution. Record inspection for the contextual Register question and item-show reaction."
         },
         {
           "id": "grille-inspection",
@@ -695,7 +696,7 @@
           "lines": [
             "stillgrund.lift.inspect-grille"
           ],
-          "effect": "Make reachable item visually clear."
+          "effect": "Make reachable item visually clear. Record inspection for contextual hints and dialogue."
         },
         {
           "id": "retrieve-key",
