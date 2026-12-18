@@ -69,6 +69,8 @@
           <Subtitles :speaker="bubble.speaker" :cues="bubble.cues" :active="bubble.active" size="text-[1.15em]" />
         </div>
       </Transition>
+      <!-- Optional layer over the scene supplied by an isolated room session (never by the linear game). -->
+      <component v-if="game.roomSession?.overlay" :is="game.roomSession.overlay" />
     </div>
 
     </div>
