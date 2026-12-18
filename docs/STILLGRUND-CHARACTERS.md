@@ -12,7 +12,7 @@ Existing characterization and speaker IDs are grounded in the earlier story disc
 - Let humour arise from personalities, local circumstances and occasional absurd details. Do not constantly make jokes, explain the theme of autonomy or comment on the player's use of hints. The visitor is silent outside explicit selected dialogue options; optional silly choices can lead back to the same selection; no forced personality or negative evaluation of assistance.
 - Each card has one stable **speaker ID** for reference. `ship`, `pip`, `small-voice` are already used by the manifest; all additional IDs are proposed. Use a single character card per actual narrative voice. New display names in EN and final vocal performance remain for review.
 - Keep facts a character privately knows separate from what the player has established. Use the knowledge boundaries below and the beat IDs A1–C3 in the story flow. A character can decline to speculate, but should not conveniently forget facts just to preserve a puzzle.
-- Dialogue samples are new, **illustrative German drafts**, not canonical line IDs or a second script catalogue. The actual dialogue should be held once in the game's bilingual source and surfaced by the workbench, linked to the cards rather than copied here. No new audio or artwork has been authorized.
+- Dialogue samples are new, **illustrative German drafts**, not canonical line IDs or a second script catalogue. The German editorial draft is held in [the structured script](stillgrund-script/act-i.de.json) until migration into the game's bilingual source. The game/workbench must then read the same definitions, linked to the cards rather than copied here. No new audio or artwork has been authorized.
 
 ## ship — Das Schiff
 
@@ -55,6 +55,8 @@ Existing characterization and speaker IDs are grounded in the earlier story disc
 **Voice anchors:** `observation-deck-enter.voice-too-loud`, `core-leave.voice-unfinished`, `core.minigame-done`, `epilogue.voice-stay`. Adapt old plot-specific wording if needed, not the emotional character.
 
 ## pip — Pip
+
+**Interaction proposal:** persistent companion target in the bottom-left control area across scenes. Normal click allows talking/help; with a carried item selected, click to show it or apply it. Showing retains the item, installing the tutorial scanner cell consumes it once. Keep hints independently accessible. During the arrival tutorial Pip introduces the reason for the visit before the ship speaks.
 
 **Role / presence:** the visitor's companion and self-appointed investigator, an existing floating scanner drone. Reuse its representation, hint controls and companion role. Built by the ship after the Stillgrund departure (new story chronology).
 
@@ -176,11 +178,11 @@ Existing characterization and speaker IDs are grounded in the earlier story disc
 
 **Information boundary:** knows the former visits, council dispute, pact, memory deletion and release arrangement. He recognizes the ship's song and can legitimately issue a fresh invitation to release the record in its metadata. He does not casually explain the past in the first acknowledgement; time and space to decide whether to read are part of respecting the ship. C3 can talk openly, after the ship reads its own record. He need not claim every Stillsänger shares his opinion, and does not dictate the ship's emotions.
 
-**Example (A6, fixed opening; brief continuation pending owner choice):**
+**Example (A6, owner-approved):**
 
-> „Schön, dass du wieder da bist.“
+> „Schön, dass du wieder da bist. Jetzt sind wir so weit.“
 
-See the [six alternatives](STILLGRUND-ACT-I-REVISION.md#5-a6--reply-alternatives-for-owner-choice).
+See the [German script draft](stillgrund-script/act-i.de.json).
 
 **Example (C3, after recognition):**
 
