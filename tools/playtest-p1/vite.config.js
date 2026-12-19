@@ -7,6 +7,7 @@ import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { loadFixture } from './loadFixture.js';
+import { dialogueLines } from './dialogues.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../..', import.meta.url));
@@ -27,7 +28,7 @@ async function playtest() {
   ]);
   const revision = head.stdout.trim() + (status.stdout.trim() ? ' + worktree' : '');
   const definition = JSON.parse(readFileSync(join(root, 'fixture.json'), 'utf8'));
-  const { fixture, assets } = loadFixture(join(repo, 'public'), definition);
+  const { fixture, assets } = loadFixture(join(repo, 'public'), definition, dialogueLines());
 
   return {
     name: 'glimmer-playtest',

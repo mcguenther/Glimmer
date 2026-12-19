@@ -1,0 +1,170 @@
+/**
+ * Choice dialogue: a small graph of nodes, independent of missions, Vue and the DOM.
+ *
+ * A dialogue is `{ speaker, start, anchors?, nodes }`. A node has a `line` and either numbered
+ * `choices` (`{ label, response, next }`), a `next` node that follows once the line has been
+ * spoken, or nothing (an end). A line is inline text per language (`{ en, de }`) or a reference to
+ * an existing mission line (`{ lineId }`); `speaker` may be set on the dialogue, a node or a response.
+ * `anchors` maps a speaker to a named place in the scene. A missing place means no anchor.
+ *
+ * A chosen reply is used up: when the conversation comes back to that node, it is no longer offered.
+ * The player can always leave; the caller adds that option after the remaining replies.
+ * `again` is a short line (`{ en, de, speaker? }`) that greets the player when they come back to a
+ * conversation that has already run, instead of repeating the line they last heard.
+ */
+
+const key = (node, index) => `${node}:${index}`;
+
+/** The state of a conversation, fresh or continued from `saved` (see `savedDialogue`). */
+export function startDialogue(dialogue, saved = null) {
+  const node = dialogue.nodes[saved?.node] ? saved.node : dialogue.start;
+  const used = Array.isArray(saved?.used) ? saved.used.filter((entry) => typeof entry === 'string') : [];
+  return { node, reply: null, used: [...new Set(used)] };
+}
+
+function current(dialogue, state) {
+  return dialogue.nodes[state.node] ?? null;
+}
+
+/** Replies still on offer at the current node, with their original index. */
+export function openChoices(dialogue, state) {
+  const node = current(dialogue, state);
+  if (!node || state.reply !== null) return [];
+  return (node.choices ?? []).flatMap((choice, index) => (state.used.includes(key(state.node, index)) ? [] : [{ index, choice }]));
+}
+
+/** Choose reply `index` while it is on offer. Anything else leaves the state unchanged. */
+export function chooseReply(dialogue, state, index) {
+  if (!openChoices(dialogue, state).some((entry) => entry.index === index)) return state;
+  return { node: state.node, reply: index, used: [...state.used, key(state.node, index)] };
+}
+
+/** True when the line on screen leads on by itself once it has been spoken. */
+export function continuesAfterLine(dialogue, state) {
+  const node = current(dialogue, state);
+  if (!node) return false;
+  return state.reply !== null || Boolean(node.next && !node.choices?.length);
+}
+
+/** The spoken line is over: move to what follows. A line that waits for a reply stays. */
+export function finishLine(dialogue, state) {
+  const node = current(dialogue, state);
+  if (!node) return state;
+  if (state.reply !== null) return { ...state, node: node.choices[state.reply].next ?? state.node, reply: null };
+  if (node.next && !node.choices?.length) return { ...state, node: node.next };
+  return state;
+}
+
+/** The latest counterpart line with its speaker and anchor name, and the reply it answers. */
+export function dialogueStep(dialogue, state) {
+  const node = current(dialogue, state);
+  if (!node) return null;
+  const reply = state.reply === null ? null : node.choices[state.reply];
+  const said = reply ? reply.response : node.line;
+  const speaker = said.speaker ?? node.speaker ?? dialogue.speaker;
+  return {
+    reply,
+    end: !node.choices?.length && !node.next,
+    line: { speaker, lineId: said.lineId ?? null, text: said.lineId ? null : said, anchor: dialogue.anchors?.[speaker] ?? null },
+  };
+}
+
+/**
+ * The short greeting for a conversation addressed again: the step to show before the remaining replies,
+ * or null on a first visit, without a greeting, or when lines are still due to follow on by themselves.
+ */
+export function greetingStep(dialogue, saved) {
+  if (!saved || !dialogue.again) return null;
+  const state = startDialogue(dialogue, saved);
+  if (!dialogue.nodes[state.node] || continuesAfterLine(dialogue, state)) return null;
+  const speaker = dialogue.again.speaker ?? dialogue.speaker;
+  return { reply: null, end: false, greeting: true, line: { speaker, lineId: dialogue.again.lineId ?? null, text: dialogue.again.lineId ? null : dialogue.again, anchor: dialogue.anchors?.[speaker] ?? null } };
+}
+
+/** What to remember between visits: where the conversation stands and which replies are used up. */
+export function savedDialogue(dialogue, state) {
+  // A chosen reply already counts: the next visit continues after its response.
+  return { node: state.reply !== null ? finishLine(dialogue, state).node : state.node, used: [...state.used] };
+}
+
+/**
+ * Check a dialogue against the speakers and lines that exist. Returns a list of problems.
+ * `lineSpeaker(lineId)` gives the speaker of an existing line or null when it is missing.
+ */
+export function checkDialogue(dialogue, { speakers, langs, lineSpeaker }) {
+  const problems = [];
+  const ids = Object.keys(dialogue.nodes ?? {});
+  if (!dialogue.nodes?.[dialogue.start]) problems.push(`missing start ${dialogue.start}`);
+  for (const lang of langs) if (!dialogue.farewell?.[lang]?.trim()) problems.push(`missing ${lang} farewell`);
+  if (!dialogue.again) problems.push('missing again greeting');
+  const checkLine = (where, line, speaker) => {
+    if (!line) { problems.push(`${where}: missing line`); return; }
+    const who = line.speaker ?? speaker;
+    if (!speakers.includes(who)) problems.push(`${where}: unknown speaker ${who}`);
+    if (line.lineId) {
+      const actual = lineSpeaker(line.lineId);
+      if (!actual) problems.push(`${where}: missing line ${line.lineId}`);
+      else if (actual !== who) problems.push(`${where}: ${line.lineId} is spoken by ${actual}, not ${who}`);
+    } else {
+      for (const lang of langs) if (!line[lang]?.trim()) problems.push(`${where}: missing ${lang} text`);
+    }
+  };
+  if (dialogue.again) checkLine('again', dialogue.again, dialogue.speaker);
+  const reachable = new Set([dialogue.start]);
+  for (const id of ids) {
+    const entry = dialogue.nodes[id];
+    const speaker = entry.speaker ?? dialogue.speaker;
+    checkLine(id, entry.line, speaker);
+    if (entry.choices?.length && entry.next) problems.push(`${id}: choices and next`);
+    if (entry.next) {
+      reachable.add(entry.next);
+      if (!dialogue.nodes[entry.next]) problems.push(`${id}: missing next ${entry.next}`);
+    }
+    // One place stays free for leaving the conversation.
+    if ((entry.choices?.length ?? 0) > 8) problems.push(`${id}: more than eight choices`);
+    for (const [index, choice] of (entry.choices ?? []).entries()) {
+      const where = `${id}.${index + 1}`;
+      for (const lang of langs) if (!choice.label?.[lang]?.trim()) problems.push(`${where}: missing ${lang} label`);
+      checkLine(where, choice.response, speaker);
+      reachable.add(choice.next);
+      if (!dialogue.nodes[choice.next]) problems.push(`${where}: missing next ${choice.next}`);
+    }
+  }
+  for (const id of ids) if (!reachable.has(id)) problems.push(`${id}: unreachable`);
+  return problems;
+}
+
+/**
+ * A speech pointer from a bubble to a target point, all in the same pixel space.
+ * Returns three points (two on the bubble edge, the tip) or null when the target is inside the bubble.
+ */
+export function pointerWedge(rect, target, { inset = 14, halfWidth = 10, gap = 4 } = {}) {
+  const { left, top, width, height } = rect;
+  const right = left + width, bottom = top + height;
+  if (target.x >= left && target.x <= right && target.y >= top && target.y <= bottom) return null;
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+  // The base sits on the edge nearest to the target, away from the rounded corners.
+  const base = { x: clamp(target.x, left + inset, right - inset), y: clamp(target.y, top + inset, bottom - inset) };
+  const distance = Math.hypot(target.x - base.x, target.y - base.y);
+  if (distance <= gap + 1) return null;
+  const ux = (target.x - base.x) / distance, uy = (target.y - base.y) / distance;
+  const tip = { x: target.x - ux * gap, y: target.y - uy * gap };
+  return [
+    { x: base.x - uy * halfWidth, y: base.y + ux * halfWidth },
+    { x: base.x + uy * halfWidth, y: base.y - ux * halfWidth },
+    tip,
+  ];
+}
+
+/**
+ * Horizontal place of a bubble next to an anchor box (percent of the scene, `[left, top, width, height]`):
+ * beside the anchor on the side with more room, so the anchor itself stays visible.
+ */
+export function bubblePlacement(box, gap = 1.5) {
+  if (!box) return { side: 'center' };
+  const [left, , width] = box;
+  const center = left + width / 2;
+  return center >= 50
+    ? { side: 'left', end: Math.max(0, 100 - left + gap) }
+    : { side: 'right', start: Math.min(100, left + width + gap) };
+}

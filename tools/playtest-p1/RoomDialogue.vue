@@ -1,0 +1,99 @@
+<template>
+  <SceneDialogue v-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :saved="playtest.conversations[playtest.conversation.id]"
+    :anchors="sceneAnchors" @progress="playtest.progress(playtest.conversation.id, $event)" @close="playtest.endConversation()" />
+  <template v-else-if="talk">
+    <!-- How the player addresses the character again: at its place, through the intercom or via Pip's symbol. -->
+    <button v-if="talk.anchor" type="button" class="talk-target talk-place" :style="placeStyle" :aria-label="label" :title="label" @click="playtest.converse()">
+      <MessageCircle aria-hidden="true" /><span>{{ ui.talk }}</span>
+    </button>
+    <button v-else-if="talk.kind === 'intercom'" type="button" class="talk-target talk-intercom" :aria-label="label" :title="label" @click="playtest.converse()">
+      <Radio aria-hidden="true" /><span>{{ ui.intercom }}</span>
+    </button>
+    <button v-else-if="talk.kind === 'companion'" type="button" class="talk-target talk-companion" :aria-label="label" :title="label" @click="playtest.converse()">
+      <img :src="playtest.portrait" alt="" />
+    </button>
+  </template>
+</template>
+
+<script>
+import { MessageCircle, Radio } from 'lucide-vue-next';
+import SceneDialogue from './SceneDialogue.vue';
+import { anchors, dialogueUi } from './dialogues.js';
+
+/** Hosts the current conversation inside any room scene. Rooms need no dialogue code of their own. */
+export default {
+  name: 'RoomDialogue',
+  components: { MessageCircle, Radio, SceneDialogue },
+  inject: { view: 'roomView', playtest: 'playtest' },
+  data() { return { shown: false }; },
+  computed: {
+    ui() { return dialogueUi[this.playtest.lang]; },
+    /** The conversation belongs to this room. */
+    active() {
+      const conversation = this.playtest.conversation;
+      return Boolean(this.view.ready && conversation && conversation.dialogue.scene === this.view.room.id);
+    },
+    /** The example's character can be addressed here while no conversation is open. */
+    talk() {
+      const { encounter, example, conversation } = this.playtest;
+      if (!encounter || conversation || !this.view.ready || example.scene !== this.view.room.id) return null;
+      return example.talk;
+    },
+    label() { return this.ui.talkTo(this.playtest.speakerName(this.playtest.example.speaker)); },
+    placeStyle() {
+      const place = this.sceneAnchors[this.talk.anchor];
+      const [left, top, width, height] = place.box;
+      return { left: left + width / 2 + '%', top: top + height * (place.aim ?? .35) + '%' };
+    },
+    /** Room anchors use scene pixels like room.json; the overlay works in percent of the scene. */
+    sceneAnchors() {
+      const { width, height } = this.view.room.scene;
+      return Object.fromEntries(Object.entries(anchors[this.view.room.id] ?? {}).map(([name, { bbox: [x0, y0, x1, y1], aim }]) => [
+        name, { box: [x0 / width * 100, y0 / height * 100, (x1 - x0 + 1) / width * 100, (y1 - y0 + 1) / height * 100], aim },
+      ]));
+    },
+  },
+  watch: {
+    active: { immediate: true, handler: 'update' },
+    'view.bubble': 'update',
+    shown: 'holdScene',
+  },
+  beforeUnmount() { this.holdScene(false); },
+  methods: {
+    /**
+     * A timed line that is already playing finishes first (with its follow-up) before the conversation
+     * appears; lines that arrive later wait in the instrument bar until the conversation has ended.
+     */
+    update() {
+      if (!this.active) this.shown = false;
+      else if (!this.view.bubble) this.shown = true;
+    },
+    /** Keep keyboard focus and clicks out of the scene below while the conversation is open. */
+    holdScene(shown) {
+      if (shown) this.view.showToast('', 0);
+      const scene = this.view.$refs.scene;
+      if (!scene) return;
+      scene.inert = Boolean(shown);
+      // The exit and search marks in the scene grey out like the bar controls.
+      scene.classList.toggle('in-conversation', Boolean(shown));
+    },
+  },
+};
+</script>
+
+<style scoped>
+.talk-target {
+  position: absolute; z-index: 20; display: flex; align-items: center; gap: .35em; min-width: 44px; min-height: 44px;
+  padding: .25em .7em; font-size: clamp(.85rem, 1.3vw, 1.05rem); font-weight: 700; white-space: nowrap; cursor: pointer;
+  color: #fff0c6; border: 1px solid #cba674; border-radius: 2em; background: #132d36e8; box-shadow: 0 0 1.3rem #86e7d75e;
+}
+.talk-target:hover, .talk-target:focus-visible { background: #2e5459; outline: 2px solid #ffdc97; outline-offset: 2px; }
+.talk-target svg { width: 1.2em; height: 1.2em; flex: none; }
+.talk-place { transform: translate(-50%, -50%); }
+.talk-intercom { top: 3%; right: 2%; color: #ffda9d; border-color: #b98d5f; background: #3a302de8; }
+.talk-companion {
+  left: 2%; bottom: 4%; justify-content: center; width: 3.6em; height: 3.6em; padding: 0; border-radius: 50%;
+  border: 2px solid #6fe0cb; background: radial-gradient(circle at 40% 35%, #1f6d6a, #0a2c32 72%);
+}
+.talk-companion img { width: 72%; height: 72%; object-fit: contain; }
+</style>
