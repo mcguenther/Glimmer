@@ -53,15 +53,16 @@
         <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
           <CorridorScene :label="ui.hall" :upper="upper">
             <template v-for="id in roomIds" :key="id">
-              <div v-if="speakingDoor(id)" class="door speaking-door" :class="{ 'is-open': doorOpen }" :inert="hallConversation ? true : null">
+              <div v-if="speakingDoor(id)" class="door speaking-door" :class="{ 'is-open': doorOpen }">
                 <span class="door-sign">{{ text.rooms[id] }}</span>
                 <span class="open-passage" aria-hidden="true"></span>
-                <span v-if="hallConversation && !doorOpen" class="voice-light" aria-hidden="true"></span>
-                <button v-if="doorOpen && !hallConversation" type="button" class="door-target" :aria-label="text.rooms[id]"
-                  @click="session.store.visit(id)"></button>
-                <button v-else-if="!hallConversation" type="button" class="door-target" @click="converse">
-                  <span class="talk"><MessageCircle aria-hidden="true" />{{ talkUi.talk }}</span>
-                </button>
+                <span v-if="hallConversation" class="voice-light" aria-hidden="true"></span>
+                <template v-else>
+                  <button v-if="doorOpen" type="button" class="door-target" :aria-label="text.rooms[id]" @click="session.store.visit(id)"></button>
+                  <button type="button" class="talk" :aria-label="talkUi.talkTo(speakerName(example.speaker))" @click="converse()">
+                    <MessageCircle aria-hidden="true" />{{ talkUi.talk }}
+                  </button>
+                </template>
               </div>
               <button v-else class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button"
                 :inert="hallConversation ? true : null" @click="session.store.visit(id)">
@@ -76,11 +77,7 @@
               {{ upper ? ui.down : ui.up }}
             </button>
             <SceneDialogue v-if="hallConversation" :key="conversation.key" :dialogue="conversation.dialogue" :anchors="hallAnchors"
-              @finish="finishConversation" @close="endConversation">
-              <template v-if="encounter === 'door'" #end>
-                <p class="door-status"><DoorOpen aria-hidden="true" />{{ talkUi.opened }}</p>
-              </template>
-            </SceneDialogue>
+              :saved="conversations[conversation.id]" @progress="progress(conversation.id, $event)" @close="endConversation" />
           </CorridorScene>
           <PanelFrame class="briefing" :title="upper ? ui.upperHall : ui.hall">
             <template #inventory>
@@ -117,11 +114,11 @@
 
 <script>
 import CorridorScene from './CorridorScene.vue';
-import { anchors, dialogueUi, dialogues } from './dialogues.js';
+import { anchors, dialogueUi, dialogues, speakers } from './dialogues.js';
 import PanelFrame from './PanelFrame.vue';
 import RoomDialogue from './RoomDialogue.vue';
 import SceneDialogue from './SceneDialogue.vue';
-import { ArrowLeft, ChevronsUp, ChevronsDown, DoorOpen, MessageCircle, RotateCcw, Wrench } from 'lucide-vue-next';
+import { ArrowLeft, ChevronsUp, ChevronsDown, MessageCircle, RotateCcw, Wrench } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import lens from './resonance-lens.svg';
 import installedFork from './installed-fork.svg';
@@ -135,24 +132,33 @@ import { fixture, revision } from 'virtual:glimmer-playtest';
 
 const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:${revision}`;
 const params = new URLSearchParams(location.search);
-// A speaker example is a disposable run: it starts at a legal checkpoint and never touches storage.
+// A speaker example starts at a legal checkpoint. Its run and conversation progress live under its
+// own preview key, apart from the playtest run and from every normal save.
 const encounter = Object.hasOwn(dialogues, params.get('encounter') ?? '') ? params.get('encounter') : null;
+const encounterKey = encounter && `${storageKey}:encounter:${encounter}`;
+
+/** Only well-formed `{ node, used }` entries for known conversations survive a reload. */
+function savedConversations(value) {
+  return Object.fromEntries(Object.entries(value ?? {}).filter(([id, entry]) => Object.hasOwn(dialogues, id)
+    && typeof entry?.node === 'string' && Array.isArray(entry.used)));
+}
 
 export default {
   name: 'Playtest',
-  components: { ArrowLeft, CorridorScene, DoorOpen, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown, Wrench },
+  components: { ArrowLeft, CorridorScene, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown, Wrench },
   provide() { return { playtest: this }; },
   data() {
     return {
       lang: encounter ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
       session: { ...fixture, icons: { [fixture.recipe.output]: lens }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
-      revision, dialogues, encounter, conversation: null, conversationKey: 0, doorOpen: false,
+      revision, dialogues, encounter, conversation: null, conversationKey: 0, conversations: {},
     };
   },
   created() {
     if (encounter) {
-      this.startEncounter(dialogues[encounter].scene !== 'hall');
+      // The player opens the first conversation: the click also unlocks the recorded voices.
+      if (!this.resumeEncounter()) this.startEncounter(false);
       return;
     }
     let raw;
@@ -172,6 +178,10 @@ export default {
     talkUi() { return dialogueUi[this.lang]; },
     example() { return dialogues[this.encounter]; },
     /** The conversation belongs to the corridor and the player is there. */
+    /** A conversation is open: the tool case, navigation and Pip's hint wait until it ends. */
+    conversing() { return Boolean(this.conversation); },
+    /** The door opens once the conversation has reached its open state, and stays open. */
+    doorOpen() { return this.encounter === 'door' && this.conversations.door?.node === 'open'; },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
     hallAnchors() { return anchors.hall; },
     text() { return fixture.texts[this.lang]; },
@@ -250,13 +260,35 @@ export default {
       this.$refs.confirm.showModal();
     },
     speakingDoor(id) { return this.encounter === 'door' && id === fixture.goal.room; },
-    converse() {
-      this.conversation = { id: this.encounter, dialogue: dialogues[this.encounter], key: ++this.conversationKey };
+    speakerName(id) {
+      return (fixture.mission.cast?.[id] ?? speakers[id]).name[this.lang];
     },
-    finishConversation() {
-      if (this.encounter === 'door') this.doorOpen = true;
+    /** Address the example's character; the conversation continues where it was left. */
+    converse(id = this.encounter) {
+      if (this.conversation || !dialogues[id]) return;
+      this.conversation = { id, dialogue: dialogues[id], key: ++this.conversationKey };
+    },
+    progress(id, saved) {
+      this.conversations = { ...this.conversations, [id]: saved };
+      this.persist();
     },
     endConversation() { this.conversation = null; },
+    /** Continue an example from its own preview key. A missing or unreadable entry starts afresh. */
+    resumeEncounter() {
+      let raw;
+      try { raw = window.localStorage.getItem(encounterKey); }
+      catch { this.storageFailed = true; }
+      if (!raw) return false;
+      try {
+        const data = JSON.parse(raw);
+        const { store } = restore(fixture, revision, data.run);
+        this.session.store = store;
+        this.session.rooms = store.rooms;
+        this.conversations = savedConversations(data.conversations);
+        this.playing = true;
+        return true;
+      } catch { return false; }
+    },
     /** Build the example's run through legal game actions, in memory only. */
     startEncounter(talk) {
       const { checkpoint: step, scene } = dialogues[this.encounter];
@@ -268,16 +300,20 @@ export default {
       this.session.rooms = store.rooms;
       // The example starts with its conversation, so the room's arrival line is treated as heard.
       if (scene !== 'hall') store.state.entries = [this.objective];
-      this.doorOpen = false;
+      this.conversations = {};
       this.conversation = null;
       this.playing = true;
+      this.persist();
       if (talk) this.converse();
     },
+    /** A clean start: the example's stored progress is replaced by a fresh run. */
     restart() { this.startEncounter(true); },
     persist() {
-      if (!this.playing || this.encounter) return;
+      if (!this.playing) return;
       try {
-        window.localStorage.setItem(storageKey, snapshot(this.session.store, revision, this.lang));
+        const run = snapshot(this.session.store, revision, this.lang);
+        if (this.encounter) window.localStorage.setItem(encounterKey, JSON.stringify({ run, conversations: this.conversations }));
+        else window.localStorage.setItem(storageKey, run);
         this.storageFailed = false;
       } catch { this.storageFailed = true; }
     },
@@ -359,7 +395,9 @@ export default {
   border: 1px solid #cba674; border-radius: 2em; color: #fff0c6; background: #132d36;
   box-shadow: 0 0 1.4rem #86e7d75e; font-size: clamp(.85rem, 1.55cqw, 1.1rem); font-weight: 700; white-space: nowrap;
 }
-.door-target:hover .talk, .door-target:focus-visible .talk { background: #2e5459; }
+.talk { cursor: pointer; z-index: 1; }
+.is-open .talk { top: 13%; }
+.talk:hover, .talk:focus-visible { background: #2e5459; outline: 2px solid #ffdc97; outline-offset: 2px; }
 .talk svg { width: 1.15em; height: 1.15em; }
 .voice-light {
   position: absolute; top: 45%; left: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%);
@@ -376,6 +414,4 @@ export default {
 @media (prefers-reduced-motion: no-preference) {
   .open-passage { transition: clip-path 550ms ease-out; }
 }
-.door-status { display: flex; align-items: center; gap: .45em; margin-right: auto; padding-left: .4em; color: #bdede1; }
-.door-status svg { width: 1.3em; }
 </style>

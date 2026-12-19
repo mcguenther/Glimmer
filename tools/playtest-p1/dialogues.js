@@ -1,6 +1,8 @@
 // Preview-only conversations for reviewing the in-scene dialogue presentation (issue #22).
-// New lines are drafts and unvoiced. A `{ lineId }` reuses an existing mission line and its speaker.
+// New lines are drafts and unvoiced. A `{ lineId }` reuses an existing mission line, its speaker and voice.
 // Presentation only: none of these conversations changes the story state.
+// `farewell` is the reply that leaves the conversation; it always closes the list of replies.
+// `talk` says how the player addresses the character again: a scene anchor, the intercom or Pip's symbol.
 
 export const dialogueUi = {
   de: {
@@ -8,11 +10,9 @@ export const dialogueUi = {
     back: 'Zum Playtest',
     talk: 'Ansprechen',
     replay: 'Gespräch neu starten',
-    opened: 'Tür geöffnet',
     replies: 'Deine Antworten',
     you: 'Du',
-    continue: 'Weiter',
-    close: 'Gespräch beenden',
+    talkTo: (name) => `${name} ansprechen`,
     intercom: 'Bordsprechanlage',
     unvoiced: 'Neue Zeilen sind noch nicht vertont.',
   },
@@ -21,11 +21,9 @@ export const dialogueUi = {
     back: 'Back to playtest',
     talk: 'Talk',
     replay: 'Restart conversation',
-    opened: 'Door open',
     replies: 'Your replies',
     you: 'You',
-    continue: 'Continue',
-    close: 'End conversation',
+    talkTo: (name) => `Talk to ${name}`,
     intercom: 'Ship intercom',
     unvoiced: 'New lines are not voiced yet.',
   },
@@ -58,6 +56,8 @@ const deckShip = {
   scene: 'observation-deck',
   checkpoint: 'upper',
   speaker: 'ship',
+  talk: { kind: 'intercom' },
+  farewell: { de: 'Danke, Schiff. Bis gleich.', en: 'Thanks, Ship. Talk soon.' },
   start: 'chairs',
   nodes: {
     chairs: {
@@ -108,6 +108,8 @@ const deckPip = {
   scene: 'observation-deck',
   checkpoint: 'upper',
   speaker: 'pip',
+  talk: { kind: 'companion' },
+  farewell: { de: 'Ciao, Pip, bis zum nächsten Mal.', en: 'Bye, Pip, see you later.' },
   start: 'telescope',
   nodes: {
     telescope: {
@@ -145,6 +147,8 @@ const core = {
   scene: 'core',
   checkpoint: 'carrying',
   speaker: 'ship',
+  talk: { anchor: 'crystal' },
+  farewell: { de: 'Ich sehe mich dann mal um.', en: 'I’ll have a look around, then.' },
   anchors: { ship: 'crystal', 'small-voice': 'crystal' },
   start: 'warming',
   nodes: {
@@ -182,6 +186,8 @@ const door = {
   scene: 'hall',
   checkpoint: 'start',
   speaker: 'schwelle',
+  talk: { anchor: 'core-door' },
+  farewell: { de: 'Ich komme später wieder vorbei.', en: 'I’ll drop by again later.' },
   anchors: { schwelle: 'core-door' },
   start: 'unnoticed',
   nodes: {

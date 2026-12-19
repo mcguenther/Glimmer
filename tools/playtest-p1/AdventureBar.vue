@@ -22,7 +22,7 @@
       <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     </template>
   </PanelFrame>
-  <DebugSkip v-if="view.ready && canHint" search @skip="skipSearch" />
+  <DebugSkip v-if="view.ready && canHint" search :inert="playtest.conversing || null" @skip="skipSearch" />
   <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
     :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
   <strong v-if="ending" role="status" class="prototype-end">{{ ui.end }}</strong>

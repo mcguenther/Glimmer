@@ -1,6 +1,6 @@
 <template>
   <div class="grid gap-[.4em]">
-    <p v-if="speaker" class="font-display text-[1.15em] font-bold text-accent">{{ speaker }}</p>
+    <p v-if="speaker" class="glimmer-speaker font-display text-[1.15em] font-bold text-accent">{{ speaker }}</p>
     <p class="glimmer-subs leading-snug" :class="size" aria-live="polite">
       <template v-for="(c, i) in cues" :key="i"><span :class="{ on: i <= active }">{{ c.text }}</span>{{ i < cues.length - 1 ? ' ' : '' }}</template>
     </p>

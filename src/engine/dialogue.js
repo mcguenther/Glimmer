@@ -2,59 +2,75 @@
  * Choice dialogue: a small graph of nodes, independent of missions, Vue and the DOM.
  *
  * A dialogue is `{ speaker, start, anchors?, nodes }`. A node has a `line` and either numbered
- * `choices` (`{ label, response, next }`), a `next` node reached on explicit Continue, or nothing
- * (the end). A line is inline text per language (`{ en, de }`) or a reference to an existing
- * mission line (`{ lineId }`); `speaker` may be set on the dialogue, a node or a response.
+ * `choices` (`{ label, response, next }`), a `next` node that follows once the line has been
+ * spoken, or nothing (an end). A line is inline text per language (`{ en, de }`) or a reference to
+ * an existing mission line (`{ lineId }`); `speaker` may be set on the dialogue, a node or a response.
  * `anchors` maps a speaker to a named place in the scene. A missing place means no anchor.
+ *
+ * A chosen reply is used up: when the conversation comes back to that node, it is no longer offered.
+ * The player can always leave; the caller adds that option after the remaining replies.
  */
 
-/** The state of a fresh conversation. */
-export function startDialogue(dialogue) {
-  return { node: dialogue.start, reply: null };
+const key = (node, index) => `${node}:${index}`;
+
+/** The state of a conversation, fresh or continued from `saved` (see `savedDialogue`). */
+export function startDialogue(dialogue, saved = null) {
+  const node = dialogue.nodes[saved?.node] ? saved.node : dialogue.start;
+  const used = Array.isArray(saved?.used) ? saved.used.filter((entry) => typeof entry === 'string') : [];
+  return { node, reply: null, used: [...new Set(used)] };
 }
 
-function node(dialogue, state) {
+function current(dialogue, state) {
   return dialogue.nodes[state.node] ?? null;
 }
 
-/** Choose reply `index` while choices are offered. Anything else leaves the state unchanged. */
-export function chooseReply(dialogue, state, index) {
-  const current = node(dialogue, state);
-  if (state.reply !== null || !current?.choices?.[index]) return state;
-  return { node: state.node, reply: index };
+/** Replies still on offer at the current node, with their original index. */
+export function openChoices(dialogue, state) {
+  const node = current(dialogue, state);
+  if (!node || state.reply !== null) return [];
+  return (node.choices ?? []).flatMap((choice, index) => (state.used.includes(key(state.node, index)) ? [] : [{ index, choice }]));
 }
 
-/** Continue after a reply or a line without choices. Only an explicit step may call this. */
-export function advanceDialogue(dialogue, state) {
-  const current = node(dialogue, state);
-  if (!current) return state;
-  if (state.reply !== null) return { node: current.choices[state.reply].next ?? state.node, reply: null };
-  if (current.next && !current.choices?.length) return { node: current.next, reply: null };
+/** Choose reply `index` while it is on offer. Anything else leaves the state unchanged. */
+export function chooseReply(dialogue, state, index) {
+  if (!openChoices(dialogue, state).some((entry) => entry.index === index)) return state;
+  return { node: state.node, reply: index, used: [...state.used, key(state.node, index)] };
+}
+
+/** True when the line on screen leads on by itself once it has been spoken. */
+export function continuesAfterLine(dialogue, state) {
+  const node = current(dialogue, state);
+  if (!node) return false;
+  return state.reply !== null || Boolean(node.next && !node.choices?.length);
+}
+
+/** The spoken line is over: move to what follows. A line that waits for a reply stays. */
+export function finishLine(dialogue, state) {
+  const node = current(dialogue, state);
+  if (!node) return state;
+  if (state.reply !== null) return { ...state, node: node.choices[state.reply].next ?? state.node, reply: null };
+  if (node.next && !node.choices?.length) return { ...state, node: node.next };
   return state;
 }
 
-/**
- * What to show: `phase` is `choices`, `response` (a reply was chosen), `continue` or `end`.
- * `line` is the latest counterpart line with its speaker and anchor name.
- */
+/** The latest counterpart line with its speaker and anchor name, and the reply it answers. */
 export function dialogueStep(dialogue, state) {
-  const current = node(dialogue, state);
-  if (!current) return null;
-  const reply = state.reply === null ? null : current.choices[state.reply];
-  const said = reply ? reply.response : current.line;
-  const speaker = said.speaker ?? current.speaker ?? dialogue.speaker;
-  const phase = reply ? 'response' : current.choices?.length ? 'choices' : current.next ? 'continue' : 'end';
+  const node = current(dialogue, state);
+  if (!node) return null;
+  const reply = state.reply === null ? null : node.choices[state.reply];
+  const said = reply ? reply.response : node.line;
+  const speaker = said.speaker ?? node.speaker ?? dialogue.speaker;
   return {
-    phase,
     reply,
-    choices: phase === 'choices' ? current.choices : [],
+    end: !node.choices?.length && !node.next,
     line: { speaker, lineId: said.lineId ?? null, text: said.lineId ? null : said, anchor: dialogue.anchors?.[speaker] ?? null },
   };
 }
 
-/** True once the conversation has reached its last line. */
-export function dialogueEnded(dialogue, state) {
-  return dialogueStep(dialogue, state)?.phase === 'end';
+/** What to remember between visits: where the conversation stands and which replies are used up. */
+export function savedDialogue(dialogue, state) {
+  // A chosen reply already counts: the next visit continues after its response.
+  return { node: state.reply !== null ? finishLine(dialogue, state).node : state.node, used: [...state.used] };
 }
 
 /**
@@ -65,6 +81,7 @@ export function checkDialogue(dialogue, { speakers, langs, lineSpeaker }) {
   const problems = [];
   const ids = Object.keys(dialogue.nodes ?? {});
   if (!dialogue.nodes?.[dialogue.start]) problems.push(`missing start ${dialogue.start}`);
+  for (const lang of langs) if (!dialogue.farewell?.[lang]?.trim()) problems.push(`missing ${lang} farewell`);
   const checkLine = (where, line, speaker) => {
     if (!line) { problems.push(`${where}: missing line`); return; }
     const who = line.speaker ?? speaker;
@@ -87,7 +104,8 @@ export function checkDialogue(dialogue, { speakers, langs, lineSpeaker }) {
       reachable.add(entry.next);
       if (!dialogue.nodes[entry.next]) problems.push(`${id}: missing next ${entry.next}`);
     }
-    if ((entry.choices?.length ?? 0) > 9) problems.push(`${id}: more than nine choices`);
+    // One place stays free for leaving the conversation.
+    if ((entry.choices?.length ?? 0) > 8) problems.push(`${id}: more than eight choices`);
     for (const [index, choice] of (entry.choices ?? []).entries()) {
       const where = `${id}.${index + 1}`;
       for (const lang of langs) if (!choice.label?.[lang]?.trim()) problems.push(`${where}: missing ${lang} label`);
@@ -97,7 +115,6 @@ export function checkDialogue(dialogue, { speakers, langs, lineSpeaker }) {
     }
   }
   for (const id of ids) if (!reachable.has(id)) problems.push(`${id}: unreachable`);
-  if (!ids.some((id) => !dialogue.nodes[id].choices?.length && !dialogue.nodes[id].next)) problems.push('no ending');
   return problems;
 }
 
