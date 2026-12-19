@@ -1,6 +1,6 @@
 <template>
   <section v-show="!paused" ref="root" class="scene-dialogue" :aria-label="name" :data-phase="choosing ? 'choices' : 'speaking'"
-    @click.stop @pointerdown.stop>
+    @click.stop="skip" @pointerdown.stop="downs++">
     <div class="dialogue-frame">
       <svg class="speech-pointer" aria-hidden="true">
         <polygon v-if="wedge" :class="kind" :points="wedge" />
@@ -17,7 +17,7 @@
       <div class="reply-panel" :class="choosing ? 'is-choices' : 'is-speaking'">
         <ol v-if="choosing" class="choices" :aria-label="ui.replies">
           <li v-for="(entry, position) in offered" :key="entry.index ?? 'farewell'">
-            <button type="button" :class="{ farewell: entry.farewell }" :aria-keyshortcuts="String(position + 1)" @click="pick(position, $event)">
+            <button type="button" :class="{ farewell: entry.farewell }" :aria-keyshortcuts="String(position + 1)" @click.stop="pick(position, $event)">
               <span class="choice-number">{{ position + 1 }}</span>
               <span>{{ entry.label[lang] }}</span>
             </button>
@@ -31,7 +31,8 @@
 
 <script>
 import {
-  bubblePlacement, chooseReply, continuesAfterLine, dialogueStep, finishLine, openChoices, pointerWedge, savedDialogue, startDialogue,
+  bubblePlacement, chooseReply, continuesAfterLine, dialogueStep, finishLine, greetingStep, openChoices, pointerWedge, savedDialogue,
+  startDialogue,
 } from '../../src/engine/dialogue.js';
 import { wordCues } from '../../src/engine/subtitles.js';
 import Subtitles from '../../src/game/ui/Subtitles.vue';
@@ -57,12 +58,18 @@ export default {
   },
   emits: ['progress', 'close'],
   data() {
-    return { state: startDialogue(this.dialogue, this.saved), said: null, paused: false, wedge: '', voiced: null, cues: [], active: Infinity, choosing: false };
+    return {
+      state: startDialogue(this.dialogue, this.saved),
+      // Coming back to a conversation that has run before: a short greeting, then the remaining replies.
+      greeting: greetingStep(this.dialogue, this.saved),
+      said: null,
+      // Pointer presses so far, and how many there had been when the replies appeared.
+      downs: 0, downsAtChoices: 0, pickClicked: false, paused: false, wedge: '', voiced: null, cues: [], active: Infinity, choosing: false };
   },
   computed: {
     lang() { return this.playtest.lang; },
     ui() { return dialogueUi[this.lang]; },
-    step() { return dialogueStep(this.dialogue, this.state); },
+    step() { return this.greeting ?? dialogueStep(this.dialogue, this.state); },
     /** The line on screen: the one last spoken, which can outlast the step that produced it. */
     line() { return this.said ?? this.step.line; },
     presentation() { return speakers[this.line.speaker] ?? { kind: 'local' }; },
@@ -144,40 +151,77 @@ export default {
       this.speech = speech;
       this.cues = speech.cues;
       if (speech.voiced) this.voiced = lineId;
-      else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // A line followed by replies hands over as soon as it is complete: the recorded words have been
+      // spoken, or every word is revealed. A line followed by another line keeps its reading time.
+      const choicesNext = this.leadsToChoices();
+      let doneMs = speech.durationMs;
+      if (speech.voiced) {
+        if (choicesNext) doneMs = Math.round(Math.max(0, ...speech.cues.map((cue) => cue.end)) * 1000);
+      } else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && speech.cues.length > 1) {
         // The same reveal as an ordinary unrecorded line.
+        const stepMs = Math.min(190, speech.durationMs * .65 / speech.cues.length);
         this.active = 0;
         this.readTimer = setInterval(() => {
           if (++this.active >= speech.cues.length - 1) clearInterval(this.readTimer);
-        }, Math.min(190, speech.durationMs * .65 / speech.cues.length));
-      }
-      this.lineTimer = setTimeout(() => { if (token === this.token) this.lineDone(); }, speech.durationMs + 600);
+        }, stepMs);
+        if (choicesNext) doneMs = Math.ceil(stepMs * (speech.cues.length - 1));
+      } else if (choicesNext) doneMs = 0;
+      this.lineTimer = setTimeout(() => { if (token === this.token) this.lineDone(true); }, doneMs);
     },
-    silence() {
+    /** True when the replies come right after the current line. */
+    leadsToChoices() {
+      if (this.greeting) return true;
+      const { dialogue, state } = this;
+      if (!continuesAfterLine(dialogue, state)) return true;
+      const next = finishLine(dialogue, state);
+      return state.reply !== null && next.node === state.node && !continuesAfterLine(dialogue, next);
+    },
+    /** Stop the line's timers; the recording too, unless its last word has simply been spoken. */
+    silence(keepVoice = false) {
       this.token = (this.token ?? 0) + 1;
       clearInterval(this.readTimer);
       clearTimeout(this.lineTimer);
-      this.speech?.stop();
+      if (keepVoice) this.lingering = this.speech;
+      else {
+        this.speech?.stop();
+        this.lingering?.stop();
+        this.lingering = null;
+      }
       this.speech = null;
       this.voiced = null;
     },
-    /** A spoken line is over: follow on by itself, or offer the remaining replies. */
-    lineDone() {
-      this.silence();
+    /** A spoken (or skipped) line is over: follow on by itself, or offer the remaining replies. */
+    lineDone(keepVoice = false) {
+      // A recording may trail a little after its last word; it fades out under the replies.
+      this.silence(keepVoice);
       this.active = Infinity;
-      if (continuesAfterLine(this.dialogue, this.state)) {
+      if (this.greeting) {
+        this.greeting = null;
+        this.showChoices();
+      } else if (continuesAfterLine(this.dialogue, this.state)) {
         const before = this.state;
         this.setState(finishLine(this.dialogue, before));
         // A reply that loops back to the same question keeps the response on screen and offers the
         // remaining replies at once instead of repeating the question.
         const looped = before.reply !== null && this.state.node === before.node && !continuesAfterLine(this.dialogue, this.state);
-        if (!looped) { this.speak(); return; }
-        this.choosing = true;
-        this.focusReplies();
-      } else {
-        this.choosing = true;
-        this.focusReplies();
-      }
+        if (looped) this.showChoices();
+        else this.speak();
+      } else this.showChoices();
+    },
+    showChoices() {
+      this.choosing = true;
+      this.downsAtChoices = this.downs;
+      // The conversation has now been heard: the next visit starts with a short greeting.
+      this.$emit('progress', savedDialogue(this.dialogue, this.state));
+      this.focusReplies();
+    },
+    /** A click or tap on the conversation ends the line on screen; one line per click. */
+    skip(event) {
+      // The second click of a double click on a reply leaves its answer alone.
+      const afterPick = this.pickClicked && event?.detail > 1;
+      this.pickClicked = false;
+      if (this.paused || this.choosing || afterPick) return;
+      this.lineDone();
     },
     setState(state) {
       this.state = state;
@@ -209,9 +253,12 @@ export default {
     /** One reply per press: replies vanish while the answer is spoken, so repeats find nothing. */
     pick(position, event) {
       if (this.paused || !this.choosing || event?.detail > 1) return;
+      // A click that was pressed before the replies appeared (one that skipped the line) chooses none.
+      if (event?.detail > 0 && this.downs === this.downsAtChoices) return;
       const entry = this.offered[position];
       if (!entry) return;
       this.choosing = false;
+      this.pickClicked = event?.detail > 0;
       if (entry.farewell) {
         this.silence();
         this.$emit('close');
@@ -221,10 +268,22 @@ export default {
       this.speak();
     },
     onKeydown(event) {
-      if (this.paused || !this.choosing || event.defaultPrevented || event.repeat || event.isComposing
-        || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !/^[1-9]$/.test(event.key)
+      // A held Enter that skipped a line must not go on to activate the reply focused afterwards.
+      if (event.key === 'Enter' && event.repeat && event.target?.closest?.('.scene-dialogue')) {
+        event.preventDefault();
+        return;
+      }
+      if (this.paused || event.defaultPrevented || event.repeat || event.isComposing
+        || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
         || event.target?.closest?.('input, textarea, select, [contenteditable], dialog')
         || document.querySelector('dialog[open]')) return;
+      // Enter skips the line on screen, like a click; it never activates a reply that appears afterwards.
+      if (event.key === 'Enter' && !this.choosing && !event.target?.closest?.('button, a')) {
+        event.preventDefault();
+        this.skip();
+        return;
+      }
+      if (!this.choosing || !/^[1-9]$/.test(event.key)) return;
       const position = Number(event.key) - 1;
       if (!this.offered[position]) return;
       event.preventDefault();

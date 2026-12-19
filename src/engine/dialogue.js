@@ -9,6 +9,8 @@
  *
  * A chosen reply is used up: when the conversation comes back to that node, it is no longer offered.
  * The player can always leave; the caller adds that option after the remaining replies.
+ * `again` is a short line (`{ en, de, speaker? }`) that greets the player when they come back to a
+ * conversation that has already run, instead of repeating the line they last heard.
  */
 
 const key = (node, index) => `${node}:${index}`;
@@ -67,6 +69,18 @@ export function dialogueStep(dialogue, state) {
   };
 }
 
+/**
+ * The short greeting for a conversation addressed again: the step to show before the remaining replies,
+ * or null on a first visit, without a greeting, or when lines are still due to follow on by themselves.
+ */
+export function greetingStep(dialogue, saved) {
+  if (!saved || !dialogue.again) return null;
+  const state = startDialogue(dialogue, saved);
+  if (!dialogue.nodes[state.node] || continuesAfterLine(dialogue, state)) return null;
+  const speaker = dialogue.again.speaker ?? dialogue.speaker;
+  return { reply: null, end: false, greeting: true, line: { speaker, lineId: dialogue.again.lineId ?? null, text: dialogue.again.lineId ? null : dialogue.again, anchor: dialogue.anchors?.[speaker] ?? null } };
+}
+
 /** What to remember between visits: where the conversation stands and which replies are used up. */
 export function savedDialogue(dialogue, state) {
   // A chosen reply already counts: the next visit continues after its response.
@@ -82,6 +96,7 @@ export function checkDialogue(dialogue, { speakers, langs, lineSpeaker }) {
   const ids = Object.keys(dialogue.nodes ?? {});
   if (!dialogue.nodes?.[dialogue.start]) problems.push(`missing start ${dialogue.start}`);
   for (const lang of langs) if (!dialogue.farewell?.[lang]?.trim()) problems.push(`missing ${lang} farewell`);
+  if (!dialogue.again) problems.push('missing again greeting');
   const checkLine = (where, line, speaker) => {
     if (!line) { problems.push(`${where}: missing line`); return; }
     const who = line.speaker ?? speaker;
@@ -94,6 +109,7 @@ export function checkDialogue(dialogue, { speakers, langs, lineSpeaker }) {
       for (const lang of langs) if (!line[lang]?.trim()) problems.push(`${where}: missing ${lang} text`);
     }
   };
+  if (dialogue.again) checkLine('again', dialogue.again, dialogue.speaker);
   const reachable = new Set([dialogue.start]);
   for (const id of ids) {
     const entry = dialogue.nodes[id];

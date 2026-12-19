@@ -2,6 +2,7 @@
 // New lines are drafts and unvoiced. A `{ lineId }` reuses an existing mission line, its speaker and voice.
 // Presentation only: none of these conversations changes the story state.
 // `farewell` is the reply that leaves the conversation; it always closes the list of replies.
+// `again` is the short greeting when a character is addressed after the first conversation (unvoiced).
 // `talk` says how the player addresses the character again: a scene anchor, the intercom or Pip's symbol.
 
 export const dialogueUi = {
@@ -58,6 +59,7 @@ const deckShip = {
   speaker: 'ship',
   talk: { kind: 'intercom' },
   farewell: { de: 'Danke, Schiff. Bis gleich.', en: 'Thanks, Ship. Talk soon.' },
+  again: { de: 'Bordsprechanlage bereit. Was gibt es?', en: 'Intercom ready. What is it?' },
   start: 'chairs',
   nodes: {
     chairs: {
@@ -110,6 +112,7 @@ const deckPip = {
   speaker: 'pip',
   talk: { kind: 'companion' },
   farewell: { de: 'Ciao, Pip, bis zum nächsten Mal.', en: 'Bye, Pip, see you later.' },
+  again: { de: 'Bin noch da! Was gibt’s?', en: 'Still here! What’s up?' },
   start: 'telescope',
   nodes: {
     telescope: {
@@ -149,6 +152,7 @@ const core = {
   speaker: 'ship',
   talk: { anchor: 'crystal' },
   farewell: { de: 'Ich sehe mich dann mal um.', en: 'I’ll have a look around, then.' },
+  again: { de: 'Noch etwas? Ich höre zu. Ganz leise.', en: 'Something else? I am listening. Very quietly.' },
   anchors: { ship: 'crystal', 'small-voice': 'crystal' },
   start: 'warming',
   nodes: {
@@ -188,6 +192,7 @@ const door = {
   speaker: 'schwelle',
   talk: { anchor: 'core-door' },
   farewell: { de: 'Ich komme später wieder vorbei.', en: 'I’ll drop by again later.' },
+  again: { de: 'Oh, du schon wieder! Dich habe ich sofort bemerkt.', en: 'Oh, you again! I noticed you right away.' },
   anchors: { schwelle: 'core-door' },
   start: 'unnoticed',
   nodes: {

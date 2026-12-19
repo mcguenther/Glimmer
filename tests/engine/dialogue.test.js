@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bubblePlacement, checkDialogue, chooseReply, continuesAfterLine, dialogueStep, finishLine, openChoices, pointerWedge, savedDialogue,
+  bubblePlacement, checkDialogue, chooseReply, continuesAfterLine, dialogueStep, finishLine, greetingStep, openChoices, pointerWedge, savedDialogue,
   startDialogue,
 } from '../../src/engine/dialogue.js';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
@@ -11,6 +11,7 @@ const sample = {
   speaker: 'door',
   anchors: { door: 'frame' },
   farewell: { en: 'Bye for now.', de: 'Bis später.' },
+  again: { en: 'You again!', de: 'Du schon wieder!' },
   start: 'ask',
   nodes: {
     ask: {
@@ -82,6 +83,19 @@ describe('choice dialogue', () => {
     expect(startDialogue(sample, null)).toEqual({ node: 'ask', reply: null, used: [] });
   });
 
+  it('greets a returning player briefly, but only where replies are waiting', () => {
+    expect(greetingStep(sample, null)).toBeNull();
+    const step = greetingStep(sample, { node: 'ask', used: ['ask:0'] });
+    expect(step).toMatchObject({ greeting: true, reply: null, line: { speaker: 'door', anchor: 'frame', text: { en: 'You again!' } } });
+    // At an end only the farewell waits, after the greeting.
+    expect(greetingStep(sample, { node: 'end', used: [] })).not.toBeNull();
+    // Lines that still follow on by themselves are spoken instead.
+    expect(greetingStep(sample, { node: 'aside', used: [] })).toBeNull();
+    expect(greetingStep({ ...sample, again: undefined }, { node: 'ask', used: [] })).toBeNull();
+    // An unknown saved node resumes at the start, which waits for replies.
+    expect(greetingStep(sample, { node: 'gone', used: [] })).not.toBeNull();
+  });
+
   it('reports broken references, speakers, texts, farewells and unreachable nodes', () => {
     const lineSpeaker = (id) => (id === 'pip.ok' ? 'pip' : null);
     const known = { speakers: ['door', 'pip', 'voice'], langs: ['en', 'de'], lineSpeaker };
@@ -93,11 +107,13 @@ describe('choice dialogue', () => {
     broken.nodes.end.speaker = 'stranger';
     broken.nodes.orphan = { line: { lineId: 'gone' } };
     broken.farewell.de = '';
+    broken.again = { en: 'Again' };
     expect(checkDialogue(broken, known)).toEqual(expect.arrayContaining([
       'ask.1: missing next nowhere', 'ask.2: pip.ok is spoken by pip, not door', 'aside: missing de text',
-      'end: unknown speaker stranger', 'orphan: missing line gone', 'orphan: unreachable', 'missing de farewell',
+      'end: unknown speaker stranger', 'orphan: missing line gone', 'orphan: unreachable', 'missing de farewell', 'again: missing de text',
     ]));
     expect(checkDialogue({ ...sample, start: 'none' }, known)).toContain('missing start none');
+    expect(checkDialogue({ ...sample, again: undefined }, known)).toContain('missing again greeting');
     const crowded = structuredClone(sample);
     crowded.nodes.ask.choices = Array.from({ length: 9 }, () => sample.nodes.ask.choices[0]);
     expect(checkDialogue(crowded, known)).toContain('ask: more than eight choices');

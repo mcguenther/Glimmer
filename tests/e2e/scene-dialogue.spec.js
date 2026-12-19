@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { readingTimeMs } from '../../src/engine/subtitles.js';
 import { dialogueLines, dialogues, dialogueUi } from '../../tools/playtest-p1/dialogues.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -26,10 +27,34 @@ const previewStorage = (page) => page.evaluate(() => Object.fromEntries(Object.e
  * clock forward instead of waiting; nothing but time and the player's reply moves a conversation.
  */
 async function untilReplies(page) {
+  await advanceUntil(page, () => expect(replies(page).first()).toBeVisible({ timeout: 100 }));
+  // Past the short guard that keeps a skipping click from landing on a reply that just appeared.
+  await page.clock.runFor(400);
+}
+async function advanceUntil(page, check, stepMs = 200) {
   await expect(async () => {
-    await page.clock.runFor(400);
-    await expect(replies(page).first()).toBeVisible({ timeout: 100 });
+    await page.clock.runFor(stepMs);
+    await check();
   }).toPass({ timeout: 30000, intervals: [0] });
+}
+
+/** Open an example and stop its clock once the scene is ready; from then on only the test moves time. */
+async function goto(page, url) {
+  await page.goto(url);
+  await freeze(page);
+}
+async function reload(page) {
+  await page.reload();
+  await freeze(page);
+}
+/**
+ * Vue ignores a DOM event that is not newer than its listener, so with a stopped clock time moves on a
+ * little before clicking something that has just appeared.
+ */
+const tick = (page) => page.clock.runFor(20);
+async function freeze(page) {
+  await expect(talk(page).or(overlay(page)).first()).toBeVisible();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50));
 }
 
 /** The open replies of a node, in order, then the farewell as the last entry. */
@@ -84,9 +109,9 @@ async function expectHeld(page, held) {
 
 test('replies appear by themselves after each line, are used up, and the farewell always comes last', async ({ page }) => {
   await page.clock.install();
-  await page.goto('/?encounter=door&lang=en');
+  await goto(page, '/?encounter=door&lang=en');
   await page.evaluate(() => localStorage.clear());
-  await page.reload();
+  await reload(page);
   // The example starts in the corridor; Schwelle is addressed at her door.
   await expect(overlay(page)).toHaveCount(0);
   await talk(page).click();
@@ -112,11 +137,7 @@ test('replies appear by themselves after each line, are used up, and the farewel
   await replies(page).first().click();
   await expect(speech(page)).toHaveText(unnoticed.choices[0].response.en);
   await expect(doorway(page)).not.toHaveClass(/is-open/);
-  await expect(async () => {
-    await page.clock.runFor(400);
-    await expect(speech(page)).toHaveText(host.line.en, { timeout: 100 });
-  }).toPass({ timeout: 30000, intervals: [0] });
-  await expect(replies(page)).toHaveCount(0);
+  await advanceUntil(page, () => expect(speech(page)).toHaveText(host.line.en, { timeout: 100 }));
   await untilReplies(page);
   await expectReplies(page, labels(host, 'en'), 'en', dialogues.door.farewell.en);
   await page.keyboard.press('3');
@@ -133,20 +154,23 @@ test('replies appear by themselves after each line, are used up, and the farewel
   await expect(overlay(page)).toHaveCount(0);
   await expect(page.locator('.open-passage')).toHaveCSS('clip-path', 'inset(0px)');
 
-  // Addressed again, she stays where the conversation ended; the open doorway leads on.
+  // Addressed again, she greets briefly and stays where the conversation ended; the doorway leads on.
+  await tick(page);
   await talk(page).click();
+  await expect(speech(page)).toHaveText(dialogues.door.again.en);
   await untilReplies(page);
-  await expect(speech(page)).toHaveText(open.line.en);
+  await expect(speech(page)).toHaveText(dialogues.door.again.en);
   await expectReplies(page, [], 'en', dialogues.door.farewell.en);
   await replies(page).last().click();
+  await page.clock.resume();
   await page.getByRole('button', { name: 'The Core', exact: true }).click();
   await expect(page.locator('.glimmer-scene')).toBeVisible();
   await expect(overlay(page)).toHaveCount(0);
 });
 
-test('held digits, key repeats and double clicks take one action, and nothing is skipped', async ({ page }) => {
+test('held digits, key repeats and double clicks on replies take one action each', async ({ page }) => {
   await page.clock.install();
-  await page.goto('/?encounter=door&lang=en');
+  await goto(page, '/?encounter=door&lang=en');
   await page.keyboard.press('2');
   await expect(overlay(page)).toHaveCount(0);
   await talk(page).click();
@@ -167,9 +191,10 @@ test('held digits, key repeats and double clicks take one action, and nothing is
   await page.keyboard.up('2');
   await expectReplies(page, labels(unnoticed, 'en', [1]), 'en', dialogues.door.farewell.en);
 
-  // A double click chooses one reply and does not click through the next question.
+  // A double click chooses one reply; its second click neither skips the answer nor clicks through.
   await replies(page).first().dblclick();
   await expect(speech(page)).toHaveText(unnoticed.choices[0].response.en);
+  await expect(page.locator('.spoken-choice')).toContainText(unnoticed.choices[0].label.en);
   await untilReplies(page);
   await expect(speech(page)).toHaveText(host.line.en);
   await expectReplies(page, labels(host, 'en'), 'en', dialogues.door.farewell.en);
@@ -204,9 +229,16 @@ test.describe('landscape touch', () => {
 
     await page.getByRole('link', { name: dialogues.door.title.de }).tap();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await freeze(page);
     await page.getByRole('button', { name: dialogueUi.de.talkTo('Schwelle') }).tap();
-    await untilReplies(page);
     await expect(speech(page)).toHaveText(unnoticed.line.de);
+    // A tap on the line ends it: the replies come at once, and the tap chooses none of them.
+    await expect(replies(page)).toHaveCount(0);
+    await tick(page);
+    await bubble(page).tap();
+    await expect(replies(page)).toHaveCount(5);
+    await expect(page.locator('.spoken-choice')).toHaveCount(0);
+    await page.clock.runFor(400);
     await expectReplies(page, labels(unnoticed, 'de'), 'de', 'Ich komme später wieder vorbei.');
     for (const size of [{ width: 1280, height: 720 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }]) {
       await page.setViewportSize(size);
@@ -231,9 +263,15 @@ test.describe('landscape touch', () => {
     await expect(overlay(page)).toHaveCount(0);
     await expectHeld(page, false);
 
-    // A reload continues the example from its own preview key.
-    await page.reload();
+    // A reload continues the example from its own preview key, and she greets briefly.
+    await reload(page);
     await expect(doorway(page)).toHaveClass(/is-open/);
+    await expect(overlay(page)).toHaveCount(0);
+    await talk(page).tap();
+    await expect(speech(page)).toHaveText(dialogues.door.again.de);
+    await untilReplies(page);
+    await expectReplies(page, [], 'de', 'Ich komme später wieder vorbei.');
+    await replies(page).last().tap();
     await expect(overlay(page)).toHaveCount(0);
     const saved = await previewStorage(page);
     const own = Object.keys(saved).filter(key => key.endsWith(':encounter:door'));
@@ -254,7 +292,7 @@ for (const lang of ['en', 'de']) {
   test(`Ship, Pip and the small voice share one presentation in two rooms (${lang})`, async ({ page }) => {
     await page.clock.install();
     const deck = dialogues['deck-ship'];
-    await page.goto(`/?encounter=deck-ship&lang=${lang}`);
+    await goto(page, `/?encounter=deck-ship&lang=${lang}`);
     await page.getByRole('button', { name: dialogueUi[lang].talkTo(lang === 'de' ? 'Das Schiff' : 'The Ship') }).click();
     await untilReplies(page);
     await expect(speech(page)).toHaveText(deck.nodes.chairs.line[lang]);
@@ -267,10 +305,7 @@ for (const lang of ['en', 'de']) {
     await expectLayout(page);
     await page.keyboard.press('1');
     // The small voice follows by itself: muted card, own name, italic words, no pointer.
-    await expect(async () => {
-      await page.clock.runFor(400);
-      await expect(bubble(page)).toHaveClass(/muted/, { timeout: 100 });
-    }).toPass({ timeout: 30000, intervals: [0] });
+    await advanceUntil(page, () => expect(bubble(page)).toHaveClass(/muted/, { timeout: 100 }));
     await expect(bubble(page)).toContainText(lang === 'de' ? 'Eine leise Stimme' : 'A Small Voice');
     await expect(speech(page)).toHaveCSS('font-style', 'italic');
     await expect(page.locator('.speech-pointer polygon')).toHaveCount(0);
@@ -281,7 +316,7 @@ for (const lang of ['en', 'de']) {
     await expect(overlay(page)).toHaveCount(0);
 
     const pip = dialogues['deck-pip'];
-    await page.goto(`/?encounter=deck-pip&lang=${lang}`);
+    await goto(page, `/?encounter=deck-pip&lang=${lang}`);
     await page.getByRole('button', { name: dialogueUi[lang].talkTo('Pip') }).click();
     await untilReplies(page);
     await expectReplies(page, labels(pip.nodes.telescope, lang), lang, pip.farewell[lang]);
@@ -291,17 +326,15 @@ for (const lang of ['en', 'de']) {
     await expectLayout(page);
 
     const core = dialogues.core;
-    await page.goto(`/?encounter=core&lang=${lang}`);
+    await goto(page, `/?encounter=core&lang=${lang}`);
+    await tick(page);
     await page.locator('.talk-place').click();
     const crystal = page.locator('.speech-pointer polygon');
     await expect(bubble(page)).toHaveClass(/intercom/);
     await expect(speech(page)).toHaveText(lang === 'de' ? 'Es wärmt sich noch auf. Wie alles hier drin.' : 'It is warming up. Like everything in here.');
     await expect(crystal).toHaveClass(/intercom/);
     // The Ship, the small voice and Pip follow one another without input.
-    await expect(async () => {
-      await page.clock.runFor(400);
-      await expect(crystal).toHaveClass(/muted/, { timeout: 100 });
-    }).toPass({ timeout: 30000, intervals: [0] });
+    await advanceUntil(page, () => expect(crystal).toHaveClass(/muted/, { timeout: 100 }));
     await expect(bubble(page)).toHaveClass(/muted/);
     await untilReplies(page);
     await expect(bubble(page)).toHaveClass(/companion/);
@@ -322,14 +355,15 @@ test('the tool case, navigation and hint wait greyed out during a conversation; 
   await page.clock.install();
   for (const size of [{ width: 1280, height: 720 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }]) {
     await page.setViewportSize(size);
-    await page.goto('/?encounter=deck-ship&lang=de');
+    await goto(page, '/?encounter=deck-ship&lang=de');
     await page.evaluate(() => localStorage.clear());
-    await page.reload();
+    await reload(page);
     await expect(page.locator('.location-control')).toBeEnabled();
     const controls = await rects(barControls(page));
     const scene = await rects(page.locator('.glimmer-scene'));
     expect(controls).toHaveLength(5);
     await expectHeld(page, false);
+    await tick(page);
     await page.locator('.talk-intercom').click();
     await expectHeld(page, true);
     // The scene's own exit and search marks grey out too.
@@ -361,6 +395,7 @@ test('the tool case, navigation and hint wait greyed out during a conversation; 
   }
 
   // Settings and fullscreen stay usable; the conversation steps aside and returns unchanged.
+  await tick(page);
   await page.locator('.talk-intercom').click();
   await untilReplies(page);
   const before = await replies(page).allTextContents();
@@ -375,7 +410,7 @@ test('the tool case, navigation and hint wait greyed out during a conversation; 
   await expect(replies(page)).toHaveText(before);
 
   // The corridor: doors, tool case and hint wait while Schwelle talks; the bar keeps its place.
-  await page.goto('/?encounter=door&lang=en');
+  await goto(page, '/?encounter=door&lang=en');
   const hall = await rects(barControls(page));
   expect(hall).toHaveLength(5);
   await talk(page).click();
@@ -390,7 +425,8 @@ test('the tool case, navigation and hint wait greyed out during a conversation; 
   expect(await rects(barControls(page))).toEqual(hall);
 
   // Resizing while replies are on offer keeps the bubble, pointer and replies inside the scene.
-  await page.goto('/?encounter=core&lang=en');
+  await goto(page, '/?encounter=core&lang=en');
+  await tick(page);
   await page.locator('.talk-place').click();
   await untilReplies(page);
   for (const size of [{ width: 1600, height: 1000 }, { width: 1180, height: 820 }, { width: 1366, height: 768 }]) {
@@ -405,14 +441,16 @@ test('the tool case, navigation and hint wait greyed out during a conversation; 
   }
 });
 
-test('conversation progress survives leaving the room and reloading, and a restart starts clean', async ({ page }) => {
+test('re-addressing greets briefly with the remaining replies, across room changes and reloads; a restart replays the opening', async ({ page }) => {
   await page.clock.install();
   const pip = dialogues['deck-pip'];
   const telescope = pip.nodes.telescope;
-  await page.goto('/?encounter=deck-pip&lang=en');
+  await goto(page, '/?encounter=deck-pip&lang=en');
   await page.evaluate(() => localStorage.clear());
-  await page.reload();
+  await reload(page);
+  // The first time, Pip opens the conversation in full.
   await page.getByRole('button', { name: dialogueUi.en.talkTo('Pip') }).click();
+  await expect(speech(page)).toHaveText(telescope.line.en);
   await untilReplies(page);
   await page.keyboard.press('1');
   await untilReplies(page);
@@ -420,22 +458,35 @@ test('conversation progress survives leaving the room and reloading, and a resta
   await page.keyboard.press('2');
   await expect(overlay(page)).toHaveCount(0);
 
-  // Out to the corridor and back: Pip offers only what is left.
+  // Addressed again: a short greeting instead of the opening, then only what is left.
+  await tick(page);
+  await page.locator('.talk-companion').click();
+  await expect(speech(page)).toHaveText(pip.again.en);
+  await expect(bubble(page)).toHaveClass(/companion/);
+  await untilReplies(page);
+  await expect(speech(page)).toHaveText(pip.again.en);
+  await expectReplies(page, labels(telescope, 'en', [0]), 'en', pip.farewell.en);
+  await replies(page).last().click();
+
+  // Out to the corridor and back: the same.
+  await page.clock.resume();
   await page.locator('.location-control').click();
   await expect(page.locator('.passage')).toBeVisible();
   await page.locator('.door').filter({ hasText: 'Observation Deck' }).click();
-  await expect(page.locator('.glimmer-scene')).toBeVisible();
+  await freeze(page);
+  await tick(page);
   await page.locator('.talk-companion').click();
+  await expect(speech(page)).toHaveText(pip.again.en);
   await untilReplies(page);
-  await expect(speech(page)).toHaveText(telescope.line.en);
   await expectReplies(page, labels(telescope, 'en', [0]), 'en', pip.farewell.en);
   await replies(page).last().click();
 
   // A reload resumes the same run and the same remaining replies, from the example's own key.
-  await page.reload();
-  await expect(page.locator('.glimmer-scene')).toBeVisible();
+  await reload(page);
   await expect(overlay(page)).toHaveCount(0);
+  await tick(page);
   await page.locator('.talk-companion').click();
+  await expect(speech(page)).toHaveText(pip.again.en);
   await untilReplies(page);
   await expectReplies(page, labels(telescope, 'en', [0]), 'en', pip.farewell.en);
   await page.keyboard.press('1');
@@ -446,29 +497,105 @@ test('conversation progress survives leaving the room and reloading, and a resta
   expect(keys).toHaveLength(1);
   expect(keys[0]).toMatch(/:encounter:deck-pip$/);
 
-  // Restarting gives a clean conversation, open at once.
+  // Restarting gives a clean conversation with the full opening, open at once.
   await page.getByRole('button', { name: dialogueUi.en.replay }).click();
+  await expect(speech(page)).toHaveText(telescope.line.en);
   await untilReplies(page);
   await expectReplies(page, labels(telescope, 'en'), 'en', pip.farewell.en);
-  expect(JSON.parse(Object.values(await previewStorage(page))[0]).conversations).toEqual({});
-  await page.reload();
+  expect(JSON.parse(Object.values(await previewStorage(page))[0]).conversations).toEqual({ 'deck-pip': { node: 'telescope', used: [] } });
+  // Having heard the opening once more, a reload greets briefly again with every reply still open.
+  await reload(page);
+  await tick(page);
   await page.locator('.talk-companion').click();
+  await expect(speech(page)).toHaveText(pip.again.en);
   await untilReplies(page);
   await expectReplies(page, labels(telescope, 'en'), 'en', pip.farewell.en);
 
   // The Ship's example keeps its own progress, addressed through the intercom.
   const ship = dialogues['deck-ship'];
-  await page.goto('/?encounter=deck-ship&lang=en');
+  await goto(page, '/?encounter=deck-ship&lang=en');
+  await tick(page);
   await page.locator('.talk-intercom').click();
+  await expect(speech(page)).toHaveText(ship.nodes.chairs.line.en);
   await untilReplies(page);
   await page.keyboard.press('2');
   await untilReplies(page);
   await replies(page).last().click();
-  await page.reload();
+  await reload(page);
+  await tick(page);
   await page.locator('.talk-intercom').click();
+  await expect(speech(page)).toHaveText(ship.again.en);
   await untilReplies(page);
   await expectReplies(page, labels(ship.nodes.chairs, 'en', [1]), 'en', ship.farewell.en);
   expect(Object.keys(await previewStorage(page)).sort()).toEqual([keys[0], keys[0].replace('deck-pip', 'deck-ship')].sort());
+});
+
+test('a click, tap or Enter skips one line at a time and never chooses a reply', async ({ page }) => {
+  await page.clock.install();
+  const core = dialogues.core.nodes;
+  await goto(page, '/?encounter=core&lang=en');
+  await page.evaluate(() => localStorage.clear());
+  await reload(page);
+  await tick(page);
+  await page.locator('.talk-place').click();
+  await expect(speech(page)).toHaveText('It is warming up. Like everything in here.');
+  // One click: the next line, not the one after it.
+  await tick(page);
+  await bubble(page).click();
+  await expect(bubble(page)).toHaveClass(/muted/);
+  await expect(replies(page)).toHaveCount(0);
+  // Enter skips like a click; Space does nothing.
+  await page.keyboard.press(' ');
+  await expect(bubble(page)).toHaveClass(/muted/);
+  await page.keyboard.press('Enter');
+  await expect(bubble(page)).toHaveClass(/companion/);
+  await expect(replies(page)).toHaveCount(0);
+  // Skipping the last line before the replies shows them at once.
+  await tick(page);
+  await overlay(page).click({ position: { x: 20, y: 20 } });
+  await expect(replies(page)).toHaveCount(3);
+  await expect(page.locator('.spoken-choice')).toHaveCount(0);
+  const target = await replies(page).first().boundingBox();
+  // Clicks beside the replies do nothing more.
+  await page.clock.runFor(400);
+  await tick(page);
+  await overlay(page).click({ position: { x: 20, y: 20 } });
+  await expect(replies(page)).toHaveCount(3);
+
+  // A double click right where the first reply will appear: at most two skips, no reply chosen.
+  // Real time from here, so the second click is newer than the replies the first one revealed.
+  await page.clock.resume();
+  await page.getByRole('button', { name: dialogueUi.en.replay }).click();
+  await expect(speech(page)).toHaveText('It is warming up. Like everything in here.');
+  await page.mouse.dblclick(target.x + target.width / 2, target.y + target.height / 2);
+  await expect(bubble(page)).toHaveClass(/companion/);
+  await expect(replies(page)).toHaveCount(0);
+  await page.mouse.dblclick(target.x + target.width / 2, target.y + target.height / 2);
+  await expect(replies(page)).toHaveCount(3);
+  await expect(page.locator('.spoken-choice')).toHaveCount(0);
+  await expect(bubble(page)).toHaveClass(/companion/);
+  // A held Enter skips the line and does not go on to choose the reply that then has focus.
+  await page.getByRole('button', { name: dialogueUi.en.replay }).click();
+  await expect(speech(page)).toHaveText('It is warming up. Like everything in here.');
+  await page.mouse.dblclick(target.x + target.width / 2, target.y + target.height / 2);
+  await expect(bubble(page)).toHaveClass(/companion/);
+  await page.keyboard.down('Enter');
+  await expect(replies(page)).toHaveCount(3);
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(replies(page)).toHaveCount(3);
+  await expect(page.locator('.spoken-choice')).toHaveCount(0);
+
+  // Lines after a reply skip the same way.
+  await page.keyboard.press('1');
+  await expect(speech(page)).toHaveText(core.hum.choices[0].response.en);
+  await page.clock.runFor(400);
+  await tick(page);
+  await bubble(page).click();
+  // One click ends the answer; the closing line is shown, with its replies once it is complete.
+  await expect(speech(page)).toHaveText(core.end.line.en);
+  await expectReplies(page, [], 'en', dialogues.core.farewell.en);
 });
 
 test('the preview save and resume ignore speaker examples, and production carries none of them', async ({ page }) => {
@@ -518,7 +645,15 @@ async function watchAudio(page) {
     const playing = new Set();
     window.__playing = () => [...playing].filter(el => !el.paused && !el.ended && el.src.includes('/voice/')).map(el => el.src.split('/').pop());
     // Only playback the browser actually started counts.
+    window.__ended = {};
+    window.__choicesAt = [];
+    new MutationObserver(() => {
+      const shown = Boolean(document.querySelector('.scene-dialogue .choices'));
+      if (shown && !window.__shown) window.__choicesAt.push(performance.now());
+      window.__shown = shown;
+    }).observe(document, { subtree: true, childList: true });
     HTMLMediaElement.prototype.play = function (...args) {
+      this.addEventListener('ended', () => { window.__ended[this.src.split('/').pop()] = performance.now(); }, { once: true });
       return play.apply(this, args).then((result) => {
         playing.add(this);
         if (this.src.includes('/voice/')) window.__voices.push([this.src.split('/').pop(), this.volume]);
@@ -543,6 +678,10 @@ test('reused lines keep their recorded voice, follow on after it, and new lines 
   await expect.poll(() => playing(page)).toEqual(['core-enter.voice-look.mp3']);
   await expect(bubble(page)).toHaveAttribute('data-voice', 'core-enter.pip-hum', { timeout: 15000 });
   await expect(replies(page)).toHaveCount(3, { timeout: 15000 });
+  // The replies follow the end of the recording without an extra pause.
+  await expect.poll(() => page.evaluate(() => window.__ended['core-enter.pip-hum.mp3'] ?? null), { timeout: 5000 }).not.toBeNull();
+  const [ended, shown] = await page.evaluate(() => [window.__ended['core-enter.pip-hum.mp3'], window.__choicesAt[0]]);
+  expect(shown - ended).toBeLessThan(400);
   await page.keyboard.press('2');
   await expect(speech(page)).toHaveText(core.hum.choices[1].response.en);
   await expect(bubble(page)).not.toHaveAttribute('data-voice');
@@ -557,31 +696,70 @@ test('reused lines keep their recorded voice, follow on after it, and new lines 
   ]);
 });
 
-test('muted play and missing recordings still bring the replies on time, never early', async ({ page }) => {
-  await watchAudio(page);
-  await page.goto('/?encounter=core&lang=de');
-  await page.getByRole('button', { name: 'Einstellungen' }).click();
-  await page.locator('.glimmer-dialog[open] input[type=checkbox]').check();
-  await page.keyboard.press('Escape');
-  await page.locator('.talk-place').click();
-  await expect.poll(() => page.evaluate(() => window.__voices)).toEqual([['core-enter.ship-warming.mp3', 0]]);
-  await expect(speech(page)).toHaveText('Es wärmt sich noch auf. Wie alles hier drin.');
-  await expect(replies(page)).toHaveCount(0);
-  await expect(bubble(page)).toHaveClass(/muted/, { timeout: 15000 });
-  await expect(replies(page)).toHaveCount(3, { timeout: 20000 });
-  await expect(speech(page)).toHaveText('Dein Summen ist schief, Schiff. Das ist es sonst nie.');
+test.describe('with the word reveal', () => {
+  test.use({ reducedMotion: 'no-preference' });
 
-  // Recordings that fail to load fall back to reading time.
-  await page.route('**/audio/voice/**', route => route.abort());
-  await page.getByRole('button', { name: dialogueUi.de.replay }).click();
-  await expect(speech(page)).toHaveText('Es wärmt sich noch auf. Wie alles hier drin.');
-  await expect(replies(page)).toHaveCount(0);
-  await page.waitForTimeout(1000);
-  await expect(replies(page)).toHaveCount(0);
-  await expect(bubble(page)).not.toHaveAttribute('data-voice');
-  await expect(bubble(page)).toHaveClass(/muted/, { timeout: 15000 });
-  await expect(replies(page)).toHaveCount(3, { timeout: 20000 });
-  await expect(speech(page)).toHaveText('Dein Summen ist schief, Schiff. Das ist es sonst nie.');
+  test('replies appear the moment a line has fully revealed, never earlier and without extra wait', async ({ page }) => {
+    await page.clock.install();
+    const pip = dialogues['deck-pip'];
+    await goto(page, '/?encounter=deck-pip&lang=en');
+    await page.evaluate(() => localStorage.clear());
+    await reload(page);
+    const unlit = () => page.locator('.scene-dialogue .glimmer-subs span:not(.on)').count();
+    /** The reveal of an unrecorded line ends after (words - 1) steps of at most 190 ms. */
+    const revealMs = (text) => {
+      const words = text.split(/\s+/).filter(Boolean).length;
+      return Math.ceil(Math.min(190, readingTimeMs(text) * .65 / words) * (words - 1));
+    };
+    const expectHandover = async (text) => {
+      await expect(speech(page)).toHaveText(text);
+      await page.clock.runFor(revealMs(text) - 40);
+      await expect(replies(page)).toHaveCount(0);
+      expect(await unlit()).toBeGreaterThan(0);
+      await page.clock.runFor(60);
+      await expect(replies(page).first()).toBeVisible();
+      expect(await unlit()).toBe(0);
+      await page.clock.runFor(400);
+    };
+    await tick(page);
+    await page.locator('.talk-companion').click();
+    await expectHandover(pip.nodes.telescope.line.en);
+    // An answer that loops back to the question hands over the same way.
+    await page.keyboard.press('1');
+    await expectHandover(pip.nodes.telescope.choices[0].response.en);
+    await replies(page).last().click();
+    // So does the short greeting.
+    await tick(page);
+    await page.locator('.talk-companion').click();
+    await expectHandover(pip.again.en);
+  });
+
+  test('muted play and missing recordings still bring the replies on time, never early', async ({ page }) => {
+    await watchAudio(page);
+    await page.goto('/?encounter=core&lang=de');
+    await page.getByRole('button', { name: 'Einstellungen' }).click();
+    await page.locator('.glimmer-dialog[open] input[type=checkbox]').check();
+    await page.keyboard.press('Escape');
+    await page.locator('.talk-place').click();
+    await expect.poll(() => page.evaluate(() => window.__voices)).toEqual([['core-enter.ship-warming.mp3', 0]]);
+    await expect(speech(page)).toHaveText('Es wärmt sich noch auf. Wie alles hier drin.');
+    await expect(replies(page)).toHaveCount(0);
+    await expect(bubble(page)).toHaveClass(/muted/, { timeout: 15000 });
+    await expect(replies(page)).toHaveCount(3, { timeout: 20000 });
+    await expect(speech(page)).toHaveText('Dein Summen ist schief, Schiff. Das ist es sonst nie.');
+
+    // Recordings that fail to load fall back to reading time.
+    await page.route('**/audio/voice/**', route => route.abort());
+    await page.getByRole('button', { name: dialogueUi.de.replay }).click();
+    await expect(speech(page)).toHaveText('Es wärmt sich noch auf. Wie alles hier drin.');
+    await expect(replies(page)).toHaveCount(0);
+    await page.waitForTimeout(1000);
+    await expect(replies(page)).toHaveCount(0);
+    await expect(bubble(page)).not.toHaveAttribute('data-voice');
+    await expect(bubble(page)).toHaveClass(/muted/, { timeout: 15000 });
+    await expect(replies(page)).toHaveCount(3, { timeout: 20000 });
+    await expect(speech(page)).toHaveText('Dein Summen ist schief, Schiff. Das ist es sonst nie.');
+  });
 });
 
 /** The real bar component that plays the preview's ordinary timed lines (dev build only). */
@@ -635,6 +813,6 @@ test('ordinary lines look like conversation lines, wait for a conversation and k
   await expect(line).toContainText('Fourth timed line.');
   await expect(overlay(page)).toHaveCount(0);
   await expect.poll(() => timedDone(page), { timeout: 10000 }).toContain('Fourth timed line.');
-  await expect(speech(page)).toHaveText(pip.nodes.done.line.en);
+  await expect(speech(page)).toHaveText(pip.again.en);
   await expect(line).toHaveCount(0);
 });
