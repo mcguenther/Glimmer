@@ -16,7 +16,8 @@ function select(entries, ids, path) {
 }
 
 /** Check fixture selections against the shipped pack and collect only their media. */
-export function loadFixture(publicDir, definition) {
+/** `textLines` are extra existing lines referenced by preview dialogues, with their recorded voices. */
+export function loadFixture(publicDir, definition, textLines = []) {
   const base = `missions/${definition.mission}`;
   const source = (path) => join(publicDir, base, path);
   const assets = new Map();
@@ -125,6 +126,15 @@ export function loadFixture(publicDir, definition) {
     }
     for (const lineId of lineIds) {
       if (!text.lines[lineId]) throw new Error(`${path}: missing line ${lineId}`);
+      lines[lineId] = text.lines[lineId];
+      if (voices?.includes(lang)) {
+        include(`audio/voice/${lang}/${lineId}.mp3`);
+        include(`audio/voice/${lang}/${lineId}.words.json`);
+      }
+    }
+    for (const lineId of textLines) {
+      if (!text.lines[lineId]) throw new Error(`${path}: missing line ${lineId}`);
+      if (lines[lineId]) continue;
       lines[lineId] = text.lines[lineId];
       if (voices?.includes(lang)) {
         include(`audio/voice/${lang}/${lineId}.mp3`);

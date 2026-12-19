@@ -7,20 +7,23 @@
         <component :is="game.fullscreen ? 'Minimize' : 'Maximize'" />
       </button>
     </div>
-    <slot name="help">
-      <PipHelp v-if="playtest.objective !== 'finished'" @ask="$emit('ask')" />
-      <button v-else type="button" disabled class="pip-help"><img :src="game.helper.image" alt="" />{{ ui.help }}</button>
-    </slot>
+    <!-- While a conversation is open only settings and fullscreen stay usable; the rest is greyed and inert. -->
+    <div class="bar-slot" :inert="held">
+      <slot name="help">
+        <PipHelp v-if="playtest.objective !== 'finished'" @ask="$emit('ask')" />
+        <button v-else type="button" disabled class="pip-help"><img :src="game.helper.image" alt="" />{{ ui.help }}</button>
+      </slot>
+    </div>
     <div class="guide" :class="{ listing, replay }">
       <div role="status">
         <strong>{{ ui.objective }}{{ progress }}</strong>
         <p class="objective">{{ hint || playtest.cue }}</p>
         <p v-if="selected" class="held">{{ ui.held }} · {{ game.itemName(selected) }}</p>
       </div>
-      <slot />
+      <div class="bar-slot" :inert="held"><slot /></div>
     </div>
-    <slot name="inventory" />
-    <button type="button" class="location-control" :class="{ 'leave-area': back }" :disabled="!back" @click="$emit('leave')">
+    <div class="bar-slot" :inert="held"><slot name="inventory" /></div>
+    <button type="button" class="location-control" :inert="held" :class="{ 'leave-area': back }" :disabled="!back" @click="$emit('leave')">
       <small v-if="!back">{{ ui.here }}</small>
       <component :is="back ? 'DoorOpen' : playtest.location ? 'Orbit' : playtest.upper ? 'Telescope' : 'Rocket'" aria-hidden="true" />
       <span>{{ back || title }}</span>
@@ -41,11 +44,13 @@ export default {
   computed: {
     ui() { return this.playtest.ui; },
     selected() { return this.game.store.state.selected; },
+    held() { return this.playtest.conversing || null; },
   },
 };
 </script>
 
 <style scoped>
+.bar-slot { display: contents; }
 .switches { display: grid; align-content: center; gap: .25em; }
 .switches button {
   display: grid; place-items: center; width: 44px; height: 44px; color: #b6d9d4;
