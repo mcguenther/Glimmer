@@ -8,8 +8,10 @@ decisions in the parent GitHub issue. [P1 starts at #1](https://github.com/mcgue
 1. Read the owner's latest scope, the parent and the relevant child issues. Check dependencies,
    open work and candidate commits in the fork before assigning anything twice.
 2. Confirm that the checkout contains the [root instructions](../AGENTS.md). An issue may cite
-   an older design snapshot. Start new work from the agreed branch containing the guidance,
-   or resume the existing feature branch after checking its history.
+   an older design snapshot. Start new issue branches from the current `dev` revision and
+   target pull requests at `dev`. Resume existing feature branches only after checking their
+   history and relationship to `dev`. Do not use `main` or the legacy P1 branch as the base
+   for new work.
 3. Use the relevant step of the [roadmap](ADVENTURE-ROADMAP.md#playable-increments).
    A phase identifies the next playable result. A pillar identifies which work it involves.
    For GitHub triage use one phase label such as `phase:p1` and any applicable
