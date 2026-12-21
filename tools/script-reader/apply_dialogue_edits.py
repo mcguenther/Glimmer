@@ -41,7 +41,8 @@ def unique_keys(pairs):
 
 
 def read_export(path, revision):
-    batch = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    contents = sys.stdin.buffer.read().decode("utf-8") if path == Path("-") else path.read_text(encoding="utf-8")
+    batch = json.loads(contents, object_pairs_hook=unique_keys)
     if (not isinstance(batch, dict) or set(batch) != {"version", "revision", "changes"}
             or type(batch["version"]) is not int or batch["version"] != 1):
         raise ValueError("expected a version 1 script reader export")
@@ -177,22 +178,25 @@ def apply(plan, revision):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("export", type=Path, help="JSON downloaded or copied from the reader")
+    parser.add_argument("export", type=Path, help="JSON exported from the reader, or - for stdin")
     parser.add_argument("--apply", action="store_true", help="write the validated changes to the checkout")
+    parser.add_argument("--quiet", action="store_true", help="suppress the diff and status output")
     args = parser.parse_args()
     try:
         revision = head_revision()
         changes = read_export(args.export, revision)
         plan, languages = plan_changes(changes)
-        print_diff(plan)
+        if not args.quiet:
+            print_diff(plan)
         if args.apply:
             apply(plan, revision)
-        for line_id, updated in sorted(languages.items()):
-            review = {"de", "en"} - updated
-            if review:
-                print(f"Translation review: {line_id}, revised {', '.join(updated)}, review {', '.join(review)}")
-        action = "Applied" if args.apply else "Dry run"
-        print(f"{action}: {len(changes)} edit(s) across {len(plan)} source file(s).")
+        if not args.quiet:
+            for line_id, updated in sorted(languages.items()):
+                review = {"de", "en"} - updated
+                if review:
+                    print(f"Translation review: {line_id}, revised {', '.join(updated)}, review {', '.join(review)}")
+            action = "Applied" if args.apply else "Dry run"
+            print(f"{action}: {len(changes)} edit(s) across {len(plan)} source file(s).")
     except (OSError, ValueError, KeyboardInterrupt) as error:
         parser.exit(1, f"Dialogue edits rejected: {error or 'interrupted'}\n")
 

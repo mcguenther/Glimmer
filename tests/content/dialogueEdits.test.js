@@ -1,27 +1,17 @@
 import { execFile } from 'node:child_process';
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { expect, it } from 'vitest';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
+import { copyReaderCheckout } from '../readerCheckout.js';
 
 const { fixture } = loadFixture();
 const { lines, refs } = fixture.dialogue;
 const mission = `public/missions/${fixture.mission.id}`;
 const execute = promisify(execFile);
 const git = async (...args) => (await execute('git', args)).stdout.trim();
-
-function makeCheckout(cwd) {
-  for (const dir of ['public/missions', 'src', 'tools']) mkdirSync(join(cwd, dir), { recursive: true });
-  copyFileSync('package.json', join(cwd, 'package.json'));
-  symlinkSync(resolve('node_modules'), join(cwd, 'node_modules'), 'junction');
-  symlinkSync(resolve('src/engine'), join(cwd, 'src/engine'), 'junction');
-  cpSync('src/i18n', join(cwd, 'src/i18n'), { recursive: true });
-  cpSync('tools/playtest-p1', join(cwd, 'tools/playtest-p1'), { recursive: true, filter: path => !path.endsWith('/dist') });
-  cpSync('tools/script-reader', join(cwd, 'tools/script-reader'), { recursive: true, filter: path => !path.endsWith('/dist') });
-  cpSync(mission, join(cwd, mission), { recursive: true });
-}
 
 function edit(id, language, revise) {
   const original = lines[id].text[language];
@@ -33,7 +23,7 @@ it('validates, reviews and applies a bilingual batch to the authoritative source
   try {
     const [gitDir, revision] = await Promise.all([git('rev-parse', '--absolute-git-dir'), git('rev-parse', 'HEAD')]);
     const env = { ...process.env, GIT_DIR: gitDir, GIT_WORK_TREE: cwd };
-    makeCheckout(cwd);
+    copyReaderCheckout(cwd, fixture.mission.id);
     const reused = fixture.rooms[fixture.goal.room].interactions[0].lineWithout;
     const example = Object.values(lines).find(line => line.id.startsWith('adventure.encounter.'));
     const changes = [

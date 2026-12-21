@@ -1,6 +1,7 @@
 # Glimmer script reader
 
-Run `npm run dev:reader` and open <http://localhost:4402/>. German opens by default.
+Run `npm ci` once for a fresh checkout. Run `npm run dev:reader` and open
+<http://localhost:4402/>. German opens by default.
 Use **EN** to read the English page and **DE** to switch back. Scroll through the example
 run or jump to **Other dialogue**. Browser Find covers both sections of the open language.
 Open **ID and source** under a line for its ID, locale-specific text file and JSON pointer.
@@ -22,14 +23,29 @@ or translations produce a diagnostic with the source location.
 2. Switch between **DE** and **EN** to edit both versions. Every appearance of an ID in the
    same language shares its draft. Use **Discard change** to restore the original throughout
    the reader. Drafts are stored in the reader tab and survive navigation and reload there.
-3. Open **Export changes** to download or copy the JSON. It contains the version, full Git
+3. Use **Save locally** in the local development reader, or open **Export changes** to
+   download or copy the JSON. The export contains the version, full Git
    revision and only changed entries. Each entry contains `id`, `language`, `original` and
    `revised`. Keep the export outside the checkout if it is only for local review.
 
+## Save directly in the local reader
+
+Run `npm run dev:reader` and open <http://localhost:4402/> in the project's checkout.
+**Save locally** (**Lokal speichern** in German) sends the drafts in both languages to the
+local development server. The server runs the same Python 3.10+ validation and application
+as the export workflow below. The reader refreshes after a successful save, and applied
+drafts become the new originals. You can review the local edits with `git diff`.
+
+If a save is rejected, the reader displays the error and keeps the drafts in the tab.
+Reload to pick up source changes. The reader keeps drafts that no longer match their source
+under **Older drafts**. Copy their text into the current line after review. One save can
+run at a time, and the server accepts save requests from the same localhost origin.
+
 ## Review the diff and apply locally
 
-Use the checkout at the reader footer's Git revision. Install the project dependencies with
-`npm ci`. The apply command needs Python 3.10 or later, Git and the project's Node.js setup.
+Open **Export changes** for copyable commands with the corresponding Git revision and
+download filename. Use that checkout and install dependencies with `npm ci` once if it
+is fresh. The apply command needs Python 3.10 or later, Git and the project's Node.js setup.
 Run the following from the repository root with the path to your export.
 
 ```bash
@@ -44,7 +60,7 @@ edits and formatting are preserved. A different HEAD, a changed original, an unk
 ambiguous ID, a conflicting entry or invalid text rejects the batch before any source writes.
 For stale exports, open a reader built from the current checkout and review the wording again.
 
-Reload `npm run dev:reader` or rebuild with `npm run build:reader` to check the applied text.
+Reload the page in `npm run dev:reader` or rebuild with `npm run build:reader` to check the applied text.
 The regenerated reader marks language changes relative to the build's Git revision and flags
 the other language when only one changed. After applying an export, the tab retires drafts
 that already match the refreshed source. Open `npm run dev:p1` at <http://localhost:4401/>
@@ -57,14 +73,16 @@ playing its old take. The workflow ends with the local source edits and review.
 Run `npm run build:reader` from the exact candidate revision and serve only
 `tools/script-reader/dist/` on a separate, access-controlled origin for remote review.
 The footer shows the build revision and marks local changes. Use `npm run preview:reader`
-to inspect the static output locally. Reading and Browser Find work with JavaScript disabled.
+to inspect the static output locally. Both the hosted build and the preview use the
+export workflow. Reading and Browser Find work with JavaScript disabled.
 Editing uses browser JavaScript and tab-scoped storage on the reader's separate origin.
 The reader has no service worker, and the normal Astro build uses a separate output directory.
 
 Run `npm test -- tests/content/scriptReader.test.js tests/content/dialogueEdits.test.js`, then
 build the normal site with `npm run build` and run `npm run test:e2e -- tests/e2e/script-reader.spec.js`.
-The tests cover repeat and placeholder handling, bilingual drafts, discard and export, dry
-run and application in a temporary checkout, and isolation from the normal game site.
+The tests cover repeat and placeholder handling, bilingual drafts, discard and export,
+dry run and application, local browser saves and failures in a temporary checkout, and
+isolation from the normal game site.
 
 For the writer review, record the footer revision, language, the unclear transition and
 the ID/source of the line to revise. See the [Workbench feedback template](../../docs/DESIGN-WORKBENCH.md#feedback-and-later-tools).

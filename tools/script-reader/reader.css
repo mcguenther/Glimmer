@@ -92,10 +92,10 @@ button:disabled { opacity: .6; cursor: default; }
 #edit-tools { margin-top: .65rem; padding: .3rem .9rem .65rem; background: var(--wash); border-radius: .35rem; }
 #export-draft { margin-top: .35rem; }
 .editor { margin-top: .35rem; }
-.editor summary, #export-draft summary { width: fit-content; color: var(--green); cursor: pointer; }
+.editor summary, #export-draft summary, #stale-drafts summary { width: fit-content; color: var(--green); cursor: pointer; }
 .edit-fields { margin-top: .35rem; background: var(--wash); padding: .6rem .85rem .75rem; border-radius: .35rem; }
-.editor label, #export-draft label { display: block; margin-top: .4rem; font-weight: 700; }
-.editor textarea, #draft-json {
+.editor label, #export-draft label, #stale-drafts label { display: block; margin-top: .4rem; font-weight: 700; }
+.editor textarea, #draft-json, #stale-json {
   display: block;
   resize: vertical;
   width: 100%;
@@ -111,6 +111,17 @@ button:disabled { opacity: .6; cursor: default; }
 .edit-error { font-weight: 700; }
 .export-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 .discard { margin-top: .45rem; }
+#stale-drafts { margin-top: .5rem; }
+#discard-stale { margin-top: .5rem; }
+.export-command, #save-detail {
+  margin: .25rem 0 .4rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--rule);
+  border-radius: .25rem;
+  background: var(--paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 @media (max-width: 34rem) {
   .frame { width: calc(100% - 2rem); }

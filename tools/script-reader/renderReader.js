@@ -15,7 +15,7 @@ function adjacentCues(events, start) {
   return events.slice(start, end);
 }
 
-export function renderReader(reader, lang, revision, worktree, changedLanguages = new Map()) {
+export function renderReader(reader, lang, revision, worktree, changedLanguages = new Map(), localSavePath) {
   const ui = labels[lang];
   const local = pair => pair[lang === 'de' ? 0 : 1];
   const alternate = lang === 'de' ? 'en' : 'de';
@@ -23,6 +23,15 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
   const { items, rooms } = reader.names[lang];
   const list = new Intl.ListFormat(lang);
   const piece = (dictionary, key) => dictionary[key] ? local(dictionary[key]) : key;
+  const filename = `glimmer-dialogue-${revision.slice(0, 12)}.json`;
+  const command = `python3 tools/script-reader/apply_dialogue_edits.py "$HOME/Downloads/${filename}"`;
+
+  function commandBlock(id, instructions, command, copyLabel) {
+    return `
+      <p class="note">${instructions}</p>
+      <pre class="export-command" id="${id}"><code>${escape(command)}</code></pre>
+      <button type="button" data-copy-command="${id}">${copyLabel}</button>`;
+  }
 
   function triggerText(trigger) {
     const template = triggers[trigger.event];
@@ -149,15 +158,32 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
       </nav>
       <div id="edit-tools" hidden>
         <p class="note">${ui.editHelp}</p>
+        ${localSavePath ? `
+          <div class="export-actions"><button type="button" id="save-draft" data-path="${escape(localSavePath)}" disabled>${ui.save}</button></div>
+          <p class="note">${ui.saveHelp}</p>` : ''}
         <details id="export-draft">
           <summary>${ui.draftExport} <span id="draft-count"></span></summary>
           <label>${ui.json}<textarea id="draft-json" rows="4" readonly></textarea></label>
           <div class="export-actions">
-            <button type="button" id="download-draft" disabled>${ui.download}</button>
+            <button type="button" id="download-draft" data-filename="${escape(filename)}" disabled>${ui.download}</button>
             <button type="button" id="copy-draft" disabled>${ui.copy}</button>
           </div>
+          <p class="note">${ui.checkout} <code>${escape(revision)}</code>. ${ui.applyPrerequisites}
+            ${ui.setup} <code>npm ci</code>.</p>
+          <p class="note">${ui.downloadPath}</p>
+          ${commandBlock('review-command', ui.reviewCommand, command, ui.copyReview)}
+          ${commandBlock('apply-command', ui.applyCommand, `${command} --apply`, ui.copyApply)}
+          ${localSavePath ? '' : `<p class="note">${ui.localReader} <code>npm run dev:reader</code>. ${ui.localReaderOpen}
+            <a href="http://localhost:4402/">http://localhost:4402/</a>.</p>`}
         </details>
         <p class="note" id="edit-status" role="status" hidden></p>
+        ${localSavePath ? '<pre id="save-detail" lang="en" hidden></pre>' : ''}
+        <details id="stale-drafts" hidden>
+          <summary>${ui.staleSummary}</summary>
+          <p class="note">${ui.staleHelp}</p>
+          <label>${ui.staleSummary}<textarea id="stale-json" rows="4" readonly></textarea></label>
+          <button type="button" id="discard-stale">${ui.discardStale}</button>
+        </details>
       </div>
       <p class="note find">${ui.find}</p>
       <section id="run" tabindex="-1" aria-labelledby="run-title">
