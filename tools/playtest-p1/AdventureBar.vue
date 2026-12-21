@@ -74,6 +74,7 @@ export default {
     visibleEntries() { return this.view.inventory.filter(entry => !this.pending.some(item => item.id === entry.id)); },
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
+    dialogue() { return this.game.roomSession.dialogue.refs; },
     replay() { return Boolean((this.view.room.resonance && this.playtest.memoryFound) || (this.inWorkshop && this.circuit?.result)); },
     progress() {
       return (this.showList ? ' · ' + this.foundCount + '/' + this.view.listItems.length : '');
@@ -108,19 +109,17 @@ export default {
       else if (view.inventory.length > before) this.introduce();
     },
     playMemory() {
-      this.view.say(this.game.roomSession.echo.memory, null, false, () => {
+      this.view.say(this.dialogue.room.memory, { onEnd: () => {
         if (this.playtest.objective === 'ascend') this.introduce('ascend');
-      });
+      } });
     },
     introduce(key = this.playtest.objective) {
       const state = this.view.store.state;
-      const line = this.game.roomSession.entryLines[key];
-      const text = this.ui.entryText[key];
-      if ((!line && !text) || state.entries.includes(key)) return;
+      const line = this.dialogue.entry[key];
+      if (!line || state.entries.includes(key)) return;
       this.view.showToast('', 0);
       state.entries = [...state.entries, key];
-      if (line) this.view.say(line);
-      else this.view.say(null, { speaker: 'pip', text });
+      this.view.say(line);
     },
     openCircuit() {
       this.view.closeBubble();
@@ -137,17 +136,16 @@ export default {
       this.ending = true;
       clearTimeout(this.endTimer);
       this.endTimer = setTimeout(() => { this.ending = false; }, 4800);
-      this.view.say(null, { speaker: 'pip', text: this.ui.entryText.sent }, false, () => {
-        this.view.say(this.game.roomSession.circuit.answer, null, false, () => {
-          this.view.say(null, { speaker: 'pip', text: this.ui.lastNote });
-        });
-      });
+      const { sent, answer, last } = this.dialogue.room;
+      this.view.say(sent, { onEnd: () => {
+        this.view.say(answer, { onEnd: () => this.view.say(last) });
+      } });
     },
     openConsole(spot) {
       this.view.showToast('', 0);
       if (this.puzzle) this.open = true;
       else if (this.view.inventory.some(item => item.id === spot.needs)) {
-        this.view.say(null, { speaker: 'pip', text: this.ui.entryText.use });
+        this.view.say(this.dialogue.room.use);
       } else this.view.say(spot.lineWithout);
     },
     tune(action, values) {
@@ -159,7 +157,7 @@ export default {
     },
     announceResult() {
       if (!this.view.store.acknowledgeTuning()) return false;
-      this.view.say(this.game.roomSession.tuning.lineDone);
+      this.view.say(this.dialogue.room.tuningDone);
       return true;
     },
     listSlot(id) { return this.$refs.list?.slotRect(id); },

@@ -5,7 +5,7 @@
     <div role="status" class="brief">
       <strong v-if="result">{{ ui.powered }}</strong>
       <Subtitles v-else-if="view.bubble?.inline" v-bind="view.bubble" size="text-base" />
-      <p v-else>{{ game.line(config.lineStart).text }}</p>
+      <p v-else>{{ game.line(lineStart).text }}</p>
     </div>
     <ConduitsGame :key="result || 'board'" class="circuit-board" :config="config.grid"
       :initial-tiles="save.circuit?.tiles" :solved="Boolean(result)" @turn="view.store.wire('turn', $event)" />
@@ -31,12 +31,13 @@ export default {
   computed: {
     ui() { return this.playtest.ui; },
     config() { return this.game.roomSession.circuit; },
+    lineStart() { return this.game.roomSession.dialogue.refs.room.circuitStart; },
     save() { return this.view.store.state.save; },
     result() { return this.save.circuit?.result; },
   },
   mounted() {
     this.$refs.panel.showModal();
-    this.view.say(this.config.lineStart, null, true);
+    this.view.say(this.lineStart, { inline: true });
   },
   watch: {
     result(value) {

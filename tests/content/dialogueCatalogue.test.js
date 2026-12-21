@@ -1,0 +1,138 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { resolveDialogue } from '../../src/engine/dialogue.js';
+import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
+import { readDialogueJson } from '../../tools/playtest-p1/readDialogueJson.js';
+
+const fixtureFile = 'tools/playtest-p1/fixture.json';
+const pack = 'public/missions/small-misunderstanding';
+const definition = readDialogueJson(fixtureFile);
+const { fixture, assets } = loadFixture();
+const { lines, refs } = fixture.dialogue;
+
+function withEditableEnglishText(run) {
+  const temp = mkdtempSync(join(tmpdir(), 'glimmer-dialogue-'));
+  try {
+    const mission = join(temp, 'missions', definition.mission);
+    mkdirSync(join(mission, 'text'), { recursive: true });
+    for (const path of ['mission.json', 'audio', 'rooms', 'helper.svg', 'text/de.json']) {
+      symlinkSync(resolve(pack, path), join(mission, path));
+    }
+    const source = join(mission, 'text/en.json');
+    const original = readFileSync(join(pack, 'text/en.json'), 'utf8');
+    run(temp, source, original);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+function atJsonPointer(location) {
+  const [file, fragment] = location.split('#');
+  return fragment.slice(1).split('/').reduce((value, part) =>
+    value[part.replaceAll('~1', '/').replaceAll('~0', '~')], readDialogueJson(file));
+}
+
+describe('P5.2 shared dialogue catalogue', () => {
+  it('covers the effective spoken and character-attributed lines in both languages', () => {
+    expect(Object.keys(lines)).toHaveLength(96);
+    for (const line of Object.values(lines)) {
+      expect(lines[line.id]).toBe(line);
+      expect(fixture.mission.cast[line.speaker]).toBeDefined();
+      expect(line.triggers.length).toBeGreaterThan(0);
+      expect(Object.isFrozen(line.triggers)).toBe(true);
+      for (const lang of ['en', 'de']) {
+        const source = atJsonPointer(line.source[lang]);
+        expect(line.text[lang]).toBe(typeof source === 'string' ? source : source.text);
+        expect(resolveDialogue(lines, line.id, lang)?.text).toBe(line.text[lang]);
+      }
+    }
+    expect(Object.isFrozen(lines)).toBe(true);
+    expect(Object.isFrozen(refs.guidance.sliders)).toBe(true);
+    expect(Object.values(lines).flatMap(({ source }) => Object.values(source))).not.toContain(
+      fixtureFile + '#/ui/en/goal',
+    );
+    expect(Object.keys(lines)).not.toContain('observation-deck.dark-corner-without');
+    expect(Object.keys(lines)).not.toContain('intro.ship-start');
+    expect(Object.keys(refs.guidance)).not.toContain('search');
+  });
+
+  it('keeps alternate replies, guidance levels, inspections and repeated triggers identifiable', () => {
+    expect(refs.room.dark).toBe(refs.entry.dark);
+    expect(refs.entry.light).toBe(refs.entry.dark);
+    expect(refs.entry.assemble).toBe(refs.entry.socket);
+    expect(refs.guidance.returnWith).toEqual(refs.guidance.carry);
+    expect(lines[refs.entry.dark].triggers.map(({ event }) => event)).toEqual([
+      'entry', 'entry', 'inspect-dark-corner',
+    ]);
+    expect(fixture.rooms['observation-deck'].interactions[0].lineWithout).toBe(refs.room.dark);
+    expect(refs.guidance.wiring).toHaveLength(3);
+    expect(Object.keys(refs.inspect)).toHaveLength(5);
+    expect(Object.keys(refs.mismatch)).toHaveLength(3);
+    expect(lines[refs.case.noMatch].triggers[0].event).toBe('failed-combination');
+    expect(lines[refs.case.pairResult].triggers[0].event).toBe('inspect-item-pair');
+    expect(lines[refs.room.last].triggers[0].event).toBe('finale-reply');
+    expect(lines[refs.hint.item].parameters).toEqual(['item', 'name']);
+    expect(resolveDialogue(lines, refs.hint.item, 'de', { name: 'Pip', item: 'Monokel' }).text).toBe('Pip sucht: Monokel');
+  });
+
+  it('reflects one changed source in the reader entry and in the game resolver, with current recordings only', () => {
+    withEditableEnglishText((publicDir, source, original) => {
+      const id = refs.room.answer;
+      const translated = JSON.parse(original);
+      translated.lines[id].text = 'This reply was edited for a local review.';
+      writeFileSync(source, JSON.stringify(translated));
+      const { fixture: changed, assets: changedAssets } = loadFixture(publicDir, definition);
+      expect(changed.dialogue.lines[id].text.en).toBe(translated.lines[id].text);
+      expect(resolveDialogue(changed.dialogue.lines, id, 'en')).toMatchObject({
+        text: translated.lines[id].text, voiced: false,
+      });
+      expect(resolveDialogue(changed.dialogue.lines, id, 'de')).toMatchObject({ voiced: true });
+      expect(assets.has(`missions/${definition.mission}/audio/voice/en/${id}.mp3`)).toBe(true);
+      expect(changedAssets.has(`missions/${definition.mission}/audio/voice/en/${id}.mp3`)).toBe(false);
+    });
+  });
+
+  it('diagnoses missing translations and duplicate IDs at the source, before JSON discards a duplicate', () => {
+    withEditableEnglishText((publicDir, source, original) => {
+      const id = refs.room.answer;
+      const translated = JSON.parse(original);
+      delete translated.lines[id];
+      writeFileSync(source, JSON.stringify(translated));
+      expect(() => loadFixture(publicDir, definition)).toThrow(
+        `text/en.json#/lines/${id}: missing en translation for ${id}`,
+      );
+      const duplicate = original.replace('"lines": {', `"lines": { "${id}": {"text":"duplicate"},`);
+      expect(duplicate).not.toBe(original);
+      writeFileSync(source, duplicate);
+      expect(() => loadFixture(publicDir, definition)).toThrow(
+        new RegExp(`text/en\\.json:\\d+:\\d+#/lines/${id}: duplicate key ${id}; first at`),
+      );
+    });
+  });
+
+  it('diagnoses unresolved fixture references and a missing draft in both languages', () => {
+    const changed = structuredClone(definition);
+    changed.entryLines.tune = 'missing.entry';
+    changed.ui.en.mismatches['invented-item:lens-socket'] = 'Test';
+    changed.ui.de.mismatches['invented-item:lens-socket'] = 'Test';
+    delete changed.ui.en.lastNote;
+    delete changed.ui.de.lastNote;
+    expect(() => loadFixture('public', changed)).toThrow(new RegExp([
+      'fixture.json#/entryLines/tune: unresolved line reference missing.entry',
+      'fixture.json#/ui/en/lastNote: missing en translation',
+      'fixture.json#/ui/de/lastNote: missing de translation',
+      'fixture.json#/ui/en/mismatches/invented-item:lens-socket: unresolved item',
+    ].join('[\\s\\S]*')));
+  });
+
+  it('uses a recorded entry override and treats a repeated reference as a second trigger', () => {
+    const changed = structuredClone(definition);
+    changed.entryLines.dark = definition.entryLines.explore;
+    const { fixture } = loadFixture('public', changed);
+    expect(fixture.dialogue.refs.entry.dark).toBe(refs.entry.explore);
+    expect(fixture.dialogue.refs.room.dark).toBe(refs.room.dark);
+    expect(fixture.dialogue.lines[refs.entry.explore].triggers.map(({ key }) => key)).toEqual(['explore', 'dark']);
+  });
+});

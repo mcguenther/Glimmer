@@ -15,18 +15,19 @@
 </template>
 
 <script>
-import { guidance } from './guidance.js';
-
 export default {
   name: 'PipHelp',
-  inject: ['playtest'],
+  inject: ['playtest', 'game'],
   props: { compact: Boolean, circuit: Boolean },
   emits: ['ask'],
   data() { return { level: 0 }; },
   computed: {
     ui() { return this.playtest.ui; },
     topic() { return this.circuit ? 'wiring' : this.compact ? 'sliders' : this.playtest.objective; },
-    tips() { return guidance[this.playtest.lang][this.topic] ?? [this.playtest.cue]; },
+    tips() {
+      const ids = this.game.roomSession.dialogue.refs.guidance[this.topic] ?? [];
+      return ids.map(id => this.game.line(id).text);
+    },
   },
   watch: {
     topic() { this.level = 0; this.$refs.dialog?.close(); },

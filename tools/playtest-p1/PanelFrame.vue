@@ -8,7 +8,7 @@
       </button>
     </div>
     <slot name="help">
-      <PipHelp v-if="playtest.objective !== 'finished'" @ask="$emit('ask')" />
+      <PipHelp v-if="game.roomSession.dialogue.refs.guidance[playtest.objective]" @ask="$emit('ask')" />
       <button v-else type="button" disabled class="pip-help"><img :src="game.helper.image" alt="" />{{ ui.help }}</button>
     </slot>
     <div class="guide" :class="{ listing, replay }">

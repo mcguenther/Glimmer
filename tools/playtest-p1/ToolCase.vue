@@ -45,14 +45,14 @@
           <img :src="playtest.portrait" alt="" />
           <p><strong>{{ playtest.session.mission.helper.name[playtest.lang] }}</strong>
             <template v-if="combinationSucceeded">
-              <span class="sr-only">{{ comment }}</span>
+              <span class="sr-only">{{ feedback }}</span>
               <span aria-hidden="true">
                 <template v-for="(word, index) in successWords" :key="index">
                   <span class="case-success-word" :style="{ animationDelay: index * 125 + 'ms' }">{{ word }}</span>{{ index < successWords.length - 1 ? ' ' : '' }}
                 </template>
               </span>
             </template>
-            <template v-else>{{ comment || (selectedEntry ? ui.combineHint : ui.inspectHint) }}</template>
+            <template v-else>{{ feedback }}</template>
           </p>
         </div>
         <Teleport to="body" :disabled="opened">
@@ -69,7 +69,7 @@ import { useId } from 'vue';
 
 export default {
   name: 'ToolCase',
-  inject: ['playtest'],
+  inject: ['playtest', 'game'],
   props: {
     ui: { type: Object, required: true },
     entries: { type: Array, required: true },
@@ -89,7 +89,12 @@ export default {
   },
   computed: {
     selectedEntry() { return this.entries.find(({ id }) => id === this.selected); },
-    successWords() { return (this.comment ?? '').trim().split(/\s+/); },
+    dialogue() { return this.game.roomSession.dialogue.refs; },
+    feedback() {
+      const id = this.comment ?? (this.selectedEntry ? this.dialogue.case.combineHint : this.dialogue.case.inspectHint);
+      return this.game.line(id).text;
+    },
+    successWords() { return this.feedback.trim().split(/\s+/); },
     openerLabel() {
       const label = `${this.ui.caseLabel} (${this.entries.length})`;
       return this.selectedEntry ? `${label} · ${this.selectedEntry.name}` : label;
@@ -161,7 +166,7 @@ export default {
       const inspection = pair.includes(this.selected) && pair.includes(entry.id);
       const assembled = this.playtest.session.store.combine(this.selected, entry.id);
       this.combinationSucceeded = inspection || assembled;
-      this.comment = assembled ? this.ui.assemblyResult : inspection ? this.ui.pairResult : this.ui.noMatch;
+      this.comment = assembled ? this.dialogue.case.assemblyResult : inspection ? this.dialogue.case.pairResult : this.dialogue.case.noMatch;
       this.release();
     },
     take(entry, event) {
@@ -173,7 +178,7 @@ export default {
     },
     inspect(entry) {
       this.combinationSucceeded = false;
-      this.comment = this.ui.descriptions[entry.id];
+      this.comment = this.dialogue.inspect[entry.id];
     },
     slotRect() { return this.$refs.icon.getBoundingClientRect(); },
     receive() {

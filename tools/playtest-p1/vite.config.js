@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { createReadStream, readFileSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import vue from '@vitejs/plugin-vue';
@@ -26,18 +26,24 @@ async function playtest() {
     git('git', ['status', '--porcelain'], { cwd: repo }),
   ]);
   const revision = head.stdout.trim() + (status.stdout.trim() ? ' + worktree' : '');
-  const definition = JSON.parse(readFileSync(join(root, 'fixture.json'), 'utf8'));
-  const { fixture, assets } = loadFixture(join(repo, 'public'), definition);
+  const { fixture, assets, sources } = loadFixture();
 
   return {
     name: 'glimmer-playtest',
     resolveId(id) { return id === moduleId ? '\0' + moduleId : null; },
     load(id) {
       if (id === '\0' + moduleId) {
-        return `export const fixture = ${JSON.stringify(fixture)}; export const revision = ${JSON.stringify(revision)};`;
+        return `import { freezeDialogue } from '/@fs/${repo}/src/engine/dialogue.js';
+          export const fixture = ${JSON.stringify(fixture)};
+          freezeDialogue(fixture.dialogue);
+          export const revision = ${JSON.stringify(revision)};`;
       }
     },
     configureServer(server) {
+      server.watcher.add([...sources]);
+      server.watcher.on('change', (path) => {
+        if (sources.has(path)) void server.restart();
+      });
       server.middlewares.use((request, response, next) => {
         const path = (request.url ?? '').split('?')[0];
         const asset = assets.get(path.slice(1));

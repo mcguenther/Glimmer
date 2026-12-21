@@ -126,7 +126,7 @@ export function restore(fixture, revision, raw) {
     if (save.searching && !store.state.save.searching) requireStep(store.search(), 'search');
   }
   requireStep(JSON.stringify(store.state.save) === JSON.stringify(save), 'inconsistent save');
-  const known = new Set([...Object.keys(fixture.entryLines), ...Object.keys(fixture.ui[data.lang].entryText)]);
+  const known = new Set([...Object.keys(fixture.dialogue.refs.entry), 'sent']);
   requireStep(Array.isArray(data.entries) && data.entries.every(key => known.has(key)), 'entries');
   store.state.entries = [...new Set(data.entries)];
   store.state.settings = normalizeSettings(data.settings);
