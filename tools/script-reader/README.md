@@ -10,7 +10,7 @@ The reader joins the [validated example run](../playtest-p1/validatedPlaythrough
 to the [shared dialogue catalogue](../playtest-p1/loadFixture.js) also used by the adventure.
 The run retains its recorded order and repetitions. Adjacent finds and puzzle moves are
 condensed into stage directions. Other dialogue shows the remaining catalogue IDs once each
-with their triggers. A placeholder such as `{item}` in an unused line denotes a value supplied
+with their triggers, including the isolated speaker examples and their player replies. A placeholder such as `{item}` in an unused line denotes a value supplied
 when that line is triggered. Edit the referenced game source and reload the development
 page to see the new wording. Missing trace IDs produce a build error with the trace location.
 

@@ -1,0 +1,47 @@
+// UI and presentation for the isolated conversations authored in dialogues.json.
+
+export const dialogueUi = {
+  de: {
+    examples: 'Sprecherbeispiele',
+    back: 'Zum Playtest',
+    talk: 'Ansprechen',
+    replay: 'Gespräch neu starten',
+    replies: 'Deine Antworten',
+    talkTo: (name) => `${name} ansprechen`,
+    intercom: 'Bordsprechanlage',
+    unvoiced: 'Neue Zeilen sind noch nicht vertont.',
+  },
+  en: {
+    examples: 'Speaker examples',
+    back: 'Back to playtest',
+    talk: 'Talk',
+    replay: 'Restart conversation',
+    replies: 'Your replies',
+    talkTo: (name) => `Talk to ${name}`,
+    intercom: 'Ship intercom',
+    unvoiced: 'New lines are not voiced yet.',
+  },
+};
+
+/**
+ * How each speaker appears. `intercom`: named warm card with a signal icon, no pointer unless the
+ * scene has a local anchor. `companion`: Pip's teal symbol with a pointing bubble. `muted`: the small
+ * voice, unanchored unless the scene offers a shared anchor. `local`: a speaker standing in the scene.
+ * Names of mission speakers come from the mission cast; `name` is only for preview speakers.
+ */
+export const speakers = {
+  visitor: { name: { de: 'Du', en: 'You' } },
+  ship: { kind: 'intercom' },
+  pip: { kind: 'companion' },
+  'small-voice': { kind: 'muted' },
+  schwelle: { kind: 'local', name: { de: 'Schwelle', en: 'Threshold' } },
+};
+
+/**
+ * Named places a speaker can point at, per scene. Room boxes are scene pixels like room.json
+ * (`bbox`); the corridor drawing uses percent (`box`). `aim` is the height of the pointed spot.
+ */
+export const anchors = {
+  hall: { 'core-door': { box: [65.125, 23.333, 22.875, 57.222], aim: .45 } },
+  core: { crystal: { bbox: [1230, 140, 1530, 1100], aim: .3 } },
+};

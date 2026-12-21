@@ -33,6 +33,7 @@ export function renderReader(reader, lang, revision, worktree) {
       stage: piece(stages, trigger.key ?? trigger.topic),
       level: helpLevels[trigger.level] && local(helpLevels[trigger.level]),
       hint: piece(hintTargets, trigger.target),
+      example: trigger.example?.[lang],
     });
     return trigger.room ? `${description} · ${rooms[trigger.room]}` : description;
   }

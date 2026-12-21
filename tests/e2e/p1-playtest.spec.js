@@ -682,7 +682,7 @@ test('fixed controls and preview skips follow the whole mission without bypassin
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/');
   await start(page, 'Start fresh');
-  const controls = page.locator('.switches button, .instrument-panel > .pip-help, .tool-case, .location-control');
+  const controls = page.locator('.switches button, .instrument-panel .pip-help, .tool-case, .location-control');
   const positions = () => controls.evaluateAll(nodes => nodes.map(el => {
     const { x, y, width, height } = el.getBoundingClientRect();
     return [x, y, width, height];

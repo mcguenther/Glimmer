@@ -1,4 +1,4 @@
-import { freezeDialogue } from '../../src/engine/dialogue.js';
+import { checkDialogue, freezeDialogue } from '../../src/engine/dialogue.js';
 import { pointer } from './readDialogueJson.js';
 
 const langs = ['en', 'de'];
@@ -7,6 +7,7 @@ const draftEntries = ['search', 'echoCue', 'use', 'cleared', 'returnWith', 'gard
 const localized = (read) => Object.fromEntries(langs.map(lang => [lang, read(lang)]));
 const fixtureAt = (...parts) => 'tools/playtest-p1/fixture.json#' + pointer(parts);
 const guidanceAt = (...parts) => 'tools/playtest-p1/guidance.json#' + pointer(parts);
+const exampleAt = (...parts) => 'tools/playtest-p1/dialogues.json#' + pointer(parts);
 const bar = 'tools/playtest-p1/AdventureBar.vue#';
 const roomView = 'src/game/screens/Room.vue#';
 const toolCase = 'tools/playtest-p1/ToolCase.vue#';
@@ -17,7 +18,7 @@ const params = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, ke
 const keys = (read) => new Set(langs.flatMap(lang => Object.keys(read(lang) ?? {})));
 
 /** Walk effective content and playback bindings without simulating player actions. */
-export function createDialogueCatalogue({ definition, mission, texts, uiTexts, interactions, inventory, guidance, voiceWords }) {
+export function createDialogueCatalogue({ definition, mission, texts, uiTexts, interactions, inventory, guidance, examples, voiceWords }) {
   const issues = [];
   const recordedIds = new Set();
   const lines = Object.create(null);
@@ -173,6 +174,48 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
       lang => `src/i18n/${lang}.json#${pointer([uiKey])}`, 'search-hint-target', roomView + 'hintTargetText', { target });
   }
 
+  const compiledExamples = Object.fromEntries(Object.entries(examples).map(([id, example]) => {
+    const problems = checkDialogue(example, {
+      speakers: Object.keys(mission.cast), langs,
+      lineSpeaker: lineId => (texts.en.lines?.[lineId] ?? texts.de.lines?.[lineId])?.speaker,
+    });
+    if (problems.length) {
+      issues.push(...problems.map(problem => `${exampleAt(id)}: ${problem}`));
+      return [id, example];
+    }
+
+    const details = { example: example.title, room: example.scene === 'hall' ? undefined : example.scene };
+    function register(line, speaker, suffix, ...path) {
+      const source = exampleAt(id, ...path);
+      if (line.lineId) return recorded(line.lineId, 'speaker-example', source, details);
+      const lineId = `adventure.encounter.${id}.${suffix}`;
+      add(lineId, line.speaker ?? speaker, localized(lang => line[lang]), localized(lang => exampleAt(id, ...path, lang)));
+      return bind(lineId, 'speaker-example', source, details);
+    }
+
+    const { farewell, ...definition } = example;
+    const farewellId = register(farewell, 'visitor', 'farewell', 'farewell');
+    const again = { speaker: example.again.speaker, lineId: register(example.again, example.speaker, 'again', 'again') };
+    const nodes = Object.fromEntries(Object.entries(example.nodes).map(([name, node]) => {
+      const speaker = node.speaker ?? example.speaker;
+      const path = ['nodes', name];
+      const line = { speaker: node.line.speaker, lineId: register(node.line, speaker, kebab(name), ...path, 'line') };
+      const choices = node.choices?.map((choice, index) => {
+        const choicePath = [...path, 'choices', index];
+        const suffix = `${kebab(name)}-${index + 1}`;
+        const labelId = register(choice.label, 'visitor', `${suffix}-choice`, ...choicePath, 'label');
+        const response = {
+          speaker: choice.response.speaker,
+          lineId: register(choice.response, speaker, `${suffix}-reply`, ...choicePath, 'response'),
+        };
+        return { labelId, response, next: choice.next };
+      });
+      return [name, { ...node, line, choices }];
+    }));
+
+    return [id, { ...definition, farewellId, again, nodes }];
+  }));
+
   if (issues.length) throw new Error(issues.join('\n'));
-  return freezeDialogue({ lines, refs });
+  return freezeDialogue({ lines, refs, examples: compiledExamples });
 }

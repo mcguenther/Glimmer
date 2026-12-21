@@ -73,6 +73,7 @@ export const triggers = {
   'inspect-case-item': ['Im Werkzeugkoffer untersuchen: {item}', 'Inspect {item} in the tool case'],
   'ask-pip': ['Pip fragen: {stage} · {level}', 'Ask Pip: {stage} · {level}'],
   'search-hint-target': ['Pip zeigt auf {hint}', 'Pip points to {hint}'],
+  'speaker-example': ['Sprecherbeispiel: {example}', 'Speaker example: {example}'],
 };
 
 export const stages = {
