@@ -6,8 +6,13 @@ commits and GitHub updates in English. Player-facing text needs English and Germ
 ## Start here
 
 - Check the requested task, `git status -sb`, remotes and base revision. Preserve other work.
-- Use a dedicated fork branch for changes. Never push or merge to `main`, change upstream
-  or dispatch Pages. A push to `main` can publish the site.
+- `dev` is the permanent integration branch. Start new issue branches from the current
+  `dev` revision and target pull requests at `dev`. Review and verify each change before
+  integration. Resume existing branches only after checking their relationship to `dev`.
+- `feature/p1-two-room` is a historical development branch, not the base for new work.
+  Integrate relevant existing work through reviewed pull requests; preserve branch history.
+- Never push or merge to `main`, change upstream or dispatch Pages. A push to `main`
+  can publish the site. Release decisions remain with the owner.
 - For feature work, respect [owner requirements](docs/REQUIREMENTS.md) and follow
   [project structure](docs/STRUCTURE.md). Ask before changing an owner requirement.
 - GitHub holds live status. Only the coordinator edits the parent issue and shared
