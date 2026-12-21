@@ -33,6 +33,7 @@
 
 <script>
 import { interactionsAvailable, roomForVisit } from '../engine/roomVisit.js';
+import { resolveDialogue } from '../engine/dialogue.js';
 import { themeStyle, bunnyFontUrl } from '../engine/theme.js';
 import { missionStep, currentRoomIndex, roomStep, afterRoom } from '../engine/progress.js';
 import { t, localizedPath } from '../i18n/index.js';
@@ -172,7 +173,10 @@ export default {
     },
     ui(key, vars) { return t(this.lang, key, vars); },
     asset(path) { return `${this.base}${path}`; },
-    line(id) { return this.text?.lines?.[id] ?? null; },
+    line(id, values) {
+      if (this.roomSession) return resolveDialogue(this.roomSession.dialogue.lines, id, this.lang, values);
+      return this.text?.lines?.[id] ?? null;
+    },
     speakerName(id) { const c = this.mission?.cast?.[id]; return c ? (c.name[this.lang] ?? c.name.en) : ''; },
     itemName(id) { return this.text?.items?.[id] ?? humanize(id); },
     roomName(id) { return this.text?.rooms?.[id] ?? humanize(id); },

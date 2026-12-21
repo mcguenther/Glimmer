@@ -143,15 +143,13 @@
         "returnWith": "There’s the tuning fork! Let’s take it to the song console in the Core.",
         "garden": "The lantern bloom is tangled in all this clutter. Help me clear it out!",
         "bringLight": "Look how it glows! Even my shadow has a shadow.",
-        "light": "I could swear I saw something sparkle in that corner. Now it’s gone.",
         "transferDone": "Look at those colours! There’s a workshop stamp on the prism. The hatch beside the lift just lit up.",
         "dark": "I could swear I saw something sparkle in that corner. Now it’s gone.",
         "ascend": "Did you hear that? The lift in the corridor is moving again. Let’s see what’s upstairs!",
         "clearBench": "There’s our transmitter! We need the resonance lens to send the song. Can you clear a space for me?",
         "socket": "A tiny top hat? Very fetching. Now we can see the empty mount on the transmitter.",
         "connect": "The lens fits! Open the panel so we can get power to the transmitter.",
-        "sent": "The song is on its way to Hush. Listen …",
-        "assemble": "A tiny top hat? Very fetching. Now we can see the empty mount on the transmitter."
+        "sent": "The song is on its way to Hush. Listen …"
       },
       "upper": "Extra · 10 finds",
       "short": "Upper deck · 3 finds",
@@ -274,15 +272,13 @@
         "returnWith": "Da ist die Stimmgabel! Bringen wir sie zur Liedkonsole im Kern.",
         "garden": "Die Laternenblüte steckt mitten in dem Durcheinander. Hilfst du mir, sie zu befreien?",
         "bringLight": "Schau, wie sie leuchtet! Sogar mein Schatten hat jetzt einen Schatten.",
-        "light": "Da hinten hat doch gerade etwas gefunkelt. Jetzt sehe ich gar nichts mehr.",
         "transferDone": "Schau dir die Farben an! Auf dem Prisma ist der Stempel der Werkstatt. Im Flur leuchtet jetzt die Luke beim Aufzug.",
         "dark": "Da hinten hat doch gerade etwas gefunkelt. Jetzt sehe ich gar nichts mehr.",
         "ascend": "Hörst du das? Der Aufzug im Flur fährt wieder. Schauen wir mal, was da oben ist!",
         "clearBench": "Da ist der Sender! Damit die Stillsänger unser Lied hören, brauchen wir die Resonanzlinse. Machst du mir etwas Platz?",
         "socket": "Ein Zylinder in meiner Größe! Jetzt sehe ich auch die leere Fassung am Sender.",
         "connect": "Die Linse sitzt! Öffne das Schaltfeld, damit wir den Sender mit Strom versorgen können.",
-        "sent": "Unser Lied ist unterwegs nach Hush. Hör mal …",
-        "assemble": "Ein Zylinder in meiner Größe! Jetzt sehe ich auch die leere Fassung am Sender."
+        "sent": "Unser Lied ist unterwegs nach Hush. Hör mal …"
       },
       "upper": "Extra · 10 Funde",
       "short": "Oberdeck · 3 Funde",

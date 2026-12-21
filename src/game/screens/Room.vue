@@ -191,9 +191,13 @@ export default {
     hintTargetText() {
       if (!this.hint) return '';
       const name = this.game.helper?.name ?? '';
-      if (this.hintedItem) return this.game.ui('game.hintTarget', { name, item: this.game.itemName(this.hintedItem) });
       const spot = (this.room.interactions ?? []).find((i) => `int:${i.id}` === this.hint.key);
-      return spot ? this.game.ui('game.hintSpot', { name, item: this.game.itemName(spot.needs) }) : '';
+      const target = this.hintedItem ?? spot?.needs;
+      if (!target) return '';
+      const values = { name, item: this.game.itemName(target) };
+      const refs = this.game.roomSession?.dialogue.refs.hint;
+      if (refs) return this.game.line(this.hintedItem ? refs.item : refs.spot, values).text;
+      return this.game.ui(this.hintedItem ? 'game.hintTarget' : 'game.hintSpot', values);
     },
     found() { return this.store.found(this.room.id); },
     used() { return this.store.used(this.room.id); },
@@ -381,11 +385,12 @@ export default {
 
     interact(spot) {
       if (this.game.roomSession && this.selectedInv && this.selectedInv !== spot.needs) {
-        const text = this.sessionText.mismatches[this.selectedInv + ':' + spot.id]
-          ?? (spot.circuit ? this.sessionText.wrongMount : spot.unlocks ? this.sessionText.wrongSpot : this.sessionText.wrong);
+        const refs = this.game.roomSession.dialogue.refs;
+        const line = refs.mismatch[this.selectedInv + ':' + spot.id]
+          ?? (spot.circuit ? refs.room.wrongMount : spot.unlocks ? refs.room.wrongSpot : refs.room.wrong);
         this.selectedInv = null;
         this.showToast('', 0);
-        this.say(null, { speaker: 'pip', text });
+        this.say(line);
         return;
       }
       const outcome = interactionOutcome(spot, this.used, this.selectedInv);
@@ -407,13 +412,15 @@ export default {
         if (outcome === 'without') this.store.inspect?.(this.room.id, spot.id);
         if (this.game.roomSession && spot.circuit) {
           if (outcome === 'done') this.$refs.tools.openCircuit();
-          else this.say(null, { speaker: 'pip', text: this.inventory.some(entry => entry.id === spot.needs)
-            ? this.sessionText.mountReady : this.sessionText.emptyMount });
+          else {
+            const { mountReady, emptyMount } = this.game.roomSession.dialogue.refs.room;
+            this.say(this.inventory.some(entry => entry.id === spot.needs) ? mountReady : emptyMount);
+          }
           return;
         }
         if (this.game.roomSession && spot.unlocks) {
           if (outcome === 'done') return;
-          this.say(null, { speaker: 'pip', text: this.sessionText.entryText.dark });
+          this.say(spot.lineWithout);
           return;
         }
         if (this.game.roomSession?.goal.interaction === spot.id) {
@@ -476,23 +483,24 @@ export default {
       this.game.audio?.sfx('hint');
     },
 
-    async say(lineId, draft = null, inline = false, onEnd = null) {
-      const line = draft ?? this.game.line(lineId);
+    async say(lineId, { inline = false, onEnd, values } = {}) {
+      const line = this.game.line(lineId, values);
       if (!line) return;
+      const hasVoice = line.voiced ?? Boolean(this.game.mission?.voices?.includes(this.game.lang));
       this.closeBubble();
       const token = (this.bubbleToken = (this.bubbleToken ?? 0) + 1);
       this.bubble = { inline, speaker: this.game.speakerName(line.speaker), cues: wordCues(line.text, []), active: Infinity };
       this.game.audio?.hold('bubble');
       const speech = await speakLine({
         base: this.game.base, lang: this.game.lang, lineId, text: line.text, audio: this.game.audio,
-        hasVoice: !draft && Boolean(this.game.mission?.voices?.includes(this.game.lang)),
+        hasVoice,
         isCurrent: () => token === this.bubbleToken && document.visibilityState !== 'hidden',
         onTick: (i) => { if (token === this.bubbleToken && this.bubble) this.bubble.active = i; },
       });
       if (token !== this.bubbleToken) { speech.stop(); return; }
       this.bubbleSpeech = speech;
       if (this.bubble) this.bubble.cues = speech.cues;
-      if (draft && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (this.game.roomSession && !hasVoice && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         this.bubble.active = 0;
         this.readTimer = setInterval(() => {
           if (++this.bubble.active >= speech.cues.length - 1) clearInterval(this.readTimer);

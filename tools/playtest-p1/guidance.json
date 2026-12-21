@@ -1,0 +1,182 @@
+{
+  "en": {
+    "transferDone": {
+      "suggestion": "There’s a stamp on the glass.",
+      "clue": "A hatch opened upstairs.",
+      "solution": "On the upper deck click the workshop above the lift."
+    },
+    "assemble": {
+      "suggestion": "The glass needs a frame.",
+      "clue": "There is a brass ring around another piece of glass in your case.",
+      "solution": "Take the monocle in the case and click the focusing prism there."
+    },
+    "socket": {
+      "suggestion": "The transmitter is missing a part.",
+      "clue": "Look at the triangular mount.",
+      "solution": "Take the resonance lens from your case and click the triangle."
+    },
+    "connect": {
+      "suggestion": "The transmitter needs power.",
+      "clue": "The wiring is beneath the lens.",
+      "solution": "Click the installed lens to connect the circuit."
+    },
+    "wiring": {
+      "suggestion": "Follow the glowing pipe from the left.",
+      "clue": "Near the end the path dips down.",
+      "solution": "Connect the first four tiles across the top. Go down one, right one and back up to the exit."
+    },
+    "intro": {
+      "suggestion": "Where does the ship keep its voice?",
+      "clue": "Its heart is in the Core.",
+      "solution": "Take the right door in the corridor and inspect the cover under the crystal."
+    },
+    "explore": {
+      "suggestion": "That column sounds out of tune.",
+      "clue": "Look closer at its base.",
+      "solution": "Click the magnifying glass on the cover."
+    },
+    "uncovered": {
+      "suggestion": "Now we can reach the controls.",
+      "clue": "There’s a console at the base.",
+      "solution": "Click the exposed console below the crystal."
+    },
+    "need": {
+      "suggestion": "We need a pure note.",
+      "clue": "There are some odd instruments in the Cabinet.",
+      "solution": "Go to the Cabinet of Curiosities and find all three objects to get the tuning fork."
+    },
+    "carry": {
+      "suggestion": "The ship needs a reference note.",
+      "clue": "The tuning fork fits the song console in the Core.",
+      "solution": "Go to the Core. Clear the cover, take the tuning fork from the case and click the console."
+    },
+    "tune": {
+      "suggestion": "The tuning fork gives us a reference.",
+      "clue": "The console is ready now.",
+      "solution": "Open the glowing console in the Core and match the two waves."
+    },
+    "sliders": {
+      "suggestion": "Compare the shapes of the waves.",
+      "clue": "Start with pitch. Watch the spacing between peaks.",
+      "solution": "Set pitch to about 80%, warmth to 70% and volume to 60%."
+    },
+    "returnCue": {
+      "suggestion": "Can you hear the echo?",
+      "clue": "Something in the Cabinet answers our song.",
+      "solution": "Go to the Cabinet of Curiosities and find the glowing winding key."
+    },
+    "ascend": {
+      "suggestion": "Something changed in the corridor.",
+      "clue": "Hear the lift between the doors?",
+      "solution": "Go to the corridor and press “Upper deck” between the doors."
+    },
+    "seekLight": {
+      "suggestion": "There’s a clue on the upper deck.",
+      "clue": "Something unusual grows in the Arboretum.",
+      "solution": "Find everything in the Arboretum to get a lantern bloom for the dark corner on the Observation Deck."
+    },
+    "bringLight": {
+      "suggestion": "Where would a little light help?",
+      "clue": "Something on the Observation Deck is in shadow.",
+      "solution": "Go to the Observation Deck. Take the lantern bloom from the case and click the dark corner on the right."
+    },
+    "prism": {
+      "suggestion": "The light revealed something.",
+      "clue": "Something sparkles on the Observation Deck.",
+      "solution": "Look below the bloom on the right of the Observation Deck for the prism."
+    }
+  },
+  "de": {
+    "transferDone": {
+      "suggestion": "Auf dem Glas ist ein Stempel.",
+      "clue": "Oben im Flur ist eine Luke aufgegangen.",
+      "solution": "Klicke auf dem Oberdeck über dem Aufzug auf die Werkstatt."
+    },
+    "assemble": {
+      "suggestion": "Das Glas allein hält nicht.",
+      "clue": "Im Koffer ist schon ein Messingring um ein anderes Glas.",
+      "solution": "Nimm im Koffer das Monokel und klicke dort auf das Bündelprisma."
+    },
+    "socket": {
+      "suggestion": "Der Sender wartet auf sein letztes Teil.",
+      "clue": "Die Fassung ist dreieckig.",
+      "solution": "Nimm die Resonanzlinse aus dem Koffer und klicke auf das Dreieck."
+    },
+    "connect": {
+      "suggestion": "Der Sender hat keinen Strom.",
+      "clue": "Unter der Linse liegen Leitungen.",
+      "solution": "Klicke auf die eingesetzte Linse und verbinde die Leitungen."
+    },
+    "wiring": {
+      "suggestion": "Folge der leuchtenden Leitung von links.",
+      "clue": "Kurz vor dem Ziel macht der Strom einen Umweg nach unten.",
+      "solution": "Verbinde die ersten vier Felder oben. Gehe eins nach unten, eins nach rechts und wieder hoch zum Ausgang."
+    },
+    "intro": {
+      "suggestion": "Wo könnte das Schiff seine Stimme haben?",
+      "clue": "Sein Herz liegt im Kern.",
+      "solution": "Nimm die rechte Tür im Flur und untersuche die Klappe unter dem Kristall."
+    },
+    "explore": {
+      "suggestion": "Die Säule klingt ganz schief.",
+      "clue": "Schau dir ihren Sockel genauer an.",
+      "solution": "Klicke auf die Lupe an der Schutzklappe."
+    },
+    "uncovered": {
+      "suggestion": "Jetzt kommen wir an die Technik heran.",
+      "clue": "Am Sockel ist eine Konsole.",
+      "solution": "Klicke auf die freigelegte Konsole unter dem Kristall."
+    },
+    "need": {
+      "suggestion": "Uns fehlt ein sauberer Ton.",
+      "clue": "Im Kabinett liegen ein paar seltsame Instrumente.",
+      "solution": "Geh ins Kuriositätenkabinett und finde alle drei Dinge. Dann bekommst du die Stimmgabel."
+    },
+    "carry": {
+      "suggestion": "Das Schiff braucht einen Vergleichston.",
+      "clue": "Die Stimmgabel passt zur Liedkonsole im Kern.",
+      "solution": "Geh zum Kern. Räume die Klappe frei, nimm die Stimmgabel aus dem Koffer und klicke auf die Konsole."
+    },
+    "tune": {
+      "suggestion": "Die Stimmgabel gibt den Ton vor.",
+      "clue": "Jetzt ist die Konsole bereit.",
+      "solution": "Öffne im Kern die leuchtende Konsole und gleiche die beiden Wellen an."
+    },
+    "sliders": {
+      "suggestion": "Vergleiche die Formen der beiden Wellen.",
+      "clue": "Stelle zuerst die Tonhöhe ein. Achte auf den Abstand der Spitzen.",
+      "solution": "Schiebe Tonhöhe auf etwa 80 %, Wärme auf 70 % und Lautstärke auf 60 %."
+    },
+    "returnCue": {
+      "suggestion": "Hörst du das Echo?",
+      "clue": "Etwas im Kabinett antwortet auf unser Lied.",
+      "solution": "Geh ins Kuriositätenkabinett und suche den leuchtenden Aufziehschlüssel."
+    },
+    "ascend": {
+      "suggestion": "Im Flur hat sich etwas verändert.",
+      "clue": "Hörst du den Aufzug zwischen den Türen?",
+      "solution": "Geh zum Flur und drücke in der Mitte auf „Zum Oberdeck“."
+    },
+    "seekLight": {
+      "suggestion": "Auf dem Oberdeck gibt es eine Spur.",
+      "clue": "Im Arboretum wächst etwas Besonderes.",
+      "solution": "Finde alle Dinge im Arboretum. Du erhältst eine Laternenblüte für die dunkle Ecke auf dem Aussichtsdeck."
+    },
+    "bringLight": {
+      "suggestion": "Wo wäre ein wenig Licht willkommen?",
+      "clue": "Auf dem Aussichtsdeck liegt etwas im Schatten.",
+      "solution": "Geh zum Aussichtsdeck. Nimm die Laternenblüte aus dem Koffer und klicke rechts in die dunkle Ecke."
+    },
+    "prism": {
+      "suggestion": "Das Licht hat etwas sichtbar gemacht.",
+      "clue": "Auf dem Aussichtsdeck funkelt etwas.",
+      "solution": "Suche auf dem Aussichtsdeck rechts unterhalb der Blüte nach dem Prisma."
+    }
+  },
+  "aliases": {
+    "use": "carry",
+    "returnWith": "carry",
+    "dark": "seekLight",
+    "light": "bringLight"
+  }
+}

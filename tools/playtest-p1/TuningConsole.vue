@@ -115,7 +115,7 @@ export default {
   },
   mounted() {
     this.$refs.dialog.showModal();
-    if (!this.puzzle.result) this.view.say(this.config.lineStart, null, true);
+    if (!this.puzzle.result) this.view.say(this.game.roomSession.dialogue.refs.room.tuningStart, { inline: true });
   },
   beforeUnmount() {
     if (this.view.bubble?.inline) this.view.closeBubble();

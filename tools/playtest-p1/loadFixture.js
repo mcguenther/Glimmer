@@ -1,10 +1,9 @@
-import { readFileSync, statSync } from 'node:fs';
-import { validTuning } from '../../src/engine/visitTuning.js';
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
-
-function readJson(path) {
-  return JSON.parse(readFileSync(path, 'utf8'));
-}
+import { fileURLToPath } from 'node:url';
+import { validTuning } from '../../src/engine/visitTuning.js';
+import { createDialogueCatalogue } from './dialogueCatalogue.js';
+import { readDialogueJson as readJson } from './readDialogueJson.js';
 
 function select(entries, ids, path) {
   if (new Set(ids).size !== ids.length) throw new Error(`${path}: duplicate selection`);
@@ -15,11 +14,19 @@ function select(entries, ids, path) {
   });
 }
 
+const fixturePath = fileURLToPath(new URL('./fixture.json', import.meta.url));
+const defaultPublic = fileURLToPath(new URL('../../public', import.meta.url));
+
 /** Check fixture selections against the shipped pack and collect only their media. */
-export function loadFixture(publicDir, definition) {
+export function loadFixture(publicDir = defaultPublic, definition = readJson(fixturePath)) {
   const base = `missions/${definition.mission}`;
   const source = (path) => join(publicDir, base, path);
   const assets = new Map();
+  const sources = new Set([fixturePath]);
+  function readSource(file) {
+    sources.add(file);
+    return readJson(file);
+  }
   function include(path) {
     const url = `${base}/${path}`;
     const file = source(path);
@@ -28,9 +35,9 @@ export function loadFixture(publicDir, definition) {
   }
 
   const manifestPath = source('mission.json');
-  const { id, theme, helper, cast, voices } = readJson(manifestPath);
-  const { tuning, echo, entryLines } = definition;
-  if (!definition.rooms[echo?.room] || !echo.item || !echo.memory) throw new Error('fixture.json: invalid echo');
+  const { id, theme, helper, cast, voices } = readSource(manifestPath);
+  const { tuning, echo } = definition;
+  if (!definition.rooms[echo?.room] || !echo.item) throw new Error('fixture.json: invalid echo');
   if (!validTuning(tuning)) throw new Error('fixture.json: invalid tuning configuration');
   const rooms = {};
   const items = new Map();
@@ -40,7 +47,7 @@ export function loadFixture(publicDir, definition) {
   for (const [roomId, selection] of Object.entries(definition.rooms)) {
     const roomFolder = `rooms/${roomId}`;
     const path = source(`${roomFolder}/room.json`);
-    const room = readJson(path);
+    const room = readSource(path);
     if (roomId === definition.goal.room && room.minigame?.type !== tuning.type) throw new Error(`${path}: expected tuning`);
     const selected = select(room.items, selection.items, path);
     const keep = select(selected, selection.keep ?? [], path);
@@ -72,7 +79,7 @@ export function loadFixture(publicDir, definition) {
       if (spot.unlocks && !activeItems.some((item) => item.id === spot.unlocks)) {
         throw new Error(`${path}: ${spot.id} unlocks inactive ${spot.unlocks}`);
       }
-      interactions.push({ spot, path });
+      interactions.push({ spot, path, room: roomId, index: room.interactions.indexOf(spot) });
     }
   }
 
@@ -113,47 +120,45 @@ export function loadFixture(publicDir, definition) {
   if (!goalSpot) throw new Error(`${source(`rooms/${goal.room}/room.json`)}: missing active goal ${goal.interaction}`);
 
   for (const track of definition.music) include(`audio/music/${track}.mp3`);
+  const languages = ['en', 'de'];
+  const sourceTexts = Object.fromEntries(languages.map(lang => [lang, readSource(source(`text/${lang}.json`))]));
+  const uiTexts = Object.fromEntries(languages.map(lang => [
+    lang, readSource(fileURLToPath(new URL(`../../src/i18n/${lang}.json`, import.meta.url))),
+  ]));
+  const inventory = [...items.values()].filter(item => item.inventory).map(item => item.id).concat(recipe.output);
+  const guidance = readSource(fileURLToPath(new URL('./guidance.json', import.meta.url)));
+  const dialogue = createDialogueCatalogue({
+    definition, mission: { id, cast, voices }, texts: sourceTexts, uiTexts, interactions, inventory, guidance,
+    voiceWords: (lang, lineId) => readSource(source(`audio/voice/${lang}/${lineId}.words.json`)).map(word => word.w).join(' '),
+  });
+  rooms[deck].interactions = rooms[deck].interactions.map(spot =>
+    spot.id === transfer.interaction ? { ...spot, lineWithout: dialogue.refs.room.dark } : spot);
   const texts = {};
-  for (const lang of ['en', 'de']) {
+  for (const lang of languages) {
     const path = source(`text/${lang}.json`);
-    const text = readJson(path);
-    const lines = {};
-    const lineIds = new Set([circuit.lineStart, circuit.answer, tuning.lineStart, tuning.lineDone, echo.memory, ...Object.values(entryLines)]);
-    for (const { spot } of interactions) {
-      lineIds.add(spot.lineWithout);
-      lineIds.add(spot.lineDone);
-    }
-    for (const lineId of lineIds) {
-      if (!text.lines[lineId]) throw new Error(`${path}: missing line ${lineId}`);
-      lines[lineId] = text.lines[lineId];
-      if (voices?.includes(lang)) {
-        include(`audio/voice/${lang}/${lineId}.mp3`);
-        include(`audio/voice/${lang}/${lineId}.words.json`);
-      }
+    const text = sourceTexts[lang];
+    for (const line of Object.values(dialogue.lines)) {
+      if (!line.voice.includes(lang)) continue;
+      include(`audio/voice/${lang}/${line.id}.mp3`);
+      include(`audio/voice/${lang}/${line.id}.words.json`);
     }
     for (const roomId of Object.keys(rooms)) {
       if (!text.rooms[roomId]) throw new Error(`${path}: missing room name ${roomId}`);
     }
     for (const itemId of items.keys()) {
-      if (items.get(itemId).inventory && !definition.ui[lang].descriptions[itemId]) {
-        throw new Error(`fixture.json: missing ${lang} description for ${itemId}`);
-      }
       if (!text.items[itemId]) throw new Error(`${path}: missing item name ${itemId}`);
     }
-    if (!definition.ui[lang].descriptions[recipe.output]) throw new Error('fixture.json: missing lens description');
     texts[lang] = {
       items: { ...Object.fromEntries([...items.keys()].map(itemId => [itemId, text.items[itemId]])), [recipe.output]: definition.ui[lang].circuitTitle },
       rooms: Object.fromEntries(Object.keys(rooms).map((roomId) => [roomId, text.rooms[roomId]])),
-      helper: text.helper,
-      lines,
     };
   }
 
   return {
-    assets,
+    assets, sources,
     fixture: {
       mission: { id, theme, helper, cast, voices, music: { tracks: definition.music } },
-      rooms, pair, recipe, tuning, echo, transfer, circuit, entryLines, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
+      rooms, pair, recipe, tuning, echo, transfer, circuit, dialogue, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };
 }

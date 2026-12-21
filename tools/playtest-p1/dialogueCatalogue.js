@@ -1,0 +1,178 @@
+import { freezeDialogue } from '../../src/engine/dialogue.js';
+import { pointer } from './readDialogueJson.js';
+
+const langs = ['en', 'de'];
+const draftEntries = ['search', 'echoCue', 'use', 'cleared', 'returnWith', 'garden', 'bringLight', 'transferDone',
+  'dark', 'ascend', 'clearBench', 'socket', 'connect', 'sent'];
+const localized = (read) => Object.fromEntries(langs.map(lang => [lang, read(lang)]));
+const fixtureAt = (...parts) => 'tools/playtest-p1/fixture.json#' + pointer(parts);
+const guidanceAt = (...parts) => 'tools/playtest-p1/guidance.json#' + pointer(parts);
+const bar = 'tools/playtest-p1/AdventureBar.vue#';
+const roomView = 'src/game/screens/Room.vue#';
+const toolCase = 'tools/playtest-p1/ToolCase.vue#';
+const help = 'tools/playtest-p1/PipHelp.vue';
+const kebab = (key) => key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
+const words = (text) => text.toLowerCase().split(/\s+/).filter(Boolean).map(word => word.replace(/[^\p{L}\p{N}]/gu, '')).join(' ');
+const params = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, key]) => key))].sort();
+const keys = (read) => new Set(langs.flatMap(lang => Object.keys(read(lang) ?? {})));
+
+/** Walk effective content and playback bindings without simulating player actions. */
+export function createDialogueCatalogue({ definition, mission, texts, uiTexts, interactions, inventory, guidance, voiceWords }) {
+  const issues = [];
+  const recordedIds = new Set();
+  const lines = Object.create(null);
+  const pack = `public/missions/${mission.id}`;
+  const refs = {
+    entry: {}, guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {},
+  };
+
+  function add(id, speaker, text, source, voice = []) {
+    if (Object.hasOwn(lines, id)) {
+      issues.push(`${source.en}: duplicate line ID ${id}; first at ${lines[id].source.en}`);
+      return;
+    }
+    const missing = langs.filter(lang => typeof text[lang] !== 'string' || !text[lang].trim());
+    for (const lang of missing) issues.push(`${source[lang]}: missing ${lang} translation for ${id}`);
+    if (!Object.hasOwn(mission.cast, speaker)) issues.push(`${source.en}: unknown speaker ${speaker} for ${id}`);
+    const parameters = missing.length ? [] : params(text.en);
+    if (!missing.length && parameters.join() !== params(text.de).join()) {
+      issues.push(`${source.de}: parameters do not match ${source.en} for ${id}`);
+    }
+    lines[id] = { id, speaker, text, source, voice: [...voice], parameters, triggers: [] };
+  }
+
+  function bind(id, event, source, details = {}) {
+    if (!Object.hasOwn(lines, id)) {
+      issues.push(`${source}: unresolved line reference ${id}`);
+      return;
+    }
+    lines[id].triggers.push({ event, source, ...details });
+    return id;
+  }
+
+  function recorded(id, event, source, details) {
+    const record = localized(lang => texts[lang].lines?.[id]);
+    const locations = localized(lang => `${pack}/text/${lang}.json#${pointer(['lines', id])}`);
+    if (!recordedIds.has(id) && (record.en || record.de)) {
+      recordedIds.add(id);
+      if (record.en && record.de && record.en.speaker !== record.de.speaker) {
+        issues.push(`${locations.de}: speaker does not match ${locations.en} for ${id}`);
+      }
+      const voice = (mission.voices ?? []).filter(lang => record[lang]?.text &&
+        words(record[lang].text) === words(voiceWords(lang, id)));
+      add(id, (record.en ?? record.de).speaker, localized(lang => record[lang]?.text), locations, voice);
+    }
+    if (!record.en && !record.de && Object.hasOwn(lines, id)) {
+      issues.push(`${source}: unresolved recorded line reference ${id}`);
+      return;
+    }
+    return bind(id, event, source, details);
+  }
+
+  function pip(id, value, location, event, source, details) {
+    add(id, 'pip', localized(value), localized(location));
+    return bind(id, event, source, details);
+  }
+
+  function draft(id, path, event, source, details) {
+    return pip(id, lang => path.reduce((value, key) => value?.[key], definition.ui[lang]),
+      lang => fixtureAt('ui', lang, ...path), event, source, details);
+  }
+
+  const entryOverrides = new Set(['explore', 'cabinet', ...Object.keys(definition.entryLines ?? {})]);
+  for (const key of entryOverrides) {
+    refs.entry[key] = recorded(definition.entryLines?.[key], 'entry', fixtureAt('entryLines', key), { key });
+  }
+  const direct = {
+    dark: { event: 'inspect-dark-corner', source: roomView + 'interact', room: definition.transfer.room },
+    use: { event: 'inspect-console-with-fork', source: bar + 'openConsole', room: definition.goal.room },
+    sent: { event: 'finale-start', source: bar + 'finale', room: definition.circuit.room },
+  };
+  for (const key of draftEntries) {
+    const id = `adventure.entry.${kebab(key)}`;
+    const call = direct[key];
+    const aliases = { dark: 'light', socket: 'assemble' };
+    const alias = aliases[key];
+    const forEntry = !entryOverrides.has(key) || (alias && !entryOverrides.has(alias));
+    if (!call && !forEntry) continue;
+    add(id, 'pip', localized(lang => definition.ui[lang]?.entryText?.[key]),
+      localized(lang => fixtureAt('ui', lang, 'entryText', key)));
+    if (!entryOverrides.has(key) && key !== 'sent') refs.entry[key] = bind(id, 'entry', bar + 'introduce', { key });
+    if (alias && !entryOverrides.has(alias)) refs.entry[alias] = bind(id, 'entry', bar + 'introduce', { key: alias });
+    if (call) refs.room[key] = bind(id, call.event, call.source, { room: call.room });
+  }
+  refs.room.last = draft('adventure.finale.pip-reply', ['lastNote'], 'finale-reply', bar + 'finale');
+  for (const [key, section, field, event] of [
+    ['memory', 'echo', 'memory', 'memory'],
+    ['answer', 'circuit', 'answer', 'finale-answer'],
+    ['circuitStart', 'circuit', 'lineStart', 'circuit-open'],
+    ['tuningStart', 'tuning', 'lineStart', 'tuning-open'],
+    ['tuningDone', 'tuning', 'lineDone', 'tuning-result'],
+  ]) {
+    const config = definition[section];
+    refs.room[key] = recorded(config[field], event, fixtureAt(section, field),
+      { room: config.room ?? definition.goal.room });
+  }
+
+  for (const { spot, room, index } of interactions) {
+    const details = { room, interaction: spot.id };
+    const at = key => `${pack}/rooms/${room}/room.json#${pointer(['interactions', index, key])}`;
+    if (room !== definition.transfer.room || spot.id !== definition.transfer.interaction) {
+      recorded(spot.lineWithout, 'inspect-empty-spot', at('lineWithout'), details);
+    }
+    recorded(spot.lineDone, 'use-item', at('lineDone'), details);
+  }
+  for (const [field, event] of Object.entries({
+    wrong: 'wrong-console-item', wrongMount: 'wrong-mount-item', wrongSpot: 'wrong-dark-corner-item',
+    mountReady: 'inspect-mount-with-lens', emptyMount: 'inspect-empty-mount',
+  })) {
+    refs.room[field] = draft(`adventure.room.${kebab(field)}`, [field], event, roomView + 'interact');
+  }
+  const spotIds = new Set([...interactions.map(({ spot }) => spot.id), definition.circuit.interaction]);
+  for (const key of keys(lang => definition.ui[lang]?.mismatches)) {
+    const [item, interaction] = key.split(':');
+    if (!item || !interaction || key !== `${item}:${interaction}`) {
+      issues.push(`${fixtureAt('ui', 'en', 'mismatches', key)}: expected item:interaction`);
+      continue;
+    }
+    if (!inventory.includes(item) || !spotIds.has(interaction)) {
+      issues.push(`${fixtureAt('ui', 'en', 'mismatches', key)}: unresolved item or interaction in ${key}`);
+    }
+    refs.mismatch[key] = draft(`adventure.mismatch.${item}.${interaction}`, ['mismatches', key],
+      'wrong-item-alternate', roomView + 'interact', { item, interaction });
+  }
+  for (const [field, event, method] of [
+    ['combineHint', 'holding-case-item', 'feedback'],
+    ['inspectHint', 'open-case-with-items', 'feedback'],
+    ['pairResult', 'inspect-item-pair', 'activate'],
+    ['assemblyResult', 'assemble-item-pair', 'activate'],
+    ['noMatch', 'failed-combination', 'activate'],
+  ]) {
+    refs.case[field] = draft(`adventure.case.${kebab(field)}`, [field], event, toolCase + method);
+  }
+  for (const item of inventory) {
+    refs.inspect[item] = draft(`adventure.inspect.${item}`, ['descriptions', item], 'inspect-case-item',
+      toolCase + 'inspect', { item });
+  }
+
+  const stages = ['suggestion', 'clue', 'solution'];
+  for (const topic of keys(lang => guidance[lang])) {
+    refs.guidance[topic] = stages.map((stage, level) =>
+      pip(`adventure.guidance.${kebab(topic)}.${stage}`, lang => guidance[lang]?.[topic]?.[stage],
+        lang => guidanceAt(lang, topic, stage), 'ask-pip', help, { topic, level }));
+  }
+  for (const [topic, canonical] of Object.entries(guidance.aliases)) {
+    if (!refs.guidance[canonical]) {
+      issues.push(`${guidanceAt('aliases', topic)}: unresolved guidance topic ${canonical}`);
+      continue;
+    }
+    refs.guidance[topic] = refs.guidance[canonical].map((id, level) => bind(id, 'ask-pip', help, { topic, level }));
+  }
+  for (const [target, uiKey] of Object.entries({ item: 'game.hintTarget', spot: 'game.hintSpot' })) {
+    refs.hint[target] = pip(`adventure.hint.${target}`, lang => uiTexts[lang][uiKey],
+      lang => `src/i18n/${lang}.json#${pointer([uiKey])}`, 'search-hint-target', roomView + 'hintTargetText', { target });
+  }
+
+  if (issues.length) throw new Error(issues.join('\n'));
+  return freezeDialogue({ lines, refs });
+}
