@@ -187,17 +187,22 @@ export default {
     },
     /** The item the helper points at (highlighted in the list), or null for an interaction spot. */
     hintedItem() { return this.hint?.key.startsWith('item:') ? this.hint.key.slice(5) : null; },
+    hintTargetDialogue() {
+      if (!this.hint) return null;
+      const spot = this.game.roomSession?.dialogue.refs.hint;
+      const target = this.hintedItem ?? this.availableSpots.find(i => `int:${i.id}` === this.hint.key)?.needs;
+      if (!target) return null;
+      const values = { name: this.game.helper?.name ?? '', item: this.game.itemName(target) };
+      return {
+        values,
+        line: spot ? this.game.line(this.hintedItem ? spot.item : spot.spot, values) : null,
+      };
+    },
     /** "Pip is looking for: Monocle", shown with the hint until it is solved. */
     hintTargetText() {
-      if (!this.hint) return '';
-      const name = this.game.helper?.name ?? '';
-      const spot = (this.room.interactions ?? []).find((i) => `int:${i.id}` === this.hint.key);
-      const target = this.hintedItem ?? spot?.needs;
-      if (!target) return '';
-      const values = { name, item: this.game.itemName(target) };
-      const refs = this.game.roomSession?.dialogue.refs.hint;
-      if (refs) return this.game.line(this.hintedItem ? refs.item : refs.spot, values).text;
-      return this.game.ui(this.hintedItem ? 'game.hintTarget' : 'game.hintSpot', values);
+      const hint = this.hintTargetDialogue;
+      if (!hint) return '';
+      return hint.line?.text ?? this.game.ui(this.hintedItem ? 'game.hintTarget' : 'game.hintSpot', hint.values);
     },
     found() { return this.store.found(this.room.id); },
     used() { return this.store.used(this.room.id); },
@@ -481,6 +486,10 @@ export default {
       this.now = this.lastHintAt;
       this.bark = this.game.pick(this.game.text.helper?.hint?.[level]);
       this.game.audio?.sfx('hint');
+      const session = this.game.roomSession;
+      session?.onCue?.({ action: 'hint', room: this.room.id, target: key, level });
+      const hint = this.hintTargetDialogue;
+      if (hint?.line) session.onDialogue?.(hint.line, hint.values, 'text');
     },
 
     async say(lineId, { inline = false, onEnd, values } = {}) {
@@ -490,6 +499,7 @@ export default {
       this.closeBubble();
       const token = (this.bubbleToken = (this.bubbleToken ?? 0) + 1);
       this.bubble = { inline, speaker: this.game.speakerName(line.speaker), cues: wordCues(line.text, []), active: Infinity };
+      this.game.roomSession?.onDialogue?.(line, values);
       this.game.audio?.hold('bubble');
       const speech = await speakLine({
         base: this.game.base, lang: this.game.lang, lineId, text: line.text, audio: this.game.audio,

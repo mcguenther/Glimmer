@@ -124,10 +124,14 @@ export default {
     openCircuit() {
       this.view.closeBubble();
       if (this.circuit?.result) this.finale();
-      else this.wiring = true;
+      else {
+        this.playtest.recordCue({ action: 'open-circuit', room: this.view.room.id, interaction: this.game.roomSession.circuit.interaction });
+        this.wiring = true;
+      }
     },
     closeCircuit() {
       this.wiring = false;
+      this.playtest.recordCue({ action: 'close-circuit', room: this.view.room.id });
       if (this.circuit?.result) this.$nextTick(this.finale);
     },
     finale() {
@@ -143,7 +147,10 @@ export default {
     },
     openConsole(spot) {
       this.view.showToast('', 0);
-      if (this.puzzle) this.open = true;
+      if (this.puzzle) {
+        this.playtest.recordCue({ action: 'open-tuning', room: this.view.room.id, interaction: spot.id });
+        this.open = true;
+      }
       else if (this.view.inventory.some(item => item.id === spot.needs)) {
         this.view.say(this.dialogue.room.use);
       } else this.view.say(spot.lineWithout);
@@ -153,6 +160,7 @@ export default {
     },
     closeConsole() {
       this.open = false;
+      this.playtest.recordCue({ action: 'close-tuning', room: this.view.room.id });
       this.$nextTick(this.announceResult);
     },
     announceResult() {

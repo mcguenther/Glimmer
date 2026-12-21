@@ -41,7 +41,7 @@
               <button v-if="upper && hasPrism" type="button" class="hatch" @click="session.store.visit(session.circuit.room)">
                 <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
               </button>
-              <button v-if="memoryFound" class="lift" type="button" @click="session.store.state.upper = !upper">
+              <button v-if="memoryFound" class="lift" type="button" @click="takeLift()">
                 <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
                 {{ upper ? ui.down : ui.up }}
               </button>
@@ -88,7 +88,12 @@ import Game from '../../src/game/Game.vue';
 import { detectLanguage } from '../../src/engine/language.js';
 import { interactionsAvailable } from '../../src/engine/roomVisit.js';
 import { checkpoint, restore, snapshot } from './runs.js';
+import { recordDialogue, recordSession } from './recordPlaythrough.js';
 import { fixture, revision } from 'virtual:glimmer-playtest';
+
+// Capture is opt-in on the existing local preview origin and keeps all state in memory.
+const recording = new URLSearchParams(location.search).get('record-playthrough') === '1';
+const emit = detail => document.dispatchEvent(new CustomEvent('glimmer:playthrough', { detail }));
 
 const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:${revision}`;
 
@@ -105,6 +110,13 @@ export default {
     };
   },
   created() {
+    if (recording) {
+      this.session.onCue = this.recordCue;
+      this.session.onDialogue = (line, values, delivery) => {
+        recordDialogue(fixture.dialogue.lines, emit, this.location, line, values, delivery);
+      };
+      return;
+    }
     let raw;
     try { raw = window.localStorage.getItem(storageKey); }
     catch { this.storageFailed = true; }
@@ -178,6 +190,13 @@ export default {
     },
   },
   methods: {
+    recordCue(cue) {
+      if (recording) emit({ type: 'cue', ...cue });
+    },
+    takeLift() {
+      this.session.store.state.upper = !this.upper;
+      this.recordCue({ action: 'lift', room: null, to: this.upper ? 'upper' : 'lower' });
+    },
     asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
     releaseOnMiss(event) {
       const { store } = this.session;
@@ -191,7 +210,7 @@ export default {
       this.$refs.confirm.showModal();
     },
     persist() {
-      if (!this.playing) return;
+      if (recording || !this.playing) return;
       try {
         window.localStorage.setItem(storageKey, snapshot(this.session.store, revision, this.lang));
         this.storageFailed = false;
@@ -207,6 +226,8 @@ export default {
       this.$refs.confirm.close();
       try {
         const store = checkpoint(fixture, this.step);
+        if (recording) recordSession(store, this.recordCue);
+        this.recordCue({ action: 'start', room: null, checkpoint: this.step });
         store.state.settings = this.session.store.state.settings;
         this.runId++;
         this.session.store = store;

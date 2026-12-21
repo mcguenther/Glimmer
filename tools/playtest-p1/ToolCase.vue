@@ -90,10 +90,10 @@ export default {
   computed: {
     selectedEntry() { return this.entries.find(({ id }) => id === this.selected); },
     dialogue() { return this.game.roomSession.dialogue.refs; },
-    feedback() {
-      const id = this.comment ?? (this.selectedEntry ? this.dialogue.case.combineHint : this.dialogue.case.inspectHint);
-      return this.game.line(id).text;
+    feedbackId() {
+      return this.comment ?? (this.selectedEntry ? this.dialogue.case.combineHint : this.dialogue.case.inspectHint);
     },
+    feedback() { return this.game.line(this.feedbackId).text; },
     successWords() { return this.feedback.trim().split(/\s+/); },
     openerLabel() {
       const label = `${this.ui.caseLabel} (${this.entries.length})`;
@@ -110,6 +110,13 @@ export default {
     for (const animation of this.receiveAnimations) animation.cancel();
   },
   methods: {
+    recordFeedback() {
+      this.$nextTick(() => {
+        if (this.$refs.dialog?.open && this.entries.length) {
+          this.game.roomSession.onDialogue?.(this.game.line(this.feedbackId), {}, 'text');
+        }
+      });
+    },
     clearComment() {
       this.comment = null;
       this.combinationSucceeded = false;
@@ -118,11 +125,14 @@ export default {
       this.clearComment();
       this.opened = true;
       this.$refs.dialog.showModal();
+      this.playtest.recordCue({ action: 'open-case', room: this.playtest.location });
+      this.recordFeedback();
     },
     close() {
       this.clearComment();
       this.opened = false;
       this.$refs.dialog.close();
+      this.playtest.recordCue({ action: 'close-case', room: this.playtest.location });
     },
     returnFocus() {
       this.clearComment();
@@ -168,17 +178,24 @@ export default {
       this.combinationSucceeded = inspection || assembled;
       this.comment = assembled ? this.dialogue.case.assemblyResult : inspection ? this.dialogue.case.pairResult : this.dialogue.case.noMatch;
       this.release();
+      this.recordFeedback();
     },
     take(entry, event) {
       this.clearComment();
-      if (this.selected === entry.id) return this.release();
-      this.$emit('select', entry.id);
-      if (event.pointerType === 'mouse') this.positionIcon(event);
-      else this.pointer = null;
+      this.playtest.recordCue({ action: this.selected === entry.id ? 'put-back' : 'take', room: this.playtest.location, item: entry.id });
+      if (this.selected === entry.id) this.release();
+      else {
+        this.$emit('select', entry.id);
+        if (event.pointerType === 'mouse') this.positionIcon(event);
+        else this.pointer = null;
+      }
+      this.recordFeedback();
     },
     inspect(entry) {
       this.combinationSucceeded = false;
       this.comment = this.dialogue.inspect[entry.id];
+      this.playtest.recordCue({ action: 'examine-item', room: this.playtest.location, item: entry.id });
+      this.recordFeedback();
     },
     slotRect() { return this.$refs.icon.getBoundingClientRect(); },
     receive() {
