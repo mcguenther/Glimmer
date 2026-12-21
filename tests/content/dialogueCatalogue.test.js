@@ -119,7 +119,7 @@ describe('P5.2 shared dialogue catalogue', () => {
       delete translated.lines[id];
       writeFileSync(source, JSON.stringify(translated));
       expect(() => loadFixture(publicDir, definition)).toThrow(
-        `text/en.json#/lines/${id}: missing en translation for ${id}`,
+        `text/en.json#/lines/${id}/text: missing en translation for ${id}`,
       );
       const duplicate = original.replace('"lines": {', `"lines": { "${id}": {"text":"duplicate"},`);
       expect(duplicate).not.toBe(original);

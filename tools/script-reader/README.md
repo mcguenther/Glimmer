@@ -10,22 +10,61 @@ The reader joins the [validated example run](../playtest-p1/validatedPlaythrough
 to the [shared dialogue catalogue](../playtest-p1/loadFixture.js) also used by the adventure.
 The run retains its recorded order and repetitions. Adjacent finds and puzzle moves are
 condensed into stage directions. Other dialogue shows the remaining catalogue IDs once each
-with their triggers, including the isolated speaker examples and their player replies. A placeholder such as `{item}` in an unused line denotes a value supplied
-when that line is triggered. Edit the referenced game source and reload the development
-page to see the new wording. Missing trace IDs produce a build error with the trace location.
+with their triggers, including isolated speaker examples and player replies. Missing line IDs
+or translations produce a diagnostic with the source location.
 
-## Review and verification
+## Edit and export dialogue
+
+1. Select **Edit dialogue** (**Dialoge bearbeiten** in German), then open **Edit text**
+   below a line. The editor shows the original source template and the draft in the current
+   language. Preserve placeholders such as `{item}` and `{name}`. The example run substitutes
+   the example's values in the displayed dialogue as you edit.
+2. Switch between **DE** and **EN** to edit both versions. Every appearance of an ID in the
+   same language shares its draft. Use **Discard change** to restore the original throughout
+   the reader. Drafts are stored in the reader tab and survive navigation and reload there.
+3. Open **Export changes** to download or copy the JSON. It contains the version, full Git
+   revision and only changed entries. Each entry contains `id`, `language`, `original` and
+   `revised`. Keep the export outside the checkout if it is only for local review.
+
+## Review the diff and apply locally
+
+Use the checkout at the reader footer's Git revision. Install the project dependencies with
+`npm ci`. The apply command needs Python 3.10 or later, Git and the project's Node.js setup.
+Run the following from the repository root with the path to your export.
+
+```bash
+python3 tools/script-reader/apply_dialogue_edits.py ~/Downloads/glimmer-dialogue-REVISION.json
+python3 tools/script-reader/apply_dialogue_edits.py ~/Downloads/glimmer-dialogue-REVISION.json --apply
+```
+
+The first command validates the batch and prints a unified diff. The second explicitly
+applies that batch after validating it again. The script looks up IDs in the shared preview
+catalogue and changes the exact JSON string tokens in their authoring files. Unrelated local
+edits and formatting are preserved. A different HEAD, a changed original, an unknown or
+ambiguous ID, a conflicting entry or invalid text rejects the batch before any source writes.
+For stale exports, open a reader built from the current checkout and review the wording again.
+
+Reload `npm run dev:reader` or rebuild with `npm run build:reader` to check the applied text.
+The regenerated reader marks language changes relative to the build's Git revision and flags
+the other language when only one changed. After applying an export, the tab retires drafts
+that already match the refreshed source. Open `npm run dev:p1` at <http://localhost:4401/>
+to check the updated wording in the isolated adventure preview. If a recorded line differs
+from its timing transcript, the reader flags it and the preview shows the written line without
+playing its old take. The workflow ends with the local source edits and review.
+
+## Serve and verify
 
 Run `npm run build:reader` from the exact candidate revision and serve only
 `tools/script-reader/dist/` on a separate, access-controlled origin for remote review.
 The footer shows the build revision and marks local changes. Use `npm run preview:reader`
-to inspect the static output locally. The documents need no client scripts, media from the game,
-browser storage or service worker. The normal Astro build uses a separate output directory.
+to inspect the static output locally. Reading and Browser Find work with JavaScript disabled.
+Editing uses browser JavaScript and tab-scoped storage on the reader's separate origin.
+The reader has no service worker, and the normal Astro build uses a separate output directory.
 
-Run `npm test -- tests/content/scriptReader.test.js`, then build the normal site
-with `npm run build` and run `npm run test:e2e -- tests/e2e/script-reader.spec.js`.
-Browser tests exercise the standalone build, both languages, the complete document,
-native find, source details, storage sentinels and production exclusion.
+Run `npm test -- tests/content/scriptReader.test.js tests/content/dialogueEdits.test.js`, then
+build the normal site with `npm run build` and run `npm run test:e2e -- tests/e2e/script-reader.spec.js`.
+The tests cover repeat and placeholder handling, bilingual drafts, discard and export, dry
+run and application in a temporary checkout, and isolation from the normal game site.
 
 For the writer review, record the footer revision, language, the unclear transition and
 the ID/source of the line to revise. See the [Workbench feedback template](../../docs/DESIGN-WORKBENCH.md#feedback-and-later-tools).

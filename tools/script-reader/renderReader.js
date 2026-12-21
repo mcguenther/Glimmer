@@ -15,7 +15,7 @@ function adjacentCues(events, start) {
   return events.slice(start, end);
 }
 
-export function renderReader(reader, lang, revision, worktree) {
+export function renderReader(reader, lang, revision, worktree, changedLanguages = new Map()) {
   const ui = labels[lang];
   const local = pair => pair[lang === 'de' ? 0 : 1];
   const alternate = lang === 'de' ? 'en' : 'de';
@@ -38,17 +38,26 @@ export function renderReader(reader, lang, revision, worktree) {
     return trigger.room ? `${description} · ${rooms[trigger.room]}` : description;
   }
 
-  function dialogue(line, text, repeated = false, extra = false) {
+  function dialogue(line, text, options = {}) {
+    const { repeated, extra, parameters = {} } = options;
     const speaker = reader.cast[line.speaker].name[lang];
     const triggerList = line.triggers.map(trigger => `<li>${escape(triggerText(trigger))}</li>`).join('');
     const sources = [...new Set(line.triggers.map(trigger => trigger.source))];
+    const changed = changedLanguages.get(line.id) ?? [];
+    const edited = changed.map(language => language.toUpperCase()).join(', ');
+    const recording = line.recording[lang];
     return `
-      <article class="line" data-line-id="${escape(line.id)}">
+      <article class="line" data-line-id="${escape(line.id)}"
+        data-templates="${escape(JSON.stringify(line.text))}"
+        data-parameters="${escape(JSON.stringify(parameters))}" data-recording="${recording ?? ''}">
         <div class="line-meta">
           <p class="speaker speaker-${escape(line.speaker)}">${escape(speaker)}</p>
           ${repeated ? `<span class="repetition">${ui.repeated}</span>` : ''}
+          <span class="draft-label" hidden>${ui.draft} · ${lang.toUpperCase()}</span>
         </div>
         <p class="words">${escape(text)}</p>
+        ${edited ? `<p class="line-review">${escape(ui.sourceReview(edited, changed.length === 1 ? (changed[0] === 'de' ? 'EN' : 'DE') : null))}</p>` : ''}
+        ${recording === 'missing' || recording === 'stale' ? `<p class="line-review">${ui[recording]}</p>` : ''}
         ${extra ? `<ul class="triggers">${triggerList}</ul>` : ''}
         <details class="source">
           <summary>${ui.details}</summary>
@@ -58,6 +67,20 @@ export function renderReader(reader, lang, revision, worktree) {
             <dt>${ui.triggerSource}</dt>
             <dd>${sources.map(source => `<code>${escape(source)}</code>`).join('')}</dd>
           </dl>
+        </details>
+        <details class="editor" hidden>
+          <summary>${ui.editText} · ${lang.toUpperCase()}</summary>
+          <div class="edit-fields">
+            <p class="note">${ui.original} · ${lang.toUpperCase()}</p>
+            <p class="original" lang="${lang}">${escape(line.text[lang])}</p>
+            <label>${ui.revised} · ${lang.toUpperCase()}
+              <textarea rows="3" lang="${lang}"></textarea>
+            </label>
+            ${line.parameters.length ? `<p class="note">${escape(ui.placeholders(line.parameters.map(key => `{${key}}`).join(', ')))}</p>` : ''}
+            <p class="edit-error" aria-live="polite" hidden></p>
+            <p class="line-review draft-review" hidden></p>
+            <button type="button" class="discard" hidden>${ui.discard}</button>
+          </div>
         </details>
       </article>`;
   }
@@ -81,7 +104,7 @@ export function renderReader(reader, lang, revision, worktree) {
   for (let index = 0; index < reader.events.length; index += 1) {
     const event = reader.events[index];
     if (event.type === 'dialogue') {
-      run.push(dialogue(event.line, event.text[lang], event.repeated));
+      run.push(dialogue(event.line, event.text[lang], { repeated: event.repeated, parameters: event.parameters?.[lang] }));
     } else if (event.action === 'enter') {
       run.push(`<h3 class="room">${escape(rooms[event.room])}</h3>`);
     } else {
@@ -122,7 +145,20 @@ export function renderReader(reader, lang, revision, worktree) {
       <nav class="contents" aria-label="${ui.nav}">
         <a href="#run">${ui.run}</a>
         <a href="#other-dialogue">${ui.other}</a>
+        <button type="button" id="edit-mode" aria-expanded="false" aria-controls="edit-tools" hidden>${ui.editMode}</button>
       </nav>
+      <div id="edit-tools" hidden>
+        <p class="note">${ui.editHelp}</p>
+        <details id="export-draft">
+          <summary>${ui.draftExport} <span id="draft-count"></span></summary>
+          <label>${ui.json}<textarea id="draft-json" rows="4" readonly></textarea></label>
+          <div class="export-actions">
+            <button type="button" id="download-draft" disabled>${ui.download}</button>
+            <button type="button" id="copy-draft" disabled>${ui.copy}</button>
+          </div>
+        </details>
+        <p class="note" id="edit-status" role="status" hidden></p>
+      </div>
       <p class="note find">${ui.find}</p>
       <section id="run" tabindex="-1" aria-labelledby="run-title">
         <h2 id="run-title">${ui.run}</h2>
@@ -131,10 +167,10 @@ export function renderReader(reader, lang, revision, worktree) {
       <section id="other-dialogue" aria-labelledby="other-title">
         <h2 id="other-title">${ui.other}</h2>
         <p class="lede">${ui.otherDescription}</p>
-        ${reader.other.map(line => dialogue(line, line.text[lang], false, true)).join('')}
+        ${reader.other.map(line => dialogue(line, line.text[lang], { extra: true })).join('')}
       </section>
     </main>
-    <footer class="frame footer">
+    <footer class="frame footer" data-revision="${escape(revision)}">
       ${ui.revision} <code>${escape(revision)}</code>${worktree ? ` (${ui.worktree})` : ''}
     </footer>`;
 }

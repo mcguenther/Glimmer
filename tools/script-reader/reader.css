@@ -65,6 +65,7 @@ section { scroll-margin-top: 2rem; }
 .speaker-ship { color: var(--green); }
 .repetition { color: var(--muted); font-size: .8rem; }
 .words { max-width: 62ch; font: 430 1.19rem/1.55 var(--serif); margin-top: .2rem; }
+.words, .original { white-space: pre-wrap; overflow-wrap: anywhere; }
 .source { margin-top: .35rem; color: var(--muted); font-size: .86rem; }
 .source summary { width: fit-content; cursor: pointer; color: var(--green); padding-block: .23rem; }
 .source dl { background: var(--wash); border-radius: .35rem; padding: .65rem .85rem; margin-top: .3rem; }
@@ -76,6 +77,40 @@ code { overflow-wrap: anywhere; }
 #other-dialogue .lede { max-width: 63ch; margin-bottom: .65rem; }
 .triggers { margin: .55rem 0 .25rem; padding-inline-start: 1.25rem; font-size: .9rem; color: var(--muted); }
 .footer { padding-block: 1rem 2rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .83rem; }
+
+button, textarea { font: inherit; color: var(--ink); }
+button {
+  border: 1px solid var(--rule);
+  border-radius: .35rem;
+  background: var(--wash);
+  color: var(--green);
+  padding: .3rem .7rem;
+  cursor: pointer;
+}
+button:disabled { opacity: .6; cursor: default; }
+#edit-mode { margin-inline-start: auto; }
+#edit-tools { margin-top: .65rem; padding: .3rem .9rem .65rem; background: var(--wash); border-radius: .35rem; }
+#export-draft { margin-top: .35rem; }
+.editor { margin-top: .35rem; }
+.editor summary, #export-draft summary { width: fit-content; color: var(--green); cursor: pointer; }
+.edit-fields { margin-top: .35rem; background: var(--wash); padding: .6rem .85rem .75rem; border-radius: .35rem; }
+.editor label, #export-draft label { display: block; margin-top: .4rem; font-weight: 700; }
+.editor textarea, #draft-json {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  margin-top: .25rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--muted);
+  border-radius: .25rem;
+  background: var(--paper);
+  font-weight: 450;
+}
+.original { font-family: var(--serif); }
+.draft-label, .line-review, .edit-error { color: var(--gold); font-size: .85rem; }
+.edit-error { font-weight: 700; }
+.export-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.discard { margin-top: .45rem; }
 
 @media (max-width: 34rem) {
   .frame { width: calc(100% - 2rem); }

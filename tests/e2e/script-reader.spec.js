@@ -35,10 +35,11 @@ test('presents the entire catalogue in German and English without scripts', asyn
         ));
       }
 
-      await expect(page.locator('script')).toHaveCount(0);
+      await expect(page.locator('#edit-mode')).toBeHidden();
+      await expect(occurrences.first().locator('.editor')).toBeHidden();
       await expect(other.filter({ has: page.locator('.triggers li') })).toHaveCount(reader.other.length);
       const first = occurrences.first();
-      await first.locator('summary').focus();
+      await first.locator('.source summary').focus();
       await page.keyboard.press('Enter');
       await expect(first.getByText(run[0].line.source[lang], { exact: true })).toBeVisible();
 
@@ -59,6 +60,85 @@ test('presents the entire catalogue in German and English without scripts', asyn
     }
   } finally {
     await context.close();
+  }
+});
+
+test('shares bilingual drafts across occurrences, reload and navigation and exports only changes', async ({ page }) => {
+  await page.goto(origin);
+  await page.getByRole('button', { name: 'Dialoge bearbeiten' }).click();
+  const reused = fixture.rooms[fixture.goal.room].interactions[0].lineWithout;
+  const rows = page.locator(`#run [data-line-id="${reused}"]`);
+  const editor = rows.first().locator('.editor');
+  await editor.locator('summary').click();
+  const german = 'Erster Entwurf & Prüfung <Test>.';
+  await editor.locator('textarea').fill(german);
+  await expect(rows.locator('.words')).toHaveText([german, german]);
+  await rows.last().locator('.editor summary').click();
+  await expect(rows.last().locator('textarea')).toHaveValue(german);
+  await expect(editor.locator('.original')).toHaveText(fixture.dialogue.lines[reused].text.de);
+
+  const hint = fixture.dialogue.refs.hint.item;
+  const hintRow = page.locator(`#run [data-line-id="${hint}"]`).first();
+  await hintRow.locator('.editor summary').click();
+  await hintRow.locator('textarea').fill('{name} prüft:');
+  await expect(hintRow.locator('textarea')).toHaveAttribute('aria-invalid', 'true');
+  await page.locator('#export-draft summary').click();
+  await expect(page.getByRole('button', { name: 'JSON herunterladen' })).toBeDisabled();
+  await hintRow.locator('textarea').fill('{name} prüft: {item}');
+  await expect(hintRow.locator('.words')).toContainText('Pip prüft:');
+  await expect(hintRow.locator('textarea')).toHaveValue('{name} prüft: {item}');
+  await hintRow.getByRole('button', { name: 'Änderung verwerfen' }).click();
+
+  await page.getByRole('link', { name: 'English' }).click();
+  const other = reader.other.find(line => line.id.startsWith('adventure.encounter.'));
+  const otherRow = page.locator(`#other-dialogue [data-line-id="${other.id}"]`);
+  await otherRow.locator('.editor summary').click();
+  const english = 'Revision for local review.';
+  await otherRow.locator('textarea').fill(english);
+  await page.reload();
+  await expect(otherRow.locator('.words')).toHaveText(english);
+  await page.locator('#export-draft summary').click();
+  const [file] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', { name: 'Download JSON' }).click(),
+  ]);
+  const downloaded = JSON.parse(await readFile(await file.path(), 'utf8'));
+  expect(downloaded).toEqual({
+    version: 1,
+    revision: await page.locator('[data-revision]').getAttribute('data-revision'),
+    changes: expect.arrayContaining([
+      { id: reused, language: 'de', original: fixture.dialogue.lines[reused].text.de, revised: german },
+      { id: other.id, language: 'en', original: other.text.en, revised: english },
+    ]),
+  });
+  expect(downloaded.changes).toHaveLength(2);
+  expect(downloaded.revision).toMatch(/^[a-f0-9]{40}$/);
+
+  await page.getByRole('link', { name: 'Deutsch' }).click();
+  await expect(rows.locator('.words')).toHaveText([german, german]);
+  await rows.first().locator('.editor summary').click();
+  await rows.first().getByRole('button', { name: 'Änderung verwerfen' }).click();
+  await expect(rows.locator('.words')).toHaveText(Array(2).fill(fixture.dialogue.lines[reused].text.de));
+  await expect(page.locator('#draft-count')).toHaveText('(1)');
+});
+
+test('retires applied drafts and never masks a newer authoring source', async ({ page }) => {
+  await page.goto(origin);
+  const [applied, changed] = run;
+  await page.evaluate(({ ids, appliedText }) => {
+    sessionStorage.setItem('glimmer:script-reader:draft', JSON.stringify({
+      revision: document.querySelector('[data-revision]').dataset.revision,
+      editing: true,
+      changes: [
+        { id: ids[0], language: 'de', original: 'Previous source text', revised: appliedText },
+        { id: ids[1], language: 'de', original: 'Previous source text', revised: 'Outdated draft' },
+      ],
+    }));
+  }, { ids: [applied.lineId, changed.lineId], appliedText: applied.line.text.de });
+  await page.reload();
+  await expect(page.locator('#draft-count')).toHaveText('(0)');
+  await expect(page.locator('#edit-status')).toContainText('passen nicht mehr');
+  for (const event of [applied, changed]) {
+    await expect(page.locator(`#run [data-line-id="${event.lineId}"] .words`).first()).toHaveText(event.text.de);
   }
 });
 
