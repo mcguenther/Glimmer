@@ -13,7 +13,7 @@ const roomView = 'src/game/screens/Room.vue#';
 const toolCase = 'tools/playtest-p1/ToolCase.vue#';
 const help = 'tools/playtest-p1/PipHelp.vue';
 const kebab = (key) => key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
-const words = (text) => text.toLowerCase().split(/\s+/).filter(Boolean).map(word => word.replace(/[^\p{L}\p{N}]/gu, '')).join(' ');
+const spokenText = (text) => text.trim().replace(/\s+/g, ' ');
 const params = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, key]) => key))].sort();
 const keys = (read) => new Set(langs.flatMap(lang => Object.keys(read(lang) ?? {})));
 
@@ -27,7 +27,7 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
     entry: {}, guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {},
   };
 
-  function add(id, speaker, text, source, voice = []) {
+  function add(id, speaker, text, source, recording = {}) {
     if (Object.hasOwn(lines, id)) {
       issues.push(`${source.en}: duplicate line ID ${id}; first at ${lines[id].source.en}`);
       return;
@@ -39,7 +39,8 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
     if (!missing.length && parameters.join() !== params(text.de).join()) {
       issues.push(`${source.de}: parameters do not match ${source.en} for ${id}`);
     }
-    lines[id] = { id, speaker, text, source, voice: [...voice], parameters, triggers: [] };
+    const voice = langs.filter(lang => recording[lang] === 'current');
+    lines[id] = { id, speaker, text, source, voice, recording, parameters, triggers: [] };
   }
 
   function bind(id, event, source, details = {}) {
@@ -53,15 +54,20 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
 
   function recorded(id, event, source, details) {
     const record = localized(lang => texts[lang].lines?.[id]);
-    const locations = localized(lang => `${pack}/text/${lang}.json#${pointer(['lines', id])}`);
+    const locations = localized(lang => `${pack}/text/${lang}.json#${pointer(['lines', id, 'text'])}`);
     if (!recordedIds.has(id) && (record.en || record.de)) {
       recordedIds.add(id);
       if (record.en && record.de && record.en.speaker !== record.de.speaker) {
         issues.push(`${locations.de}: speaker does not match ${locations.en} for ${id}`);
       }
-      const voice = (mission.voices ?? []).filter(lang => record[lang]?.text &&
-        words(record[lang].text) === words(voiceWords(lang, id)));
-      add(id, (record.en ?? record.de).speaker, localized(lang => record[lang]?.text), locations, voice);
+      const recording = localized(lang => {
+        const text = record[lang]?.text;
+        if (typeof text !== 'string' || !mission.voices?.includes(lang)) return 'missing';
+        const words = voiceWords(lang, id);
+        if (!words) return 'missing';
+        return spokenText(text) === spokenText(words) ? 'current' : 'stale';
+      });
+      add(id, (record.en ?? record.de).speaker, localized(lang => record[lang]?.text), locations, recording);
     }
     if (!record.en && !record.de && Object.hasOwn(lines, id)) {
       issues.push(`${source}: unresolved recorded line reference ${id}`);

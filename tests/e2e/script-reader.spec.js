@@ -1,14 +1,22 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
+import { createServer } from 'vite';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { readDialogueJson } from '../../tools/playtest-p1/readDialogueJson.js';
+import { localSavePath } from '../../tools/script-reader/localDialogueSave.js';
 import { createReader, traceSource } from '../../tools/script-reader/reader.js';
+import { copyReaderCheckout } from '../readerCheckout.js';
 
 const { fixture } = loadFixture();
 const reader = createReader(fixture, readDialogueJson(new URL('../../' + traceSource, import.meta.url)));
 const run = reader.events.filter(event => event.type === 'dialogue');
 const last = run.at(-1);
 const origin = 'http://localhost:4402';
+const execute = promisify(execFile);
 const sentinels = {
   [`glimmer:save:${fixture.mission.id}`]: 'save sentinel',
   'glimmer:settings': '{"muted":false}',
@@ -35,10 +43,11 @@ test('presents the entire catalogue in German and English without scripts', asyn
         ));
       }
 
-      await expect(page.locator('script')).toHaveCount(0);
+      await expect(page.locator('#edit-mode')).toBeHidden();
+      await expect(occurrences.first().locator('.editor')).toBeHidden();
       await expect(other.filter({ has: page.locator('.triggers li') })).toHaveCount(reader.other.length);
       const first = occurrences.first();
-      await first.locator('summary').focus();
+      await first.locator('.source summary').focus();
       await page.keyboard.press('Enter');
       await expect(first.getByText(run[0].line.source[lang], { exact: true })).toBeVisible();
 
@@ -59,6 +68,196 @@ test('presents the entire catalogue in German and English without scripts', asyn
     }
   } finally {
     await context.close();
+  }
+});
+
+test('shares bilingual drafts across occurrences, reload and navigation and exports only changes', async ({ page }) => {
+  await page.goto(origin);
+  await page.getByRole('button', { name: 'Dialoge bearbeiten' }).click();
+  const reused = fixture.rooms[fixture.goal.room].interactions[0].lineWithout;
+  const rows = page.locator(`#run [data-line-id="${reused}"]`);
+  const editor = rows.first().locator('.editor');
+  await editor.locator('summary').click();
+  const german = 'Erster Entwurf & Prüfung <Test>.';
+  await editor.locator('textarea').fill(german);
+  await expect(rows.locator('.words')).toHaveText([german, german]);
+  await rows.last().locator('.editor summary').click();
+  await expect(rows.last().locator('textarea')).toHaveValue(german);
+  await expect(editor.locator('.original')).toHaveText(fixture.dialogue.lines[reused].text.de);
+
+  const hint = fixture.dialogue.refs.hint.item;
+  const hintRow = page.locator(`#run [data-line-id="${hint}"]`).first();
+  await hintRow.locator('.editor summary').click();
+  await hintRow.locator('textarea').fill('{name} prüft:');
+  await expect(hintRow.locator('textarea')).toHaveAttribute('aria-invalid', 'true');
+  await page.locator('#export-draft summary').click();
+  await expect(page.getByRole('button', { name: 'JSON herunterladen' })).toBeDisabled();
+  await hintRow.locator('textarea').fill('{name} prüft: {item}');
+  await expect(hintRow.locator('.words')).toContainText('Pip prüft:');
+  await expect(hintRow.locator('textarea')).toHaveValue('{name} prüft: {item}');
+  await hintRow.getByRole('button', { name: 'Änderung verwerfen' }).click();
+
+  await page.getByRole('link', { name: 'English' }).click();
+  const other = reader.other.find(line => line.id.startsWith('adventure.encounter.'));
+  const otherRow = page.locator(`#other-dialogue [data-line-id="${other.id}"]`);
+  await otherRow.locator('.editor summary').click();
+  const english = 'Revision for local review.';
+  await otherRow.locator('textarea').fill(english);
+  await page.reload();
+  await expect(otherRow.locator('.words')).toHaveText(english);
+  await page.locator('#export-draft summary').click();
+  const [file] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', { name: 'Download JSON' }).click(),
+  ]);
+  const downloaded = JSON.parse(await readFile(await file.path(), 'utf8'));
+  expect(downloaded).toEqual({
+    version: 1,
+    revision: await page.locator('[data-revision]').getAttribute('data-revision'),
+    changes: expect.arrayContaining([
+      { id: reused, language: 'de', original: fixture.dialogue.lines[reused].text.de, revised: german },
+      { id: other.id, language: 'en', original: other.text.en, revised: english },
+    ]),
+  });
+  expect(downloaded.changes).toHaveLength(2);
+  expect(downloaded.revision).toMatch(/^[a-f0-9]{40}$/);
+  expect(file.suggestedFilename()).toBe(`glimmer-dialogue-${downloaded.revision.slice(0, 12)}.json`);
+
+  await page.getByRole('link', { name: 'Deutsch' }).click();
+  await expect(rows.locator('.words')).toHaveText([german, german]);
+  await rows.first().locator('.editor summary').click();
+  await rows.first().getByRole('button', { name: 'Änderung verwerfen' }).click();
+  await expect(rows.locator('.words')).toHaveText(Array(2).fill(fixture.dialogue.lines[reused].text.de));
+  await expect(page.locator('#draft-count')).toHaveText('(1)');
+});
+
+test('offers copyable checkout and apply instructions on both static pages', async ({ page, request }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+  for (const route of ['/', '/en.html']) {
+    await page.goto(origin + route);
+    if (route === '/') await page.getByRole('button', { name: 'Dialoge bearbeiten' }).click();
+    await page.locator('#export-draft summary').click();
+    await expect(page.locator('#save-draft')).toHaveCount(0);
+    const revision = await page.locator('[data-revision]').getAttribute('data-revision');
+    const filename = `glimmer-dialogue-${revision.slice(0, 12)}.json`;
+    const python = `python3 tools/script-reader/apply_dialogue_edits.py "$HOME/Downloads/${filename}"`;
+    await expect(page.locator('#export-draft')).toContainText(revision);
+    await expect(page.locator('#export-draft')).toContainText(/Python.*3\.10/);
+    await expect(page.locator('#export-draft')).toContainText('npm ci');
+    await expect(page.locator('#export-draft')).toContainText('npm run dev:reader');
+    await expect(page.locator('#review-command')).toHaveText(python);
+    await expect(page.locator('#apply-command')).toHaveText(`${python} --apply`);
+    await page.locator('[data-copy-command="review-command"]').click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(python);
+    await page.locator('[data-copy-command="apply-command"]').click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${python} --apply`);
+    await expect(page.getByRole('link', { name: origin + '/' })).toHaveAttribute('href', origin + '/');
+  }
+  const response = await request.post(origin + localSavePath, { headers: { Origin: origin }, data: {} });
+  expect(response.status()).toBe(404);
+});
+
+test('validates and saves local changes from the browser in a disposable checkout', async ({ page, request }) => {
+  const cwd = await mkdtemp(join(tmpdir(), 'glimmer-reader-save-'));
+  let server;
+  try {
+    await execute('git', ['clone', '--shared', '--no-checkout', process.cwd(), cwd]);
+    copyReaderCheckout(cwd, fixture.mission.id);
+    server = await createServer({
+      configFile: join(cwd, 'tools/script-reader/vite.config.js'),
+      cacheDir: join(cwd, 'vite-cache'),
+      server: { port: 0 },
+    });
+    await server.listen();
+    const { port } = server.httpServer.address();
+    const local = `http://localhost:${port}`;
+    const endpoint = local + localSavePath;
+    await page.goto(local);
+    await page.getByRole('button', { name: 'Dialoge bearbeiten' }).click();
+    const id = fixture.dialogue.refs.room.answer;
+    const line = fixture.dialogue.lines[id];
+    const german = `${line.text.de} Lokaler Entwurf.`;
+    const english = `${line.text.en} Local draft.`;
+    const enPath = join(cwd, line.source.en.split('#')[0]);
+    const dePath = join(cwd, line.source.de.split('#')[0]);
+    const [beforeEn, beforeDe] = await Promise.all([readFile(enPath, 'utf8'), readFile(dePath, 'utf8')]);
+    const replace = (contents, original, revised) => contents.replace(JSON.stringify(original), JSON.stringify(revised));
+    const revision = await page.locator('[data-revision]').getAttribute('data-revision');
+    const post = (body, headers = {}) => request.post(endpoint, { headers: { Origin: local, ...headers }, data: body });
+    const single = (original, revised) => ({ version: 1, revision, changes: [{ id, language: 'de', original, revised }] });
+    const draft = single(line.text.de, german);
+    expect((await post(draft, { Origin: 'https://other.example' })).status()).toBe(403);
+    expect((await post(draft, { Host: 'different.example' })).status()).toBe(403);
+    expect((await post(draft, { 'Content-Type': 'text/plain' })).status()).toBe(415);
+    expect(await readFile(dePath, 'utf8')).toBe(beforeDe);
+
+    const row = page.locator(`#run [data-line-id="${id}"]`).first();
+    const input = row.locator('.editor textarea');
+    await expect(page.getByRole('button', { name: 'Lokal speichern' })).toBeDisabled();
+    await row.locator('.editor summary').click();
+    await input.fill(german);
+    const newerGerman = `${line.text.de} Externe Änderung.`;
+    const newerDe = replace(beforeDe, line.text.de, newerGerman);
+    await writeFile(dePath, newerDe);
+    const rejected = page.waitForResponse(response => response.url() === endpoint);
+    await page.getByRole('button', { name: 'Lokal speichern' }).click();
+    expect((await rejected).status()).toBe(409);
+    await expect(page.locator('#edit-status')).toContainText('Speichern fehlgeschlagen');
+    await expect(page.locator('#save-detail')).toContainText('stale original');
+    await expect(input).toHaveValue(german);
+    expect(await readFile(dePath, 'utf8')).toBe(newerDe);
+
+    await page.reload();
+    await expect(row.locator('.words')).toHaveText(newerGerman);
+    await page.locator('#stale-drafts summary').click();
+    await expect(page.locator('#stale-json')).toHaveValue(/Lokaler Entwurf/);
+    await row.locator('.editor summary').click();
+    const savedGerman = `${newerGerman} Lokal geprüft.`;
+    await input.fill(savedGerman);
+    await page.getByRole('link', { name: 'English' }).click();
+    await row.locator('.editor summary').click();
+    await input.fill(english);
+
+    const applied = page.waitForResponse(response => response.url() === endpoint);
+    await page.getByRole('button', { name: 'Save locally' }).click();
+    expect((await applied).status()).toBe(200);
+    await expect(page.locator('#edit-status')).toContainText('Changes saved locally.');
+    await expect(page.locator('#draft-count')).toHaveText('(0)');
+    await expect(row.locator('.words')).toHaveText(english);
+    await expect(page.locator('#stale-drafts')).toBeVisible();
+    expect(await readFile(enPath, 'utf8')).toBe(replace(beforeEn, line.text.en, english));
+    const savedDe = replace(newerDe, newerGerman, savedGerman);
+    expect(await readFile(dePath, 'utf8')).toBe(savedDe);
+
+    const concurrent = single(savedGerman, `${savedGerman} Gleichzeitig.`);
+    const responses = await Promise.all([post(concurrent), post(concurrent)]);
+    expect(responses.map(response => response.status()).sort()).toEqual([200, 409]);
+    expect(await readFile(dePath, 'utf8')).toBe(replace(savedDe, savedGerman, concurrent.changes[0].revised));
+    await page.getByRole('link', { name: 'Deutsch' }).click();
+    await expect(row.locator('.words')).toHaveText(concurrent.changes[0].revised);
+  } finally {
+    await server?.close();
+    await rm(cwd, { force: true, recursive: true });
+  }
+});
+
+test('retires applied drafts and never masks a newer authoring source', async ({ page }) => {
+  await page.goto(origin);
+  const [applied, changed] = run;
+  await page.evaluate(({ ids, appliedText }) => {
+    sessionStorage.setItem('glimmer:script-reader:draft', JSON.stringify({
+      revision: document.querySelector('[data-revision]').dataset.revision,
+      editing: true,
+      changes: [
+        { id: ids[0], language: 'de', original: 'Previous source text', revised: appliedText },
+        { id: ids[1], language: 'de', original: 'Previous source text', revised: 'Outdated draft' },
+      ],
+    }));
+  }, { ids: [applied.lineId, changed.lineId], appliedText: applied.line.text.de });
+  await page.reload();
+  await expect(page.locator('#draft-count')).toHaveText('(0)');
+  await expect(page.locator('#edit-status')).toContainText('passen nicht mehr');
+  for (const event of [applied, changed]) {
+    await expect(page.locator(`#run [data-line-id="${event.lineId}"] .words`).first()).toHaveText(event.text.de);
   }
 });
 

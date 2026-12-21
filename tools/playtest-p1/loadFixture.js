@@ -1,4 +1,4 @@
-import { statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validTuning } from '../../src/engine/visitTuning.js';
@@ -134,7 +134,13 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const examples = readSource(fileURLToPath(new URL('./dialogues.json', import.meta.url)));
   const dialogue = createDialogueCatalogue({
     definition, mission, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples,
-    voiceWords: (lang, lineId) => readSource(source(`audio/voice/${lang}/${lineId}.words.json`)).map(word => word.w).join(' '),
+    voiceWords(lang, lineId) {
+      const base = source(`audio/voice/${lang}/${lineId}`);
+      const timing = `${base}.words.json`;
+      sources.add(timing);
+      if (!existsSync(timing) || !existsSync(`${base}.mp3`)) return null;
+      return readSource(timing).map(word => word.w).join(' ');
+    },
   });
   rooms[deck].interactions = rooms[deck].interactions.map(spot =>
     spot.id === transfer.interaction ? { ...spot, lineWithout: dialogue.refs.room.dark } : spot);

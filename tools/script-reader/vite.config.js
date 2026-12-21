@@ -6,26 +6,39 @@ import { loadFixture } from '../playtest-p1/loadFixture.js';
 import { readDialogueJson } from '../playtest-p1/readDialogueJson.js';
 import { createReader, traceSource } from './reader.js';
 import { renderReader } from './renderReader.js';
+import { changedLanguages } from './authoringSources.js';
+import { configureLocalSave, localSavePath } from './localDialogueSave.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const tracePath = fileURLToPath(new URL('../../' + traceSource, import.meta.url));
 const git = promisify(execFile);
 
-async function scriptReader() {
+async function checkout() {
   const [head, status] = await Promise.all([
     git('git', ['rev-parse', 'HEAD'], { cwd: repo }),
     git('git', ['status', '--porcelain'], { cwd: repo }),
   ]);
-  const revision = head.stdout.trim();
-  const worktree = Boolean(status.stdout.trim());
+  return { revision: head.stdout.trim(), worktree: Boolean(status.stdout.trim()) };
+}
+
+async function scriptReader() {
+  const buildCheckout = await checkout();
+  let waitForSave;
   return {
     name: 'glimmer-script-reader',
-    transformIndexHtml(html, context) {
+    configureServer(server) {
+      if (server.config.server.host === 'localhost') waitForSave = configureLocalSave(server, repo);
+    },
+    async transformIndexHtml(html, context) {
+      const { revision, worktree } = waitForSave ? await checkout() : buildCheckout;
+      await waitForSave?.();
       const { fixture } = loadFixture();
       const reader = createReader(fixture, readDialogueJson(tracePath));
       const lang = context.filename.endsWith('/en.html') ? 'en' : 'de';
-      return html.replace('<!-- SCRIPT -->', () => renderReader(reader, lang, revision, worktree));
+      const review = await changedLanguages(Object.values(fixture.dialogue.lines), revision, repo);
+      return html.replace('<!-- SCRIPT -->', () => renderReader(reader, lang, revision,
+        worktree || Boolean(review.size), review, waitForSave ? localSavePath : undefined));
     },
   };
 }
