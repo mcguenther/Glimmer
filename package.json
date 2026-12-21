@@ -12,7 +12,10 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "dev:p1": "vite --config tools/playtest-p1/vite.config.js",
-    "build:p1": "vite build --config tools/playtest-p1/vite.config.js"
+    "build:p1": "vite build --config tools/playtest-p1/vite.config.js",
+    "dev:reader": "vite --config tools/script-reader/vite.config.js",
+    "build:reader": "vite build --config tools/script-reader/vite.config.js",
+    "preview:reader": "vite preview --config tools/script-reader/vite.config.js"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

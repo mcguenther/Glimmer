@@ -15,5 +15,11 @@ export default defineConfig({
       reuseExistingServer: false,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 2000 },
     },
+    {
+      command: 'npm run build:reader && npm run preview:reader',
+      url: 'http://localhost:4402',
+      reuseExistingServer: false,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 2000 },
+    },
   ],
 });
