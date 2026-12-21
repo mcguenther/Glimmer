@@ -22,7 +22,7 @@
       <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     </template>
   </PanelFrame>
-  <DebugSkip v-if="view.ready && canHint" search @skip="skipSearch" />
+  <DebugSkip v-if="view.ready && canHint" search :inert="playtest.conversing || null" @skip="skipSearch" />
   <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
     :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
   <strong v-if="ending" role="status" class="prototype-end">{{ ui.end }}</strong>
@@ -46,7 +46,7 @@ export default {
   components: { DebugSkip, CircuitPanel, PanelFrame, Music2, RewardFlight, TuningConsole, ToolCase, ItemList },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
-  data() { return { open: false, wiring: false, ending: false, flying: false, pending: [] }; },
+  data() { return { open: false, wiring: false, ending: false, flying: false, pending: [], deferred: [] }; },
   mounted() {
     window.addEventListener('resize', this.finishFlights);
     this.game.unlockAudio();
@@ -54,6 +54,8 @@ export default {
   },
   watch: {
     'view.ready'(ready) { if (ready) this.arrive(); },
+    conversing: 'pump',
+    'view.bubble': 'pump',
     'playtest.objective'(key) {
       if ((key === 'socket' || key === 'assemble') && this.foundCount === this.view.room.items.length && !this.view.store.state.entries.includes('assemble')) this.introduce(key);
     },
@@ -71,6 +73,8 @@ export default {
     clearTimeout(this.endTimer);
   },
   computed: {
+    /** A conversation in this room has the floor; timed lines wait for it instead of being dropped. */
+    conversing() { return this.playtest.conversation?.dialogue.scene === this.view.room.id; },
     visibleEntries() { return this.view.inventory.filter(entry => !this.pending.some(item => item.id === entry.id)); },
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
@@ -89,6 +93,18 @@ export default {
     canHint() { return this.showList && this.foundCount < this.view.listItems.length; },
   },
   methods: {
+    /** Ordinary timed speech. Outside a conversation it behaves exactly like the room's own `say`. */
+    say(...line) {
+      if (!this.conversing && !this.deferred.length) return this.view.say(...line);
+      this.deferred.push(line);
+      this.pump();
+    },
+    /** Play waiting lines in order once the conversation has ended and the previous line is over. */
+    pump() {
+      if (this.conversing || this.view.bubble || !this.deferred.length) return;
+      this.view.say(...this.deferred.shift());
+      this.$nextTick(this.pump);
+    },
     arrive() {
       if (this.inWorkshop && this.circuit?.result && !this.view.store.state.entries.includes('sent')) this.finale();
       else if (!this.announceResult()) this.introduce();
@@ -109,7 +125,7 @@ export default {
       else if (view.inventory.length > before) this.introduce();
     },
     playMemory() {
-      this.view.say(this.dialogue.room.memory, { onEnd: () => {
+      this.say(this.dialogue.room.memory, { onEnd: () => {
         if (this.playtest.objective === 'ascend') this.introduce('ascend');
       } });
     },
@@ -119,7 +135,7 @@ export default {
       if (!line || state.entries.includes(key)) return;
       this.view.showToast('', 0);
       state.entries = [...state.entries, key];
-      this.view.say(line);
+      this.say(line);
     },
     openCircuit() {
       this.view.closeBubble();
@@ -141,8 +157,8 @@ export default {
       clearTimeout(this.endTimer);
       this.endTimer = setTimeout(() => { this.ending = false; }, 4800);
       const { sent, answer, last } = this.dialogue.room;
-      this.view.say(sent, { onEnd: () => {
-        this.view.say(answer, { onEnd: () => this.view.say(last) });
+      this.say(sent, { onEnd: () => {
+        this.say(answer, { onEnd: () => this.say(last) });
       } });
     },
     openConsole(spot) {
@@ -152,8 +168,8 @@ export default {
         this.open = true;
       }
       else if (this.view.inventory.some(item => item.id === spot.needs)) {
-        this.view.say(this.dialogue.room.use);
-      } else this.view.say(spot.lineWithout);
+        this.say(this.dialogue.room.use);
+      } else this.say(spot.lineWithout);
     },
     tune(action, values) {
       if (this.open) this.view.store.tune(action, values);
@@ -165,7 +181,7 @@ export default {
     },
     announceResult() {
       if (!this.view.store.acknowledgeTuning()) return false;
-      this.view.say(this.dialogue.room.tuningDone);
+      this.say(this.dialogue.room.tuningDone);
       return true;
     },
     listSlot(id) { return this.$refs.list?.slotRect(id); },

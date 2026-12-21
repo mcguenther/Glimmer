@@ -106,6 +106,34 @@
   font-size: clamp(14px, 1.1vw, 18px); text-wrap: pretty;
 }
 
+/* One look for every spoken line (Variant B): ordinary timed lines and conversation lines share the
+   card, the serif speaker name, the word-by-word reveal and the colours of each speaker. */
+.speech-card, .adventure-line {
+  --speech-surface: #1f343c; --speech-border: #a9c9c08c; --speech-ink: #f3cf8f;
+  padding: .75em 1em .8em; border: 1px solid var(--speech-border); border-radius: .74em;
+  background: linear-gradient(145deg, var(--speech-surface), #101f27 88%); color: #fff0d6;
+  box-shadow: 0 .6em 1.65em #080e17a5; backdrop-filter: none;
+}
+.speech-card .glimmer-speaker, .adventure-line .glimmer-speaker {
+  font-family: var(--font-display, Georgia, serif); font-variation-settings: "SOFT" 50; font-size: 1.18em; font-weight: 640; line-height: 1.15; color: var(--speech-ink);
+}
+.speech-card .glimmer-subs, .adventure-line .glimmer-subs { font-size: 1em; line-height: 1.38; }
+/* The ship speaks through its warm intercom; a signal mark sits before its name. */
+.speech-card.intercom, .adventure-line[data-speaker="ship"] { --speech-surface: #3a302d; --speech-border: #b98d5f; --speech-ink: #ffda9d; }
+.speech-card.intercom .glimmer-speaker::before, .adventure-line[data-speaker="ship"] .glimmer-speaker::before {
+  content: ''; display: inline-block; width: .85em; height: .85em; margin-right: .35em; vertical-align: -.05em; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9'/%3E%3Cpath d='M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5'/%3E%3Cpath d='M19.1 4.9C23 8.8 23 15.1 19.1 19.1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Pip: teal, like his companion symbol. */
+.speech-card.companion, .adventure-line[data-speaker="pip"] { --speech-surface: #183f44; --speech-border: #6fd2bf; --speech-ink: #8ff3df; }
+/* The small voice: quiet violet, its words in italics. */
+.speech-card.muted, .adventure-line[data-speaker="small-voice"] { --speech-surface: #302d46; --speech-border: #a59cbd; --speech-ink: #e8ddff; }
+.speech-card.muted .glimmer-subs, .adventure-line[data-speaker="small-voice"] .glimmer-subs { font-style: italic; color: #e6e1f2; }
+
+/* While a conversation is open only settings and fullscreen stay in reach. */
+.glimmer-scene.in-conversation :is(.scene-door span, .scene-search svg),
+.instrument-panel .bar-slot[inert] > *, .instrument-panel > [inert] { opacity: .42 !important; filter: grayscale(.85); cursor: not-allowed; }
+
 .room-opening {
   position: absolute; z-index: 2; max-width: min(90%, 32rem); padding: 1.15rem 2rem;
   text-align: center; background: #0c202bde; color: #fff3da; border-radius: 1rem;

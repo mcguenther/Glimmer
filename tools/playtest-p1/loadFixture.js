@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validTuning } from '../../src/engine/visitTuning.js';
 import { createDialogueCatalogue } from './dialogueCatalogue.js';
+import { speakers } from './dialogues.js';
 import { readDialogueJson as readJson } from './readDialogueJson.js';
 
 function select(entries, ids, path) {
@@ -36,6 +37,9 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
 
   const manifestPath = source('mission.json');
   const { id, theme, helper, cast, voices } = readSource(manifestPath);
+  const previewCast = Object.fromEntries(Object.entries(speakers).filter(([, speaker]) => speaker.name)
+    .map(([speakerId, { name }]) => [speakerId, { name }]));
+  const mission = { id, theme, helper, cast: { ...previewCast, ...cast }, voices, music: { tracks: definition.music } };
   const { tuning, echo } = definition;
   if (!definition.rooms[echo?.room] || !echo.item) throw new Error('fixture.json: invalid echo');
   if (!validTuning(tuning)) throw new Error('fixture.json: invalid tuning configuration');
@@ -127,8 +131,9 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   ]));
   const inventory = [...items.values()].filter(item => item.inventory).map(item => item.id).concat(recipe.output);
   const guidance = readSource(fileURLToPath(new URL('./guidance.json', import.meta.url)));
+  const examples = readSource(fileURLToPath(new URL('./dialogues.json', import.meta.url)));
   const dialogue = createDialogueCatalogue({
-    definition, mission: { id, cast, voices }, texts: sourceTexts, uiTexts, interactions, inventory, guidance,
+    definition, mission, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples,
     voiceWords: (lang, lineId) => readSource(source(`audio/voice/${lang}/${lineId}.words.json`)).map(word => word.w).join(' '),
   });
   rooms[deck].interactions = rooms[deck].interactions.map(spot =>
@@ -157,7 +162,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   return {
     assets, sources,
     fixture: {
-      mission: { id, theme, helper, cast, voices, music: { tracks: definition.music } },
+      mission,
       rooms, pair, recipe, tuning, echo, transfer, circuit, dialogue, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };

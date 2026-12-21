@@ -65,10 +65,12 @@
       <Toast :message="toast" />
       <Transition name="glimmer-fade">
         <!-- Click-through: the bubble never blocks items underneath; it closes by itself. -->
-        <div v-if="bubble && !bubble.inline" :class="{ 'adventure-line': game.roomSession }" class="pointer-events-none absolute inset-x-[10%] bottom-[1em] z-20 rounded-theme border border-line bg-bg/85 px-[1.4em] py-[1em] shadow-xl backdrop-blur-sm">
+        <div v-if="bubble && !bubble.inline" :class="{ 'adventure-line': game.roomSession }" :data-speaker="bubble.id" class="pointer-events-none absolute inset-x-[10%] bottom-[1em] z-20 rounded-theme border border-line bg-bg/85 px-[1.4em] py-[1em] shadow-xl backdrop-blur-sm">
           <Subtitles :speaker="bubble.speaker" :cues="bubble.cues" :active="bubble.active" size="text-[1.15em]" />
         </div>
       </Transition>
+      <!-- Optional layer over the scene supplied by an isolated room session (never by the linear game). -->
+      <component v-if="game.roomSession?.overlay" :is="game.roomSession.overlay" />
     </div>
 
     </div>
@@ -498,7 +500,7 @@ export default {
       const hasVoice = line.voiced ?? Boolean(this.game.mission?.voices?.includes(this.game.lang));
       this.closeBubble();
       const token = (this.bubbleToken = (this.bubbleToken ?? 0) + 1);
-      this.bubble = { inline, speaker: this.game.speakerName(line.speaker), cues: wordCues(line.text, []), active: Infinity };
+      this.bubble = { inline, id: line.speaker, speaker: this.game.speakerName(line.speaker), cues: wordCues(line.text, []), active: Infinity };
       this.game.roomSession?.onDialogue?.(line, values);
       this.game.audio?.hold('bubble');
       const speech = await speakLine({

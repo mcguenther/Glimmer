@@ -36,7 +36,8 @@ function atJsonPointer(location) {
 
 describe('P5.2 shared dialogue catalogue', () => {
   it('covers the effective spoken and character-attributed lines in both languages', () => {
-    expect(Object.keys(lines)).toHaveLength(96);
+    expect(Object.keys(lines)).toHaveLength(146);
+    expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(50);
     for (const line of Object.values(lines)) {
       expect(lines[line.id]).toBe(line);
       expect(fixture.mission.cast[line.speaker]).toBeDefined();
@@ -90,6 +91,23 @@ describe('P5.2 shared dialogue catalogue', () => {
       });
       expect(resolveDialogue(changed.dialogue.lines, id, 'de')).toMatchObject({ voiced: true });
       expect(assets.has(`missions/${definition.mission}/audio/voice/en/${id}.mp3`)).toBe(true);
+      expect(changedAssets.has(`missions/${definition.mission}/audio/voice/en/${id}.mp3`)).toBe(false);
+    });
+  });
+
+  it('resolves reused recordings and selected replies through the same speaker example catalogue', () => {
+    const { warming, hum } = fixture.dialogue.examples.core.nodes;
+    const id = warming.line.lineId;
+    expect(id).toBe('core-enter.ship-warming');
+    expect(lines[id].triggers).toEqual([expect.objectContaining({ event: 'speaker-example', room: 'core' })]);
+    expect(resolveDialogue(lines, hum.choices[0].labelId, 'de')).toMatchObject({ speaker: 'visitor', voiced: false });
+    withEditableEnglishText((publicDir, source, original) => {
+      const translated = JSON.parse(original);
+      translated.lines[id].text = 'Changed recording text.';
+      writeFileSync(source, JSON.stringify(translated));
+      const { fixture: changed, assets: changedAssets } = loadFixture(publicDir, definition);
+      expect(resolveDialogue(changed.dialogue.lines, id, 'en')).toMatchObject({ text: 'Changed recording text.', voiced: false });
+      expect(resolveDialogue(changed.dialogue.lines, id, 'de')).toMatchObject({ voiced: true });
       expect(changedAssets.has(`missions/${definition.mission}/audio/voice/en/${id}.mp3`)).toBe(false);
     });
   });
