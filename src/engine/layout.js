@@ -1,8 +1,9 @@
 /**
  * Layout of the room screen: the 16:9 scene as large as the window allows, with the item bar directly at
  * one of its edges. The stage always fills the window: what the picture cannot cover (items too close to its edge
- * to crop further) is filled by a blurred extension of the picture in the room screen. The bar goes below the scene, unless the window is so wide that a bar on the side leaves
- * a larger scene. All game sizes are in em of one font size, derived from the scene width.
+ * to crop further) is filled by the ambient light of the room screen. The bar goes below the scene, unless the
+ * window is so wide that a bar on the side leaves a larger scene. All game sizes are in em of one font size,
+ * derived from the scene width.
  */
 
 export const SCENE_RATIO = 16 / 9;
@@ -80,7 +81,7 @@ export function roomLayout(w, h, { coarse = false, bottomOnly = false, crop = {}
   const base = barBase(mode, sceneW, coarse);
   if (mode === 'bottom') {
     // A persistent adventure toolbar stays the same size across rooms. The scene
-    // column fills the remaining space with the existing blurred extension.
+    // column fills the remaining space with the ambient light.
     const barH = bottomOnly ? BAR_TOUCH_PX.bottom : Math.floor(Math.max(base, h - sceneH));
     return { mode, sceneW, sceneH, imgW, imgH, offsetX, offsetY, barW: Math.floor(w), barH, stageW: Math.floor(w), stageH: Math.max(Math.floor(h), sceneH + barH), fontPx };
   }

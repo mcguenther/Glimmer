@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { doors } from '../../tools/playtest-p1/corridor/places.js';
 import { leave, start } from './p1Helpers.js';
+import { colour } from './pixels.js';
 
 /** The two painted corridors: click areas, states and labels match the picture at every window size. */
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -160,16 +161,23 @@ test('the prism lights the workshop hatch, and every way out leads where its sig
   }
 });
 
-test('free space beside the pictures continues them instead of a plain band', async ({ page }) => {
+test('free space beside the pictures glows in their colours instead of a plain band', async ({ page }) => {
   await openCheckpoint(page, 'memory');
   await resize(page, 2560, 1080);
-  const backdrop = () => page.locator('.hall').evaluate((el) => {
-    const { backgroundImage, filter } = getComputedStyle(el, '::before');
-    return backgroundImage + ' ' + filter;
-  });
-  expect(await backdrop()).toMatch(/lower.*webp.*blur/);
+  await expect(page.locator('.hall .ambient-glow')).toBeVisible();
+  // Just left of the picture the light of its edge shows; at the window's edge it has faded.
+  const glows = async () => {
+    await expect(async () => {
+      const picture = await passage(page).boundingBox();
+      const strip = (x) => colour(page, { x: Math.round(x), y: 300, width: 4, height: 300 });
+      const light = ([r, g, b]) => 0.3 * r + 0.6 * g + 0.1 * b;
+      expect(light(await strip(picture.x - 8))).toBeGreaterThan(light(await strip(0)) + 8);
+    }).toPass({ timeout: 5000 });
+  };
+  await glows();
   await page.locator('.lift').click();
-  expect(await backdrop()).toMatch(/upper.*webp.*blur/);
+  await expect(passage(page)).toHaveClass(/\bupper\b/);
+  await glows();
 });
 
 test('the open Core door covers exactly the painted one and its outline leads on', async ({ page }, testInfo) => {

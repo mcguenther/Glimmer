@@ -16,6 +16,11 @@ Never replace one of these with a different idea; ask first.
 - Music is quiet background music, pauses during spoken lines and when the tab is hidden.
 - Never black bands, on any screen: space the picture cannot cover shows a blurred extension of it
   (room and map: room-layout.spec.js).
+- That extension is an ambient light, the same on the room screen, the painted corridors, the mission map,
+  the mini-games and the epilogue: the picture's edge colours, blurred, glow into the mission's background
+  colour and breathe very slightly (still with reduced motion). Map and epilogue take their colours from the
+  cover, a mini-game from its room. Blur 70 % and dimming 65 % of the
+  reviewed mockup (owner choice 2026-12-22, ambient-light.spec.js, corridor.spec.js).
 - Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
 
 ## Dialogue

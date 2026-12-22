@@ -1,5 +1,7 @@
 <template>
   <section class="hall" :class="{ upstairs: upper }" :aria-label="label">
+    <!-- Space beside the picture glows in its edge colours, like the rooms do. -->
+    <AmbientLight :src="upper ? upperPainting : lowerPainting" />
     <div class="passage" :class="{ upper }">
       <span v-if="!upper" class="lift-state" :class="liftOpen ? 'is-open' : 'is-off'" aria-hidden="true"></span>
       <slot />
@@ -8,9 +10,15 @@
 </template>
 
 <script>
+import AmbientLight from '../../src/game/ui/AmbientLight.vue';
+import lowerPainting from './corridor/lower.webp';
+import upperPainting from './corridor/upper.webp';
+
 /** The two painted corridors (`corridor/`); its `places.js` says where doors and name plates are. */
 export default {
   name: 'CorridorScene',
+  components: { AmbientLight },
+  data: () => ({ lowerPainting, upperPainting }),
   props: { label: { type: String, required: true }, upper: Boolean, liftOpen: Boolean },
 };
 </script>
@@ -18,14 +26,9 @@ export default {
 <style scoped>
 .hall {
   --painting: url('./corridor/lower.webp');
-  position: relative; overflow: hidden; container-type: size; display: grid; place-items: center; background: #0d1f24;
+  position: relative; overflow: hidden; container-type: size; display: grid; place-items: center; background: var(--c-background);
 }
-.hall.upstairs { --painting: url('./corridor/upper.webp'); background: #10142a; }
-/* Space beside the picture continues it out of focus, like the rooms do. */
-.hall::before {
-  content: ''; position: absolute; inset: -4%;
-  background: var(--painting) center / cover; filter: blur(22px) brightness(.55);
-}
+.hall.upstairs { --painting: url('./corridor/upper.webp'); }
 .passage {
   position: relative; width: min(100cqw, 177.777cqh); aspect-ratio: 16/9;
   background: var(--painting) center / 100% 100% no-repeat; container-type: inline-size;
