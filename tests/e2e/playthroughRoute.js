@@ -105,6 +105,25 @@ export async function collectPlaythroughEvents(page) {
 
 export const readPlaythroughEvents = page => page.evaluate(() => window.playthroughEvents);
 
+export const searchReward = page => page.locator('.handover-flight[data-kind="search"]');
+
+export async function finishSearchRewards(page, touch = false) {
+  const reward = searchReward(page);
+  let fromLeft = true;
+  while (await reward.count()) {
+    const item = await reward.getAttribute('data-item');
+    const proceed = reward.locator('.handover-continue');
+    if (touch) {
+      // Consecutive taps at one point are a double tap, which must not spend two confirmations.
+      await expect(proceed).toBeVisible();
+      const { width, height } = await proceed.boundingBox();
+      await proceed.tap({ position: { x: fromLeft ? 10 : width - 10, y: height / 2 } });
+      fromLeft = !fromLeft;
+    } else await proceed.click();
+    await expect(reward.and(page.locator(`[data-item="${item}"]`))).toHaveCount(0);
+  }
+}
+
 export async function clickItem(page, room, id, touch = false) {
   const { bbox } = [...rooms[room].items, rooms[room].echoItem].find(item => item?.id === id);
   const path = `/missions/${fixture.mission.id}/rooms/${room}/items/${id}/mask.png`;
@@ -131,6 +150,7 @@ export async function clickItem(page, room, id, touch = false) {
   if (touch) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
   await expect(page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`)).toHaveClass(/\bon\b/);
+  await finishSearchRewards(page, touch);
 }
 
 export class BrokenPlaythroughStep extends Error {

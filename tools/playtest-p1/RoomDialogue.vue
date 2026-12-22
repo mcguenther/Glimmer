@@ -1,6 +1,6 @@
 <template>
   <SceneDialogue v-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :saved="playtest.conversations[playtest.conversation.id]"
-    :anchors="sceneAnchors" @progress="playtest.progress(playtest.conversation.id, $event)" @handover="receive"
+    :anchors="sceneAnchors" @progress="playtest.progress(playtest.conversation.id, $event)" @handover="playtest.completeHandover"
     @close="playtest.endConversation()" />
   <template v-else-if="talk">
     <!-- How the player addresses the character again: at its place, through the intercom or via Pip's symbol. -->
@@ -17,9 +17,10 @@
       <MessageCircle aria-hidden="true" /><span>{{ label }}</span>
     </button>
   </template>
-  <HandoverFlight v-if="handover && reward" :entry="reward" :giver="ui.from(playtest.speakerName(handover.sourceSpeakerId))"
-    :source="handover.source" :shown="handover.shown" :measure-opening="measureOpening" :continue-label="ui.continueHandover"
-    @center="handover.shown = true" @approach="openCase" @land="handover.landed = true" @finish="playtest.handover = null" />
+  <HandoverFlight v-if="view.ready && flight && reward" :key="flight.itemId" :entry="reward" :caption="flightCaption"
+    :kind="flight.sourceSpeakerId ? 'dialogue' : 'search'" :source="flight.source" :delay="flight.delay"
+    :shown="flight.shown" :measure-opening="measureOpening" :continue-label="ui.continueHandover"
+    @center="flight.shown = true" @approach="openCase" @land="flight.landed = true" @finish="finishFlight" />
 </template>
 
 <script>
@@ -28,7 +29,7 @@ import SceneDialogue from './SceneDialogue.vue';
 import HandoverFlight from './HandoverFlight.vue';
 import { anchors, dialogueUi } from './dialogues.js';
 
-/** Hosts the current conversation inside any room scene. Rooms need no dialogue code of their own. */
+/** Hosts conversations and captioned case flights in the room scene. */
 export default {
   name: 'RoomDialogue',
   components: { HandoverFlight, MessageCircle, Radio, SceneDialogue },
@@ -36,12 +37,15 @@ export default {
   data() { return { shown: false }; },
   computed: {
     ui() { return dialogueUi[this.playtest.lang]; },
-    handover() {
-      const { handover } = this.playtest;
-      return handover?.room === this.view.room.id ? handover : null;
+    flight() {
+      const { caseFlight } = this.playtest;
+      return caseFlight?.room === this.view.room.id ? caseFlight : null;
     },
-    reward() { return this.view.inventory.find(({ id }) => id === this.handover?.itemId); },
-    held() { return Boolean(this.shown || this.handover); },
+    flightCaption() {
+      return this.flight.sourceSpeakerId ? this.ui.from(this.playtest.speakerName(this.flight.sourceSpeakerId)) : this.playtest.ui.reward;
+    },
+    reward() { return this.view.inventory.find(({ id }) => id === this.flight?.itemId); },
+    held() { return Boolean(this.shown || this.flight); },
     /** The conversation belongs to this room. */
     active() {
       const conversation = this.playtest.conversation;
@@ -50,7 +54,7 @@ export default {
     /** The example's character can be addressed here while no conversation is open. */
     talk() {
       const { encounter, example, conversation } = this.playtest;
-      if (!encounter || conversation || this.handover || !this.view.ready || example.scene !== this.view.room.id) return null;
+      if (!encounter || conversation || this.flight || !this.view.ready || example.scene !== this.view.room.id) return null;
       if (example.handoverId && !this.view.store.canOfferHandover(example.handoverId)) return null;
       return example.talk;
     },
@@ -76,11 +80,13 @@ export default {
   mounted() { this.holdScene(this.held); },
   beforeUnmount() { this.holdScene(false); },
   methods: {
-    receive(completion) {
-      if (this.playtest.completeHandover(completion)) this.view.$refs.tools?.finishFlights();
-    },
     measureOpening() { return this.view.$refs.tools?.caseOpening(); },
-    openCase(arrival) { this.view.$refs.tools?.receiveHandover(arrival); },
+    openCase(arrival) { this.view.$refs.tools?.receiveFlight(arrival); },
+    finishFlight(itemId) {
+      if (this.flight?.itemId !== itemId) return;
+      const { sourceSpeakerId } = this.playtest.caseFlights.shift();
+      if (!sourceSpeakerId && !this.playtest.caseFlight) this.view.$refs.tools?.introduce();
+    },
     /**
      * A timed line that is already playing finishes first (with its follow-up) before the conversation
      * appears; lines that arrive later wait in the instrument bar until the conversation has ended.
@@ -89,7 +95,7 @@ export default {
       if (!this.active) this.shown = false;
       else if (!this.view.bubble) this.shown = true;
     },
-    /** Keep keyboard focus and clicks out of the scene below while the conversation is open. */
+    /** Keep keyboard focus and clicks out of the scene behind an active overlay. */
     holdScene(shown) {
       if (shown) this.view.showToast('', 0);
       const scene = this.view.$refs.scene;
