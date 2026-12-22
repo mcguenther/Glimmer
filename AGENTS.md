@@ -43,3 +43,7 @@ relevant guides. More specific guidance applies within its directory.
   `tests/e2e/` and inspect screenshots. Keep scratch output outside the checkout.
 - Hand off the exact revision, changes, checks, remaining risks and next decision.
   Distinguish technical checks from actual human feedback.
+- Report to the owner in plain, complete German sentences: what was done, what is still open
+  and what the owner needs to decide. Explain ticket numbers and technical terms.
+- For every visible change show the owner before and after screenshots, or pictures of what
+  is new. Keep them outside Git.
