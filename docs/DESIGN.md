@@ -43,7 +43,8 @@ small there and the game would need a different interaction model.
 - **Scenes** must vary within a mission: each room has its own viewpoint (eye level, high, low, close),
   main palette and light source. A striking motif (e.g. a round window) appears at most once per mission.
   Before generating, write down per room what it shows and what it deliberately does not.
-- **Item placement**: grid approach (item sheet + one edit into the empty room), masks from the image diff.
+- **Item placement**: paint-in (paint the room with all items, then remove them in one edit), masks from the image
+  diff ([tools](../tools/README.md#paint-in-rooms-preferred)).
 - **Music**: a few tracks per mission, not one per room. Tracks play one after another with a pause between
   them in which only silence or ambience plays (as in Kronland: off / short / normal / long), at −22 LUFS.
 - **Voices** are recorded last, when the texts are final (ElevenLabs, word timestamps for subtitles).
@@ -59,12 +60,16 @@ The game is one Vue island (`src/game/Game.vue`, mounted client-only on `/play/<
 `mission.json`, the files in `text/` (merged by `src/engine/missionText.js`) and each `room.json` at runtime from `/missions/<id>/`, applies the mission
 theme to its root and loads the mission fonts from fonts.bunny.net once.
 
-- **Stage**: a 16:9 stage, letterboxed on black, scales with the window; all sizes are in `em` of the stage
-  font size. Below 600 px width only a "turn your device / larger screen" note is shown.
+- **Stage**: fills the whole window without black bands; all sizes are in `em` of one font size derived from the
+  picture width. Below 600 px width only a "turn your device / larger screen" note is shown.
 - **Flow** (rules in `engine/progress.js`): mission map → intro → per room: enter cutscene → find items →
   mini-game → leave cutscene → next room → outro → epilogue. Rooms are locked until the previous one is done.
-- **Room**: the scene sits above a bar with helper, item list (two rows), inventory and counter; the side strips
-  hold menu and settings. Clicks are tested against the item masks (screen-pixel tolerance: mouse 10 px,
+- **Room**: the 16:9 scene is as large as possible. The bar (helper, item list, inventory, counter, menu and
+  settings) sits on the left or below, whichever gives the larger picture
+  ([requirements](REQUIREMENTS.md#room-screen), `engine/layout.js`). Edges of the scene without items may be cut off
+  (at most 20 % per side); space still left over shows a blurred extension of the picture. The adventure preview
+  differs: its toolbar is always at the bottom (provisional owner choice) and it cuts no edges. Its drawn corridor
+  and arrival placeholders sit on a colour gradient; painted art must fill leftover space like the game does. Clicks are tested against the item masks (screen-pixel tolerance: mouse 10 px,
   touch 18 px). Found items fade in their patch and the sprite flies to the list. An item that an interaction
   unlocks cannot be collected before the interaction was used (select the inventory item, then click the spot).
 - **Helper**: three levels on the same target, then recharge (`engine/hints.js`). Target: the item selected in

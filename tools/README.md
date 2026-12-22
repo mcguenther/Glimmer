@@ -6,9 +6,10 @@ Requirements: Python 3, `requests`, `Pillow`, `numpy`, `scipy`, `ffmpeg`.
 
 | Script | Purpose |
 |---|---|
-| `images/build_room.py` | Build one hidden-object room from `plan.json` (grid approach, resumable; see below) |
+| `images/paint_room.py` | **Standard:** build one hidden-object room from `plan.json` with paint-in (see below) |
+| `images/build_room.py` | Old grid method; still the only script with `spots` and `cover` steps (see below) |
 | `images/or_image.py` | Generate or edit an image (OpenRouter, `google/gemini-nano-banana-2.1`, 2K via `--size 2K`) |
-| `images/place_items.py` | Insert items one by one, diff before/after, vision QA, masks/sprites/patches (single-item chain) |
+| `images/place_items.py` | Old single-item experiment. Do not use for new rooms: its vision QA is no longer allowed |
 | `images/diff_mask.py` | Changed region between two images: heatmap, mask, sprite |
 | `text/lines.js` | Print all mission lines of one character: `npm run lines -- --speaker pip [--room cabinet] [--lang de]` |
 | `audio/el_design.py` | ElevenLabs voice design (v3): description → 3 preview voices |
@@ -20,10 +21,21 @@ Requirements: Python 3, `requests`, `Pillow`, `numpy`, `scipy`, `ffmpeg`.
 | `audio/music.py` | Mission music: Lyria drafts from `assets-src/missions/<mission>/music.json`, trim/fade/normalize to −22 LUFS, install a draft as `audio/music/<track>.mp3` |
 | `audio/ear.py` | Let Gemini listen to an audio file and answer a JSON question |
 
-The preferred item placement is the **grid approach** (item sheet + one edit, see `docs/LEARNINGS.md`).
+Rooms are built with **paint-in** (`images/paint_room.py`, see `docs/LEARNINGS.md`). The grid method is outdated.
 Output goes straight into `public/missions/<mission-id>/` in the layout of `docs/STRUCTURE.md`.
 
-## Building a room: `images/build_room.py`
+## Paint-in rooms (preferred)
+
+`python3 tools/images/paint_room.py <mission> <room> <step>`: paint the room WITH all items, remove them all in one
+edit (follow-up `remove --only a,b` for missed ones), look at `raw/<room>/passN-regions.jpg`, `assign item=pass:region …`
+(`--scrub pass:region` takes duplicates out of the scene), then `export`. About $0.11–0.17 per room. Items share style,
+size and light with the scene, which `build_room.py` (separately painted sheets) could not achieve.
+
+## Old grid method: `images/build_room.py`
+
+Do not build new rooms this way: paint-in replaced it. The `spots` and `cover` steps exist only in this script and
+work on its own room state, so painted rooms have no equivalent step yet. The paint-in export keeps the interaction
+boxes already in `room.json`.
 
 Builds one room of a mission from `assets-src/missions/<mission>/plan.json` with the grid approach.
 Item names come from the mission's `text/names.json`; add them there first.
@@ -64,10 +76,3 @@ python3 tools/images/build_room.py <mission> <room> status
   icon.webp (cut from the sheet, max 256 px), and room.json (keeps existing `enter`/`leave`/`minigame`, defaults
   `<room>-enter`/`<room>-leave`). Item folders not in the plan are deleted.
 - Cost: about $0.055 per image; a 12-item room is scene + 2 sheets + 2 edits ≈ $0.28, plus ~$0.056 per fix.
-
-## Paint-in rooms (preferred)
-
-`python3 tools/images/paint_room.py <mission> <room> <step>`: paint the room WITH all items, remove them all in one
-edit (follow-up `remove --only a,b` for missed ones), look at `raw/<room>/passN-regions.jpg`, `assign item=pass:region …`
-(`--scrub pass:region` takes duplicates out of the scene), then `export`. About $0.11–0.17 per room. Items share style,
-size and light with the scene, which `build_room.py` (separately painted sheets) could not achieve.

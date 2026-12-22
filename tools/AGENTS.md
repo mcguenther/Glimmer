@@ -15,6 +15,8 @@ review artifacts out of `public/` because Astro ships its contents.
   before generating. The later paint-in workflow supersedes the older grid advice.
   Export in isolation. The exporter replaces item directories and some hand-edited caches
   are absent from version control. Recheck all interaction boxes after export.
+- Codex image generation is only a trial, limited to [#43](https://github.com/mcguenther/Glimmer/issues/43) and its
+  [rules](../docs/STILLGRUND-ART-DIRECTION.md#codex-trial-issue-43). Released artwork stays paint-in until the owner decides.
 - For technical checks compare dimensions, mask coverage and inclusive patch bounds.
   Prepare `python3 tools/check/room_sheet.py <mission> <room> /tmp/glimmer-sheet.png`
   from the repository root. Ask a human to search the unmarked scene before seeing overlays.

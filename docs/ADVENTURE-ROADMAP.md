@@ -1,5 +1,10 @@
 # Glimmer adventure roadmap
 
+> **Status:** historical plan. Steps 1–4 of the playable increments are built in the preview; current work is in the
+> GitHub tickets ([#28](https://github.com/mcguenther/Glimmer/issues/28),
+> [#29](https://github.com/mcguenther/Glimmer/issues/29), [#18](https://github.com/mcguenther/Glimmer/issues/18)).
+> The principles, technical contract and review method still apply.
+
 **Review proposal for the fork** · Based on `mcguenther/Glimmer@1d6225e` (`docs/adventure-roadmap`).
 [Design workbench](DESIGN-WORKBENCH.md) covers preview isolation, checkpoints and review handoff.
 This review changes planning only. The experiments, limits and decision thresholds below await human agreement.

@@ -1,6 +1,7 @@
 name: CI
 
-# Tests and a build, started by hand (work happens directly on main; deploy.yml tests every push).
+# Tests and a build, started by hand. Work happens on branches off dev; main is only for releases
+# (deploy.yml tests and publishes every push to main).
 on:
   workflow_dispatch:
 

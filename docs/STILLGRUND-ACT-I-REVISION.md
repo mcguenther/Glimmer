@@ -1,5 +1,10 @@
 # Stillgrund — Act I adventure revision
 
+> **Status:** the current plan for Act I, continued in [#28](https://github.com/mcguenther/Glimmer/issues/28) and
+> [#29](https://github.com/mcguenther/Glimmer/issues/29). The arrival (#27) and item handovers (#20) are built.
+> Owner decisions in [EXPANDED-SEARCHES.md](EXPANDED-SEARCHES.md) override it, for example the second Cabinet
+> search with the monocle as its reward.
+
 **Complete creative draft · updated 2026-12-18 · pending read-through and playtest**
 
 References: [#17](https://github.com/mcguenther/Glimmer/issues/17), [story flow and Windturm backstory](STILLGRUND-STORY-FLOW.md), [character cards](STILLGRUND-CHARACTERS.md), P5.2 [fixture](../tools/playtest-p1/fixture.json), [owner requirements](REQUIREMENTS.md). This is a revised creative design for Act I, not an instruction to rewrite the current experiment. Do not start implementation, generate assets, change main or deploy. The running minimal multiple-choice prototype and the blocked #18 remain separate.

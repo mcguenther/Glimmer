@@ -1,5 +1,11 @@
 # Stillgrund — narrative and puzzle flow
 
+> **Status:** authoritative for the backstory, Acts II and III and the dialogue and item rules. The Act I material
+> (section 2, the Act I beat table and the Act I part of the diagram in section 8) is historical and roughly describes
+> the current preview; for Act I use the [Act I revision](STILLGRUND-ACT-I-REVISION.md). In section 10, step 10a is
+> done and 10b continues in [#18](https://github.com/mcguenther/Glimmer/issues/18). Owner decisions in
+> [EXPANDED-SEARCHES.md](EXPANDED-SEARCHES.md) override both documents.
+
 **Decision proposal · Issue [#17](https://github.com/mcguenther/Glimmer/issues/17) · 2026-12-17**
 
 **Reference:** P5.2, [`50b7f49492c8ba7c3442460ceb8458206189dd73`](https://github.com/mcguenther/Glimmer/tree/50b7f49492c8ba7c3442460ceb8458206189dd73), confirmed as the head of `feature/p1-two-room` at review. This is a story design, not an implementation specification or production approval. All new characters, clues, states and dialogue below are proposals. German excerpts are the creative reference, not yet a full approved script or voice script.
