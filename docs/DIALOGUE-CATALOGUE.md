@@ -21,4 +21,4 @@ Authoring locations use a repository-relative path followed by a JSON Pointer. T
 
 Mission lines live in `public/missions/<mission>/text/<room>.json` or `story.json`, with German and English side by side in one entry. Edit the indicated source and reload the catalogue through `loadFixture()`. The local preview reloads when watched dialogue sources change. Menu controls, objective captions and status labels are outside the catalogue. Character-attributed help, case feedback and named search hints are included even when they are displayed as text only.
 
-Run `npm test -- tests/content/dialogueCatalogue.test.js` to check the 169 dialogue records, both languages, source locations, stable references, repeated triggers, parameter rendering, edited text, recording compatibility and source diagnostics.
+Run `npm test -- tests/content/dialogueCatalogue.test.js` to check the dialogue records, both languages, source locations, stable references, repeated triggers, parameter rendering, edited text, recording compatibility and source diagnostics.
