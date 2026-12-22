@@ -1,0 +1,118 @@
+<template>
+  <!-- Light over the shipped scene. The wrapper must not form a stacking context, or the layers could not blend with the picture. -->
+  <div class="deck-light pointer-events-none absolute inset-0" :class="{ lit }">
+    <img src="./deck/lamp-off.webp" alt="" class="shade" draggable="false" />
+    <img src="./deck/lit.webp" :alt="lit ? view.game.itemName(spot.needs) : ''" class="lantern" :style="view.boxStyle(boxes.lit)" draggable="false" />
+    <img src="./deck/prism-gone.webp" alt="" class="prism-gone" :class="{ on: lit && view.isFound(spot.unlocks) }"
+      :style="view.boxStyle(boxes.prismGone)" draggable="false" />
+    <img src="./deck/dark.webp" alt="" class="shade darkness" :style="torch && { maskImage: hole, WebkitMaskImage: hole }" draggable="false" />
+    <template v-if="!lit">
+      <!-- Overlay at most doubles the light and never burns out, so two of them add up. -->
+      <template v-if="torch"><div v-for="n in 2" :key="n" class="torch" :style="{ backgroundImage: glow }" aria-hidden="true"></div></template>
+      <button v-if="view.searching" type="button" class="scene-inspect dark-area" :style="[view.boxStyle(darkBox), { clipPath }]"
+        :aria-label="view.sessionText.lookDark" @focus="lightTable" @blur="point = null" @click.stop="view.interact(spot)"></button>
+    </template>
+    <!-- It hints at the prism in the dark and points at it again once the light is on. -->
+    <div v-if="!lit || view.revealItem" class="glint" :style="glintStyle" aria-hidden="true"></div>
+  </div>
+</template>
+
+<script>
+// Pixels of the original scene. The layers and their boxes come from tools/images/light_layers.mjs.
+const boxes = { lit: [1769.6, 0, 2751, 1535], prismGone: [2128.8, 890.1, 2270.5, 1028.5] };
+const darkBox = [1560, 0, 2751, 1535];
+/** Outline of what looks dark: past the big window and the armchair, down to the front table. */
+const darkShape = [[1560, 0], [2752, 0], [2752, 1536], [1760, 1536], [1860, 1180], [1780, 790], [1570, 790], [1570, 690], [1660, 640], [1650, 420], [1560, 250]];
+const clipPath = `polygon(${darkShape.map(([x, y]) => `${((x - 1560) / 1192 * 100).toFixed(2)}% ${(y / 1536 * 100).toFixed(2)}%`).join(', ')})`;
+
+/** The deck's dark half: unlit until the lantern bloom stands on the table, which lights the painted room. */
+export default {
+  name: 'DeckLight',
+  inject: { view: 'roomView' },
+  data() { return { boxes, darkBox, clipPath, point: null }; },
+  computed: {
+    spot() { return this.view.room.interactions.find(spot => spot.unlocks); },
+    lit() { return this.view.used.includes(this.spot.id); },
+    prism() {
+      const [x0, y0, x1, y1] = this.view.room.items.find(item => item.id === this.spot.unlocks).bbox;
+      return { x: (x0 + x1) / 2 / this.view.size.w, y: (y0 + y1) / 2 / this.view.size.h };
+    },
+    glintStyle() { return { left: `${this.prism.x * 100}%`, top: `${this.prism.y * 100}%` }; },
+    /** The carried bloom lights the dark around the pointer or finger. */
+    torch() { return !this.lit && this.view.selectedInv === this.spot.needs && this.point; },
+    circle() {
+      const { w, h } = this.view.size;
+      return `ellipse 20% ${20 * w / h}% at ${this.point.x * 100}% ${this.point.y * 100}%`;
+    },
+    hole() { return `radial-gradient(${this.circle}, transparent 12%, #0006 50%, #000)`; },
+    glow() { return `radial-gradient(${this.circle}, #ffe6b4, #ffd08c99 45%, transparent)`; },
+  },
+  mounted() {
+    this.scene = this.$el.closest('.glimmer-scene');
+    for (const type of ['pointermove', 'pointerdown', 'pointerleave']) this.scene.addEventListener(type, this.follow);
+  },
+  beforeUnmount() {
+    for (const type of ['pointermove', 'pointerdown', 'pointerleave']) this.scene.removeEventListener(type, this.follow);
+  },
+  methods: {
+    follow(event) {
+      // A lifted finger leaves the light where it was, so the spot under it becomes visible.
+      if (event.type === 'pointerleave') {
+        if (event.pointerType === 'mouse') this.point = null;
+        return;
+      }
+      const { left, top, width, height } = this.scene.getBoundingClientRect();
+      this.point = { x: (event.clientX - left) / width, y: (event.clientY - top) / height };
+    },
+    /** With the keyboard there is no pointer: show the table instead. */
+    lightTable(event) { if (event.target.matches(':focus-visible')) this.point = this.prism; },
+  },
+};
+</script>
+
+<style>
+.deck-light > img { position: absolute; max-width: none; user-select: none; }
+.deck-light .shade { inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; }
+.deck-light .lantern, .deck-light .prism-gone { opacity: 0; }
+.deck-light.lit .lantern, .deck-light .prism-gone.on { opacity: 1; }
+.deck-light.lit .darkness { opacity: 0; }
+/* The glow stays out of the half that has its own lamp. */
+.torch {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: overlay;
+  -webkit-mask-image: linear-gradient(90deg, transparent 50%, #000 66%);
+  mask-image: linear-gradient(90deg, transparent 50%, #000 66%);
+}
+.glint {
+  position: absolute;
+  width: 3.4%;
+  aspect-ratio: 1;
+  translate: -50% -70%;
+  opacity: .35;
+  background:
+    radial-gradient(ellipse 50% 5% at center, #eaf6ff, transparent),
+    radial-gradient(ellipse 5% 50% at center, #eaf6ff, transparent),
+    radial-gradient(circle at center, #b9dcff88, transparent 40%);
+}
+.lit .glint { opacity: .8; }
+.dark-area { pointer-events: auto; border-radius: 0; touch-action: none; }
+.dark-area:hover { box-shadow: none; }
+/* An outline would be cut off by the shape, so a ring marks the table. */
+.glimmer-scene .dark-area:focus-visible {
+  outline: none;
+  background: radial-gradient(ellipse 25% 20% at 58% 60%, transparent 93%, #ffdc97 95% 98%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deck-light .lantern, .deck-light .darkness { transition: opacity 1.8s ease-out; }
+  .deck-light .prism-gone { transition: opacity .6s ease-out; }
+  .glint { animation: deck-glint 7s ease-in-out infinite; }
+  .lit .glint { animation-duration: 2.4s; }
+  @keyframes deck-glint {
+    0%, 78%, 100% { opacity: 0; transform: scale(.4) rotate(-12deg); }
+    86% { opacity: .9; transform: scale(1) rotate(0deg); }
+    91% { opacity: .25; transform: scale(.7) rotate(4deg); }
+    95% { opacity: .6; transform: scale(.85) rotate(8deg); }
+  }
+}
+</style>

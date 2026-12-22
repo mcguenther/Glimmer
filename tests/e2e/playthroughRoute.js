@@ -252,7 +252,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
         return;
       }
       await spotButton(room).click();
-      await expect(scene.locator('.installed-part, .glimmer-light').first()).toBeVisible();
+      await expect(scene.locator('.installed-part, .glimmer-light, .deck-light.lit').first()).toBeVisible();
     },
     async 'open-tuning'({ room }) {
       await spotButton(room).click();
