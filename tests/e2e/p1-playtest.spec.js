@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { MISSION } from './helpers.js';
 import { reachLowerCorridor } from './arrivalRoute.js';
+import { finishSearchRewards, searchReward } from './playthroughRoute.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -67,7 +68,7 @@ async function clickSpot(page, [x0, y0, x1, y1], touch = false) {
 }
 
 /** Use the actual mask rather than assuming an item's painted pixels fill its box. */
-async function clickItem(page, id, touch = false) {
+async function clickItem(page, id, touch = false, finishReward = true) {
   const room = [cabinet, core, garden, deck, workshop].find(r => r.items.some(item => item.id === id));
   const { bbox } = room.items.find((item) => item.id === id);
   const [x, y] = await page.evaluate(async ({ path, bbox }) => {
@@ -88,6 +89,7 @@ async function clickItem(page, id, touch = false) {
     return [(px + 0.5) / canvas.width, (py + 0.5) / canvas.height];
   }, { path: `/missions/${MISSION}/rooms/${room.id}/items/${id}/mask.png`, bbox });
   await clickScene(page, x, y, touch);
+  if (finishReward) await finishSearchRewards(page, touch);
 }
 
 async function start(page, label) {
@@ -372,37 +374,64 @@ test.describe('landscape touch in German', () => {
   });
 });
 
-test('kept finds fly into the case and can be put back without losing them', async ({ page }) => {
+test('kept finds wait in order and fly into the actual case only after separate confirmations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/');
   await start(page, 'Start fresh');
   await enter(page, 'Cabinet of Curiosities');
-  await clickItem(page, 'monocle');
+  const reward = searchReward(page);
+  await clickItem(page, 'monocle', false, false);
+  await expect(page.locator('.glimmer-flyer')).toBeVisible();
+  await expect(reward).toHaveCount(0);
   await expect(page.locator('.case-count')).toHaveText('0');
   await clickItem(page, 'tuning-fork');
-  await clickItem(page, 'quill');
-  const flyer = page.locator('.reward-icon');
-  await expect(page.locator('.reward-shade')).toBeVisible();
-  for (const [index, name] of ['Silver tuning fork', 'Monocle'].entries()) {
-    await expect(page.locator('.reward-feature strong')).toHaveText(name, { ignoreCase: true });
+  await clickItem(page, 'quill', false, false);
+
+  const continueButton = reward.locator('.handover-continue');
+  await expect(reward).toHaveAttribute('data-phase', 'approaching');
+  const overlay = await reward.boundingBox();
+  await page.mouse.move(overlay.x + overlay.width * .2, overlay.y + overlay.height * .45);
+  await page.mouse.down();
+  await expect(reward).toHaveAttribute('data-phase', 'waiting');
+  await page.mouse.up();
+  await expect(reward).toHaveAttribute('data-phase', 'waiting');
+  await expect(reward.locator('.handover-caption span')).toHaveText('For the tool case');
+  await expect(page.locator('.case-count')).toHaveText('0');
+  expect(await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(key => key.startsWith('glimmer:preview:'));
+    return JSON.parse(localStorage.getItem(key)).save.inventory.map(({ id }) => id);
+  })).toEqual(['tuning-fork', 'monocle']);
+
+  await page.locator('.switches button').first().click();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(reward).toHaveAttribute('data-phase', 'waiting');
+  await expect(page.locator('.bar-slot[inert] .tool-case')).toBeVisible();
+  for (const [index, id] of ['tuning-fork', 'monocle'].entries()) {
+    await expect(reward).toHaveAttribute('data-item', id);
+    await expect(reward).toHaveAttribute('data-phase', 'waiting');
     await expect(page.locator('.case-count')).toHaveText(String(index));
-    await expect.poll(() => page.locator('.case-lid').evaluate(lid => lid.getAnimations().length)).toBeGreaterThan(0);
-    const distance = await flyer.evaluate(el => {
-      const flight = el.getAnimations().at(-1);
+    await expect(reward.locator('.handover-caption strong')).toHaveText(index ? 'Monocle' : 'Silver tuning fork');
+    if (index) await continueButton.click();
+    else await continueButton.press('Space');
+    await expect(reward).toHaveAttribute('data-phase', 'landing');
+    const distance = await reward.locator('.handover-item').evaluate(element => {
+      const flight = element.getAnimations().at(-1);
       flight.pause();
-      if (flight.effect.getTiming().duration !== 1065) throw new Error('Unexpected flight duration');
-      flight.currentTime = 1064;
-      const a = el.getBoundingClientRect();
-      const b = document.querySelector('.case-icon').getBoundingClientRect();
-      const error = Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2);
-      flight.finish();
-      return error;
+      flight.currentTime = flight.effect.getTiming().duration - .01;
+      const item = element.getBoundingClientRect();
+      const caseOpening = document.querySelector('.case-cavity').getBoundingClientRect();
+      flight.play();
+      return Math.hypot(
+        item.x + item.width / 2 - caseOpening.x - caseOpening.width / 2,
+        item.y + item.height / 2 - caseOpening.y - caseOpening.height / 2,
+      );
     });
-    expect(distance).toBeLessThan(8);
-    await page.locator('.case-lid').evaluate(lid => lid.getAnimations().forEach(anim => anim.finish()));
+    expect(distance).toBeLessThan(1);
   }
-  await expect(flyer).toHaveCount(0);
+  await expect(reward).toHaveCount(0);
   await expect(page.locator('.glimmer-subs')).toContainText('There’s the tuning fork');
   await leave(page);
   await toolCase(page).click();
@@ -410,6 +439,28 @@ test('kept finds fly into the case and can be put back without losing them', asy
   await expect(toolCase(page)).toHaveClass(/has-selection/);
   await page.getByRole('button', { name: /Put back · Monocle/ }).click();
   await expect(toolCase(page)).not.toHaveClass(/has-selection/);
+  await expect(page.locator('.case-count')).toHaveText('2');
+});
+
+test('reloading a pending search reward preserves all grants with reduced motion', async ({ page }) => {
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  await enter(page, 'Cabinet of Curiosities');
+  await clickItem(page, 'monocle');
+  await clickItem(page, 'tuning-fork');
+  await clickItem(page, 'quill', false, false);
+  await expect(searchReward(page)).toHaveAttribute('data-phase', 'waiting');
+  await expect(page.locator('.case-count')).toHaveText('0');
+  await searchReward(page).locator('.handover-continue').focus();
+  await page.keyboard.down('Enter');
+  await expect(searchReward(page)).toHaveAttribute('data-item', 'monocle');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(searchReward(page)).toHaveAttribute('data-phase', 'waiting');
+  await expect(page.locator('.case-count')).toHaveText('1');
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(searchReward(page)).toHaveCount(0);
   await expect(page.locator('.case-count')).toHaveText('2');
 });
 

@@ -2,7 +2,7 @@
   <div class="case-action">
     <button ref="opener" type="button" class="tool-case" :class="{ 'has-selection': selectedEntry }"
       :aria-label="openerLabel" aria-haspopup="dialog" @click="open">
-      <span ref="icon" class="case-icon" aria-hidden="true">
+      <span class="case-icon" aria-hidden="true">
         <span ref="lid" class="case-lid"><span class="case-handle"></span></span>
         <span ref="opening" class="case-cavity"></span>
         <span class="case-shell">
@@ -76,7 +76,7 @@ export default {
     selected: { type: String, default: null },
   },
   emits: ['select'],
-  expose: ['receive', 'slotRect', 'openingRect'],
+  expose: ['receive', 'openingRect'],
   data() {
     return {
       titleId: useId(),
@@ -197,32 +197,19 @@ export default {
       this.playtest.recordCue({ action: 'examine-item', room: this.playtest.storyRoom, item: entry.id });
       this.recordFeedback();
     },
-    slotRect() { return this.$refs.icon.getBoundingClientRect(); },
     openingRect() { return this.$refs.opening.getBoundingClientRect(); },
     receive(arrival) {
       for (const animation of this.receiveAnimations) animation.cancel();
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-      const handover = arrival !== undefined;
-      const timing = handover
-        ? { duration: 530, delay: arrival - 290, easing: 'ease-in-out' }
-        : { duration: 1350, easing: 'ease-in-out' };
       this.receiveAnimations = [
         this.$refs.lid.animate([
           { transform: 'rotateX(0)' },
           { transform: 'rotateX(76deg)', offset: 0.26 },
           { transform: 'rotateX(76deg)', offset: 0.8 },
           { transform: 'rotateX(0)' },
-        ], timing),
+        ], { duration: 530, delay: arrival - 290, easing: 'ease-in-out' }),
       ];
-      if (!handover) {
-        this.receiveAnimations.push(this.$refs.icon.animate([
-          { transform: 'scale(1)' },
-          { transform: 'scale(1.13)', offset: 0.26 },
-          { transform: 'scale(1.13)', offset: 0.8 },
-          { transform: 'scale(1)' },
-        ], timing));
-      }
     },
   },
 };

@@ -20,12 +20,10 @@
     <ItemList v-else-if="showList" :class="{ dense: view.listItems.length > 4 }" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <template #inventory>
-      <ToolCase @click.capture="finishFlights" ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
+      <ToolCase ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     </template>
   </PanelFrame>
   <DebugSkip v-if="view.ready && canHint" search :inert="playtest.conversing || null" @skip="skipSearch" />
-  <RewardFlight v-if="flying && pending.length" :key="pending[0].id" :entry="pending[0]" :caption="ui.reward"
-    :source="listSlot(pending[0].id)" :target="$refs.case.slotRect()" @approach="$refs.case.receive()" @land="land" />
   <strong v-if="ending" role="status" class="prototype-end">{{ ui.end }}</strong>
   <CircuitPanel v-if="wiring" @close="closeCircuit" />
   <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
@@ -36,7 +34,6 @@
 import DebugSkip from './DebugSkip.vue';
 import CircuitPanel from './CircuitPanel.vue';
 import PanelFrame from './PanelFrame.vue';
-import RewardFlight from './RewardFlight.vue';
 import TuningConsole from './TuningConsole.vue';
 import { Music2 } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
@@ -44,12 +41,11 @@ import ToolCase from './ToolCase.vue';
 
 export default {
   name: 'AdventureBar',
-  components: { DebugSkip, CircuitPanel, PanelFrame, Music2, RewardFlight, TuningConsole, ToolCase, ItemList },
+  components: { DebugSkip, CircuitPanel, PanelFrame, Music2, TuningConsole, ToolCase, ItemList },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
-  data() { return { open: false, wiring: false, ending: false, flying: false, pending: [], deferred: [] }; },
+  data() { return { open: false, wiring: false, ending: false, deferred: [] }; },
   mounted() {
-    window.addEventListener('resize', this.finishFlights);
     this.game.unlockAudio();
     if (this.view.ready) this.arrive();
   },
@@ -69,19 +65,17 @@ export default {
     },
   },
   beforeUnmount() {
-    window.removeEventListener('resize', this.finishFlights);
-    clearTimeout(this.rewardTimer);
     clearTimeout(this.endTimer);
   },
   computed: {
-    /** Timed lines wait until the conversation and the handover are over. */
+    /** Timed lines wait until the conversation and the case flights are over. */
     conversing() {
-      return this.playtest.conversation?.dialogue.scene === this.view.room.id || this.playtest.handover?.room === this.view.room.id;
+      const room = this.view.room.id;
+      return this.playtest.conversation?.dialogue.scene === room || this.playtest.caseFlight?.room === room;
     },
     visibleEntries() {
-      const handover = this.playtest.handover;
       return this.view.inventory.filter(entry =>
-        !(handover?.itemId === entry.id && !handover.landed) && !this.pending.some(item => item.id === entry.id));
+        !this.playtest.caseFlights.some(flight => flight.itemId === entry.id && !flight.landed));
     },
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
@@ -194,26 +188,14 @@ export default {
       return true;
     },
     caseOpening() { return this.$refs.case?.openingRect(); },
-    receiveHandover(arrival) { this.$refs.case?.receive(arrival); },
+    receiveFlight(arrival) { this.$refs.case?.receive(arrival); },
     listSlot(id) { return this.$refs.list?.slotRect(id); },
     award(entries) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return this.$nextTick(() => this.introduce());
-      this.pending = this.view.inventory.filter(item => entries.some(entry => entry.id === item.id));
-      this.rewardTimer = setTimeout(() => {
-        this.view.showToast('', 0);
-        this.flying = true;
-      }, 900);
-    },
-    land() {
-      this.pending.shift();
-      if (!this.pending.length) this.finishFlights();
-    },
-    finishFlights() {
-      clearTimeout(this.rewardTimer);
-      const awarded = this.flying || this.pending.length;
-      this.flying = false;
-      this.pending = [];
-      if (awarded) this.introduce();
+      // The store has already saved every award. Keep the case display in sync with each landing.
+      this.playtest.caseFlights.push(...entries.map(({ id, room }, index) => ({
+        itemId: id, room, source: this.listSlot(id), delay: index === 0 ? 900 : 0,
+        shown: false, landed: false,
+      })));
     },
     leave() {
       this.view.hint = null;

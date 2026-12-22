@@ -1,5 +1,5 @@
 <template>
-  <div ref="scene" class="handover-flight" :data-phase="phase" :style="{ cursor: phase === 'waiting' ? 'pointer' : null }"
+  <div ref="scene" class="handover-flight" :data-phase="phase" :data-kind="kind" :data-item="entry.id" :style="{ cursor: phase === 'waiting' ? 'pointer' : null }"
     @pointerdown.stop="press" @pointercancel="pressed = false" @click.stop="activate">
     <div ref="shade" class="handover-shade"></div>
     <div class="handover-center">
@@ -8,7 +8,7 @@
     <div class="handover-copy">
       <div :id="captionId" ref="caption" class="handover-caption" role="status">
         <strong>{{ entry.name }}</strong>
-        <span>{{ giver }}</span>
+        <span>{{ caption }}</span>
       </div>
       <button v-if="phase === 'waiting'" ref="continue" type="button" class="handover-continue"
         :aria-describedby="captionId" aria-keyshortcuts="Enter Space">{{ continueLabel }}</button>
@@ -29,9 +29,11 @@ export default {
   name: 'HandoverFlight',
   props: {
     entry: { type: Object, required: true },
-    giver: { type: String, required: true },
+    caption: { type: String, required: true },
+    kind: { type: String, required: true },
     continueLabel: { type: String, required: true },
     source: Object,
+    delay: { type: Number, default: 0 },
     shown: Boolean,
     measureOpening: { type: Function, required: true },
   },
@@ -51,7 +53,7 @@ export default {
     window.removeEventListener('resize', this.place);
     this.resizer.disconnect();
     for (const animation of this.animations) animation.cancel();
-    if (this.phase === 'landing') this.$emit('finish');
+    if (this.phase === 'landing') this.$emit('finish', this.entry.id);
   },
   methods: {
     place() {
@@ -90,14 +92,15 @@ export default {
       const y = source.top + source.height / 2 - (bounds.top + bounds.height / 2);
       try {
         await Promise.all([
-          this.animate(shade, [{ opacity: 0 }, { opacity: .62 }], 560),
+          this.animate(shade, [{ opacity: 0 }, { opacity: .62 }], 560, this.delay),
           this.animate(item, [
-            { transform: `translate(${x}px, ${y}px) scale(.19)`, easing: 'cubic-bezier(.12,0,.22,1)' },
-            { transform: 'none' },
-          ], approachTime),
+            { transform: `translate(${x}px, ${y}px) scale(.19)`, opacity: this.delay ? 0 : 1, easing: 'cubic-bezier(.12,0,.22,1)' },
+            { opacity: 1, offset: .1 },
+            { transform: 'none', opacity: 1 },
+          ], approachTime, this.delay),
           this.animate(caption, [
             { opacity: 0 }, { opacity: 0, offset: .79, easing: 'ease-out' }, { opacity: 1 },
-          ], approachTime),
+          ], approachTime, this.delay),
         ]);
         this.wait();
       } catch (error) {
@@ -131,7 +134,7 @@ export default {
       if (reducedMotion() || !this.measureOpening()) {
         this.$emit('land');
         this.phase = 'finished';
-        this.$emit('finish');
+        this.$emit('finish', this.entry.id);
         return;
       }
       this.place();
@@ -149,7 +152,7 @@ export default {
           ], 350, arrivalTime),
         ]);
         this.phase = 'finished';
-        this.$emit('finish');
+        this.$emit('finish', this.entry.id);
       } catch (error) {
         if (error.name !== 'AbortError') throw error;
       }
