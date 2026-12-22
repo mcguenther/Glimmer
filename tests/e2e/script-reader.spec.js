@@ -267,6 +267,7 @@ test('shows the opening line on desktop without scrolling', async ({ page }) => 
     await page.goto(origin);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('#run .words').first()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#run .words').nth(4)).toBeInViewport({ ratio: 1 });
   }
 });
 
@@ -307,4 +308,33 @@ test('reader pages, assets and trace stay out of the production build', async ({
     const contents = await readFile(new URL(path, prod), 'utf8');
     expect(contents, path).not.toMatch(/script-reader|validatedPlaythrough|id="other-dialogue"/);
   }
+});
+
+test('finds a passage and edits consecutive lines without leaving the script', async ({ page }) => {
+  await page.goto(origin);
+  const search = page.getByRole('searchbox');
+  await search.fill('Pip');
+  const first = await page.locator('.match').getAttribute('id');
+  await search.press('Enter');
+  await expect(page.locator('.match')).not.toHaveAttribute('id', first);
+  await search.clear();
+  await page.locator('.contents a[href="#scene-05"]').click();
+  await expect(page.locator('#scene-05')).toBeInViewport();
+  const lines = page.locator('#scene-05 ~ .line');
+  await lines.first().locator('.words').click();
+  for (let index = 0; index < 3; index++) {
+    const row = lines.nth(index);
+    const input = row.locator('textarea');
+    await expect(input).toBeFocused();
+    const original = await input.inputValue();
+    await input.fill(original + ' Test.');
+    await expect(row.locator('.original')).toHaveText(original);
+    await input.press('Enter');
+    await expect(row.locator('.words')).toHaveText(original + ' Test.');
+  }
+  await expect(lines.nth(3).locator('textarea')).toBeFocused();
+  await expect(page.locator('#edit-mode')).toContainText('Ungespeichert (3)');
+  await page.locator('#next-change').click();
+  await expect(page.locator('textarea:focus')).toHaveValue(/ Test\.$/);
+  await expect(page.locator('#scene-01')).not.toBeInViewport();
 });

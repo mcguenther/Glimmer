@@ -48,30 +48,35 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
     return trigger.room ? `${description} · ${rooms[trigger.room]}` : description;
   }
 
+  let occurrence = 0;
+  let previousContext;
   function dialogue(line, text, options = {}) {
     const { repeated, extra, parameters = {} } = options;
     const speaker = reader.cast[line.speaker].name[lang];
-    const triggerList = line.triggers.map(trigger => `<li>${escape(triggerText(trigger))}</li>`).join('');
+    const triggerList = [...new Set(line.triggers.map(triggerText))].map(description => `<li>${escape(description)}</li>`).join('');
+    const sharedContext = extra && triggerList === previousContext;
+    previousContext = extra ? triggerList : undefined;
     const handovers = line.triggers.filter(trigger => trigger.event === 'dialogue-handover');
     const sources = [...new Set(line.triggers.map(trigger => trigger.source))];
     const changed = changedLanguages.get(line.id) ?? [];
     const edited = changed.map(language => language.toUpperCase()).join(', ');
     const recording = line.recording[lang];
     return `
-      <article class="line" data-line-id="${escape(line.id)}"
+      <article id="passage-${++occurrence}" class="line" data-line-id="${escape(line.id)}"
         data-templates="${escape(JSON.stringify(line.text))}"
         data-parameters="${escape(JSON.stringify(parameters))}" data-recording="${recording ?? ''}">
+        ${extra && !sharedContext ? `<ul class="triggers">${triggerList}</ul>` : ''}
         <div class="line-meta">
           <p class="speaker speaker-${escape(line.speaker)}">${escape(speaker)}</p>
           ${repeated ? `<span class="repetition">${ui.repeated}</span>` : ''}
           <span class="draft-label" hidden>${ui.draft} · ${lang.toUpperCase()}</span>
         </div>
         <p class="words">${escape(text)}</p>
-        ${edited ? `<p class="line-review">${escape(ui.sourceReview(edited, changed.length === 1 ? (changed[0] === 'de' ? 'EN' : 'DE') : null))}</p>` : ''}
-        ${recording === 'missing' || recording === 'stale' ? `<p class="line-review">${ui[recording]}</p>` : ''}
-        ${extra ? `<ul class="triggers">${triggerList}</ul>` : ''}
         <details class="source">
-          <summary>${ui.details}</summary>
+          <summary title="${ui.details}" aria-label="${ui.details}">ⓘ</summary>
+          ${edited ? `<p class="line-review">${escape(ui.sourceReview(edited, changed.length === 1 ? (changed[0] === 'de' ? 'EN' : 'DE') : null))}</p>` : ''}
+          ${recording === 'missing' || recording === 'stale' ? `<p class="line-review">${ui[recording]}</p>` : ''}
+          ${extra && !sharedContext ? '' : `<ul class="triggers">${triggerList}</ul>`}
           <dl>
             <dt>${ui.lineId}</dt><dd><code>${escape(line.id)}</code></dd>
             <dt>${ui.source}</dt><dd><code>${escape(line.source[lang])}</code></dd>
@@ -81,12 +86,12 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
           </dl>
         </details>
         <details class="editor" hidden>
-          <summary>${ui.editText} · ${lang.toUpperCase()}</summary>
+          <summary title="${ui.editText}" aria-label="${ui.editText}">✎</summary>
           <div class="edit-fields">
             <p class="note">${ui.original} · ${lang.toUpperCase()}</p>
             <p class="original" lang="${lang}">${escape(line.text[lang])}</p>
             <label>${ui.revised} · ${lang.toUpperCase()}
-              <textarea rows="3" lang="${lang}"></textarea>
+              <textarea rows="2" lang="${lang}"></textarea>
             </label>
             ${line.parameters.length ? `<p class="note">${escape(ui.placeholders(line.parameters.map(key => `{${key}}`).join(', ')))}</p>` : ''}
             <p class="edit-error" aria-live="polite" hidden></p>
@@ -99,7 +104,8 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
 
   function stageCue(cue, group) {
     // The tuning result and closing are already in the trace. Acknowledgment repeats the same beat.
-    if (cue.action === 'acknowledge-tuning') return '';
+    if (cue.action === 'choose-reply') return `<p class="choice">${ui.chosen}</p>`;
+    if (cue.action === 'start' || cue.action === 'acknowledge-tuning') return '';
     const action = group.some(event => event.result === 'solved') ? `${cue.action}-solved` : cue.action;
     if (!cues[action]) throw new Error(`Unknown playthrough cue "${action}"`);
     const target = {
@@ -113,12 +119,16 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
   }
 
   const run = [];
+  const scenes = [];
   for (let index = 0; index < reader.events.length; index += 1) {
     const event = reader.events[index];
     if (event.type === 'dialogue') {
       run.push(dialogue(event.line, event.text[lang], { repeated: event.repeated, parameters: event.parameters?.[lang] }));
     } else if (event.action === 'enter') {
-      run.push(`<h3 class="room">${escape(rooms[event.room])}</h3>`);
+      const number = String(scenes.length + 1).padStart(2, '0');
+      const name = escape(rooms[event.room]);
+      scenes.push(`<a href="#scene-${number}"><span>${number}</span> ${name}</a>`);
+      run.push(`<h3 class="room" id="scene-${number}"><span>${ui.scene} ${number}</span>${name}</h3>`);
     } else {
       const group = adjacentCues(reader.events, index);
       run.push(stageCue(event, group));
@@ -130,7 +140,8 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
     <a class="skip" href="#run">${ui.skip}</a>
     <header class="masthead">
       <div class="frame bar">
-        <p class="brand">${ui.workbench}</p>
+        <h1><span class="brand">✦ Glimmer</span> ${ui.title}</h1>
+        <button type="button" id="edit-mode" aria-expanded="false" aria-controls="edit-tools" hidden>${ui.editMode}</button>
         <nav class="language" aria-label="${ui.language}">
           <span lang="${lang}" aria-current="true">${lang.toUpperCase()}</span>
           <a lang="${alternate}" hreflang="${alternate}" href="${alternateUrl}" aria-label="${ui.alternateLanguage}">
@@ -139,28 +150,15 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
         </nav>
       </div>
     </header>
-    <main class="frame">
-      <div class="cover">
-        <div class="intro">
-          <h1>${ui.title}</h1>
-          <p class="lede">${ui.runDescription}</p>
-        </div>
-        <div class="overview">
-          <dl class="coverage">
-            <div><dt>${ui.inRun}</dt><dd data-count="run">${reader.inRun}</dd></div>
-            <div><dt>${ui.offRun}</dt><dd data-count="other">${reader.other.length}</dd></div>
-            <div><dt>${ui.total}</dt><dd data-count="total">${reader.total}</dd></div>
-          </dl>
-          <p class="note">${ui.distinct}</p>
-        </div>
-      </div>
-      <nav class="contents" aria-label="${ui.nav}">
-        <a href="#run">${ui.run}</a>
-        <a href="#other-dialogue">${ui.other}</a>
-        <button type="button" id="edit-mode" aria-expanded="false" aria-controls="edit-tools" hidden>${ui.editMode}</button>
-      </nav>
+    <aside class="rail">
+      <form role="search" hidden>
+        <input type="search" aria-label="${ui.search}" placeholder="${ui.search}">
+        <output></output>
+        <button aria-label="${ui.next}">↓</button>
+      </form>
       <div id="edit-tools" hidden>
         <p class="note">${ui.editHelp}</p>
+        <button type="button" id="next-change" hidden></button>
         ${localSavePath ? `
           <div class="export-actions"><button type="button" id="save-draft" data-path="${escape(localSavePath)}" disabled>${ui.save}</button></div>
           <p class="note">${ui.saveHelp}</p>` : ''}
@@ -188,7 +186,24 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
           <button type="button" id="discard-stale">${ui.discardStale}</button>
         </details>
       </div>
-      <p class="note find">${ui.find}</p>
+      <nav class="contents" aria-label="${ui.nav}">
+        <a href="#run">${ui.run}</a>
+        ${scenes.join('')}
+        <a href="#other-dialogue">${ui.other}</a>
+      </nav>
+      <details class="overview">
+        <summary>${ui.overview}</summary>
+        <p>${ui.runDescription}</p>
+        <dl class="coverage">
+          <div><dt>${ui.inRun}</dt><dd data-count="run">${reader.inRun}</dd></div>
+          <div><dt>${ui.offRun}</dt><dd data-count="other">${reader.other.length}</dd></div>
+          <div><dt>${ui.total}</dt><dd data-count="total">${reader.total}</dd></div>
+        </dl>
+        <p class="note">${ui.distinct}</p>
+        <p class="note">${ui.find}</p>
+      </details>
+    </aside>
+    <main>
       <section id="run" tabindex="-1" aria-labelledby="run-title">
         <h2 id="run-title">${ui.run}</h2>
         ${run.join('')}

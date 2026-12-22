@@ -1,5 +1,8 @@
 export const labels = {
   de: {
+    scene: 'Szene', chosen: 'Gewählte Antwort', overview: 'Über den Durchlauf',
+    search: 'Text oder Figur suchen', next: 'Nächster Treffer', unsaved: 'Ungespeichert',
+    nextChange: 'Nächste Änderung', exported: 'Download gestartet. Entwürfe bleiben im Tab.',
     skip: 'Zum Skript springen', nav: 'Skriptnavigation', language: 'Sprache',
     title: 'Abenteuerskript', workbench: 'Glimmer Werkbank', run: 'Beispieldurchlauf',
     other: 'Weitere Dialoge', runDescription: 'Ein vollständig gespielter Weg, vom ersten Satz bis zu Pips letzter Antwort.',
@@ -11,7 +14,7 @@ export const labels = {
     handoverEvent: 'Übergabeereignis',
     repeated: 'Wiederholung', alternateLanguage: 'English', revision: 'Revision', worktree: 'mit lokalen Änderungen',
     editMode: 'Dialoge bearbeiten', readingMode: 'Bearbeitung schließen', editText: 'Text bearbeiten',
-    editHelp: 'Entwürfe bleiben in diesem Tab. Wechsle zwischen DE und EN, um beide Fassungen zu bearbeiten.',
+    editHelp: 'Text anklicken · Enter zur nächsten Zeile · Umschalt+Enter für einen Umbruch. Entwürfe bleiben in diesem Tab.',
     original: 'Original', revised: 'Entwurf', draft: 'Entwurf', discard: 'Änderung verwerfen',
     draftExport: 'Änderungen exportieren', json: 'JSON-Export', download: 'JSON herunterladen', copy: 'JSON kopieren',
     copied: 'JSON kopiert.', copyFailed: 'Der JSON-Text ist markiert und kann manuell kopiert werden.',
@@ -44,6 +47,9 @@ export const labels = {
     draftRecording: 'Eine vorhandene Aufnahme muss nach der Textänderung geprüft werden.',
   },
   en: {
+    scene: 'Scene', chosen: 'Chosen reply', overview: 'About the run',
+    search: 'Find text or speaker', next: 'Next match', unsaved: 'Unsaved',
+    nextChange: 'Next change', exported: 'Download started. Drafts remain in this tab.',
     skip: 'Skip to the script', nav: 'Script navigation', language: 'Language',
     title: 'Adventure script', workbench: 'Glimmer Workbench', run: 'Example run',
     other: 'Other dialogue', runDescription: 'One complete playthrough, from the opening line to Pip’s final reply.',
@@ -55,7 +61,7 @@ export const labels = {
     handoverEvent: 'Handover event',
     repeated: 'Repeated line', alternateLanguage: 'Deutsch', revision: 'Revision', worktree: 'with local changes',
     editMode: 'Edit dialogue', readingMode: 'Close editing', editText: 'Edit text',
-    editHelp: 'Drafts stay in this tab. Switch between DE and EN to edit both versions.',
+    editHelp: 'Click text to edit · Enter for next line · Shift+Enter for a line break. Drafts stay in this tab.',
     original: 'Original', revised: 'Draft', draft: 'Draft', discard: 'Discard change',
     draftExport: 'Export changes', json: 'JSON export', download: 'Download JSON', copy: 'Copy JSON',
     copied: 'JSON copied.', copyFailed: 'The JSON is selected for you to copy manually.',
