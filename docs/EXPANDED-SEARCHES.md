@@ -4,7 +4,7 @@
 
 ## Recommendation
 
-1. **Build one persistent room change first:** the Cabinet after the sound is calibrated, as a second, optional search in the same room. Start with targets that are already painted and a temporary marker. Commission artwork only if the return visit is worth playing.
+1. **Build one persistent room change first:** the Cabinet after the sound is calibrated, as a second search in the same room that the main story requires. Start with targets that are already painted and a temporary marker. Commission artwork only if the return visit is worth playing.
 2. **Keep every active list at 12 targets or fewer.** Reach 12–16 or more finds per room through a second search, not through one long list.
 3. **Allow static partial occlusion now** as an art rule. It needs no engine change.
 4. **Defer movable covers** until the room change has been played. They are feasible with a small engine extension, but no shipped picture contains a hidden object to reveal.
@@ -16,20 +16,19 @@ The compact echo that exists today (one winding key) remains the fallback at eve
 | # | Decision |
 | --- | --- |
 | 1 | The changed Cabinet is the first experiment. |
-| 2 | The [10–12 items rule](REQUIREMENTS.md#content) counts per room state, not per room. |
-| 3 | The spare Cabinet targets go to the second search, not to a longer first catalogue. |
-| 4 | New artwork should be tested soon, starting with the schematic corridors. A local Codex installation is the suggested tool. |
-
-These decisions do not dispatch any ticket.
+| 2 | The second search is **not optional**. It yields a needed item or is a condition for continuing. |
+| 3 | The [10–12 items rule](REQUIREMENTS.md#content) counts per room state. Four or five targets are accepted for the preview test, not for a release. |
+| 4 | The spare Cabinet targets go to the second search, not to a longer first catalogue. |
+| 5 | The Core search grows from 3 to 8 targets if possible. |
+| 6 | Codex is tested on the lower corridor: at most three drafts, then owner review. |
 
 ### Still open
 
-| Question | Proposal |
+| Question | When |
 | --- | --- |
-| The second search has four existing targets. Does the minimum of 10 apply to it at release? | Accept four in the preview. If the search is kept, ticket D adds painted targets or the owner grants an exception. |
-| Which corridor is painted first, and with what limit? | Lower corridor, at most three image generations, then review. |
-| Is changed Cabinet artwork worth producing? | Decide after playing ticket A. |
-| Is a movable cover worth producing? | Decide after ticket A. |
+| Is Pip's monocle the right reward for the second search? | Before [#42](https://github.com/mcguenther/Glimmer/issues/42) starts |
+| Editorial approval of #28, on which #42 depends | Before #42 starts |
+| Changed Cabinet artwork and movable covers | After playing #42 |
 
 ## What exists today
 
@@ -118,13 +117,16 @@ Option B composites only the changed region onto the original scene. The pipelin
 
 ### Concept: Cabinet after the resonance
 
-This assesses the shelf example from [`stillgrund.expansion.cabinet-resonance`](stillgrund-script/act-i.de.json). It is a good first case: the cause is established, the player already has a reason to return and nothing depends on it.
+This assesses the shelf example from [`stillgrund.expansion.cabinet-resonance`](stillgrund-script/act-i.de.json). It is a good first case: the cause is established, and the player already has a reason to return.
 
 - **Trigger.** The sound is calibrated, whether solved or assisted, **and** the first Cabinet search is complete. The second condition always holds on the drafted route because Register lends the tuning fork only after that search. State it anyway to protect rewards.
 - **Appearance.** With art: the sorting shelf has rolled a little, drawers stand open and small objects lie in the tray. In the first experiment: a temporary marker only. Existing objects have not moved, so the preview must not claim they have.
-- **Targets.** `music-box-key`, `starflower`, `pocket-orrery` and `ship-in-bottle`. Add `chess-knight` only after its overlap is fixed. With art, some targets may be replaced by new ones in the drawers.
-- **Ending.** Finding the winding key plays the existing name anecdote straight away, as today. The other finds are a bonus and never block it.
-- **Optional.** Lift, transmitter, both repair routes and Act II evidence do not depend on this search.
+- **Targets.** `monocle`, `music-box-key`, `starflower`, `pocket-orrery` and `ship-in-bottle`. Add `chess-knight` only after its overlap is fixed. With art, some targets may be replaced by new ones in the drawers.
+- **Story need (proposed).** The monocle is no longer lent after the first search. Pip already says he has looked for it everywhere. It turns up in the disorder, and Register hands it over once the player has helped. Combined with the prism it makes the lens, without which the greeting cannot be sent.
+- **Anecdote.** The winding key still triggers the existing name anecdote.
+- **Order.** Lift repair and calibration stay independent. The upper deck can be explored first, but the lens now needs calibration. There is no dead end, because calibration only needs the fork and the Core search.
+
+This replaces the "optional echo" in the current draft and changes the monocle loan planned in #28 and #29. Pip's optional use of the monocle on the fork before calibration is lost.
 
 **State rules**
 
@@ -135,19 +137,19 @@ This assesses the shelf example from [`stillgrund.expansion.cabinet-resonance`](
 | When it appears | On entering the room. It never changes while the player is searching. |
 | Earlier finds | Stay removed, never return to a list and cannot be collected again. |
 | First search | Its completion counts only its own targets. The second search cannot reopen it or hold back its reward. |
-| Loans and inventory | The fork, monocle and lodestone are granted once by Register's dialogue. The second search grants no inventory item. |
+| Loans and inventory | The fork and lodestone are granted once after the first search, the monocle once after the second. |
 | Installed and used items | Unchanged. A used loan still counts as received. |
 | Quest flags | Announcement and anecdote play once on their own. The anecdote stays replayable. |
 | Leaving midway | Partial finds persist. The room reopens in the same state with the remaining targets. |
 | Reload and checkpoints | The loader replays the first search, then calibration, then the second search. It rejects second-search finds without calibration. |
 
-**How it could be described in data.** Illustrative only; ticket A decides the format.
+**How it could be described in data.** Illustrative only; #42 decides the format.
 
 ```json
 {
   "searches": [
-    { "id": "stillgrund.cabinet.catalogue", "targets": ["tuning-fork", "lodestone", "monocle", "quill", "clockwork-beetle", "fossil-shell"] },
-    { "id": "stillgrund.cabinet.resonance", "targets": ["music-box-key", "starflower", "pocket-orrery", "ship-in-bottle"],
+    { "id": "stillgrund.cabinet.catalogue", "targets": ["tuning-fork", "lodestone", "quill", "clockwork-beetle", "fossil-shell"] },
+    { "id": "stillgrund.cabinet.resonance", "targets": ["monocle", "music-box-key", "starflower", "pocket-orrery", "ship-in-bottle"],
       "after": { "search": "stillgrund.cabinet.catalogue", "puzzle": "solved-or-assisted" } }
   ]
 }
@@ -180,7 +182,7 @@ This assesses the shelf example from [`stillgrund.expansion.cabinet-resonance`](
 
 | Work | Known | Uncertain |
 | --- | --- | --- |
-| Cabinet experiment without art | No generation cost. Touches engine, preview loader, bar and tests. | Whether four targets and a marker justify the return. |
+| Cabinet experiment without art | No generation cost. Touches engine, preview loader, bar and tests. | Whether five targets, a marker and the needed item make the return worthwhile. |
 | Changed Cabinet artwork | A 2K image cost about $0.055. The five shipped rooms recorded $0.17, $0.26, $0.29, $0.33 and $0.45 in total. | A local layer probably lands in the same range, about $0.11–0.45. Current prices were not checked. Manual mask work and review are the larger cost, and nobody recorded that time. |
 | Working from shipped images | The published 2752×1536 scene is available. | It is a compressed WebP, not the original. Quality after another edit is untested. |
 | Movable cover | Small extension of existing rules. | Needs new art and an export change. Discoverability is untested. |
@@ -188,115 +190,37 @@ This assesses the shelf example from [`stillgrund.expansion.cabinet-resonance`](
 
 ## Smallest experiment
 
-**Ticket A, in the isolated preview, with existing art.** Compare it with the current one-key echo.
+**[#42](https://github.com/mcguenther/Glimmer/issues/42), in the isolated preview, with existing art.**
 
 It succeeds if, in the owner's playtest:
 
-- the player can say what changed in the Cabinet and why;
+- the player can say what changed in the Cabinet, why, and what the search was good for;
 - the player returns without being told where to go beyond the normal cue;
 - the second search feels like a new discovery, not leftover tidying;
 - no earlier find reappears, and no reward is missing or duplicated.
 
-If the return feels like an errand, keep the single echo item and stop. If only the visible change is too weak, consider the artwork in ticket D.
+If the return feels like an errand, return to the single echo item and the original monocle loan. If only the visible change is too weak, consider the artwork.
 
-## Proposed implementation tickets
+## Implementation tickets
 
-Drafts for owner review, not filed as issues. All stay in the preview: no `main`, deployment, story rewrite or recording.
+GitHub holds the current scope, dependencies and acceptance criteria.
 
-**Order:** B, C and F are independent. F can run alongside A and shows whether Codex suits ticket D. A follows [#28](https://github.com/mcguenther/Glimmer/issues/28), which owns Register's loans and the compact echo. D and E each need a positive result from A and separate approval. A, B, E and F touch shared files and need coordination with other agents.
-
-### A. Return to a changed Cabinet with a second search
-
-**Goal:** After calibrating the sound, the player finds the Cabinet visibly marked as changed and can complete a short optional search there.
-
-**Depends on:** #28 and dispatch by the owner.
-
-- [ ] After solved or assisted calibration, entering the Cabinet shows a persistent temporary marker and a list with only the second search's targets.
-- [ ] All state rules above hold after leaving midway, revisiting and reloading.
-- [ ] The first search grants its loans exactly once and never waits for the second search.
-- [ ] The winding key plays the existing anecdote. Skipping the whole search blocks neither repair route nor later evidence.
-- [ ] Search sets and their conditions come from preview data. The engine contains no Cabinet-specific ID, and the old echo special case is gone.
-- [ ] The compact echo can be restored by changing data only.
-- [ ] Hints, counter and list agree on the active targets. Mouse, touch, muted play, DE and EN are covered.
-- [ ] Saves with contradictory finds are rejected without overwriting them.
-
-**Out of scope:** new art, new dialogue, the production mission and its save format.
-
-### B. Comfortable searches with up to 12 targets in the adventure preview
-
-**Goal:** A regular search of 8–12 targets is readable and tappable without scrolling.
-
-**Depends on:** owner approval of the longer target list, for the Core change only.
-
-- [ ] Lists of 4, 8, 10 and 12 fit the bar in DE and EN at 1280×720, 1440×900, 1920×1080, 2560×1080, 1180×820 and 1024×768.
-- [ ] Touch targets are at least 44 px high. No name is cut off, and the picture does not shrink against today's layout.
-- [ ] If approved, the Core search grows from 3 to 8 existing targets. Reserved objects stay inactive.
-- [ ] An owner playtest compares the short and longer Core search.
-
-**Out of scope:** lists above 12, new targets and changes to the production bar.
-
-### C. Collecting an item leaves its neighbours intact
-
-**Goal:** Removing one object never erases part of another that is still in the scene.
-
-- [ ] A repeatable check reports overlapping masks and patches with the affected area for every room.
-- [ ] The Cabinet and Core pairs listed above look correct in either collection order and after both are collected, at both image sizes. A person confirms this.
-- [ ] Items remain fully collectable and no ghost pixels appear.
-- [ ] Fixes use shipped images only, without paid generation or a full room re-export.
-
-**Out of scope:** repainting rooms.
-
-### D. Artwork for the Cabinet after the resonance
-
-**Goal:** The changed shelf, open drawers and tray are visible in the painting and match the original scene.
-
-**Depends on:** positive review of A, C for the overlap check, and **explicit approval of a spending limit**.
-
-- [ ] The changed region is delivered as a separate layer with its own masks, patches, sprites and icons. Original room files stay untouched.
-- [ ] The export writes to an isolated folder and cannot delete or overwrite shipped assets.
-- [ ] The layer covers no earlier removal in a way that brings an object back, and no object reserved for Act II.
-- [ ] Prompts, actual cost, source images and assignments are kept so the layer can be reproduced.
-- [ ] A person finds every target in the unmarked picture and confirms style, scale and light before it replaces the marker.
-
-**Out of scope:** a second full background, other rooms and new voice lines.
-
-### E. Uncover a hidden object by moving something aside
-
-**Goal:** The player notices a clue, moves one cover and collects what was underneath.
-
-**Depends on:** owner approval after A, and approved art for one cover and one target. A temporary shape may serve for the interaction test.
-
-- [ ] The behaviour listed under "Movable cover" works with mouse and touch, including taps near the cover's edge.
-- [ ] The target cannot be collected early. The cover stays moved and the target stays collected after a revisit and reload.
-- [ ] A hint for the hidden target leads to the cover, then to the target.
-- [ ] No inventory item is consumed or granted by moving the cover.
-- [ ] All four visual combinations are correct at both image sizes.
-- [ ] In a playtest without help, the player finds the cover through its clue, not by tapping everywhere.
-
-**Out of scope:** dragging, stacked covers and use in more than one room.
-
-### F. A painted lower corridor instead of the schematic drawing
-
-**Goal:** The lower corridor looks like part of the same ship as the five painted rooms, and the owner can judge whether Codex is a suitable image tool.
-
-**Depends on:** a local session with Codex installed and signed in, and owner approval of the generation limit. Follows the [art direction](STILLGRUND-ART-DIRECTION.md), which so far allows a single draft of the arrival vestibule. The owner now prefers the corridors.
-
-- [ ] At most three generations produce one 16:9 draft with two doors, the lift and room for the ship's speaker. It contains no lettering.
-- [ ] The owner compares the draft with the existing rooms **before** it is built into the preview.
-- [ ] Doors, lift, signs and dialogue anchors line up with the painting at all supported window sizes, with mouse and touch.
-- [ ] Locked, open and resonating states stay readable. The SVG remains available as a fallback.
-- [ ] Actual pixel size, prompt, tool, usage and rejected attempts are recorded. Drafts stay out of the repository.
-- [ ] One extra test edit checks whether Codex can change a small region and leave the rest of the picture unchanged. Ticket D depends on that.
-
-**Out of scope:** the upper corridor, the arrival vestibule, hidden objects and production release. The three scenes share one drawing today, so each needs its own follow-up decision.
+| Ticket | Result | Waits for |
+| --- | --- | --- |
+| [#40](https://github.com/mcguenther/Glimmer/issues/40) | Collecting an item leaves its neighbours intact | Nothing |
+| [#43](https://github.com/mcguenther/Glimmer/issues/43) | Painted lower corridor and Codex trial | A local session |
+| [#41](https://github.com/mcguenther/Glimmer/issues/41) | Lists of up to 12 and a Core search with 8 targets | #40 |
+| [#42](https://github.com/mcguenther/Glimmer/issues/42) | Changed Cabinet with a search the story needs | #28 |
+| [#44](https://github.com/mcguenther/Glimmer/issues/44) | Painted Cabinet after the resonance | #40, #43 and a positive review of #42 |
+| [#45](https://github.com/mcguenther/Glimmer/issues/45) | Movable cover | Positive review of #42 and approved art |
 
 ## Fit with existing tickets
 
 | Ticket | Relationship |
 | --- | --- |
 | [#13](https://github.com/mcguenther/Glimmer/issues/13), [#14](https://github.com/mcguenther/Glimmer/issues/14) | They own the Workbench views. No extra Workbench ticket is proposed. |
-| [#28](https://github.com/mcguenther/Glimmer/issues/28) | Delivers the first Cabinet search, loans and compact echo. It should not wait for this work or absorb it. |
-| [#29](https://github.com/mcguenther/Glimmer/issues/29), [#18](https://github.com/mcguenther/Glimmer/issues/18) | Unaffected. The Core letter and other Act II evidence stay reserved. |
+| [#28](https://github.com/mcguenther/Glimmer/issues/28) | Delivers the first Cabinet search, loans and compact echo. #42 builds on it and later moves the monocle to the second search. |
+| [#29](https://github.com/mcguenther/Glimmer/issues/29), [#18](https://github.com/mcguenther/Glimmer/issues/18) | In #29, the lens would require calibration. The Core letter and other Act II evidence stay reserved. |
 | [#35](https://github.com/mcguenther/Glimmer/issues/35) | The right place to approve any new Register lines. |
 
 **Authoring IDs for #13 and #14**
@@ -309,8 +233,8 @@ Drafts for owner review, not filed as issues. All stay in the preview: no `main`
 | Room change and second search | `stillgrund.expansion.cabinet-resonance` | Planned. `stillgrund.cabinet.resonance` is a proposed new search ID. |
 | Longer Cabinet catalogue | `stillgrund.expansion.cabinet-catalogue` | Planned. Competes for the same spare targets. |
 | Larger Core search | `stillgrund.expansion.core-search` | Planned |
-| Picture layer | None yet | Planned. Show "no asset" until ticket D delivers one. |
+| Picture layer | None yet | Planned. Show "no asset" until #44 delivers one. |
 
 A concept stays **planned** until its search exists in the game data. It becomes **implemented** then, and **verified** only when a recorded legal run has passed through it. The Workbench should derive the last two from game data and traces, not from a hand-set label.
 
-**Conflict to resolve:** the [story flow](STILLGRUND-STORY-FLOW.md#7-rooms-as-changing-places-not-new-levels) currently plans "no extra full-room search" for the Cabinet. This proposal adds a short optional one. The owner chose the second search, so the story owner should update that line. The requirements document also needs the clarified wording from decision 2.
+**Conflict to resolve:** the [story flow](STILLGRUND-STORY-FLOW.md#7-rooms-as-changing-places-not-new-levels) currently plans "no extra full-room search" for the Cabinet. The owner chose a required second search, so the story documents need updating before #42 starts. The requirements document also needs the clarified wording from decision 3.
