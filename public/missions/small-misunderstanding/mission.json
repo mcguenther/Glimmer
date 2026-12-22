@@ -110,7 +110,8 @@
         "cabinet-enter.ship-collection",
         "cabinet-enter.pip-order",
         "cabinet-enter.ship-only-scanner",
-        "cabinet-enter.pip-best"
+        "cabinet-enter.pip-best",
+        "cabinet.clue-suspects"
       ]
     },
     "cabinet-leave": {
@@ -129,7 +130,8 @@
         "arboretum-enter.pip-goat",
         "arboretum-enter.ship-intended",
         "arboretum-enter.pip-asked",
-        "arboretum-enter.ship-understanding"
+        "arboretum-enter.ship-understanding",
+        "arboretum.clue-suspects"
       ]
     },
     "arboretum-leave": {
@@ -154,6 +156,7 @@
       "background": "rooms/workshop/scene-1376.webp",
       "lines": [
         "workshop-leave.ship-coil",
+        "workshop.clue-suspects",
         "workshop-leave.pip-signature",
         "workshop-leave.ship-shim",
         "workshop-leave.pip-quiet"
@@ -173,6 +176,7 @@
     "observation-deck-leave": {
       "background": "rooms/observation-deck/scene-1376.webp",
       "lines": [
+        "observation-deck.clue-suspects",
         "observation-deck-leave.pip-draft",
         "observation-deck-leave.pip-know",
         "observation-deck-leave.ship-core",
@@ -186,6 +190,7 @@
         "core-enter.pip-hum",
         "core-enter.ship-warming",
         "core-enter.pip-keepsakes",
+        "core.clue-suspects",
         "core-enter.voice-look",
         "core-enter.ship-ring"
       ]

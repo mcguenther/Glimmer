@@ -30,7 +30,9 @@ sorry cards, the wobble, the speech drafts.
 | `core` (10, tuning) | `tuning-fork`, `door-shim` / Pip has guessed the culprit | `door-shim` on `core-door` frees `mounting-ring`; `tuning-fork` on `song-console`; confession |
 | **Mission ends with** | all five rooms done | inventory empty, lens whole, epilogue, rooms replayable |
 
-The `*.clue-*`, `shard.*` and `*.minigame-*` lines exist in the text and audio, but the shipped game never
+**Pip's suspect list** (`*.clue-suspects`, one entry per room, in the scenes before or after a search, never during
+it): someone with a moustache, the goat, the cleaning swarm, the player (crossed out), the unnamed last one.
+The other `*.clue-*` lines, `shard.*` and `*.minigame-*` exist in the text and audio, but the shipped game never
 plays them.
 
 ## B. Stillgrund adventure (in development)
@@ -79,7 +81,8 @@ sealed diary; the ship reads it by choice and reconnects.
 
 ## Unclear
 
-- Shipped text: the lens has "five pieces", but after crystal, bezel, coil, prism and ring the ship adds a
-  keynote. `core-leave.pip-goat` also recalls a suspect list that is never played.
+- Lens: the owner decided on five pieces (arc, crystal, coil, prism, ring). The keynote belongs with the lens but
+  is not a piece of it. `epilogue.ship-keynote` still says "the last part" until a new wording is recorded.
+- Act I draft: `stillgrund.workshop.pip-goat` crosses the goat off a list that the draft never sets up.
 - The preview opens with Stillgrund and ends with the shipped Hush finale.
 - `mission.json` calls the ship "she"; the character cards use "it".
