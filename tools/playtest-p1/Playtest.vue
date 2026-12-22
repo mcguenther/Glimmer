@@ -70,15 +70,18 @@
                 </template>
               </div>
               <button v-else class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button"
-                :style="paintedDoor(id)?.style" :inert="conversing || null" @click="session.store.visit(id)">
-                <DoorShape v-if="paintedDoor(id)" :place="paintedDoor(id)" :resonating="echoPending && id === session.echo.room" />
-                <span class="door-sign" :style="paintedDoor(id)?.sign">{{ text.rooms[id] }}</span>
+                :style="paintedDoor(id).style" :inert="conversing || null" @click="session.store.visit(id)">
+                <DoorShape :place="paintedDoor(id)" :resonating="echoPending && id === session.echo.room" />
+                <span class="door-sign" :style="paintedDoor(id).sign">{{ text.rooms[id] }}</span>
               </button>
             </template>
-            <button v-if="upper && hasPrism" type="button" class="hatch" :inert="conversing || null" @click="session.store.visit(session.circuit.room)">
-              <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
+            <button v-if="upper && hasPrism" type="button" class="hatch" :aria-label="text.rooms[session.circuit.room]" :style="hatch.style"
+              :inert="conversing || null" @click="session.store.visit(session.circuit.room)">
+              <DoorShape :place="hatch" />
+              <span class="door-sign" :style="hatch.sign">{{ text.rooms[session.circuit.room] }}</span>
             </button>
-            <button v-if="memoryFound" class="lift" :class="{ painted: !upper }" type="button" :inert="conversing || null" @click="takeLift()">
+            <span v-else-if="upper" class="hatch is-off" aria-hidden="true" :style="hatch.style"><DoorShape :place="hatch" /></span>
+            <button v-if="memoryFound" class="lift" :class="{ upstairs: upper }" type="button" :inert="conversing || null" @click="takeLift()">
               <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
               <span>{{ upper ? ui.down : ui.up }}</span>
             </button>
@@ -145,14 +148,14 @@
 <script>
 import CorridorScene from './CorridorScene.vue';
 import DoorShape from './DoorShape.vue';
-import { doors } from './corridor/places.js';
+import { doors, hatch, upperDoors } from './corridor/places.js';
 import ArrivalScene from './ArrivalScene.vue';
 import { cell, corridor, scanner, vestibule } from './arrival.js';
 import { dialogueUi } from './dialogues.js';
 import PanelFrame from './PanelFrame.vue';
 import RoomDialogue from './RoomDialogue.vue';
 import SceneDialogue from './SceneDialogue.vue';
-import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw, Wrench } from 'lucide-vue-next';
+import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import lens from './resonance-lens.svg';
 import installedFork from './installed-fork.svg';
@@ -186,7 +189,7 @@ function savedConversations(value) {
 
 export default {
   name: 'Playtest',
-  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown, Wrench },
+  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown },
   provide() { return { playtest: this }; },
   data() {
     return {
@@ -220,6 +223,7 @@ export default {
     } catch { this.invalid = revision; }
   },
   computed: {
+    hatch: () => hatch,
     arrival() { return this.session.store.state.save.arrival; },
     arrivalUi() { return fixture.arrival.ui[this.lang]; },
     story() { return Boolean(this.arrival); },
@@ -327,8 +331,8 @@ export default {
     recordCue(cue) {
       if (recording) emit({ type: 'cue', ...cue });
     },
-    /** Outline and name plate of a door in the painted lower corridor; the drawn upper one has none. */
-    paintedDoor(id) { return this.upper ? null : doors[this.roomIds.indexOf(id)]; },
+    /** Outline and name plate of a door in the painting. */
+    paintedDoor(id) { return (this.upper ? upperDoors : doors)[this.roomIds.indexOf(id)]; },
     takeLift() {
       this.session.store.state.upper = !this.upper;
       this.recordCue({ action: 'lift', room: null, to: this.upper ? 'upper' : 'lower' });
@@ -525,33 +529,18 @@ export default {
 
 <style scoped>
 .launch { background: linear-gradient(#071a24a8, #071a24d9), url('./corridor.svg') center / cover; }
-.hatch {
-  position: absolute; left: 50%; top: 21%; transform: translateX(-50%); width: 21%;
-  display: grid; justify-items: center; gap: .3em; padding: 1em .45em;
-  background: linear-gradient(160deg,#36575c,#102632); color: #ffe4a1;
-  border: .22em double #e6bc76; border-radius: 2em 2em .6em .6em;
-  box-shadow: inset 0 0 1em #091521, 0 0 1.4em #ffcf7855;
-  font-size: 1.35cqw; font-weight: bold; cursor: pointer;
-}
-.hatch svg { width: 2em; height: 2em; }
-.hatch:hover, .hatch:focus-visible { box-shadow: 0 0 1.5em #ffcf78; }
+/* The painted lift itself is the button; its label hangs below it. */
 .lift {
-  position: absolute; top: 46%; left: 50%; transform: translateX(-50%);
-  display: grid; justify-items: center; padding: .6em 1.1em; gap: .25em;
-  color: #ffe2a6; font-size: 1.45cqw; font-weight: bold; cursor: pointer;
-  border: .14em solid #d5a866; border-radius: .8em; background: linear-gradient(#214047,#081d29);
-  box-shadow: 0 .35em .6em #08151799, inset 0 0 0 .2em #081517;
+  position: absolute; top: 24%; left: 46.2%; width: 8.4%; height: 26.4%; transform: translateX(-50%);
+  font-size: 1.45cqw; cursor: pointer; border: 2px solid transparent; border-radius: .8em;
 }
-.lift svg { width: 2em; height: 2em; color: #96f6dd; }
-.lift:hover, .lift:focus-visible { box-shadow: 0 0 1.2em #96f6dd; }
-/* In the painted corridor the lift itself is the button; its label hangs below it. */
-.lift.painted {
-  top: 24%; left: 46.2%; width: 8.4%; height: 26.4%; padding: 0; align-items: end; justify-content: center;
-  border: 2px solid transparent; background: none; box-shadow: none;
+.lift.upstairs { top: 50.4%; left: 40.4%; width: 7.2%; height: 20.2%; }
+.lift:hover, .lift:focus-visible { border-color: #ffdc97; background: #ffe2a01f; outline: none; }
+.lift svg {
+  position: absolute; top: 46%; left: 50%; width: 2em; height: 2em; transform: translate(-50%, -50%);
+  color: #96f6dd; filter: drop-shadow(0 0 .3em #06201f);
 }
-.lift.painted:hover, .lift.painted:focus-visible { border-color: #ffdc97; background: #ffe2a01f; box-shadow: none; outline: none; }
-.lift.painted svg { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); filter: drop-shadow(0 0 .3em #06201f); }
-.lift.painted span, .lift-locked {
+.lift span, .lift-locked {
   position: absolute; left: 50%; top: calc(100% + .45em); transform: translateX(-50%); width: max-content;
   padding: .3em .65em; color: #ffe2a6; background: #112833f2; border: 1px solid #ccac7a; border-radius: .55em;
   font-size: clamp(.74rem, 1.4cqw, 1rem); font-weight: 700; line-height: 1.15;
