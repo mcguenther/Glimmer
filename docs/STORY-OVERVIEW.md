@@ -81,6 +81,8 @@ sealed diary; the ship reads it by choice and reconnects.
 
 ## Unclear
 
+- The owner has since moved Pip's `monocle` from Register's first loan to a second, required `cabinet` search after
+  the sound calibration ([decisions](EXPANDED-SEARCHES.md)). The table above still follows the Act I revision.
 - Lens: the owner decided on five pieces (arc, crystal, coil, prism, ring). The keynote belongs with the lens but
   is not a piece of it. `epilogue.ship-keynote` still says "the last part" until a new wording is recorded.
 - Act I draft: `stillgrund.workshop.pip-goat` crosses the goat off a list that the draft never sets up.
