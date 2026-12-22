@@ -168,7 +168,7 @@ test.describe('landscape touch in German', () => {
     await expect(page.getByText('Finde die Klangkonsole im Kern.')).toBeVisible();
     await enter(page, 'Kuriositätenkabinett');
     await hear('cabinet.first-visit');
-    await page.locator('.memory-replay').tap();
+    await openList(page);
     await expectRoomInsideViewport(page);
     await page.setViewportSize({ width: 960, height: 720 });
     await expectRoomInsideViewport(page);

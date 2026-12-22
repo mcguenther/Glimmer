@@ -153,6 +153,14 @@ export async function repairLift(page, { lang = 'en', input = 'click', unlock = 
 
 /** Open Register's list from the bar. */
 export async function openList(page) {
+  // The longest word of the label keeps a margin inside the button.
+  expect(await page.locator('.memory-replay').evaluate((button) => {
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    const text = range.getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    return Math.min(text.left - box.left, box.right - text.right);
+  })).toBeGreaterThan(5);
   await page.locator('.memory-replay').click();
   await expect(page.locator('.finds')).toBeVisible();
 }

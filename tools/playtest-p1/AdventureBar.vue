@@ -219,7 +219,7 @@ export default {
   box-shadow: 0 .4em 2em #04111baa; pointer-events: none; text-align: center;
 }
 .memory-replay {
-  position: absolute; right: 0; width: 8rem; font-size: .9em; line-height: 1.2;
+  position: absolute; right: 0; width: 10rem; font-size: .9em; line-height: 1.2;
   display: flex; align-items: center; gap: .6em; align-self: center; padding: 1em;
   color: #ffda92; background: #10232e; border: 1px solid #bc965c; border-radius: .65em; cursor: pointer;
 }
