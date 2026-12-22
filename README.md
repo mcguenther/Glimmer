@@ -24,6 +24,7 @@ Every push to `main` is tested and deployed to GitHub Pages (`.github/workflows/
 
 - [docs/DESIGN.md](docs/DESIGN.md): engine vs. mission content, hint helper, devices, theming, assets
 - [docs/STRUCTURE.md](docs/STRUCTURE.md): folder structure, naming rules, content checks
+- [docs/STORY-OVERVIEW.md](docs/STORY-OVERVIEW.md): plot, cast and room-by-room state of the mission and the adventure
 - [docs/LEARNINGS.md](docs/LEARNINGS.md): current findings on images, masks, voices and music
 - [tools/README.md](tools/README.md): asset generation scripts
 
