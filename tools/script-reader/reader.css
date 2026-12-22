@@ -76,7 +76,7 @@ h2, .room { font: 480 2.35rem/1.2 var(--serif); letter-spacing: -.035em; margin-
 .line-meta { float: left; width: 7rem; margin-left: -8rem; text-align: right; line-height: 1.3; padding-top: .28rem; }
 .speaker { font-size: .8rem; font-weight: 780; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); overflow-wrap: anywhere; }
 .speaker-ship { color: #116959; }
-.speaker-visitor { color: var(--gold); }
+.speaker-visitor, .speaker-player { color: var(--gold); }
 .repetition { color: var(--muted); font-size: .78rem; }
 .words { font: 1.21rem/1.48 Georgia, serif; cursor: text; }
 .line:hover, .line:focus-within { background-color: #f3f2ed; }
@@ -176,3 +176,64 @@ button:disabled { opacity: .6; cursor: default; }
 /* Only parameterised lines need a separate resolved preview while editing. */
 .line[data-parameters="{}"]:has(.editor[open]:not([hidden])) .words { display: none; }
 #other-dialogue .speaker-visitor::before { content: '↳ '; }
+
+/* Switch between the implemented game and the planned draft. */
+.views { display: flex; gap: .2rem; font-size: .88rem; font-weight: 690; }
+.views a { padding: .4rem .7rem; border-radius: .35rem; text-decoration: none; white-space: nowrap; }
+.views [aria-current] { background: var(--wash); }
+[hidden] { display: none !important; }
+
+/* The planned draft is visibly different from the implemented script. */
+.planned { --paper: #fffaf0; --accent: #885000; --wash: #fbeccb; --rule: #e6d9bd; }
+.planned .masthead { border-bottom: 3px dashed #c9902f; }
+.planned .rail { background: #f8f0dc; }
+.planned .line:hover, .planned .line:focus-within { background-color: #f8f0dc; }
+.planned-badge, .planned-notice { border: 2px dashed #b57916; border-radius: .5rem; background: var(--wash); padding: .5rem .75rem; }
+.planned-badge { font-weight: 780; color: var(--accent); margin-bottom: .7rem; }
+.planned-notice { margin-bottom: .8rem; }
+.planned .contents a[hidden] { display: none; }
+.scope-switch { display: flex; gap: .3rem; margin-bottom: .7rem; }
+.scope-switch [aria-pressed="true"] { background: var(--accent); color: white; }
+.intro ul { margin: .25rem 0 .8rem; padding-inline-start: 1.25rem; }
+.scope-summary, .item-index, .search, .conversation, .hints {
+  border: 1px solid var(--rule); border-radius: .5rem; background: #fff; padding: .8rem 1rem; margin-block: 1rem;
+}
+h4 { margin: 0 0 .35rem; font: 640 1.15rem/1.3 var(--serif); }
+.item-index dt { font-weight: 700; margin-top: .8rem; }
+.item-index dd ul { margin: .2rem 0; font-size: .9rem; }
+.scene { margin-top: 2.5rem; }
+.scene .room { margin: 0 0 .3rem; }
+.event { margin-block: 1.1rem; border-top: 1px solid var(--rule); padding-top: .7rem; }
+.when { font-size: .93rem; margin-bottom: .3rem; }
+.effect, .next { font-size: .93rem; margin-top: .3rem; color: var(--muted); }
+.grant { margin: .4rem 0 .4rem 8.5rem; padding: .35rem .7rem; border-left: 4px solid #116959; background: #e5f2ee; }
+.targets { columns: 2; margin: .4rem 0 .7rem; padding-inline-start: 1.25rem; }
+.options { padding-inline-start: 1.4rem; margin: .5rem 0 0; }
+.options > li { margin-bottom: 1rem; }
+.options > li::marker { font-weight: 800; color: var(--accent); }
+.response { margin-left: 1rem; border-left: 3px solid var(--rule); }
+.status { display: inline-block; font-size: .75rem; font-weight: 750; border-radius: .25rem; padding: 0 .4rem; }
+.status.built { background: #e5f2ee; color: #116959; }
+.status.differs { background: #fde3dc; color: #93331a; }
+.game-text { font-size: .88rem; color: var(--muted); }
+.pending { border-left: 5px solid #b23b1e; background: #fde9e3; padding: .6rem .85rem; margin-block: .7rem; font-size: .95rem; }
+.idea { margin-block: .6rem; font-size: .93rem; }
+.concept { border: 1px dashed var(--muted); padding: .5rem .75rem; margin-block: .5rem; }
+.problem, .problems { border: 2px solid #b23b1e; border-radius: .35rem; background: #fde9e3; padding: .4rem .75rem; margin-block: .5rem; }
+.unknown, .problems pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
+.approval fieldset { margin-top: .8rem; border: 2px solid var(--accent); border-radius: .5rem; padding: .8rem 1rem; }
+.approval label { display: block; margin-block: .35rem; }
+.approval input[type="radio"] { width: auto; margin-right: .4rem; }
+.approval textarea { display: block; width: 100%; border: 1px solid var(--muted); border-radius: .25rem; background: #fff; padding: .5rem; }
+@media (max-width: 70rem) {
+  .page-title { display: none; }
+  .views { margin-left: auto; }
+}
+@media (max-width: 52rem) {
+  .views { font-size: .75rem; }
+  .views a { padding: .3rem .4rem; white-space: normal; line-height: 1.2; }
+}
+@media (max-width: 40rem) {
+  .grant { margin-left: 0; }
+  .targets { columns: 1; }
+}

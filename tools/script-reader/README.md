@@ -15,6 +15,27 @@ condensed into stage directions. Other dialogue shows the remaining catalogue ID
 with their triggers, including isolated speaker examples and player replies. Missing line IDs
 or translations produce a diagnostic with the source location.
 
+## Read and revise the planned draft (#35)
+
+The header switches between **Im Spiel** (the implemented game, described above) and
+**Entwurf Akt I** at <http://localhost:4402/draft.html>. The draft page is German only and reads
+the [editorial draft](../../docs/stillgrund-script/act-i.de.json). It is planning content, not a
+validated playthrough. Scene order is a reading order. Conditions, outcomes and staging notes are
+shown in their authored English. Lines which the game already has are marked, with the game's
+wording where the two differ. Unknown fields and references without a target are listed at the top.
+
+**Nur #28** narrows the page to Cabinet, lift, Core and upper corridor (also `draft.html?scope=28`).
+The scope, its short orientation and owner decisions which the draft text does not yet reflect live
+in [reviewNotes.json](reviewNotes.json). Remove a pending note once the draft has been revised.
+
+Editing works as on the game page, for German only, with its own tab drafts. **Lokal speichern**
+writes to the draft file and leaves the game unchanged. An export carries `"source": "act-i-draft"`,
+and the same apply script validates it against the draft. The download is named
+`glimmer-draft-REVISION.json`.
+
+Approval is explicit. Under **Freigabe #28** choose a verdict, add notes, copy the text and post it
+on the issue. Reading, editing or saving records no approval.
+
 ## Review the reading layout (#34)
 
 Compare the German opening at 1280 × 720 with dev base `785809c7cb15ea3fae740a1b699b3aee508ece45`.
@@ -108,7 +129,7 @@ export workflow. Reading and Browser Find work with JavaScript disabled.
 Editing uses browser JavaScript and tab-scoped storage on the reader's separate origin.
 The reader has no service worker, and the normal Astro build uses a separate output directory.
 
-Run `npm test -- tests/content/scriptReader.test.js tests/content/dialogueEdits.test.js`, then
+Run `npm test -- tests/content/scriptReader.test.js tests/content/scriptDraft.test.js tests/content/dialogueEdits.test.js`, then
 build the normal site with `npm run build` and run `npm run test:e2e -- tests/e2e/script-reader.spec.js`.
 The tests cover repeat and placeholder handling, bilingual drafts, discard and export,
 dry run and application, local browser saves and failures in a temporary checkout, and

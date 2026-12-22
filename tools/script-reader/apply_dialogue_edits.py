@@ -17,6 +17,8 @@ from tempfile import NamedTemporaryFile
 ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDER = re.compile(r"\{([A-Za-z0-9_]+)\}")
 INVALID_TEXT = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]")
+# Exports from the planned draft name it. Without "source" they target the game catalogue.
+DRAFT = "act-i-draft"
 
 
 def command(*args):
@@ -43,18 +45,19 @@ def unique_keys(pairs):
 def read_export(path, revision):
     contents = sys.stdin.buffer.read().decode("utf-8") if path == Path("-") else path.read_text(encoding="utf-8")
     batch = json.loads(contents, object_pairs_hook=unique_keys)
-    if (not isinstance(batch, dict) or set(batch) != {"version", "revision", "changes"}
+    if (not isinstance(batch, dict) or set(batch) - {"source"} != {"version", "revision", "changes"}
+            or batch.get("source", DRAFT) != DRAFT
             or type(batch["version"]) is not int or batch["version"] != 1):
         raise ValueError("expected a version 1 script reader export")
     if batch["revision"] != revision:
         raise ValueError(f"incompatible source revision {batch['revision']!r}; checkout HEAD is {revision}")
     if not isinstance(batch["changes"], list) or not batch["changes"]:
         raise ValueError("the export must contain at least one change")
-    return batch["changes"]
+    return batch["changes"], batch.get("source")
 
 
-def plan_changes(changes):
-    catalogue = json.loads(command("node", "tools/script-reader/locateDialogueEdits.js"))
+def plan_changes(changes, source=None):
+    catalogue = json.loads(command("node", "tools/script-reader/locateDialogueEdits.js", *([source] if source else [])))
     sources = {path: source.encode("utf-8") for path, source in catalogue["sources"].items()}
     targets = defaultdict(list)
     locations = Counter()
@@ -184,14 +187,15 @@ def main():
     args = parser.parse_args()
     try:
         revision = head_revision()
-        changes = read_export(args.export, revision)
-        plan, languages = plan_changes(changes)
+        changes, source = read_export(args.export, revision)
+        plan, languages = plan_changes(changes, source)
         if not args.quiet:
             print_diff(plan)
         if args.apply:
             apply(plan, revision)
         if not args.quiet:
-            for line_id, updated in sorted(languages.items()):
+            # The planned draft is German only during editorial review.
+            for line_id, updated in sorted(languages.items() if source != DRAFT else []):
                 review = {"de", "en"} - updated
                 if review:
                     print(f"Translation review: {line_id}, revised {', '.join(updated)}, review {', '.join(review)}")

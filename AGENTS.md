@@ -44,7 +44,22 @@ relevant guides. More specific guidance applies within its directory.
   `tests/e2e/` and inspect screenshots. Keep scratch output outside the checkout.
 - Hand off the exact revision, changes, checks, remaining risks and next decision.
   Distinguish technical checks from actual human feedback.
-- Report to the owner in plain, complete German sentences: what was done, what is still open
-  and what the owner needs to decide. Explain ticket numbers and technical terms.
-- For every visible change show the owner before and after screenshots, or pictures of what
-  is new. Keep them outside Git.
+
+## Owner briefing
+
+End every substantial piece of work, and every status answer, with a briefing for the owner in
+German. Use natural, complete sentences rather than clipped notes. Say in words what each ticket
+is about; a number alone is not enough. Explain technical terms. Use these sections and leave
+out any that would be empty, except the last:
+
+1. **Was passiert ist:** the results and what they mean for the game, including failed checks.
+2. **Was gerade läuft:** work in progress, and who or what is doing it.
+3. **Was du jetzt tun kannst:** tickets that could start now if there is budget to spare. For
+   each, give the benefit, what it needs (such as a local session) and a suitable model.
+4. **Was danach kommt:** the next steps in order, and what each one waits for.
+5. **Offene Entscheidungen:** each question with its consequences and a recommendation. If there
+   are none, say so.
+
+For every visible change, show before and after screenshots or pictures of what is new. Keep them
+outside Git. Workers who report to a coordinator supply the facts and pictures; the coordinator
+writes the briefing.
