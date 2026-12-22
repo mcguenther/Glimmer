@@ -17,7 +17,7 @@
     <button v-if="view.room.resonance && playtest.memoryFound" type="button" class="memory-replay"
       @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
     <button v-else-if="inWorkshop && circuit?.result" class="memory-replay" @click="finale"><Music2 />{{ ui.replayEnd }}</button>
-    <ItemList v-else-if="showList" :class="{ dense: view.listItems.length > 4 }" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
+    <ItemList v-else-if="showList" :class="{ dense: orders.length > 4 }" ref="list" class="finds" :items="orders" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <template #inventory>
       <ToolCase ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
@@ -38,6 +38,10 @@ import TuningConsole from './TuningConsole.vue';
 import { Music2 } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
 import ToolCase from './ToolCase.vue';
+import { openOrders } from '../../src/engine/progress.js';
+
+/** Search orders shown at once; the rest of a longer search waits its turn. */
+const OPEN_ORDERS = 6;
 
 export default {
   name: 'AdventureBar',
@@ -85,6 +89,10 @@ export default {
       return (this.showList ? ' · ' + this.foundCount + '/' + this.view.listItems.length : '');
     },
     foundCount() { return this.view.listItems.filter(item => item.found).length; },
+    orders() {
+      const items = new Map(this.view.listItems.map((item, index) => [item.id, { ...item, next: index >= OPEN_ORDERS }]));
+      return openOrders([...items.keys()], this.view.found, OPEN_ORDERS).map(id => items.get(id));
+    },
     inWorkshop() { return this.view.room.id === this.game.roomSession.circuit.room; },
     circuit() { return this.view.store.state.save.circuit; },
     showList() {
@@ -224,16 +232,22 @@ export default {
 .finds { flex: 2; max-width: 47rem; min-height: 0; }
 .finds :deep(button) {
   border-radius: .65em; color: #f9f2da; background: #10232e;
-  border: 1px solid #587376; min-height: 3.2em; cursor: pointer;
+  border: 1px solid #587376; min-height: max(3.2em, 44px); cursor: pointer;
 }
 .finds :deep(button[aria-pressed=true]), .finds :deep(button:hover) { border-color: #f6c46f; }
 .finds :deep(button:disabled) { color: #b7cecc; border-color: transparent; background: #0c2129; cursor: default; }
 .finds.dense {
-  flex: 3; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  flex: 3; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 .dense :deep(button) { height: 100%; padding-inline: .25em; }
 @media (max-width: 1150px) {
   .dense :deep(button:disabled img) { display: none; }
+}
+/* A new order appears once the found object has landed in its slot. */
+.finds :deep(.next-order) { animation: next-order .35s .85s ease-out both; }
+@keyframes next-order { from { opacity: 0; transform: translateY(.4em); } }
+@media (prefers-reduced-motion: reduce) {
+  .finds :deep(.next-order) { animation: none; }
 }
 </style>

@@ -18,7 +18,12 @@
       "items": [
         "prototype-wing",
         "folded-map",
-        "origami-star"
+        "origami-star",
+        "toy-rocket",
+        "polishing-cloth",
+        "beach-pebble",
+        "childs-drawing",
+        "old-name-plate"
       ],
       "interactions": [
         "song-console"
@@ -85,7 +90,7 @@
       "back": "To corridor",
       "hall": "Ship corridor",
       "intro": "Find the song console in the Core.",
-      "search": "Clear the three objects off the cover.",
+      "search": "Tidy up the loose things to free the cover.",
       "blocked": "The cover is stuck. Clear the items on the list first.",
       "uncovered": "Inspect the uncovered console.",
       "cabinet": "Find the three objects.",
@@ -136,7 +141,7 @@
       "echoCue": "Find the winding key.",
       "replay": "Replay memory",
       "entryText": {
-        "search": "Three loose things are jamming the cover. Help me tidy up?",
+        "search": "Loose things are jamming the cover. Help me tidy up?",
         "echoCue": "The winding key is vibrating in time with the song. Can you find it?",
         "use": "We already have the fork! Look in the case and try it on the console.",
         "cleared": "The cover is open! Inspect the uncovered console.",
@@ -214,7 +219,7 @@
       "back": "Zum Flur",
       "hall": "Schiffsflur",
       "intro": "Finde die Liedkonsole im Kern.",
-      "search": "Räume die drei Teile von der Klappe.",
+      "search": "Räume die losen Teile weg, damit die Klappe aufgeht.",
       "blocked": "Die Klappe klemmt noch. Räume zuerst die Teile auf der Liste weg.",
       "uncovered": "Untersuche die freigelegte Konsole.",
       "cabinet": "Finde die drei Gegenstände.",
@@ -265,7 +270,7 @@
       "echoCue": "Finde den Aufziehschlüssel.",
       "replay": "Erinnerung anhören",
       "entryText": {
-        "search": "Drei lose Teile blockieren die Klappe. Hilfst du mir beim Aufräumen?",
+        "search": "Lose Teile blockieren die Klappe. Hilfst du mir beim Aufräumen?",
         "echoCue": "Der Aufziehschlüssel schwingt im Takt des Liedes. Wo steckt er?",
         "use": "Die Stimmgabel haben wir schon! Schau im Koffer nach und probier sie an der Konsole aus.",
         "cleared": "Die Klappe ist offen! Untersuche die freigelegte Konsole.",

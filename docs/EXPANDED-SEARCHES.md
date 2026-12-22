@@ -22,6 +22,7 @@ The compact echo that exists today (one winding key) remains the fallback at eve
 | 5 | The Core search grows from 3 to 8 targets if possible. |
 | 6 | Pip's monocle is the reward of the second search. Another painted object, `chess-knight`, takes its place in the first catalogue. |
 | 7 | Codex is tested on the lower corridor: at most three drafts, then owner review. |
+| 8 | A search need not show every target at once. The preview lists six orders and each find brings the next one ([#41](https://github.com/mcguenther/Glimmer/issues/41)). This replaces recommendation 2 and the rejection of one list revealed in waves, below. A target which is not listed yet still counts when found. |
 
 ### Still open
 

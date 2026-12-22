@@ -17,6 +17,8 @@ Never replace one of these with a different idea; ask first.
 - Never black bands, on any screen: space the picture cannot cover shows a blurred extension of it
   (room and map: room-layout.spec.js).
 - Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
+- Adventure preview only: a search need not list everything at once, so its size does not limit the choice of
+  objects. Six orders are open; each find brings the next one (p1-orders.spec.js).
 
 ## Dialogue
 - Everyone who speaks uses the same card, always at the bottom centre of the picture: round symbol, name, words.

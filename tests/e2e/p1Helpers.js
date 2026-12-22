@@ -11,6 +11,9 @@ export const garden = readRoom('arboretum');
 export const deck = readRoom('observation-deck');
 export const workshop = readRoom('workshop');
 export const cabinet = readRoom('cabinet');
+/** The preview's Core search, in the order the list offers it. */
+export const coreTargets = ['prototype-wing', 'folded-map', 'origami-star', 'toy-rocket',
+  'polishing-cloth', 'beach-pebble', 'childs-drawing', 'old-name-plate'];
 export const consoleBox = core.interactions.find((spot) => spot.id === 'song-console').bbox;
 export const light = (page) => page.locator('.glimmer-light');
 export const patch = (page, id) => page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`);

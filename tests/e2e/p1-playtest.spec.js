@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { MISSION } from './helpers.js';
-import { consoleBox, light, patch, forkButton, toolCase, carryOutside, selectFork, assembleLens, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';
+import { consoleBox, light, patch, forkButton, toolCase, carryOutside, selectFork, assembleLens, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport, coreTargets } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -39,6 +39,9 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await clickItem(page, 'origami-star');
   await expect(page.locator('.glimmer-shutter')).toBeVisible();
   await clickItem(page, 'folded-map');
+  for (const id of ['toy-rocket', 'polishing-cloth', 'beach-pebble', 'childs-drawing']) await clickItem(page, id);
+  await expect(page.locator('.glimmer-shutter')).toBeVisible();
+  await clickItem(page, 'old-name-plate');
   await expect(page.locator('.glimmer-uncovered')).toBeVisible();
   await expect(page.locator('.glimmer-subs')).toContainText('Inspect the uncovered console');
   await expect(page.locator('.leave-area')).toHaveCount(0);
@@ -196,7 +199,7 @@ test.describe('landscape touch in German', () => {
     await startSearch(page);
     await expect(toolCase(page)).not.toHaveClass(/has-selection/);
     await expect(light(page)).toHaveCount(0);
-    for (const id of ['folded-map', 'prototype-wing', 'origami-star']) await clickItem(page, id, true);
+    for (const id of coreTargets) await clickItem(page, id, true);
     await expect(page.locator('.glimmer-uncovered')).toBeVisible();
     await expect(page.locator('.glimmer-subs')).toContainText('Untersuche die freigelegte Konsole');
     await clickSpot(page, consoleBox, true);
@@ -275,8 +278,8 @@ test('entry dialogue leaves a short task and only repeats on a fresh run', async
   await expect(speech).toContainText('My heart');
   await expect(objective).toHaveText('Inspect the cover.');
   await startSearch(page);
-  await expect(speech).toContainText('Three loose things');
-  await expect(objective).toHaveText('Clear the three objects off the cover.');
+  await expect(speech).toContainText('Loose things');
+  await expect(objective).toHaveText('Tidy up the loose things to free the cover.');
   await leave(page);
   await start(page, 'Start fresh');
   await enter(page, 'Cabinet of Curiosities');

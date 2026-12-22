@@ -59,7 +59,9 @@ test('upper deck with every find, persistent light and a prism for the workshop'
   await page.setViewportSize({ width: 960, height: 720 });
   await enter(page, 'Arboretum');
   await expect(page.locator('.glimmer-subs')).toContainText('lantern bloom');
-  await expect(page.locator('.finds button')).toHaveCount(count);
+  // Six of the ten orders are open at once.
+  await expect(page.locator('.finds button')).toHaveCount(6);
+  await expect(page.locator('.guide')).toContainText(`0/${count}`);
   const targets = garden.items.filter(item => item.id !== 'seed-crystal').slice(0, count);
   for (const { id } of targets) await clickItem(page, id);
   await expect(page.locator('.case-count')).toHaveText('2');
