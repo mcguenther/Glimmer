@@ -53,7 +53,7 @@ test('replies appear by themselves after each line, are used up, and the farewel
   await expectReplies(page, [], 'en', dialogues.door.farewell.en);
   await page.keyboard.press('1');
   await expect(overlay(page)).toHaveCount(0);
-  await expect(page.locator('.open-passage')).toHaveCSS('clip-path', 'inset(0px)');
+  await expect(page.locator('.open-passage')).toHaveCSS('opacity', '1');
 
   // Addressed again, she greets briefly and stays where the conversation ended; the doorway leads on.
   await tick(page);
@@ -306,7 +306,11 @@ test.describe('landscape touch', () => {
     // Taps on the tool case and the corridor's other door do nothing while she talks.
     await expectHeld(page, true);
     await page.locator('.tool-case').tap({ force: true });
-    await page.locator('.door').first().tap({ force: true });
+    // The painted door is tall and the replies cover its middle; tap the part that stays in sight.
+    const otherDoor = page.locator('.door').first();
+    const { width, height } = await otherDoor.boundingBox();
+    await otherDoor.tap({ force: true, position: { x: width / 2, y: height * .2 } });
+    await expect(replies(page)).toHaveCount(5);
     await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(page.locator('.passage')).toBeVisible();
 

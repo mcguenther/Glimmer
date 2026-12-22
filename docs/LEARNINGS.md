@@ -18,7 +18,8 @@ all in ONE edit. The diff gives the masks, the edited image is the clean backgro
 - Reject runs with marker circles or round frames and repaint.
 
 Codex (ChatGPT image generation) is being tried in
-[issue #43](https://github.com/mcguenther/Glimmer/issues/43); nothing is decided.
+[issue #43](https://github.com/mcguenther/Glimmer/issues/43); nothing is decided. The working recipe and what is
+known about hidden-object rooms: [codex.md](../tools/images/codex.md).
 
 ## Masks and export
 

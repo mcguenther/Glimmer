@@ -1,3 +1,5 @@
+import { doors } from './corridor/places.js';
+
 // UI and presentation for the isolated conversations authored in dialogues.json.
 
 export const dialogueUi = {
@@ -42,9 +44,9 @@ export const speakers = {
 
 /**
  * Named places where a speaker is addressed, per scene. Room boxes are scene pixels like room.json
- * (`bbox`); the corridor drawing uses percent (`box`). `aim` is the height of the marked spot.
+ * (`bbox`); the corridor uses percent (`box`). `aim` is the height of the marked spot.
  */
 export const anchors = {
-  hall: { 'core-door': { box: [65.125, 23.333, 22.875, 57.222], aim: .45 } },
+  hall: { 'core-door': { box: doors[1].box, aim: .45 } },
   core: { crystal: { bbox: [1230, 140, 1530, 1100], aim: .3 } },
 };

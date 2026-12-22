@@ -101,7 +101,7 @@ export async function start(page, label) {
   await expect(toolCase(page)).toHaveCSS('height', '104px');
   await expect(page.locator('.briefing')).toHaveCSS('height', '124px');
   await expect(page.locator('.passage')).toBeVisible();
-  await expect(page.locator('.passage')).toHaveCSS('background-image', /corridor.*svg/);
+  await expect(page.locator('.passage')).toHaveCSS('background-image', /corridor\/lower.*webp/);
   for (const sign of await page.locator('.door span').all()) {
     expect(await sign.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
   }
