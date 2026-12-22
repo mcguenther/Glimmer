@@ -84,7 +84,10 @@ sealed diary; the ship reads it by choice and reconnects.
 - The owner has since moved Pip's `monocle` from Register's first loan to a second, required `cabinet` search after
   the sound calibration ([decisions](EXPANDED-SEARCHES.md)). The table above still follows the Act I revision.
 - Lens: the owner decided on five pieces (arc, crystal, coil, prism, ring). The keynote belongs with the lens but
-  is not a piece of it. `epilogue.ship-keynote` still says "the last part" until a new wording is recorded.
+  is not a piece of it. `epilogue.ship-keynote` still says "the last part". Change its text and both recordings
+  together. German, chosen by the owner for now: "Dann nehmen wir die. Die Linse ist fertig, sie braucht nur noch
+  einen Ton. Meinen Grundton. Ich hatte ihn ganz nah am Herzen. Im wörtlichen Sinn." English proposal: "Then it will
+  do. The lens is finished, it only needs a note. My keynote. I kept it close to my heart. Quite literally."
 - Act I draft: `stillgrund.workshop.pip-goat` crosses the goat off a list that the draft never sets up.
 - The preview opens with Stillgrund and ends with the shipped Hush finale.
 - `mission.json` calls the ship "she"; the character cards use "it".
