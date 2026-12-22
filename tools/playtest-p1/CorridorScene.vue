@@ -1,5 +1,7 @@
 <template>
   <section class="hall" :class="{ painted: !upper }" :aria-label="label">
+    <!-- Space beside the picture glows in its edge colours, like the rooms do. -->
+    <AmbientLight v-if="!upper" :src="painting" />
     <div class="passage" :class="{ upper }">
       <span v-if="!upper" class="lift-state" :class="liftOpen ? 'is-open' : 'is-off'" aria-hidden="true"></span>
       <slot />
@@ -8,9 +10,14 @@
 </template>
 
 <script>
+import AmbientLight from '../../src/game/ui/AmbientLight.vue';
+import painting from './corridor/lower.webp';
+
 /** The lower corridor is painted (`corridor/`, see its `places.js`); the upper one is still the drawing. */
 export default {
   name: 'CorridorScene',
+  components: { AmbientLight },
+  data: () => ({ painting }),
   props: { label: { type: String, required: true }, upper: Boolean, liftOpen: Boolean },
 };
 </script>
@@ -26,12 +33,7 @@ export default {
 }
 .upper { background-blend-mode: soft-light; background-color: #427976; }
 
-/* Space beside the picture continues it out of focus, like the rooms do. */
-.painted { position: relative; overflow: hidden; background: #0d1f24; }
-.painted::before {
-  content: ''; position: absolute; inset: -4%;
-  background: url('./corridor/lower.webp') center / cover; filter: blur(22px) brightness(.55);
-}
+.painted { position: relative; overflow: hidden; background: var(--c-background); }
 .painted .passage { background: url('./corridor/lower.webp') center / 100% 100% no-repeat; }
 
 /* Box of `lift-open.webp`. Out of service the cabin is dark, otherwise its gate stands open. */

@@ -1,18 +1,12 @@
 import { test, expect } from '@playwright/test';
-import sharp from 'sharp';
-import { openRoom, saveAt } from './helpers.js';
+import { MISSION, openRoom, saveAt } from './helpers.js';
 import { start, enter } from './p1Helpers.js';
+import { colour } from './pixels.js';
 
 // Owner rule (docs/REQUIREMENTS.md): space the picture cannot cover glows in the picture's edge colours and
 // fades into the mission background, never black. The adventure preview has such space: its bar is fixed.
 const glow = (page) => page.locator('.ambient-glow');
 
-/** Mean [r, g, b] of a small screen region. */
-async function colour(page, x, y, width = 200, height = 4) {
-  const clip = { x: Math.round(x), y: Math.round(y), width, height };
-  const { channels } = await sharp(await page.screenshot({ clip })).stats();
-  return channels.slice(0, 3).map((channel) => channel.mean);
-}
 const light = ([r, g, b]) => 0.3 * r + 0.6 * g + 0.1 * b;
 const sceneBox = (page) => page.locator('.glimmer-scene').evaluate((el) => el.parentElement.getBoundingClientRect().toJSON());
 
@@ -31,7 +25,8 @@ test.describe('adventure preview', () => {
     await expect(async () => {
       const scene = await sceneBox(page);
       for (const [near, far] of [[scene.y - 12, 2], [scene.y + scene.height + 8, 1000 - 124 - 8]]) {
-        const seam = await colour(page, 400, near), edge = await colour(page, 400, far);
+        const strip = (y) => colour(page, { x: 400, y: Math.round(y), width: 200, height: 4 });
+        const seam = await strip(near), edge = await strip(far);
         expect(seam[0]).toBeGreaterThan(seam[2] + 15);
         expect(light(seam)).toBeGreaterThan(light(edge) + 10);
         expect(light(edge)).toBeGreaterThan(12);
@@ -44,7 +39,8 @@ test.describe('adventure preview', () => {
       const scene = await sceneBox(page);
       expect(scene.x).toBeGreaterThan(40);
       for (const [near, far] of [[scene.x - 8, 0], [scene.x + scene.width + 4, 1916]]) {
-        const seam = await colour(page, near, 300, 4, 300), edge = await colour(page, far, 300, 4, 300);
+        const strip = (x) => colour(page, { x: Math.round(x), y: 300, width: 4, height: 300 });
+        const seam = await strip(near), edge = await strip(far);
         expect(light(seam)).toBeGreaterThan(light(edge) + 8);
         expect(light(edge)).toBeGreaterThan(12);
       }
@@ -57,4 +53,17 @@ test('breathes slightly, and stays away when the picture fills its space', async
   await openRoom(page, saveAt(0));
   await expect(glow(page)).toBeHidden();
   await expect(glow(page)).toHaveCSS('animation-name', 'ambient-breathe');
+});
+
+test('lights the mission map in the colours of the cover', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/de/');
+  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [`glimmer:save:${MISSION}`, saveAt(1)]);
+  await page.goto('/spielen/eigentlich-nur-ein-kleines-missverstaendnis/');
+  await expect(glow(page)).toBeVisible();
+  await expect(async () => {
+    // The empty band between the introduction and the room cards: warm light on the dark blue background.
+    const [r, , b] = await colour(page, { x: 620, y: 360, width: 200, height: 40 });
+    expect(r).toBeGreaterThan(b);
+  }).toPass({ timeout: 5000 });
 });

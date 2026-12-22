@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { doors } from '../../tools/playtest-p1/corridor/places.js';
 import { leave, start } from './p1Helpers.js';
+import { colour } from './pixels.js';
 
 /** The painted lower corridor: click areas, states and labels match the picture at every window size. */
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -97,15 +98,16 @@ test('the resonating Cabinet and the running lift are recognisable without colou
   await expect(passage(page)).toHaveCSS('background-image', /lower.*webp/);
 });
 
-test('free space beside the picture continues it instead of a plain band', async ({ page }) => {
+test('free space beside the picture glows in its colours instead of a plain band', async ({ page }) => {
   await openCheckpoint(page, 'memory');
   await page.setViewportSize({ width: 2560, height: 1080 });
-  const backdrop = await page.locator('.hall').evaluate((el) => {
-    const { backgroundImage, filter } = getComputedStyle(el, '::before');
-    return { backgroundImage, filter };
-  });
-  expect(backdrop.backgroundImage).toMatch(/lower.*webp/);
-  expect(backdrop.filter).toContain('blur');
+  await expect(page.locator('.hall .ambient-glow')).toBeVisible();
+  await expect(async () => {
+    // Just left of the picture the warm colours of its edge glow.
+    const picture = await passage(page).boundingBox();
+    const [r, , b] = await colour(page, { x: Math.round(picture.x) - 8, y: 300, width: 4, height: 300 });
+    expect(r).toBeGreaterThan(b + 15);
+  }).toPass({ timeout: 5000 });
 });
 
 test('the open Core door covers exactly the painted one and its outline leads on', async ({ page }, testInfo) => {

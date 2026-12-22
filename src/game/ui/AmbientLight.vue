@@ -1,6 +1,6 @@
 <template>
   <!-- Ambient light around the picture: its edge colours glow into the mission background (REQUIREMENTS.md).
-       Decorative only. It fills its parent, which centres the picture at `width` x `height`. -->
+       Decorative only. It fills its parent, in whose middle the picture sits (rooms, corridor) or would sit (map). -->
   <div class="ambient-light pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
     <div v-show="margin" class="absolute inset-0" :style="fade('right', margin?.x, box.w)">
       <div class="absolute inset-0" :style="fade('bottom', margin?.y, box.h)">
@@ -11,6 +11,8 @@
 </template>
 
 <script>
+import { SCENE_RATIO } from '../../engine/layout.js';
+
 // Owner's choice (2026-12-22): blur 70 % and dimming 65 % of the values in the reviewed mockup.
 const BLUR = 0.035 * 0.7; // of the picture width
 const BRIGHTNESS = 1.45 - 0.4 * 0.65;
@@ -25,26 +27,35 @@ export default {
   name: 'AmbientLight',
   props: {
     src: { type: String, required: true },
-    /** Size of the picture in the middle, in px. */
-    width: { type: Number, required: true },
-    height: { type: Number, required: true },
+    /** Size of the picture in px. Without it: a 16:9 picture as large as the parent holds. */
+    width: { type: Number, default: 0 },
+    height: { type: Number, default: 0 },
+    /** For a screen without one picture: the light starts at this share of the parent, in both directions. */
+    share: { type: Number, default: 0 },
   },
   data: () => ({ box: { w: 0, h: 0 } }),
   computed: {
+    picture() {
+      const { box, share, width, height } = this;
+      if (share) return { w: box.w * share, h: box.h * share };
+      if (width && height) return { w: width, h: height };
+      const w = Math.min(box.w, box.h * SCENE_RATIO);
+      return { w, h: w / SCENE_RATIO };
+    },
     /** Free space beside and above the picture; null when it fills the parent. */
     margin() {
-      const x = Math.max(0, (this.box.w - this.width) / 2), y = Math.max(0, (this.box.h - this.height) / 2);
+      const x = Math.max(0, (this.box.w - this.picture.w) / 2), y = Math.max(0, (this.box.h - this.picture.h) / 2);
       return x >= 1 || y >= 1 ? { x, y } : null;
     },
-    bleed() { return this.width * BLEED; },
+    bleed() { return this.picture.w * BLEED; },
     glowStyle() {
       return {
         left: `${-this.bleed}px`, top: `${-this.bleed}px`,
         width: `${this.box.w + 2 * this.bleed}px`, height: `${this.box.h + 2 * this.bleed}px`,
-        filter: `blur(${(this.width * BLUR).toFixed(1)}px) saturate(${SATURATION}) brightness(${BRIGHTNESS.toFixed(2)})`,
+        filter: `blur(${(this.picture.w * BLUR).toFixed(1)}px) saturate(${SATURATION}) brightness(${BRIGHTNESS.toFixed(2)})`,
       };
     },
-    geometry() { return [this.box.w, this.box.h, this.width, this.height].join(); },
+    geometry() { return [this.box.w, this.box.h, this.picture.w, this.picture.h].join(); },
   },
   watch: {
     geometry: { handler() { this.draw(); }, flush: 'post' },
@@ -65,7 +76,7 @@ export default {
     /** Fades from the picture edge outwards along one axis. */
     fade(direction, margin, size) {
       if (!margin) return {};
-      const reach = Math.max(margin, this.height * FADE);
+      const reach = Math.max(margin, this.picture.h * FADE);
       const outer = `rgb(0 0 0 / ${OUTER_ALPHA})`;
       const image = `linear-gradient(to ${direction}, ${outer} ${margin - reach}px, #000 ${margin}px, #000 ${size - margin}px, ${outer} ${size - margin + reach}px)`;
       return { maskImage: image, WebkitMaskImage: image };
@@ -78,7 +89,8 @@ export default {
     },
     /** The picture, with its outermost strips stretched into the free space around it. */
     draw() {
-      const { image, margin, bleed, box, width, height } = this;
+      const { image, margin, bleed, box } = this;
+      const { w: width, h: height } = this.picture;
       if (!margin || !image?.naturalWidth) return;
       const canvas = this.$refs.canvas;
       const cell = width / CELLS;
