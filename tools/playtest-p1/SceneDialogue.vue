@@ -246,8 +246,11 @@ export default {
     },
     saveProgress(state, handover) {
       const saved = savedDialogue(this.dialogue, state);
-      if (handover) this.$emit('handover', { ...handover, saved });
-      else this.$emit('progress', saved);
+      if (handover) {
+        const { symbol, bubble } = this.$refs;
+        const source = (symbol ?? bubble)?.getBoundingClientRect();
+        this.$emit('handover', { ...handover, saved, source });
+      } else this.$emit('progress', saved);
     },
     focusReplies() {
       this.$nextTick(() => {

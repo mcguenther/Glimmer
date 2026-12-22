@@ -8,7 +8,9 @@ const { goal, rooms, texts, transfer } = fixture;
 const conversation = page => page.locator('.scene-dialogue');
 const bubble = page => conversation(page).locator('.speech-bubble');
 const talk = page => page.locator('.talk-local');
-const toast = page => page.locator('[aria-live="polite"]').filter({ hasText: /received from|von .* erhalten/ });
+const handover = page => page.locator('.handover-flight');
+const continueHandover = page => handover(page).locator('.handover-continue');
+const caseCount = page => page.locator('.case-count');
 const itemCard = (page, item, lang) => page.locator('.case-dialog[open] .case-item').filter({ hasText: texts[lang].items[item] });
 const saved = page => page.evaluate(() => {
   const key = Object.keys(localStorage).find(key => key.includes(':encounter:'));
@@ -43,9 +45,46 @@ test('Register lends the fork only after the completed search and dialogue, and 
   await page.reload();
   await talk(page).click();
   await expect(bubble(page)).toBeVisible();
-  // Let the line complete on its own. The case is immediately usable when it closes.
-  await expect(toast(page)).toHaveText('Silver tuning fork received from Register.');
+  // Let the line complete on its own, then keep the item in the center while the case is held.
+  await expect(handover(page)).toHaveAttribute('data-phase', 'waiting', { timeout: 8000 });
+  await expect(handover(page).locator('.handover-caption strong')).toHaveText('Silver tuning fork');
+  await expect(handover(page).locator('.handover-caption span')).toHaveText('From Register');
+  await expect(caseCount(page)).toHaveText('1');
+  expect((await saved(page)).inventory).toEqual([{ room, id: 'monocle' }, { room, id: goal.needs }]);
   await expect(page.locator('.objective')).toHaveText(fixture.ui.en.returnWith);
+
+  await page.locator('.switches button').first().click();
+  const settings = page.locator('dialog[open]');
+  await expect(settings).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(settings).toHaveCount(0);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(handover(page)).toHaveAttribute('data-phase', 'waiting');
+  await expect(caseCount(page)).toHaveText('1');
+  const caption = await handover(page).locator('.handover-caption').boundingBox();
+  const next = await continueHandover(page).boundingBox();
+  expect(next.y - caption.y - caption.height).toBeGreaterThan(4);
+  await continueHandover(page).press('Enter');
+  await expect(handover(page)).toHaveAttribute('data-phase', 'landing');
+  expect(await page.evaluate(() => {
+    const { left, top, width, height } = document.querySelector('.case-cavity').getBoundingClientRect();
+    const ring = document.querySelector('.handover-ring').getBoundingClientRect();
+    return Math.hypot(left + width / 2 - ring.x - ring.width / 2, top + height / 2 - ring.y - ring.height / 2);
+  })).toBeLessThan(2);
+  // Hit-test the flying item just before it reaches the cavity, below the scene's clipped edge.
+  expect(await page.locator('.handover-item').evaluate(element => {
+    const animation = element.getAnimations().at(-1);
+    animation.pause();
+    animation.currentTime = animation.effect.getTiming().duration - 1;
+    element.style.pointerEvents = 'auto';
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const visibleOverCase = document.elementFromPoint(left + width / 2, top + height / 2) === element;
+    element.style.pointerEvents = '';
+    animation.play();
+    return visibleOverCase;
+  })).toBe(true);
+  await expect(handover(page)).toHaveCount(0);
+  await expect(caseCount(page)).toHaveText('2');
   await page.locator('.tool-case').click();
   await expect(itemCard(page, goal.needs, lang)).toHaveCount(1);
   await itemCard(page, goal.needs, lang).click();
@@ -68,7 +107,7 @@ test('Register lends the fork only after the completed search and dialogue, and 
   await page.getByRole('button', { name: dialogueUi.en.replay, exact: true }).click();
   await bubble(page).click();
   await expect(conversation(page)).toHaveCount(0);
-  await expect(toast(page)).toHaveCount(0);
+  await expect(handover(page)).toHaveCount(0);
   await page.reload();
   await expect(talk(page)).toBeVisible();
   expect((await saved(page)).consumed).toEqual([{ room, id: goal.needs, by: goal.room }]);
@@ -106,11 +145,18 @@ test.describe('landscape touch with reduced motion', () => {
     await talk(page).tap();
     await expect(conversation(page)).toHaveAttribute('data-line', afterLineId);
     await bubble(page).tap();
-    await expect(toast(page)).toHaveText('Laternenblüte von Ranke erhalten.');
+    await expect(handover(page)).toHaveAttribute('data-phase', 'waiting');
+    await expect(handover(page).locator('.handover-caption strong')).toHaveText('Laternenblüte');
+    await expect(handover(page).locator('.handover-caption span')).toHaveText('Von Ranke');
+    await expect(continueHandover(page)).toHaveText(dialogueUi.de.continueHandover);
+    await expect(caseCount(page)).toHaveText('1');
     await expect(page.locator('.objective')).toHaveText(fixture.ui.de.bringLight);
     await expect(bloomPatch).toHaveClass(/\bon\b/);
     expect((await saved(page)).conversations[exampleId]).toEqual({ node: 'bloom', used: ['bloom:0'] });
+    // Reloading before confirmation preserves the grant without replaying its presentation.
     await page.reload();
+    await expect(handover(page)).toHaveCount(0);
+    await expect(caseCount(page)).toHaveText('2');
     await talk(page).tap();
     await expect(conversation(page).locator('.choices button')).toHaveCount(1);
     await expect(choose).toHaveCount(0);
@@ -131,7 +177,7 @@ test.describe('landscape touch with reduced motion', () => {
     await choose.tap();
     await bubble(page).tap();
     await expect(conversation(page)).toHaveCount(0);
-    await expect(toast(page)).toHaveCount(0);
+    await expect(handover(page)).toHaveCount(0);
     // Completing the optional search afterwards does not recreate the transferred item.
     const targets = rooms[transfer.source].items.slice(0, 3).filter(item => item.id !== transfer.needs);
     for (const { id } of targets) await clickItem(page, transfer.source, id, true);
@@ -143,5 +189,29 @@ test.describe('landscape touch with reduced motion', () => {
       { room: transfer.source, id: transfer.needs, by: transfer.room },
     ]);
     expect((await saved(page)).inventory.map(entry => entry.id)).toEqual(['monocle', transfer.target]);
+  });
+});
+
+test.describe('landscape touch with motion', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 1180, height: 820 } });
+
+  test('Ranke waits for a new tap and shields the scene beneath it', async ({ page }) => {
+    await page.goto('/?encounter=ranke-handover&lang=de');
+    await talk(page).tap();
+    const choose = page.getByRole('button', { name: /Laternenblüte ausleihen/ });
+    await choose.tap();
+    await expect(conversation(page)).toHaveAttribute('data-line', fixture.dialogue.handovers['arboretum.bloom-loan'].afterLineId);
+    await bubble(page).tap();
+    await expect(handover(page)).toHaveAttribute('data-phase', 'waiting');
+    const scene = page.locator('.glimmer-scene');
+    await scene.evaluate(element => {
+      element.addEventListener('click', () => { element.dataset.clicked = 'true'; }, { once: true });
+    });
+    const overlay = await handover(page).boundingBox();
+    await page.touchscreen.tap(overlay.x + overlay.width * .25, overlay.y + overlay.height * .5);
+    await expect(handover(page)).toHaveAttribute('data-phase', 'landing');
+    await expect(handover(page)).toHaveCount(0);
+    await expect(scene).not.toHaveAttribute('data-clicked', 'true');
+    await expect(caseCount(page)).toHaveText('2');
   });
 });

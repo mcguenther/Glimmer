@@ -74,9 +74,15 @@ export default {
     clearTimeout(this.endTimer);
   },
   computed: {
-    /** A conversation in this room has the floor; timed lines wait for it instead of being dropped. */
-    conversing() { return this.playtest.conversation?.dialogue.scene === this.view.room.id; },
-    visibleEntries() { return this.view.inventory.filter(entry => !this.pending.some(item => item.id === entry.id)); },
+    /** Timed lines wait until the conversation and the handover are over. */
+    conversing() {
+      return this.playtest.conversation?.dialogue.scene === this.view.room.id || this.playtest.handover?.room === this.view.room.id;
+    },
+    visibleEntries() {
+      const handover = this.playtest.handover;
+      return this.view.inventory.filter(entry =>
+        !(handover?.itemId === entry.id && !handover.landed) && !this.pending.some(item => item.id === entry.id));
+    },
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
     dialogue() { return this.game.roomSession.dialogue.refs; },
@@ -187,6 +193,8 @@ export default {
       this.say(this.dialogue.room.tuningDone);
       return true;
     },
+    caseOpening() { return this.$refs.case?.openingRect(); },
+    receiveHandover(arrival) { this.$refs.case?.receive(arrival); },
     listSlot(id) { return this.$refs.list?.slotRect(id); },
     award(entries) {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return this.$nextTick(() => this.introduce());

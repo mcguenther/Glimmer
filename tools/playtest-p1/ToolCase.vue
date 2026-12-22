@@ -4,7 +4,7 @@
       :aria-label="openerLabel" aria-haspopup="dialog" @click="open">
       <span ref="icon" class="case-icon" aria-hidden="true">
         <span ref="lid" class="case-lid"><span class="case-handle"></span></span>
-        <span class="case-cavity"></span>
+        <span ref="opening" class="case-cavity"></span>
         <span class="case-shell">
           <span class="case-latch"></span>
           <span class="case-count">{{ entries.length }}</span>
@@ -76,7 +76,7 @@ export default {
     selected: { type: String, default: null },
   },
   emits: ['select'],
-  expose: ['receive', 'slotRect'],
+  expose: ['receive', 'slotRect', 'openingRect'],
   data() {
     return {
       titleId: useId(),
@@ -198,11 +198,15 @@ export default {
       this.recordFeedback();
     },
     slotRect() { return this.$refs.icon.getBoundingClientRect(); },
-    receive() {
+    openingRect() { return this.$refs.opening.getBoundingClientRect(); },
+    receive(arrival) {
       for (const animation of this.receiveAnimations) animation.cancel();
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-      const timing = { duration: 1350, easing: 'ease-in-out' };
+      const handover = arrival !== undefined;
+      const timing = handover
+        ? { duration: 530, delay: arrival - 290, easing: 'ease-in-out' }
+        : { duration: 1350, easing: 'ease-in-out' };
       this.receiveAnimations = [
         this.$refs.lid.animate([
           { transform: 'rotateX(0)' },
@@ -210,13 +214,15 @@ export default {
           { transform: 'rotateX(76deg)', offset: 0.8 },
           { transform: 'rotateX(0)' },
         ], timing),
-        this.$refs.icon.animate([
+      ];
+      if (!handover) {
+        this.receiveAnimations.push(this.$refs.icon.animate([
           { transform: 'scale(1)' },
           { transform: 'scale(1.13)', offset: 0.26 },
           { transform: 'scale(1.13)', offset: 0.8 },
           { transform: 'scale(1)' },
-        ], timing),
-      ];
+        ], timing));
+      }
     },
   },
 };
