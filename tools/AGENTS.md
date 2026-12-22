@@ -7,7 +7,7 @@ review artifacts out of `public/` because Astro ships its contents.
   Lines live per room in `text/<room>.json`, all others in `text/story.json`, room and item names
   only in `text/names.json`. Each entry holds both languages. To restyle one character list its
   mission lines with `npm run lines -- --speaker pip [--room cabinet] [--lang de]`.
-  Playable rooms have 10–12 items. Keep their tests intact when experimenting with subsets.
+  Released rooms offer 10–12 items per room state. Keep their tests intact when experimenting with subsets.
   Keep music per mission with pauses between tracks.
 - Vary viewpoint, palette and light by room. Use each striking motif at most once per mission.
   Reuse shipped assets before considering a new export. Check names against the actual art.
