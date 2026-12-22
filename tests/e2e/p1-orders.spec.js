@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickItem, clickSpot, core, coreTargets, leave, enter, patch, startSearch } from './p1Helpers.js';
+import { clickItem, clickSpot, core, coreTargets, leave, enter, patch, start, startSearch } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -28,6 +28,14 @@ async function expectComfortableList(page) {
       if (box.top < bounds.top - 1 || box.bottom > Math.min(bounds.bottom, innerHeight) + 1
         || box.left < bounds.left - 1 || box.right > bounds.right + 1) issues.push('outside');
       if (name.scrollHeight > name.clientHeight + 1 || name.scrollWidth > name.clientWidth + 1) issues.push('cut');
+      // The words sit in the middle, clear of both edges. A find's picture stands left of its name.
+      const words = document.createRange();
+      words.selectNodeContents(name);
+      const lines = words.getBoundingClientRect();
+      const left = (button.querySelector('img')?.getBoundingClientRect().left ?? lines.left) - box.left;
+      const right = box.right - lines.right;
+      if (Math.min(left, right) < 6) issues.push(`at the edge: ${left} ${right}`);
+      if (Math.abs(left - right) > 3) issues.push(`off centre: ${left} ${right}`);
       return issues.map((issue) => `${button.textContent.trim()}: ${issue}`);
     });
   });
@@ -93,6 +101,16 @@ for (const lang of ['en', 'de']) {
     });
   }
 }
+
+test('a search for three shows them side by side', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  await enter(page, 'Cabinet of Curiosities');
+  await expect(page.locator('.finds button')).toHaveCount(3);
+  const tops = await page.locator('.finds button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
+});
 
 test('a new order appears after the find has landed', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });

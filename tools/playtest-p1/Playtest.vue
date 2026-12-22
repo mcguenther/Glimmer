@@ -579,8 +579,12 @@ export default {
   flex: 1; align-self: center; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .3em; font-size: .9em; line-height: 1.18;
 }
-.list-tools li { padding: .45em; color: #fff1d2; background: #112833; border: 1px solid #5b7876; border-radius: .5em; overflow-wrap: anywhere; }
-.list-tools .sorted { color: #a9c5be; text-decoration: line-through; border-color: transparent; }
+.list-tools li {
+  display: grid; place-items: center; min-height: 44px; padding: .3em .8em; text-align: center; text-wrap: balance;
+  font-weight: 700; color: var(--slip-ink); background: var(--slip-paper); box-shadow: var(--slip-shadow);
+  border: 1px solid var(--slip-edge); border-radius: .65em; overflow-wrap: anywhere;
+}
+.list-tools .sorted { color: #a9c5be; background: #0c2129; box-shadow: none; font-weight: 500; text-decoration: line-through; border-color: transparent; }
 
 .encounter-bar {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .4rem;

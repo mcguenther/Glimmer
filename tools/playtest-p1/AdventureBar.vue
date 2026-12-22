@@ -17,7 +17,7 @@
     <button v-if="view.room.resonance && playtest.memoryFound" type="button" class="memory-replay"
       @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
     <button v-else-if="inWorkshop && circuit?.result" class="memory-replay" @click="finale"><Music2 />{{ ui.replayEnd }}</button>
-    <ItemList v-else-if="showList" :class="{ dense: orders.length > 4 }" ref="list" class="finds" :items="orders" :selected="view.selectedItem"
+    <ItemList v-else-if="showList" :class="{ dense: orders.length > 4, trio: orders.length === 3 }" ref="list" class="finds" :items="orders" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <template #inventory>
       <ToolCase ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
@@ -230,20 +230,32 @@ export default {
 }
 .memory-replay:hover { background: #285056; }
 .finds { flex: 2; max-width: 47rem; min-height: 0; }
+/* Each order is a paper slip with its name in the middle. A find sinks back into the panel. */
 .finds :deep(button) {
-  border-radius: .65em; color: #f9f2da; background: #10232e;
-  border: 1px solid #587376; min-height: max(3.2em, 44px); cursor: pointer;
+  justify-content: center; text-align: center; gap: .45em; padding: .2em .8em;
+  font-size: .95em; font-weight: 700; line-height: 1.18;
+  min-height: max(3.2em, 44px); border: 1px solid var(--slip-edge); border-radius: .65em; cursor: pointer;
+  color: var(--slip-ink); background: var(--slip-paper); box-shadow: var(--slip-shadow);
 }
-.finds :deep(button[aria-pressed=true]), .finds :deep(button:hover) { border-color: #f6c46f; }
-.finds :deep(button:disabled) { color: #b7cecc; border-color: transparent; background: #0c2129; cursor: default; }
+.finds :deep(button span) { text-wrap: balance; }
+.finds :deep(.spark) { color: #8a5a12; }
+.finds :deep(button:enabled:hover) { background: linear-gradient(#fff8e6, #f1dfb6); border-color: #ffdf9a; }
+.finds :deep(button[aria-pressed=true]) {
+  background: linear-gradient(#ffe39a, #f2bd57); border-color: #fff2b0; box-shadow: 0 0 0 2px #ffcf6b, 0 0 .8em #ffcf6b99;
+}
+.finds :deep(button.glimmer-hinted) { border-color: #fff2b0; box-shadow: 0 0 0 2px #ffcf6b, 0 0 1em #ffcf6b; }
+.finds :deep(button:focus-visible) { outline: 2px solid #9af4e1; outline-offset: 2px; }
+.finds :deep(button:disabled) {
+  color: #b7cecc; border-color: transparent; background: #0c2129; box-shadow: none; font-weight: 500; cursor: default;
+}
 .finds.dense {
   flex: 3; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
-.dense :deep(button) { height: 100%; padding-inline: .25em; }
-@media (max-width: 1150px) {
-  .dense :deep(button:disabled img) { display: none; }
-}
+.dense :deep(button) { height: 100%; }
+/* Three orders share one line; the third would otherwise sit alone below. */
+.finds.trio { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.trio :deep(button) { min-height: 3.6em; }
 /* A new order appears once the found object has landed in its slot. */
 .finds :deep(.next-order) { animation: next-order .35s .85s ease-out both; }
 @keyframes next-order { from { opacity: 0; transform: translateY(.4em); } }

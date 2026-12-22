@@ -18,7 +18,8 @@ Never replace one of these with a different idea; ask first.
   (room and map: room-layout.spec.js).
 - Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
 - Adventure preview only: a search need not list everything at once, so its size does not limit the choice of
-  objects. Six orders are open; each find brings the next one (p1-orders.spec.js).
+  objects. Six orders are open; each find brings the next one. A target which is not listed yet can be
+  found too. Each name sits in the middle of its slip, well clear of the edges (p1-orders.spec.js).
 
 ## Dialogue
 - Everyone who speaks uses the same card, always at the bottom centre of the picture: round symbol, name, words.
