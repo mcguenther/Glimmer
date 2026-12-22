@@ -14,7 +14,7 @@
     },
     "stillgrund.opening.pip-mission": {
       "speaker": "pip",
-      "text": "Unser Schiff hat ein Signal von einem fernen Planeten empfangen und möchte darauf antworten. Allerdings gibt es da ein paar technische Schwierigkeiten. Genau mein Spezialgebiet!"
+      "text": "Unser Schiff hat ein Signal von einem fernen Planeten empfangen. Wenn das ein Erstkontakt ist, sollten wir zurückgrüßen. Es gibt da nur ein paar technische Schwierigkeiten. Genau mein Spezialgebiet!"
     },
     "stillgrund.opening.pip-scanner": {
       "speaker": "pip",
@@ -30,7 +30,7 @@
     },
     "stillgrund.opening.pip-cell-installed": {
       "speaker": "pip",
-      "text": "Hervorragend! Scanner einsatzbereit. Ich würde sagen, unsere Zusammenarbeit läuft ausgesprochen gut."
+      "text": "Hervorragend! Scanner einsatzbereit. Du bist angemeldet. Ich würde sagen, unsere Zusammenarbeit läuft ausgesprochen gut."
     },
     "stillgrund.opening.pip-wrong-item": {
       "speaker": "pip",
