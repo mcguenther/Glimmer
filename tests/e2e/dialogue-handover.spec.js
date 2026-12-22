@@ -38,7 +38,7 @@ test('Register lends the fork only after the completed search and dialogue, and 
   expect((await saved(page)).inventory).toEqual([{ room, id: 'monocle' }]);
 
   await talk(page).click();
-  await expect(bubble(page)).toHaveAttribute('data-speaker', 'register');
+  await expect(conversation(page).locator('.speech-card')).toHaveAttribute('data-speaker', 'register');
   await page.locator('.switches button').first().click();
   await expect(conversation(page)).toBeHidden();
   expect((await saved(page)).inventory).toEqual([{ room, id: 'monocle' }]);

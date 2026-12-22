@@ -2,10 +2,10 @@
   <button type="button" class="pip-help" :class="{ compact, mascot: !compact }" :aria-label="ui.helpTitle" @click="open">
     <img :src="playtest.portrait" alt="" />{{ ui.help }}
   </button>
-  <dialog ref="dialog" class="pip-advice" :aria-label="ui.helpTitle">
-    <header><img :src="playtest.portrait" alt="" />Pip <small>{{ level + 1 }} / {{ tips.length }}</small></header>
-    <p aria-live="polite">{{ tips[level] }}</p>
+  <dialog ref="dialog" class="pip-advice" :aria-label="ui.helpTitle" @close="shown = false">
+    <SpeechCard v-if="shown" class="advice" inline speaker="pip" :text="tips[level]" />
     <footer>
+      <small>{{ level + 1 }} / {{ tips.length }}</small>
       <button type="button" autofocus @click="$refs.dialog.close()">{{ ui.close }}</button>
       <button v-if="level < tips.length - 1" type="button" class="more" @click="level++">
         {{ level === tips.length - 2 ? ui.solution : ui.nextHint }}
@@ -15,12 +15,15 @@
 </template>
 
 <script>
+import SpeechCard from '../../src/game/ui/SpeechCard.vue';
+
 export default {
   name: 'PipHelp',
+  components: { SpeechCard },
   inject: ['playtest', 'game'],
   props: { compact: Boolean, circuit: Boolean },
   emits: ['ask'],
-  data() { return { level: 0 }; },
+  data() { return { level: 0, shown: false }; },
   computed: {
     ui() { return this.playtest.ui; },
     topic() { return this.circuit ? 'wiring' : this.compact ? 'sliders' : this.playtest.objective; },
@@ -35,6 +38,7 @@ export default {
   methods: {
     open() {
       this.$emit('ask');
+      this.shown = true;
       this.$refs.dialog.showModal();
     },
   },
@@ -50,11 +54,9 @@ export default {
   border: 1px solid #b99762; box-shadow: 0 1rem 4rem #01090c88; font-size: 1rem;
 }
 .pip-advice::backdrop { background: #04121bb5; }
-.pip-advice header, .pip-advice footer { display: flex; gap: .6rem; align-items: center; }
-.pip-advice header { font-size: 1.25rem; font-weight: bold; color: #ffda92; }
-.pip-advice img { width: 3rem; }
-.pip-advice small { margin-left: auto; color: #99d9d3; }
-.pip-advice p { margin: 1rem 0 1.5rem; line-height: 1.45; min-height: 4.35em; }
+.pip-advice footer { display: flex; gap: .6rem; align-items: center; }
+.pip-advice small { color: #99d9d3; }
+.advice { min-height: 7.4rem; margin-bottom: 1rem; }
 .pip-advice button { cursor: pointer; border: 1px solid #759c99; border-radius: .6rem; padding: .7rem .85rem; }
 .pip-advice .more { margin-left: auto; color: #ffda92; border-color: currentColor; }
 .pip-help:hover, .pip-advice button:hover { background: #30595f; }

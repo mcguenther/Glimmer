@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readingTimeMs } from '../../src/engine/subtitles.js';
-import { dialogues, overlay, replies, speech, bubble, goto, reload, tick } from './dialogueHelpers.js';
+import { dialogues, overlay, replies, speech, card, goto, reload, tick } from './dialogueHelpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -38,12 +38,12 @@ test('reused lines keep their recorded voice, follow on after it, and new lines 
   const core = dialogues.core.nodes;
   // Addressing the crystal is the gesture that lets the recordings play.
   await page.locator('.talk-place').click();
-  await expect(bubble(page)).toHaveAttribute('data-voice', 'core-enter.ship-warming');
+  await expect(card(page)).toHaveAttribute('data-voice', 'core-enter.ship-warming');
   await expect.poll(() => playing(page)).toEqual(['core-enter.ship-warming.mp3']);
   // The next line replaces the previous recording once it has been spoken; nothing plays underneath.
-  await expect(bubble(page)).toHaveAttribute('data-voice', 'core-enter.voice-look', { timeout: 15000 });
+  await expect(card(page)).toHaveAttribute('data-voice', 'core-enter.voice-look', { timeout: 15000 });
   await expect.poll(() => playing(page)).toEqual(['core-enter.voice-look.mp3']);
-  await expect(bubble(page)).toHaveAttribute('data-voice', 'core-enter.pip-hum', { timeout: 15000 });
+  await expect(card(page)).toHaveAttribute('data-voice', 'core-enter.pip-hum', { timeout: 15000 });
   await expect(replies(page)).toHaveCount(3, { timeout: 15000 });
   // The replies follow the end of the recording without an extra pause.
   await expect.poll(() => page.evaluate(() => window.__ended['core-enter.pip-hum.mp3'] ?? null), { timeout: 5000 }).not.toBeNull();
@@ -51,7 +51,7 @@ test('reused lines keep their recorded voice, follow on after it, and new lines 
   expect(shown - ended).toBeLessThan(400);
   await page.keyboard.press('2');
   await expect(speech(page)).toHaveText(core.hum.choices[1].response.en);
-  await expect(bubble(page)).not.toHaveAttribute('data-voice');
+  await expect(card(page)).not.toHaveAttribute('data-voice');
   await expect.poll(() => playing(page)).toEqual([]);
   await expect(speech(page)).toHaveText(core.end.line.en, { timeout: 15000 });
   await expect(replies(page)).toHaveCount(1, { timeout: 15000 });
@@ -110,8 +110,8 @@ test.describe('with the word reveal', () => {
     await expect(replies(page)).toHaveCount(0);
     await page.waitForTimeout(1000);
     await expect(replies(page)).toHaveCount(0);
-    await expect(bubble(page)).not.toHaveAttribute('data-voice');
-    await expect(bubble(page)).toHaveClass(/muted/, { timeout: 15000 });
+    await expect(card(page)).not.toHaveAttribute('data-voice');
+    await expect(card(page)).toHaveAttribute('data-speaker', 'small-voice', { timeout: 15000 });
     await expect(replies(page)).toHaveCount(3, { timeout: 20000 });
     await expect(speech(page)).toHaveText('Dein Summen ist schief, Schiff. Das ist es sonst nie.');
   });

@@ -11,7 +11,7 @@
     </header>
 
     <div :id="instructionsId" class="console-instructions">
-      <Subtitles v-if="view.bubble?.inline" v-bind="view.bubble" size="text-base" />
+      <SpeechCard v-if="view.bubble?.inline" v-bind="view.bubble" />
       <template v-else>{{ puzzle.result ? ui.done : ui.instructions }}</template>
     </div>
 
@@ -45,7 +45,7 @@
 <script>
 import DebugSkip from './DebugSkip.vue';
 import PipHelp from './PipHelp.vue';
-import Subtitles from '../../src/game/ui/Subtitles.vue';
+import SpeechCard from '../../src/game/ui/SpeechCard.vue';
 import { useId } from 'vue';
 import { ArrowRight, AudioLines, RotateCcw } from 'lucide-vue-next';
 import TuningGame from '../../src/game/minigames/tuning/TuningGame.vue';
@@ -85,7 +85,7 @@ const text = {
 
 export default {
   name: 'TuningConsole',
-  components: { DebugSkip, PipHelp, Subtitles, ArrowRight, AudioLines, RotateCcw, TuningGame },
+  components: { DebugSkip, PipHelp, SpeechCard, ArrowRight, AudioLines, RotateCcw, TuningGame },
   inject: { game: 'game', view: 'roomView' },
   props: {
     config: { type: Object, required: true },
@@ -198,9 +198,9 @@ export default {
   background: #12392f;
   color: #afffe5;
 }
-.console-instructions :deep(.grid) { display: block; }
-.console-instructions :deep(p) { display: inline; margin-right: .5em; }
+/* Room for the card, so the controls stay in place when the line is over. */
 .console-instructions {
+  display: grid; align-items: center; min-height: 6.4rem;
   padding-block: .6rem;
   line-height: 1.3;
   text-wrap: pretty;

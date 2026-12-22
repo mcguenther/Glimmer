@@ -18,9 +18,6 @@
       "de": "Oh, du schon wieder! Dich habe ich sofort bemerkt.",
       "en": "Oh, you again! I noticed you right away."
     },
-    "anchors": {
-      "schwelle": "core-door"
-    },
     "start": "unnoticed",
     "nodes": {
       "unnoticed": {
@@ -290,10 +287,6 @@
     "again": {
       "de": "Noch etwas? Ich höre zu. Ganz leise.",
       "en": "Something else? I am listening. Very quietly."
-    },
-    "anchors": {
-      "ship": "crystal",
-      "small-voice": "crystal"
     },
     "start": "warming",
     "nodes": {

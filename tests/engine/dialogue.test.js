@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bubblePlacement, checkDialogue, chooseReply, closesAfterLine, continuesAfterLine, dialogueStep, finishLine, greetingStep, openChoices, pointerWedge, savedDialogue,
+  checkDialogue, chooseReply, closesAfterLine, continuesAfterLine, dialogueStep, finishLine, greetingStep, openChoices, savedDialogue,
   startDialogue,
 } from '../../src/engine/dialogue.js';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
-import { anchors, speakers } from '../../tools/playtest-p1/dialogues.js';
+import { anchors } from '../../tools/playtest-p1/dialogues.js';
 import dialogues from '../../tools/playtest-p1/dialogues.json' with { type: 'json' };
 
 const sample = {
   speaker: 'door',
-  anchors: { door: 'frame' },
   farewell: { en: 'Bye for now.', de: 'Bis später.' },
   again: { en: 'You again!', de: 'Du schon wieder!' },
   start: 'ask',
@@ -41,13 +40,13 @@ describe('choice dialogue', () => {
 
   it('speaks the response, then follows on by itself until replies are needed', () => {
     let state = startDialogue(sample);
-    expect(dialogueStep(sample, state)).toMatchObject({ end: false, line: { speaker: 'door', anchor: 'frame', text: { en: 'Hello' } } });
+    expect(dialogueStep(sample, state)).toMatchObject({ end: false, line: { speaker: 'door', text: { en: 'Hello' } } });
     expect(offered(state)).toEqual([0, 1]);
     expect(continuesAfterLine(sample, state)).toBe(false);
     expect(finishLine(sample, state)).toBe(state);
     state = chooseReply(sample, state, 1);
     const response = dialogueStep(sample, state);
-    expect(response).toMatchObject({ line: { speaker: 'pip', lineId: 'pip.ok', anchor: null } });
+    expect(response).toMatchObject({ line: { speaker: 'pip', lineId: 'pip.ok' } });
     expect(response.reply.label.en).toBe('Kind');
     // While the response is spoken nothing is on offer, so a held or repeated key takes one action.
     expect(offered(state)).toEqual([]);
@@ -97,7 +96,7 @@ describe('choice dialogue', () => {
   it('greets a returning player briefly, but only where replies are waiting', () => {
     expect(greetingStep(sample, null)).toBeNull();
     const step = greetingStep(sample, { node: 'ask', used: ['ask:0'] });
-    expect(step).toMatchObject({ greeting: true, reply: null, line: { speaker: 'door', anchor: 'frame', text: { en: 'You again!' } } });
+    expect(step).toMatchObject({ greeting: true, reply: null, line: { speaker: 'door', text: { en: 'You again!' } } });
     // At an end only the farewell waits, after the greeting.
     expect(greetingStep(sample, { node: 'end', used: [] })).not.toBeNull();
     // Lines that still follow on by themselves are spoken instead.
@@ -154,41 +153,23 @@ describe('choice dialogue', () => {
   });
 });
 
-describe('speech placement', () => {
-  it('points from the nearest bubble edge to a target outside it', () => {
-    const rect = { left: 100, top: 20, width: 300, height: 100 };
-    const [a, b, tip] = pointerWedge(rect, { x: 500, y: 300 }, { gap: 0 });
-    expect(tip).toEqual({ x: 500, y: 300 });
-    // The base stays on the bubble, clear of the rounded corner.
-    for (const p of [a, b]) {
-      expect(p.x).toBeGreaterThan(rect.left);
-      expect(p.x).toBeLessThan(rect.left + rect.width + 10);
-      expect(p.y).toBeLessThan(rect.top + rect.height + 10);
-    }
-    expect(pointerWedge(rect, { x: 200, y: 50 })).toBeNull();
-    // The tip stops short of the target, so the anchor itself stays visible.
-    expect(pointerWedge(rect, { x: 250, y: 160 }, { gap: 4 })[2]).toEqual({ x: 250, y: 156 });
-    expect(pointerWedge(rect, { x: 250, y: 108 }, { inset: 14, gap: 4 })).toBeNull();
-  });
-
-  it('places a bubble beside its anchor on the side with more room', () => {
-    expect(bubblePlacement(null)).toEqual({ side: 'center' });
-    expect(bubblePlacement([65, 20, 23, 57])).toEqual({ side: 'left', end: 36.5 });
-    expect(bubblePlacement([10, 20, 20, 50])).toEqual({ side: 'right', start: 31.5 });
-  });
-});
-
 describe('preview speaker examples', () => {
   const { fixture } = loadFixture();
 
   it.each(Object.keys(dialogues))('%s uses known speakers, existing lines and both languages', (id) => {
     const dialogue = dialogues[id];
     const lineSpeaker = (lineId) => fixture.dialogue.lines[lineId]?.speaker ?? null;
-    expect(checkDialogue(dialogue, { speakers: Object.keys(speakers), langs: ['en', 'de'], lineSpeaker })).toEqual([]);
+    expect(checkDialogue(dialogue, { speakers: Object.keys(fixture.mission.cast), langs: ['en', 'de'], lineSpeaker })).toEqual([]);
     for (const lang of ['en', 'de']) expect(dialogue.title[lang]).toBeTruthy();
     expect(dialogue.talk?.anchor ? anchors[dialogue.scene]?.[dialogue.talk.anchor] : dialogue.talk?.kind).toBeTruthy();
-    for (const name of Object.values(dialogue.anchors ?? {})) expect(anchors[dialogue.scene]?.[name]).toBeDefined();
     expect(dialogue.scene === 'hall' || Boolean(fixture.rooms[dialogue.scene])).toBe(true);
+  });
+
+  it('gives everyone who speaks a colour and symbol of their own', () => {
+    const talking = new Set(Object.values(fixture.dialogue.lines).map(line => line.speaker));
+    talking.delete('visitor'); // The player's own words are replies, not cards.
+    const looks = [...talking].map(id => fixture.mission.cast[id].look);
+    for (const key of ['color', 'symbol']) expect(new Set(looks.map(look => look[key])).size).toBe(looks.length);
   });
 
   it('keeps the mission speaker IDs and lines it references', () => {

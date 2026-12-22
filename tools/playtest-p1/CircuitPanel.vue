@@ -4,8 +4,8 @@
     <h2>{{ ui.circuitTitle }}</h2>
     <div role="status" class="brief">
       <strong v-if="result">{{ ui.powered }}</strong>
-      <Subtitles v-else-if="view.bubble?.inline" v-bind="view.bubble" size="text-base" />
-      <p v-else>{{ game.line(lineStart).text }}</p>
+      <SpeechCard v-else-if="view.bubble?.inline" v-bind="view.bubble" />
+      <SpeechCard v-else inline :speaker="game.line(lineStart).speaker" :text="game.line(lineStart).text" />
     </div>
     <ConduitsGame :key="result || 'board'" class="circuit-board" :config="config.grid"
       :initial-tiles="save.circuit?.tiles" :solved="Boolean(result)" @turn="view.store.wire('turn', $event)" />
@@ -20,12 +20,12 @@
 <script>
 import DebugSkip from './DebugSkip.vue';
 import ConduitsGame from '../../src/game/minigames/conduits/ConduitsGame.vue';
-import Subtitles from '../../src/game/ui/Subtitles.vue';
+import SpeechCard from '../../src/game/ui/SpeechCard.vue';
 import PipHelp from './PipHelp.vue';
 
 export default {
   name: 'CircuitPanel',
-  components: { DebugSkip, ConduitsGame, Subtitles, PipHelp },
+  components: { DebugSkip, ConduitsGame, SpeechCard, PipHelp },
   inject: { game: 'game', view: 'roomView', playtest: 'playtest' },
   emits: ['close'],
   computed: {

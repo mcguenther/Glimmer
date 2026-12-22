@@ -16,8 +16,8 @@
         <MissionMap v-else-if="screen === 'map'" @start="start" @replay="replay" @restart="resetMission" @settings="settingsOpen = true" />
         <Cutscene v-else-if="screen === 'cutscene' && scene" :key="scene.key" :cutscene="scene.data" @done="onSceneDone" />
         <Room v-else-if="screen === 'room' && renderedRoom" :key="renderedRoom.id + '-' + roomKey" :room="renderedRoom" :index="roomIndex"
-          :auto-complete="!roomSession" :show-menu="!roomSession"
-          @complete="continueRoom" @menu="screen = 'map'" @settings="settingsOpen = true" />
+          :auto-complete="!roomSession" :show-menu="!roomSession" :story="scene"
+          @complete="continueRoom" @story-done="onSceneDone" @menu="openMap" @settings="settingsOpen = true" />
         <Minigame v-else-if="screen === 'minigame' && room" :key="'mg-' + room.id" :minigame="room.minigame" :background="`${base}rooms/${room.id}/scene-1376.webp`" @done="onMinigameDone" />
         <Epilogue v-else-if="screen === 'epilogue'" @replay="playOutro" @map="screen = 'map'" />
         <div v-else class="absolute inset-0 grid place-items-center text-muted" role="status">
@@ -180,6 +180,8 @@ export default {
       return this.text?.lines?.[id] ?? null;
     },
     speakerName(id) { const c = this.mission?.cast?.[id]; return c ? (c.name[this.lang] ?? c.name.en) : ''; },
+    /** How the speech card shows a speaker (mission.json `cast`). */
+    speakerLook(id) { return this.mission.cast[id].look; },
     itemName(id) { return this.text?.items?.[id] ?? humanize(id); },
     roomName(id) { return this.text?.rooms?.[id] ?? humanize(id); },
     pick(list) { return list?.length ? list[Math.floor(Math.random() * list.length)] : ''; },
@@ -243,10 +245,10 @@ export default {
     continueRoom() {
       const r = this.room, s = this.store;
       const step = roomStep(r, { found: s.found(r.id), used: s.used(r.id), minigameDone: s.minigameDone(r.id), seen: s.state.save.seenScenes });
-      if (step === 'enter') this.playScene(r.enter, () => { this.screen = 'room'; });
+      if (step === 'enter') this.playScene(r.enter, () => this.continueRoom(), 'room');
       else if (step === 'play') this.screen = 'room';
       else if (step === 'minigame') this.screen = 'minigame';
-      else if (step === 'leave') this.playScene(r.leave, () => this.continueRoom());
+      else if (step === 'leave') this.playScene(r.leave, () => this.continueRoom(), 'room');
       else {
         s.finishRoom(this.roomIndex);
         if (this.replaying) { this.replaying = false; this.screen = 'map'; return; }
@@ -260,17 +262,23 @@ export default {
       this.continueRoom();
     },
     playOutro() { this.playScene(this.mission.outro, () => { this.screen = 'epilogue'; }); },
-    playScene(id, then) {
+    /** Lines around a search run in the room's own picture (`screen` 'room'), intro and epilogue over a background. */
+    playScene(id, then, screen = 'cutscene') {
       const data = this.mission.cutscenes?.[id];
       if (!data) { this.store.markSeen(id); then(); return; }
       this.scene = { id, data, then, key: `${id}-${++this.sceneCount}` };
-      this.screen = 'cutscene';
+      this.screen = screen;
     },
     onSceneDone() {
       const { id, then } = this.scene;
       this.store.markSeen(id);
       this.scene = null;
       then();
+    },
+    /** Leaving in the middle of a scene: it was not seen to the end and starts again next time. */
+    openMap() {
+      this.scene = null;
+      this.screen = 'map';
     },
     /** Music and voices stop while the tab is hidden and continue when it is shown again. */
     onVisibility() {

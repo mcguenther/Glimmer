@@ -3,20 +3,11 @@
     :data-line="line.lineId"
     @click.stop="skip" @pointerdown.stop="downs++">
     <div class="dialogue-frame">
-      <svg class="speech-pointer" aria-hidden="true">
-        <polygon v-if="wedge" :class="kind" :points="wedge" />
-      </svg>
-      <div class="speech-band" :class="'beside-' + placement.side" :style="bandStyle">
-        <span v-if="kind === 'companion'" ref="symbol" class="companion-symbol"><img :src="playtest.portrait" alt="" /></span>
-        <div ref="bubble" class="speech-card speech-bubble" :class="[kind, { anchored: Boolean(target) }]" :data-speaker="line.speaker"
-          :data-voice="voiced || null">
-          <Subtitles :speaker="name" :cues="cues" :active="active" size="text-[1em]" />
-          <span v-if="kind === 'intercom' && !target" class="sr-only">{{ ui.intercom }}</span>
-        </div>
-      </div>
-
-      <div class="reply-panel" :class="choosing ? 'is-choices' : 'is-speaking'">
-        <ol v-if="choosing" class="choices" :aria-label="ui.replies">
+      <SpeechCard ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null">
+        <button v-if="lineId" type="button" class="speech-next" @click.stop="skip">{{ game.ui('game.next') }}</button>
+      </SpeechCard>
+      <div v-if="choosing" class="reply-panel is-choices">
+        <ol class="choices" :aria-label="ui.replies">
           <li v-for="(entry, position) in offered" :key="entry.index ?? 'farewell'">
             <button type="button" :class="{ farewell: entry.farewell }" :aria-keyshortcuts="String(position + 1)" @click.stop="pick(position, $event)">
               <span class="choice-number">{{ position + 1 }}</span>
@@ -24,8 +15,9 @@
             </button>
           </li>
         </ol>
-        <p v-else-if="step.reply" class="spoken-choice"><strong>{{ game.speakerName('visitor') }}</strong> {{ game.line(step.reply.labelId).text }}</p>
-        <button v-else-if="lineId" type="button" class="continue-line" @click.stop="skip">{{ ui.next }}</button>
+      </div>
+      <div v-else-if="step.reply" class="reply-panel">
+        <p class="spoken-choice"><strong>{{ game.speakerName('visitor') }}</strong> {{ game.line(step.reply.labelId).text }}</p>
       </div>
     </div>
   </section>
@@ -33,23 +25,22 @@
 
 <script>
 import {
-  bubblePlacement, chooseReply, closesAfterLine, continuesAfterLine, dialogueStep, finishLine, greetingStep, openChoices, pointerWedge, savedDialogue,
-  startDialogue,
+  chooseReply, closesAfterLine, continuesAfterLine, dialogueStep, finishLine, greetingStep, openChoices, savedDialogue, startDialogue,
 } from '../../src/engine/dialogue.js';
 import { wordCues } from '../../src/engine/subtitles.js';
-import Subtitles from '../../src/game/ui/Subtitles.vue';
+import SpeechCard from '../../src/game/ui/SpeechCard.vue';
 import { speakLine } from '../../src/game/speech.js';
-import { dialogueUi, speakers } from './dialogues.js';
+import { dialogueUi } from './dialogues.js';
 
 /**
- * In-scene conversation: the latest counterpart line in an upper bubble that reveals word by word
- * like every other spoken line, and the remaining replies in a list low over the scene. Once a line
+ * In-scene conversation: the latest counterpart line in the shared speech card, which reveals word by
+ * word like every other spoken line, and the remaining replies in a list directly below it. Once a line
  * has been spoken the next replies appear by themselves; the last reply always leaves.
  * Timing follows the words or the reading time, never audio events, so muted or missing audio works.
  */
 export default {
   name: 'SceneDialogue',
-  components: { Subtitles },
+  components: { SpeechCard },
   inject: ['playtest', 'game'],
   props: {
     dialogue: Object,
@@ -57,8 +48,6 @@ export default {
     record: Boolean,
     /** Where an earlier visit left off: `{ node, used }`. */
     saved: { type: Object, default: null },
-    /** Named places in this scene: `{ name: { box: [left, top, width, height] in percent, aim } }`. */
-    anchors: { type: Object, default: () => ({}) },
   },
   emits: ['progress', 'close', 'reply', 'handover'],
   data() {
@@ -68,7 +57,7 @@ export default {
       greeting: this.dialogue ? greetingStep(this.dialogue, this.saved) : null,
       said: null,
       // Pointer presses so far, and how many there had been when the replies appeared.
-      downs: 0, downsAtChoices: 0, pickClicked: false, paused: false, wedge: '', voiced: null, cues: [], active: Infinity, choosing: false };
+      downs: 0, downsAtChoices: 0, pickClicked: false, paused: false, voiced: null, cues: [], active: Infinity, choosing: false };
   },
   computed: {
     lang() { return this.playtest.lang; },
@@ -79,12 +68,7 @@ export default {
     },
     /** The line on screen: the one last spoken, which can outlast the step that produced it. */
     line() { return this.said ?? this.step.line; },
-    presentation() { return speakers[this.line.speaker] ?? { kind: 'local' }; },
-    kind() { return this.presentation.kind; },
-    name() {
-      const cast = this.playtest.session.mission.cast?.[this.line.speaker];
-      return (cast ?? this.presentation).name[this.lang];
-    },
+    name() { return this.game.speakerName(this.line.speaker); },
     spoken() { return this.game.line(this.step.line.lineId); },
     /** Remaining replies, then the way out. */
     offered() {
@@ -93,31 +77,16 @@ export default {
       if (this.dialogue.farewellId) offered.push({ farewell: true, text: this.game.line(this.dialogue.farewellId).text });
       return offered;
     },
-    /** The scene place this line points at; a speaker without one here stays unanchored. */
-    target() { return this.anchors[this.line.anchor] ?? null; },
-    placement() { return bubblePlacement(this.target?.box); },
-    bandStyle() {
-      const { side, start, end } = this.placement;
-      if (side === 'left') return { paddingRight: end + '%' };
-      if (side === 'right') return { paddingLeft: start + '%' };
-      return null;
-    },
   },
   watch: {
     paused(paused) {
       // A dialog on top stops the line; afterwards the line starts again from its beginning.
       if (paused) this.silence();
-      else {
-        if (!this.choosing) this.speak();
-        this.$nextTick(this.measure);
-      }
+      else if (!this.choosing) this.speak();
     },
   },
   mounted() {
     window.addEventListener('keydown', this.onKeydown);
-    this.resizer = new ResizeObserver(() => this.measure());
-    this.resizer.observe(this.$refs.root);
-    this.resizer.observe(this.$refs.bubble);
     // Settings and fullscreen stay usable. While a modal dialog is open the conversation steps
     // aside and ignores digits; it returns unchanged when the dialog closes.
     this.modals = new MutationObserver(this.checkModals);
@@ -128,7 +97,6 @@ export default {
   beforeUnmount() {
     window.removeEventListener('keydown', this.onKeydown);
     this.silence();
-    this.resizer.disconnect();
     this.modals.disconnect();
   },
   methods: {
@@ -141,7 +109,6 @@ export default {
       const { id: lineId, text, voiced } = this.spoken;
       this.cues = wordCues(text, []);
       this.active = Infinity;
-      this.$nextTick(this.measure);
       if (this.paused) return;
       const token = this.token;
       const { game } = this;
@@ -247,8 +214,7 @@ export default {
     saveProgress(state, handover) {
       const saved = savedDialogue(this.dialogue, state);
       if (handover) {
-        const { symbol, bubble } = this.$refs;
-        const source = (symbol ?? bubble)?.getBoundingClientRect();
+        const source = this.$refs.card.$refs.symbol.getBoundingClientRect();
         this.$emit('handover', { ...handover, saved, source });
       } else this.$emit('progress', saved);
     },
@@ -256,24 +222,6 @@ export default {
       this.$nextTick(() => {
         if (!this.paused) this.$refs.root?.querySelector('.choices button')?.focus({ preventScroll: true });
       });
-    },
-    measure() {
-      const { root, bubble, symbol } = this.$refs;
-      if (!root || !bubble || this.paused) return;
-      const frame = root.getBoundingClientRect();
-      const box = bubble.getBoundingClientRect();
-      const rect = { left: box.left - frame.left, top: box.top - frame.top, width: box.width, height: box.height };
-      let points = null;
-      if (symbol) {
-        const disc = symbol.getBoundingClientRect();
-        const center = { x: disc.left - frame.left + disc.width / 2, y: disc.top - frame.top + disc.height / 2 };
-        points = pointerWedge(rect, center, { gap: disc.width / 2 - 1, halfWidth: 9 });
-      } else if (this.target) {
-        const [left, top, width, height] = this.target.box;
-        const point = { x: frame.width * (left + width / 2) / 100, y: frame.height * (top + height * (this.target.aim ?? .35)) / 100 };
-        points = pointerWedge(rect, point, { gap: 6, halfWidth: 12 });
-      }
-      this.wedge = points ? points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ') : '';
     },
     /** One reply per press: replies vanish while the answer is spoken, so repeats find nothing. */
     pick(position, event) {
@@ -325,40 +273,23 @@ export default {
   position: absolute; inset: 0; z-index: 21; container-type: size;
   color: #fff0d6; text-align: left; cursor: default;
 }
+/* Everything sits low over the scene: the card, and the replies directly below it. */
 .dialogue-frame {
-  position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(.75rem, 1fr) auto;
-  padding: 4cqh 0 5cqh; font-size: clamp(14px, 1.5cqw, 19px); line-height: 1.38;
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .65rem;
+  padding: 1rem 2.5% clamp(.75rem, 2.2vh, 1.75rem);
 }
-.speech-pointer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.speech-pointer polygon { stroke-width: 1.2; stroke-linejoin: round; }
-
-.speech-band {
-  grid-row: 1; display: flex; align-items: flex-start; gap: 1.1em; min-height: 0;
-  padding-inline: 2.5cqw; justify-content: center; position: relative;
-}
-.speech-band.beside-left { justify-content: flex-end; padding-left: 2.5cqw; }
-.speech-band.beside-right { justify-content: flex-start; padding-right: 2.5cqw; }
-.speech-bubble { position: relative; max-width: min(44cqw, 32em); min-width: min(14em, 40cqw); max-height: 38cqh; overflow-y: auto; scrollbar-width: thin; }
-.companion-symbol {
-  flex: none; display: grid; place-items: center; width: 3.6em; height: 3.6em; margin-top: .2em;
-  border-radius: 50%; background: radial-gradient(circle at 40% 35%, #1f6d6a, #0a2c32 72%);
-  border: 2px solid #6fe0cb; box-shadow: 0 0 1em #4fd6c066, 0 .3em .8em #030c1299;
-}
-.companion-symbol img { width: 72%; height: 72%; object-fit: contain; }
-polygon.intercom { fill: #3a302d; stroke: #b98d5f; }
-polygon.companion { fill: #183f44; stroke: #6fd2bf; }
-polygon.muted { fill: #302d46; stroke: #a59cbd; }
-polygon.local { fill: #1b2f37; stroke: #a9c9c0; }
-
-/* Variant B: an unboxed, numbered list low and centred over the scene. */
+.dialogue-frame > * { width: 42em; }
+.speech-card { flex: 0 1 auto; min-height: 5.5em; }
+.speech-card :deep(.speech-bubble) { max-height: 100%; }
+/* The list opens upwards from the lower edge, so the card glides up instead of jumping. */
 .reply-panel {
-  grid-row: 3; align-self: end; justify-self: center; width: min(62cqw, 46em); max-height: 52cqh; overflow-y: auto;
-  scrollbar-width: thin;
-}
-.reply-panel.is-choices, .reply-panel:has(.spoken-choice) {
-  padding: .55em .9em .65em; border-left: 2px solid #d3a66eb4; border-radius: 3px 1.2em 1.2em 3px;
+  flex: none; display: grid; grid-template-rows: 1fr; max-width: 100%; max-height: 64cqh; overflow-y: auto; scrollbar-width: thin;
+  font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); line-height: 1.38;
+  border-left: 2px solid #d3a66eb4; border-radius: 3px 1.2em 1.2em 3px; transition: grid-template-rows .22s ease-out;
   background: linear-gradient(90deg, #091923f6 8%, #0c2027ea 64%, #13252beb); box-shadow: 0 .8em 2.2em #070e15a6;
 }
+@starting-style { .reply-panel { grid-template-rows: 0fr; } }
+.reply-panel > * { min-height: 0; overflow: hidden; padding: .5em .9em .6em; }
 .choices { display: grid; gap: .1em; font-family: var(--font-display, Georgia, serif); font-size: 1.04em; font-weight: 540; }
 .choices button {
   position: relative; display: grid; width: 100%; grid-template-columns: 1.1em minmax(0, 1fr); align-items: baseline; gap: .56em;
@@ -371,11 +302,6 @@ polygon.local { fill: #1b2f37; stroke: #a9c9c0; }
   background: #ffe1a0; box-shadow: 0 0 .55em #ffe1a0; transform: translateY(-50%) rotate(45deg);
 }
 .choice-number { color: #e4b46e; font-size: .79em; font-weight: 740; font-variant-numeric: tabular-nums; }
-.continue-line {
-  display: block; margin-inline: auto; min-height: 44px; padding: .3em .85em;
-  color: #ffda93; background: #102832; border: 1px solid #aa865c; border-radius: .55em;
-}
-.continue-line:hover, .continue-line:focus-visible { background: #285056; outline-offset: -2px; }
 .choices .farewell { color: #cfe3de; font-style: italic; }
 .spoken-choice { color: #b7d7d2; font-family: var(--font-display, Georgia, serif); font-size: 1.05em; }
 .spoken-choice strong { color: #8fc9c0; margin-right: .3em; font-family: Figtree, system-ui, sans-serif; font-size: .85em; }

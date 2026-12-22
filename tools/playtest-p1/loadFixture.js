@@ -39,9 +39,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
 
   const manifestPath = source('mission.json');
   const { id, theme, helper, cast, voices, rooms: roomIds } = readSource(manifestPath);
-  const previewCast = Object.fromEntries(Object.entries(speakers).filter(([, speaker]) => speaker.name)
-    .map(([speakerId, { name }]) => [speakerId, { name }]));
-  const mission = { id, theme, helper, cast: { ...previewCast, ...cast }, voices, music: { tracks: definition.music } };
+  const mission = { id, theme, helper, cast: { ...speakers, ...cast }, voices, music: { tracks: definition.music } };
   const { tuning, echo } = definition;
   const arrival = readSource(fileURLToPath(new URL('./arrival.json', import.meta.url)));
   if (arrival.tools.length === 0 || new Set(arrival.tools.map(tool => tool.id)).size !== arrival.tools.length) {

@@ -62,8 +62,8 @@ theme to its root and loads the mission fonts from fonts.bunny.net once.
 
 - **Stage**: fills the whole window without black bands; all sizes are in `em` of one font size derived from the
   picture width. Below 600 px width only a "turn your device / larger screen" note is shown.
-- **Flow** (rules in `engine/progress.js`): mission map → intro → per room: enter cutscene → find items →
-  mini-game → leave cutscene → next room → outro → epilogue. Rooms are locked until the previous one is done.
+- **Flow** (rules in `engine/progress.js`): mission map → intro → per room: enter lines → find items →
+  mini-game → leave lines → next room → outro → epilogue. Rooms are locked until the previous one is done.
 - **Room**: the 16:9 scene is as large as possible. The bar (helper, item list, inventory, counter, menu and
   settings) sits on the left or below, whichever gives the larger picture
   ([requirements](REQUIREMENTS.md#room-screen), `engine/layout.js`). Edges of the scene without items may be cut off
@@ -74,7 +74,11 @@ theme to its root and loads the mission fonts from fonts.bunny.net once.
   unlocks cannot be collected before the interaction was used (select the inventory item, then click the spot).
 - **Helper**: three levels on the same target, then recharge (`engine/hints.js`). Target: the item selected in
   the list, else the first collectable one, else the next open interaction spot.
-- **Cutscenes and lines**: word-level highlighting when `audio/voice/<lang>/<line>.words.json` and `.mp3`
+- **Spoken lines**: `ui/SpeechCard.vue` is the one look for everyone who speaks, in the mission and the adventure
+  preview. Colour and symbol come from `cast.<id>.look` in `mission.json`. `ui/StoryLines.vue` runs a list of lines
+  with Next, Listen again and Skip: over a background picture for intro and epilogue (`screens/Cutscene.vue`), and
+  inside the room for the lines around a search, while the list and picture are inert. A single line in the room has
+  no controls and lets clicks through. Word-level highlighting when `audio/voice/<lang>/<line>.words.json` and `.mp3`
   exist; otherwise the full text. Lines move on after the spoken length or a reading time from the text length
   (`engine/subtitles.js`); audio never decides game logic. Next and Skip are always available.
 - **Mini-games**: `conduits` (rotate tiles, generator guarantees a solvable start) and `tuning` (three sliders
