@@ -18,6 +18,9 @@
 </template>
 
 <script>
+import lampOff from './deck/lamp-off.webp';
+import darkness from './deck/dark.webp';
+
 // Pixels of the original scene. The layers and their boxes come from tools/images/light_layers.mjs.
 const boxes = { lit: [1769.6, 0, 2751, 1535], prismGone: [2128.8, 890.1, 2270.5, 1028.5] };
 const darkBox = [1560, 0, 2751, 1535];
@@ -47,11 +50,16 @@ export default {
     hole() { return `radial-gradient(${this.circle}, transparent 12%, #0006 50%, #000)`; },
     glow() { return `radial-gradient(${this.circle}, #ffe6b4, #ffd08c99 45%, transparent)`; },
   },
+  watch: {
+    /** The light around the picture darkens with it. */
+    lit: { immediate: true, handler(lit) { this.view.shades = lit ? [lampOff] : [lampOff, darkness]; } },
+  },
   mounted() {
     this.scene = this.$el.closest('.glimmer-scene');
     for (const type of ['pointermove', 'pointerdown', 'pointerleave']) this.scene.addEventListener(type, this.follow);
   },
   beforeUnmount() {
+    this.view.shades = [];
     for (const type of ['pointermove', 'pointerdown', 'pointerleave']) this.scene.removeEventListener(type, this.follow);
   },
   methods: {
