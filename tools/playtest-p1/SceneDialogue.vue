@@ -75,9 +75,10 @@ export default {
     panel() { return this.choosing ? 'choices' : this.chosen && 'reply'; },
     /** Remaining replies, then the way out. */
     offered() {
-      const offered = openChoices(this.dialogue, this.state)
+      const offered = openChoices(this.dialogue, this.state).filter(({ choice }) => !choice.hidden)
         .map(({ index, choice }) => ({ index, choice, text: this.game.line(choice.labelId).text }));
       if (this.dialogue.farewellId) offered.push({ farewell: true, text: this.game.line(this.dialogue.farewellId).text });
+      else if (this.dialogue.closeLabel) offered.push({ farewell: true, text: this.dialogue.closeLabel });
       return offered;
     },
   },
@@ -179,7 +180,8 @@ export default {
       this.active = Infinity;
       if (this.lineId || (!this.greeting && closesAfterLine(this.dialogue, this.state))) {
         if (handover) this.setState(finishLine(this.dialogue, this.state), handover);
-        this.$emit('close');
+        // The symbol is where an item handed over after this line starts its way to the case.
+        this.$emit('close', this.$refs.card.$refs.symbol.getBoundingClientRect());
         return;
       }
       this.recordedStep = false;

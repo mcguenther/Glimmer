@@ -4,14 +4,17 @@
     "cabinet": {
       "items": [
         "tuning-fork",
+        "lodestone",
+        "chess-knight",
         "quill",
-        "monocle"
+        "clockwork-beetle",
+        "fossil-shell"
       ],
       "interactions": [],
-      "keep": [
+      "searchOnRequest": true,
+      "hidden": [
         "monocle"
-      ],
-      "rewardOnComplete": true
+      ]
     },
     "core": {
       "searchFirst": true,
@@ -84,13 +87,13 @@
       "restart": "Discard this preview run and start again?",
       "back": "To corridor",
       "hall": "Ship corridor",
-      "intro": "Find the song console in the Core.",
+      "intro": "Find the sound console in the Core.",
       "search": "Clear the three objects off the cover.",
       "blocked": "The cover is stuck. Clear the items on the list first.",
       "uncovered": "Inspect the uncovered console.",
-      "cabinet": "Find the three objects.",
+      "cabinet": "Find the six objects on Register’s list.",
       "returnWith": "Return to the Core with the tuning fork.",
-      "carry": "Bring the tuning fork to the song console.",
+      "carry": "Bring the tuning fork to the sound console.",
       "need": "Look for the tuning fork in the Cabinet.",
       "use": "Insert the tuning fork from the case.",
       "caseLabel": "Tool case",
@@ -111,41 +114,32 @@
       "explore": "Inspect the cover.",
       "held": "In hand",
       "help": "Hint",
-      "look": "Inspect song console",
-      "wrong": "The console doesn’t respond to that.",
+      "look": "Inspect sound console",
       "toScene": "Use in scene",
       "combineHint": "Click the other item to combine them, or take your find into the scene.",
       "inspectHint": "What have you found? Let me take a look.",
-      "pairResult": "Through the monocle I can read the tiny engraving. That note belongs to the song console in the Core!",
       "noMatch": "Those don’t go together.",
       "resume": "Resume",
       "storage": "Storage unavailable. Reloading will lose progress.",
       "invalid": "This save is incompatible with the preview. Start a new game.",
-      "tune": "Tune the song at the glowing console.",
+      "tune": "Tune the sound at the glowing console.",
       "checkpoints": "Test checkpoints",
       "emptyConsole": "Uncovered console",
       "carrying": "Fork in the case",
       "inserted": "Fork inserted",
-      "partial": "Partly tuned song",
+      "partial": "Partly tuned sound",
       "replace": "Replace the saved preview in this browser?",
-      "openConsole": "Tune the song",
+      "openConsole": "Tune the sound",
       "reward": "For the tool case",
       "echo": "Echo in the cabinet",
-      "memory": "The ship’s memory",
-      "returnCue": "Follow the echo to the Cabinet of Curiosities.",
+      "memory": "Echo solved",
       "echoCue": "Find the winding key.",
       "replay": "Replay memory",
       "entryText": {
-        "search": "Three loose things are jamming the cover. Help me tidy up?",
-        "echoCue": "The winding key is vibrating in time with the song. Can you find it?",
-        "use": "We already have the fork! Look in the case and try it on the console.",
-        "cleared": "The cover is open! Inspect the uncovered console.",
-        "returnWith": "There’s the tuning fork! Let’s take it to the song console in the Core.",
         "garden": "The lantern bloom is tangled in all this clutter. Help me clear it out!",
         "bringLight": "Look how it glows! Even my shadow has a shadow.",
-        "transferDone": "Look at those colours! There’s a workshop stamp on the prism. The hatch beside the lift just lit up.",
+        "transferDone": "Look at those colours! There’s a workshop stamp on the prism.",
         "dark": "I could swear I saw something sparkle in that corner. Now it’s gone.",
-        "ascend": "Did you hear that? The lift in the corridor is moving again. Let’s see what’s upstairs!",
         "clearBench": "There’s our transmitter! We need the resonance lens to send the song. Can you clear a space for me?",
         "socket": "A tiny top hat? Very fetching. Now we can see the empty mount on the transmitter.",
         "connect": "The lens fits! Open the panel so we can get power to the transmitter.",
@@ -174,7 +168,7 @@
         "focusing-prism:lens-socket": "It slips right through! We need a rim to hold it in place.",
         "monocle:lens-socket": "The ring fits, but now the transmitter can only read very small print."
       },
-      "workshop": "Workshop · prism in case",
+      "workshop": "Test only · Workshop with prism and monocle",
       "clearBench": "Clear the workbench.",
       "socket": "Fit the lens into the transmitter.",
       "connect": "Open the circuit at the workbench.",
@@ -197,7 +191,14 @@
       "retry": "Try again",
       "assemblyResult": "Click! The prism fits perfectly inside the brass ring of my monocle. Our resonance lens is ready!",
       "mountReady": "That socket looks just like our new lens.",
-      "assemble": "Complete the resonance lens."
+      "assemble": "Complete the resonance lens.",
+      "cabinetTalk": "Talk to Register or open the inventory list.",
+      "lift": "Find a way to reach the key behind the grille.",
+      "liftKey": "Put the service key into the control panel.",
+      "liftLocked": "Get the lift running again.",
+      "liftReady": "Lift · lodestone in the case",
+      "missingRing": "The lens still needs Pip’s monocle. This preview ends here.",
+      "missingRingSound": "The lens still needs Pip’s monocle. You can still tune the sound in the Core."
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -213,13 +214,13 @@
       "restart": "Diesen Spielstand verwerfen und neu starten?",
       "back": "Zum Flur",
       "hall": "Schiffsflur",
-      "intro": "Finde die Liedkonsole im Kern.",
+      "intro": "Finde die Klangkonsole im Kern.",
       "search": "Räume die drei Teile von der Klappe.",
       "blocked": "Die Klappe klemmt noch. Räume zuerst die Teile auf der Liste weg.",
       "uncovered": "Untersuche die freigelegte Konsole.",
-      "cabinet": "Finde die drei Gegenstände.",
+      "cabinet": "Finde die sechs Gegenstände auf Registers Liste.",
       "returnWith": "Kehre mit der Stimmgabel zum Kern zurück.",
-      "carry": "Bring die Stimmgabel zur Liedkonsole.",
+      "carry": "Bring die Stimmgabel zur Klangkonsole.",
       "need": "Suche die Stimmgabel im Kabinett.",
       "use": "Setze die Stimmgabel aus dem Koffer ein.",
       "caseLabel": "Koffer",
@@ -240,41 +241,32 @@
       "explore": "Untersuche die Schutzklappe.",
       "held": "In der Hand",
       "help": "Hinweis",
-      "look": "Liedkonsole ansehen",
-      "wrong": "Damit reagiert die Konsole nicht.",
+      "look": "Klangkonsole ansehen",
       "toScene": "Zur Szene",
       "combineHint": "Klicke zum Kombinieren auf den anderen Gegenstand. Oder nimm deinen Fund mit in die Szene.",
       "inspectHint": "Was hast du denn da gefunden? Ich schau’s mir gern an.",
-      "pairResult": "Durch das Monokel erkenne ich die winzige Gravur. Die Note gehört zur Liedkonsole im Kern!",
       "noMatch": "Das passt nicht zusammen.",
       "resume": "Fortsetzen",
       "storage": "Speichern nicht möglich. Beim Neuladen geht der Fortschritt verloren.",
       "invalid": "Dieser Spielstand passt nicht zur Vorschau. Starte ein neues Spiel.",
-      "tune": "Stimme das Lied an der leuchtenden Konsole.",
+      "tune": "Stelle an der leuchtenden Konsole den Klang ein.",
       "checkpoints": "Test-Einstiege",
       "emptyConsole": "Freigelegte Konsole",
       "carrying": "Stimmgabel im Koffer",
       "inserted": "Stimmgabel eingesetzt",
-      "partial": "Lied teilweise gestimmt",
+      "partial": "Klang teilweise eingestellt",
       "replace": "Gespeicherten Spielstand dieser Vorschau ersetzen?",
-      "openConsole": "Lied stimmen",
+      "openConsole": "Klang einstellen",
       "reward": "Für den Koffer",
       "echo": "Das Echo im Kabinett",
-      "memory": "Die Erinnerung des Schiffs",
-      "returnCue": "Folge dem Echo ins Kuriositätenkabinett.",
+      "memory": "Echo gelöst",
       "echoCue": "Finde den Aufziehschlüssel.",
       "replay": "Erinnerung anhören",
       "entryText": {
-        "search": "Drei lose Teile blockieren die Klappe. Hilfst du mir beim Aufräumen?",
-        "echoCue": "Der Aufziehschlüssel schwingt im Takt des Liedes. Wo steckt er?",
-        "use": "Die Stimmgabel haben wir schon! Schau im Koffer nach und probier sie an der Konsole aus.",
-        "cleared": "Die Klappe ist offen! Untersuche die freigelegte Konsole.",
-        "returnWith": "Da ist die Stimmgabel! Bringen wir sie zur Liedkonsole im Kern.",
         "garden": "Die Laternenblüte steckt mitten in dem Durcheinander. Hilfst du mir, sie zu befreien?",
         "bringLight": "Schau, wie sie leuchtet! Sogar mein Schatten hat jetzt einen Schatten.",
-        "transferDone": "Schau dir die Farben an! Auf dem Prisma ist der Stempel der Werkstatt. Im Flur leuchtet jetzt die Luke beim Aufzug.",
+        "transferDone": "Schau dir die Farben an! Auf dem Prisma ist der Stempel der Werkstatt.",
         "dark": "Da hinten hat doch gerade etwas gefunkelt. Jetzt sehe ich gar nichts mehr.",
-        "ascend": "Hörst du das? Der Aufzug im Flur fährt wieder. Schauen wir mal, was da oben ist!",
         "clearBench": "Da ist der Sender! Damit die Stillsänger unser Lied hören, brauchen wir die Resonanzlinse. Machst du mir etwas Platz?",
         "socket": "Ein Zylinder in meiner Größe! Jetzt sehe ich auch die leere Fassung am Sender.",
         "connect": "Die Linse sitzt! Öffne das Schaltfeld, damit wir den Sender mit Strom versorgen können.",
@@ -303,7 +295,7 @@
         "focusing-prism:lens-socket": "Huch, es rutscht durch! Da fehlt ein Ring, der es festhält.",
         "monocle:lens-socket": "Der Ring passt! Jetzt kann der Sender immerhin das Kleingedruckte lesen."
       },
-      "workshop": "Werkstatt · Prisma im Koffer",
+      "workshop": "Nur Test · Werkstatt mit Prisma und Monokel",
       "clearBench": "Räume die Werkbank frei.",
       "socket": "Setze die Linse in den Sender ein.",
       "connect": "Öffne die Leitungen an der Werkbank.",
@@ -326,18 +318,19 @@
       "retry": "Erneut versuchen",
       "assemblyResult": "Klick! Das Prisma sitzt genau im Messingring meines Monokels. Unsere Resonanzlinse ist fertig!",
       "mountReady": "Die Fassung sieht genau wie unsere neue Linse aus.",
-      "assemble": "Vervollständige die Resonanzlinse."
+      "assemble": "Vervollständige die Resonanzlinse.",
+      "cabinetTalk": "Sprich mit Register oder öffne die Bestandsliste.",
+      "lift": "Finde einen Weg, an den Schlüssel hinter dem Gitter zu kommen.",
+      "liftKey": "Setze den Wartungsschlüssel ins Bedienfeld ein.",
+      "liftLocked": "Bring den Aufzug wieder in Gang.",
+      "liftReady": "Aufzug · Magnetstein im Koffer",
+      "missingRing": "Für die Linse fehlt noch Pips Monokel. Hier endet diese Vorschau.",
+      "missingRingSound": "Für die Linse fehlt noch Pips Monokel. Im Kern kannst du noch den Klang einstellen."
     }
   },
-  "pair": [
-    "monocle",
-    "tuning-fork"
-  ],
   "tuning": {
     "type": "tuning",
     "id": "song-v1",
-    "lineStart": "core.minigame-start",
-    "lineDone": "core.minigame-done",
     "start": {
       "pitch": 0.2,
       "warmth": 0.3,
@@ -352,12 +345,7 @@
   },
   "echo": {
     "room": "cabinet",
-    "item": "music-box-key",
-    "memory": "shard.name"
-  },
-  "entryLines": {
-    "explore": "core-enter.ship-heart",
-    "cabinet": "cabinet-enter.pip-order"
+    "item": "music-box-key"
   },
   "transfer": {
     "source": "arboretum",
@@ -387,5 +375,11 @@
       "focusing-prism"
     ],
     "output": "resonance-lens"
+  },
+  "prepared": {
+    "room": "cabinet",
+    "items": [
+      "monocle"
+    ]
   }
 }

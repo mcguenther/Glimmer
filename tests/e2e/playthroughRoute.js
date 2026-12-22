@@ -1,18 +1,18 @@
 import { expect } from '@playwright/test';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
-import { generate, isSolved, rotateTile } from '../../src/engine/minigames/conduits.js';
 import { PARAMS } from '../../src/engine/minigames/tuning.js';
 import { cell, corridor, scanner, vestibule } from '../../tools/playtest-p1/arrival.js';
-import { finishArrivalLines } from './arrivalRoute.js';
+import { finishArrivalLines, finishStory } from './arrivalRoute.js';
 
 export const { fixture } = loadFixture();
-const { goal, echo, transfer, circuit, recipe, rooms } = fixture;
+const { goal, echo, transfer, circuit, rooms } = fixture;
+const [grille, panel] = fixture.lowerDeck.lift.fixtures;
 const prerequisite = {
   [goal.room]: 'Reach the lower corridor.',
   [echo.room]: 'Reach the lower corridor.',
-  [transfer.source]: 'Recover the memory and take the lift to the upper deck.',
-  [transfer.room]: 'Recover the memory and take the lift to the upper deck.',
-  [circuit.room]: 'Recover the focusing prism on the Observation Deck and return to the upper corridor.',
+  [transfer.source]: 'Unlock the lift and take it to the upper deck.',
+  [transfer.room]: 'Unlock the lift and take it to the upper deck.',
+  [circuit.room]: 'Unlock the lift and take it to the upper deck.',
 };
 
 const step = (action, requires, details = {}) => ({ action, requires, ...details });
@@ -23,22 +23,9 @@ const finds = (room, items = rooms[room].items) => items.map(({ id }) => find(ro
 const spot = (action, room, interaction, requires, details) => step(action, requires, { room, interaction, ...details });
 const select = item => step('take', 'Earn the item and open the tool case before taking it.', { item });
 
-function circuitTurns() {
-  let board = generate(circuit.grid);
-  const steps = [];
-  for (const [r, row] of board.solution.entries()) {
-    for (const [c, target] of row.entries()) {
-      while (board.tiles[r][c] !== target) {
-        board = rotateTile(board, r, c);
-        steps.push(step('wire', 'Install the lens and open the unsolved circuit.', { room: circuit.room, tile: { r, c } }));
-        if (isSolved(board)) return steps;
-      }
-    }
-  }
-  throw new Error('The configured circuit has no unsolved route to replay.');
-}
+const story = event => step('story', 'Reach the story beat ' + event + '.', { event });
 
-const clue = spot('inspect', goal.room, goal.interaction, 'Clear all three cover objects to expose the song console.');
+const clue = spot('inspect', goal.room, goal.interaction, 'Clear all three cover objects to expose the sound console.');
 
 export const playthroughRoute = [
   step('start', 'Open the fresh-start launcher.'),
@@ -54,27 +41,48 @@ export const playthroughRoute = [
   step('choose-reply', 'Ask Pip about tempting the crew with cake.', { choice: 'cake', number: 3 }),
   step('choose-reply', 'Finish talking and explore the ship.', { choice: 'start', number: 3 }),
   enter(goal.room),
+  story('core.first-visit'),
   step('search', 'Enter the Core and open its console cover.', { room: goal.room }),
   ...finds(goal.room),
+  story('core.console-cleared'),
   clue,
   clue,
   leave(goal.room),
   enter(echo.room),
+  story('cabinet.first-visit'),
+  step('talk', 'Meet Register before addressing it.', { room: echo.room }),
+  step('choose-reply', 'Learn from the console that the tuning fork is missing.', { conversation: 'cabinet.register-talk', choice: 'fork', number: 1 }),
+  step('choose-reply', 'Ask Register for the inventory list.', { conversation: 'cabinet.register-talk', choice: 'search', number: 2 }),
   step('hint', 'Start the Cabinet search to ask Pip for a target.', { room: echo.room }),
   ...finds(echo.room),
+  story('cabinet.catalogue-complete'),
   leave(echo.room),
+  spot('inspect', corridor, panel.id, 'Return to the lower corridor and look at the lift.'),
+  story('lift.first-inspection'),
+  spot('inspect', corridor, grille.id, 'Look at the lift up close.'),
+  select(grille.needs),
+  spot('use', corridor, grille.id, 'Borrow the lodestone and take it from the case.', { item: grille.needs }),
+  story('lift.retrieve-key'),
+  select(panel.needs),
+  spot('use', corridor, panel.id, 'Pull out the service key and take it from the case.', { item: panel.needs }),
+  story('lift.unlock-lift'),
+  step('step-back', 'Unlock the lift.'),
   enter(goal.room),
   select(goal.needs),
   spot('use', goal.room, goal.interaction, 'Clear the console cover and take the tuning fork from the case.', { item: goal.needs }),
-  spot('open-tuning', goal.room, goal.interaction, 'Install the tuning fork before opening the tuning panel.'),
+  story(fixture.lowerDeck.beats.insert),
+  spot('open-tuning', goal.room, goal.interaction, 'Install the tuning fork and hear the ship’s request.'),
   ...PARAMS.map((parameter, index) => step('tune', 'Install the tuning fork and open the unsolved tuning panel.', { room: goal.room, parameter, index })),
   step('close-tuning', 'Match the reference wave to enable Continue.', { room: goal.room }),
+  story('core.sound-ready'),
   leave(goal.room),
   enter(echo.room),
+  story('cabinet.echo-visit'),
   find(echo.room, echo.item),
-  step('wait-for-memory', 'Collect the winding key and let the memory finish.'),
+  story(fixture.lowerDeck.beats.echo),
   leave(echo.room),
-  step('lift', 'Recover the memory and return to the corridor.', { to: 'upper' }),
+  step('lift', 'Unlock the lift and return to the corridor.', { to: 'upper' }),
+  story('upper.arrival'),
   enter(transfer.source),
   // The actual Start fresh button uses the compact three-find Arboretum.
   ...finds(transfer.source, rooms[transfer.source].items.slice(0, 3)),
@@ -86,12 +94,8 @@ export const playthroughRoute = [
   leave(transfer.room),
   enter(circuit.room),
   ...finds(circuit.room),
-  step('combine', 'Keep the monocle and recover the focusing prism before combining them.', { room: circuit.room, items: recipe.inputs }),
-  select(recipe.output),
-  spot('use', circuit.room, circuit.interaction, 'Clear the workbench, assemble the lens and take it from the case.', { item: recipe.output }),
-  spot('open-circuit', circuit.room, circuit.interaction, 'Install the resonance lens before opening the circuit.'),
-  ...circuitTurns(),
-  step('wait-for-reply', 'Connect the circuit and let the automatic finale reach Pip’s final reply.'),
+  // The ring for the lens comes with a later search, so the run ends where the player learns that it is missing.
+  spot('inspect', circuit.room, circuit.interaction, 'Clear the workbench to expose the empty lens mount.'),
 ];
 
 export async function collectPlaythroughEvents(page) {
@@ -224,14 +228,31 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     },
     async 'arrival-line'({ phase }) { await finishArrivalLines(page, phase); },
     async 'talk-ship'() { await page.locator('.ship-talk').click(); },
-    async 'choose-reply'({ number, choice }) {
+    async story({ event }) { await finishStory(page, event); },
+    async talk() { await page.locator('.talk-place').click(); },
+    async 'step-back'() {
+      await page.locator('.step-back').click();
+      await expect(page.locator('.door')).toHaveCount(2);
+    },
+    async 'choose-reply'({ number, choice, conversation = null }) {
       await page.locator('.choices button').nth(number - 1).click();
-      const { response } = dialogue.questions.nodes.questions.choices.find(entry => entry.id === choice);
+      const { response } = (conversation ? dialogue.conversations[conversation] : dialogue.questions).nodes.questions.choices.find(entry => entry.id === choice);
       const card = page.locator(`.scene-dialogue[data-line="${response.lineId}"] .speech-bubble`);
       await expect(card).toBeVisible();
       await card.click();
     },
-    async inspect({ room }) {
+    async inspect({ room, interaction }) {
+      if (interaction === panel.id) return page.locator('.lift').click();
+      if (interaction === grille.id) {
+        await page.locator(`[data-spot="${grille.id}"]`).click();
+        const card = page.locator(`.scene-dialogue[data-line="${dialogue.refs.story.grille}"] .speech-bubble`);
+        await card.click();
+        return expect(card).toHaveCount(0);
+      }
+      if (room === circuit.room) {
+        await spotButton(room).click();
+        return bubble(dialogue.refs.room.emptyMount);
+      }
       await spotButton(room).click();
       await bubble(rooms[room].interactions[0].lineWithout);
     },
@@ -246,7 +267,8 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       await dialog.getByRole('button', { name: labels.toScene, exact: true }).click();
       await expect(dialog).toHaveCount(0);
     },
-    async use({ room }) {
+    async use({ room, interaction }) {
+      if (room === corridor) return page.locator(`[data-spot="${interaction}"]`).click();
       if (room === vestibule) {
         await page.locator('.pip-companion').click();
         return;
@@ -254,50 +276,26 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       await spotButton(room).click();
       await expect(scene.locator('.installed-part, .glimmer-light').first()).toBeVisible();
     },
-    async 'open-tuning'({ room }) {
-      await spotButton(room).click();
-      await bubble(dialogue.refs.room.tuningStart);
-    },
+    // The console opens by itself after the ship's request.
+    async 'open-tuning'() { await expect(page.locator('.tuning-console')).toBeVisible(); },
     async tune({ parameter, index }) {
       await page.locator('.tuning-console input[type=range]').nth(index).fill(String(tuning.target[parameter] * 1000));
     },
     async 'close-tuning'() {
       await page.locator('.tuning-close.is-continue').click();
-      await bubble(dialogue.refs.room.tuningDone);
-    },
-    async 'wait-for-memory'() {
-      await bubble(dialogue.refs.room.memory);
-      await bubble(dialogue.refs.entry.ascend, 20_000);
     },
     async lift() {
       await page.locator('.lift').click();
       await expect(page.locator('.passage')).toHaveClass(/\bupper\b/);
     },
-    async combine({ items }) {
-      await openCase();
-      for (const item of items) await itemButton(item).click();
-      await expect(dialog.locator('.case-success .sr-only')).toHaveText(lineText(dialogue.refs.case.assemblyResult));
-      await expect(itemButton(recipe.output)).toBeVisible();
-    },
-    async 'open-circuit'({ room }) {
-      await spotButton(room).click();
-      await bubble(dialogue.refs.room.circuitStart);
-    },
-    async wire({ tile: { r, c } }) {
-      await page.locator('.circuit-board button').nth(r * circuit.grid.cols + c).click();
-    },
-    async 'wait-for-reply'() {
-      for (const key of ['sent', 'answer', 'last']) {
-        await bubble(dialogue.refs.room[key], 20_000);
-      }
-    },
   };
 
   for (const [index, action] of route.entries()) {
     try {
-      const before = (await readPlaythroughEvents(page)).length;
+      // The console opens by itself with the last click of the story beat before it.
+      const before = action.action === 'open-tuning' ? 0 : (await readPlaythroughEvents(page)).length;
       await handlers[action.action](action);
-      if (!['arrival-line', 'wait-for-memory', 'wait-for-reply'].includes(action.action)) {
+      if (!['arrival-line', 'story', 'step-back'].includes(action.action)) {
         const events = (await readPlaythroughEvents(page)).slice(before);
         const accepted = events.some(event => event.type === 'cue' && event.action === action.action &&
           (action.room === undefined || event.room === action.room) &&
@@ -310,8 +308,8 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     }
   }
   const events = await readPlaythroughEvents(page);
-  if (events.at(-1)?.lineId !== dialogue.refs.room.last) {
-    throw new BrokenPlaythroughStep(route.length, playthroughRoute.at(-1), new Error('The route ended before the final reply.'));
+  if (events.at(-1)?.lineId !== dialogue.refs.room.emptyMount) {
+    throw new BrokenPlaythroughStep(route.length, playthroughRoute.at(-1), new Error('The route ended before the empty lens mount.'));
   }
   return events;
 }

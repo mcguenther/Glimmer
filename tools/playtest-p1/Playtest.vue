@@ -29,8 +29,8 @@
       <details>
         <summary class="cursor-pointer text-muted">{{ ui.checkpoints }}</summary>
         <div class="mt-2 grid grid-cols-2 gap-2">
-          <button v-for="step in ['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory', 'short', 'workshop', 'upper']" :key="step" class="btn btn-ghost min-h-11"
-            :data-checkpoint="step" @click="confirmStart(step)">{{ ui[step === 'empty' ? 'emptyConsole' : step] }}</button>
+          <button v-for="step in ['empty', 'carrying', 'lift', 'inserted', 'partial', 'echo', 'memory', 'short', 'workshop', 'upper']" :key="step" class="btn btn-ghost min-h-11"
+            :data-checkpoint="step" @click="confirmStart(step)">{{ stepName(step) }}</button>
         </div>
       </details>
     </div>
@@ -53,9 +53,13 @@
         <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
           <ArrivalScene v-if="inVestibule" :phase="arrival.phase" :found="arrival.found" :hinted="hintedTool"
             @find="findTool" @enter="enterCorridor">
-            <SceneDialogue v-if="hallLine" :key="hallLine" :line-id="hallLine" record @close="finishHallLine" />
+            <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </ArrivalScene>
-          <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper" :lift-open="memoryFound">
+          <LiftCloseup v-else-if="liftClose" :ready="liftReady" :key-visible="keyTrapped"
+            @inspect="useLift" @ride="takeLift" @back="closeup = false">
+            <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
+          </LiftCloseup>
+          <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper" :lift-open="liftReady">
             <template v-for="id in roomIds" :key="id">
               <div v-if="speakingDoor(id)" class="door speaking-door" :class="{ 'is-open': doorOpen }" :style="paintedDoor(id).style">
                 <span class="open-passage" aria-hidden="true"></span>
@@ -75,14 +79,16 @@
                 <span class="door-sign" :style="paintedDoor(id)?.sign">{{ text.rooms[id] }}</span>
               </button>
             </template>
-            <button v-if="upper && hasPrism" type="button" class="hatch" :inert="conversing || null" @click="session.store.visit(session.circuit.room)">
+            <button v-if="upper" type="button" class="hatch" :inert="conversing || null" @click="session.store.visit(session.circuit.room)">
               <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
             </button>
-            <button v-if="memoryFound" class="lift" :class="{ painted: !upper }" type="button" :inert="conversing || null" @click="takeLift()">
+            <button v-if="liftReady" class="lift" :class="{ painted: !upper }" type="button" :inert="conversing || null" @click="takeLift()">
               <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
               <span>{{ upper ? ui.down : ui.up }}</span>
             </button>
-            <div v-else-if="story" class="lift-locked"><LockKeyhole aria-hidden="true" />{{ arrivalUi.lockedLift }}</div>
+            <button v-else-if="!encounter" class="lift painted out-of-service" type="button" :inert="conversing || null" @click="inspectLift">
+              <span><LockKeyhole aria-hidden="true" />{{ deckUi.inspectLift }}</span>
+            </button>
             <div v-if="story && !upper && !conversing" class="ship-station">
               <button type="button" class="ship-talk" @click="askShip"><span><MessageCircle aria-hidden="true" />{{ arrivalUi.talkShip }}</span></button>
               <ul :aria-label="ui.objective" class="ship-objectives">
@@ -96,7 +102,7 @@
             <SceneDialogue v-if="hallConversation" :key="conversation.key" :dialogue="conversation.dialogue"
               :saved="conversations[conversation.id]" :record="conversation.id === 'arrival-questions'"
               @progress="progress(conversation.id, $event)" @close="endConversation" @reply="recordReply" />
-            <SceneDialogue v-else-if="hallLine" :key="hallLine" :line-id="hallLine" record @close="finishHallLine" />
+            <SceneDialogue v-else-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </CorridorScene>
           <PanelFrame class="briefing" :title="hallTitle"
             :listing="showTools" :progress="showTools ? ' · ' + arrival.found.length + '/' + session.arrival.tools.length : ''"
@@ -133,7 +139,7 @@
   <dialog ref="confirm" class="m-auto w-[min(90%,30rem)] rounded-theme border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/60"
     aria-labelledby="confirm-title">
     <form method="dialog" class="grid gap-4">
-      <p id="confirm-title">{{ playing ? ui.restart : saved || invalid ? ui.replace : step === 'start' ? ui.confirm : ui[step === 'empty' ? 'emptyConsole' : step] }}</p>
+      <p id="confirm-title">{{ playing ? ui.restart : saved || invalid ? ui.replace : step === 'start' ? ui.confirm : stepName(step) }}</p>
       <div class="flex flex-wrap justify-end gap-2">
         <button type="submit" class="btn btn-ghost min-h-11" autofocus>{{ ui.cancel }}</button>
         <button type="button" class="btn btn-primary min-h-11" @click="start">{{ ui.start }}</button>
@@ -146,6 +152,7 @@
 import CorridorScene from './CorridorScene.vue';
 import DoorShape from './DoorShape.vue';
 import { doors } from './corridor/places.js';
+import LiftCloseup from './LiftCloseup.vue';
 import ArrivalScene from './ArrivalScene.vue';
 import { cell, corridor, scanner, vestibule } from './arrival.js';
 import { dialogueUi } from './dialogues.js';
@@ -157,17 +164,21 @@ import { markRaw } from 'vue';
 import lens from './resonance-lens.svg';
 import installedFork from './installed-fork.svg';
 import scannerCell from './scanner-cell.svg';
+import serviceKey from './service-key.svg';
 import AdventureBar from './AdventureBar.vue';
 import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
 import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
-import { interactionsAvailable } from '../../src/engine/roomVisit.js';
+import { allItemsFound } from '../../src/engine/progress.js';
 import { checkpoint, restore, snapshot } from './runs.js';
 import { recordDialogue, recordSession } from './recordPlaythrough.js';
 import { fixture, revision } from 'virtual:glimmer-playtest';
 
 // Capture is opt-in on the existing local preview origin and keeps all state in memory.
 const recording = new URLSearchParams(location.search).get('record-playthrough') === '1';
+const { reactions, lift, ui: deckUi } = { ...fixture.lowerDeck, reactions: fixture.dialogue.refs.story };
+const [grille, panel] = lift.fixtures;
+const conversations = fixture.dialogue.conversations;
 const emit = detail => document.dispatchEvent(new CustomEvent('glimmer:playthrough', { detail }));
 
 const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:${revision}`;
@@ -180,21 +191,21 @@ const encounterKey = encounter && `${storageKey}:encounter:${encounter}`;
 
 /** Only well-formed `{ node, used }` entries for known conversations survive a reload. */
 function savedConversations(value) {
-  return Object.fromEntries(Object.entries(value ?? {}).filter(([id, entry]) => (Object.hasOwn(dialogues, id) || id === 'arrival-questions')
+  return Object.fromEntries(Object.entries(value ?? {}).filter(([id, entry]) => (Object.hasOwn(dialogues, id) || Object.hasOwn(conversations, id) || id === 'arrival-questions')
     && typeof entry?.node === 'string' && Array.isArray(entry.used)));
 }
 
 export default {
   name: 'Playtest',
-  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown, Wrench },
+  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown, Wrench },
   provide() { return { playtest: this }; },
   data() {
     return {
       lang: encounter ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: scannerCell }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: scannerCell, [panel.needs]: serviceKey }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, dialogues, encounter, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
-      hintedTool: null, pipLine: null,
+      hintedTool: null, pipLine: null, closeup: false,
     };
   },
   created() {
@@ -232,7 +243,31 @@ export default {
     },
     registered() { return Boolean(this.arrival && !['intro', 'search', 'found', 'carry'].includes(this.arrival.phase)); },
     arrivalLine() { return fixture.arrival.sequences[this.arrival?.phase]?.[this.arrival.line] ?? null; },
-    hallLine() { return this.arrivalLine ?? this.pipLine; },
+    /** The story line on screen, wherever the player is: `{ id, line, lineId }`. */
+    beat() {
+      const { playing } = this.session.store.state.save.story;
+      return playing ? { ...playing, lineId: fixture.lowerDeck.events[playing.id].lines[playing.line] } : null;
+    },
+    hallBeat() { return this.location ? null : this.beat; },
+    hallLine() { return this.arrivalLine ?? this.hallBeat?.lineId ?? this.pipLine; },
+    hallKey() { return this.hallBeat && !this.arrivalLine ? this.hallBeat.id + this.hallBeat.line : this.hallLine; },
+    deckUi() { return deckUi[this.lang]; },
+    save() { return this.session.store.state.save; },
+    liftUsed() { return this.session.store.used(lift.place); },
+    liftReady() { return this.liftUsed.includes(panel.id); },
+    keyTrapped() { return !this.liftUsed.includes(grille.id); },
+    liftInspected() { return lift.fixtures.some(({ id }) => this.save.story.inspected.includes(id)); },
+    /** An interrupted line about the lift continues in its close-up. */
+    liftClose() { return !this.location && !this.upper && (this.closeup || Boolean(this.hallBeat && this.hallBeat.id.startsWith('lift.'))); },
+    listClosed() { return !this.searchDone(fixture.echo.room); },
+    /** Who can be addressed in the current room, next to the timed story lines. */
+    talkPartner() {
+      if (this.encounter || this.conversing) return null;
+      if (this.location === fixture.echo.room) return { story: true, anchor: 'register', speaker: 'register' };
+      if (this.location === fixture.goal.room && !this.soundDone) return { story: true, anchor: 'crystal', speaker: 'ship' };
+      return null;
+    },
+    helpTopic() { return this.objective === 'lift' && !this.carries(grille.needs) ? 'liftNoMagnet' : this.objective; },
     showTools() { return this.inVestibule && this.arrival.phase === 'search'; },
     soundDone() { return Boolean(this.session.store.state.save.puzzle?.result); },
     senderDone() { return Boolean(this.session.store.state.save.circuit?.result); },
@@ -251,7 +286,7 @@ export default {
     },
     caseFlight() { return this.caseFlights[0] ?? null; },
     /** The tool case, navigation and hints wait until dialogue and case flights are over. */
-    conversing() { return Boolean(this.conversation || this.hallLine || this.caseFlight); },
+    conversing() { return Boolean(this.conversation || this.beat || this.hallLine || this.caseFlight); },
     /** The door opens once the conversation has reached its open state, and stays open. */
     doorOpen() { return this.encounter === 'door' && this.conversations.door?.node === 'open'; },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
@@ -274,42 +309,57 @@ export default {
       return this.ui[this.objective];
     },
     objective() {
-      const { room, interaction, needs } = fixture.goal;
-      const { store } = this.session;
-      const carrying = store.state.save.inventory.some((entry) => entry.id === needs);
-      const ready = interactionsAvailable(fixture.rooms[room], store.found(room));
-      if (this.memoryFound) {
-        const { source, room: deck, needs: bloom, interaction: corner } = fixture.transfer;
-        if (store.state.save.circuit?.result) return 'finished';
-        if (!this.upper) return 'ascend';
-        if (this.hasPrism) {
-          const bench = fixture.circuit.room;
-          if (this.location !== bench) return 'transferDone';
-          if (store.used(bench).includes(fixture.circuit.interaction)) return 'connect';
-          if (!interactionsAvailable(fixture.rooms[bench], store.found(bench))) return 'clearBench';
-          return store.state.save.inventory.some(entry => entry.id === fixture.recipe.output) ? 'socket' : 'assemble';
-        }
-        if (store.used(deck).includes(corner)) return 'prism';
-        if (store.state.save.inventory.some(entry => entry.id === bloom)) {
-          return this.location === deck ? 'light' : 'bringLight';
-        }
-        if (this.location === source) return 'garden';
-        return this.location === deck ? 'dark' : 'seekLight';
+      if (this.senderDone) return 'finished';
+      if (this.upper) return this.upperObjective;
+      const { room } = fixture.goal;
+      if (this.location === fixture.echo.room) {
+        if (this.echoPending) return 'echoCue';
+        if (this.listClosed) return this.save.searching ? 'cabinet' : 'cabinetTalk';
       }
-      if (this.echoPending) return this.location === fixture.echo.room ? 'echoCue' : 'returnCue';
-      if (store.used(room).includes(interaction)) return 'tune';
-      if (!this.location) return carrying ? 'carry' : ready ? 'need' : 'intro';
-      if (this.location !== room) return carrying ? 'returnWith' : 'cabinet';
-      if (!ready) return store.state.save.searching ? 'search' : 'explore';
-      if (carrying) return 'use';
-      const seen = store.state.inspected;
-      return seen?.roomId === room && seen.spotId === interaction ? 'need' : 'uncovered';
+      // The sound and the lift are independent. In the corridor a lift that was looked at comes first.
+      const lift = !this.liftReady && (this.soundDone || (this.location !== room && this.liftInspected));
+      if (lift) return this.carries(panel.needs) ? 'liftKey' : this.liftInspected ? 'lift' : 'liftLocked';
+      if (this.soundDone) return this.lensMissing ? this.missingRing : 'ascend';
+      return this.soundObjective;
     },
+    soundObjective() {
+      const { room, interaction, needs } = fixture.goal;
+      const carrying = this.carries(needs);
+      if (this.session.store.used(room).includes(interaction)) return 'tune';
+      if (!this.location) return carrying ? 'carry' : this.forkNeeded ? 'need' : 'intro';
+      if (this.location !== room) return 'returnWith';
+      if (!this.searchDone(room)) return this.save.searching ? 'search' : 'explore';
+      return carrying ? 'use' : this.forkNeeded ? 'need' : 'uncovered';
+    },
+    upperObjective() {
+      const { store } = this.session;
+      const { source, room: deck, needs: bloom, interaction: corner } = fixture.transfer;
+      const { room: bench, interaction: socket } = fixture.circuit;
+      if (this.location === bench) {
+        if (store.used(bench).includes(socket)) return 'connect';
+        if (!this.searchDone(bench)) return 'clearBench';
+      }
+      if (this.lensMissing) return this.missingRing;
+      if (this.hasPrism) return this.location !== bench ? 'transferDone' : this.carries(fixture.recipe.output) ? 'socket' : 'assemble';
+      if (store.used(deck).includes(corner)) return 'prism';
+      if (this.carries(bloom)) return this.location === deck ? 'light' : 'bringLight';
+      if (this.location === source) return 'garden';
+      return this.location === deck ? 'dark' : 'seekLight';
+    },
+    /** The ring for the lens is not part of this preview yet. Say so once everything else is ready for it. */
+    lensMissing() {
+      const { inputs, output } = fixture.recipe;
+      return this.hasPrism && this.searchDone(fixture.circuit.room)
+        && ![...this.save.inventory, ...this.save.consumed].some(({ id }) => id === output) && !inputs.every(this.carries);
+    },
+    missingRing() { return this.soundDone ? 'missingRing' : 'missingRingSound'; },
+    forkNeeded() { return this.save.story.inspected.includes(fixture.goal.interaction); },
   },
   watch: {
     'session.store.state.upper'() { this.persist(); },
     // Leaving the scene ends its conversation; nothing stays behind for the next room.
     location(location) {
+      this.closeup = false;
       if (this.conversation && (location ?? 'hall') !== this.conversation.dialogue.scene) this.endConversation();
     },
     'session.store.state.entries': { flush: 'sync', handler() { this.persist(); } },
@@ -329,14 +379,71 @@ export default {
     },
     /** Outline and name plate of a door in the painted lower corridor; the drawn upper one has none. */
     paintedDoor(id) { return this.upper ? null : doors[this.roomIds.indexOf(id)]; },
+    carries(id) { return this.save.inventory.some(entry => entry.id === id); },
+    searchDone(room) { return allItemsFound(fixture.rooms[room], this.session.store.found(room)); },
+    stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady' }[step] ?? step]; },
+    inspectLift() {
+      this.closeup = true;
+      this.session.store.inspect(lift.place, panel.id);
+    },
+    /** Panel or grille in the close-up, with or without an item in hand. */
+    useLift(spot) {
+      const { store } = this.session;
+      const item = store.state.selected;
+      store.select(null);
+      if (this.conversing) return;
+      if (item && store.useFixture(spot, item)) return;
+      const atGrille = spot === grille.id;
+      if (item && !this.liftUsed.includes(spot)) this.pipLine = reactions[atGrille ? 'wrongGrille' : 'wrongPanel'];
+      else if (!this.liftUsed.includes(spot)) {
+        store.inspect(lift.place, spot);
+        // The very first look starts the ship's explanation instead.
+        if (!this.beat) this.pipLine = reactions[atGrille ? 'grille' : 'liftLocked'];
+      }
+    },
+    /** Click on Register or the ship: show the item in hand, or talk. Returns a single line to say, if any. */
+    address() {
+      const { store } = this.session;
+      const partner = this.talkPartner;
+      const item = store.state.selected;
+      store.select(null);
+      if (!partner) return null;
+      if (partner.speaker === 'register' && (item || !this.listClosed)) {
+        this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
+        return { [fixture.goal.needs]: reactions.registerFork, [grille.needs]: reactions.registerLodestone }[item] ?? reactions.registerReturn;
+      }
+      const [id, dialogue] = Object.entries(conversations).find(([, { scene }]) => scene === this.location);
+      this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
+      const known = { forkNeeded: this.forkNeeded, liftInspected: this.liftInspected && !this.liftReady, listClosed: this.listClosed };
+      const { questions } = dialogue.nodes;
+      const choices = questions.choices.map(choice => ({ ...choice, hidden: Boolean(choice.when) && !known[choice.when] }));
+      this.conversation = {
+        id, key: ++this.conversationKey, story: true, effect: null,
+        // Without a reply that simply leaves, the way out is a plain button.
+        dialogue: { ...dialogue, closeLabel: choices.some(choice => choice.next === null && !choice.effect) ? null : this.deckUi.endTalk,
+          nodes: { questions: { ...questions, choices } } },
+      };
+      return null;
+    },
+    finishBeatLine(source) {
+      const { id, line } = this.beat;
+      const { store } = this.session;
+      const before = this.save.inventory;
+      if (!store.advanceBeat(id, line)) return;
+      for (const { id: itemId, room } of this.save.inventory.filter(entry => !before.includes(entry))) {
+        const { sourceSpeakerId } = fixture.lowerDeck.events[id].grants.find(grant => grant.itemId === itemId);
+        this.caseFlights.push({ itemId, sourceSpeakerId, room, source, shown: false, landed: false });
+      }
+    },
     takeLift() {
-      this.session.store.state.upper = !this.upper;
+      if (!this.session.store.takeLift()) return;
+      this.closeup = false;
       this.recordCue({ action: 'lift', room: null, to: this.upper ? 'upper' : 'lower' });
     },
     asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
     releaseOnMiss(event) {
       const { store } = this.session;
-      if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion')) return;
+      if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion, .lift-spot, .talk-target')) return;
       store.select(null);
       // A missed combination must not collect the item underneath the pointer.
       if (event.target.closest('.glimmer-scene') && !event.target.closest('button')) event.stopPropagation();
@@ -366,7 +473,8 @@ export default {
         if (this.session.store.arrival({ type: 'advance', phase, line }) && phase === 'intro' && this.showTools) {
           this.recordCue({ action: 'search', room: vestibule });
         }
-      } else this.pipLine = null;
+      } else if (this.hallBeat) this.finishBeatLine();
+      else this.pipLine = null;
     },
     pipReaction() {
       const { store } = this.session;
@@ -383,6 +491,9 @@ export default {
       }
       store.select(null);
       this.recordCue({ action: 'show', room: this.storyRoom, interaction: scanner, item });
+      if (item === fixture.goal.needs) return reactions.pipFork;
+      if (item === grille.needs) return reactions[this.liftInspected && this.keyTrapped ? 'pipLodestoneAfterInspection' : 'pipLodestone'];
+      if (item === panel.needs) return fixture.dialogue.refs.inspect[item];
       return this.registered ? show : unpowered;
     },
     talkToPip() { this.pipLine = this.pipReaction(); },
@@ -395,8 +506,9 @@ export default {
       };
     },
     recordReply(choice) {
-      if (this.conversation?.id !== 'arrival-questions') return;
-      this.recordCue({ action: 'choose-reply', room: corridor, choice: choice.id });
+      if (!this.conversation?.story && this.conversation?.id !== 'arrival-questions') return;
+      this.conversation.effect = choice.effect;
+      this.recordCue({ action: 'choose-reply', room: this.storyRoom ?? corridor, choice: choice.id });
       this.session.onDialogue?.({ ...fixture.dialogue.lines[choice.labelId], id: choice.labelId }, {}, 'text');
     },
     confirmStart(step = 'start') {
@@ -430,7 +542,12 @@ export default {
       this.persist();
       return null;
     },
-    endConversation() { this.conversation = null; },
+    endConversation() {
+      if (!this.conversation) return;
+      const { effect, dialogue } = this.conversation;
+      this.conversation = null;
+      if (effect === 'search' && dialogue.scene === this.location) this.session.store.search();
+    },
     /** Continue an example from its own preview key. A missing or unreadable entry starts afresh. */
     resumeEncounter() {
       let raw;
@@ -450,7 +567,7 @@ export default {
     /** Build the example's run through legal game actions, in memory only. */
     startEncounter(talk) {
       const { checkpoint: step, scene, handoverId } = this.example;
-      const store = checkpoint(fixture, step, undefined, handoverId);
+      const store = checkpoint(fixture, step, undefined, handoverId, true);
       if (scene !== 'hall' && store.state.save.location !== scene && !store.visit(scene)) throw new Error(`${this.encounter}: ${scene}`);
       store.state.settings = this.session.store.state.settings;
       this.runId++;
@@ -486,6 +603,8 @@ export default {
       this.session.store = this.saved.store;
       this.session.rooms = this.saved.store.rooms;
       this.pipLine = null;
+      // A lift scene that was interrupted goes on in front of the lift.
+      this.closeup = Boolean(this.saved.store.state.save.story?.playing?.id.startsWith('lift.'));
       this.conversation = null;
       this.conversations = savedConversations(this.saved.conversations);
       this.playing = true;
@@ -503,6 +622,7 @@ export default {
         this.session.store = store;
         this.session.rooms = store.rooms;
         this.pipLine = null;
+        this.closeup = false;
         this.hintedTool = null;
         this.conversation = null;
         this.caseFlights = [];
@@ -551,13 +671,13 @@ export default {
 }
 .lift.painted:hover, .lift.painted:focus-visible { border-color: #ffdc97; background: #ffe2a01f; box-shadow: none; outline: none; }
 .lift.painted svg { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); filter: drop-shadow(0 0 .3em #06201f); }
-.lift.painted span, .lift-locked {
+.lift.painted span {
   position: absolute; left: 50%; top: calc(100% + .45em); transform: translateX(-50%); width: max-content;
   padding: .3em .65em; color: #ffe2a6; background: #112833f2; border: 1px solid #ccac7a; border-radius: .55em;
   font-size: clamp(.74rem, 1.4cqw, 1rem); font-weight: 700; line-height: 1.15;
 }
-.lift-locked { left: 45%; top: 51%; max-width: 9.5em; display: flex; align-items: center; gap: .4em; text-wrap: balance; color: #e3cdaf; border-color: #8d7a63; }
-.lift-locked svg { width: 1.15em; height: 1.15em; color: #f0a07f; }
+.lift.painted.out-of-service span { left: 32%; max-width: 9.5em; display: flex; align-items: center; gap: .4em; text-align: left; text-wrap: balance; }
+.lift.painted.out-of-service svg { position: static; flex: none; transform: none; width: 1.15em; height: 1.15em; color: #f0a07f; }
 .ship-station { font-size: clamp(.74rem, 1.4cqw, 1rem); }
 /* The nook with the speaking horn is the button; its label lies on the bench. */
 .ship-talk {

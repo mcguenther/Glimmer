@@ -13,6 +13,20 @@ export async function finishArrivalLines(page, stage, input = 'click') {
   }
 }
 
+/** Hear a story beat of the lower deck to its end, including the items it hands over. */
+export async function finishStory(page, event, input = 'click') {
+  const { lines, grants = [] } = fixture.lowerDeck.events[event];
+  for (const id of lines) {
+    const card = page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
+    await expect(card).toBeVisible();
+    await card[input]();
+    await expect(card).toHaveCount(0);
+    if (!grants.some(({ afterLineId }) => afterLineId === id)) continue;
+    await page.locator('.handover-flight[data-kind="dialogue"] .handover-continue')[input]();
+    await expect(page.locator('.handover-flight')).toHaveCount(0);
+  }
+}
+
 export async function findArrivalTools(page, input = 'click') {
   for (const tool of fixture.arrival.tools) await page.locator(`[data-tool="${tool.id}"]`)[input]();
 }

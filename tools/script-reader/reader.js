@@ -29,9 +29,11 @@ export function createReader(fixture, trace) {
     spoken.add(line.id);
     return { ...event, line, text, repeated };
   });
+  // The lens needs a find that the preview does not have yet, so a complete run ends at its empty mount.
+  const last = dialogue.refs.room.emptyMount;
   const first = events.find(event => event.type === 'dialogue');
-  if (events[0]?.action !== 'start' || !first || events.at(-1)?.lineId !== dialogue.refs.room.last) {
-    throw new Error(`${traceSource}: expected a fresh run ending with "${dialogue.refs.room.last}"`);
+  if (events[0]?.action !== 'start' || !first || events.at(-1)?.lineId !== last) {
+    throw new Error(`${traceSource}: expected a fresh run ending with "${last}"`);
   }
   const other = Object.values(lines).filter(line => !spoken.has(line.id));
   return { events, other, inRun: spoken.size, total: spoken.size + other.length, cast: mission.cast, names: texts };

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { garden, light, toolCase, carryOutside, assembleLens, clickItem, start, enter, leave } from './p1Helpers.js';
+import { finishStory } from './arrivalRoute.js';
+import { garden, light, spoken, toolCase, carryOutside, assembleLens, clickItem, start, enter, leave } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -30,10 +31,19 @@ test('tuning resumes after travel and reload, including success before Continue'
   await expect(page.locator('.console-status')).toHaveText('Tuned');
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(page.locator('.glimmer-subs')).toContainText('It still wobbles');
+  const [first, second] = ['stillgrund.core.ship-tuned', 'stillgrund.core.small-voice-tuned'];
+  const line = id => page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
+  await line(first).click();
+  await expect(line(second)).toBeVisible();
+  // A conversation goes on with the line that was interrupted, and is over once it was heard.
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await line(second).click();
+  await line('stillgrund.core.pip-echo').click();
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(page.locator('.glimmer-scene')).toBeVisible();
+  await expect(page.locator('.scene-dialogue')).toHaveCount(0);
   await expect(page.locator('.glimmer-subs')).toHaveCount(0);
   await open();
   await expect(sliders.first()).toBeDisabled();
@@ -69,10 +79,10 @@ test('upper deck with every find, persistent light and a prism for the workshop'
   await leave(page);
   await enter(page, 'Observation Deck');
   await toolCase(page).click();
-  await page.locator('.case-item').filter({ hasText: /Monocle/i }).click();
+  await page.locator('.case-item').filter({ hasText: /Lodestone/i }).click();
   await carryOutside(page);
   await page.locator('.dark-area').click();
-  await expect(page.locator('.glimmer-subs')).toContainText('exquisite detail');
+  await expect(page.locator('.glimmer-subs')).toContainText('won’t give us any light');
   await page.locator('.pip-help').click();
   const advice = page.locator('.pip-advice[open]');
   await expect(advice).toContainText('Where would a little light help');
@@ -102,7 +112,7 @@ test('upper deck with every find, persistent light and a prism for the workshop'
 });
 
 // Wiring by hand is played by the playthrough; here Pip finishes a partly turned, reloaded circuit.
-test('workshop circuit and ending with Pip', async ({ page }) => {
+test('workshop circuit and ending with Pip from the prepared test entry', async ({ page }) => {
   await page.goto('/');
   await page.locator('summary').click();
   await page.locator('[data-checkpoint=workshop]').click();
@@ -118,11 +128,11 @@ test('workshop circuit and ending with Pip', async ({ page }) => {
   await carryOutside(page);
   await page.locator('.lens-socket').click();
   await expect(page.locator('.glimmer-subs')).toContainText('slips right through');
-  await expect(page.locator('.case-count')).toHaveText('2');
+  await expect(page.locator('.case-count')).toHaveText('3');
   await toolCase(page).click();
   await assembleLens(page, true); // Monocle first: the reverse of the recipe order.
   await page.locator('.lens-socket').click();
-  await expect(page.locator('.case-count')).toHaveText('0');
+  await expect(page.locator('.case-count')).toHaveText('1');
   await expect(page.locator('.glimmer-subs')).toContainText('lens fits');
   await page.locator('.lens-socket').click();
   const tiles = page.locator('.circuit-board button');
@@ -178,7 +188,8 @@ test('failed backgrounds fall back in resolution and allow a fresh attempt witho
   await start(page, 'Start fresh');
   await expect(page.locator('.location-control .lucide-rocket')).toBeVisible();
   await enter(page, 'The Core');
-  await expect(page.locator('.glimmer-subs')).toContainText('My heart');
+  await expect(page.locator('.glimmer-subs')).toContainText(spoken('stillgrund.core.ship-welcome'));
+  await finishStory(page, 'core.first-visit');
   await expect(page.locator('.location-control')).toContainText('You are here');
   await expect(page.locator('.guide strong')).toHaveText('Current objective');
   await leave(page);
@@ -187,6 +198,6 @@ test('failed backgrounds fall back in resolution and allow a fresh attempt witho
   await expect(page.locator('.glimmer-subs')).toHaveCount(0);
   await page.unroute('**/rooms/cabinet/scene*.webp');
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.locator('.glimmer-subs')).toContainText('Everything has moved');
-  await expect(page.locator('.debug-skip')).toBeVisible();
+  await finishStory(page, 'cabinet.first-visit');
+  await expect(page.locator('.objective')).toHaveText('Talk to Register or open the inventory list.');
 });

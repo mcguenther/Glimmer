@@ -14,7 +14,7 @@ describe('integrated script reader', () => {
     const run = reader.events.filter(event => event.type === 'dialogue');
     const ids = run.map(event => event.lineId);
     expect(ids).toEqual(trace.events.filter(event => event.type === 'dialogue').map(event => event.lineId));
-    expect(ids.at(-1)).toBe(fixture.dialogue.refs.room.last);
+    expect(ids.at(-1)).toBe(fixture.dialogue.refs.room.emptyMount);
 
     const clue = fixture.rooms[fixture.goal.room].interactions[0].lineWithout;
     expect(run.filter(event => event.lineId === clue).map(event => event.repeated)).toEqual([false, true]);
@@ -56,8 +56,8 @@ describe('integrated script reader', () => {
     const reader = createReader(fixture, trace);
     const html = renderReader(reader, lang, 'local-test', true);
     for (const { eventId, afterLineId, sourceSpeakerId, itemId } of Object.values(fixture.dialogue.handovers)) {
-      const line = reader.other.find(entry => entry.id === afterLineId);
-      expect(line).toBe(fixture.dialogue.lines[afterLineId]);
+      const shown = [...reader.other, ...reader.events.flatMap(event => event.line ?? [])];
+      expect(shown).toContain(fixture.dialogue.lines[afterLineId]);
       const article = html.split(`data-line-id="${afterLineId}"`)[1].split('</article>')[0];
       expect(article).toContain(`<code>${eventId}</code>`);
       expect(article).toContain(fixture.mission.cast[sourceSpeakerId].name[lang]);

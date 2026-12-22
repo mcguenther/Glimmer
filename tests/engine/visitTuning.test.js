@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import definition from '../../tools/playtest-p1/fixture.json';
-import { checkpoint, restore, snapshot } from '../../tools/playtest-p1/runs.js';
+import { checkpoint, finishBeat, restore, snapshot } from '../../tools/playtest-p1/runs.js';
 
 const { fixture } = loadFixture('public', definition);
 const { tuning } = fixture;
@@ -47,21 +47,6 @@ describe('tuning in an isolated visit', () => {
   });
 });
 
-it('holds keepsakes until the last find, even after leaving and resuming', () => {
-  const store = checkpoint(fixture, 'start');
-  store.visit('cabinet');
-  for (const id of ['tuning-fork', 'monocle']) store.markFound('cabinet', { id });
-  store.leave();
-  const next = resume(store);
-  expect(next.state.save.inventory).toEqual([]);
-  next.visit('cabinet');
-  next.markFound('cabinet', { id: 'quill' });
-  next.leave();
-  next.visit('cabinet');
-  expect(next.markFound('cabinet', { id: 'quill' })).toBe(false);
-  expect(resume(next).state.save.inventory.map(i => i.id)).toEqual(['tuning-fork', 'monocle']);
-});
-
 describe('the cabinet response', () => {
   const { room, item } = fixture.echo;
 
@@ -69,18 +54,22 @@ describe('the cabinet response', () => {
     const store = checkpoint(fixture, 'inserted');
     store.leave();
     store.visit(room);
+    finishBeat(store);
+    expect(store.search()).toBe(false);
     expect(store.markFound(room, { id: item })).toBe(false);
     store.leave();
     store.visit(fixture.goal.room);
     expect(store.tune(action, tuning.target)).toBe(true);
     const next = resume(store);
     expect(next.acknowledgeTuning()).toBe(true);
+    finishBeat(next);
     expect(resume(next).acknowledgeTuning()).toBe(false);
     next.leave();
     next.visit(room);
+    finishBeat(next);
     expect(next.markFound(room, { id: item })).toBe(true);
     expect(resume(next).markFound(room, { id: item })).toBe(false);
-    expect(next.state.save.inventory.map(i => i.id)).toEqual(['monocle']);
+    expect(next.state.save.inventory.map(i => i.id)).toEqual(['lodestone']);
     expect(next.state.save.consumed).toHaveLength(1);
   });
 
@@ -91,9 +80,11 @@ describe('the cabinet response', () => {
   });
 });
 
-it.each([['short', 3], ['upper', 10]])('requires the memory, complete %s search and light before the prism', (step, count) => {
+it.each([['short', 3], ['upper', 10]])('requires the unlocked lift, complete %s search and light before the prism', (step, count) => {
   const { source, room, needs, interaction, target } = fixture.transfer;
-  expect(checkpoint(fixture, 'echo').visit(source)).toBe(false);
+  const locked = checkpoint(fixture, 'memory');
+  locked.leave();
+  expect(locked.visit(source)).toBe(false);
   const store = checkpoint(fixture, step);
   store.visit(room);
   expect(store.markFound(room, { id: target })).toBe(false);
@@ -122,8 +113,8 @@ it('defaults to three garden finds even on a fresh run and after resume', () => 
 describe('the workshop transmitter', () => {
   const { room, needs, interaction } = fixture.circuit;
   const insert = store => store.useInteraction(room, { id: interaction }, needs);
-  it('requires the prism and clear bench, restores turns and rejects impossible pieces', () => {
-    expect(checkpoint(fixture, 'short').visit(room)).toBe(false);
+  it('requires a clear bench and the lens, restores turns and rejects impossible pieces', () => {
+    expect(checkpoint(fixture, 'short').visit(room)).toBe(true);
     const store = checkpoint(fixture, 'workshop');
     expect(store.visit(room)).toBe(true);
     expect(insert(store)).toBe(false);
@@ -162,7 +153,7 @@ it('assembles the lens once in either order and restores it before installation'
     expect(store.state.save).toBe(before);
     expect(store.combine(...pair)).toBe(true);
     const next = resume(store);
-    expect(next.state.save.inventory.map(e => e.id)).toEqual([output]);
+    expect(next.state.save.inventory.map(e => e.id)).toEqual(['lodestone', output]);
     expect(next.combine(...pair)).toBe(false);
     const forged = JSON.parse(snapshot(next, 'rev', 'de'));
     forged.save.consumed.pop();

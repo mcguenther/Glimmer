@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { MISSION } from './helpers.js';
-import { reachLowerCorridor } from './arrivalRoute.js';
-import { finishSearchRewards } from './playthroughRoute.js';
+import { finishStory, reachLowerCorridor } from './arrivalRoute.js';
+import { finishSearchRewards, fixture } from './playthroughRoute.js';
 
 /** Shared by the p1-*.spec.js files (the local playtest). */
 export const readRoom = (id) => JSON.parse(readFileSync(new URL(`../../public/missions/${MISSION}/rooms/${id}/room.json`, import.meta.url)));
@@ -12,6 +12,9 @@ export const deck = readRoom('observation-deck');
 export const workshop = readRoom('workshop');
 export const cabinet = readRoom('cabinet');
 export const consoleBox = core.interactions.find((spot) => spot.id === 'song-console').bbox;
+/** The catalogue text of a line. New English lines are placeholders until the texts are final. */
+export const spoken = (id, lang = 'en') => fixture.dialogue.lines[id].text[lang];
+export const { story } = fixture.dialogue.refs;
 export const light = (page) => page.locator('.glimmer-light');
 export const patch = (page, id) => page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`);
 export const forkButton = (page) => page.locator('.case-item').filter({ hasText: /tuning fork|Stimmgabel/i });
@@ -40,7 +43,7 @@ export async function assembleLens(page, reverse = false) {
   await (reverse ? monocle : prism).click();
   await (reverse ? prism : monocle).click();
   await expect(page.locator('.case-success')).toContainText('brass ring');
-  await expect(page.locator('.case-item')).toHaveCount(1);
+  await expect(page.locator('.case-item')).toHaveCount(2); // The lodestone stays in the case.
   const lens = page.locator('.case-item').filter({ hasText: /Resonance lens/i });
   await expect(lens.locator('img')).toBeVisible();
   await lens.click();
@@ -107,11 +110,51 @@ export async function start(page, label) {
   }
 }
 
-export async function enter(page, label) {
+/** Enter a room and hear the story beats that start there. */
+export async function enter(page, label, ...beats) {
   await page.getByRole('button', { name: label, exact: true }).click();
   await expect(page.locator('.glimmer-scene')).toBeVisible();
   await expect(page.locator('.door')).toHaveCount(0);
   await expectRoomInsideViewport(page);
+  for (const beat of beats) await finishStory(page, beat);
+}
+
+export const cabinetFinds = cabinet.items.map(({ id }) => id)
+  .filter(id => fixture.rooms.cabinet.items.some(item => item.id === id));
+export const coreFinds = ['folded-map', 'prototype-wing', 'origami-star'];
+
+/** Finish the first Cabinet visit, up to both loans. */
+export async function borrowTools(page, label = 'Cabinet of Curiosities') {
+  await enter(page, label, 'cabinet.first-visit');
+  await openList(page);
+  for (const id of cabinetFinds) await clickItem(page, id);
+  await finishStory(page, 'cabinet.catalogue-complete');
+  await expect(page.locator('.case-count')).toHaveText('2');
+}
+
+/** Take an item out of the case and return to the scene. */
+export async function takeItem(page, id, lang = 'en', input = 'click') {
+  await toolCase(page)[input]();
+  await page.locator('.case-item').filter({ hasText: fixture.texts[lang].items[id] })[input]();
+  await page.getByRole('button', { name: fixture.ui[lang].toScene, exact: true })[input]();
+}
+
+/** Repair the lift from the lower corridor with the borrowed lodestone. */
+export async function repairLift(page, { lang = 'en', input = 'click', unlock = 'lift.unlock-lift' } = {}) {
+  await page.locator('.lift')[input]();
+  await finishStory(page, 'lift.first-inspection', input);
+  await takeItem(page, 'lodestone', lang, input);
+  await page.locator('[data-spot=lift-grille]')[input]();
+  await finishStory(page, 'lift.retrieve-key', input);
+  await takeItem(page, 'lift-service-key', lang, input);
+  await page.locator('[data-spot=lift-panel]')[input]();
+  await finishStory(page, unlock, input);
+}
+
+/** Open Register's list from the bar. */
+export async function openList(page) {
+  await page.locator('.memory-replay').click();
+  await expect(page.locator('.finds')).toBeVisible();
 }
 
 export async function leave(page) {

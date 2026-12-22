@@ -342,42 +342,6 @@
       }
     }
   },
-  "register-handover": {
-    "title": {
-      "de": "Register · Übergabe nach der Suche",
-      "en": "Register · Handover after a search"
-    },
-    "scene": "cabinet",
-    "checkpoint": "start",
-    "speaker": "register",
-    "talk": {
-      "kind": "local"
-    },
-    "farewell": {
-      "de": "Bis später, Register.",
-      "en": "See you later, Register."
-    },
-    "again": {
-      "de": "Die Liste ist vollständig.",
-      "en": "The list is complete."
-    },
-    "start": "loan",
-    "nodes": {
-      "loan": {
-        "line": {
-          "de": "Die Stimmgabel ist jetzt erfasst. Du kannst sie ausleihen.",
-          "en": "The tuning fork is on the list now. You can borrow it.",
-          "itemGrant": {
-            "eventId": "cabinet.fork-loan",
-            "itemId": "tuning-fork",
-            "sourceSpeakerId": "register",
-            "searchRequired": true
-          }
-        },
-        "next": null
-      }
-    }
-  },
   "ranke-handover": {
     "title": {
       "de": "Ranke · Übergabe nach einer Antwort",

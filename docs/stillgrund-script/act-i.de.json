@@ -110,7 +110,7 @@
     },
     "stillgrund.cabinet.register-questions": {
       "speaker": "register",
-      "text": "Kann ich dir irgendwie behilflich sein?"
+      "text": "Bevor wir anfangen: Hast du noch Fragen?"
     },
     "stillgrund.cabinet.choice.fork": {
       "speaker": "player",
@@ -146,7 +146,15 @@
     },
     "stillgrund.cabinet.register-complete": {
       "speaker": "register",
-      "text": "Wunderbar, jetzt ist die Liste vollständig. Die Stimmgabel kannst du gerne mitnehmen."
+      "text": "Wunderbar, jetzt ist die Liste vollständig."
+    },
+    "stillgrund.cabinet.pip-fork-request": {
+      "speaker": "pip",
+      "text": "Und da ist die Stimmgabel! Die brauchen wir im Kern, um den Klang einzustellen. Dürfen wir sie mitnehmen?"
+    },
+    "stillgrund.cabinet.register-fork-loan": {
+      "speaker": "register",
+      "text": "Natürlich, die gehört ohnehin in den Kern."
     },
     "stillgrund.cabinet.pip-loans": {
       "speaker": "pip",
@@ -190,11 +198,11 @@
     },
     "stillgrund.cabinet.pip-magnet-shown": {
       "speaker": "pip",
-      "text": "Ein Stück Stein, das sich sein Werkzeug selbst aussucht. Faszinierend!"
+      "text": "Ein Stein, der von ganz allein an Eisen hängen bleibt. So ein Talent hätte ich auch gern."
     },
     "stillgrund.lift.ship-locked": {
       "speaker": "ship",
-      "text": "Der Aufzug steht noch auf Wartung. Zum Zurückschalten brauchen wir den kleinen Schlüssel am Bedienfeld."
+      "text": "Der Aufzug steht noch auf Wartung. Umschalten lässt er sich nur mit dem kleinen Schlüssel, der normalerweise im Bedienfeld steckt."
     },
     "stillgrund.lift.pip-missing-key": {
       "speaker": "pip",
@@ -216,9 +224,13 @@
       "speaker": "pip",
       "text": "Versuch mal, den Magnetstein aus dem Koffer an das Gitter zu halten."
     },
+    "stillgrund.lift.hint-three-no-magnet": {
+      "speaker": "pip",
+      "text": "Register müsste einen Magnetstein in der Sammlung haben. Lass uns mal im Kabinett nachsehen."
+    },
     "stillgrund.lift.pip-key-retrieved": {
       "speaker": "pip",
-      "text": "Da kommt er! Das nenne ich mal einen Schlüssel, der sich zu seiner Aufgabe hingezogen fühlt."
+      "text": "Da kommt er! Als hätte er nur darauf gewartet, dass mal jemand fragt."
     },
     "stillgrund.lift.ship-unlocked": {
       "speaker": "ship",
@@ -227,6 +239,10 @@
     "stillgrund.lift.pip-unlocked": {
       "speaker": "pip",
       "text": "Dann hätten wir noch drei Räume zu untersuchen. Oder wir kümmern uns erst einmal um den Klang. Ganz wie du möchtest."
+    },
+    "stillgrund.lift.pip-unlocked-sound-ready": {
+      "speaker": "pip",
+      "text": "Dann hätten wir noch drei Räume zu untersuchen. Den Klang haben wir ja schon."
     },
     "stillgrund.lift.wrong-item": {
       "speaker": "pip",
@@ -254,7 +270,7 @@
     },
     "stillgrund.core.pip-cover": {
       "speaker": "pip",
-      "text": "Dann sollten wir an die Klangkonsole kommen. Da liegen noch ein paar Sachen auf der Schutzklappe und drumherum. Hilfst du mir, sie wegzuräumen?"
+      "text": "Dann müssen wir erst mal an die Klangkonsole herankommen. Da liegen noch ein paar Sachen auf der Schutzklappe und drumherum. Hilfst du mir, sie wegzuräumen?"
     },
     "stillgrund.core.ship-cleared": {
       "speaker": "ship",
@@ -294,7 +310,7 @@
     },
     "stillgrund.core.pip-return": {
       "speaker": "pip",
-      "text": "Hier klingt es schon richtig gut."
+      "text": "Hörst du das? Kein schiefer Ton mehr. Ich habe extra zweimal nachgemessen."
     },
     "stillgrund.core.wrong-fork-slot": {
       "speaker": "ship",
@@ -334,7 +350,7 @@
     },
     "stillgrund.cabinet.echo-register": {
       "speaker": "register",
-      "text": "Als der Ton aus dem Kern kam, hat hier etwas mitgeschwungen. Es ist ein alter Aufziehschlüssel. Ich kann ihn gerade nicht finden. Schau doch einmal nach, wenn du magst."
+      "text": "Als der Ton aus dem Kern kam, hat hier etwas mitgeschwungen. Dem Klang nach ein alter Aufziehschlüssel. Ich kann ihn nur gerade nicht finden. Schau doch einmal nach, wenn du magst."
     },
     "stillgrund.cabinet.echo-register-found": {
       "speaker": "register",
@@ -354,7 +370,7 @@
     },
     "stillgrund.upper.pip-arrival": {
       "speaker": "pip",
-      "text": "So, das Oberdeck. Da drüben ist die Werkstatt. Und wenn du erst mal sehen willst, wo wir angekommen sind: Das Aussichtsdeck ist gleich nebenan."
+      "text": "So, das Oberdeck. Da drüben ist die Werkstatt, dort geht es ins Arboretum, und das Aussichtsdeck ist gleich nebenan. Such dir was aus!"
     },
     "stillgrund.garden.ranke-arrival": {
       "speaker": "ranke",
@@ -684,6 +700,8 @@
           "trigger": "search stillgrund.cabinet.catalogue completed",
           "lines": [
             "stillgrund.cabinet.register-complete",
+            "stillgrund.cabinet.pip-fork-request",
+            "stillgrund.cabinet.register-fork-loan",
             "stillgrund.cabinet.pip-loans",
             "stillgrund.cabinet.register-no-monocle",
             "stillgrund.cabinet.pip-magnet-request",
@@ -694,7 +712,7 @@
             {
               "itemId": "tuning-fork",
               "sourceSpeakerId": "register",
-              "afterLineId": "stillgrund.cabinet.register-complete",
+              "afterLineId": "stillgrund.cabinet.register-fork-loan",
               "mode": "dialogue-handover"
             },
             {
@@ -839,7 +857,8 @@
                   "response": [
                     "stillgrund.cabinet.register-fork"
                   ],
-                  "next": "questions"
+                  "next": "questions",
+                  "when": "console in the Core inspected, so the need for the fork is known"
                 },
                 {
                   "id": "lift",
@@ -905,12 +924,21 @@
         },
         {
           "id": "unlock-lift",
-          "trigger": "use lift-service-key on panel",
+          "trigger": "use lift-service-key on panel, sound not calibrated yet",
           "lines": [
             "stillgrund.lift.ship-unlocked",
             "stillgrund.lift.pip-unlocked"
           ],
           "effect": "Install key in panel/consume from case once; green/ready status, allow bidirectional lift independent of sound."
+        },
+        {
+          "id": "unlock-lift-sound-ready",
+          "trigger": "use lift-service-key on panel, sound already calibrated",
+          "lines": [
+            "stillgrund.lift.ship-unlocked",
+            "stillgrund.lift.pip-unlocked-sound-ready"
+          ],
+          "effect": "Same outcome as unlock-lift. Only Pip’s suggestion for the next step differs."
         },
         {
           "id": "wrong-item-grille",
@@ -940,11 +968,20 @@
       "hints": [
         {
           "id": "stillgrund.lift.retrieve",
-          "when": "key behind grille and lift locked",
+          "when": "key behind grille and lift locked, lodestone in case",
           "lines": [
             "stillgrund.lift.hint-one",
             "stillgrund.lift.hint-two",
             "stillgrund.lift.hint-three"
+          ]
+        },
+        {
+          "id": "stillgrund.lift.retrieve-without-magnet",
+          "when": "key behind grille and lift locked, lodestone not lent yet",
+          "lines": [
+            "stillgrund.lift.hint-one",
+            "stillgrund.lift.hint-two",
+            "stillgrund.lift.hint-three-no-magnet"
           ]
         }
       ],

@@ -175,7 +175,7 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
       take: () => items[cue.item],
       combine: () => list.format(cue.items.map(item => items[item])),
     }[action]?.();
-    return `<p class="cue">${escape(interpolate(local(cues[action]), { target, item: items[cue.item] }))}</p>`;
+    return `<p class="cue">${escape(interpolate(local(cues[action]), { target, item: items[cue.item], speaker: reader.cast[cue.speaker]?.name[lang] }))}</p>`;
   }
 
   const run = [];

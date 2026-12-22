@@ -19,6 +19,9 @@
         class="absolute inset-0 h-full w-full select-none" draggable="false" />
       <img v-for="it in patchItems" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
         class="glimmer-patch pointer-events-none absolute" :class="{ on: isFound(it.id) || it.id === receivedHandoverItem }" :style="boxStyle(it.patch)" />
+      <!-- Painted objects that this visit must not show yet: their place is patched over from the start. -->
+      <img v-for="it in room.hidden" :key="'h-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
+        class="glimmer-patch on pointer-events-none absolute" :style="boxStyle(it.patch)" />
       <div v-if="room.resonance && !isFound(room.resonance.id)" class="echo-light pointer-events-none absolute"
         :style="boxStyle(room.resonance.bbox)" aria-hidden="true"></div>
       <div v-for="spot in room.covered" :key="spot.id" class="glimmer-shutter pointer-events-none absolute"
@@ -433,7 +436,7 @@ export default {
         this.game.audio?.sfx('use');
         if (this.hint?.key === `int:${spot.id}`) this.hint = null;
         if (spot.circuit) this.$refs.tools.introduce('connect');
-        else this.say(spot.lineDone);
+        else if (spot.lineDone) this.say(spot.lineDone);
         this.checkComplete();
       } else {
         if (outcome === 'without') this.store.inspect?.(this.room.id, spot.id);

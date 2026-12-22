@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { doors } from '../../tools/playtest-p1/corridor/places.js';
+import { finishStory } from './arrivalRoute.js';
 import { leave, start } from './p1Helpers.js';
 
 /** The painted lower corridor: click areas, states and labels match the picture at every window size. */
@@ -14,7 +15,8 @@ async function openCheckpoint(page, step) {
   await page.locator('summary').click();
   await page.locator(`[data-checkpoint=${step}]`).click();
   await page.locator('dialog[open] .btn-primary').click();
-  await leave(page);
+  if (step === 'short') await page.locator('.lift').click(); // This entry starts on the upper deck.
+  else await leave(page);
 }
 
 /** What lies at a point given in percent of the picture: the closest control's class list. */
@@ -29,7 +31,7 @@ const controlAt = (page, x, y) => page.evaluate(([x, y]) => {
 async function expectTidy(page, touchTargets) {
   const problems = await passage(page).evaluate((root, touchTargets) => {
     const frame = root.getBoundingClientRect();
-    const labels = [...root.querySelectorAll('.door-sign, .lift span, .lift-locked, .ship-talk > span, .ship-objectives, .vestibule-return')]
+    const labels = [...root.querySelectorAll('.door-sign, .lift span, .ship-talk > span, .ship-objectives, .vestibule-return')]
       .map(el => ({ el, name: el.textContent.trim(), box: el.getBoundingClientRect() }));
     const found = [];
     for (const { el, name, box } of labels) {
@@ -49,12 +51,11 @@ async function expectTidy(page, touchTargets) {
   expect(problems).toEqual([]);
 }
 
-test('doors, ship and locked lift match the painting at all window sizes', async ({ page }, testInfo) => {
+test('doors, ship and stopped lift match the painting at all window sizes', async ({ page }, testInfo) => {
   await page.goto('/');
   await start(page, 'Start fresh');
   await expect(lift(page)).toHaveClass(/is-off/);
-  await expect(page.locator('.lift-locked')).toHaveText('Lift out of service');
-  await expect(page.locator('.lift')).toHaveCount(0);
+  await expect(page.locator('.lift.out-of-service')).toHaveText('Inspect the lift');
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await expect.poll(async () => (await passage(page).boundingBox()).width).toBeLessThanOrEqual(width);
@@ -62,6 +63,7 @@ test('doors, ship and locked lift match the painting at all window sizes', async
     expect(await controlAt(page, 24, 60)).toBe('Cabinet of Curiosities');
     expect(await controlAt(page, 79, 45)).toBe('The Core');
     expect(await controlAt(page, 57, 34)).toBe('Talk to the ship');
+    expect(await controlAt(page, 46.2, 38)).toBe('Inspect the lift');
     // Coats, rug and the tool trolley in front of the Core are not doors.
     for (const [x, y] of [[36, 40], [66, 80], [91, 70]]) expect(await controlAt(page, x, y)).toBeNull();
     await page.screenshot({ path: testInfo.outputPath(`corridor-${width}x${height}.png`) });
@@ -80,6 +82,7 @@ test('the resonating Cabinet and the running lift are recognisable without colou
 
   await openCheckpoint(page, 'memory');
   await expect(page.locator('.gap-light')).toHaveCount(0);
+  await openCheckpoint(page, 'short');
   await expect(lift(page)).toHaveClass(/is-open/);
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
@@ -123,12 +126,42 @@ test('the open Core door covers exactly the painted one and its outline leads on
   await page.screenshot({ path: testInfo.outputPath('door-closed.png') });
 });
 
+test('the lift close-up stays readable and reachable at all window sizes, before and after the repair', async ({ page }, testInfo) => {
+  const closeup = page.locator('.closeup-view');
+  const problems = () => closeup.evaluate((root) => {
+    const frame = root.getBoundingClientRect();
+    const labels = [...root.querySelectorAll('.lift-spot > span:not(.sr-only), .lift-status, .step-back')];
+    const boxes = labels.map(el => el.getBoundingClientRect());
+    return [
+      ...labels.filter((el, i) => boxes[i].left < frame.left || boxes[i].right > frame.right || boxes[i].top < frame.top || boxes[i].bottom > frame.bottom
+        || el.scrollWidth > el.clientWidth + 1 || parseFloat(getComputedStyle(el).fontSize) < 11.5).map(el => el.textContent),
+      ...labels.filter((a, i) => boxes.some((b, j) => j > i && boxes[i].left < b.right && b.left < boxes[i].right && boxes[i].top < b.bottom && b.top < boxes[i].bottom)).map(el => el.textContent + ' overlaps'),
+      ...[...root.querySelectorAll('button')].filter(el => el.getBoundingClientRect().width < 44 || el.getBoundingClientRect().height < 44).map(el => el.textContent + ' is too small'),
+    ];
+  });
+  const check = async (name) => {
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(async () => (await closeup.boundingBox()).width).toBeLessThanOrEqual(width);
+      expect(await problems()).toEqual([]);
+      await page.screenshot({ path: testInfo.outputPath(`${name}-${width}x${height}.png`) });
+    }
+  };
+  await openCheckpoint(page, 'memory');
+  await page.locator('.lift').click();
+  await finishStory(page, 'lift.first-inspection');
+  await expect(closeup.locator('.lift-status')).toHaveText('Maintenance');
+  await check('lift');
+  await openCheckpoint(page, 'short');
+  await expect(page.locator('.lift.out-of-service')).toHaveCount(0);
+});
+
 test.describe('touch in German', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, locale: 'de-DE' });
   test('long German names fit and doors open with a tap on the painting', async ({ page }, testInfo) => {
     await page.goto('/');
     await start(page, 'Neu starten');
-    await expect(page.locator('.lift-locked')).toHaveText('Aufzug außer Betrieb');
+    await expect(page.locator('.lift.out-of-service')).toHaveText('Aufzug untersuchen');
     await expectTidy(page, 'button');
     await page.screenshot({ path: testInfo.outputPath('german-touch.png') });
     const box = await passage(page).boundingBox();

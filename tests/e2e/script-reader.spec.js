@@ -193,7 +193,7 @@ test('validates and saves local changes from the browser in a disposable checkou
     expect((await post(draft, { 'Content-Type': 'text/plain' })).status()).toBe(415);
     expect(await readFile(path, 'utf8')).toBe(before);
 
-    const row = page.locator(`#run [data-line-id="${id}"]`).first();
+    const row = page.locator(`[data-line-id="${id}"]`).first();
     const input = row.locator('.editor textarea');
     await expect(page.getByRole('button', { name: 'Lokal speichern' })).toBeDisabled();
     await row.locator('.editor summary').click();
@@ -350,7 +350,7 @@ test('switches between the game script and the planned draft and narrows it to t
   await expect(search.locator('.targets li')).toHaveCount(6);
   await expect(search.locator('.pending')).toContainText('Monokel');
   await expect(page.locator('#event--stillgrund-cabinet--catalogue-complete .grant')).toContainText(['Stimmgabel', 'Magnetstein']);
-  await expect(page.locator('#stillgrund\\.cabinet .options .when')).toContainText('Nur wenn');
+  await expect(page.locator('#stillgrund\\.cabinet .options .when')).toContainText(['Nur wenn', 'Nur wenn']);
 
   await page.getByRole('button', { name: 'Nur #28' }).click();
   await expect(page.locator('.scene:visible')).toHaveCount(4);

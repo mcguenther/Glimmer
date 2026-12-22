@@ -5,8 +5,8 @@
       <ToolCase inert :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" />
     </template>
   </PanelFrame>
-  <PanelFrame v-else class="glimmer-bar" :listing="showList && !replay" :replay="replay" :title="view.roomName" :progress="progress" :hint="view.hintTargetText"
-    :back="view.searching ? (view.room.exitBox ? ui.backRoom : ui.back) : ''" @leave="leave" @ask="view.closeBubble()"
+  <PanelFrame v-else class="glimmer-bar" :listing="showList && !replay" :replay="replay || canOpenList" :title="view.roomName" :progress="progress" :hint="view.hintTargetText"
+    :back="view.searching && view.room.exitBox ? ui.backRoom : view.searching || !view.room.exitBox ? ui.back : ''" @leave="leave" @ask="view.closeBubble()"
     @companion="view.say(playtest.pipReaction())">
     <template v-if="canHint" #help>
       <button type="button" class="pip pip-help tap" :aria-label="game.ui('game.helper', { name: game.helper.name })"
@@ -14,7 +14,9 @@
         <img :src="game.helper.image" alt="" />{{ ui.help }}
       </button>
     </template>
-    <button v-if="view.room.resonance && playtest.memoryFound" type="button" class="memory-replay"
+    <button v-if="canOpenList" type="button" class="memory-replay" @click="view.beginSearch()">
+      <ClipboardList aria-hidden="true" />{{ playtest.deckUi.openList }}</button>
+    <button v-else-if="view.room.resonance && playtest.memoryFound" type="button" class="memory-replay"
       @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
     <button v-else-if="inWorkshop && circuit?.result" class="memory-replay" @click="finale"><Music2 />{{ ui.replayEnd }}</button>
     <ItemList v-else-if="showList" :class="{ dense: view.listItems.length > 4 }" ref="list" class="finds" :items="view.listItems" :selected="view.selectedItem"
@@ -35,13 +37,13 @@ import DebugSkip from './DebugSkip.vue';
 import CircuitPanel from './CircuitPanel.vue';
 import PanelFrame from './PanelFrame.vue';
 import TuningConsole from './TuningConsole.vue';
-import { Music2 } from 'lucide-vue-next';
+import { ClipboardList, Music2 } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
 import ToolCase from './ToolCase.vue';
 
 export default {
   name: 'AdventureBar',
-  components: { DebugSkip, CircuitPanel, PanelFrame, Music2, TuningConsole, ToolCase, ItemList },
+  components: { DebugSkip, CircuitPanel, PanelFrame, ClipboardList, Music2, TuningConsole, ToolCase, ItemList },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
   data() { return { open: false, wiring: false, ending: false, deferred: [] }; },
@@ -53,15 +55,20 @@ export default {
     'view.ready'(ready) { if (ready) this.arrive(); },
     conversing: 'pump',
     'view.bubble': 'pump',
-    'playtest.objective'(key) {
-      if ((key === 'socket' || key === 'assemble') && this.foundCount === this.view.room.items.length && !this.view.store.state.entries.includes('assemble')) this.introduce(key);
+    'view.found.length'() {
+      // The cleared bench shows the empty mount, with or without the parts for the lens.
+      if (this.inWorkshop && !this.circuit && !this.view.room.covered?.length && !this.view.store.state.entries.includes('assemble')) this.introduce('socket');
+    },
+    /** The console opens by itself once the fork is in place and the ship has asked for help. */
+    'playtest.beat'(now, before) {
+      const { lowerDeck, goal } = this.game.roomSession;
+      if (!now && before?.id === lowerDeck.beats.insert && this.view.room.id === goal.room && this.view.ready && this.puzzle && !this.puzzle.result) {
+        this.openConsole(this.view.room.interactions.find(spot => spot.id === goal.interaction));
+      }
     },
     'view.searching'(active) {
       if (!this.view.ready) return;
       if (active) this.introduce();
-      else if (this.view.room.searchFirst && this.foundCount === this.view.room.items.length) {
-        this.introduce('cleared');
-      }
     },
   },
   beforeUnmount() {
@@ -71,7 +78,7 @@ export default {
     /** Timed lines wait until the conversation and the case flights are over. */
     conversing() {
       const room = this.view.room.id;
-      return this.playtest.conversation?.dialogue.scene === room || this.playtest.caseFlight?.room === room;
+      return this.playtest.beat || this.playtest.conversation?.dialogue.scene === room || this.playtest.caseFlight?.room === room;
     },
     visibleEntries() {
       return this.view.inventory.filter(entry =>
@@ -85,6 +92,8 @@ export default {
       return (this.showList ? ' · ' + this.foundCount + '/' + this.view.listItems.length : '');
     },
     foundCount() { return this.view.listItems.filter(item => item.found).length; },
+    /** Register's list waits in the bar until the player opens it. */
+    canOpenList() { return Boolean(this.view.room.searchOnRequest) && !this.view.searching && this.foundCount < this.view.listItems.length; },
     inWorkshop() { return this.view.room.id === this.game.roomSession.circuit.room; },
     circuit() { return this.view.store.state.save.circuit; },
     showList() {
@@ -125,11 +134,8 @@ export default {
       if (view.room.resonance) this.playMemory();
       else if (view.inventory.length > before) this.introduce();
     },
-    playMemory() {
-      this.say(this.dialogue.room.memory, { onEnd: () => {
-        if (this.playtest.objective === 'ascend') this.introduce('ascend');
-      } });
-    },
+    /** The echo's conversation starts with the find itself; later it can be heard again. */
+    playMemory() { this.view.store.playBeat(this.game.roomSession.lowerDeck.beats.echo, true); },
     introduce(key = this.playtest.objective) {
       const { example } = this.playtest;
       if (example?.handoverId && example.scene === this.view.room.id) return;
@@ -171,7 +177,7 @@ export default {
         this.open = true;
       }
       else if (this.view.inventory.some(item => item.id === spot.needs)) {
-        this.say(this.dialogue.room.use);
+        this.say(this.dialogue.story.haveFork);
       } else this.say(spot.lineWithout);
     },
     tune(action, values) {
@@ -182,11 +188,8 @@ export default {
       this.playtest.recordCue({ action: 'close-tuning', room: this.view.room.id });
       this.$nextTick(this.announceResult);
     },
-    announceResult() {
-      if (!this.view.store.acknowledgeTuning()) return false;
-      this.say(this.dialogue.room.tuningDone);
-      return true;
-    },
+    /** The store starts the ship's reaction in the same step. */
+    announceResult() { return this.view.store.acknowledgeTuning(); },
     caseOpening() { return this.$refs.case?.openingRect(); },
     receiveFlight(arrival) { this.$refs.case?.receive(arrival); },
     listSlot(id) { return this.$refs.list?.slotRect(id); },
@@ -232,6 +235,9 @@ export default {
   flex: 3; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
+/* Up to six finds stand in two even rows of three. */
+.finds.dense:not(:has(> :nth-child(7))) { flex: 2.4; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.memory-replay svg { flex: none; }
 .dense :deep(button) { height: 100%; padding-inline: .25em; }
 @media (max-width: 1150px) {
   .dense :deep(button:disabled img) { display: none; }

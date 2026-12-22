@@ -1,7 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cell } from './arrival.js';
+import { cell, corridor } from './arrival.js';
 import { mergeMissionText, textFiles } from '../../src/engine/missionText.js';
 import { validTuning } from '../../src/engine/visitTuning.js';
 import { createDialogueCatalogue } from './dialogueCatalogue.js';
@@ -46,6 +46,8 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     throw new Error('arrival.json: expected distinct search targets');
   }
   for (const { sprite } of arrival.tools) if (sprite) include(`rooms/${sprite}`);
+  const lowerDeck = readSource(fileURLToPath(new URL('./lowerDeck.json', import.meta.url)));
+  const loans = Object.values(lowerDeck.events).flatMap(({ room, grants = [] }) => grants.map(({ itemId }) => `${room}/${itemId}`));
   if (!definition.rooms[echo?.room] || !echo.item) throw new Error('fixture.json: invalid echo');
   if (!validTuning(tuning)) throw new Error('fixture.json: invalid tuning configuration');
   const rooms = {};
@@ -60,10 +62,14 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     if (roomId === definition.goal.room && room.minigame?.type !== tuning.type) throw new Error(`${path}: expected tuning`);
     const selected = select(room.items, selection.items, path);
     const keep = select(selected, selection.keep ?? [], path);
-    const activeItems = selected.map((item) => keep.includes(item) ? { ...item, inventory: true } : item);
+    const activeItems = selected.map((item) => ({
+      ...item, ...(keep.includes(item) && { inventory: true }), ...(loans.includes(`${roomId}/${item.id}`) && { inventorySource: 'dialogue' }),
+    }));
+    // Painted objects of a later chapter: patched over, never listed or collectable.
+    const hidden = select(room.items, selection.hidden ?? [], path).map(({ id, patch }) => ({ id, patch }));
     const exitBox = selection.exit ? select(room.interactions, [selection.exit], path)[0].bbox : null;
     const activeSpots = select(room.interactions ?? [], selection.interactions, path);
-    rooms[roomId] = { id: room.id, scene: room.scene, exitBox, rewardOnComplete: Boolean(selection.rewardOnComplete), items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
+    rooms[roomId] = { id: room.id, scene: room.scene, exitBox, rewardOnComplete: Boolean(selection.rewardOnComplete), searchOnRequest: Boolean(selection.searchOnRequest), hidden, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
     if (room.id !== roomId) throw new Error(`${path}: expected room ${roomId}`);
 
     include(`${roomFolder}/scene.webp`);
@@ -74,6 +80,13 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       if (echoItem.inventory) throw new Error(`${path}: the memory target cannot grant inventory`);
       rooms[roomId].echoItem = echoItem;
       mediaItems.push(echoItem);
+    }
+    for (const { id } of hidden) include(`${roomFolder}/items/${id}/patch.webp`);
+    if (roomId === definition.prepared.room) {
+      for (const item of select(room.items, definition.prepared.items, path)) {
+        items.set(item.id, { ...item, inventory: true });
+        include(`${roomFolder}/items/${item.id}/icon.webp`);
+      }
     }
     for (const item of mediaItems) {
       if (items.has(item.id)) throw new Error(`${path}: duplicate item ${item.id}`);
@@ -92,6 +105,11 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     }
   }
 
+  const { lift } = lowerDeck;
+  const [grille, panel] = lift.fixtures;
+  if (lift.place !== corridor || !items.get(grille.needs)?.inventory || !grille.keep || panel.needs !== grille.grants || items.has(panel.needs)) {
+    throw new Error('lowerDeck.json: invalid lift repair');
+  }
   const consumed = new Set();
   for (const { spot, path } of interactions) {
     if (!items.get(spot.needs)?.inventory) throw new Error(`${path}: ${spot.id} requires missing inventory item ${spot.needs}`);
@@ -105,7 +123,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     throw new Error('fixture.json: invalid transfer');
   }
   const transfer = { ...definition.transfer, needs: lock.needs, target: lock.unlocks };
-  for (const id of [garden, deck]) rooms[id].requires = { room: echo.room, item: echo.item };
+  for (const id of [garden, deck]) rooms[id].requires = { room: lift.place, interaction: panel.id };
 
   const { recipe } = definition;
   if (!recipe.output || items.has(recipe.output) || recipe.inputs.length !== 2 ||
@@ -117,13 +135,9 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const workshop = rooms[circuit.room];
   if (!workshop?.searchFirst
     || !Number.isInteger(circuit.grid.seed)) throw new Error('fixture.json: invalid circuit');
-  workshop.requires = { room: deck, item: transfer.target };
+  workshop.requires = rooms[deck].requires;
   workshop.interactions.push({ id: circuit.interaction, bbox: circuit.bbox, needs: circuit.needs, circuit: true });
 
-  const pair = definition.pair;
-  if (new Set(pair).size !== 2 || pair.length !== 2 || !pair.every((id) => items.get(id)?.inventory)) {
-    throw new Error('fixture.json: expected two distinct retained items for inspection');
-  }
   const goal = definition.goal;
   const goalSpot = rooms[goal.room]?.interactions.find((spot) => spot.id === goal.interaction);
   if (!goalSpot) throw new Error(`${source(`rooms/${goal.room}/room.json`)}: missing active goal ${goal.interaction}`);
@@ -135,11 +149,11 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const uiTexts = Object.fromEntries(languages.map(lang => [
     lang, readSource(fileURLToPath(new URL(`../../src/i18n/${lang}.json`, import.meta.url))),
   ]));
-  const inventory = [...items.values()].filter(item => item.inventory).map(item => item.id).concat(recipe.output);
+  const inventory = [...items.values()].filter(item => item.inventory).map(item => item.id).concat(panel.needs, recipe.output);
   const guidance = readSource(fileURLToPath(new URL('./guidance.json', import.meta.url)));
   const examples = readSource(fileURLToPath(new URL('./dialogues.json', import.meta.url)));
   const dialogue = createDialogueCatalogue({
-    definition, mission, roomIds, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples, arrival,
+    definition, mission, roomIds, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples, arrival, lowerDeck,
     voiceWords(lang, lineId) {
       const base = source(`audio/voice/${lang}/${lineId}`);
       const timing = `${base}.words.json`;
@@ -153,6 +167,11 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       throw new Error(`${grant.source}: expected ${grant.itemId} in ${grant.room}'s inventory items`);
     }
   }
+  const events = Object.fromEntries(Object.entries(lowerDeck.events).map(([id, event]) =>
+    [id, { ...event, ...(event.grants && { grants: event.grants.map(({ eventId }) => dialogue.handovers[eventId]) }) }]));
+  const { needFork } = dialogue.refs.story;
+  rooms[goal.room].interactions = rooms[goal.room].interactions.map(spot =>
+    spot.id === goal.interaction ? { ...spot, lineWithout: needFork, lineDone: null } : spot);
   rooms[deck].interactions = rooms[deck].interactions.map(spot =>
     spot.id === transfer.interaction ? { ...spot, lineWithout: dialogue.refs.room.dark } : spot);
   const texts = {};
@@ -174,12 +193,13 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       items: {
         ...Object.fromEntries([...items.keys()].map(itemId => [itemId, text.items[itemId]])),
         ...Object.fromEntries(arrival.tools.map(tool => [tool.id, tool.name[lang]])),
+        ...Object.fromEntries(Object.entries(lowerDeck.itemNames).map(([itemId, name]) => [itemId, name[lang]])),
         [recipe.output]: definition.ui[lang].circuitTitle,
         [cell]: arrival.cellName[lang],
       },
       rooms: {
         ...Object.fromEntries(Object.keys(rooms).map(roomId => [roomId, text.rooms[roomId]])),
-        ...Object.fromEntries(Object.entries(arrival.roomNames).map(([roomId, name]) => [roomId, name[lang]])),
+        ...Object.fromEntries(Object.entries({ ...arrival.roomNames, ...lowerDeck.roomNames }).map(([roomId, name]) => [roomId, name[lang]])),
       },
     };
   }
@@ -188,8 +208,9 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     assets, sources,
     fixture: {
       mission,
-      rooms, pair, recipe, tuning, echo, transfer, circuit, dialogue,
+      rooms, recipe, prepared: definition.prepared, tuning, echo, transfer, circuit, dialogue,
       arrival: { tools: arrival.tools, ui: arrival.ui, sequences: arrival.sequences, reactions: arrival.reactions },
+      lowerDeck: { events, triggers: lowerDeck.triggers, beats: lowerDeck.beats, lift, ui: lowerDeck.ui },
       goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };

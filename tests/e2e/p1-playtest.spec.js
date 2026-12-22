@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { MISSION } from './helpers.js';
-import { consoleBox, light, patch, forkButton, toolCase, carryOutside, selectFork, assembleLens, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';
+import { finishStory } from './arrivalRoute.js';
+import { cabinet, cabinetFinds, coreFinds, openList, repairLift, spoken, story, consoleBox, light, patch, forkButton, toolCase, carryOutside, selectFork, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
 test('Core first: inspect, leave early, keep both removal patches, use once and reset', async ({ page }) => {
+  test.slow();
   await page.goto('/');
   const sentinels = {
     [`glimmer:save:${MISSION}`]: 'save sentinel',
@@ -26,7 +28,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await toolCase(page).click();
   await expect(page.locator('.case-empty')).toBeVisible();
   await page.keyboard.press('Escape');
-  await enter(page, 'The Core');
+  await enter(page, 'The Core', 'core.first-visit');
   await expect(page.locator('.glimmer-shutter')).toBeVisible();
   await clickItem(page, 'prototype-wing');
   await expect(patch(page, 'prototype-wing')).not.toHaveClass(/\bon\b/);
@@ -40,49 +42,50 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.glimmer-shutter')).toBeVisible();
   await clickItem(page, 'folded-map');
   await expect(page.locator('.glimmer-uncovered')).toBeVisible();
-  await expect(page.locator('.glimmer-subs')).toContainText('Inspect the uncovered console');
+  await finishStory(page, 'core.console-cleared');
   await expect(page.locator('.leave-area')).toHaveCount(0);
   await expect(page.locator('.scene-door')).toBeVisible();
   await expect(page.locator('.glimmer-light, .glimmer-reveal')).toHaveCount(0);
   await clickSpot(page, consoleBox);
   await expect(page.locator('.objective')).toHaveText('Look for the tuning fork in the Cabinet.');
   await expectCenteredGuide(page);
-  await expect(page.locator('.glimmer-subs')).toContainText('needs a clean reference tone');
+  await expect(page.locator('.glimmer-subs')).toContainText(spoken(story.needFork));
   await expect(page.locator('.tuning-assist')).toHaveCount(0);
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(light(page)).toHaveCount(0);
   await leave(page);
-  await enter(page, 'Cabinet of Curiosities');
+  await enter(page, 'Cabinet of Curiosities', 'cabinet.first-visit');
 
-  await expect(page.locator('.glimmer-patch')).toHaveCount(3);
+  // The painted monocle stays hidden until it can be found.
+  await expect(page.locator('.glimmer-patch')).toHaveCount(7);
+  await expect(page.locator('.glimmer-patch.on')).toHaveCount(1);
+  await expect(patch(page, 'monocle')).toHaveClass(/\bon\b/);
+  await openList(page);
+  await expect(page.locator('.finds button')).toHaveCount(6);
   await clickItem(page, 'music-box-key');
   await expect(page.locator('.echo-light, .memory-replay')).toHaveCount(0);
   await expect(page.locator('.finds')).not.toContainText('Winding key');
-  await clickItem(page, 'quill');
-  await expect(patch(page, 'quill')).toHaveClass(/\bon\b/);
-  await clickItem(page, 'tuning-fork');
-  await expect(patch(page, 'tuning-fork')).toHaveClass(/\bon\b/);
-  await expect(page.locator('.case-count')).toHaveText('0');
-  await clickItem(page, 'monocle');
+  const [x0, y0, x1, y1] = cabinet.items.find(({ id }) => id === 'monocle').bbox;
+  await clickScene(page, (x0 + x1) / 2 / cabinet.scene.width, (y0 + y1) / 2 / cabinet.scene.height);
+  for (const id of cabinetFinds) {
+    await expect(page.locator('.case-count')).toHaveText('0');
+    await clickItem(page, id);
+    await expect(patch(page, id)).toHaveClass(/\bon\b/);
+  }
+  await finishStory(page, 'cabinet.catalogue-complete');
   await expect(page.locator('.case-count')).toHaveText('2');
   await toolCase(page).click();
-  const monocle = page.locator('.case-item').filter({ hasText: /Monocle/ });
+  const lodestone = page.locator('.case-item').filter({ hasText: /Lodestone/ });
   await expect(page.getByRole('button', { name: /Take · Silver/ })).toBeVisible();
   await forkButton(page).click({ button: 'right' });
   await expect(page.locator('.case-pip')).toContainText('tiny engraving');
-  await expect(page.locator('.case-item')).toHaveCount(2);
-  await monocle.click();
-  await expect(page.locator('.case-dialog .held-cursor')).toBeVisible();
-  await forkButton(page).click();
-  await expect(page.locator('.case-success')).toContainText('Through the monocle');
-  await expect(page.locator('.held-cursor')).toHaveCount(0);
   await expect(page.locator('.case-item')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await leave(page);
   await page.locator('.vestibule-return').click();
   await selectFork(page);
   await page.locator('.pip-companion').click();
-  const pip = page.locator('.scene-dialogue[data-line="stillgrund.opening.pip-show-item"]');
+  const pip = page.locator(`.scene-dialogue[data-line="${story.pipFork}"]`);
   await expect(pip).toBeVisible();
   await pip.locator('.speech-bubble').click();
   await expect(page.locator('.case-count')).toHaveText('2');
@@ -94,11 +97,11 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.held-cursor, .glimmer-target')).toHaveCount(0);
   await expect(page.locator('.case-count')).toHaveText('2');
   await toolCase(page).click();
-  await monocle.click();
+  await lodestone.click();
   await carryOutside(page);
   await clickSpot(page, consoleBox);
   await expect(light(page)).toHaveCount(0);
-  await expect(page.locator('.glimmer-subs')).toContainText('doesn’t respond');
+  await expect(page.locator('.glimmer-subs')).toContainText(spoken(story.wrongSlot));
   await expect(page.locator('.held-cursor')).toHaveCount(0);
   await selectFork(page);
   await expect(page.locator('.glimmer-target')).toHaveCount(1);
@@ -106,12 +109,10 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(light(page)).toHaveCount(1);
   await expect(page.locator('.case-count')).toHaveText('1');
   await expect(page.locator('.guide')).toContainText('glowing console');
-  await expect(page.getByText(/Now we can tune the song/)).toBeVisible();
-  await clickSpot(page, consoleBox);
+  await expect(page.locator('.tuning-console')).toHaveCount(0);
+  await finishStory(page, 'core.insert-fork');
   await expect(light(page)).toHaveCount(1);
-
   await expect(page.locator('.tuning-console')).toBeVisible();
-  await expect(page.locator('.tuning-console .glimmer-subs')).toBeVisible();
   await page.locator('.tuning-console .pip-help').click();
   const advice = page.locator('.pip-advice[open]');
   await expect(advice).toContainText('Compare the shapes');
@@ -123,20 +124,20 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.console-status')).toHaveText('Tuned by Pip');
   await expect(page.locator('.glimmer-subs')).toHaveCount(0);
   await expect(page.locator('.tuning-console')).toHaveCount(0);
-  await expect(page.locator('.glimmer-subs')).toContainText('It still wobbles');
-  await expect(page.locator('.guide')).toContainText('Follow the echo to the Cabinet');
+  await finishStory(page, 'core.sound-ready');
+  await expect(page.locator('.guide')).toContainText('Get the lift running again');
   await leave(page);
-  await enter(page, 'Cabinet of Curiosities');
+  await enter(page, 'Cabinet of Curiosities', 'cabinet.echo-visit');
   await expect(patch(page, 'quill')).toHaveClass(/\bon\b/);
   await expect(patch(page, 'tuning-fork')).toHaveClass(/\bon\b/);
   await clickItem(page, 'tuning-fork');
   await expect(page.locator('.case-count')).toHaveText('1');
   await leave(page);
-  await enter(page, 'The Core');
+  await enter(page, 'The Core', 'core.return-tuned');
   await expect(light(page)).toHaveCount(1);
   await leave(page);
   await start(page, 'Start fresh');
-  await enter(page, 'The Core');
+  await enter(page, 'The Core', 'core.first-visit');
   await expect(page.locator('.glimmer-shutter')).toBeVisible();
   await expect(light(page)).toHaveCount(0);
   await leave(page);
@@ -155,6 +156,8 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
 test.describe('landscape touch in German', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, locale: 'de-DE' });
   test('Cabinet first: find the fork with Pip, finish while muted without storage', async ({ page }) => {
+    test.slow();
+    const hear = event => finishStory(page, event, 'tap');
     await page.addInitScript(() => {
       Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('Storage disabled'); } });
       Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled'); } });
@@ -164,6 +167,8 @@ test.describe('landscape touch in German', () => {
     await start(page, 'Neu starten');
     await expect(page.getByText('Finde die Klangkonsole im Kern.')).toBeVisible();
     await enter(page, 'Kuriositätenkabinett');
+    await hear('cabinet.first-visit');
+    await page.locator('.memory-replay').tap();
     await expectRoomInsideViewport(page);
     await page.setViewportSize({ width: 960, height: 720 });
     await expectRoomInsideViewport(page);
@@ -174,10 +179,8 @@ test.describe('landscape touch in German', () => {
     await page.getByRole('button', { name: /Schließen/ }).click();
     await page.locator('.glimmer-bar .pip').tap();
     await expect(page.getByText(/Pip sucht:.*Stimmgabel/)).toBeVisible();
-    await clickItem(page, 'tuning-fork', true);
-    await expect(page.locator('.case-count')).toHaveText('0');
-    await clickItem(page, 'monocle', true);
-    await clickItem(page, 'quill', true);
+    for (const id of cabinetFinds) await clickItem(page, id, true);
+    await hear('cabinet.catalogue-complete');
     await expect(page.locator('.case-count')).toHaveText('2');
     await toolCase(page).tap();
     await page.getByRole('button', { name: /Untersuchen · Silberne/ }).tap();
@@ -185,6 +188,7 @@ test.describe('landscape touch in German', () => {
     await page.keyboard.press('Escape');
     await leave(page);
     await enter(page, 'Der Kern');
+    await hear('core.first-visit');
     await expectCenteredGuide(page);
     await toolCase(page).tap();
     await page.getByRole('button', { name: /Nehmen · Silberne/ }).tap();
@@ -196,11 +200,11 @@ test.describe('landscape touch in German', () => {
     await startSearch(page);
     await expect(toolCase(page)).not.toHaveClass(/has-selection/);
     await expect(light(page)).toHaveCount(0);
-    for (const id of ['folded-map', 'prototype-wing', 'origami-star']) await clickItem(page, id, true);
+    for (const id of coreFinds) await clickItem(page, id, true);
+    await hear('core.console-cleared');
     await expect(page.locator('.glimmer-uncovered')).toBeVisible();
-    await expect(page.locator('.glimmer-subs')).toContainText('Untersuche die freigelegte Konsole');
     await clickSpot(page, consoleBox, true);
-    await expect(page.locator('.glimmer-subs')).toContainText('Schau im Koffer nach');
+    await expect(page.locator('.glimmer-subs')).toContainText(spoken(story.haveFork, 'de'));
     await expect(page.locator('dialog[open], .installed-part')).toHaveCount(0);
     await toolCase(page).tap();
     await page.getByRole('button', { name: /Nehmen · Silberne/ }).tap();
@@ -209,20 +213,21 @@ test.describe('landscape touch in German', () => {
     await clickSpot(page, consoleBox, true);
     await expect(light(page)).toHaveCount(1);
     await expect(page.locator('.installed-part img')).toBeVisible();
-    await page.locator('.scene-inspect').tap();
+    await hear('core.insert-fork');
     await page.locator('.tuning-assist').tap();
     await expect(page.locator('.tuning-console')).toHaveCount(0);
-    await expect(page.locator('.glimmer-subs')).toContainText('Es wackelt');
-    await expect(page.locator('.guide')).toContainText('Folge dem Echo ins Kuriositätenkabinett.');
+    await hear('core.sound-ready');
+    await expect(page.locator('.guide')).toContainText('Bring den Aufzug wieder in Gang.');
     await leave(page);
     await expect(page.locator('.door.resonating')).toHaveCount(1);
     await enter(page, 'Kuriositätenkabinett');
+    await hear('cabinet.echo-visit');
     await expect(page.locator('.finds button')).toHaveCount(1);
     await expect(page.locator('.guide')).toContainText('0/1');
     await page.locator('.pip').tap();
     await expect(page.locator('.guide')).toContainText('Aufziehschlüssel');
     await clickItem(page, 'music-box-key', true);
-    await expect(page.locator('.glimmer-subs')).toContainText('Vor zweihundert Jahren');
+    await hear('cabinet.echo-key');
     await expect(page.locator('.echo-light')).toHaveCount(0);
     await expectCenteredGuide(page);
     await page.reload();
@@ -251,39 +256,44 @@ test('incompatible preview data stays intact until a fresh start is confirmed', 
   expect(await page.evaluate(() => localStorage.getItem('another-run'))).toBe('untouched');
 });
 
-test('entry dialogue leaves a short task and only repeats on a fresh run', async ({ page }) => {
+test('the first conversations play once and leave a short task, without asking for missing recordings', async ({ page }) => {
+  const missing = [];
+  page.on('response', response => { if (response.status() >= 400) missing.push(response.url()); });
+  page.on('request', request => { if (/voice\/.*stillgrund\.(cabinet|core|lift|upper)/.test(request.url())) missing.push(request.url()); });
   await page.goto('/');
   await start(page, 'Start fresh');
-  const speech = page.locator('.glimmer-subs');
+  const conversation = page.locator('.scene-dialogue');
   const objective = page.locator('.objective');
-  const request = page.waitForRequest(/cabinet-enter\.pip-order\.mp3/);
-  await enter(page, 'Cabinet of Curiosities');
-  await request;
-  await expect(speech).toContainText('Everything has moved overnight');
-  await expect(objective).toHaveText('Find the three objects.');
-  await clickItem(page, 'quill');
-  await expect(speech).toHaveCount(0);
+  await enter(page, 'Cabinet of Curiosities', 'cabinet.first-visit');
+  await expect(objective).toHaveText('Talk to Register or open the inventory list.');
+  await clickItem(page, 'quill'); // Nothing is collected before the player opens the list.
+  await expect(patch(page, 'quill')).not.toHaveClass(/\bon\b/);
   await leave(page);
   await enter(page, 'Cabinet of Curiosities');
-  await expect(speech).toHaveCount(0);
+  await expect(conversation).toHaveCount(0);
+  await openList(page);
+  await expect(objective).toHaveText('Find the six objects on Register’s list.');
+  await clickItem(page, 'quill');
+  await leave(page);
+  await enter(page, 'Cabinet of Curiosities');
+  await expect(page.locator('.finds')).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(objective).toHaveText('Find the three objects.');
-  await expect(speech).toHaveCount(0);
+  await expect(objective).toHaveText('Find the six objects on Register’s list.');
+  await expect(patch(page, 'quill')).toHaveClass(/\bon\b/);
+  await expect(conversation).toHaveCount(0);
   await leave(page);
-  await enter(page, 'The Core');
-  await expect(speech).toContainText('My heart');
+  await enter(page, 'The Core', 'core.first-visit');
   await expect(objective).toHaveText('Inspect the cover.');
   await startSearch(page);
-  await expect(speech).toContainText('Three loose things');
   await expect(objective).toHaveText('Clear the three objects off the cover.');
   await leave(page);
   await start(page, 'Start fresh');
-  await enter(page, 'Cabinet of Curiosities');
-  await expect(speech).toContainText('Everything has moved overnight');
+  await enter(page, 'Cabinet of Curiosities', 'cabinet.first-visit');
+  expect(missing).toEqual([]);
 });
 
-test('echo survives travel, then the memory can be replayed without granting another item', async ({ page }) => {
+test('echo survives travel, then its conversation can be replayed without granting another item', async ({ page }) => {
   await page.goto('/');
   await page.locator('summary').click();
   await page.locator('[data-checkpoint=echo]').click();
@@ -292,23 +302,24 @@ test('echo survives travel, then the memory can be replayed without granting ano
   await leave(page);
   await expect(page.locator('.door.resonating')).toContainText('Cabinet');
   await enter(page, 'Cabinet of Curiosities');
-  await expect(page.locator('.glimmer-patch.on')).toHaveCount(3);
+  await expect(page.locator('.glimmer-patch.on')).toHaveCount(7); // Six finds and the hidden monocle.
   await expect(page.locator('.finds button')).toHaveCount(1);
   await clickItem(page, 'music-box-key');
-  await expect(page.locator('.glimmer-subs')).toContainText('Two hundred years ago');
+  await expect(page.locator('.scene-dialogue[data-line="stillgrund.cabinet.echo-register-found"]')).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(page.locator('.glimmer-patch.on')).toHaveCount(4);
+  await finishStory(page, 'cabinet.echo-key');
+  await expect(page.locator('.glimmer-patch.on')).toHaveCount(8);
   await expect(page.locator('.echo-light')).toHaveCount(0);
-  await expect(page.locator('.glimmer-subs')).toContainText('lift in the corridor');
   await page.locator('.memory-replay').click();
-  await expect(page.locator('.glimmer-subs')).toContainText('Two hundred years ago');
+  await finishStory(page, 'cabinet.echo-key');
   await expect(page.locator('.case-count')).toHaveText('1');
   await leave(page);
   await expect(page.locator('.door.resonating')).toHaveCount(0);
 });
 
-test('fixed controls and preview skips follow the whole mission without bypassing combinations', async ({ page }) => {
+test('fixed controls and preview skips follow the whole mission without bypassing conversations', async ({ page }) => {
+  test.slow();
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/');
   await start(page, 'Start fresh');
@@ -338,34 +349,40 @@ test('fixed controls and preview skips follow the whole mission without bypassin
   await page.locator('.switches button').first().click();
   await page.getByRole('checkbox').check();
   await page.keyboard.press('Escape');
-  await enter(page, 'Cabinet of Curiosities');
+  await enter(page, 'Cabinet of Curiosities', 'cabinet.first-visit');
+  await openList(page);
   await samePanel();
   await page.locator('.switches button').first().click();
   await expect(page.getByRole('checkbox')).toBeChecked();
   await page.keyboard.press('Escape');
   await clickItem(page, 'quill');
   await skip();
+  await finishStory(page, 'cabinet.catalogue-complete');
   await expect(page.locator('.case-count')).toHaveText('2');
   await leave(page);
-  await enter(page, 'The Core');
+  await enter(page, 'The Core', 'core.first-visit');
   await expect(location).toBeDisabled();
   await samePanel();
   await startSearch(page);
   await samePanel();
   await skip();
-  await expect(page.locator('.glimmer-subs')).toContainText('uncovered console');
+  await finishStory(page, 'core.console-cleared');
   await expect(button).toHaveCount(0);
   await selectFork(page);
   await clickSpot(page, consoleBox);
-  await clickSpot(page, consoleBox);
+  await finishStory(page, 'core.insert-fork');
   await skip();
   await expect(page.locator('.tuning-console')).toHaveCount(0);
+  await finishStory(page, 'core.sound-ready');
   await leave(page);
-  await enter(page, 'Cabinet of Curiosities');
+  await enter(page, 'Cabinet of Curiosities', 'cabinet.echo-visit');
   await skip();
-  await expect(page.locator('.glimmer-subs')).toContainText('Two hundred years');
+  await finishStory(page, 'cabinet.echo-key');
   await leave(page);
-  await page.locator('.lift').click();
+  await repairLift(page, { unlock: 'lift.unlock-lift-sound-ready' });
+  await samePanel();
+  await page.locator('[data-spot=lift-gate]').click();
+  await finishStory(page, 'upper.arrival');
   await samePanel();
   await expect(location).toBeDisabled();
   await expect(location).toContainText('You are here');
@@ -385,7 +402,6 @@ test('fixed controls and preview skips follow the whole mission without bypassin
   await enter(page, 'Workshop and Fabricator');
   await samePanel();
   await skip();
-  await expectCenteredGuide(page);
   await expect(page.locator('.room-line .speech-card')).toBeVisible();
   for (const width of [960, 1920]) {
     await page.setViewportSize({ width, height: 800 });
@@ -394,14 +410,10 @@ test('fixed controls and preview skips follow the whole mission without bypassin
       return rect.width < 800 && Math.abs(rect.left + rect.width / 2 - innerWidth / 2) < 1;
     })).toBe(true);
   }
-  await toolCase(page).click();
-  await assembleLens(page);
-  await page.locator('.lens-socket').click();
-  await page.locator('.lens-socket').click();
-  await page.locator('.circuit-panel .debug-skip').click();
-  await expect(page.locator('.prototype-end')).toBeVisible();
+  // Without Pip's monocle the honest run ends at the empty mount.
+  await expect(page.locator('.objective')).toHaveText('The lens still needs Pip’s monocle. This preview ends here.');
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(page.locator('.objective')).toContainText('Mission complete');
+  await expect(page.locator('.objective')).toContainText('This preview ends here.');
   await expect(button).toHaveCount(0);
 });
