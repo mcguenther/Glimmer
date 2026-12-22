@@ -6,9 +6,19 @@ export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 30000,
   retries: 0,
+  // Many tests wait on reading or speaking time, so a third worker pays off even on a 4-core machine.
+  workers: 3,
+  // Terse output: a green run prints almost nothing, failures stay fully readable.
+  reporter: 'dot',
   use: { baseURL: 'http://localhost:4400', trace: 'off' },
   webServer: [
-    { command: 'npx astro preview --port 4400', port: 4400, reuseExistingServer: true },
+    {
+      command: 'npx astro preview --port 4400',
+      port: 4400,
+      reuseExistingServer: true,
+      // Astro detects AI agents and would detach the server, which Playwright reports as an early exit.
+      env: { ASTRO_PREVIEW_BACKGROUND: '0' },
+    },
     {
       command: 'npm run dev:p1',
       url: 'http://localhost:4401',

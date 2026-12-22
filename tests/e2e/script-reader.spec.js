@@ -261,17 +261,7 @@ test('retires applied drafts and never masks a newer authoring source', async ({
   }
 });
 
-test('shows the opening line on desktop without scrolling', async ({ page }) => {
-  for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
-    await page.setViewportSize(viewport);
-    await page.goto(origin);
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('#run .words').first()).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('#run .words').nth(4)).toBeInViewport({ ratio: 1 });
-  }
-});
-
-test('ignores normal Glimmer storage and installs no service worker', async ({ page }) => {
+test('stays apart from the game: storage untouched, no service worker, nothing in the production build', async ({ page, request }) => {
   await page.goto(origin);
   await page.evaluate(values => {
     for (const [key, value] of Object.entries(values)) {
@@ -293,9 +283,6 @@ test('ignores normal Glimmer storage and installs no service worker', async ({ p
     controlled: Boolean(navigator.serviceWorker.controller),
   }))).toEqual({ local: sentinels, session: sentinels, controlled: false });
   expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
-});
-
-test('reader pages, assets and trace stay out of the production build', async ({ request }) => {
   for (const route of ['/script-reader/', '/tools/script-reader/', '/en.html']) {
     expect((await request.get(route)).status()).toBe(404);
   }
@@ -311,7 +298,13 @@ test('reader pages, assets and trace stay out of the production build', async ({
 });
 
 test('finds a passage and edits consecutive lines without leaving the script', async ({ page }) => {
-  await page.goto(origin);
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(origin);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('#run .words').first()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#run .words').nth(4)).toBeInViewport({ ratio: 1 });
+  }
   const search = page.getByRole('searchbox');
   await search.fill('Pip');
   const first = await page.locator('.match').getAttribute('id');
