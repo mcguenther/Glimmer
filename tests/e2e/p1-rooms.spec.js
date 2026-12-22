@@ -88,11 +88,11 @@ test('upper deck with every find, persistent light and a prism for the workshop'
   await expect(page.locator('.glimmer-target')).toHaveCount(0);
   await carryOutside(page);
   await page.locator('.dark-area').click();
-  await expect(page.locator('.glimmer-light')).toBeVisible();
+  await expect(page.locator('.deck-light.lit .lantern')).toHaveCSS('opacity', '1');
   await expect(page.locator('.glimmer-subs')).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(page.locator('.lamp img')).toBeVisible();
+  await expect(page.locator('.deck-light.lit .lantern')).toHaveAttribute('alt', 'Lantern bloom');
   await expect(page.locator('.case-count')).toHaveText('1');
   await clickItem(page, 'focusing-prism');
   await expect(page.locator('.glimmer-subs')).toContainText('colours');

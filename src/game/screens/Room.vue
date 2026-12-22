@@ -19,6 +19,8 @@
         class="absolute inset-0 h-full w-full select-none" draggable="false" />
       <img v-for="it in patchItems" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
         class="glimmer-patch pointer-events-none absolute" :class="{ on: isFound(it.id) || it.id === receivedHandoverItem }" :style="boxStyle(it.patch)" />
+      <!-- Painted light over the picture and its patches, supplied per room by an isolated session. -->
+      <component v-if="light" :is="light" />
       <div v-if="room.resonance && !isFound(room.resonance.id)" class="echo-light pointer-events-none absolute"
         :style="boxStyle(room.resonance.bbox)" aria-hidden="true"></div>
       <div v-for="spot in room.covered" :key="spot.id" class="glimmer-shutter pointer-events-none absolute"
@@ -43,16 +45,14 @@
           :aria-label="used.includes(spot.id) ? sessionText.circuitTitle : sessionText.mount" @click.stop="interact(spot)">
           <span v-if="!used.includes(spot.id)" aria-hidden="true">△</span>
         </button>
-        <button v-for="spot in lockedAreas" :key="spot.id" type="button" class="scene-inspect dark-area"
-          :style="boxStyle(spot.bbox)" :aria-label="sessionText.lookDark" @click.stop="interact(spot)"></button>
       </template>
       <!-- A used interaction spot stays lit (e.g. the lantern bloom brightening a dark corner). -->
       <!-- Using an item frees another one: it lifts and shimmers, so the change is visible in the picture. -->
-      <img v-if="revealItem" :key="'r-' + revealItem.id" :src="itemAsset(revealItem.id, 'sprite.webp')" alt="" draggable="false"
+      <img v-if="revealItem && !light" :key="'r-' + revealItem.id" :src="itemAsset(revealItem.id, 'sprite.webp')" alt="" draggable="false"
         class="glimmer-reveal pointer-events-none absolute" :style="boxStyle(revealItem.bbox)" />
       <div v-for="sp in litSpots" :key="'l-' + sp.id" class="glimmer-light pointer-events-none absolute" :style="boxStyle(sp.bbox)"></div>
       <template v-if="game.roomSession">
-        <div v-for="spot in installed" :key="'part-' + spot.id" class="installed-part pointer-events-none absolute" :class="{ lamp: spot.unlocks }"
+        <div v-for="spot in installed" :key="'part-' + spot.id" class="installed-part pointer-events-none absolute"
           :style="boxStyle(spot.bbox)">
           <img :src="spot.icon" :alt="game.itemName(spot.needs)" />
         </div>
@@ -240,7 +240,9 @@ export default {
     sockets() { return this.room.interactions?.filter(spot => spot.circuit) ?? []; },
     lockedAreas() { return this.availableSpots.filter(spot => spot.unlocks); },
     availableSpots() { return openInteractions(this.room, this.used); },
-    litSpots() { return (this.room.interactions ?? []).filter((i) => this.used.includes(i.id)); },
+    light() { return this.game.roomSession?.lights?.[this.room.id] ?? null; },
+    /** Used spots that need a drawn light; a room with painted light shows its own. */
+    litSpots() { return this.light ? [] : (this.room.interactions ?? []).filter((i) => this.used.includes(i.id)); },
     roomName() { return this.game.roomName(this.room.id); },
     sceneSmall() { return this.game.asset(`rooms/${this.room.id}/scene-1376.webp`); },
     sceneLarge() { return this.game.asset(`rooms/${this.room.id}/scene.webp`); },
