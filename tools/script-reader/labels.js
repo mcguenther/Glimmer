@@ -1,5 +1,6 @@
 export const labels = {
   de: {
+    views: 'Ansicht', gameView: 'Im Spiel', draftView: 'Entwurf Akt I', gameUrl: './index.html',
     scene: 'Szene', chosen: 'Gewählte Antwort', overview: 'Über den Durchlauf',
     search: 'Text oder Figur suchen', next: 'Nächster Treffer', unsaved: 'Ungespeichert',
     nextChange: 'Nächste Änderung', exported: 'Download gestartet. Entwürfe bleiben im Tab.',
@@ -47,6 +48,7 @@ export const labels = {
     draftRecording: 'Eine vorhandene Aufnahme muss nach der Textänderung geprüft werden.',
   },
   en: {
+    views: 'View', gameView: 'In the game', draftView: 'Planned draft (German)', gameUrl: './en.html',
     scene: 'Scene', chosen: 'Chosen reply', overview: 'About the run',
     search: 'Find text or speaker', next: 'Next match', unsaved: 'Unsaved',
     nextChange: 'Next change', exported: 'Download started. Drafts remain in this tab.',

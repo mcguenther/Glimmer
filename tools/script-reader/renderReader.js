@@ -1,7 +1,7 @@
 import { cues, helpLevels, hintTargets, labels, spots, stages, triggers } from './labels.js';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-const escape = value => String(value).replace(/[&<>"']/g, character => entities[character]);
+export const escape = value => String(value).replace(/[&<>"']/g, character => entities[character]);
 
 function interpolate(template, values) {
   return template.replace(/\{(\w+)\}/g, (_, key) => values[key]);
@@ -15,15 +15,41 @@ function adjacentCues(events, start) {
   return events.slice(start, end);
 }
 
-export function renderReader(reader, lang, revision, worktree, changedLanguages = new Map(), localSavePath) {
-  const ui = labels[lang];
-  const local = pair => pair[lang === 'de' ? 0 : 1];
-  const alternate = lang === 'de' ? 'en' : 'de';
-  const alternateUrl = lang === 'de' ? './en.html' : './index.html';
-  const { items, rooms } = reader.names[lang];
-  const list = new Intl.ListFormat(lang);
-  const piece = (dictionary, key) => dictionary[key] ? local(dictionary[key]) : key;
-  const filename = `glimmer-dialogue-${revision.slice(0, 12)}.json`;
+export function lineEditor(ui, lang, original, parameters = []) {
+  return `
+        <details class="editor" hidden>
+          <summary title="${ui.editText}" aria-label="${ui.editText}">✎</summary>
+          <div class="edit-fields">
+            <p class="note">${ui.original} · ${lang.toUpperCase()}</p>
+            <p class="original" lang="${lang}">${escape(original)}</p>
+            <label>${ui.revised} · ${lang.toUpperCase()}
+              <textarea rows="2" lang="${lang}"></textarea>
+            </label>
+            ${parameters.length ? `<p class="note">${escape(ui.placeholders(parameters.map(key => `{${key}}`).join(', ')))}</p>` : ''}
+            <p class="edit-error" aria-live="polite" hidden></p>
+            <p class="line-review draft-review" hidden></p>
+            <button type="button" class="discard" hidden>${ui.discard}</button>
+          </div>
+        </details>`;
+}
+
+export function masthead(ui, view, language = '') {
+  const tab = (id, href, text) => `<a href="${href}"${view === id ? ' aria-current="page"' : ''}>${text}</a>`;
+  return `
+    <header class="masthead">
+      <div class="frame bar">
+        <h1><span class="brand">✦ Glimmer</span> <span class="page-title">${ui.title}</span></h1>
+        <nav class="views" aria-label="${ui.views}">
+          ${tab('game', ui.gameUrl, ui.gameView)}
+          ${tab('draft', './draft.html', ui.draftView)}
+        </nav>
+        <button type="button" id="edit-mode" aria-expanded="false" aria-controls="edit-tools" hidden>${ui.editMode}</button>
+        ${language}
+      </div>
+    </header>`;
+}
+
+export function reviewTools({ ui, revision, filename, localSavePath, saveHelp = ui.saveHelp }) {
   const command = `python3 tools/script-reader/apply_dialogue_edits.py "$HOME/Downloads/${filename}"`;
 
   function commandBlock(id, instructions, command, copyLabel) {
@@ -33,6 +59,53 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
       <button type="button" data-copy-command="${id}">${copyLabel}</button>`;
   }
 
+  return `
+      <form role="search" hidden>
+        <input type="search" aria-label="${ui.search}" placeholder="${ui.search}">
+        <output></output>
+        <button aria-label="${ui.next}">↓</button>
+      </form>
+      <div id="edit-tools" hidden>
+        <p class="note">${ui.editHelp}</p>
+        <button type="button" id="next-change" hidden></button>
+        ${localSavePath ? `
+          <div class="export-actions"><button type="button" id="save-draft" data-path="${escape(localSavePath)}" disabled>${ui.save}</button></div>
+          <p class="note">${saveHelp}</p>` : ''}
+        <details id="export-draft">
+          <summary>${ui.draftExport} <span id="draft-count"></span></summary>
+          <label>${ui.json}<textarea id="draft-json" rows="4" readonly></textarea></label>
+          <div class="export-actions">
+            <button type="button" id="download-draft" data-filename="${escape(filename)}" disabled>${ui.download}</button>
+            <button type="button" id="copy-draft" disabled>${ui.copy}</button>
+          </div>
+          <p class="note">${ui.checkout} <code>${escape(revision)}</code>. ${ui.applyPrerequisites}
+            ${ui.setup} <code>npm ci</code>.</p>
+          <p class="note">${ui.downloadPath}</p>
+          ${commandBlock('review-command', ui.reviewCommand, command, ui.copyReview)}
+          ${commandBlock('apply-command', ui.applyCommand, `${command} --apply`, ui.copyApply)}
+          ${localSavePath ? '' : `<p class="note">${ui.localReader} <code>npm run dev:reader</code>. ${ui.localReaderOpen}
+            <a href="http://localhost:4402/">http://localhost:4402/</a>.</p>`}
+        </details>
+        <p class="note" id="edit-status" role="status" hidden></p>
+        ${localSavePath ? '<pre id="save-detail" lang="en" hidden></pre>' : ''}
+        <details id="stale-drafts" hidden>
+          <summary>${ui.staleSummary}</summary>
+          <p class="note">${ui.staleHelp}</p>
+          <label>${ui.staleSummary}<textarea id="stale-json" rows="4" readonly></textarea></label>
+          <button type="button" id="discard-stale">${ui.discardStale}</button>
+        </details>
+      </div>`;
+}
+
+export function renderReader(reader, lang, revision, worktree, changedLanguages = new Map(), localSavePath) {
+  const ui = labels[lang];
+  const local = pair => pair[lang === 'de' ? 0 : 1];
+  const alternate = lang === 'de' ? 'en' : 'de';
+  const alternateUrl = lang === 'de' ? './en.html' : './index.html';
+  const { items, rooms } = reader.names[lang];
+  const list = new Intl.ListFormat(lang);
+  const piece = (dictionary, key) => dictionary[key] ? local(dictionary[key]) : key;
+  const filename = `glimmer-dialogue-${revision.slice(0, 12)}.json`;
   function triggerText(trigger) {
     const template = triggers[trigger.event];
     if (!template) throw new Error(`Unknown dialogue trigger "${trigger.event}" at ${trigger.source}`);
@@ -85,20 +158,7 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
             ${handovers.map(({ eventId }) => `<dt>${ui.handoverEvent}</dt><dd><code>${escape(eventId)}</code></dd>`).join('')}
           </dl>
         </details>
-        <details class="editor" hidden>
-          <summary title="${ui.editText}" aria-label="${ui.editText}">✎</summary>
-          <div class="edit-fields">
-            <p class="note">${ui.original} · ${lang.toUpperCase()}</p>
-            <p class="original" lang="${lang}">${escape(line.text[lang])}</p>
-            <label>${ui.revised} · ${lang.toUpperCase()}
-              <textarea rows="2" lang="${lang}"></textarea>
-            </label>
-            ${line.parameters.length ? `<p class="note">${escape(ui.placeholders(line.parameters.map(key => `{${key}}`).join(', ')))}</p>` : ''}
-            <p class="edit-error" aria-live="polite" hidden></p>
-            <p class="line-review draft-review" hidden></p>
-            <button type="button" class="discard" hidden>${ui.discard}</button>
-          </div>
-        </details>
+        ${lineEditor(ui, lang, line.text[lang], line.parameters)}
       </article>`;
   }
 
@@ -138,54 +198,14 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
 
   return `
     <a class="skip" href="#run">${ui.skip}</a>
-    <header class="masthead">
-      <div class="frame bar">
-        <h1><span class="brand">✦ Glimmer</span> ${ui.title}</h1>
-        <button type="button" id="edit-mode" aria-expanded="false" aria-controls="edit-tools" hidden>${ui.editMode}</button>
-        <nav class="language" aria-label="${ui.language}">
+    ${masthead(ui, 'game', `<nav class="language" aria-label="${ui.language}">
           <span lang="${lang}" aria-current="true">${lang.toUpperCase()}</span>
           <a lang="${alternate}" hreflang="${alternate}" href="${alternateUrl}" aria-label="${ui.alternateLanguage}">
             ${alternate.toUpperCase()}
           </a>
-        </nav>
-      </div>
-    </header>
+        </nav>`)}
     <aside class="rail">
-      <form role="search" hidden>
-        <input type="search" aria-label="${ui.search}" placeholder="${ui.search}">
-        <output></output>
-        <button aria-label="${ui.next}">↓</button>
-      </form>
-      <div id="edit-tools" hidden>
-        <p class="note">${ui.editHelp}</p>
-        <button type="button" id="next-change" hidden></button>
-        ${localSavePath ? `
-          <div class="export-actions"><button type="button" id="save-draft" data-path="${escape(localSavePath)}" disabled>${ui.save}</button></div>
-          <p class="note">${ui.saveHelp}</p>` : ''}
-        <details id="export-draft">
-          <summary>${ui.draftExport} <span id="draft-count"></span></summary>
-          <label>${ui.json}<textarea id="draft-json" rows="4" readonly></textarea></label>
-          <div class="export-actions">
-            <button type="button" id="download-draft" data-filename="${escape(filename)}" disabled>${ui.download}</button>
-            <button type="button" id="copy-draft" disabled>${ui.copy}</button>
-          </div>
-          <p class="note">${ui.checkout} <code>${escape(revision)}</code>. ${ui.applyPrerequisites}
-            ${ui.setup} <code>npm ci</code>.</p>
-          <p class="note">${ui.downloadPath}</p>
-          ${commandBlock('review-command', ui.reviewCommand, command, ui.copyReview)}
-          ${commandBlock('apply-command', ui.applyCommand, `${command} --apply`, ui.copyApply)}
-          ${localSavePath ? '' : `<p class="note">${ui.localReader} <code>npm run dev:reader</code>. ${ui.localReaderOpen}
-            <a href="http://localhost:4402/">http://localhost:4402/</a>.</p>`}
-        </details>
-        <p class="note" id="edit-status" role="status" hidden></p>
-        ${localSavePath ? '<pre id="save-detail" lang="en" hidden></pre>' : ''}
-        <details id="stale-drafts" hidden>
-          <summary>${ui.staleSummary}</summary>
-          <p class="note">${ui.staleHelp}</p>
-          <label>${ui.staleSummary}<textarea id="stale-json" rows="4" readonly></textarea></label>
-          <button type="button" id="discard-stale">${ui.discardStale}</button>
-        </details>
-      </div>
+      ${reviewTools({ ui, revision, filename, localSavePath })}
       <nav class="contents" aria-label="${ui.nav}">
         <a href="#run">${ui.run}</a>
         ${scenes.join('')}
