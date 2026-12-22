@@ -10,6 +10,8 @@ import { loadFixture } from './loadFixture.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../..', import.meta.url));
+// Forward slashes: a Windows path is otherwise read as string escapes in the generated import.
+const repoUrl = repo.replaceAll('\\', '/');
 const moduleId = 'virtual:glimmer-playtest';
 const type = {
   '.json': 'application/json',
@@ -33,7 +35,7 @@ async function playtest() {
     resolveId(id) { return id === moduleId ? '\0' + moduleId : null; },
     load(id) {
       if (id === '\0' + moduleId) {
-        return `import { freezeDialogue } from '/@fs/${repo}/src/engine/dialogue.js';
+        return `import { freezeDialogue } from '/@fs/${repoUrl}src/engine/dialogue.js';
           export const fixture = ${JSON.stringify(fixture)};
           freezeDialogue(fixture.dialogue);
           export const revision = ${JSON.stringify(revision)};`;
