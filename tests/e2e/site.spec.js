@@ -30,14 +30,24 @@ test('pages load without errors in both languages', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('finds on the home page stay inside their tiles', async ({ page }) => {
+test('home page: explains the collection, then puts Continue first and shows only the latest finds', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/de/');
+  // Newcomers: an explanation and the featured mission, no Continue card.
+  const card = page.locator(`[data-mission-card="${MISSION}"]`);
+  const resume = page.locator(`section:not([data-mission-section]) a[href*="/spielen/"]`);
+  await expect(page.locator('h1 + p')).toBeVisible();
+  await expect(card).toBeVisible();
+  await expect(resume).toHaveCount(0);
   const found = { cabinet: ['quill', 'monocle', 'lodestone', 'chess-knight'], arboretum: ['garden-gnome', 'goat-bell', 'watering-can'] };
   await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [`glimmer:save:${MISSION}`, saveAt(2, { found })]);
   await page.reload();
+  // Returning players: the mission moves into the Continue card above the collection, so it shows once.
+  await expect(resume).toBeVisible();
+  await expect(card).toBeHidden();
+  // Seven finds fit; with more, only the latest eight get a tile.
   const tiles = page.locator('li:has(img)');
-  await expect(tiles.first()).toBeVisible();
+  await expect(tiles).toHaveCount(7);
   for (const t of await tiles.all()) {
     const box = await t.boundingBox();
     const img = await t.locator('img').boundingBox();
@@ -45,4 +55,11 @@ test('finds on the home page stay inside their tiles', async ({ page }) => {
   }
   const doc = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(doc).toBeLessThanOrEqual(0);
+
+  found.arboretum.push('gardening-glove', 'seed-crystal');
+  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [`glimmer:save:${MISSION}`, saveAt(2, { found })]);
+  await page.reload();
+  await expect(tiles).toHaveCount(8);
+  await expect(tiles.first().locator('img')).toHaveAttribute('src', /seed-crystal/);
+  await expect(page.getByText('+1', { exact: true })).toBeVisible();
 });

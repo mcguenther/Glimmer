@@ -15,6 +15,8 @@ test('the menu offers continue and start over; start over asks first', async ({ 
   await openMap(page, saveAt(2, { found: { cabinet: ['quill'] } }));
   await expect(page.getByRole('button', { name: 'Weiterspielen' }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Neu beginnen' }).click();
+  // It asks first: nothing is lost before the confirmation.
+  expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).room, `glimmer:save:${MISSION}`)).toBe(2);
   await page.getByRole('button', { name: 'Ja, neu beginnen' }).click();
   await expect(page.getByRole('button', { name: /Los geht/ }).first()).toBeVisible();
   const save = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), `glimmer:save:${MISSION}`);
