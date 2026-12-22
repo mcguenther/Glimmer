@@ -3,7 +3,7 @@
     <!-- The scene at its full size (engine/layout.js); the bar sits directly at its bottom or right edge. -->
     <!-- Scene column: the picture centred; any leftover space glows in the picture's edge colours instead of black. -->
     <div class="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-bg">
-    <AmbientLight :src="sceneSmall" :width="layout.sceneW" :height="layout.sceneH" />
+    <AmbientLight :src="sceneSmall" :width="layout.sceneW" :height="layout.sceneH" :shades="shades" />
     <div v-if="!ready && (slow || failed)" class="room-opening" :role="failed ? 'alert' : 'status'">
       <strong>{{ roomName }}</strong>
       <p>{{ failed ? sessionText.loadError : sessionText.opening }}</p>
@@ -170,7 +170,8 @@ export default {
   data() {
     return {
       ready: !this.game.roomSession, slow: false, failed: false, attempt: 0, alternate: null,
-      masks: {}, selectedItem: null, linearSelection: null, hint: null, lastHintAt: null, now: Date.now(),
+      /** Set by a room's painted light (`light`): what darkens the picture, so the ambient light matches. */
+      shades: [], masks: {}, selectedItem: null, linearSelection: null, hint: null, lastHintAt: null, now: Date.now(),
       bark: '', toast: '', revealed: null, misses: [], bubble: null, pointerType: 'mouse', completing: false,
     };
   },

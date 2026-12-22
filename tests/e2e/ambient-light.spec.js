@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { MISSION, openRoom, saveAt } from './helpers.js';
 import { start, enter } from './p1Helpers.js';
@@ -46,12 +47,31 @@ test.describe('adventure preview', () => {
       }
     }).toPass({ timeout: 5000 });
   });
+
+  test('stays dark beside the unlit half of the Observation Deck', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/');
+    await page.locator('summary').click();
+    await page.locator('[data-checkpoint=upper]').click();
+    await page.locator('dialog[open] .btn-primary').click();
+    await enter(page, 'Observation Deck');
+    await expect(glow(page)).toBeVisible();
+    await expect(async () => {
+      const scene = await sceneBox(page);
+      const strip = (x) => colour(page, { x: Math.round(x), y: 100, width: 6, height: 500 });
+      const light = ([r, g, b]) => 0.3 * r + 0.6 * g + 0.1 * b;
+      const inside = await strip(scene.x + scene.width - 8), beside = await strip(scene.x + scene.width + 4);
+      expect(light(beside)).toBeLessThan(light(inside) + 10);
+    }).toPass({ timeout: 5000 });
+  });
 });
 
 test('breathes slightly, and stays away when the picture fills its space', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await openRoom(page, saveAt(0));
   await expect(glow(page)).toBeHidden();
+  // Breathing changes only the opacity of a finished bitmap: a CSS filter would be recomputed every frame.
+  await expect(glow(page)).toHaveCSS('filter', 'none');
   await expect(glow(page)).toHaveCSS('animation-name', 'ambient-breathe');
 });
 
@@ -67,3 +87,20 @@ test('lights the mission map in the colours of the cover', async ({ page }) => {
     expect(r).toBeGreaterThan(b);
   }).toPass({ timeout: 5000 });
 });
+
+const workshop = JSON.parse(readFileSync(new URL(`../../public/missions/${MISSION}/rooms/workshop/room.json`, import.meta.url)));
+const SCREENS = {
+  'a mini-game': saveAt(2, { found: { workshop: workshop.items.map((i) => i.id) }, used: { workshop: (workshop.interactions ?? []).map((i) => i.id) } }),
+  'the epilogue': saveAt(5),
+};
+for (const [name, save] of Object.entries(SCREENS)) {
+  test(`lights ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/de/');
+    await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [`glimmer:save:${MISSION}`, save]);
+    await page.goto('/spielen/eigentlich-nur-ein-kleines-missverstaendnis/');
+    await page.getByRole('button', { name: /Weiterspielen|Los geht/ }).first().click();
+    await expect(page.getByRole('heading', { name: 'Räume' })).toHaveCount(0);
+    await expect(glow(page)).toBeVisible();
+  });
+}

@@ -1,6 +1,8 @@
 <template>
   <section class="absolute inset-0 grid grid-rows-[auto_1fr_auto] overflow-hidden bg-bg">
-    <img v-if="background" :src="background" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 blur-xl" />
+    <!-- The same ambient light as around a room, in the colours of the room; the veil keeps the puzzle readable. -->
+    <AmbientLight v-if="background" :src="background" :share="0.6" />
+    <div class="pointer-events-none absolute inset-0 bg-bg/50"></div>
     <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--c-accent)_12%,transparent),transparent_70%)]"></div>
     <header class="relative grid justify-items-center gap-[.3em] px-[3em] pt-[1.6em] text-center">
       <h2 class="font-display text-[2em] font-bold">{{ game.ui(`game.${minigame.type}.title`) }}</h2>
@@ -23,6 +25,7 @@
 
 <script>
 import GameButton from '../ui/GameButton.vue';
+import AmbientLight from '../ui/AmbientLight.vue';
 import ConduitsGame from '../minigames/conduits/ConduitsGame.vue';
 import TuningGame from '../minigames/tuning/TuningGame.vue';
 
@@ -32,7 +35,7 @@ const SKIP_AFTER_MS = 20000;
 /** Hosts one mini-game type from room.json; always skippable after a while. Unknown types are skipped. */
 export default {
   name: 'Minigame',
-  components: { GameButton },
+  components: { AmbientLight, GameButton },
   inject: ['game'],
   props: { minigame: { type: Object, required: true }, background: { type: String, default: '' } },
   emits: ['done'],
