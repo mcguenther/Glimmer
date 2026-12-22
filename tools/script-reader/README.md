@@ -14,6 +14,23 @@ condensed into stage directions. Other dialogue shows the remaining catalogue ID
 with their triggers, including isolated speaker examples and player replies. Missing line IDs
 or translations produce a diagnostic with the source location.
 
+## Review item handovers
+
+In **Other dialogue**, search for `cabinet.fork-loan` or `arboretum.bloom-loan`.
+Each handover names the giver and item on the line that transfers it. **ID and source**
+shows the event ID, the line ID and the location of `itemGrant` in the example data.
+
+Run `npm run dev:p1` and open its existing speaker examples
+[Register](http://localhost:4401/?encounter=register-handover&lang=en) and
+[Ranke](http://localhost:4401/?encounter=ranke-handover&lang=en). Either link accepts `lang=de`
+for German. Register becomes available after the Cabinet search. Ranke's example offers a
+reply as soon as the Arboretum is open. The latter is a mechanic check for a handover with
+no search prerequisite. The [Act I watering event](../../docs/stillgrund-script/act-i.de.json)
+remains an authoring reference.
+
+The examples share the preview's room, dialogue and inventory controls. Replaying a
+handover conversation keeps its tool case and room progress, including spent items.
+
 ## Edit and export dialogue
 
 1. Select **Edit dialogue** (**Dialoge bearbeiten** in German), then open **Edit text**

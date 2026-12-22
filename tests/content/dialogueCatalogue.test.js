@@ -36,8 +36,8 @@ function atJsonPointer(location) {
 
 describe('P5.2 shared dialogue catalogue', () => {
   it('covers the effective spoken and character-attributed lines in both languages', () => {
-    expect(Object.keys(lines)).toHaveLength(169);
-    expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(50);
+    expect(Object.keys(lines)).toHaveLength(177);
+    expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(58);
     for (const line of Object.values(lines)) {
       expect(lines[line.id]).toBe(line);
       expect(fixture.mission.cast[line.speaker]).toBeDefined();
@@ -57,6 +57,24 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(Object.keys(lines)).not.toContain('observation-deck.dark-corner-without');
     expect(Object.keys(lines)).not.toContain('intro.ship-start');
     expect(Object.keys(refs.guidance)).not.toContain('search');
+  });
+
+  it('indexes each handover by event and binds it to its line, giver and inventory item', () => {
+    const { examples, handovers } = fixture.dialogue;
+    expect(Object.keys(handovers)).toEqual(['cabinet.fork-loan', 'arboretum.bloom-loan']);
+    for (const [exampleId, line, speaker, itemId, searchRequired] of [
+      ['register-handover', examples['register-handover'].nodes.loan.line, 'register', 'tuning-fork', true],
+      ['ranke-handover', examples['ranke-handover'].nodes.bloom.choices[0].response, 'ranke', 'lantern-bloom', false],
+    ]) {
+      const { handoverId, scene } = examples[exampleId];
+      const handover = handovers[handoverId];
+      expect(handover).toMatchObject({ eventId: handoverId, afterLineId: line.lineId, sourceSpeakerId: speaker, itemId, room: scene, searchRequired });
+      expect(line.handoverId).toBe(handoverId);
+      expect(atJsonPointer(handover.source)).toEqual({ eventId: handoverId, sourceSpeakerId: speaker, itemId, searchRequired });
+      expect(lines[line.lineId].speaker).toBe(speaker);
+      expect(lines[line.lineId].triggers).toContainEqual({ ...handover, event: 'dialogue-handover' });
+      expect(fixture.rooms[scene].items).toContainEqual(expect.objectContaining({ id: itemId, inventory: true }));
+    }
   });
 
   it('keeps alternate replies, guidance levels, inspections and repeated triggers identifiable', () => {

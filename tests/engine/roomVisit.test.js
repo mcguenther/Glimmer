@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enterSearch, leaveArea, emptyRoomVisit, findRoomItem, useRoomItem, visitRoom } from '../../src/engine/roomVisit.js';
+import { enterSearch, leaveArea, emptyRoomVisit, findRoomItem, giveDialogueItem, useRoomItem, visitRoom } from '../../src/engine/roomVisit.js';
 
 const rooms = {
   source: { items: [{ id: 'tool', inventory: true }, { id: 'extra' }] },
@@ -86,4 +86,42 @@ it('separates exploration, interrupted search, room exit and completed search', 
   s = findRoomItem(s, areas, 'lab', 'b');
   expect(s).toMatchObject({ location: 'lab', searching: false, found: { lab: ['a', 'b'] } });
   expect(enterSearch(s, areas)).toBe(s);
+});
+
+it.each([true, false])('awards a dialogue-only item once, including after consumption (search required: %s)', searchRequired => {
+  const areas = {
+    ...rooms,
+    source: {
+      items: [{ id: 'tool', inventory: true, inventorySource: 'dialogue' }, { id: 'extra', inventory: true }],
+      rewardOnComplete: true,
+    },
+  };
+  const handover = { room: 'source', itemId: 'tool', afterLineId: 'give', searchRequired };
+  const give = state => giveDialogueItem(state, areas, handover, 'give');
+  const empty = emptyRoomVisit();
+  expect(give(empty)).toBe(empty);
+  let state = visitRoom(empty, areas, 'source');
+  expect(giveDialogueItem(state, areas, handover, 'ask')).toBe(state);
+  expect(giveDialogueItem(state, areas, { ...handover, itemId: 'extra' }, 'give')).toBe(state);
+  if (searchRequired) {
+    expect(give(state)).toBe(state);
+    state = findRoomItem(state, areas, 'source', 'tool');
+    expect(give(state)).toBe(state);
+    state = findRoomItem(state, areas, 'source', 'extra');
+    expect(state.inventory.map(entry => entry.id)).toEqual(['extra']);
+  }
+  state = give(state);
+  expect(state.inventory.filter(entry => entry.id === 'tool')).toEqual([{ room: 'source', id: 'tool' }]);
+  expect(give(state)).toBe(state);
+  state = visitRoom(state, areas, 'destination');
+  state = useRoomItem(state, areas, 'destination', 'fixture', 'tool');
+  expect(state.consumed).toEqual([{ room: 'source', id: 'tool', by: 'destination' }]);
+  state = visitRoom(state, areas, 'source');
+  if (!searchRequired) {
+    expect(state.found.source).toBeUndefined();
+    state = findRoomItem(state, areas, 'source', 'extra');
+    state = findRoomItem(state, areas, 'source', 'tool');
+  }
+  expect(state.inventory.map(entry => entry.id)).toEqual(['extra']);
+  expect(give(state)).toBe(state);
 });

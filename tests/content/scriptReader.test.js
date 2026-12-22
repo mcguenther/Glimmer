@@ -51,4 +51,17 @@ describe('integrated script reader', () => {
     expect(html).toContain('Teständerung &lt;Probe&gt; &amp; Rückfrage');
     expect(html).not.toContain('Teständerung <Probe>');
   });
+
+  it.each(['de', 'en'])('shows handover event IDs and named givers and items in %s', lang => {
+    const reader = createReader(fixture, trace);
+    const html = renderReader(reader, lang, 'local-test', true);
+    for (const { eventId, afterLineId, sourceSpeakerId, itemId } of Object.values(fixture.dialogue.handovers)) {
+      const line = reader.other.find(entry => entry.id === afterLineId);
+      expect(line).toBe(fixture.dialogue.lines[afterLineId]);
+      const article = html.split(`data-line-id="${afterLineId}"`)[1].split('</article>')[0];
+      expect(article).toContain(`<code>${eventId}</code>`);
+      expect(article).toContain(fixture.mission.cast[sourceSpeakerId].name[lang]);
+      expect(article).toContain(fixture.texts[lang].items[itemId]);
+    }
+  });
 });

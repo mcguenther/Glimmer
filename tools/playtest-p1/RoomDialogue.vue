@@ -1,6 +1,7 @@
 <template>
   <SceneDialogue v-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :saved="playtest.conversations[playtest.conversation.id]"
-    :anchors="sceneAnchors" @progress="playtest.progress(playtest.conversation.id, $event)" @close="playtest.endConversation()" />
+    :anchors="sceneAnchors" @progress="playtest.progress(playtest.conversation.id, $event)" @handover="receive"
+    @close="playtest.endConversation()" />
   <template v-else-if="talk">
     <!-- How the player addresses the character again: at its place, through the intercom or via Pip's symbol. -->
     <button v-if="talk.anchor" type="button" class="talk-target talk-place" :style="placeStyle" :aria-label="label" :title="label" @click="playtest.converse()">
@@ -11,6 +12,9 @@
     </button>
     <button v-else-if="talk.kind === 'companion'" type="button" class="talk-target talk-companion" :aria-label="label" :title="label" @click="playtest.converse()">
       <img :src="playtest.portrait" alt="" />
+    </button>
+    <button v-else-if="talk.kind === 'local'" type="button" class="talk-target talk-local" @click="playtest.converse()">
+      <MessageCircle aria-hidden="true" /><span>{{ label }}</span>
     </button>
   </template>
 </template>
@@ -37,6 +41,7 @@ export default {
     talk() {
       const { encounter, example, conversation } = this.playtest;
       if (!encounter || conversation || !this.view.ready || example.scene !== this.view.room.id) return null;
+      if (example.handoverId && !this.view.store.canOfferHandover(example.handoverId)) return null;
       return example.talk;
     },
     label() { return this.ui.talkTo(this.playtest.speakerName(this.playtest.example.speaker)); },
@@ -60,6 +65,12 @@ export default {
   },
   beforeUnmount() { this.holdScene(false); },
   methods: {
+    receive(completion) {
+      const handover = this.playtest.completeHandover(completion);
+      if (!handover) return;
+      this.view.$refs.tools?.finishFlights();
+      this.view.showToast(this.ui.received(this.playtest.speakerName(handover.sourceSpeakerId), this.playtest.text.items[handover.itemId]), 4500);
+    },
     /**
      * A timed line that is already playing finishes first (with its follow-up) before the conversation
      * appears; lines that arrive later wait in the instrument bar until the conversation has ended.
@@ -90,6 +101,7 @@ export default {
 .talk-target:hover, .talk-target:focus-visible { background: #2e5459; outline: 2px solid #ffdc97; outline-offset: 2px; }
 .talk-target svg { width: 1.2em; height: 1.2em; flex: none; }
 .talk-place { transform: translate(-50%, -50%); }
+.talk-local { right: 2%; bottom: 4%; }
 .talk-intercom { top: 3%; right: 2%; color: #ffda9d; border-color: #b98d5f; background: #3a302de8; }
 .talk-companion {
   left: 2%; bottom: 4%; justify-content: center; width: 3.6em; height: 3.6em; padding: 0; border-radius: 50%;

@@ -107,6 +107,29 @@ describe('choice dialogue', () => {
     expect(greetingStep(sample, { node: 'gone', used: [] })).not.toBeNull();
   });
 
+  it('resumes a selected handover reply until its response finishes', () => {
+    const { examples } = loadFixture().fixture.dialogue;
+    const dialogue = examples['ranke-handover'];
+    const start = startDialogue(dialogue);
+    expect(dialogueStep(dialogue, start).handoverId).toBeUndefined();
+    const reply = chooseReply(dialogue, start, 0);
+    const pending = savedDialogue(dialogue, reply);
+    expect(pending).toEqual({ node: 'bloom', used: ['bloom:0'], reply: 0 });
+    expect(startDialogue(dialogue, pending)).toEqual(reply);
+    expect(greetingStep(dialogue, pending)).toBeNull();
+    expect(dialogueStep(dialogue, reply).handoverId).toBe('arboretum.bloom-loan');
+    expect(openChoices(dialogue, reply)).toEqual([]);
+    expect(closesAfterLine(dialogue, reply)).toBe(true);
+    const completed = savedDialogue(dialogue, finishLine(dialogue, reply));
+    expect(completed).toEqual({ node: 'bloom', used: ['bloom:0'] });
+    expect(openChoices(dialogue, startDialogue(dialogue, completed))).toEqual([]);
+    expect(startDialogue(dialogue, { ...pending, reply: 2 }).reply).toBeNull();
+    expect(startDialogue(dialogue, { ...pending, used: [] }).reply).toBeNull();
+    const automatic = examples['register-handover'];
+    expect(closesAfterLine(automatic, startDialogue(automatic))).toBe(true);
+    expect(dialogueStep(automatic, startDialogue(automatic)).handoverId).toBe('cabinet.fork-loan');
+  });
+
   it('reports broken references, speakers, texts, farewells and unreachable nodes', () => {
     const lineSpeaker = (id) => (id === 'pip.ok' ? 'pip' : null);
     const known = { speakers: ['door', 'pip', 'voice'], langs: ['en', 'de'], lineSpeaker };
