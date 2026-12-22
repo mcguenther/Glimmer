@@ -1,8 +1,8 @@
 # Lower corridor: Codex trial
 
-Step 1 of [#43](https://github.com/mcguenther/Glimmer/issues/43), 2026-12-22.
-[lower-corridor.png](lower-corridor.png) is the draft the owner chose. It is the unmodified tool output
-and is not used by the game yet. Whether it is good enough for a release is a separate owner decision.
+Steps 1 and 2 of [#43](https://github.com/mcguenther/Glimmer/issues/43), 2026-12-22.
+[lower-corridor.png](lower-corridor.png) is the draft the owner chose. It is the unmodified tool output.
+The adventure preview uses a WebP copy of it (`tools/playtest-p1/corridor/`). Whether it is good enough for a release is a separate owner decision.
 
 ## Tool and size
 
@@ -59,12 +59,31 @@ y 675–865 (2.2% of the picture). Differences are the largest of the three colo
 edit needs a check for unrequested changes. The direct output is not a clean "rest stays the same" edit.
 One edit is too little to judge how reliable this is.
 
-## For step 2
+## Overlays for the preview (step 2)
 
-- The picture does not match the current hotspots in `CorridorScene.vue`. Doors, lift, signs, the ship's voice and
-  speech bubbles need new positions. The doors are seen at an angle.
-- The left door is painted ajar. Locked and open states need a solution.
-- The upper corridor and the start screen also use `corridor.svg`, so it has to stay.
+The owner approved up to four more images. **Two were used**, one per object, both at the first attempt.
+Together with the six drafts and the test edit that makes nine calls.
+
+| Overlay | Patch in picture pixels | Difference along the seam (mean / 95th percentile) |
+| --- | --- | --- |
+| `core-door-open.webp`: Core door open | 1172, 179 – 1445, 725 | 10.0 / 28 |
+| `lift-open.webp`: lift gate open | 696, 219 – 849, 479 | 10.1 / 35 |
+
+How an overlay is made:
+
+1. Codex edits the original picture and changes exactly one object.
+2. Bring the result to the size of the original if needed (the door came back as 1671×941).
+3. Cut the object out with a hand-drawn outline just outside its frame, edge blurred by 3 px. Only this patch is
+   used, so the rest of the picture stays identical.
+4. Measure the seam and look for large differences outside the outline. The door edit also lit the floor in front
+   of the doorway; that part is left out.
+5. The owner compares before and after in the preview.
+
+Everything else is code: the dark lift out of service, status lamps, the light in the Cabinet door, door outlines
+and name plates. The painted plates are too small for the room names. The doors are placed in
+`tools/playtest-p1/corridor/places.js`, in pixels of the picture; the lift, the ship and their labels are placed in
+the styles of `CorridorScene.vue` and `Playtest.vue`. The left door is painted ajar, which fits: the Cabinet is
+never locked in the preview.
 
 ## Prompts
 
@@ -149,4 +168,32 @@ Image: draft 6.
 Edit the attached picture. Change only one small thing: remove the white mug standing at the front left on the cloth. Where it stood, continue the cloth and whatever is directly behind the mug, in the same painting style and light.
 
 Keep everything else exactly as it is: same framing, size, colours, brightness, brush strokes, objects and positions, including the teal mug next to it. Do not repaint, sharpen, recolour or improve any other part. No text, no new objects.
+```
+
+### Overlay: Core door open
+
+Image: draft 6.
+
+```text
+Edit the attached picture. Change only one thing: the grey metal door on the right now stands wide open.
+
+It has swung inward on its left-hand hinges, so inside the existing copper-edged door frame you see the inner side of the opened door as a narrow, strongly foreshortened panel at the left, and beside it a glimpse of the room behind: soft curved walls in warm rose gold and amber, lit by a gentle glow from a crystal further inside that is itself only partly visible. The door frame keeps exactly its present shape, size and position. A little warm light falls through the doorway onto the floor directly in front of it.
+
+Same hand-painted style: soft painterly brush strokes, soft darker shading for edges, no black ink lines, no photographic texture.
+
+Keep everything else exactly as it is: same framing, size, colours, brightness, brush strokes, objects and positions, including the trolley in front, the small sign plate, the lamp and the nook. Do not repaint, sharpen, recolour or improve any other part. No people, no text, no new objects outside the doorway.
+```
+
+### Overlay: lift gate open
+
+Image: draft 6.
+
+```text
+Edit the attached picture. Change only one thing: the folding brass gate of the small lift in the distance is now open.
+
+The gate is pushed together into a narrow bundle at the left side of the lift, so you look into the empty lift cabin: a simple small round cabin with warm honey light, wooden back wall and a plain floor, inviting to step in. The outer brass frame, the domed top and the lamps of the lift keep exactly their present shape, size and position.
+
+Same hand-painted style: soft painterly brush strokes, soft darker shading for edges, no black ink lines, no photographic texture.
+
+Keep everything else exactly as it is: same framing, size, colours, brightness, brush strokes, objects and positions. Do not repaint, sharpen, recolour or improve any other part. No people, no text, no new objects.
 ```

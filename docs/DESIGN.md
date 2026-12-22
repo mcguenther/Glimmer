@@ -68,8 +68,8 @@ theme to its root and loads the mission fonts from fonts.bunny.net once.
   settings) sits on the left or below, whichever gives the larger picture
   ([requirements](REQUIREMENTS.md#room-screen), `engine/layout.js`). Edges of the scene without items may be cut off
   (at most 20 % per side); space still left over shows a blurred extension of the picture. The adventure preview
-  differs: its toolbar is always at the bottom (provisional owner choice) and it cuts no edges. Its drawn corridor
-  and arrival placeholders sit on a colour gradient; painted art must fill leftover space like the game does. Clicks are tested against the item masks (screen-pixel tolerance: mouse 10 px,
+  differs: its toolbar is always at the bottom (provisional owner choice) and it cuts no edges. Its painted lower
+  corridor fills leftover space like the game does; the drawn upper corridor and arrival placeholders sit on a colour gradient. Clicks are tested against the item masks (screen-pixel tolerance: mouse 10 px,
   touch 18 px). Found items fade in their patch and the sprite flies to the list. An item that an interaction
   unlocks cannot be collected before the interaction was used (select the inventory item, then click the spot).
 - **Helper**: three levels on the same target, then recharge (`engine/hints.js`). Target: the item selected in

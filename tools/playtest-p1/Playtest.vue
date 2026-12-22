@@ -55,11 +55,12 @@
             @find="findTool" @enter="enterCorridor">
             <SceneDialogue v-if="hallLine" :key="hallLine" :line-id="hallLine" record @close="finishHallLine" />
           </ArrivalScene>
-          <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper">
+          <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper" :lift-open="memoryFound">
             <template v-for="id in roomIds" :key="id">
-              <div v-if="speakingDoor(id)" class="door speaking-door" :class="{ 'is-open': doorOpen }">
-                <span class="door-sign">{{ text.rooms[id] }}</span>
+              <div v-if="speakingDoor(id)" class="door speaking-door" :class="{ 'is-open': doorOpen }" :style="paintedDoor(id).style">
                 <span class="open-passage" aria-hidden="true"></span>
+                <DoorShape :place="paintedDoor(id)" />
+                <span class="door-sign" :style="paintedDoor(id).sign">{{ text.rooms[id] }}</span>
                 <span v-if="hallConversation" class="voice-light" aria-hidden="true"></span>
                 <template v-else>
                   <button v-if="doorOpen" type="button" class="door-target" :aria-label="text.rooms[id]" @click="session.store.visit(id)"></button>
@@ -69,20 +70,21 @@
                 </template>
               </div>
               <button v-else class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button"
-                :inert="conversing || null" @click="session.store.visit(id)">
-                <span class="door-sign">{{ text.rooms[id] }}</span>
+                :style="paintedDoor(id)?.style" :inert="conversing || null" @click="session.store.visit(id)">
+                <DoorShape v-if="paintedDoor(id)" :place="paintedDoor(id)" :resonating="echoPending && id === session.echo.room" />
+                <span class="door-sign" :style="paintedDoor(id)?.sign">{{ text.rooms[id] }}</span>
               </button>
             </template>
             <button v-if="upper && hasPrism" type="button" class="hatch" :inert="conversing || null" @click="session.store.visit(session.circuit.room)">
               <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
             </button>
-            <button v-if="memoryFound" class="lift" type="button" :inert="conversing || null" @click="takeLift()">
+            <button v-if="memoryFound" class="lift" :class="{ painted: !upper }" type="button" :inert="conversing || null" @click="takeLift()">
               <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
-              {{ upper ? ui.down : ui.up }}
+              <span>{{ upper ? ui.down : ui.up }}</span>
             </button>
             <div v-else-if="story" class="lift-locked"><LockKeyhole aria-hidden="true" />{{ arrivalUi.lockedLift }}</div>
             <div v-if="story && !upper && !conversing" class="ship-station">
-              <button type="button" class="ship-talk" @click="askShip"><MessageCircle aria-hidden="true" />{{ arrivalUi.talkShip }}</button>
+              <button type="button" class="ship-talk" @click="askShip"><span><MessageCircle aria-hidden="true" />{{ arrivalUi.talkShip }}</span></button>
               <ul :aria-label="ui.objective" class="ship-objectives">
                 <li><span :class="{ complete: soundDone }" aria-hidden="true"></span>{{ arrivalUi.sound }}</li>
                 <li><span :class="{ complete: senderDone }" aria-hidden="true"></span>{{ arrivalUi.transmitter }}</li>
@@ -142,6 +144,8 @@
 
 <script>
 import CorridorScene from './CorridorScene.vue';
+import DoorShape from './DoorShape.vue';
+import { doors } from './corridor/places.js';
 import ArrivalScene from './ArrivalScene.vue';
 import { cell, corridor, scanner, vestibule } from './arrival.js';
 import { anchors, dialogueUi, speakers } from './dialogues.js';
@@ -182,7 +186,7 @@ function savedConversations(value) {
 
 export default {
   name: 'Playtest',
-  components: { ArrowLeft, ArrivalScene, CorridorScene, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown, Wrench },
+  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown, Wrench },
   provide() { return { playtest: this }; },
   data() {
     return {
@@ -324,6 +328,8 @@ export default {
     recordCue(cue) {
       if (recording) emit({ type: 'cue', ...cue });
     },
+    /** Outline and name plate of a door in the painted lower corridor; the drawn upper one has none. */
+    paintedDoor(id) { return this.upper ? null : doors[this.roomIds.indexOf(id)]; },
     takeLift() {
       this.session.store.state.upper = !this.upper;
       this.recordCue({ action: 'lift', room: null, to: this.upper ? 'upper' : 'lower' });
@@ -530,29 +536,41 @@ export default {
 }
 .hatch svg { width: 2em; height: 2em; }
 .hatch:hover, .hatch:focus-visible { box-shadow: 0 0 1.5em #ffcf78; }
-.lift, .lift-locked {
+.lift {
   position: absolute; top: 46%; left: 50%; transform: translateX(-50%);
   display: grid; justify-items: center; padding: .6em 1.1em; gap: .25em;
   color: #ffe2a6; font-size: 1.45cqw; font-weight: bold; cursor: pointer;
   border: .14em solid #d5a866; border-radius: .8em; background: linear-gradient(#214047,#081d29);
   box-shadow: 0 .35em .6em #08151799, inset 0 0 0 .2em #081517;
 }
-.lift svg, .lift-locked svg { width: 2em; height: 2em; color: #96f6dd; }
+.lift svg { width: 2em; height: 2em; color: #96f6dd; }
 .lift:hover, .lift:focus-visible { box-shadow: 0 0 1.2em #96f6dd; }
-.lift-locked { cursor: default; color: #dbc5a6; box-shadow: inset 0 0 0 .2em #081517; }
-.lift-locked:hover { box-shadow: inset 0 0 0 .2em #081517; }
-.lift-locked svg { color: #dfab83; }
-.ship-station {
-  position: absolute; top: 66%; left: 50%; transform: translateX(-50%); width: 28%;
-  display: grid; justify-items: center; gap: .4em; text-align: center;
-  font-size: clamp(.74rem, 1.4cqw, 1rem);
+/* In the painted corridor the lift itself is the button; its label hangs below it. */
+.lift.painted {
+  top: 24%; left: 46.2%; width: 8.4%; height: 26.4%; padding: 0; align-items: end; justify-content: center;
+  border: 2px solid transparent; background: none; box-shadow: none;
 }
+.lift.painted:hover, .lift.painted:focus-visible { border-color: #ffdc97; background: #ffe2a01f; box-shadow: none; outline: none; }
+.lift.painted svg { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); filter: drop-shadow(0 0 .3em #06201f); }
+.lift.painted span, .lift-locked {
+  position: absolute; left: 50%; top: calc(100% + .45em); transform: translateX(-50%); width: max-content;
+  padding: .3em .65em; color: #ffe2a6; background: #112833f2; border: 1px solid #ccac7a; border-radius: .55em;
+  font-size: clamp(.74rem, 1.4cqw, 1rem); font-weight: 700; line-height: 1.15;
+}
+.lift-locked { left: 45%; top: 51%; max-width: 9.5em; display: flex; align-items: center; gap: .4em; text-wrap: balance; color: #e3cdaf; border-color: #8d7a63; }
+.lift-locked svg { width: 1.15em; height: 1.15em; color: #f0a07f; }
+.ship-station { font-size: clamp(.74rem, 1.4cqw, 1rem); }
+/* The nook with the speaking horn is the button; its label lies on the bench. */
 .ship-talk {
-  display: flex; align-items: center; gap: .5em; justify-content: center;
-  min-height: 44px; padding: .3em .65em; color: #f9db9e; background: #112833;
-  border: 1px solid #ccac7a; border-radius: .6em; line-height: 1.1;
+  position: absolute; left: 52.2%; top: 26%; width: 17%; height: 31%; display: flex; align-items: end; justify-content: center;
+  color: #f9db9e; line-height: 1.1; border-radius: 1em; cursor: pointer;
 }
-.ship-talk:hover, .ship-talk:focus-visible { background: #31555a; }
+.ship-talk span {
+  display: flex; align-items: center; gap: .5em; max-width: 100%; min-height: 2.4em; padding: .3em .65em; text-align: left; text-wrap: balance;
+  background: #112833f2; border: 1px solid #ccac7a; border-radius: .6em;
+}
+.ship-talk:hover span, .ship-talk:focus-visible span { background: #31555a; }
+.ship-talk:focus-visible { outline: 2px solid #ffdc97; }
 .ship-talk svg { width: 1.2em; flex: none; }
 .vestibule-return {
   position: absolute; left: 3%; bottom: 3%; display: flex; align-items: center; gap: .45em;
@@ -561,12 +579,12 @@ export default {
 }
 .vestibule-return svg { width: 1.15em; }
 .ship-objectives {
-  display: grid; gap: .25em; width: max-content; max-width: 100%; text-align: left;
+  position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); display: grid; gap: .25em; width: max-content; max-width: 100%; text-align: left;
   padding: .4em .65em; background: #102630ed; border: 1px solid #54777b; border-radius: .55em;
   color: #f5ead0; line-height: 1.2;
 }
 .ship-objectives li { display: flex; align-items: center; gap: .45em; }
-.ship-objectives span { width: .43em; height: .43em; flex: none; border: 1px solid #dfb375; border-radius: 50%; }
+.ship-objectives li > span { width: .43em; height: .43em; flex: none; border: 1px solid #dfb375; border-radius: 50%; }
 .ship-objectives .complete { background: #a2edc8; border-color: #a2edc8; }
 .list-tools {
   flex: 1; align-self: center; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -592,18 +610,15 @@ export default {
 .encounter-action svg { width: 1.15em; height: 1.15em; flex: none; }
 .encounter-action:focus-visible { outline: 2px solid #ffe2a0; outline-offset: -2px; }
 .speaking-door { cursor: default; }
-.speaking-door.speaking-door:hover { box-shadow: none; outline: none; }
-.speaking-door.is-open:has(.door-target:hover), .speaking-door:has(.door-target:focus-visible) {
-  box-shadow: inset 0 0 3cqw #91ffeb99, 0 0 1.4cqw #a9fbf988; outline: 2px solid #ffdc97;
-}
-.door-target { position: absolute; inset: 0; min-width: 44px; min-height: 44px; border-radius: inherit; cursor: pointer; }
+.speaking-door:has(.door-target:hover) :deep(.shape), .speaking-door:has(.door-target:focus-visible) :deep(.shape) { fill: #ffe2a024; stroke: #ffdc97; filter: drop-shadow(0 0 .5cqw #ffbe62); }
+.door-target { position: absolute; inset: 0; min-width: 44px; min-height: 44px; outline: none; cursor: pointer; pointer-events: auto; }
 .talk {
   position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%);
   display: flex; align-items: center; gap: .35em; min-height: 44px; padding: .25em .65em;
   border: 1px solid #cba674; border-radius: 2em; color: #fff0c6; background: #132d36;
   box-shadow: 0 0 1.4rem #86e7d75e; font-size: clamp(.85rem, 1.55cqw, 1.1rem); font-weight: 700; white-space: nowrap;
 }
-.talk { cursor: pointer; z-index: 1; }
+.talk { cursor: pointer; pointer-events: auto; z-index: 1; }
 .is-open .talk { top: 13%; }
 .talk:hover, .talk:focus-visible { background: #2e5459; outline: 2px solid #ffdc97; outline-offset: 2px; }
 .talk svg { width: 1.15em; height: 1.15em; }
@@ -611,15 +626,9 @@ export default {
   position: absolute; top: 45%; left: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%);
   border: 1px solid #a4e8d5; border-radius: 50%; box-shadow: 0 0 1.1em #82dcca88, inset 0 0 .7em #82dcca66;
 }
-.open-passage {
-  position: absolute; inset: 21.2% 11.2% 7.2%; clip-path: inset(0 50%);
-  background:
-    linear-gradient(160deg, transparent 79%, #6baca846 79.5%, #6baca846 80%, transparent 80.5%),
-    radial-gradient(ellipse at 63% 45%, #528481 3%, #254e57 38%, #102630 72%);
-  box-shadow: inset 0 0 1.3rem .4rem #08171f; border: 2px solid #83bcad;
-}
-.is-open .open-passage { clip-path: inset(0); }
+.open-passage { position: absolute; inset: 0; opacity: 0; background: url('./corridor/core-door-open.webp') center / 100% 100%; }
+.is-open .open-passage { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .open-passage { transition: clip-path 550ms ease-out; }
+  .open-passage { transition: opacity 550ms ease-out; }
 }
 </style>
