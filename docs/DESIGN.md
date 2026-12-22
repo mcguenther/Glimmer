@@ -32,7 +32,8 @@ Target: **desktop and tablets** (landscape). Phones are explicitly out of scope 
 small there and the game would need a different interaction model.
 
 - Mouse and touch input (tablets): no hover-only interactions, tap targets ≥ 44 px.
-- Touch tolerance measured in screen pixels (e.g. 12–16 px around the mask), not image pixels.
+- Click tolerance around the mask is measured in screen pixels, not image pixels: mouse 10 px, pen 12 px,
+  touch 18 px.
 - Optional zoom (mouse wheel / pinch) is a nice-to-have, not a requirement.
 - Audio starts only after the first click/tap (browser autoplay rules).
 - Assets in two sizes (e.g. 1376 / 2752 px wide, WebP/AVIF); load the matching size.
@@ -70,7 +71,7 @@ theme to its root and loads the mission fonts from fonts.bunny.net once.
   (at most 20 % per side); space still left over shows a blurred extension of the picture. The adventure preview
   differs: its toolbar is always at the bottom (provisional owner choice) and it cuts no edges. Its drawn corridor
   and arrival placeholders sit on a colour gradient; painted art must fill leftover space like the game does. Clicks are tested against the item masks (screen-pixel tolerance: mouse 10 px,
-  touch 18 px). Found items fade in their patch and the sprite flies to the list. An item that an interaction
+  pen 12 px, touch 18 px). Found items fade in their patch and the sprite flies to the list. An item that an interaction
   unlocks cannot be collected before the interaction was used (select the inventory item, then click the spot).
 - **Helper**: three levels on the same target, then recharge (`engine/hints.js`). Target: the item selected in
   the list, else the first collectable one, else the next open interaction spot.

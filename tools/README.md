@@ -28,7 +28,7 @@ Output goes straight into `public/missions/<mission-id>/` in the layout of `docs
 
 `python3 tools/images/paint_room.py <mission> <room> <step>`: paint the room WITH all items, remove them all in one
 edit (follow-up `remove --only a,b` for missed ones), look at `raw/<room>/passN-regions.jpg`, `assign item=pass:region …`
-(`--scrub pass:region` takes duplicates out of the scene), then `export`. About $0.11–0.17 per room. Items share style,
+(`--scrub pass:region` takes duplicates out of the scene), then `export`. $0.17–0.45 per shipped room, $0.30 on average. Items share style,
 size and light with the scene, which `build_room.py` (separately painted sheets) could not achieve.
 
 ## Old grid method: `images/build_room.py`

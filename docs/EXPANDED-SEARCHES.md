@@ -237,4 +237,4 @@ GitHub holds the current scope, dependencies and acceptance criteria.
 
 A concept stays **planned** until its search exists in the game data. It becomes **implemented** then, and **verified** only when a recorded legal run has passed through it. The Workbench should derive the last two from game data and traces, not from a hand-set label.
 
-**Conflict to resolve:** the [story flow](STILLGRUND-STORY-FLOW.md#7-rooms-as-changing-places-not-new-levels) currently plans "no extra full-room search" for the Cabinet. The owner chose a required second search, so the story documents need updating before #42 starts. The requirements document also needs the clarified wording from decision 3.
+**Conflict to resolve:** the [story flow](STILLGRUND-STORY-FLOW.md#7-rooms-as-changing-places-not-new-levels) currently plans "no extra full-room search" for the Cabinet. The owner chose a required second search, so the story documents need updating before #42 starts. The requirements document carries the clarified wording from decision 3.

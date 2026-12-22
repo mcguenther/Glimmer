@@ -31,4 +31,7 @@ Never replace one of these with a different idea; ask first.
 
 ## Content
 - Rooms of a mission are different places with their own viewpoint, palette and light; items are painted into
-  the scene (same style, size and light), names match what the picture shows; 10–12 items per room.
+  the scene (same style, size and light), names match what the picture shows.
+- Each room state of a released mission offers 10–12 items to find; a room that visibly changes and starts a new
+  search is a new state. Preview tests may use fewer. Exceptions such as a tutorial or a single targeted find need
+  the owner's approval (missions.test.js; no shipped room has a second state yet).

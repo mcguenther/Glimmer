@@ -85,7 +85,7 @@ Default to one active implementation and at most one bounded supporting task. Sh
 
 ### Media budget
 
-Spend zero on generation through step 3. Count retries, manual cleanup, translation, retesting and review time alongside API charges. [Learnings](LEARNINGS.md) and [tools](../tools/README.md#paint-in-rooms-preferred) report roughly USD 0.11–0.17 for historical paint-in image calls per room. This excludes labor and is no current quote. For a later approved art trial, price one room plus one retry first. Stop for inspection before any batch.
+Spend zero on generation through step 3. Count retries, manual cleanup, translation, retesting and review time alongside API charges. [Learnings](LEARNINGS.md) and [tools](../tools/README.md#paint-in-rooms-preferred) report roughly USD 0.17–0.45 for historical paint-in image calls per room. This excludes labor and is no current quote. For a later approved art trial, price one room plus one retry first. Stop for inspection before any batch.
 
 Before recording, list changed IDs, characters including voice prefixes, languages, current rate and retry ceiling. Obtain a cost limit first. [voice_mission.py](../tools/audio/voice_mission.py) checks files and hashes of spoken text, voice, filter and model. It proceeds to paid calls after printing counts. Estimate offline, then use narrow language and line selections. Recheck timings and listen in context.
 
@@ -113,7 +113,7 @@ Keep the full scene geometry separate from the active list. [Room](../src/game/s
 | When | Open decision | Recommendation pending evidence |
 | --- | --- | --- |
 | Before implementation | Fork workflow, first test, review availability and effort limits | Use isolated fork branches in place of the upstream direct-main workflow. Agree on the two-room test and book the first review before building tools. No deployment, upstream change, issue creation or paid work follows from this review. |
-| After first play | How explicit should directions be? Should the short list become a production rule? | Keep existing glow and named hints. Compare one subtler spoken clue. Keep 10–12 items per published room while testing smaller active subsets. Do not multiply that count by every round. |
+| After first play | How explicit should directions be? Should the short list become a production rule? | Keep existing glow and named hints. Compare one subtler spoken clue. Keep 10–12 items per published room while testing smaller active subsets. Do not multiply that count by every round. (Superseded: the count applies to every room state, see [requirements](REQUIREMENTS.md#content).) |
 | After puzzle and return tests | Is tuning essential? Is returning required or optional? How should skip and replay work? | Prefer the shortest satisfying version. Offer help after insertion. Keep adventure replay separate from visits, preferably in a disposable copy. Decide restart semantics before exposing it. |
 | Before broader production | Which beats deserve new art, dialogue, tooling and a separate pack? | Require a second successful chain, one measured art trial and a costed list of changed lines. Revisit the story order before exposing the core early in the full mission. Decide pack identity before promising save compatibility. |
 | Before sharing or releasing | Who can access the preview and who approves publishing? | Start local. Agree a protected host only if remote reviewers need one. Verify build isolation, save continuity, offline scope and explicit release approval separately. |
