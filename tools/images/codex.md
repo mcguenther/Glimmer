@@ -53,6 +53,20 @@ Codex repaints the whole picture slightly on every edit. Never use an edited pic
    discards them, unless they touch the outline.
 5. Save the patch as WebP. The printed patch box is its position in the picture.
 
+## Light as layers
+
+When a room goes dark or gets a new lamp, the whole picture changes, so a cut-out object is not enough. The Observation
+Deck keeps its sharp original and lays only the light over it
+([observation-deck.md](../../assets-src/stillgrund/observation-deck.md)):
+
+- **Darker:** `light_layers.mjs shade` divides the repainted picture by the original and saves the result as a small
+  picture for `mix-blend-mode: multiply`. It carries no objects, so it also fits every patch of a collected item.
+- **Brighter:** the same trick fails for strong light. A nearly black original multiplied up to 18 times shows only its
+  noise. `light_layers.mjs cover` cuts out a piece of the repainted picture with soft edges instead. It hides patches
+  below it, so items that can be collected there need their own patch from a second edit.
+- Check the alignment first. The dark edit had slipped by up to 6 px towards the right edge, the lit one by at most 2.
+- Put the soft edge where both pictures are similar, not across a bright object.
+
 ## 3. Into the preview
 
 - Write positions in pixels of the picture and turn them into percent in one place:

@@ -1,0 +1,167 @@
+import { expect, test } from '@playwright/test';
+import { carryOutside, clickItem, clickScene, deck, enter, garden, leave, toolCase } from './p1Helpers.js';
+import { fixture } from './playthroughRoute.js';
+
+/** The deck is dark until the lantern bloom stands on its table (tools/playtest-p1/DeckLight.vue). */
+test.use({ baseURL: 'http://localhost:4401' });
+
+const { transfer, texts, dialogue } = fixture;
+const { width, height } = deck.scene;
+const bloom = lang => texts[lang].items[transfer.needs];
+const line = (id, lang) => dialogue.lines[id].text[lang];
+const dark = page => page.locator('.dark-area');
+const torch = page => page.locator('.deck-light .torch').first();
+const lantern = page => page.locator('.deck-light .lantern');
+const glint = page => page.locator('.deck-light .glint');
+const shot = (page, info, name) => page.screenshot({ path: info.outputPath(`${name}.png`) });
+
+/** Point of the original picture on the screen. */
+async function at(page, x, y) {
+  const box = await page.locator('.glimmer-scene').boundingBox();
+  return [box.x + box.width * x / width, box.y + box.height * y / height];
+}
+const isDark = async (page, x, y) => page.evaluate(([px, py]) =>
+  Boolean(document.elementFromPoint(px, py)?.closest('.dark-area')), await at(page, x, y));
+
+async function begin(page, lang) {
+  await page.goto('/');
+  await page.locator('#playtest-language').selectOption(lang);
+  await page.locator('summary').click();
+  await page.locator('[data-checkpoint=short]').click();
+  await page.locator('dialog[open] .btn-primary').click();
+}
+
+/** The compact run needs three finds in the arboretum for the bloom. */
+async function fetchBloom(page, lang, touch = false) {
+  await begin(page, lang);
+  await enter(page, texts[lang].rooms.arboretum);
+  for (const { id } of fixture.rooms.arboretum.items.slice(0, 3)) {
+    expect(garden.items.some(item => item.id === id)).toBe(true);
+    await clickItem(page, id, touch);
+  }
+  await leave(page);
+  await enter(page, texts[lang].rooms['observation-deck']);
+  await expect(dark(page)).toBeVisible();
+}
+
+async function expectLayersOnScene(page) {
+  for (const layer of await page.locator('.deck-light .shade').all()) {
+    const [a, b] = [await layer.boundingBox(), await page.locator('.glimmer-scene').boundingBox()];
+    for (const key of ['x', 'y', 'width', 'height']) expect(Math.abs(a[key] - b[key])).toBeLessThan(1);
+  }
+  const box = await lantern(page).boundingBox();
+  const [left, top] = await at(page, 1769.6, 0);
+  const [right, bottom] = await at(page, width, height);
+  expect(Math.abs(box.x - left)).toBeLessThan(1);
+  expect(Math.abs(box.y - top)).toBeLessThan(1);
+  expect(Math.abs(box.x + box.width - right)).toBeLessThan(1);
+  expect(Math.abs(box.y + box.height - bottom)).toBeLessThan(1);
+}
+
+test('the dark follows the painted room, the bloom lights the way and then the deck', async ({ page }, info) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await fetchBloom(page, 'en');
+  await expect(lantern(page)).toHaveCSS('opacity', '0');
+  await expect(lantern(page)).toHaveAttribute('alt', '');
+  await expect(glint(page)).toBeVisible();
+  await expect(torch(page)).toHaveCount(0);
+  await expectLayersOnScene(page);
+  // Ceiling, far corridor, floor and right window are dark. The planet, the desk and the armchair are not.
+  for (const point of [[1700, 60], [2050, 600], [1950, 1400], [2700, 500]]) expect(await isDark(page, ...point)).toBe(true);
+  for (const point of [[1250, 400], [300, 1200], [1450, 1000], [1640, 450]]) expect(await isDark(page, ...point)).toBe(false);
+  await page.mouse.click(...await at(page, 1700, 60));
+  await expect(page.locator('.glimmer-subs')).toContainText(line(dialogue.refs.room.dark, 'en'));
+  await shot(page, info, 'dark');
+
+  await toolCase(page).click();
+  await page.locator('.case-item').filter({ hasText: bloom('en') }).click();
+  await carryOutside(page);
+  await page.mouse.move(...await at(page, 1950, 760));
+  await expect(torch(page)).toBeVisible();
+  const darkness = page.locator('.deck-light .darkness');
+  const hole = () => darkness.evaluate(element => getComputedStyle(element).maskImage);
+  const first = await hole();
+  expect(first).toContain('radial-gradient');
+  await shot(page, info, 'torch-corridor');
+  await page.mouse.move(...await at(page, 2300, 900));
+  await expect.poll(hole).not.toBe(first);
+  await shot(page, info, 'torch-table');
+
+  await page.mouse.click(...await at(page, 1950, 1000));
+  await expect(dark(page)).toHaveCount(0);
+  await expect(torch(page)).toHaveCount(0);
+  await expect(lantern(page)).toHaveAttribute('alt', bloom('en'));
+  await expect(lantern(page)).toHaveCSS('opacity', '1');
+  await expect(darkness).toHaveCSS('opacity', '0');
+  await expect(page.locator('.glimmer-light, .installed-part, .glimmer-reveal')).toHaveCount(0);
+  await shot(page, info, 'lit');
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(lantern(page)).toHaveCSS('opacity', '1');
+  for (const size of [{ width: 960, height: 720 }, { width: 1920, height: 1000 }]) {
+    await page.setViewportSize(size);
+    await expect.poll(async () => (await page.locator('.glimmer-scene').boundingBox()).width).toBeLessThanOrEqual(size.width * 1.5);
+    await expectLayersOnScene(page);
+  }
+  await clickItem(page, transfer.target);
+  await expect(page.locator('.deck-light .prism-gone')).toHaveCSS('opacity', '1');
+  await expect(glint(page)).toHaveCount(0);
+  await shot(page, info, 'prism-taken');
+  expect(errors).toEqual([]);
+});
+
+test('the keyboard finds the dark, shows the table and puts the bloom there', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await fetchBloom(page, 'en');
+  await expect(glint(page)).toHaveCSS('animation-name', 'none');
+  await toolCase(page).click();
+  await page.locator('.case-item').filter({ hasText: bloom('en') }).click();
+  await page.locator('.case-header button').press('Enter');
+  await expect(page.locator('.case-dialog[open]')).toHaveCount(0);
+  for (let i = 0; i < 12 && !await dark(page).evaluate(element => element === document.activeElement); i++) await page.keyboard.press('Tab');
+  await expect(dark(page)).toBeFocused();
+  await expect(dark(page)).toHaveAccessibleName(/\w/);
+  await expect(torch(page)).toBeVisible();
+  await shot(page, info, 'keyboard');
+  await page.keyboard.press('Enter');
+  await expect(lantern(page)).toHaveAttribute('alt', bloom('en'));
+  await expect(lantern(page)).toHaveCSS('transition-duration', '0s');
+});
+
+test.describe('landscape tablet', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 1180, height: 820 } });
+
+  test('a finger carries the light through the dark and a tap puts it down', async ({ page }, info) => {
+    await fetchBloom(page, 'de', true);
+    await toolCase(page).tap();
+    await page.locator('.case-item').filter({ hasText: bloom('de') }).tap();
+    if (await page.locator('.case-dialog[open]').count()) await page.locator('.case-header button').tap();
+    await expect(torch(page)).toHaveCount(0);
+
+    const touch = await page.context().newCDPSession(page);
+    const send = async (type, x, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y }] : [] });
+    const [from, to] = [await at(page, 1950, 700), await at(page, 2350, 850)];
+    await send('touchStart', ...from);
+    await expect(torch(page)).toBeVisible();
+    const glow = () => torch(page).evaluate(element => element.style.backgroundImage);
+    const first = await glow();
+    for (let step = 1; step <= 5; step++) await send('touchMove', ...from.map((value, i) => value + (to[i] - value) * step / 5));
+    await expect.poll(glow).not.toBe(first);
+    // The finger rests to look. Chrome swallows a tap right after a quick flick.
+    await page.waitForTimeout(300);
+    await send('touchEnd');
+    // Looking around keeps the bloom in hand and its light in place.
+    await expect(torch(page)).toBeVisible();
+    await expect(lantern(page)).toHaveAttribute('alt', '');
+    await shot(page, info, 'finger');
+
+    await clickScene(page, 1950 / width, 1000 / height, true);
+    await expect(lantern(page)).toHaveAttribute('alt', bloom('de'));
+    await expect(dark(page)).toHaveCount(0);
+    await expect(page.locator('.glimmer-subs')).toContainText('Laternenblüte');
+    await expect(lantern(page)).toHaveCSS('opacity', '1');
+    await shot(page, info, 'finger-lit');
+  });
+});
