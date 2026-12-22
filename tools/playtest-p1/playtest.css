@@ -69,16 +69,6 @@
   }
 }
 
-.dark-area {
-  background: radial-gradient(ellipse at 60% 68%, #03091a 0 50%, #05091fe6 67%, transparent 85%);
-  filter: blur(.45em);
-}
-.dark-area:focus-visible { filter: none; }
-.installed-part.lamp img {
-  left: 45%; bottom: 56%; width: 24%; height: 24%;
-  filter: drop-shadow(0 0 1em #ffe288);
-}
-
 .lens-socket {
   border: .22em double #deb477;
   box-shadow: 0 .4em .8em #100c14b0, inset 0 0 1em #020d16;
