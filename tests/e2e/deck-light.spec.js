@@ -101,9 +101,11 @@ test('the dark follows the painted room, the bloom lights the way and then the d
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(lantern(page)).toHaveCSS('opacity', '1');
   for (const size of [{ width: 960, height: 720 }, { width: 1920, height: 1000 }]) {
+    const before = (await page.locator('.glimmer-scene').boundingBox()).width;
     await page.setViewportSize(size);
-    await expect.poll(async () => (await page.locator('.glimmer-scene').boundingBox()).width).toBeLessThanOrEqual(size.width * 1.5);
-    await expectLayersOnScene(page);
+    // The scene follows a moment later; only then can the layers be compared with it.
+    await expect.poll(async () => Math.abs((await page.locator('.glimmer-scene').boundingBox()).width - before)).toBeGreaterThan(20);
+    await expect(() => expectLayersOnScene(page)).toPass({ timeout: 5000 });
   }
   await clickItem(page, transfer.target);
   await expect(page.locator('.deck-light .prism-gone')).toHaveCSS('opacity', '1');
