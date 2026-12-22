@@ -2,6 +2,7 @@ import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cell } from './arrival.js';
+import { mergeMissionText, textFiles } from '../../src/engine/missionText.js';
 import { validTuning } from '../../src/engine/visitTuning.js';
 import { createDialogueCatalogue } from './dialogueCatalogue.js';
 import { speakers } from './dialogues.js';
@@ -37,7 +38,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   }
 
   const manifestPath = source('mission.json');
-  const { id, theme, helper, cast, voices } = readSource(manifestPath);
+  const { id, theme, helper, cast, voices, rooms: roomIds } = readSource(manifestPath);
   const previewCast = Object.fromEntries(Object.entries(speakers).filter(([, speaker]) => speaker.name)
     .map(([speakerId, { name }]) => [speakerId, { name }]));
   const mission = { id, theme, helper, cast: { ...previewCast, ...cast }, voices, music: { tracks: definition.music } };
@@ -131,7 +132,8 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
 
   for (const track of definition.music) include(`audio/music/${track}.mp3`);
   const languages = ['en', 'de'];
-  const sourceTexts = Object.fromEntries(languages.map(lang => [lang, readSource(source(`text/${lang}.json`))]));
+  const textSources = Object.fromEntries(textFiles(roomIds).map(file => [file, readSource(source(`text/${file}.json`))]));
+  const sourceTexts = Object.fromEntries(languages.map(lang => [lang, mergeMissionText(textSources, roomIds, lang)]));
   const uiTexts = Object.fromEntries(languages.map(lang => [
     lang, readSource(fileURLToPath(new URL(`../../src/i18n/${lang}.json`, import.meta.url))),
   ]));
@@ -139,7 +141,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const guidance = readSource(fileURLToPath(new URL('./guidance.json', import.meta.url)));
   const examples = readSource(fileURLToPath(new URL('./dialogues.json', import.meta.url)));
   const dialogue = createDialogueCatalogue({
-    definition, mission, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples, arrival,
+    definition, mission, roomIds, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples, arrival,
     voiceWords(lang, lineId) {
       const base = source(`audio/voice/${lang}/${lineId}`);
       const timing = `${base}.words.json`;
@@ -157,7 +159,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     spot.id === transfer.interaction ? { ...spot, lineWithout: dialogue.refs.room.dark } : spot);
   const texts = {};
   for (const lang of languages) {
-    const path = source(`text/${lang}.json`);
+    const path = source('text/names.json');
     const text = sourceTexts[lang];
     for (const line of Object.values(dialogue.lines)) {
       if (!line.voice.includes(lang)) continue;
@@ -165,10 +167,10 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       include(`audio/voice/${lang}/${line.id}.words.json`);
     }
     for (const roomId of Object.keys(rooms)) {
-      if (!text.rooms[roomId]) throw new Error(`${path}: missing room name ${roomId}`);
+      if (!text.rooms[roomId]) throw new Error(`${path}: missing ${lang} room name ${roomId}`);
     }
     for (const itemId of items.keys()) {
-      if (!text.items[itemId]) throw new Error(`${path}: missing item name ${itemId}`);
+      if (!text.items[itemId]) throw new Error(`${path}: missing ${lang} item name ${itemId}`);
     }
     texts[lang] = {
       items: {

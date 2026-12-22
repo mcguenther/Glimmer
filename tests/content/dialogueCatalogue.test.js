@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -12,16 +12,18 @@ const definition = readDialogueJson(fixtureFile);
 const { fixture, assets } = loadFixture();
 const { lines, refs } = fixture.dialogue;
 
-function withEditableEnglishText(run) {
+/** Runs with a copy of the mission in which one text file can be changed. */
+function withEditableText(file, run) {
   const temp = mkdtempSync(join(tmpdir(), 'glimmer-dialogue-'));
   try {
     const mission = join(temp, 'missions', definition.mission);
-    mkdirSync(join(mission, 'text'), { recursive: true });
-    for (const path of ['mission.json', 'audio', 'rooms', 'helper.svg', 'text/de.json']) {
+    mkdirSync(mission, { recursive: true });
+    for (const path of ['mission.json', 'audio', 'rooms', 'helper.svg']) {
       symlinkSync(resolve(pack, path), join(mission, path));
     }
-    const source = join(mission, 'text/en.json');
-    const original = readFileSync(join(pack, 'text/en.json'), 'utf8');
+    cpSync(join(pack, 'text'), join(mission, 'text'), { recursive: true });
+    const source = join(mission, 'text', file);
+    const original = readFileSync(source, 'utf8');
     run(temp, source, original);
   } finally {
     rmSync(temp, { recursive: true, force: true });
@@ -97,15 +99,15 @@ describe('P5.2 shared dialogue catalogue', () => {
   });
 
   it('reflects one changed source in the reader entry and in the game resolver, with current recordings only', () => {
-    withEditableEnglishText((publicDir, source, original) => {
+    withEditableText('story.json', (publicDir, source, original) => {
       const id = refs.room.answer;
       const translated = JSON.parse(original);
-      translated.lines[id].text = 'This reply was edited for a local review.';
+      translated.lines[id].text.en = 'This reply was edited for a local review.';
       writeFileSync(source, JSON.stringify(translated));
       const { fixture: changed, assets: changedAssets } = loadFixture(publicDir, definition);
-      expect(changed.dialogue.lines[id].text.en).toBe(translated.lines[id].text);
+      expect(changed.dialogue.lines[id].text.en).toBe(translated.lines[id].text.en);
       expect(resolveDialogue(changed.dialogue.lines, id, 'en')).toMatchObject({
-        text: translated.lines[id].text, voiced: false,
+        text: translated.lines[id].text.en, voiced: false,
       });
       expect(resolveDialogue(changed.dialogue.lines, id, 'de')).toMatchObject({ voiced: true });
       expect(assets.has(`missions/${definition.mission}/audio/voice/en/${id}.mp3`)).toBe(true);
@@ -119,9 +121,9 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(id).toBe('core-enter.ship-warming');
     expect(lines[id].triggers).toEqual([expect.objectContaining({ event: 'speaker-example', room: 'core' })]);
     expect(resolveDialogue(lines, hum.choices[0].labelId, 'de')).toMatchObject({ speaker: 'visitor', voiced: false });
-    withEditableEnglishText((publicDir, source, original) => {
+    withEditableText('core.json', (publicDir, source, original) => {
       const translated = JSON.parse(original);
-      translated.lines[id].text = 'Changed recording text.';
+      translated.lines[id].text.en = 'Changed recording text.';
       writeFileSync(source, JSON.stringify(translated));
       const { fixture: changed, assets: changedAssets } = loadFixture(publicDir, definition);
       expect(resolveDialogue(changed.dialogue.lines, id, 'en')).toMatchObject({ text: 'Changed recording text.', voiced: false });
@@ -131,19 +133,19 @@ describe('P5.2 shared dialogue catalogue', () => {
   });
 
   it('diagnoses missing translations and duplicate IDs at the source, before JSON discards a duplicate', () => {
-    withEditableEnglishText((publicDir, source, original) => {
+    withEditableText('story.json', (publicDir, source, original) => {
       const id = refs.room.answer;
       const translated = JSON.parse(original);
-      delete translated.lines[id];
+      delete translated.lines[id].text.en;
       writeFileSync(source, JSON.stringify(translated));
       expect(() => loadFixture(publicDir, definition)).toThrow(
-        `text/en.json#/lines/${id}/text: missing en translation for ${id}`,
+        `text/story.json#/lines/${id}/text/en: missing en translation for ${id}`,
       );
       const duplicate = original.replace('"lines": {', `"lines": { "${id}": {"text":"duplicate"},`);
       expect(duplicate).not.toBe(original);
       writeFileSync(source, duplicate);
       expect(() => loadFixture(publicDir, definition)).toThrow(
-        new RegExp(`text/en\\.json:\\d+:\\d+#/lines/${id}: duplicate key ${id}; first at`),
+        new RegExp(`text/story\\.json:\\d+:\\d+#/lines/${id}: duplicate key ${id}; first at`),
       );
     });
   });

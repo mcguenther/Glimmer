@@ -20,7 +20,7 @@ The compact echo that exists today (one winding key) remains the fallback at eve
 | 3 | The [10–12 items rule](REQUIREMENTS.md#content) counts per room state. Four or five targets are accepted for the preview test, not for a release. |
 | 4 | The spare Cabinet targets go to the second search, not to a longer first catalogue. |
 | 5 | The Core search grows from 3 to 8 targets if possible. |
-| 6 | Pip's monocle is the reward of the second search. |
+| 6 | Pip's monocle is the reward of the second search. Another painted object, `chess-knight`, takes its place in the first catalogue. |
 | 7 | Codex is tested on the lower corridor: at most three drafts, then owner review. |
 
 ### Still open
@@ -121,7 +121,7 @@ This assesses the shelf example from [`stillgrund.expansion.cabinet-resonance`](
 
 - **Trigger.** The sound is calibrated, whether solved or assisted, **and** the first Cabinet search is complete. The second condition always holds on the drafted route because Register lends the tuning fork only after that search. State it anyway to protect rewards.
 - **Appearance.** With art: the sorting shelf has rolled a little, drawers stand open and small objects lie in the tray. In the first experiment: a temporary marker only. Existing objects have not moved, so the preview must not claim they have.
-- **Targets.** `monocle`, `music-box-key`, `starflower`, `pocket-orrery` and `ship-in-bottle`. Add `chess-knight` only after its overlap is fixed. With art, some targets may be replaced by new ones in the drawers.
+- **Targets.** `monocle`, `music-box-key`, `starflower`, `pocket-orrery` and `ship-in-bottle`. `chess-knight` belongs to the first catalogue. With art, some targets may be replaced by new ones in the drawers.
 - **Story need.** The monocle is no longer lent after the first search. Pip already says he has looked for it everywhere. It turns up in the disorder, and Register hands it over once the player has helped. Combined with the prism it makes the lens, without which the greeting cannot be sent.
 - **Anecdote.** The winding key still triggers the existing name anecdote.
 - **Order.** Lift repair and calibration stay independent. The upper deck can be explored first, but the lens now needs calibration. There is no dead end, because calibration only needs the fork and the Core search.
@@ -148,7 +148,7 @@ This replaces the "optional echo" in the current draft and changes the monocle l
 ```json
 {
   "searches": [
-    { "id": "stillgrund.cabinet.catalogue", "targets": ["tuning-fork", "lodestone", "quill", "clockwork-beetle", "fossil-shell"] },
+    { "id": "stillgrund.cabinet.catalogue", "targets": ["tuning-fork", "lodestone", "chess-knight", "quill", "clockwork-beetle", "fossil-shell"] },
     { "id": "stillgrund.cabinet.resonance", "targets": ["monocle", "music-box-key", "starflower", "pocket-orrery", "ship-in-bottle"],
       "after": { "search": "stillgrund.cabinet.catalogue", "puzzle": "solved-or-assisted" } }
   ]

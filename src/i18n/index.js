@@ -1,4 +1,4 @@
-/** UI texts of site and engine. Story texts live in each mission's text/<lang>.json. */
+/** UI texts of site and engine. Story texts live in each mission's text/ folder. */
 import en from './en.json';
 import de from './de.json';
 

@@ -4,7 +4,7 @@ The owner's decisions, close to their own words. Each line is checked by a test 
 Never replace one of these with a different idea; ask first.
 
 ## Room screen
-- The picture is as large as possible; no black bands (fill.spec.js, room-layout.spec.js).
+- The picture is as large as possible; no black bands (room-layout.spec.js).
 - Bar position: compute the picture size with a LEFT side bar and with a bar below (no cropping); the larger
   picture wins. With the slim side bar this gives the left side bar on 16:9 (incl. fullscreen) and wider,
   the bottom bar on taller windows like 16:10 or 4:3 (layout.test.js, room-layout.spec.js).

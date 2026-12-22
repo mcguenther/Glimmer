@@ -1,0 +1,109 @@
+{
+  "lines": {
+    "arboretum-enter.ship-gravity": {
+      "speaker": "ship",
+      "text": {
+        "en": "The arboretum. The gravity here is behaving exactly as intended.",
+        "de": "Das Arboretum. Die Schwerkraft verhält sich hier genau wie vorgesehen."
+      }
+    },
+    "arboretum-enter.pip-goat": {
+      "speaker": "pip",
+      "text": {
+        "en": "There is a goat on the ceiling.",
+        "de": "Da hängt eine Ziege an der Decke."
+      }
+    },
+    "arboretum-enter.ship-intended": {
+      "speaker": "ship",
+      "text": {
+        "en": "The goat also intended it.",
+        "de": "Die Ziege hat das auch so vorgesehen."
+      }
+    },
+    "arboretum-enter.pip-asked": {
+      "speaker": "pip",
+      "text": {
+        "en": "Nobody asked the goat!",
+        "de": "Die Ziege hat doch keiner gefragt!"
+      }
+    },
+    "arboretum-enter.ship-understanding": {
+      "speaker": "ship",
+      "text": {
+        "en": "I did. It was very understanding.",
+        "de": "Doch, ich. Sie war sehr verständnisvoll."
+      }
+    },
+    "arboretum-leave.pip-secured": {
+      "speaker": "pip",
+      "text": {
+        "en": "Seed crystal secured. And a glowing flower. I am keeping it. As evidence.",
+        "de": "Saatkristall sichergestellt. Und eine leuchtende Blume. Die behalte ich. Als Beweisstück."
+      }
+    },
+    "arboretum-leave.ship-bloom": {
+      "speaker": "ship",
+      "text": {
+        "en": "Do take the lantern bloom. It may be useful somewhere dark.",
+        "de": "Nimm die Laternenblüte ruhig mit. Vielleicht ist es irgendwo dunkel."
+      }
+    },
+    "arboretum-leave.pip-dark": {
+      "speaker": "pip",
+      "text": {
+        "en": "Why would it be dark anywhere? Ship? Why would it be dark?",
+        "de": "Warum sollte es irgendwo dunkel sein? Schiff? Warum sollte es dunkel sein?"
+      }
+    },
+    "arboretum-leave.ship-workshop": {
+      "speaker": "ship",
+      "text": {
+        "en": "Next, the workshop. The fabricator has been a little creative today.",
+        "de": "Als Nächstes die Werkstatt. Der Fabrikator ist heute ein wenig kreativ."
+      }
+    },
+    "arboretum.floating-cluster-without": {
+      "speaker": "pip",
+      "text": {
+        "en": "The crystal is floating way up there. We need something that pulls. The lodestone from the cabinet, maybe?",
+        "de": "Der Kristall schwebt da oben ganz weit weg. Wir brauchen etwas, das zieht. Vielleicht den Magnetstein aus dem Kabinett?"
+      }
+    },
+    "arboretum.floating-cluster-done": {
+      "speaker": "ship",
+      "text": {
+        "en": "There it comes, gently. I grew that crystal here for thirty years. From a seed.",
+        "de": "Da kommt er, ganz sanft. Diesen Kristall habe ich hier dreißig Jahre lang wachsen lassen. Aus einem Samen."
+      }
+    },
+    "arboretum.clue-gravity": {
+      "speaker": "ship",
+      "text": {
+        "en": "The gravity here is perfectly stable. Wherever the crystal is not.",
+        "de": "Die Schwerkraft hier ist vollkommen stabil. Überall dort, wo der Kristall nicht ist."
+      }
+    },
+    "arboretum.clue-careful": {
+      "speaker": "pip",
+      "text": {
+        "en": "Not one leaf is broken. Our saboteur waters the plants. That is the worst kind.",
+        "de": "Kein einziges Blatt ist geknickt. Unser Saboteur gießt die Pflanzen. Das ist die schlimmste Sorte."
+      }
+    },
+    "arboretum.clue-suspects": {
+      "speaker": "pip",
+      "text": {
+        "en": "Suspect list, entry two. The goat. It was at the scene. It looks unbothered. Very suspicious.",
+        "de": "Verdächtigenliste, Eintrag zwei. Die Ziege. Sie war am Tatort. Sie wirkt völlig unbeeindruckt. Höchst verdächtig."
+      }
+    },
+    "arboretum.clue-gnome": {
+      "speaker": "ship",
+      "text": {
+        "en": "The garden gnome was a gift. I like it very much. Please do not ask me from whom.",
+        "de": "Der Gartenzwerg war ein Geschenk. Ich mag ihn sehr. Bitte frag mich nicht, von wem."
+      }
+    }
+  }
+}

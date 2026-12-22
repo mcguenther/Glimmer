@@ -87,7 +87,10 @@ class Room:
             raise SystemExit(f"room {room_id!r} not in plan.json (has: {', '.join(rooms)})")
         self.room = rooms[room_id]
         self.id = room_id
+        names = json.load(open(os.path.join(REPO, "public", "missions", mission, "text", "names.json")))["items"]
         self.items = {i["id"]: i for i in self.room["items"]}
+        for i in self.room["items"]:
+            i["en"] = names[i["id"]]["en"]
         self.raw = os.path.join(self.src, "raw", room_id)
         self.review_dir = os.path.join(self.raw, "review")
         self.state_path = os.path.join(self.src, "rooms", f"{room_id}.json")

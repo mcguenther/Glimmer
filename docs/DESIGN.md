@@ -57,7 +57,7 @@ reactive module around it. Islands on static pages read the save game directly.
 ## Game
 
 The game is one Vue island (`src/game/Game.vue`, mounted client-only on `/play/<id>/`). It fetches
-`mission.json`, `text/<lang>.json` and each `room.json` at runtime from `/missions/<id>/`, applies the mission
+`mission.json`, the files in `text/` (merged by `src/engine/missionText.js`) and each `room.json` at runtime from `/missions/<id>/`, applies the mission
 theme to its root and loads the mission fonts from fonts.bunny.net once.
 
 - **Stage**: fills the whole window without black bands; all sizes are in `em` of one font size derived from the

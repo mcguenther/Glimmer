@@ -688,12 +688,6 @@
               "mode": "dialogue-handover"
             },
             {
-              "itemId": "monocle",
-              "sourceSpeakerId": "register",
-              "afterLineId": "stillgrund.cabinet.register-loans",
-              "mode": "dialogue-handover"
-            },
-            {
               "itemId": "lodestone",
               "sourceSpeakerId": "register",
               "afterLineId": "stillgrund.cabinet.register-loans",
@@ -791,8 +785,8 @@
               "label": "Magnetstein"
             },
             {
-              "id": "monocle",
-              "label": "Monokel"
+              "id": "chess-knight",
+              "label": "Schachpferd"
             },
             {
               "id": "quill",
@@ -807,7 +801,7 @@
               "label": "Fossile Muschel"
             }
           ],
-          "note": "Actual painted item IDs; six targets, all removals persist. Three appear in case as loans through the dialogue event catalogue-complete, not as a separate automatic search reward; actual placement and overlap require review.",
+          "note": "Actual painted item IDs; six targets, all removals persist. Two appear in case as loans through the dialogue event catalogue-complete, not as a separate automatic search reward; actual placement and overlap require review.",
           "onCompleteEventId": "catalogue-complete"
         },
         {

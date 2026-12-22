@@ -1,0 +1,88 @@
+{
+  "lines": {
+    "cabinet-enter.ship-collection": {
+      "speaker": "ship",
+      "text": {
+        "en": "My cabinet of curiosities. Four centuries of souvenirs. Please do not judge the order.",
+        "de": "Mein Kuriositätenkabinett. Vier Jahrhunderte voller Andenken. Bitte urteile nicht über die Ordnung."
+      }
+    },
+    "cabinet-enter.pip-order": {
+      "speaker": "pip",
+      "text": {
+        "en": "Everything has moved overnight. Somebody sorted it all by how embarrassing it is.",
+        "de": "Über Nacht ist alles umgeräumt. Jemand hat es sortiert. Danach, wie peinlich es ist."
+      }
+    },
+    "cabinet-enter.ship-only-scanner": {
+      "speaker": "ship",
+      "text": {
+        "en": "Somebody has a sense of order. And Pip, about your scanner. It is the only one on the ship.",
+        "de": "Jemand hat eben Ordnungssinn. Und Pip, was deinen Scanner angeht. Es ist der einzige an Bord."
+      }
+    },
+    "cabinet-enter.pip-best": {
+      "speaker": "pip",
+      "text": {
+        "en": "Which makes it the best. Come on, Technician. Look for anything brass and suspicious.",
+        "de": "Also ist er der beste. Komm, lass uns suchen. Alles aus Messing ist verdächtig."
+      }
+    },
+    "cabinet-leave.ship-bezel": {
+      "speaker": "ship",
+      "text": {
+        "en": "The engraved brass arc. The frame of the lens, hidden as an arc of my armillary sphere. One piece found, four to go.",
+        "de": "Der gravierte Messingbogen. Der Rahmen der Linse, versteckt als Bogen meiner Armillarsphäre. Ein Teil gefunden, vier fehlen noch."
+      }
+    },
+    "cabinet-leave.pip-tools": {
+      "speaker": "pip",
+      "text": {
+        "en": "And a magnet stone and a tuning fork. Very useful. I assume. For fighting crime.",
+        "de": "Und ein Magnetstein und eine Stimmgabel. Sehr nützlich. Nehme ich an. Zur Verbrecherjagd."
+      }
+    },
+    "cabinet-leave.ship-arboretum": {
+      "speaker": "ship",
+      "text": {
+        "en": "The seed crystal was grown in the arboretum. I suspect it went back to visit. Bring the lodestone.",
+        "de": "Der Saatkristall ist im Arboretum gewachsen. Vermutlich ist er zu Besuch zurückgekehrt. Nimm den Magnetstein mit."
+      }
+    },
+    "cabinet-leave.pip-visit": {
+      "speaker": "pip",
+      "text": {
+        "en": "Crystals do not visit places, Ship. Saboteurs do. Write that down.",
+        "de": "Kristalle machen keine Besuche, Schiff. Saboteure schon. Schreib dir das auf."
+      }
+    },
+    "cabinet.clue-polished": {
+      "speaker": "pip",
+      "text": {
+        "en": "Whoever did this polished the glass. That is either a very clean thief, or a very guilty one.",
+        "de": "Wer auch immer das war, hat das Glas poliert. Entweder ein sehr reinlicher Dieb. Oder ein sehr schuldbewusster."
+      }
+    },
+    "cabinet.clue-case": {
+      "speaker": "ship",
+      "text": {
+        "en": "The lens case is closed and dusted. A burglar who tidies up. How considerate.",
+        "de": "Der Linsenkasten ist geschlossen und abgestaubt. Ein Einbrecher, der aufräumt. Wie rücksichtsvoll."
+      }
+    },
+    "cabinet.clue-sensors": {
+      "speaker": "ship",
+      "text": {
+        "en": "Pip's sensors are a hobby project. I built them on a Tuesday. They were wrong by Wednesday.",
+        "de": "Pips Sensoren sind ein Hobbyprojekt. Ich habe sie an einem Dienstag gebaut. Am Mittwoch lagen sie zum ersten Mal daneben."
+      }
+    },
+    "cabinet.clue-suspects": {
+      "speaker": "pip",
+      "text": {
+        "en": "Suspect list, entry one. Someone with a moustache. I have no evidence. It is a feeling.",
+        "de": "Verdächtigenliste, Eintrag eins. Jemand mit Schnurrbart. Beweise habe ich keine. Nur so ein Gefühl."
+      }
+    }
+  }
+}

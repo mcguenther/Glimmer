@@ -74,15 +74,15 @@ it('validates, reviews and applies a bilingual batch to the authoritative source
     expect(incompatible.stderr).toContain('incompatible source revision');
     expect(snapshot()).toEqual(before);
 
-    const english = join(cwd, mission, 'text/en.json');
-    const validEnglish = readFileSync(english, 'utf8');
-    const duplicate = validEnglish.replace('"lines": {', `"lines": { "${refs.room.answer}": { "text": "Duplicate" },`);
-    writeFileSync(english, duplicate);
+    const story = join(cwd, mission, 'text/story.json');
+    const validStory = readFileSync(story, 'utf8');
+    const duplicate = validStory.replace('"lines": {', `"lines": { "${refs.room.answer}": { "text": "Duplicate" },`);
+    writeFileSync(story, duplicate);
     const ambiguous = await run(changes, true);
     expect(ambiguous.status).toBe(1);
     expect(ambiguous.stderr).toContain(`duplicate key ${refs.room.answer}`);
-    expect(readFileSync(english, 'utf8')).toBe(duplicate);
-    writeFileSync(english, validEnglish);
+    expect(readFileSync(story, 'utf8')).toBe(duplicate);
+    writeFileSync(story, validStory);
     expect(snapshot()).toEqual(before);
 
     const review = await run(changes);

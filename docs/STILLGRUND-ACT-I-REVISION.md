@@ -68,7 +68,7 @@ The actual German draft, including dialogue, stable IDs, event order and an opti
 
 Register is halfway through cataloguing a set of objects and cannot find several. Help complete a meaningful Wimmelbild task (proposed 5–7 targets, chosen from actual painted objects). The search and discussion can be started whether the visitor first inspects Core, lift or Cabinet. Register can then lend the needed objects or offer a related clue.
 
-The [German script draft](stillgrund-script/act-i.de.json) specifies six real painted item IDs: `tuning-fork`, `lodestone`, `monocle`, `quill`, `clockwork-beetle` and `fossil-shell`. Register has changed its filing system from size to provenance and cannot find the missing objects. After completing its inventory, it lends the tuning fork for the ship, and Pip asks to borrow his misplaced monocle and the magnet as investigation tools. The other three objects are filed by Register, not added to the case. Catalogue completion opens the handover dialogue; the tuning fork is granted on Register's first loan line, the other two on its agreement. All grants are once-only and do not duplicate a completion reward; preserve removal patches. Existing target boxes are known; verify visual grouping, accessibility and patch overlap against actual art.
+The [German script draft](stillgrund-script/act-i.de.json) specifies six real painted item IDs: `tuning-fork`, `lodestone`, `chess-knight`, `quill`, `clockwork-beetle` and `fossil-shell`. Register has changed its filing system from size to provenance and cannot find the missing objects. After completing its inventory, it lends the tuning fork for the ship, and Pip asks to borrow the magnet as an investigation tool. The other four objects are filed by Register, not added to the case. Catalogue completion opens the handover dialogue; the tuning fork is granted on Register's first loan line, the magnet on its agreement. Pip's monocle comes from the second, required Cabinet search ([#42](https://github.com/mcguenther/Glimmer/issues/42)). All grants are once-only and do not duplicate a completion reward; preserve removal patches. Existing target boxes are known; verify visual grouping, accessibility and patch overlap against actual art.
 
 Optional numbered dialogue offers a question about the fork, a question about the lift (once inspected), and a silly request to become an exhibit; each returns to the choices. Choosing the inventory list starts the search; the direct physical list interaction is an alternative. Reopening the conversation after completion does not repeat the search. Register and Pip have optional item-show reactions; showing does not transfer or consume the item. These are German drafts, not an implementation contract.
 
@@ -132,7 +132,7 @@ flowchart TD
   Corridor --> Core[Core: clear console]
   Cabinet --> Fork[Loan fork]
   Cabinet --> Magnet[Loan magnet]
-  Cabinet --> Ring[Loan monocle]
+  Sound --> Ring[Second Cabinet search: monocle]
   Core --> Sound[Insert fork and calibrate Klangkonsole]
   Fork --> Sound
   Magnet --> Lift[Retrieve service key; use on lift]
@@ -157,7 +157,7 @@ flowchart TD
 | --- | --- | --- |
 | Arrival vestibule | Four targets: Pip's scattered kit, mini tutorial | Cell revealed and installed on Pip; scanner ready; hatch opens |
 | Lower corridor | No mandatory search | Ship welcomes and establishes both goals |
-| Cabinet | Six missing objects in Register's catalogue | Fork, monocle, magnet loaned through dialogue |
+| Cabinet | Six missing objects in Register's catalogue | Fork and magnet loaned through dialogue |
 | Core | Short meaningful clearing of the console area | Access to reference slot and calibration |
 | Lift | Direct targeted action, no obligatory Wimmelbild here | Magnet retrieves key, key unlocks passage |
 | Arboretum | Five targets, four optional after the can becomes available | Water plant, borrow portable bloom from Ranke |

@@ -18,7 +18,7 @@
       "id": "monocle-from-second-search",
       "decided": "2026-12-22",
       "issues": [28, 42],
-      "text": "Das Monokel kommt erst aus der zweiten, verpflichtenden Kabinettsuche (#42). Nach der ersten Suche leiht Register nur Stimmgabel und Magnetstein. Der Entwurfstext ist noch nicht angepasst: Stellen mit dem Monokel als erster Leihgabe müssen redaktionell überarbeitet werden.",
+      "text": "Das Monokel kommt erst aus der zweiten, verpflichtenden Kabinettsuche (#42). Nach der ersten Suche leiht Register nur Stimmgabel und Magnetstein. Suchliste und Übergaben sind angepasst, das Schachpferd ersetzt das Monokel in der ersten Suche. Offen sind die Dialogzeilen, die das Monokel noch als erste Leihgabe behandeln.",
       "anchors": [
         { "sceneId": "stillgrund.cabinet", "searchId": "stillgrund.cabinet.catalogue" },
         { "sceneId": "stillgrund.cabinet", "eventId": "catalogue-complete" },

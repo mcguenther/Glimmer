@@ -24,7 +24,8 @@ Every push to `main` is tested and deployed to GitHub Pages (`.github/workflows/
 
 - [docs/DESIGN.md](docs/DESIGN.md): engine vs. mission content, hint helper, devices, theming, assets
 - [docs/STRUCTURE.md](docs/STRUCTURE.md): folder structure, naming rules, content checks
-- [docs/LEARNINGS.md](docs/LEARNINGS.md): what the asset spike found out (images, item placement, voices, music)
+- [docs/STORY-OVERVIEW.md](docs/STORY-OVERVIEW.md): plot, cast and room-by-room state of the mission and the adventure
+- [docs/LEARNINGS.md](docs/LEARNINGS.md): current findings on images, masks, voices and music
 - [tools/README.md](tools/README.md): asset generation scripts
 
 All assets are generated offline with AI models and committed as files. The game never calls an AI service.

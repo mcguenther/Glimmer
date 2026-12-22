@@ -4,7 +4,8 @@ Run `npm ci` once for a fresh checkout. Run `npm run dev:reader` and open
 <http://localhost:4402/>. German opens by default.
 Use **EN** to read the English page and **DE** to switch back. Scroll through the example
 run or jump to **Other dialogue**. Browser Find covers both sections of the open language.
-Open **ID and source** (ⓘ) beside a line for its ID, locale-specific text file and JSON pointer.
+Open **ID and source** (ⓘ) beside a line for its ID, text file and JSON pointer. Mission lines live in
+`public/missions/<mission>/text/<room>.json` or `story.json`, with both languages in one entry.
 The disclosure also lists the files and references that bind the line to gameplay.
 
 The reader joins the [validated example run](../playtest-p1/validatedPlaythrough.json)
@@ -111,7 +112,8 @@ For stale exports, open a reader built from the current checkout and review the 
 
 Reload the page in `npm run dev:reader` or rebuild with `npm run build:reader` to check the applied text.
 The regenerated reader marks language changes relative to the build's Git revision and flags
-the other language when only one changed. After applying an export, the tab retires drafts
+the other language when only one changed. Lines whose file
+does not exist in that revision are not marked. After applying an export, the tab retires drafts
 that already match the refreshed source. Open `npm run dev:p1` at <http://localhost:4401/>
 to check the updated wording in the isolated adventure preview. If a recorded line differs
 from its timing transcript, the reader flags it and the preview shows the written line without

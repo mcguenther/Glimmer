@@ -4,6 +4,9 @@ Also consult this guide for `assets-src/` and `public/missions/`. Keep instructi
 review artifacts out of `public/` because Astro ships its contents.
 
 - Follow the [pack layout](../docs/STRUCTURE.md#mission-folder) and preserve bilingual IDs.
+  Lines live per room in `text/<room>.json`, all others in `text/story.json`, room and item names
+  only in `text/names.json`. Each entry holds both languages. To restyle one character list its
+  mission lines with `npm run lines -- --speaker pip [--room cabinet] [--lang de]`.
   Playable rooms have 10–12 items. Keep their tests intact when experimenting with subsets.
   Keep music per mission with pauses between tracks.
 - Vary viewpoint, palette and light by room. Use each striking motif at most once per mission.

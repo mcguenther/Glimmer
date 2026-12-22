@@ -27,6 +27,7 @@ relevant guides. More specific guidance applies within its directory.
 | Task | Guide |
 | --- | --- |
 | Coordination, delegation, handoff | [Coordinator](docs/ORCHESTRATION.md) |
+| Plot, characters, room-by-room state | [Story overview](docs/STORY-OVERVIEW.md) |
 | Game screens, UI, story and navigation | [Game](src/game/AGENTS.md) |
 | Engine, content contracts, saves and progress islands | [Engine](src/engine/AGENTS.md) |
 | Mission content, artwork, audio and asset tools | [Content](tools/AGENTS.md) |

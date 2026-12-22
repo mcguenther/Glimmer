@@ -83,25 +83,33 @@ def main():
     lock = json.loads(lock_path.read_text()) if lock_path.exists() else {}
     only = {s for s in args.only.split(",") if s}
 
+    # Same files as src/engine/missionText.js: one per room, plus story.json.
+    lines = {}
+    for name in [*mission["rooms"], "story"]:
+        for line_id, line in json.loads((pub / "text" / f"{name}.json").read_text())["lines"].items():
+            if line_id in lines:
+                raise SystemExit(f"text/{name}.json: duplicate line id {line_id}")
+            lines[line_id] = line
+
     jobs = []
     for lang in [args.lang] if args.lang else ["en", "de"]:
-        text = json.loads((pub / "text" / f"{lang}.json").read_text())
         out_dir = pub / "audio" / "voice" / lang
         out_dir.mkdir(parents=True, exist_ok=True)
-        for line_id, line in text["lines"].items():
+        for line_id, line in lines.items():
             if only and line_id not in only:
                 continue
             spk = cfg.get("speakers", {}).get(line["speaker"], {})
             vkey = spk.get("voice") or mission["cast"][line["speaker"]]["voice"]
             v = cfg["voices"][vkey]
             prefix = spk.get("prefix", v.get("prefix", ""))
-            spoken = f"{prefix} {line['text']}".strip()
+            text = line["text"][lang]
+            spoken = f"{prefix} {text}".strip()
             key = f"{lang}/{line_id}"
             digest = hashlib.sha256(json.dumps([spoken, v["id"], v.get("filter"), cfg["model"]]).encode()).hexdigest()[:16]
             done = (out_dir / f"{line_id}.mp3").exists() and (out_dir / f"{line_id}.words.json").exists()
             if done and lock.get(key) == digest and not args.force:
                 continue
-            jobs.append((lang, line_id, line["text"], spoken, v, digest, out_dir))
+            jobs.append((lang, line_id, text, spoken, v, digest, out_dir))
 
     print(f"{len(jobs)} lines to record, {sum(len(j[3]) for j in jobs)} characters")
 
