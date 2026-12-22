@@ -1,11 +1,16 @@
 <template>
   <section v-show="!paused" ref="root" class="scene-dialogue" :aria-label="name" :data-phase="choosing ? 'choices' : 'speaking'"
-    :data-line="line.lineId"
+    :data-line="line.lineId" :data-guest="guest" :class="{ 'has-guest': guest, 'has-tail': tail !== null, choosing }" :style="{ '--tail': tail }"
     @click.stop="skip" @pointerdown.stop="downs++">
     <div class="dialogue-frame">
-      <SpeechCard ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null">
-        <button v-if="lineId" type="button" class="speech-next" @click.stop="skip">{{ game.ui('game.next') }}</button>
-      </SpeechCard>
+      <!-- The horn is rooted at the edge of the picture; Pip hovers beside the card. -->
+      <Transition name="guest"><SceneFigure v-if="guest === 'horn'" ref="horn" id="horn" guest class="guest horn-guest" :class="guestState" /></Transition>
+      <div class="speaker-row">
+        <Transition name="guest"><SceneFigure v-if="guest === 'pip'" ref="pip" id="pip" guest class="guest pip-guest" :class="guestState" /></Transition>
+        <SpeechCard ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null">
+          <button v-if="lineId" type="button" class="speech-next" @click.stop="skip">{{ game.ui('game.next') }}</button>
+        </SpeechCard>
+      </div>
       <!-- One box for the chosen reply and the next replies: it stays and only changes its height. -->
       <div v-if="panel" ref="panel" class="reply-panel">
         <ol v-if="choosing" class="choices" :aria-label="ui.replies">
@@ -30,16 +35,18 @@ import { wordCues } from '../../src/engine/subtitles.js';
 import SpeechCard from '../../src/game/ui/SpeechCard.vue';
 import { speakLine } from '../../src/game/speech.js';
 import { dialogueUi } from './dialogues.js';
+import SceneFigure from './figures/SceneFigure.vue';
 
 /**
  * In-scene conversation: the latest counterpart line in the shared speech card, which reveals word by
  * word like every other spoken line, and the remaining replies in a list directly below it. Once a line
  * has been spoken the next replies appear by themselves; the last reply always leaves.
+ * A speaker without a figure in the scene joins at the left of the card; otherwise the card points at the figure.
  * Timing follows the words or the reading time, never audio events, so muted or missing audio works.
  */
 export default {
   name: 'SceneDialogue',
-  components: { SpeechCard },
+  components: { SceneFigure, SpeechCard },
   inject: ['playtest', 'game'],
   props: {
     dialogue: Object,
@@ -47,6 +54,8 @@ export default {
     record: Boolean,
     /** Where an earlier visit left off: `{ node, used }`. */
     saved: { type: Object, default: null },
+    /** Where the speaking figure is across the scene (0–1), or null without one. */
+    tail: { type: Number, default: null },
   },
   emits: ['progress', 'close', 'reply', 'handover'],
   data() {
@@ -71,6 +80,11 @@ export default {
     line() { return this.said ?? this.step.line; },
     name() { return this.game.speakerName(this.line.speaker); },
     spoken() { return this.game.line(this.step.line.lineId); },
+    guest() { return this.playtest.guestOf(this.line.speaker); },
+    /** The words are running: every line reveals or speaks word by word. */
+    talking() { return !this.choosing && !this.paused && (Boolean(this.voiced) || this.active < this.cues.length - 1); },
+    voice() { return { speaker: this.line.speaker, talking: this.talking }; },
+    guestState() { return { talking: this.talking, whisper: this.playtest.quietVoice }; },
     /** What the box below the card shows. */
     panel() { return this.choosing ? 'choices' : this.chosen && 'reply'; },
     /** Remaining replies, then the way out. */
@@ -83,6 +97,7 @@ export default {
   },
   watch: {
     panel: 'resizePanel',
+    voice: { immediate: true, handler(voice) { this.playtest.voice = voice; } },
     paused(paused) {
       // A dialog on top stops the line; afterwards the line starts again from its beginning.
       if (paused) this.silence();
@@ -102,6 +117,7 @@ export default {
     window.removeEventListener('keydown', this.onKeydown);
     this.silence();
     this.modals.disconnect();
+    this.playtest.voice = null;
   },
   methods: {
     checkModals() { this.paused = Boolean(document.querySelector('dialog[open]')); },
@@ -219,7 +235,10 @@ export default {
     saveProgress(state, handover) {
       const saved = savedDialogue(this.dialogue, state);
       if (handover) {
-        const source = this.$refs.card.$refs.symbol.getBoundingClientRect();
+        // The item comes from the one who hands it over.
+        const { speakingFigure } = this.playtest;
+        const giver = (speakingFigure && document.querySelector(`[data-figure="${speakingFigure}"]`)) ?? this.$refs[this.guest]?.$el ?? this.$refs.card.$el;
+        const source = giver.getBoundingClientRect();
         this.$emit('handover', { ...handover, saved, source });
       } else this.$emit('progress', saved);
     },
@@ -294,8 +313,32 @@ export default {
   position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .65rem;
   padding: 1rem 2.5% clamp(.75rem, 2.2vh, 1.75rem);
 }
-.dialogue-frame > * { width: 42em; }
-.speech-card { flex: 0 1 auto; min-height: 5.5em; }
+.dialogue-frame { --card: min(42em, 95cqw); font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); }
+.reply-panel { width: var(--card); }
+.speaker-row { position: relative; display: flex; flex: 0 1 auto; width: var(--card); min-height: 5.5em; }
+.speech-card { flex: 1; }
+/* The figures show who speaks, so the card has no symbol. It points left to a guest or up to the figure in the scene. */
+.speech-card :deep(.speaker-symbol) { display: none; }
+.speech-card :deep(.speech-bubble) { z-index: 2; }
+.speech-card :deep(.speech-bubble)::before { display: none; }
+.has-guest .speech-card :deep(.speech-bubble)::before { display: block; }
+.has-tail .speech-card :deep(.speech-bubble)::before {
+  display: block; top: -.42em; transform: rotate(135deg);
+  left: clamp(1.2em, var(--tail) * 100cqw - 50cqw + var(--card) / 2 - .4em, var(--card) - 2em);
+}
+/* With replies open the card stands above the horn's bell. */
+.has-guest.choosing[data-guest=horn] .speech-card :deep(.speech-bubble)::before { display: none; }
+.guest {
+  --beside: calc(50cqw - var(--card) / 2 + .4em);
+  position: absolute; z-index: 1; filter: drop-shadow(0 .5em .8em #000b);
+}
+.pip-guest { right: calc(100% - 1em); bottom: .2em; height: min(22cqh, var(--beside) / 1.315); aspect-ratio: 960 / 730; }
+.horn-guest { right: calc(50% + var(--card) / 2 - 1em); bottom: 0; height: min(37cqh, var(--beside) / .637); aspect-ratio: 905 / 1420; }
+@media (prefers-reduced-motion: no-preference) {
+  .guest-enter-active { transition: opacity .45s, translate .45s cubic-bezier(.2, .8, .3, 1); }
+  .guest-leave-active { transition: opacity .35s, translate .35s ease-in; }
+  .guest-enter-from, .guest-leave-to { opacity: 0; translate: -45% 0; }
+}
 .speech-card :deep(.speech-bubble) { max-height: 100%; }
 .reply-panel {
   flex: none; max-width: 100%; max-height: 64cqh; overflow-y: auto; scrollbar-width: thin;

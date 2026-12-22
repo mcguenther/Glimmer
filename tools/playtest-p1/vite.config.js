@@ -9,7 +9,8 @@ import { defineConfig } from 'vite';
 import { loadFixture } from './loadFixture.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const repo = fileURLToPath(new URL('../..', import.meta.url));
+// Forward slashes on Windows too: the path becomes part of an import.
+const repo = fileURLToPath(new URL('../..', import.meta.url)).replaceAll('\\', '/');
 const moduleId = 'virtual:glimmer-playtest';
 const type = {
   '.json': 'application/json',

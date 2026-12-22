@@ -75,7 +75,8 @@ theme to its root and loads the mission fonts from fonts.bunny.net once.
 - **Helper**: three levels on the same target, then recharge (`engine/hints.js`). Target: the item selected in
   the list, else the first collectable one, else the next open interaction spot.
 - **Spoken lines**: `ui/SpeechCard.vue` is the one look for everyone who speaks, in the mission and the adventure
-  preview. Colour and symbol come from `cast.<id>.look` in `mission.json`. `ui/StoryLines.vue` runs a list of lines
+  preview, which shows figures instead of the symbol. Colour and symbol come from `cast.<id>.look` in
+  `mission.json`. `ui/StoryLines.vue` runs a list of lines
   with Next, Listen again and Skip: over a background picture for intro and epilogue (`screens/Cutscene.vue`), and
   inside the room for the lines around a search, while the list and picture are inert. A single line in the room has
   no controls and lets clicks through. Word-level highlighting when `audio/voice/<lang>/<line>.words.json` and `.mp3`

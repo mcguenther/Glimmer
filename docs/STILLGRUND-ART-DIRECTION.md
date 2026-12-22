@@ -14,6 +14,8 @@ Until the trial is judged, paint-in with Gemini ([paint_room.py](../tools/images
 - At most three drafts plus one test edit, in a local session, using only the Codex allowance included in the ChatGPT plan.
 - Ask the owner before using an API key, buying credits or exceeding the limit.
 - The chosen picture may go into the adventure preview. Whether it is good enough for a release is a separate owner decision.
+- The owner approved four more pictures for speaking figures in the adventure preview: Register, Ranke, Pip and the ship's
+  horn. All four are used ([figures.md](../assets-src/stillgrund/figures/figures.md)).
 
 The owner decides after the trial whether Codex becomes a regular method. How the corridor was made, step by step: [codex.md](../tools/images/codex.md).
 

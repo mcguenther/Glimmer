@@ -1,5 +1,6 @@
 <template>
-  <SceneDialogue v-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :saved="playtest.conversations[playtest.conversation.id]"
+  <Teleport v-if="scene" :to="scene"><SceneFigures :picture="view.alternate || view.sceneLarge" /></Teleport>
+  <SceneDialogue v-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :tail="stage.tail" :saved="playtest.conversations[playtest.conversation.id]"
     @progress="playtest.progress(playtest.conversation.id, $event)" @handover="playtest.completeHandover"
     @close="playtest.endConversation()" />
   <template v-else-if="talk">
@@ -25,17 +26,24 @@
 
 <script>
 import { MessageCircle, Radio } from 'lucide-vue-next';
+import { markRaw } from 'vue';
 import SceneDialogue from './SceneDialogue.vue';
 import HandoverFlight from './HandoverFlight.vue';
+import SceneFigures from './figures/SceneFigures.vue';
 import { anchors, dialogueUi } from './dialogues.js';
 
-/** Hosts conversations and captioned case flights in the room scene. */
+/** Hosts conversations, the figures of the room with their camera, and captioned case flights in the room scene. */
 export default {
   name: 'RoomDialogue',
-  components: { HandoverFlight, MessageCircle, Radio, SceneDialogue },
+  components: { HandoverFlight, MessageCircle, Radio, SceneDialogue, SceneFigures },
   inject: { view: 'roomView', playtest: 'playtest' },
-  data() { return { shown: false }; },
+  data() { return { shown: false, scene: null }; },
   computed: {
+    /** The camera, for the part of the picture that this window shows. */
+    stage() {
+      const { sceneW, sceneH, imgW = sceneW, imgH = sceneH, offsetX = 0, offsetY = 0 } = this.view.layout;
+      return this.playtest.stage({ left: offsetX / imgW, top: offsetY / imgH, width: sceneW / imgW, height: sceneH / imgH });
+    },
     ui() { return dialogueUi[this.playtest.lang]; },
     flight() {
       const { caseFlight } = this.playtest;
@@ -76,9 +84,17 @@ export default {
     active: { immediate: true, handler: 'update' },
     'view.bubble': 'update',
     held: 'holdScene',
+    stage: 'moveCamera',
   },
-  mounted() { this.holdScene(this.held); },
-  beforeUnmount() { this.holdScene(false); },
+  mounted() {
+    this.scene = markRaw(this.view.$refs.scene);
+    this.holdScene(this.held);
+    this.moveCamera(this.stage);
+  },
+  beforeUnmount() {
+    this.holdScene(false);
+    this.scene.style.transform = '';
+  },
   methods: {
     measureOpening() { return this.view.$refs.tools?.caseOpening(); },
     openCase(arrival) { this.view.$refs.tools?.receiveFlight(arrival); },
@@ -94,6 +110,14 @@ export default {
     update() {
       if (!this.active) this.shown = false;
       else if (!this.view.bubble) this.shown = true;
+    },
+    moveCamera({ transform, zoom }) {
+      if (!this.scene) return;
+      this.scene.style.transform = transform;
+      // A close-up needs the large picture on screens where the small one was enough.
+      const { background } = this.view.$refs;
+      const { imgW, sceneW } = this.view.layout;
+      if (zoom > 1 && background) background.sizes = `${Math.ceil((imgW ?? sceneW) * zoom)}px`;
     },
     /** Keep keyboard focus and clicks out of the scene behind an active overlay. */
     holdScene(shown) {

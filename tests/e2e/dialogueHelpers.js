@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
+import { guests, places, residents } from '../../tools/playtest-p1/figures/stage.js';
 import dialogues from '../../tools/playtest-p1/dialogues.json' with { type: 'json' };
 
 /** Shared by the scene-dialogue specs. */
@@ -11,14 +12,20 @@ export const overlay = (page) => page.locator('.scene-dialogue');
 export const replies = (page) => page.locator('.scene-dialogue .choices button');
 export const speech = (page) => page.locator('.scene-dialogue .glimmer-subs');
 export const bubble = (page) => page.locator('.scene-dialogue .speech-bubble');
-/** The whole card: round symbol and bubble. */
+/** The whole card: name and words. */
 export const card = (page) => page.locator('.scene-dialogue .speech-card');
-/** The card shows this speaker with the colour of the cast. */
+/** Whoever speaks is in the picture: the figure of the scene, or the guest beside the card. */
+export const speakingFigure = (page) => page.locator('.speaking[data-figure], .scene-dialogue .guest:not(.guest-leave-active)');
+/** The card shows this speaker with the colour of the cast, and exactly one figure speaks. */
 export async function expectSpeaker(page, id) {
   await expect(card(page)).toHaveAttribute('data-speaker', id);
   const colour = await card(page).evaluate(el => el.style.getPropertyValue('--speaker'));
   expect(colour).toBe(cast[id].look.color);
-  await expect(card(page).locator('.speaker-symbol :is(img, svg)')).toBeVisible();
+  await expect(card(page).locator('.speaker-symbol')).toBeHidden();
+  await expect(speakingFigure(page)).toHaveCount(1);
+  await expect(speakingFigure(page)).toBeVisible();
+  const own = Object.values(residents).map(scene => scene[id]);
+  expect([guests[id], ...own].filter(Boolean)).toContain(await speakingFigure(page).getAttribute('data-figure'));
 }
 export const doorway = (page) => page.locator('.speaking-door');
 export const talk = (page) => page.locator('.talk, .talk-target');
@@ -93,10 +100,31 @@ export async function checkLayout(page) {
   expect(panel.y + panel.height).toBeLessThanOrEqual(bar.y - 8);
   expect(panel.y + panel.height).toBeGreaterThan(scene.y + scene.height * .85);
   expect(Math.abs(panel.x + panel.width / 2 - (scene.x + scene.width / 2))).toBeLessThan(2);
+  await checkFigure(page, scene, top);
   for (const reply of await replies(page).all()) {
     await expect(reply).toBeInViewport({ ratio: 1, timeout: 500 });
     expect((await reply.boundingBox()).height).toBeGreaterThanOrEqual(44);
   }
+}
+
+/** A guest stands uncut beside the card. The face of a figure in the scene stays visible above it. */
+export async function checkFigure(page, scene, card) {
+  const figure = await speakingFigure(page).boundingBox();
+  const id = await speakingFigure(page).getAttribute('data-figure');
+  if (await page.locator('.scene-dialogue').getAttribute('data-guest')) {
+    expect(figure.x).toBeGreaterThanOrEqual(scene.x);
+    expect(figure.y).toBeGreaterThanOrEqual(scene.y);
+    expect(figure.y + figure.height).toBeLessThanOrEqual(scene.y + scene.height + 1);
+    expect(figure.x + figure.width).toBeLessThan(card.x + 24);
+    expect(figure.height).toBeGreaterThan(70);
+    return;
+  }
+  const { box: [left, top, width, height], focus: [x, y] } = places[id];
+  const face = [figure.x + figure.width * (x - left) / width, figure.y + figure.height * (y - top) / height];
+  expect(face[0]).toBeGreaterThan(scene.x);
+  expect(face[0]).toBeLessThan(scene.x + scene.width);
+  expect(face[1]).toBeGreaterThan(scene.y);
+  expect(face[1]).toBeLessThan(card.y);
 }
 
 /** While a conversation is open the tool case, navigation and Pip's hint are greyed and inert. */
