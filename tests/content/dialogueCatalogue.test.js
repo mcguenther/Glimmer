@@ -38,7 +38,7 @@ function atJsonPointer(location) {
 
 describe('P5.2 shared dialogue catalogue', () => {
   it('covers the effective spoken and character-attributed lines in both languages', () => {
-    expect(Object.keys(lines)).toHaveLength(225);
+    expect(Object.keys(lines)).toHaveLength(233);
     expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(55);
     for (const line of Object.values(lines)) {
       expect(lines[line.id]).toBe(line);
@@ -63,13 +63,16 @@ describe('P5.2 shared dialogue catalogue', () => {
 
   it('indexes each handover by event and binds it to its line, giver and inventory item', () => {
     const { examples, handovers } = fixture.dialogue;
-    expect(Object.keys(handovers).sort()).toEqual(['arboretum.bloom-loan', 'cabinet.fork-loan', 'cabinet.lodestone-loan']);
+    expect(Object.keys(handovers).sort()).toEqual([
+      'arboretum.bloom-loan', 'cabinet.fork-loan', 'cabinet.fork-loan-later', 'cabinet.lodestone-loan', 'cabinet.lodestone-loan-early']);
     const reply = examples['ranke-handover'].nodes.bloom.choices[0].response;
     expect(reply.handoverId).toBe('arboretum.bloom-loan');
     for (const [eventId, lineId, speaker, itemId, searchRequired, room] of [
       ['arboretum.bloom-loan', reply.lineId, 'ranke', 'lantern-bloom', false, 'arboretum'],
       ['cabinet.fork-loan', 'stillgrund.cabinet.register-fork-loan', 'register', 'tuning-fork', true, 'cabinet'],
+      ['cabinet.fork-loan-later', 'stillgrund.cabinet.register-fork-lent', 'register', 'tuning-fork', true, 'cabinet'],
       ['cabinet.lodestone-loan', 'stillgrund.cabinet.register-loans', 'register', 'lodestone', true, 'cabinet'],
+      ['cabinet.lodestone-loan-early', 'stillgrund.cabinet.register-magnet-loan', 'register', 'lodestone', true, 'cabinet'],
     ]) {
       const handover = handovers[eventId];
       expect(handover).toMatchObject({ eventId, afterLineId: lineId, sourceSpeakerId: speaker, itemId, room, searchRequired });
@@ -88,6 +91,15 @@ describe('P5.2 shared dialogue catalogue', () => {
       expect(asked).toBeGreaterThan(-1);
       expect(asked).toBeLessThan(order.indexOf(afterLineId));
     }
+    // Before the console has been inspected nobody mentions the fork; it is asked for in a later talk.
+    const { early, lend } = fixture.lowerDeck.beats;
+    const before = fixture.lowerDeck.events[early];
+    expect(before.grants.map(({ itemId }) => itemId)).toEqual(['lodestone']);
+    expect(before.lines.map(id => lines[id].text.de).join(' ')).not.toMatch(/Stimmgabel/);
+    expect(fixture.lowerDeck.events[lend].grants.map(({ itemId }) => itemId)).toEqual(['tuning-fork']);
+    const [ask] = fixture.dialogue.conversations['cabinet.register-lend-talk'].nodes.questions.choices;
+    expect(ask).toMatchObject({ effect: 'lend', next: null });
+    expect(lines[ask.labelId].text.de).toMatch(/Stimmgabel/);
     const { cabinet } = fixture.rooms;
     expect(cabinet.hidden.map(({ id }) => id)).toEqual(['monocle']);
     expect(cabinet.items.map(({ id }) => id)).not.toContain('monocle');

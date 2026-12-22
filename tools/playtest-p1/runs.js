@@ -140,14 +140,18 @@ export function checkpoint(fixture, step, compact = step !== 'upper', handoverId
 
   function prepare() {
     const upstairs = ['upper', 'short', 'workshop'].includes(step);
-    if (step !== 'empty') {
-      const source = Object.values(store.rooms).find((room) => room.items.some(i => i.id === goal.needs));
-      requireStep(source, 'source');
-      enter(store, source.id);
-      findAll(store, source.id);
-      requireStep(state.save.inventory.some(entry => entry.id === goal.needs), 'reward');
-      store.leave();
-    }
+    // Register only lends the fork once the uncovered console has shown that it is needed.
+    enter(store, goal.room);
+    findAll(store, goal.room);
+    store.inspect(goal.room, goal.interaction);
+    if (step === 'empty') return;
+    store.leave();
+    const source = Object.values(store.rooms).find((room) => room.items.some(i => i.id === goal.needs));
+    requireStep(source, 'source');
+    enter(store, source.id);
+    findAll(store, source.id);
+    requireStep(state.save.inventory.some(entry => entry.id === goal.needs), 'reward');
+    store.leave();
     if (step === 'lift' || upstairs) {
       store.inspect(store.lift.place, panel);
       finishBeat(store);
@@ -157,8 +161,6 @@ export function checkpoint(fixture, step, compact = step !== 'upper', handoverId
     }
     enter(store, goal.room);
     if (step === 'carrying') return;
-    findAll(store, goal.room);
-    if (step === 'empty') { store.inspect(goal.room, goal.interaction); return; }
     install(store, goal);
     if (step === 'partial') {
       requireStep(store.tune('change', { ...tuning.start, pitch: .8 }) && !state.save.puzzle.result, 'partial');
@@ -228,10 +230,22 @@ export function restore(fixture, revision, raw, handoverId = null) {
     replayFinds(goal.room, save.found[goal.room]);
     leave();
   }
+  // Whether the console had been inspected decides if Register lent the fork with the list or on request later.
+  const { early, lend } = deck.beats;
+  const learnedLater = save.story.heard.includes(early) || playing?.id === early;
+  const learn = () => { if (save.story.inspected.includes(goal.interaction)) store.inspect(goal.room, goal.interaction); };
+  if (!learnedLater) learn();
   if (save.found[echo.room]) {
     // The response can only be collected after the installed console has been tuned.
     replayFinds(echo.room, save.found[echo.room].filter(id => id !== echo.item), interrupted);
     if (!state.save.story.playing) leave();
+  }
+  if (learnedLater) learn();
+  if (save.story.heard.includes(lend)) {
+    enter(store, echo.room);
+    requireStep(store.playBeat(lend), 'fork');
+    finishBeat(store);
+    leave();
   }
   for (const { id } of deck.lift.fixtures) if (save.used[deck.lift.place]?.includes(id)) repair(store, id);
   if (save.puzzle) {

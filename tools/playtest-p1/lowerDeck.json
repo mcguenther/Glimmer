@@ -140,6 +140,41 @@
         "de": "Einverstanden. Ich vermerke die Stimmgabel und den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebenen Inventarnummern darauf."
       }
     },
+    "stillgrund.cabinet.register-magnet-loan": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Einverstanden. Ich vermerke den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebene Inventarnummer darauf."
+      }
+    },
+    "stillgrund.cabinet.register-more": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Kann ich dir noch mit etwas weiterhelfen?"
+      }
+    },
+    "stillgrund.cabinet.choice.borrow-fork": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Placeholder",
+        "de": "Können wir uns die Stimmgabel ausleihen, die wir vorhin gefunden haben?"
+      }
+    },
+    "stillgrund.cabinet.register-fork-found": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Die silberne? Natürlich, die gehört ohnehin in den Kern. Einen Moment, ich habe sie gerade erst einsortiert."
+      }
+    },
+    "stillgrund.cabinet.register-fork-lent": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "So, hier bitte. Ich vermerke sie als ausgeliehen."
+      }
+    },
     "stillgrund.cabinet.register-return": {
       "speaker": "register",
       "text": {
@@ -497,7 +532,9 @@
     "cabinet.catalogue-complete": {
       "room": "cabinet",
       "after": {
-        "search": "cabinet"
+        "search": "cabinet",
+        "inspected": "song-console",
+        "unheard": "cabinet.catalogue-complete-early"
       },
       "lines": [
         "stillgrund.cabinet.register-complete",
@@ -520,6 +557,46 @@
           "itemId": "lodestone",
           "sourceSpeakerId": "register",
           "afterLineId": "stillgrund.cabinet.register-loans"
+        }
+      ]
+    },
+    "cabinet.catalogue-complete-early": {
+      "room": "cabinet",
+      "after": {
+        "search": "cabinet",
+        "uninspected": "song-console"
+      },
+      "lines": [
+        "stillgrund.cabinet.register-complete",
+        "stillgrund.cabinet.pip-loans",
+        "stillgrund.cabinet.register-no-monocle",
+        "stillgrund.cabinet.pip-magnet-request",
+        "stillgrund.cabinet.register-magnet-loan"
+      ],
+      "grants": [
+        {
+          "eventId": "cabinet.lodestone-loan-early",
+          "itemId": "lodestone",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.register-magnet-loan"
+        }
+      ]
+    },
+    "cabinet.lend-fork": {
+      "room": "cabinet",
+      "after": {
+        "inspected": "song-console",
+        "heard": "cabinet.catalogue-complete-early"
+      },
+      "lines": [
+        "stillgrund.cabinet.register-fork-lent"
+      ],
+      "grants": [
+        {
+          "eventId": "cabinet.fork-loan-later",
+          "itemId": "tuning-fork",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.register-fork-lent"
         }
       ]
     },
@@ -694,6 +771,7 @@
     "find": [
       "cabinet.echo-key",
       "cabinet.catalogue-complete",
+      "cabinet.catalogue-complete-early",
       "core.console-cleared"
     ],
     "use": [
@@ -774,6 +852,25 @@
           "when": "listClosed",
           "closes": true,
           "effect": "search"
+        }
+      ]
+    },
+    "cabinet.register-lend-talk": {
+      "scene": "cabinet",
+      "speaker": "register",
+      "prompt": "stillgrund.cabinet.register-more",
+      "choices": [
+        {
+          "id": "borrow-fork",
+          "label": "stillgrund.cabinet.choice.borrow-fork",
+          "response": "stillgrund.cabinet.register-fork-found",
+          "closes": true,
+          "effect": "lend"
+        },
+        {
+          "id": "curiosity",
+          "label": "stillgrund.cabinet.choice.curiosity",
+          "response": "stillgrund.cabinet.register-curiosity"
         }
       ]
     },
@@ -861,6 +958,8 @@
   },
   "beats": {
     "echo": "cabinet.echo-key",
-    "insert": "core.insert-fork"
+    "insert": "core.insert-fork",
+    "early": "cabinet.catalogue-complete-early",
+    "lend": "cabinet.lend-fork"
   }
 }

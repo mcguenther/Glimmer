@@ -123,13 +123,31 @@ export const cabinetFinds = cabinet.items.map(({ id }) => id)
   .filter(id => fixture.rooms.cabinet.items.some(item => item.id === id));
 export const coreFinds = ['folded-map', 'prototype-wing', 'origami-star'];
 
-/** Finish the first Cabinet visit, up to both loans. */
-export async function borrowTools(page, label = 'Cabinet of Curiosities') {
+/** Finish the first Cabinet visit before the Core: Register lends the lodestone, and nobody mentions the fork. */
+export async function borrowLodestone(page, label = 'Cabinet of Curiosities') {
   await enter(page, label, 'cabinet.first-visit');
   await openList(page);
   for (const id of cabinetFinds) await clickItem(page, id);
-  await finishStory(page, 'cabinet.catalogue-complete');
-  await expect(page.locator('.case-count')).toHaveText('2');
+  await finishStory(page, 'cabinet.catalogue-complete-early');
+  await expect(page.locator('.case-count')).toHaveText('1');
+}
+
+/** Uncover the console in the Core and learn that it needs the fork. The player stays in the room. */
+export async function learnAboutFork(page, label = 'The Core', lang = 'en') {
+  await enter(page, label, 'core.first-visit');
+  await startSearch(page);
+  for (const id of coreFinds) await clickItem(page, id);
+  await finishStory(page, 'core.console-cleared');
+  await clickSpot(page, consoleBox);
+  await expect(page.locator('.glimmer-subs')).toContainText(spoken(story.needFork, lang));
+}
+
+/** Ask Register for the fork that was filed before anyone knew what it is for. */
+export async function askForFork(page, input = 'click') {
+  await page.locator('.talk-place')[input]();
+  await page.locator('.choices button').first()[input]();
+  await page.locator('.scene-dialogue[data-line="stillgrund.cabinet.register-fork-found"] .speech-bubble')[input]();
+  await finishStory(page, 'cabinet.lend-fork', input);
 }
 
 /** Take an item out of the case and return to the scene. */

@@ -326,10 +326,10 @@ export default {
       const { room, interaction, needs } = fixture.goal;
       const carrying = this.carries(needs);
       if (this.session.store.used(room).includes(interaction)) return 'tune';
-      if (!this.location) return carrying ? 'carry' : this.forkNeeded ? 'need' : 'intro';
-      if (this.location !== room) return 'returnWith';
+      const missing = this.forkToAsk ? 'askFork' : this.forkNeeded ? 'need' : null;
+      if (this.location !== room) return carrying ? (this.location ? 'returnWith' : 'carry') : missing ?? 'intro';
       if (!this.searchDone(room)) return this.save.searching ? 'search' : 'explore';
-      return carrying ? 'use' : this.forkNeeded ? 'need' : 'uncovered';
+      return carrying ? 'use' : missing ?? 'uncovered';
     },
     upperObjective() {
       const { store } = this.session;
@@ -353,6 +353,12 @@ export default {
         && ![...this.save.inventory, ...this.save.consumed].some(({ id }) => id === output) && !inputs.every(this.carries);
     },
     missingRing() { return this.soundDone ? 'missingRing' : 'missingRingSound'; },
+    /** The list is done, but nobody knew yet what the fork is for. Now the player can ask Register for it. */
+    forkToAsk() {
+      const { story, inventory, consumed } = this.save;
+      return this.forkNeeded && story.heard.includes(fixture.lowerDeck.beats.early)
+        && ![...inventory, ...consumed].some(({ id }) => id === fixture.goal.needs);
+    },
     forkNeeded() { return this.save.story.inspected.includes(fixture.goal.interaction); },
   },
   watch: {
@@ -408,11 +414,12 @@ export default {
       const item = store.state.selected;
       store.select(null);
       if (!partner) return null;
-      if (partner.speaker === 'register' && (item || !this.listClosed)) {
+      if (partner.speaker === 'register' && (item || !(this.listClosed || this.forkToAsk))) {
         this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
         return { [fixture.goal.needs]: reactions.registerFork, [grille.needs]: reactions.registerLodestone }[item] ?? reactions.registerReturn;
       }
-      const [id, dialogue] = Object.entries(conversations).find(([, { scene }]) => scene === this.location);
+      const id = this.location === fixture.goal.room ? 'core.ship-talk' : this.forkToAsk ? 'cabinet.register-lend-talk' : 'cabinet.register-talk';
+      const dialogue = conversations[id];
       this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
       const known = { forkNeeded: this.forkNeeded, liftInspected: this.liftInspected && !this.liftReady, listClosed: this.listClosed };
       const { questions } = dialogue.nodes;
@@ -546,7 +553,9 @@ export default {
       if (!this.conversation) return;
       const { effect, dialogue } = this.conversation;
       this.conversation = null;
-      if (effect === 'search' && dialogue.scene === this.location) this.session.store.search();
+      if (dialogue.scene !== this.location) return;
+      if (effect === 'search') this.session.store.search();
+      if (effect === 'lend') this.session.store.playBeat(fixture.lowerDeck.beats.lend);
     },
     /** Continue an example from its own preview key. A missing or unreadable entry starts afresh. */
     resumeEncounter() {

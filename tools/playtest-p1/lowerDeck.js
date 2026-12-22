@@ -16,12 +16,15 @@ export const placeOf = (save, upper) => save.location ?? (upper ? upperCorridor 
 
 /** Has the thing happened that a beat talks about? A beat without `after` is always possible. */
 export function possible(save, rooms, { after = {} }) {
-  const { search, found, unfound, used, sound, sender } = after;
+  const { search, found, unfound, used, sound, sender, inspected, uninspected, heard, unheard } = after;
+  const { story } = save;
   const has = ([room, item]) => Boolean(save.found[room]?.includes(item));
   return (!search || allItemsFound(rooms[search], save.found[search] ?? []))
     && (!found || has(found)) && (!unfound || !has(unfound))
     && (!used || Boolean(save.used[used[0]]?.includes(used[1])))
-    && (!sound || Boolean(save.announced)) && (!sender || Boolean(save.circuit?.result));
+    && (!sound || Boolean(save.announced)) && (!sender || Boolean(save.circuit?.result))
+    && (!inspected || story.inspected.includes(inspected)) && (!uninspected || !story.inspected.includes(uninspected))
+    && (!heard || story.heard.includes(heard)) && (!unheard || !story.heard.includes(unheard));
 }
 
 export function playBeat(save, { events }, rooms, id, replay = false) {
@@ -64,7 +67,7 @@ export function validStory(save, { events }, rooms, spots, upper) {
   const { heard, inspected, playing, quiet = false } = save.story;
   const known = (list, allowed) => Array.isArray(list) && new Set(list).size === list.length && list.every(id => allowed.includes(id));
   return known(heard, Object.keys(events)) && known(inspected, spots) && typeof quiet === 'boolean'
-    && (quiet || heard.every(id => possible(save, rooms, { after: { ...events[id].after, unfound: undefined } })))
+    && (quiet || heard.every(id => possible(save, rooms, { after: { ...events[id].after, unfound: undefined, uninspected: undefined } })))
     && (playing === null || (Object.hasOwn(events, playing?.id) && possible(save, rooms, events[playing.id])
       && Number.isInteger(playing.line) && playing.line >= 0 && playing.line < events[playing.id].lines.length
       && events[playing.id].room === placeOf(save, upper)));

@@ -45,6 +45,11 @@
       "clue": "There are some odd instruments in the Cabinet.",
       "solution": "Go to the Cabinet of Curiosities and find everything on Register’s list. Then you can borrow the tuning fork."
     },
+    "askFork": {
+      "suggestion": "Placeholder",
+      "clue": "Placeholder",
+      "solution": "Placeholder"
+    },
     "carry": {
       "suggestion": "The ship needs a reference note.",
       "clue": "The tuning fork fits the sound console in the Core.",
@@ -126,6 +131,11 @@
       "suggestion": "Uns fehlt ein sauberer Ton.",
       "clue": "Im Kabinett liegen ein paar seltsame Instrumente.",
       "solution": "Geh ins Kuriositätenkabinett und finde alles auf Registers Liste. Dann kannst du dir die Stimmgabel ausleihen."
+    },
+    "askFork": {
+      "suggestion": "Die Stimmgabel haben wir doch vorhin schon gesehen.",
+      "clue": "Register hat sie bestimmt längst einsortiert.",
+      "solution": "Geh ins Kuriositätenkabinett, sprich mit Register und frag nach der Stimmgabel."
     },
     "carry": {
       "suggestion": "Das Schiff braucht einen Vergleichston.",

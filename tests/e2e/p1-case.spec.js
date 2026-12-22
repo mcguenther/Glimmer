@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { fixture, searchReward } from './playthroughRoute.js';
-import { cabinetFinds, openList, toolCase, clickItem, start, enter, leave } from './p1Helpers.js';
+import { learnAboutFork, cabinetFinds, openList, toolCase, clickItem, start, enter, leave } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -21,6 +21,8 @@ test('Register’s loans wait in the scene and fly into the actual case only aft
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/');
   await start(page, 'Start fresh');
+  await learnAboutFork(page);
+  await leave(page);
   await enter(page, 'Cabinet of Curiosities', 'cabinet.first-visit');
   await openList(page);
   for (const id of cabinetFinds) await clickItem(page, id);

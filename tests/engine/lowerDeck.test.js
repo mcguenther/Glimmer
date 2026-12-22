@@ -7,6 +7,8 @@ const { goal, echo, lowerDeck, tuning } = fixture;
 const [grille, panel] = lowerDeck.lift.fixtures;
 const resume = store => restore(fixture, 'rev', snapshot(store, 'rev', 'de')).store;
 const carried = store => store.state.save.inventory.map(({ id }) => id);
+const { early, lend } = lowerDeck.beats;
+const heard = (store, id) => store.state.save.story.heard.includes(id);
 const beat = store => store.state.save.story.playing?.id ?? null;
 
 /** Every action is followed by a reload, so each state in between has to survive one. */
@@ -37,15 +39,28 @@ class Player {
 const parts = {
   borrow(player) {
     player.enter(echo.room, 'cabinet.first-visit');
-    player.search(echo.room, 'cabinet.catalogue-complete');
+    // Nobody asks for the fork before the console has shown that it is needed.
+    const known = player.store.state.save.story.inspected.includes(goal.interaction);
+    player.search(echo.room, known ? 'cabinet.catalogue-complete' : early);
+    expect(carried(player.store)).toEqual(known ? [goal.needs, grille.needs] : [grille.needs]);
     player.leave();
   },
   clear(player) {
     player.enter(goal.room, 'core.first-visit');
     player.search(goal.room, 'core.console-cleared');
+    player.store.inspect(goal.room, goal.interaction);
+    player.store = resume(player.store);
     player.leave();
   },
   tune(player) {
+    if (!carried(player.store).includes(goal.needs)) {
+      player.enter(echo.room, 'cabinet.return');
+      expect(player.store.playBeat(lend)).toBe(true);
+      player.hear(lend);
+      expect(carried(player.store)).toContain(goal.needs);
+      expect(player.store.playBeat(lend)).toBe(false);
+      player.leave();
+    }
     player.enter(goal.room);
     expect(player.store.useInteraction(goal.room, { id: goal.interaction }, goal.needs)).toBe(true);
     player.hear('core.insert-fork');
@@ -78,7 +93,7 @@ describe('the lower deck', () => {
     expect(player.store.markFound(echo.room, { id: echo.item })).toBe(true);
     player.hear('cabinet.echo-key');
     player.leave();
-    player.enter(echo.room, 'cabinet.return');
+    player.enter(echo.room, ...(heard(player.store, 'cabinet.return') ? [] : ['cabinet.return']));
     player.leave();
     player.enter(goal.room, 'core.return-tuned');
     player.leave();
@@ -88,6 +103,7 @@ describe('the lower deck', () => {
 
   it('lends each item once, exactly when its line is over', () => {
     const player = new Player();
+    parts.clear(player);
     player.enter(echo.room, 'cabinet.first-visit');
     expect(player.store.search()).toBe(true);
     for (const item of player.store.rooms[echo.room].items) player.store.markFound(echo.room, item);
@@ -107,6 +123,23 @@ describe('the lower deck', () => {
     expect(player.store.playBeat('cabinet.catalogue-complete', true)).toBe(true);
     finishBeat(player.store);
     expect(carried(player.store)).toEqual(lent);
+  });
+
+  it('lends the fork later only on request, and only once the console has been inspected', () => {
+    const player = new Player();
+    parts.borrow(player);
+    player.enter(echo.room, 'cabinet.return');
+    expect(player.store.playBeat(lend)).toBe(false);
+    player.leave();
+    parts.clear(player);
+    expect(player.store.playBeat('cabinet.catalogue-complete')).toBe(false);
+    player.enter(echo.room);
+    expect(player.store.playBeat(lend)).toBe(true);
+    // Leaving in the middle of the line keeps the request open instead of losing the fork.
+    player.store = resume(player.store);
+    expect(carried(player.store)).toEqual([grille.needs]);
+    player.hear(lend);
+    expect(carried(player.store).sort()).toEqual([grille.needs, goal.needs].sort());
   });
 
   it('keeps every item after a wrong use and needs no inspection first', () => {
@@ -135,6 +168,7 @@ describe('the lower deck', () => {
     reject(data => { data.save.used = { [lowerDeck.lift.place]: [panel.id] }; });
     reject(data => { data.upper = true; });
     reject(data => data.save.story.heard.push('cabinet.catalogue-complete'));
+    reject(data => data.save.story.heard.push(lend));
     reject(data => { data.save.story.playing = { id: 'lift.unlock-lift', line: 0 }; });
     reject(data => { data.save.inventory.push({ room: echo.room, id: 'monocle' }); });
   });

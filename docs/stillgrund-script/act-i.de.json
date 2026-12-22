@@ -172,6 +172,26 @@
       "speaker": "register",
       "text": "Einverstanden. Ich vermerke die Stimmgabel und den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebenen Inventarnummern darauf."
     },
+    "stillgrund.cabinet.register-magnet-loan": {
+      "speaker": "register",
+      "text": "Einverstanden. Ich vermerke den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebene Inventarnummer darauf."
+    },
+    "stillgrund.cabinet.register-more": {
+      "speaker": "register",
+      "text": "Kann ich dir noch mit etwas weiterhelfen?"
+    },
+    "stillgrund.cabinet.choice.borrow-fork": {
+      "speaker": "visitor",
+      "text": "Können wir uns die Stimmgabel ausleihen, die wir vorhin gefunden haben?"
+    },
+    "stillgrund.cabinet.register-fork-found": {
+      "speaker": "register",
+      "text": "Die silberne? Natürlich, die gehört ohnehin in den Kern. Einen Moment, ich habe sie gerade erst einsortiert."
+    },
+    "stillgrund.cabinet.register-fork-lent": {
+      "speaker": "register",
+      "text": "So, hier bitte. Ich vermerke sie als ausgeliehen."
+    },
     "stillgrund.cabinet.register-return": {
       "speaker": "register",
       "text": "Alles am richtigen Platz. Jetzt muss ich nur noch eine Rubrik für Gegenstände finden, deren Zweck niemand kennt."
@@ -697,7 +717,7 @@
         },
         {
           "id": "catalogue-complete",
-          "trigger": "search stillgrund.cabinet.catalogue completed",
+          "trigger": "search stillgrund.cabinet.catalogue completed, console in the Core already inspected",
           "lines": [
             "stillgrund.cabinet.register-complete",
             "stillgrund.cabinet.pip-fork-request",
@@ -707,7 +727,7 @@
             "stillgrund.cabinet.pip-magnet-request",
             "stillgrund.cabinet.register-loans"
           ],
-          "effect": "After catalogue search, Register explicitly hands over the loaned tools during dialogue, once per item. Other found objects are filed by Register. Persist removal patches and loans; do not require inspecting the Core or lift first.",
+          "effect": "After catalogue search, Register explicitly hands over the loaned tools during dialogue, once per item. Other found objects are filed by Register. Persist removal patches and loans; the fork is only requested once the console has shown that it is needed; the lift need not be inspected first.",
           "itemGrants": [
             {
               "itemId": "tuning-fork",
@@ -723,6 +743,42 @@
             }
           ],
           "note": "Proposed event annotations only (#20). The item grant belongs to this dialogue event, not also to search completion; one acquisition per physical item. Reuse acquisition animation with NPC origin if possible, otherwise existing fallback. Grant independent of animation execution and safe on replay/reload."
+        },
+        {
+          "id": "catalogue-complete-early",
+          "trigger": "search stillgrund.cabinet.catalogue completed, console in the Core not inspected yet",
+          "lines": [
+            "stillgrund.cabinet.register-complete",
+            "stillgrund.cabinet.pip-loans",
+            "stillgrund.cabinet.register-no-monocle",
+            "stillgrund.cabinet.pip-magnet-request",
+            "stillgrund.cabinet.register-magnet-loan"
+          ],
+          "effect": "Nobody knows yet that the fork is needed, so nobody asks for it. Register files it and lends only the lodestone. Later the player asks for the fork in register-lend-talk.",
+          "itemGrants": [
+            {
+              "itemId": "lodestone",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.register-magnet-loan",
+              "mode": "dialogue-handover"
+            }
+          ]
+        },
+        {
+          "id": "lend-fork",
+          "trigger": "reply borrow-fork chosen in register-lend-talk",
+          "lines": [
+            "stillgrund.cabinet.register-fork-lent"
+          ],
+          "effect": "Register hands over the fork once.",
+          "itemGrants": [
+            {
+              "itemId": "tuning-fork",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.register-fork-lent",
+              "mode": "dialogue-handover"
+            }
+          ]
         },
         {
           "id": "return",
@@ -890,6 +946,35 @@
             }
           },
           "note": "Before search completion only. Leave via ordinary scene navigation/cancel. Questions and joke are optional loops; direct list inspection can start search without dialogue. Once complete use return/item-show lines instead of offering search again."
+        },
+        {
+          "id": "stillgrund.cabinet.register-lend-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "line": "stillgrund.cabinet.register-more",
+              "choices": [
+                {
+                  "id": "borrow-fork",
+                  "line": "stillgrund.cabinet.choice.borrow-fork",
+                  "response": [
+                    "stillgrund.cabinet.register-fork-found"
+                  ],
+                  "next": null,
+                  "effect": "Play lend-fork"
+                },
+                {
+                  "id": "curiosity",
+                  "line": "stillgrund.cabinet.choice.curiosity",
+                  "response": [
+                    "stillgrund.cabinet.register-curiosity"
+                  ],
+                  "next": "questions"
+                }
+              ]
+            }
+          },
+          "note": "Only after catalogue-complete-early, once the console in the Core has been inspected and until the fork is lent. Leave via the end button."
         }
       ]
     },

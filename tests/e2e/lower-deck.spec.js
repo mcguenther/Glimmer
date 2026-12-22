@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { finishStory } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
-import { borrowTools, clickItem, coreFinds, enter, leave, repairLift, selectFork, spoken, start, story, takeItem, clickSpot, consoleBox, startSearch } from './p1Helpers.js';
+import { askForFork, borrowLodestone, learnAboutFork, clickItem, coreFinds, enter, leave, repairLift, selectFork, spoken, start, story, takeItem, clickSpot, consoleBox, startSearch } from './p1Helpers.js';
 
 /** Issue 28: Register's loans, the lift repair and the sound, in either order. */
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -22,7 +22,7 @@ test('the lift before the sound: wrong items change nothing, every step survives
   test.slow();
   await page.goto('/');
   await start(page, 'Start fresh');
-  await borrowTools(page);
+  await borrowLodestone(page);
   await leave(page);
   await page.locator('.lift').click();
   // Reload in the middle of the first inspection.
@@ -37,25 +37,23 @@ test('the lift before the sound: wrong items change nothing, every step survives
   // The panel without a key, then the wrong tool at both places.
   await spot(page, 'lift-panel').click();
   await say(page, story.liftLocked);
-  for (const [item, place, reply] of [['tuning-fork', 'lift-grille', story.wrongGrille], ['lodestone', 'lift-panel', story.wrongPanel]]) {
-    await takeItem(page, item);
-    await spot(page, place).click();
-    await say(page, reply);
-    await expect(count(page)).toHaveText('2');
-  }
+  await takeItem(page, 'lodestone');
+  await spot(page, 'lift-panel').click();
+  await say(page, story.wrongPanel);
+  await expect(count(page)).toHaveText('1');
   await takeItem(page, 'lodestone');
   await spot(page, 'lift-grille').click();
   await finishStory(page, 'lift.retrieve-key');
-  await expect(count(page)).toHaveText('3');
+  await expect(count(page)).toHaveText('2');
   await expect(page.locator('.objective')).toHaveText(fixture.ui.en.liftKey);
   await page.screenshot({ path: testInfo.outputPath('lift-key.png') });
   await resume(page);
   await page.locator('.lift').click();
-  await expect(count(page)).toHaveText('3');
+  await expect(count(page)).toHaveText('2');
   await takeItem(page, 'lift-service-key');
   await spot(page, 'lift-panel').click();
   await finishStory(page, 'lift.unlock-lift');
-  await expect(count(page)).toHaveText('2');
+  await expect(count(page)).toHaveText('1');
   await expect(page.locator('.lift-status')).toHaveText('Ready');
   await page.screenshot({ path: testInfo.outputPath('lift-ready.png') });
   await page.locator('.step-back').click();
@@ -72,10 +70,13 @@ test('the lift before the sound: wrong items change nothing, every step survives
   await expect(page.locator('.scene-dialogue')).toHaveCount(0);
 
   // The sound is still there to be tuned, by hand.
-  await enter(page, 'The Core', 'core.first-visit');
-  await startSearch(page);
-  for (const id of coreFinds) await clickItem(page, id);
-  await finishStory(page, 'core.console-cleared');
+  await learnAboutFork(page);
+  await leave(page);
+  await enter(page, 'Cabinet of Curiosities', 'cabinet.return');
+  await askForFork(page);
+  await expect(count(page)).toHaveText('2');
+  await leave(page);
+  await enter(page, 'The Core');
   await selectFork(page);
   await clickSpot(page, consoleBox);
   await finishStory(page, 'core.insert-fork');
@@ -87,6 +88,44 @@ test('the lift before the sound: wrong items change nothing, every step survives
   await leave(page);
   await expect(page.locator('.ship-objectives .complete')).toHaveCount(1);
   await expect(page.locator('.ship-objectives')).toContainText('transmitter');
+});
+
+test('Cabinet first: nobody mentions the fork until the console needs it, then Register lends it on request', async ({ page }, testInfo) => {
+  test.slow();
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  await borrowLodestone(page);
+  await expect(page.locator('.objective')).toHaveText(fixture.ui.en.intro);
+  // Register has nothing to offer yet, so a click brings a single remark instead of a conversation.
+  await page.locator('.talk-place').click();
+  await expect(page.locator('.glimmer-subs')).toContainText(spoken(story.registerReturn));
+  await expect(page.locator('.choices')).toHaveCount(0);
+  await leave(page);
+  await learnAboutFork(page);
+  await expect(page.locator('.objective')).toHaveText(fixture.ui.en.askFork);
+  await leave(page);
+  await expect(page.locator('.objective')).toHaveText(fixture.ui.en.askFork);
+  await enter(page, 'Cabinet of Curiosities', 'cabinet.return');
+
+  // Leaving the conversation without asking changes nothing.
+  await page.locator('.talk-place').click();
+  await expect(page.locator('.choices button:not(.farewell)')).toHaveCount(2);
+  await page.screenshot({ path: testInfo.outputPath('ask-fork.png') });
+  await page.locator('.farewell').click();
+  await expect(count(page)).toHaveText('1');
+  // A reload between the reply and the handover keeps the request open.
+  await page.locator('.talk-place').click();
+  await page.locator('.choices button').first().click();
+  await line(page, 'stillgrund.cabinet.register-fork-found').click();
+  await expect(line(page, 'stillgrund.cabinet.register-fork-lent')).toBeVisible();
+  await resume(page);
+  await finishStory(page, 'cabinet.lend-fork');
+  await expect(count(page)).toHaveText('2');
+  await expect(page.locator('.objective')).toHaveText(fixture.ui.en.returnWith);
+  await page.locator('.talk-place').click();
+  await expect(page.locator('.choices')).toHaveCount(0);
+  await resume(page);
+  await expect(count(page)).toHaveText('2');
 });
 
 test('Register and the ship answer questions, and neither talk is needed', async ({ page }) => {
@@ -135,7 +174,7 @@ test.describe('landscape touch in German', () => {
     }
     await page.keyboard.press('Escape');
     await page.locator('.step-back').tap();
-    await borrowTools(page, 'Kuriositätenkabinett');
+    await borrowLodestone(page, 'Kuriositätenkabinett');
     await page.screenshot({ path: testInfo.outputPath('cabinet-de.png') });
     await leave(page);
     await page.locator('.lift').tap();
@@ -151,5 +190,19 @@ test.describe('landscape touch in German', () => {
     await page.locator('.lift').tap();
     await finishStory(page, 'upper.arrival', 'tap');
     await expect(page.locator('.passage')).toHaveClass(/\bupper\b/);
+    await page.locator('.lift').tap();
+    await learnAboutFork(page, 'Der Kern', 'de');
+    await leave(page);
+    await page.screenshot({ path: testInfo.outputPath('objective-ask-fork-de.png') });
+    await page.locator('.pip-help').tap();
+    await expect(advice).toContainText(spoken(fixture.dialogue.refs.guidance.askFork[0], 'de'));
+    await page.keyboard.press('Escape');
+    await enter(page, 'Kuriositätenkabinett');
+    await finishStory(page, 'cabinet.return', 'tap');
+    await page.locator('.talk-place').tap();
+    await expect(page.locator('.choices button').first()).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('ask-fork-de.png') });
+    await page.locator('.farewell').tap();
+    await askForFork(page, 'tap');
   });
 });
