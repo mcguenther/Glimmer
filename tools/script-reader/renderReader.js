@@ -38,7 +38,8 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
     if (!template) throw new Error(`Unknown dialogue trigger "${trigger.event}" at ${trigger.source}`);
     const description = interpolate(local(template), {
       target: piece(spots, trigger.interaction),
-      item: items[trigger.item],
+      item: items[trigger.itemId ?? trigger.item],
+      giver: reader.cast[trigger.sourceSpeakerId]?.name[lang],
       stage: piece(stages, trigger.key ?? trigger.topic),
       level: helpLevels[trigger.level] && local(helpLevels[trigger.level]),
       hint: piece(hintTargets, trigger.target),
@@ -51,6 +52,7 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
     const { repeated, extra, parameters = {} } = options;
     const speaker = reader.cast[line.speaker].name[lang];
     const triggerList = line.triggers.map(trigger => `<li>${escape(triggerText(trigger))}</li>`).join('');
+    const handovers = line.triggers.filter(trigger => trigger.event === 'dialogue-handover');
     const sources = [...new Set(line.triggers.map(trigger => trigger.source))];
     const changed = changedLanguages.get(line.id) ?? [];
     const edited = changed.map(language => language.toUpperCase()).join(', ');
@@ -75,6 +77,7 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
             <dt>${ui.source}</dt><dd><code>${escape(line.source[lang])}</code></dd>
             <dt>${ui.triggerSource}</dt>
             <dd>${sources.map(source => `<code>${escape(source)}</code>`).join('')}</dd>
+            ${handovers.map(({ eventId }) => `<dt>${ui.handoverEvent}</dt><dd><code>${escape(eventId)}</code></dd>`).join('')}
           </dl>
         </details>
         <details class="editor" hidden>

@@ -131,6 +131,8 @@ export default {
       } });
     },
     introduce(key = this.playtest.objective) {
+      const { example } = this.playtest;
+      if (example?.handoverId && example.scene === this.view.room.id) return;
       const state = this.view.store.state;
       const line = this.dialogue.entry[key];
       if (!line || state.entries.includes(key)) return;

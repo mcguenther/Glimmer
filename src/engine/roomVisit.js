@@ -48,7 +48,7 @@ export function findRoomItem(state, rooms, roomId, itemId) {
     ? (allItemsFound(room, nextFound) ? room.items : [])
     : [item];
   const known = new Set([...state.inventory, ...state.consumed].map(entry => entry.id));
-  const grants = rewards.filter(entry => entry.inventory && !known.has(entry.id))
+  const grants = rewards.filter(entry => entry.inventory && entry.inventorySource !== 'dialogue' && !known.has(entry.id))
     .map(entry => ({ room: roomId, id: entry.id }));
   return {
     ...state,
@@ -56,6 +56,23 @@ export function findRoomItem(state, rooms, roomId, itemId) {
     found: { ...state.found, [roomId]: nextFound },
     inventory: grants.length ? [...state.inventory, ...grants] : state.inventory,
   };
+}
+
+/** An authored handover belongs to one room and may require its base search to be complete. */
+export function handoverAvailable(state, rooms, handover) {
+  if (!handover || state.location !== handover.room) return false;
+  const room = rooms[handover.room];
+  const item = room?.items.find(entry => entry.id === handover.itemId) ?? room?.handoverItem;
+  return Boolean(item?.inventory && item.id === handover.itemId && item.inventorySource === 'dialogue')
+    && (!handover.searchRequired || allItemsFound(room, state.found[handover.room]));
+}
+
+/** Commit the handover when its line finishes. A spent physical item also counts as received. */
+export function giveDialogueItem(state, rooms, handover, lineId) {
+  if (!handoverAvailable(state, rooms, handover) || handover.afterLineId !== lineId) return state;
+  const { room, itemId } = handover;
+  if ([...state.inventory, ...state.consumed].some(entry => entry.id === itemId)) return state;
+  return { ...state, inventory: [...state.inventory, { room, id: itemId }] };
 }
 
 /** The renderer and the action guard share the same search prerequisite. */

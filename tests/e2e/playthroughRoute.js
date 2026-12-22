@@ -105,7 +105,7 @@ export async function collectPlaythroughEvents(page) {
 
 export const readPlaythroughEvents = page => page.evaluate(() => window.playthroughEvents);
 
-async function clickItem(page, room, id) {
+export async function clickItem(page, room, id, touch = false) {
   const { bbox } = [...rooms[room].items, rooms[room].echoItem].find(item => item?.id === id);
   const path = `/missions/${fixture.mission.id}/rooms/${room}/items/${id}/mask.png`;
   const position = await page.evaluate(async ({ path, bbox }) => {
@@ -126,7 +126,10 @@ async function clickItem(page, room, id) {
   }, { path, bbox });
 
   const box = await page.locator('.glimmer-scene').boundingBox();
-  await page.mouse.click(box.x + box.width * position[0], box.y + box.height * position[1]);
+  const x = box.x + box.width * position[0];
+  const y = box.y + box.height * position[1];
+  if (touch) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
   await expect(page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`)).toHaveClass(/\bon\b/);
 }
 

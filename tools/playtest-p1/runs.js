@@ -13,14 +13,24 @@ function install(store, { room, interaction, needs }) {
 }
 
 /** Prepare in a detached session. A failed action never replaces the current run. */
-export function checkpoint(fixture, step, compact = step !== 'upper') {
+export function checkpoint(fixture, step, compact = step !== 'upper', handoverId = null) {
   const { goal, tuning, transfer } = fixture;
   const rooms = { ...fixture.rooms };
   if (compact) {
     const source = rooms[transfer.source];
     rooms[source.id] = { ...source, items: source.items.slice(0, 3) };
   }
-  const store = createRoomSession(rooms, fixture);
+  const handover = handoverId ? fixture.dialogue.handovers[handoverId] : null;
+  if (handover) {
+    const room = rooms[handover.room];
+    const item = room.items.find(item => item.id === handover.itemId);
+    requireStep(item, 'handover item');
+    const handoverItem = { ...item, inventorySource: 'dialogue' };
+    rooms[room.id] = handover.searchRequired
+      ? { ...room, items: room.items.map(entry => entry === item ? handoverItem : entry) }
+      : { ...room, items: room.items.filter(entry => entry !== item), handoverItem };
+  }
+  const store = createRoomSession(rooms, { ...fixture, handovers: handover ? { [handoverId]: handover } : {} });
   const visit = store.visit;
   store.visit = (id) => {
     const arrival = store.state.save.arrival;
@@ -83,23 +93,33 @@ export function snapshot(store, revision, lang, conversations = {}) {
 }
 
 /** Rebuild via legal finds and use. Reject contradictory inventories, locks or outcomes. */
-export function restore(fixture, revision, raw) {
+export function restore(fixture, revision, raw, handoverId = null) {
   const data = JSON.parse(raw);
   requireStep(data.version === 1 && data.revision === revision && ['en', 'de'].includes(data.lang), 'version');
   const { save } = data;
   requireStep(typeof data.compact === 'boolean' && typeof data.upper === 'boolean', 'variant');
-  const store = checkpoint(fixture, save.arrival ? 'arrival' : 'start', data.compact);
+  const store = checkpoint(fixture, save.arrival ? 'arrival' : 'start', data.compact, handoverId);
+  const handover = handoverId ? fixture.dialogue.handovers[handoverId] : null;
+  const received = handover && [...save.inventory, ...save.consumed].some(entry => entry.id === handover.itemId);
+  const hasHandover = room => received && handover.room === room;
+  function replayHandover(room) {
+    if (hasHandover(room)) requireStep(store.completeHandover(handover.eventId, handover.afterLineId), 'handover');
+  }
   if (save.arrival) replayArrival(store, save.arrival);
   const { transfer, circuit } = fixture;
-  for (const [room, ids] of Object.entries(save.found)) {
+  const foundRooms = new Set(Object.keys(save.found));
+  if (received) foundRooms.add(handover.room);
+  for (const room of foundRooms) {
     if (room === circuit.room || room === transfer.source || room === transfer.room) continue;
+    const ids = save.found[room] ?? [];
     requireStep(Array.isArray(ids) && store.visit(room), 'room');
-    if (!store.state.save.searching) requireStep(store.search(), 'search');
+    if (ids.length && !store.state.save.searching) requireStep(store.search(), 'search');
     for (const id of ids) {
       // The response can only be collected after the installed console has been tuned.
       if (room === fixture.echo.room && id === fixture.echo.item) continue;
       requireStep(store.markFound(room, { id }), 'find');
     }
+    replayHandover(room);
     store.leave();
     if (store.state.save.location) store.leave();
   }
@@ -120,10 +140,11 @@ export function restore(fixture, revision, raw) {
   store.state.upper = data.upper;
   for (const id of [transfer.source, transfer.room]) {
     const used = id === transfer.room && save.used[id]?.includes(transfer.interaction);
-    if (!used && !save.found[id]) continue;
+    if (!used && !save.found[id] && !hasHandover(id)) continue;
     requireStep(store.visit(id), 'upper room');
     if (used) install(store, transfer);
     for (const found of save.found[id] ?? []) requireStep(store.markFound(id, { id: found }), 'upper find');
+    replayHandover(id);
     store.leave();
   }
   if (save.consumed.some(part => part.by === fixture.recipe.output)) {
@@ -144,7 +165,10 @@ export function restore(fixture, revision, raw) {
   if (save.arrival?.phase === 'settled' && save.arrival.inside) {
     requireStep(!data.upper && store.arrival({ type: 'return' }), 'arrival return');
   }
-  requireStep(JSON.stringify(store.state.save) === JSON.stringify(save), 'inconsistent save');
+  // Room visits can be reconstructed in a different order. The order of IDs within each room still matters.
+  const roomOrder = entries => Object.fromEntries(Object.keys(entries).sort().map(key => [key, entries[key]]));
+  const comparable = state => JSON.stringify({ ...state, found: roomOrder(state.found), used: roomOrder(state.used) });
+  requireStep(comparable(store.state.save) === comparable(save), 'inconsistent save');
   const known = new Set([...Object.keys(fixture.dialogue.refs.entry), 'sent']);
   requireStep(Array.isArray(data.entries) && data.entries.every(key => known.has(key)), 'entries');
   store.state.entries = [...new Set(data.entries)];

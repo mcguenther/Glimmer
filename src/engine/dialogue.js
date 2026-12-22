@@ -23,6 +23,7 @@ export function freezeDialogue(value) {
  * spoken, or nothing (an end). A line is inline text per language (`{ en, de }`) or a reference to
  * an existing mission line (`{ lineId }`); `speaker` may be set on the dialogue, a node or a response.
  * `anchors` maps a speaker to a named place in the scene. A missing place means no anchor.
+ * A line or response may carry a `handoverId`. Explicit `next: null` closes a terminal node.
  *
  * A chosen reply is used up unless it is marked `repeat`. A `null` destination ends the conversation.
  * The player can always leave; the caller adds that option after the remaining replies.
@@ -34,9 +35,11 @@ const key = (node, index) => `${node}:${index}`;
 
 /** The state of a conversation, fresh or continued from `saved` (see `savedDialogue`). */
 export function startDialogue(dialogue, saved = null) {
-  const node = dialogue.nodes[saved?.node] ? saved.node : dialogue.start;
+  const node = Object.hasOwn(dialogue.nodes, saved?.node) ? saved.node : dialogue.start;
   const used = Array.isArray(saved?.used) ? saved.used.filter((entry) => typeof entry === 'string') : [];
-  return { node, reply: null, used: [...new Set(used)] };
+  const resume = Number.isInteger(saved?.reply) ? dialogue.nodes[node]?.choices?.[saved.reply] : null;
+  const reply = resume?.response?.handoverId && (resume.repeat || used.includes(key(node, saved.reply))) ? saved.reply : null;
+  return { node, reply, used: [...new Set(used)] };
 }
 
 function current(dialogue, state) {
@@ -60,7 +63,8 @@ export function chooseReply(dialogue, state, index) {
 
 /** A selected farewell can have a spoken response before closing. */
 export function closesAfterLine(dialogue, state) {
-  return current(dialogue, state)?.choices?.[state.reply]?.next === null;
+  const node = current(dialogue, state);
+  return state.reply !== null ? node?.choices?.[state.reply]?.next === null : !node?.choices?.length && node?.next === null;
 }
 
 /** True when the line on screen leads on by itself once it has been spoken. */
@@ -89,6 +93,7 @@ export function dialogueStep(dialogue, state) {
   return {
     reply,
     end: !node.choices?.length && !node.next,
+    handoverId: said.handoverId,
     line: { speaker, lineId: said.lineId ?? null, text: said.lineId ? null : said, anchor: dialogue.anchors?.[speaker] ?? null },
   };
 }
@@ -100,13 +105,17 @@ export function dialogueStep(dialogue, state) {
 export function greetingStep(dialogue, saved) {
   if (!saved || !dialogue.again) return null;
   const state = startDialogue(dialogue, saved);
-  if (!dialogue.nodes[state.node] || continuesAfterLine(dialogue, state)) return null;
+  if (!dialogue.nodes[state.node] || continuesAfterLine(dialogue, state) || closesAfterLine(dialogue, state)) return null;
   const speaker = dialogue.again.speaker ?? dialogue.speaker;
   return { reply: null, end: false, greeting: true, line: { speaker, lineId: dialogue.again.lineId ?? null, text: dialogue.again.lineId ? null : dialogue.again, anchor: dialogue.anchors?.[speaker] ?? null } };
 }
 
 /** What to remember between visits: where the conversation stands and which replies are used up. */
 export function savedDialogue(dialogue, state) {
+  if (state.reply !== null && dialogueStep(dialogue, state)?.handoverId) {
+    // Keep an interrupted handover answer pending until its item grant can commit.
+    return { node: state.node, used: [...state.used], reply: state.reply };
+  }
   // A chosen reply already counts: the next visit continues after its response.
   return { node: state.reply !== null ? finishLine(dialogue, state).node : state.node, used: [...state.used] };
 }

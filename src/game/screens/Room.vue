@@ -17,8 +17,8 @@
       @pointerdown="pointerType = $event.pointerType" @click="onSceneClick">
       <img ref="background" :src="alternate || sceneSmall" :srcset="alternate ? null : `${sceneSmall} 1376w, ${sceneLarge} 2752w`" :sizes="`${layout.imgW ?? layout.sceneW}px`" :alt="roomName"
         class="absolute inset-0 h-full w-full select-none" draggable="false" />
-      <img v-for="it in room.items" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
-        class="glimmer-patch pointer-events-none absolute" :class="{ on: isFound(it.id) }" :style="boxStyle(it.patch)" />
+      <img v-for="it in patchItems" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
+        class="glimmer-patch pointer-events-none absolute" :class="{ on: isFound(it.id) || it.id === receivedHandoverItem }" :style="boxStyle(it.patch)" />
       <div v-if="room.resonance && !isFound(room.resonance.id)" class="echo-light pointer-events-none absolute"
         :style="boxStyle(room.resonance.bbox)" aria-hidden="true"></div>
       <div v-for="spot in room.covered" :key="spot.id" class="glimmer-shutter pointer-events-none absolute"
@@ -208,6 +208,13 @@ export default {
     },
     found() { return this.store.found(this.room.id); },
     used() { return this.store.used(this.room.id); },
+    patchItems() { return this.room.handoverItem ? [...this.room.items, this.room.handoverItem] : this.room.items; },
+    receivedHandoverItem() {
+      const item = this.room.handoverItem;
+      if (!item) return null;
+      const { inventory, consumed } = this.store.state.save;
+      return [...inventory, ...consumed].some(entry => entry.id === item.id && entry.room === this.room.id) ? item.id : null;
+    },
     installed() {
       return this.litSpots.flatMap(spot => {
         const part = this.store.state.save.consumed.find(entry => entry.by === this.room.id && entry.id === spot.needs);

@@ -42,9 +42,9 @@
       <a href="./" class="encounter-action"><ArrowLeft aria-hidden="true" />{{ talkUi.back }}</a>
       <div class="encounter-title">
         <h1>{{ example.title[lang] }}</h1>
-        <p>{{ talkUi.unvoiced }}</p>
+        <p>{{ example.handoverId ? talkUi.handoverExample : talkUi.unvoiced }}</p>
       </div>
-      <button type="button" class="encounter-action" @click="restart">
+      <button type="button" class="encounter-action" :disabled="example.handoverId && !canReplayHandover" @click="restart">
         <RotateCcw aria-hidden="true" />{{ talkUi.replay }}
       </button>
     </header>
@@ -238,6 +238,13 @@ export default {
     ui() { return fixture.ui[this.lang]; },
     talkUi() { return dialogueUi[this.lang]; },
     example() { return dialogues[this.encounter]; },
+    canReplayHandover() { return this.session.store.canOfferHandover(this.example?.handoverId); },
+    waitingForHandover() {
+      if (!this.canReplayHandover) return false;
+      const { itemId } = fixture.dialogue.handovers[this.example.handoverId];
+      const { inventory, consumed } = this.session.store.state.save;
+      return ![...inventory, ...consumed].some(entry => entry.id === itemId);
+    },
     /** A conversation is open: the tool case, navigation and Pip's hint wait until it ends. */
     conversing() { return Boolean(this.conversation || this.hallLine); },
     /** The door opens once the conversation has reached its open state, and stays open. */
@@ -259,6 +266,7 @@ export default {
       if (this.inVestibule) return this.arrivalUi[this.registered ? 'enter' : this.arrival.phase === 'carry' ? 'carry' : 'search'];
       if (this.arrival?.phase === 'welcome') return this.arrivalUi.sound + ' · ' + this.arrivalUi.transmitter;
       if (this.story && !this.location && this.objective === 'intro') return this.arrivalUi.console;
+      if (this.waitingForHandover) return this.talkUi.talkTo(this.speakerName(this.example.speaker));
       return this.ui[this.objective];
     },
     objective() {
@@ -396,11 +404,21 @@ export default {
     /** Address the example's character; the conversation continues where it was left. */
     converse(id = this.encounter) {
       if (this.conversation || !dialogues[id]) return;
-      this.conversation = { id, dialogue: dialogues[id], key: ++this.conversationKey };
+      const dialogue = dialogues[id];
+      if (dialogue.handoverId && !this.session.store.canOfferHandover(dialogue.handoverId)) return;
+      this.conversation = { id, dialogue, key: ++this.conversationKey };
     },
     progress(id, saved) {
       this.conversations = { ...this.conversations, [id]: saved };
       this.persist();
+    },
+    completeHandover({ eventId, lineId, saved }) {
+      if (this.conversation?.dialogue.handoverId !== eventId) return null;
+      // The store's synchronous save watcher now sees completed dialogue and inventory together.
+      this.conversations = { ...this.conversations, [this.conversation.id]: saved };
+      if (this.session.store.completeHandover(eventId, lineId)) return fixture.dialogue.handovers[eventId];
+      this.persist();
+      return null;
     },
     endConversation() { this.conversation = null; },
     /** Continue an example from its own preview key. A missing or unreadable entry starts afresh. */
@@ -411,7 +429,7 @@ export default {
       if (!raw) return false;
       try {
         const data = JSON.parse(raw);
-        const { store } = restore(fixture, revision, data.run);
+        const { store } = restore(fixture, revision, data.run, this.example.handoverId);
         this.session.store = store;
         this.session.rooms = store.rooms;
         this.conversations = savedConversations(data.conversations);
@@ -421,8 +439,8 @@ export default {
     },
     /** Build the example's run through legal game actions, in memory only. */
     startEncounter(talk) {
-      const { checkpoint: step, scene } = dialogues[this.encounter];
-      const store = checkpoint(fixture, step);
+      const { checkpoint: step, scene, handoverId } = this.example;
+      const store = checkpoint(fixture, step, undefined, handoverId);
       if (scene !== 'hall' && store.state.save.location !== scene && !store.visit(scene)) throw new Error(`${this.encounter}: ${scene}`);
       store.state.settings = this.session.store.state.settings;
       this.runId++;
@@ -436,8 +454,14 @@ export default {
       this.persist();
       if (talk) this.converse();
     },
-    /** A clean start: the example's stored progress is replaced by a fresh run. */
-    restart() { this.startEncounter(true); },
+    restart() {
+      if (!this.example.handoverId) return this.startEncounter(true);
+      if (!this.canReplayHandover) return;
+      this.endConversation();
+      this.conversations = {};
+      this.persist();
+      this.converse();
+    },
     persist() {
       if (recording || !this.playing) return;
       try {
@@ -556,6 +580,7 @@ export default {
 }
 .encounter-action:last-child { justify-self: end; }
 .encounter-action:hover { background: #254852; color: #fff4d8; }
+.encounter-action:disabled { opacity: .5; cursor: default; }
 .encounter-action svg { width: 1.15em; height: 1.15em; flex: none; }
 .encounter-action:focus-visible { outline: 2px solid #ffe2a0; outline-offset: -2px; }
 .speaking-door { cursor: default; }

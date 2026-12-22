@@ -8,6 +8,7 @@ export const labels = {
     inRun: 'Dialog-IDs im Durchlauf', offRun: 'Dialog-IDs außerhalb des Durchlaufs',
     total: 'Dialog-IDs im gesamten Katalog', distinct: 'Jede ID zählt einmal. Wiederholungen bleiben im Skript stehen.',
     details: 'ID und Quelle', lineId: 'Dialog-ID', source: 'Textquelle', triggerSource: 'Auslöser im Code oder in den Daten',
+    handoverEvent: 'Übergabeereignis',
     repeated: 'Wiederholung', alternateLanguage: 'English', revision: 'Revision', worktree: 'mit lokalen Änderungen',
     editMode: 'Dialoge bearbeiten', readingMode: 'Bearbeitung schließen', editText: 'Text bearbeiten',
     editHelp: 'Entwürfe bleiben in diesem Tab. Wechsle zwischen DE und EN, um beide Fassungen zu bearbeiten.',
@@ -51,6 +52,7 @@ export const labels = {
     inRun: 'Dialogue IDs in the run', offRun: 'Dialogue IDs outside the run',
     total: 'Dialogue IDs in the full catalogue', distinct: 'Each ID counts once. Repeated lines remain in the script.',
     details: 'ID and source', lineId: 'Dialogue ID', source: 'Text source', triggerSource: 'Trigger in code or data',
+    handoverEvent: 'Handover event',
     repeated: 'Repeated line', alternateLanguage: 'Deutsch', revision: 'Revision', worktree: 'with local changes',
     editMode: 'Edit dialogue', readingMode: 'Close editing', editText: 'Edit text',
     editHelp: 'Drafts stay in this tab. Switch between DE and EN to edit both versions.',
@@ -144,6 +146,7 @@ export const triggers = {
   'ask-pip': ['Pip fragen: {stage} · {level}', 'Ask Pip: {stage} · {level}'],
   'search-hint-target': ['Pip zeigt auf {hint}', 'Pip points to {hint}'],
   'speaker-example': ['Sprecherbeispiel: {example}', 'Speaker example: {example}'],
+  'dialogue-handover': ['Nach dieser Zeile übergibt {giver}: {item}', 'After this line, {giver} hands over {item}'],
 };
 
 export const stages = {

@@ -348,5 +348,89 @@
         }
       }
     }
+  },
+  "register-handover": {
+    "title": {
+      "de": "Register · Übergabe nach der Suche",
+      "en": "Register · Handover after a search"
+    },
+    "scene": "cabinet",
+    "checkpoint": "start",
+    "speaker": "register",
+    "talk": {
+      "kind": "local"
+    },
+    "farewell": {
+      "de": "Bis später, Register.",
+      "en": "See you later, Register."
+    },
+    "again": {
+      "de": "Die Liste ist vollständig.",
+      "en": "The list is complete."
+    },
+    "start": "loan",
+    "nodes": {
+      "loan": {
+        "line": {
+          "de": "Die Stimmgabel ist jetzt erfasst. Du kannst sie ausleihen.",
+          "en": "The tuning fork is on the list now. You can borrow it.",
+          "itemGrant": {
+            "eventId": "cabinet.fork-loan",
+            "itemId": "tuning-fork",
+            "sourceSpeakerId": "register",
+            "searchRequired": true
+          }
+        },
+        "next": null
+      }
+    }
+  },
+  "ranke-handover": {
+    "title": {
+      "de": "Ranke · Übergabe nach einer Antwort",
+      "en": "Ranke · Handover after a reply"
+    },
+    "scene": "arboretum",
+    "checkpoint": "short",
+    "speaker": "ranke",
+    "talk": {
+      "kind": "local"
+    },
+    "farewell": {
+      "de": "Ich schaue mich noch ein bisschen um.",
+      "en": "I’ll look around a bit more."
+    },
+    "again": {
+      "de": "Kann ich dir noch irgendwie helfen?",
+      "en": "Can I help with anything else?"
+    },
+    "start": "bloom",
+    "nodes": {
+      "bloom": {
+        "line": {
+          "de": "Die Laternenblüte im kleinen Topf leuchtet schon. Brauchst du Licht?",
+          "en": "The lantern bloom in the little pot is already glowing. Do you need some light?"
+        },
+        "choices": [
+          {
+            "label": {
+              "de": "Kann ich mir die Laternenblüte ausleihen?",
+              "en": "May I borrow the lantern bloom?"
+            },
+            "response": {
+              "de": "Klar. Nimm den kleinen Topf mit und stell ihn irgendwo hin, wo du Licht brauchst.",
+              "en": "Of course. Take the little pot and put it wherever you need light.",
+              "itemGrant": {
+                "eventId": "arboretum.bloom-loan",
+                "itemId": "lantern-bloom",
+                "sourceSpeakerId": "ranke",
+                "searchRequired": false
+              }
+            },
+            "next": null
+          }
+        ]
+      }
+    }
   }
 }

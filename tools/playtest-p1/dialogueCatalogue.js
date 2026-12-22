@@ -24,6 +24,7 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
   const issues = [];
   const recordedIds = new Set();
   const lines = Object.create(null);
+  const handovers = Object.create(null);
   const pack = `public/missions/${mission.id}`;
   const refs = {
     entry: {}, guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {},
@@ -201,27 +202,49 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
       return bind(lineId, 'speaker-example', source, details);
     }
 
+    let handoverId;
+    function registerGrant(line, lineId, ...path) {
+      if (!line.itemGrant) return undefined;
+      const source = exampleAt(id, ...path, 'itemGrant');
+      const { eventId, itemId, sourceSpeakerId, searchRequired } = line.itemGrant;
+      if (handoverId || !/^[a-z][a-z0-9.-]*$/.test(eventId ?? '') || Object.hasOwn(handovers, eventId)) {
+        issues.push(`${source}: expected one uniquely named handover per example`);
+        return undefined;
+      }
+      if (!inventory.includes(itemId) || lines[lineId]?.speaker !== sourceSpeakerId
+          || sourceSpeakerId === 'visitor' || typeof searchRequired !== 'boolean') {
+        issues.push(`${source}: invalid inventory item, giver or search prerequisite`);
+        return undefined;
+      }
+      handoverId = eventId;
+      const handover = { eventId, itemId, sourceSpeakerId, searchRequired, room: example.scene, afterLineId: lineId, source };
+      handovers[eventId] = handover;
+      bind(lineId, 'dialogue-handover', source, handover);
+      return eventId;
+    }
+
     const { farewell, ...definition } = example;
     const farewellId = register(farewell, 'visitor', 'farewell', 'farewell');
     const again = { speaker: example.again.speaker, lineId: register(example.again, example.speaker, 'again', 'again') };
     const nodes = Object.fromEntries(Object.entries(example.nodes).map(([name, node]) => {
       const speaker = node.speaker ?? example.speaker;
       const path = ['nodes', name];
-      const line = { speaker: node.line.speaker, lineId: register(node.line, speaker, kebab(name), ...path, 'line') };
+      const linePath = [...path, 'line'];
+      const lineId = register(node.line, speaker, kebab(name), ...linePath);
+      const line = { speaker: node.line.speaker, lineId, handoverId: registerGrant(node.line, lineId, ...linePath) };
       const choices = node.choices?.map((choice, index) => {
         const choicePath = [...path, 'choices', index];
         const suffix = `${kebab(name)}-${index + 1}`;
         const labelId = register(choice.label, 'visitor', `${suffix}-choice`, ...choicePath, 'label');
-        const response = {
-          speaker: choice.response.speaker,
-          lineId: register(choice.response, speaker, `${suffix}-reply`, ...choicePath, 'response'),
-        };
-        return { labelId, response, next: choice.next };
+        const responsePath = [...choicePath, 'response'];
+        const lineId = register(choice.response, speaker, `${suffix}-reply`, ...responsePath);
+        const response = { speaker: choice.response.speaker, lineId, handoverId: registerGrant(choice.response, lineId, ...responsePath) };
+        return { labelId, response, next: choice.next, repeat: choice.repeat };
       });
       return [name, { ...node, line, choices }];
     }));
 
-    return [id, { ...definition, farewellId, again, nodes }];
+    return [id, { ...definition, farewellId, again, nodes, handoverId }];
   }));
 
   for (const [id, { speaker, text }] of Object.entries(arrival.lines)) {
@@ -270,5 +293,5 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
   };
 
   if (issues.length) throw new Error(issues.join('\n'));
-  return freezeDialogue({ lines, refs, examples: compiledExamples, questions });
+  return freezeDialogue({ lines, refs, examples: compiledExamples, questions, handovers });
 }

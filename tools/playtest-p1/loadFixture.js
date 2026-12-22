@@ -148,6 +148,11 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       return readSource(timing).map(word => word.w).join(' ');
     },
   });
+  for (const grant of Object.values(dialogue.handovers)) {
+    if (!rooms[grant.room]?.items.some(item => item.id === grant.itemId && item.inventory)) {
+      throw new Error(`${grant.source}: expected ${grant.itemId} in ${grant.room}'s inventory items`);
+    }
+  }
   rooms[deck].interactions = rooms[deck].interactions.map(spot =>
     spot.id === transfer.interaction ? { ...spot, lineWithout: dialogue.refs.room.dark } : spot);
   const texts = {};

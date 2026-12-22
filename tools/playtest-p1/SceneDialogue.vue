@@ -60,7 +60,7 @@ export default {
     /** Named places in this scene: `{ name: { box: [left, top, width, height] in percent, aim } }`. */
     anchors: { type: Object, default: () => ({}) },
   },
-  emits: ['progress', 'close', 'reply'],
+  emits: ['progress', 'close', 'reply', 'handover'],
   data() {
     return {
       state: this.dialogue ? startDialogue(this.dialogue, this.saved) : null,
@@ -200,10 +200,14 @@ export default {
     },
     /** A spoken (or skipped) line is over: follow on by itself, or offer the remaining replies. */
     lineDone(keepVoice = false) {
+      if (this.paused || document.querySelector('dialog[open]')) return;
+      const { handoverId, line } = this.step;
+      const handover = handoverId ? { eventId: handoverId, lineId: line.lineId } : null;
       // A recording may trail a little after its last word; it fades out under the replies.
       this.silence(keepVoice);
       this.active = Infinity;
-      if (this.lineId || closesAfterLine(this.dialogue, this.state)) {
+      if (this.lineId || (!this.greeting && closesAfterLine(this.dialogue, this.state))) {
+        if (handover) this.setState(finishLine(this.dialogue, this.state), handover);
         this.$emit('close');
         return;
       }
@@ -213,19 +217,19 @@ export default {
         this.showChoices();
       } else if (continuesAfterLine(this.dialogue, this.state)) {
         const before = this.state;
-        this.setState(finishLine(this.dialogue, before));
+        this.setState(finishLine(this.dialogue, before), handover);
         // A reply that loops back to the same question keeps the response on screen and offers the
         // remaining replies at once instead of repeating the question.
         const looped = before.reply !== null && this.state.node === before.node && !continuesAfterLine(this.dialogue, this.state);
         if (looped) this.showChoices();
         else this.speak();
-      } else this.showChoices();
+      } else this.showChoices(handover);
     },
-    showChoices() {
+    showChoices(handover) {
       this.choosing = true;
       this.downsAtChoices = this.downs;
       // The conversation has now been heard: the next visit starts with a short greeting.
-      this.$emit('progress', savedDialogue(this.dialogue, this.state));
+      this.saveProgress(this.state, handover);
       this.focusReplies();
     },
     /** A click or tap on the conversation ends the line on screen; one line per click. */
@@ -236,9 +240,14 @@ export default {
       if (this.paused || this.choosing || afterPick) return;
       this.lineDone();
     },
-    setState(state) {
+    setState(state, handover) {
       this.state = state;
-      this.$emit('progress', savedDialogue(this.dialogue, state));
+      this.saveProgress(state, handover);
+    },
+    saveProgress(state, handover) {
+      const saved = savedDialogue(this.dialogue, state);
+      if (handover) this.$emit('handover', { ...handover, saved });
+      else this.$emit('progress', saved);
     },
     focusReplies() {
       this.$nextTick(() => {

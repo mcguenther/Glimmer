@@ -9,6 +9,8 @@ export const dialogueUi = {
     replies: 'Deine Antworten',
     next: 'Weiter',
     talkTo: (name) => `${name} ansprechen`,
+    received: (name, item) => `${item} von ${name} erhalten.`,
+    handoverExample: 'Test der Gegenstandsübergabe',
     intercom: 'Bordsprechanlage',
     unvoiced: 'Neue Zeilen sind noch nicht vertont.',
   },
@@ -20,6 +22,8 @@ export const dialogueUi = {
     replies: 'Your replies',
     next: 'Continue',
     talkTo: (name) => `Talk to ${name}`,
+    received: (name, item) => `${item} received from ${name}.`,
+    handoverExample: 'Item handover test',
     intercom: 'Ship intercom',
     unvoiced: 'New lines are not voiced yet.',
   },
@@ -37,6 +41,8 @@ export const speakers = {
   pip: { kind: 'companion' },
   'small-voice': { kind: 'muted' },
   schwelle: { kind: 'local', name: { de: 'Schwelle', en: 'Threshold' } },
+  register: { kind: 'local', name: { de: 'Register', en: 'Register' } },
+  ranke: { kind: 'local', name: { de: 'Ranke', en: 'Ranke' } },
 };
 
 /**
