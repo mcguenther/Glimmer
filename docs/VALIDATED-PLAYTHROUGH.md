@@ -30,9 +30,9 @@ npm run build
 npm run test:e2e -- tests/e2e/arrival.spec.js tests/e2e/playthrough.spec.js
 ```
 
-The test drives the existing player interface in three fresh browser contexts. It clicks the painted regions through the real masks, sets the tuning sliders, rotates the circuit tiles and waits for the actual post-puzzle subtitles. The two English event streams must match exactly. The German stream must have the same order and the matching localized parameter values. The test compares those streams with the JSON artifact. To update the artifact after an intentional route or content change, run the focused test with `GLIMMER_UPDATE_PLAYTHROUGH=1` and review the diff.
+The test drives the existing player interface in two fresh browser contexts, one per language. It clicks the painted regions through the real masks, sets the tuning sliders, rotates the circuit tiles and waits for the actual post-puzzle subtitles. Both event streams must have the same order and the matching localized parameter values. The test compares them with the JSON artifact. To update the artifact after an intentional route or content change, run the focused test with `GLIMMER_UPDATE_PLAYTHROUGH=1` and review the diff.
 
-The invalid route inserts a Workshop visit immediately after taking the lift. The runner reports the first failing step and the missing focusing prism. It throws before subsequent steps can execute, and only returns a trace after the final reply has been reached. The local preview captures events in memory. The test checks the ordinary save, settings and language sentinels, preview persistence and service-worker isolation.
+The runner only returns a trace after the final reply has been reached. The local preview captures events in memory. The test checks the ordinary save, settings and language sentinels, preview persistence and service-worker isolation.
 
 ## Review the opening
 

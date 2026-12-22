@@ -34,6 +34,7 @@
 <script>
 import { interactionsAvailable, roomForVisit } from '../engine/roomVisit.js';
 import { resolveDialogue } from '../engine/dialogue.js';
+import { mergeMissionText, textFiles } from '../engine/missionText.js';
 import { themeStyle, bunnyFontUrl } from '../engine/theme.js';
 import { missionStep, currentRoomIndex, roomStep, afterRoom } from '../engine/progress.js';
 import { t, localizedPath } from '../i18n/index.js';
@@ -134,12 +135,9 @@ export default {
     window.addEventListener('keydown', this.unlockAudio, { capture: true });
     try {
       const session = this.roomSession;
-      const [mission, text] = session ? [session.mission, session.texts[this.lang]] : await Promise.all([
-        fetchJson(`${this.base}mission.json`),
-        fetchJson(`${this.base}text/${this.lang}.json`),
-      ]);
+      const mission = session ? session.mission : await fetchJson(`${this.base}mission.json`);
+      this.text = session ? session.texts[this.lang] : await this.loadText(mission.rooms);
       this.mission = mission;
-      this.text = text;
       if (!session) this.loadFonts(mission.theme?.fonts);
       this.store = session?.store ?? createStore(this.missionId);
       this.audio = createAudioPlayer({ base: this.base, tracks: mission.music?.tracks ?? [], getSettings: () => this.store.state.settings });
@@ -164,6 +162,10 @@ export default {
     this.audio?.destroy();
   },
   methods: {
+    async loadText(rooms) {
+      const files = await Promise.all(textFiles(rooms).map(async (f) => [f, await fetchJson(`${this.base}text/${f}.json`)]));
+      return mergeMissionText(Object.fromEntries(files), rooms, this.lang);
+    },
     /** Cutscene backgrounds load in the background, so a scene never starts on an empty backdrop. */
     preloadScenes() {
       const load = () => {

@@ -1,4 +1,5 @@
 import { checkDialogue, freezeDialogue } from '../../src/engine/dialogue.js';
+import { lineFile } from '../../src/engine/missionText.js';
 import { cell, corridor, vestibule } from './arrival.js';
 import { pointer } from './readDialogueJson.js';
 
@@ -20,7 +21,7 @@ const params = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, ke
 const keys = (read) => new Set(langs.flatMap(lang => Object.keys(read(lang) ?? {})));
 
 /** Walk effective content and playback bindings without simulating player actions. */
-export function createDialogueCatalogue({ definition, mission, texts, uiTexts, interactions, inventory, guidance, examples, arrival, voiceWords }) {
+export function createDialogueCatalogue({ definition, mission, roomIds, texts, uiTexts, interactions, inventory, guidance, examples, arrival, voiceWords }) {
   const issues = [];
   const recordedIds = new Set();
   const lines = Object.create(null);
@@ -56,13 +57,10 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
   }
 
   function recorded(id, event, source, details) {
-    const record = localized(lang => texts[lang].lines?.[id]);
-    const locations = localized(lang => `${pack}/text/${lang}.json#${pointer(['lines', id, 'text'])}`);
-    if (!recordedIds.has(id) && (record.en || record.de)) {
+    const record = localized(lang => texts[lang].lines[id]);
+    const locations = localized(lang => `${pack}/text/${lineFile(id, roomIds)}.json#${pointer(['lines', id, 'text', lang])}`);
+    if (!recordedIds.has(id) && record.en) {
       recordedIds.add(id);
-      if (record.en && record.de && record.en.speaker !== record.de.speaker) {
-        issues.push(`${locations.de}: speaker does not match ${locations.en} for ${id}`);
-      }
       const recording = localized(lang => {
         const text = record[lang]?.text;
         if (typeof text !== 'string' || !mission.voices?.includes(lang)) return 'missing';
@@ -70,9 +68,9 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
         if (!words) return 'missing';
         return spokenText(text) === spokenText(words) ? 'current' : 'stale';
       });
-      add(id, (record.en ?? record.de).speaker, localized(lang => record[lang]?.text), locations, recording);
+      add(id, record.en.speaker, localized(lang => record[lang]?.text), locations, recording);
     }
-    if (!record.en && !record.de && Object.hasOwn(lines, id)) {
+    if (!record.en && Object.hasOwn(lines, id)) {
       issues.push(`${source}: unresolved recorded line reference ${id}`);
       return;
     }
@@ -186,7 +184,7 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
   const compiledExamples = Object.fromEntries(Object.entries(examples).map(([id, example]) => {
     const problems = checkDialogue(example, {
       speakers: Object.keys(mission.cast), langs,
-      lineSpeaker: lineId => (texts.en.lines?.[lineId] ?? texts.de.lines?.[lineId])?.speaker,
+      lineSpeaker: lineId => texts.en.lines[lineId]?.speaker,
     });
     if (problems.length) {
       issues.push(...problems.map(problem => `${exampleAt(id)}: ${problem}`));

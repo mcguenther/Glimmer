@@ -6,7 +6,7 @@ Read and revise the draft in the [script reader](../../tools/script-reader/READM
 
 ## Data contract for editorial work (provisional)
 
-- The `lines` dictionary follows the established mission `text/de.json` structure: stable line ID -> speaker ID and German text. Do not change an ID for copy edits. Player lines exist only for explicit choices. Dialogue, responses and objectives have separate stable IDs.
+- The `lines` dictionary maps each stable line ID to a speaker ID and the German text. The mission files in `public/missions/<id>/text/` use the same IDs but hold `text.en` and `text.de` together. Do not change an ID for copy edits. Player lines exist only for explicit choices. Dialogue, responses and objectives have separate stable IDs.
 - The scene/event index references line IDs in order, describes triggers, optional searches and consequences, and includes editorial staging notes. Triggers/effects are human-readable draft notes, not an alternative executable rule system.
 - Branching conversations have node IDs, ordered options with IDs (displayed 1, 2, 3, 4 etc.), player line references, response line references and next-node references. A silly option can return to the same node. The same choice can be selected with mouse or keyboard. Inventory use is a separate event, not a numbered dialogue option.
 - Speaker IDs match existing speakers where available. Tamu is an internal speaker ID but the Act I player must see only an unidentified voice. Character/location/prop IDs not in the existing game are proposed, not implemented.

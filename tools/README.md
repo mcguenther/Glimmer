@@ -10,6 +10,7 @@ Requirements: Python 3, `requests`, `Pillow`, `numpy`, `scipy`, `ffmpeg`.
 | `images/or_image.py` | Generate or edit an image (OpenRouter, `google/gemini-nano-banana-2.1`, 2K via `--size 2K`) |
 | `images/place_items.py` | Insert items one by one, diff before/after, vision QA, masks/sprites/patches (single-item chain) |
 | `images/diff_mask.py` | Changed region between two images: heatmap, mask, sprite |
+| `text/lines.js` | Print all mission lines of one character: `npm run lines -- --speaker pip [--room cabinet] [--lang de]` |
 | `audio/el_design.py` | ElevenLabs voice design (v3): description → 3 preview voices |
 | `audio/voice_mission.py` | Record every line of a mission (ElevenLabs v3, voices and effects from `assets-src/missions/<mission>/voices.json`); re-records only changed lines (`voices.lock.json`) |
 | `audio/el_tts.py` | ElevenLabs speech with word timestamps → mp3 + `.words.json` subtitle cues |
@@ -25,6 +26,7 @@ Output goes straight into `public/missions/<mission-id>/` in the layout of `docs
 ## Building a room: `images/build_room.py`
 
 Builds one room of a mission from `assets-src/missions/<mission>/plan.json` with the grid approach.
+Item names come from the mission's `text/names.json`; add them there first.
 Every step is resumable: it skips work whose output exists (`--force` makes a new numbered version).
 Prompts, chosen raw files, the item→region assignment and the money spent are stored in
 `assets-src/missions/<mission>/rooms/<room>.json`; raw images go to `assets-src/missions/<mission>/raw/<room>/`

@@ -1,0 +1,102 @@
+{
+  "lines": {
+    "workshop-enter.pip-hats": {
+      "speaker": "pip",
+      "text": {
+        "en": "Hats. Tiny hats. A hundred teacups. And cards that say sorry.",
+        "de": "Hüte. Winzige Hüte. Hundert Teetassen. Und Karten, auf denen Entschuldigung steht."
+      }
+    },
+    "workshop-enter.ship-expressing": {
+      "speaker": "ship",
+      "text": {
+        "en": "The fabricator is expressing itself. It does that.",
+        "de": "Der Fabrikator drückt sich aus. Das macht er manchmal."
+      }
+    },
+    "workshop-enter.pip-coil": {
+      "speaker": "pip",
+      "text": {
+        "en": "The harmonic coil is locked inside it. Who put it there?",
+        "de": "Die Harmoniespule ist darin eingesperrt. Wer hat sie da reingetan?"
+      }
+    },
+    "workshop-enter.ship-maintenance": {
+      "speaker": "ship",
+      "text": {
+        "en": "It was returned for maintenance. According to the order. Let us find the way in.",
+        "de": "Sie wurde zur Wartung zurückgegeben. Laut Auftrag. Suchen wir einen Weg hinein."
+      }
+    },
+    "workshop-leave.ship-coil": {
+      "speaker": "ship",
+      "text": {
+        "en": "The harmonic coil. It turns my song into sound. Thank you, Technician.",
+        "de": "Die Harmoniespule. Sie macht aus meinem Lied einen Klang. Danke dir."
+      }
+    },
+    "workshop-leave.pip-signature": {
+      "speaker": "pip",
+      "text": {
+        "en": "Ship. The maintenance order. It has your signature.",
+        "de": "Schiff. Der Wartungsauftrag. Da steht deine Unterschrift drauf."
+      }
+    },
+    "workshop-leave.ship-shim": {
+      "speaker": "ship",
+      "text": {
+        "en": "Take the door shim with you. Doors can be stubborn near the core. The observation deck is next.",
+        "de": "Nimm den Türkeil mit. Beim Kern sind die Türen manchmal störrisch. Als Nächstes kommt das Aussichtsdeck."
+      }
+    },
+    "workshop-leave.pip-quiet": {
+      "speaker": "pip",
+      "text": {
+        "en": "I am not saying anything. I am just scanning. Quietly.",
+        "de": "Ich sage ja gar nichts. Ich scanne nur. Ganz leise."
+      }
+    },
+    "workshop.clue-order": {
+      "speaker": "pip",
+      "text": {
+        "en": "Here is the maintenance order for the coil. Signed by you, Ship.",
+        "de": "Hier ist der Wartungsauftrag für die Spule. Unterschrieben von dir, Schiff."
+      }
+    },
+    "workshop.clue-clerical": {
+      "speaker": "ship",
+      "text": {
+        "en": "A clerical error. They happen. Even to me. Rarely. Today.",
+        "de": "Ein Versehen in der Verwaltung. Das kommt vor. Sogar bei mir. Selten. Heute."
+      }
+    },
+    "workshop.clue-sorry": {
+      "speaker": "pip",
+      "text": {
+        "en": "Sorry, in twelve different fonts. Saboteurs are not usually this sorry.",
+        "de": "Entschuldigung, in zwölf verschiedenen Schriften. So zerknirscht sind Saboteure normalerweise nicht."
+      }
+    },
+    "workshop.clue-suspects": {
+      "speaker": "pip",
+      "text": {
+        "en": "Suspect list, entry three. The cleaning swarm. They are always here. That is exactly what they want you to think.",
+        "de": "Verdächtigenliste, Eintrag drei. Der Putzschwarm. Der ist immer hier. Genau das will er dich glauben lassen."
+      }
+    },
+    "workshop.minigame-start": {
+      "speaker": "ship",
+      "text": {
+        "en": "The conduits feed the fabricator tray. Turn the tiles until the light flows through. There is no hurry.",
+        "de": "Die Leitungen versorgen die Ausgabe des Fabrikators. Dreh die Kacheln, bis das Licht durchfließt. Lass dir Zeit."
+      }
+    },
+    "workshop.minigame-done": {
+      "speaker": "pip",
+      "text": {
+        "en": "The tray is open. The harmonic coil. Shiny, warm, and suspiciously well packed.",
+        "de": "Die Ausgabe ist offen. Die Harmoniespule. Glänzend, warm und verdächtig ordentlich verpackt."
+      }
+    }
+  }
+}

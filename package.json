@@ -15,7 +15,8 @@
     "build:p1": "vite build --config tools/playtest-p1/vite.config.js",
     "dev:reader": "vite --config tools/script-reader/vite.config.js",
     "build:reader": "vite build --config tools/script-reader/vite.config.js",
-    "preview:reader": "vite preview --config tools/script-reader/vite.config.js"
+    "preview:reader": "vite preview --config tools/script-reader/vite.config.js",
+    "lines": "node tools/text/lines.js"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

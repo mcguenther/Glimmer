@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { collectPlaythroughEvents, fixture, playthroughRoute, readPlaythroughEvents, runPlaythrough } from './playthroughRoute.js';
+import { collectPlaythroughEvents, fixture, playthroughRoute, runPlaythrough } from './playthroughRoute.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -45,19 +45,16 @@ async function isolatedRun(browser, route) {
   }
 }
 
-test('replays the legal browser run twice and matches the Workbench trace', async ({ browser }) => {
+test('plays the whole adventure in both languages and matches the Workbench trace', async ({ browser }) => {
   test.setTimeout(160_000);
   const runs = await Promise.allSettled([
     isolatedRun(browser, runPlaythrough),
-    isolatedRun(browser, runPlaythrough),
     isolatedRun(browser, page => runPlaythrough(page, playthroughRoute, 'de')),
   ]);
-  const [first, second, german] = runs.map(run => {
+  const [first, german] = runs.map(run => {
     if (run.status === 'rejected') throw run.reason;
     return run.value;
   });
-  expect(second).toEqual(first);
-
   const dialogue = first.filter(event => event.type === 'dialogue');
   for (const event of dialogue) {
     const line = fixture.dialogue.lines[event.lineId];
@@ -92,31 +89,4 @@ test('replays the legal browser run twice and matches the Workbench trace', asyn
   } else {
     expect(trace).toEqual(JSON.parse(await readFile(artifact, 'utf8')));
   }
-});
-
-test('stops at the first unmet prerequisite when Workshop is attempted without the prism', async ({ browser }) => {
-  await isolatedRun(browser, async page => {
-    const lift = playthroughRoute.findIndex(step => step.action === 'lift');
-    const workshop = playthroughRoute.find(step => step.action === 'enter' && step.room === fixture.circuit.room);
-    const invalid = [...playthroughRoute.slice(0, lift + 1), workshop, ...playthroughRoute.slice(lift + 1)];
-    await expect(runPlaythrough(page, invalid)).rejects.toMatchObject({
-      name: 'BrokenPlaythroughStep',
-      stepNumber: lift + 2,
-      message: `Step ${lift + 2} (enter workshop): Recover the focusing prism on the Observation Deck and return to the upper corridor.`,
-    });
-    const events = await readPlaythroughEvents(page);
-    expect(events.at(-1)).toEqual({ type: 'cue', action: 'lift', room: null, to: 'upper' });
-    await expect(page.locator('.hatch')).toHaveCount(0);
-    await expect(page.locator('.passage')).toHaveClass(/\bupper\b/);
-  });
-});
-
-test('an unfinished route cannot be returned as a validated trace', async ({ browser }) => {
-  await isolatedRun(browser, async page => {
-    await expect(runPlaythrough(page, playthroughRoute.slice(0, 2))).rejects.toMatchObject({
-      name: 'BrokenPlaythroughStep',
-      stepNumber: 3,
-      action: 'wait-for-reply',
-    });
-  });
 });

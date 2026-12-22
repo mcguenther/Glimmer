@@ -179,9 +179,10 @@ test('validates and saves local changes from the browser in a disposable checkou
     const line = fixture.dialogue.lines[id];
     const german = `${line.text.de} Lokaler Entwurf.`;
     const english = `${line.text.en} Local draft.`;
-    const enPath = join(cwd, line.source.en.split('#')[0]);
-    const dePath = join(cwd, line.source.de.split('#')[0]);
-    const [beforeEn, beforeDe] = await Promise.all([readFile(enPath, 'utf8'), readFile(dePath, 'utf8')]);
+    // Both languages of a line live in one file.
+    const path = join(cwd, line.source.de.split('#')[0]);
+    expect(join(cwd, line.source.en.split('#')[0])).toBe(path);
+    const before = await readFile(path, 'utf8');
     const replace = (contents, original, revised) => contents.replace(JSON.stringify(original), JSON.stringify(revised));
     const revision = await page.locator('[data-revision]').getAttribute('data-revision');
     const post = (body, headers = {}) => request.post(endpoint, { headers: { Origin: local, ...headers }, data: body });
@@ -190,7 +191,7 @@ test('validates and saves local changes from the browser in a disposable checkou
     expect((await post(draft, { Origin: 'https://other.example' })).status()).toBe(403);
     expect((await post(draft, { Host: 'different.example' })).status()).toBe(403);
     expect((await post(draft, { 'Content-Type': 'text/plain' })).status()).toBe(415);
-    expect(await readFile(dePath, 'utf8')).toBe(beforeDe);
+    expect(await readFile(path, 'utf8')).toBe(before);
 
     const row = page.locator(`#run [data-line-id="${id}"]`).first();
     const input = row.locator('.editor textarea');
@@ -198,15 +199,15 @@ test('validates and saves local changes from the browser in a disposable checkou
     await row.locator('.editor summary').click();
     await input.fill(german);
     const newerGerman = `${line.text.de} Externe Änderung.`;
-    const newerDe = replace(beforeDe, line.text.de, newerGerman);
-    await writeFile(dePath, newerDe);
+    const newer = replace(before, line.text.de, newerGerman);
+    await writeFile(path, newer);
     const rejected = page.waitForResponse(response => response.url() === endpoint);
     await page.getByRole('button', { name: 'Lokal speichern' }).click();
     expect((await rejected).status()).toBe(409);
     await expect(page.locator('#edit-status')).toContainText('Speichern fehlgeschlagen');
     await expect(page.locator('#save-detail')).toContainText('stale original');
     await expect(input).toHaveValue(german);
-    expect(await readFile(dePath, 'utf8')).toBe(newerDe);
+    expect(await readFile(path, 'utf8')).toBe(newer);
 
     await page.reload();
     await expect(row.locator('.words')).toHaveText(newerGerman);
@@ -226,14 +227,14 @@ test('validates and saves local changes from the browser in a disposable checkou
     await expect(page.locator('#draft-count')).toHaveText('(0)');
     await expect(row.locator('.words')).toHaveText(english);
     await expect(page.locator('#stale-drafts')).toBeVisible();
-    expect(await readFile(enPath, 'utf8')).toBe(replace(beforeEn, line.text.en, english));
-    const savedDe = replace(newerDe, newerGerman, savedGerman);
-    expect(await readFile(dePath, 'utf8')).toBe(savedDe);
+    // The save keeps the outside change and adds the edits of both languages.
+    const saved = replace(replace(newer, line.text.en, english), newerGerman, savedGerman);
+    expect(await readFile(path, 'utf8')).toBe(saved);
 
     const concurrent = single(savedGerman, `${savedGerman} Gleichzeitig.`);
     const responses = await Promise.all([post(concurrent), post(concurrent)]);
     expect(responses.map(response => response.status()).sort()).toEqual([200, 409]);
-    expect(await readFile(dePath, 'utf8')).toBe(replace(savedDe, savedGerman, concurrent.changes[0].revised));
+    expect(await readFile(path, 'utf8')).toBe(replace(saved, savedGerman, concurrent.changes[0].revised));
     await page.getByRole('link', { name: 'Deutsch' }).click();
     await expect(row.locator('.words')).toHaveText(concurrent.changes[0].revised);
   } finally {
@@ -263,17 +264,7 @@ test('retires applied drafts and never masks a newer authoring source', async ({
   }
 });
 
-test('shows the opening line on desktop without scrolling', async ({ page }) => {
-  for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
-    await page.setViewportSize(viewport);
-    await page.goto(origin);
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('#run .words').first()).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('#run .words').nth(4)).toBeInViewport({ ratio: 1 });
-  }
-});
-
-test('ignores normal Glimmer storage and installs no service worker', async ({ page }) => {
+test('stays apart from the game: storage untouched, no service worker, nothing in the production build', async ({ page, request }) => {
   await page.goto(origin);
   await page.evaluate(values => {
     for (const [key, value] of Object.entries(values)) {
@@ -295,9 +286,6 @@ test('ignores normal Glimmer storage and installs no service worker', async ({ p
     controlled: Boolean(navigator.serviceWorker.controller),
   }))).toEqual({ local: sentinels, session: sentinels, controlled: false });
   expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
-});
-
-test('reader pages, assets and trace stay out of the production build', async ({ request }) => {
   for (const route of ['/script-reader/', '/tools/script-reader/', '/en.html', '/draft.html']) {
     expect((await request.get(route)).status()).toBe(404);
   }
@@ -313,7 +301,13 @@ test('reader pages, assets and trace stay out of the production build', async ({
 });
 
 test('finds a passage and edits consecutive lines without leaving the script', async ({ page }) => {
-  await page.goto(origin);
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(origin);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('#run .words').first()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#run .words').nth(4)).toBeInViewport({ ratio: 1 });
+  }
   const search = page.getByRole('searchbox');
   await search.fill('Pip');
   const first = await page.locator('.match').getAttribute('id');
