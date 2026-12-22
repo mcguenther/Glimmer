@@ -1,0 +1,319 @@
+{
+  "lines": {
+    "stillgrund.opening.pip-welcome": {
+      "speaker": "pip",
+      "text": {
+        "en": "There you are! I'm glad you answered our call for help. Everyone else seems to be busy with their hobbies.",
+        "de": "Da bist du ja! Schön, dass du dich auf unseren Aufruf gemeldet hast. Alle anderen sind offenbar gerade mit ihren Hobbys beschäftigt."
+      }
+    },
+    "stillgrund.opening.pip-mission": {
+      "speaker": "pip",
+      "text": {
+        "en": "Our ship picked up a signal from a distant planet. If it’s first contact, we ought to say hello back. We’ve hit a few technical snags. My specialty!",
+        "de": "Unser Schiff hat ein Signal von einem fernen Planeten empfangen. Wenn das ein Erstkontakt ist, sollten wir zurückgrüßen. Es gibt da nur ein paar technische Schwierigkeiten. Genau mein Spezialgebiet!"
+      }
+    },
+    "stillgrund.opening.pip-scanner": {
+      "speaker": "pip",
+      "text": {
+        "en": "I’m supposed to register you as a visitor. I took the power cell out of my scanner earlier, and now I can’t find it.",
+        "de": "Ich müsste dich eigentlich noch an Bord anmelden. Aber ich habe vorhin die Batteriezelle aus meinem Scanner genommen und finde sie jetzt nicht mehr wieder."
+      }
+    },
+    "stillgrund.opening.pip-search": {
+      "speaker": "pip",
+      "text": {
+        "en": "Could you give me a hand putting these tools away?",
+        "de": "Könntest du mir kurz beim Aufräumen helfen?"
+      }
+    },
+    "stillgrund.opening.pip-cell-found": {
+      "speaker": "pip",
+      "text": {
+        "en": "There’s the power cell! Under all that gear. I put it there specially so I wouldn’t lose it.",
+        "de": "Ah, da ist ja die Batteriezelle! Unter dem ganzen Werkzeug. Dabei hatte ich sie extra an einen Ort gelegt, an dem ich sie nicht verlieren kann."
+      }
+    },
+    "stillgrund.opening.pip-cell-installed": {
+      "speaker": "pip",
+      "text": {
+        "en": "Excellent! Scanner online. Visitor registered. I’d say we make a very good team.",
+        "de": "Hervorragend! Scanner einsatzbereit. Du bist angemeldet. Ich würde sagen, unsere Zusammenarbeit läuft ausgesprochen gut."
+      }
+    },
+    "stillgrund.opening.pip-wrong-item": {
+      "speaker": "pip",
+      "text": {
+        "en": "That won’t fit in my scanner. It takes a power cell.",
+        "de": "Das passt leider nicht in meinen Scanner. Ich brauche die Batteriezelle."
+      }
+    },
+    "stillgrund.opening.ship-welcome": {
+      "speaker": "ship",
+      "text": {
+        "en": "Welcome aboard! I’m Merely A Small Misunderstanding. I expect Pip has already told you what we’re up to.",
+        "de": "Willkommen an Bord! Ich bin Eigentlich Nur Ein Kleines Missverständnis. Pip hat dir vermutlich schon von unserem Vorhaben erzählt."
+      }
+    },
+    "stillgrund.opening.ship-mission": {
+      "speaker": "ship",
+      "text": {
+        "en": "The signal came from a planet called Stillgrund. It was a kind of musical greeting. I’d like to answer, but my transmitter needs repairing. And I’m still not happy with the sound.",
+        "de": "Die Nachricht stammt von einem Planeten namens Stillgrund. Sie haben uns eine Art musikalischen Gruß geschickt. Ich würde ihnen gerne antworten, aber mein Sender funktioniert im Moment nicht richtig. Und mit dem Klang bin ich auch noch nicht zufrieden."
+      }
+    },
+    "stillgrund.opening.pip-two-problems": {
+      "speaker": "pip",
+      "text": {
+        "en": "Two problems at once! Good thing you came.",
+        "de": "Zwei Probleme auf einmal! Das hat sich ja richtig gelohnt, dass du gekommen bist."
+      }
+    },
+    "stillgrund.opening.choice.signal": {
+      "speaker": "visitor",
+      "text": {
+        "en": "What did the message say?",
+        "de": "Was stand denn in der Nachricht?"
+      }
+    },
+    "stillgrund.opening.ship-signal": {
+      "speaker": "ship",
+      "text": {
+        "en": "It didn’t say anything, exactly. It was a melody with some very peculiar notes. I took it as an invitation to send something back.",
+        "de": "Eigentlich stand gar nichts darin. Es war eine Melodie, mit ein paar sehr eigentümlichen Tönen. Ich habe sie als Einladung verstanden, selbst etwas zu senden."
+      }
+    },
+    "stillgrund.opening.choice.sound": {
+      "speaker": "visitor",
+      "text": {
+        "en": "How do I tune the sound?",
+        "de": "Wie stelle ich den Klang ein?"
+      }
+    },
+    "stillgrund.opening.ship-sound": {
+      "speaker": "ship",
+      "text": {
+        "en": "My sound console is in the Core. We can listen to it there and work out what’s off.",
+        "de": "Im Kern steht meine Klangkonsole. Dort können wir uns anhören, was noch nicht stimmt."
+      }
+    },
+    "stillgrund.opening.choice.hobby": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Have you tried tempting the others with cake?",
+        "de": "Hast du schon mal versucht, die anderen mit Kuchen anzulocken?"
+      }
+    },
+    "stillgrund.opening.pip-cake": {
+      "speaker": "pip",
+      "text": {
+        "en": "I sent a very friendly group email. Cake might be worth a try. You don’t happen to have any, do you?",
+        "de": "Ich habe es mit einer sehr freundlichen Rundmail versucht. Kuchen wäre natürlich einen Versuch wert. Hast du zufällig welchen dabei?"
+      }
+    },
+    "stillgrund.opening.choice.start": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Right, let’s get to work!",
+        "de": "Na dann, legen wir los!"
+      }
+    },
+    "stillgrund.opening.pip-start": {
+      "speaker": "pip",
+      "text": {
+        "en": "I’m in!",
+        "de": "Ich bin dabei!"
+      }
+    },
+    "stillgrund.opening.ship-questions": {
+      "speaker": "ship",
+      "text": {
+        "en": "What would you like to know?",
+        "de": "Was möchtest du wissen?"
+      }
+    },
+    "stillgrund.opening.pip-registered": {
+      "speaker": "pip",
+      "text": {
+        "en": "Your visitor pass is still good. I checked twice.",
+        "de": "Deine Besucherfreigabe gilt noch. Ich hab zweimal nachgesehen."
+      }
+    },
+    "stillgrund.opening.pip-show-item": {
+      "speaker": "pip",
+      "text": {
+        "en": "Good find. Keep it handy in the case.",
+        "de": "Guter Fund. Heb ihn im Koffer auf."
+      }
+    },
+    "stillgrund.opening.pip-around": {
+      "speaker": "pip",
+      "text": {
+        "en": "I’m right here if you need a hint.",
+        "de": "Wenn du einen Hinweis brauchst, bin ich gleich hier."
+      }
+    },
+    "stillgrund.opening.pip-cell-inspect": {
+      "speaker": "pip",
+      "text": {
+        "en": "That’s the power cell for my scanner. The brass end goes in first.",
+        "de": "Das ist die Zelle für meinen Scanner. Das Messingende kommt zuerst rein."
+      }
+    }
+  },
+  "sequences": {
+    "intro": [
+      "stillgrund.opening.pip-welcome",
+      "stillgrund.opening.pip-mission",
+      "stillgrund.opening.pip-scanner",
+      "stillgrund.opening.pip-search"
+    ],
+    "found": [
+      "stillgrund.opening.pip-cell-found"
+    ],
+    "registered": [
+      "stillgrund.opening.pip-cell-installed"
+    ],
+    "welcome": [
+      "stillgrund.opening.ship-welcome",
+      "stillgrund.opening.ship-mission",
+      "stillgrund.opening.pip-two-problems"
+    ]
+  },
+  "reactions": {
+    "unpowered": "stillgrund.opening.pip-wrong-item",
+    "registered": "stillgrund.opening.pip-registered",
+    "show": "stillgrund.opening.pip-show-item",
+    "companion": "stillgrund.opening.pip-around"
+  },
+  "questions": {
+    "prompt": "stillgrund.opening.ship-questions",
+    "choices": [
+      {
+        "id": "signal",
+        "label": "stillgrund.opening.choice.signal",
+        "response": "stillgrund.opening.ship-signal"
+      },
+      {
+        "id": "sound",
+        "label": "stillgrund.opening.choice.sound",
+        "response": "stillgrund.opening.ship-sound"
+      },
+      {
+        "id": "cake",
+        "label": "stillgrund.opening.choice.hobby",
+        "response": "stillgrund.opening.pip-cake"
+      },
+      {
+        "id": "start",
+        "label": "stillgrund.opening.choice.start",
+        "response": "stillgrund.opening.pip-start"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "id": "tutorial-screwdriver",
+      "name": {
+        "en": "Screwdriver",
+        "de": "Schraubendreher"
+      },
+      "box": [
+        29,
+        63,
+        12,
+        17
+      ]
+    },
+    {
+      "id": "tutorial-brush",
+      "name": {
+        "en": "Brush",
+        "de": "Pinsel"
+      },
+      "box": [
+        47,
+        50,
+        10,
+        19
+      ]
+    },
+    {
+      "id": "tutorial-cloth",
+      "name": {
+        "en": "Cleaning cloth",
+        "de": "Reinigungstuch"
+      },
+      "box": [
+        50,
+        70,
+        14,
+        20
+      ],
+      "sprite": "core/items/polishing-cloth/sprite.webp"
+    },
+    {
+      "id": "tutorial-oil-can",
+      "name": {
+        "en": "Oil can",
+        "de": "Ölkännchen"
+      },
+      "box": [
+        67,
+        55,
+        12,
+        24
+      ],
+      "sprite": "workshop/items/oil-can/sprite.webp"
+    }
+  ],
+  "roomNames": {
+    "arrival-vestibule": {
+      "en": "Arrival vestibule",
+      "de": "Ankunftsschleuse"
+    },
+    "lower-corridor": {
+      "en": "Lower corridor",
+      "de": "Unterer Korridor"
+    }
+  },
+  "cellName": {
+    "en": "Scanner cell",
+    "de": "Scannerzelle"
+  },
+  "ui": {
+    "en": {
+      "search": "Put Pip’s tools away.",
+      "carry": "Take the scanner cell from the case and use it on Pip.",
+      "enter": "Enter the lower corridor.",
+      "lockedHatch": "Hatch locked · visitor registration required",
+      "ready": "Scanner ready",
+      "unpowered": "Scanner offline",
+      "lockedLift": "Lift out of service",
+      "talkShip": "Talk to the ship",
+      "sound": "Tune the sound",
+      "console": "Find the sound console in the Core.",
+      "transmitter": "Repair the transmitter",
+      "searchHint": "Show a tool",
+      "vestibule": "Vestibule",
+      "back": "Arrival vestibule"
+    },
+    "de": {
+      "search": "Räume Pips Werkzeug auf.",
+      "carry": "Nimm die Scannerzelle aus dem Koffer und gib sie Pip.",
+      "enter": "Geh in den unteren Korridor.",
+      "lockedHatch": "Luke gesperrt · Besucheranmeldung fehlt",
+      "ready": "Scanner bereit",
+      "unpowered": "Scanner aus",
+      "lockedLift": "Aufzug außer Betrieb",
+      "talkShip": "Mit dem Schiff sprechen",
+      "sound": "Klang einstellen",
+      "console": "Finde die Klangkonsole im Kern.",
+      "transmitter": "Sender reparieren",
+      "searchHint": "Werkzeug zeigen",
+      "vestibule": "Schleuse",
+      "back": "Ankunftsschleuse"
+    }
+  }
+}

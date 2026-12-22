@@ -24,7 +24,7 @@ export function freezeDialogue(value) {
  * an existing mission line (`{ lineId }`); `speaker` may be set on the dialogue, a node or a response.
  * `anchors` maps a speaker to a named place in the scene. A missing place means no anchor.
  *
- * A chosen reply is used up: when the conversation comes back to that node, it is no longer offered.
+ * A chosen reply is used up unless it is marked `repeat`. A `null` destination ends the conversation.
  * The player can always leave; the caller adds that option after the remaining replies.
  * `again` is a short line (`{ en, de, speaker? }`) that greets the player when they come back to a
  * conversation that has already run, instead of repeating the line they last heard.
@@ -47,13 +47,20 @@ function current(dialogue, state) {
 export function openChoices(dialogue, state) {
   const node = current(dialogue, state);
   if (!node || state.reply !== null) return [];
-  return (node.choices ?? []).flatMap((choice, index) => (state.used.includes(key(state.node, index)) ? [] : [{ index, choice }]));
+  return (node.choices ?? []).flatMap((choice, index) =>
+    choice.repeat || !state.used.includes(key(state.node, index)) ? [{ index, choice }] : []);
 }
 
 /** Choose reply `index` while it is on offer. Anything else leaves the state unchanged. */
 export function chooseReply(dialogue, state, index) {
   if (!openChoices(dialogue, state).some((entry) => entry.index === index)) return state;
-  return { node: state.node, reply: index, used: [...state.used, key(state.node, index)] };
+  const choice = current(dialogue, state).choices[index];
+  return { node: state.node, reply: index, used: choice.repeat ? state.used : [...state.used, key(state.node, index)] };
+}
+
+/** A selected farewell can have a spoken response before closing. */
+export function closesAfterLine(dialogue, state) {
+  return current(dialogue, state)?.choices?.[state.reply]?.next === null;
 }
 
 /** True when the line on screen leads on by itself once it has been spoken. */
@@ -143,8 +150,10 @@ export function checkDialogue(dialogue, { speakers, langs, lineSpeaker }) {
       const where = `${id}.${index + 1}`;
       for (const lang of langs) if (!choice.label?.[lang]?.trim()) problems.push(`${where}: missing ${lang} label`);
       checkLine(where, choice.response, speaker);
-      reachable.add(choice.next);
-      if (!dialogue.nodes[choice.next]) problems.push(`${where}: missing next ${choice.next}`);
+      if (choice.next !== null) {
+        reachable.add(choice.next);
+        if (!dialogue.nodes[choice.next]) problems.push(`${where}: missing next ${choice.next}`);
+      }
     }
   }
   for (const id of ids) if (!reachable.has(id)) problems.push(`${id}: unreachable`);

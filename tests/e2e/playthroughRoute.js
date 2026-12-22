@@ -2,6 +2,8 @@ import { expect } from '@playwright/test';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { generate, isSolved, rotateTile } from '../../src/engine/minigames/conduits.js';
 import { PARAMS } from '../../src/engine/minigames/tuning.js';
+import { cell, corridor, scanner, vestibule } from '../../tools/playtest-p1/arrival.js';
+import { finishArrivalLines } from './arrivalRoute.js';
 
 export const { fixture } = loadFixture();
 const { goal, echo, transfer, circuit, recipe, rooms } = fixture;
@@ -40,6 +42,17 @@ const clue = spot('inspect', goal.room, goal.interaction, 'Clear all three cover
 
 export const playthroughRoute = [
   step('start', 'Open the fresh-start launcher.'),
+  step('search', 'Finish Pip’s introduction.', { room: vestibule }),
+  ...fixture.arrival.tools.map(tool => find(vestibule, tool.id)),
+  step('arrival-line', 'Let Pip explain where the cell was.', { phase: 'found' }),
+  select(cell),
+  spot('use', vestibule, scanner, 'Take the scanner cell from the case and use it on Pip.', { item: cell }),
+  step('arrival-line', 'Complete the visitor registration.', { phase: 'registered' }),
+  step('enter', 'Register with Pip and open the vestibule hatch.', { room: corridor }),
+  step('arrival-line', 'Hear the ship’s reason for asking for help.', { phase: 'welcome' }),
+  step('talk-ship', 'Open the optional conversation in the lower corridor.'),
+  step('choose-reply', 'Ask Pip about tempting the crew with cake.', { choice: 'cake', number: 3 }),
+  step('choose-reply', 'Finish talking and explore the ship.', { choice: 'start', number: 3 }),
   enter(goal.room),
   step('search', 'Enter the Core and open its console cover.', { room: goal.room }),
   ...finds(goal.room),
@@ -151,12 +164,16 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       await page.locator('#playtest-language').selectOption(lang);
       await button(labels.start).click();
       await page.getByRole('dialog').getByRole('button', { name: labels.start, exact: true }).click();
-      await expect(page.locator('.door')).toHaveCount(2);
+      await expect(page.locator('.vestibule')).toBeVisible();
       await page.locator('.switches button').first().click();
       await page.getByRole('checkbox').first().check();
       await page.keyboard.press('Escape');
     },
     async enter({ room }) {
+      if (room === corridor) {
+        await page.locator('.inner-hatch').click();
+        return;
+      }
       const door = button(text.rooms[room]);
       await expect(door).toBeVisible();
       await door.click();
@@ -167,11 +184,30 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       await page.locator('.leave-area, .scene-door').click();
       await expect(page.locator('.door')).toHaveCount(2);
     },
-    async search() {
+    async search({ room }) {
+      if (room === vestibule) {
+        await finishArrivalLines(page, 'intro');
+        return;
+      }
       await page.locator('.scene-search').click();
       await expect(page.locator('.finds')).toBeVisible();
     },
-    async find({ room, item }) { await clickItem(page, room, item); },
+    async find({ room, item }) {
+      if (room === vestibule) {
+        const target = page.locator(`[data-tool="${item}"]`);
+        await target.click();
+        await expect(target).toHaveCount(0);
+      } else await clickItem(page, room, item);
+    },
+    async 'arrival-line'({ phase }) { await finishArrivalLines(page, phase); },
+    async 'talk-ship'() { await page.locator('.ship-talk').click(); },
+    async 'choose-reply'({ number, choice }) {
+      await page.locator('.choices button').nth(number - 1).click();
+      const { response } = dialogue.questions.nodes.questions.choices.find(entry => entry.id === choice);
+      const card = page.locator(`.scene-dialogue[data-line="${response.lineId}"] .speech-bubble`);
+      await expect(card).toBeVisible();
+      await card.click();
+    },
     async inspect({ room }) {
       await spotButton(room).click();
       await bubble(rooms[room].interactions[0].lineWithout);
@@ -188,6 +224,10 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       await expect(dialog).toHaveCount(0);
     },
     async use({ room }) {
+      if (room === vestibule) {
+        await page.locator('.pip-companion').click();
+        return;
+      }
       await spotButton(room).click();
       await expect(scene.locator('.installed-part, .glimmer-light').first()).toBeVisible();
     },
@@ -234,7 +274,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     try {
       const before = (await readPlaythroughEvents(page)).length;
       await handlers[action.action](action);
-      if (!['wait-for-memory', 'wait-for-reply'].includes(action.action)) {
+      if (!['arrival-line', 'wait-for-memory', 'wait-for-reply'].includes(action.action)) {
         const events = (await readPlaythroughEvents(page)).slice(before);
         const accepted = events.some(event => event.type === 'cue' && event.action === action.action &&
           (action.room === undefined || event.room === action.room) &&

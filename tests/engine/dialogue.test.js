@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bubblePlacement, checkDialogue, chooseReply, continuesAfterLine, dialogueStep, finishLine, greetingStep, openChoices, pointerWedge, savedDialogue,
+  bubblePlacement, checkDialogue, chooseReply, closesAfterLine, continuesAfterLine, dialogueStep, finishLine, greetingStep, openChoices, pointerWedge, savedDialogue,
   startDialogue,
 } from '../../src/engine/dialogue.js';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
@@ -28,6 +28,17 @@ const sample = {
 const offered = (state) => openChoices(sample, state).map(({ index }) => index);
 
 describe('choice dialogue', () => {
+  it('can play a closing response without using up the way to leave', () => {
+    const { questions } = loadFixture().fixture.dialogue;
+    const early = startDialogue(questions);
+    const reply = chooseReply(questions, early, 3);
+    expect(closesAfterLine(questions, early)).toBe(false);
+    expect(closesAfterLine(questions, reply)).toBe(true);
+    expect(dialogueStep(questions, reply).line.lineId).toBe('stillgrund.opening.pip-start');
+    expect(savedDialogue(questions, reply)).toEqual({ node: 'questions', used: [] });
+    expect(openChoices(questions, finishLine(questions, reply))).toHaveLength(4);
+  });
+
   it('speaks the response, then follows on by itself until replies are needed', () => {
     let state = startDialogue(sample);
     expect(dialogueStep(sample, state)).toMatchObject({ end: false, line: { speaker: 'door', anchor: 'frame', text: { en: 'Hello' } } });

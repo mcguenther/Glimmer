@@ -125,14 +125,14 @@ export default {
       this.clearComment();
       this.opened = true;
       this.$refs.dialog.showModal();
-      this.playtest.recordCue({ action: 'open-case', room: this.playtest.location });
+      this.playtest.recordCue({ action: 'open-case', room: this.playtest.storyRoom });
       this.recordFeedback();
     },
     close() {
       this.clearComment();
       this.opened = false;
       this.$refs.dialog.close();
-      this.playtest.recordCue({ action: 'close-case', room: this.playtest.location });
+      this.playtest.recordCue({ action: 'close-case', room: this.playtest.storyRoom });
     },
     returnFocus() {
       this.clearComment();
@@ -182,7 +182,7 @@ export default {
     },
     take(entry, event) {
       this.clearComment();
-      this.playtest.recordCue({ action: this.selected === entry.id ? 'put-back' : 'take', room: this.playtest.location, item: entry.id });
+      this.playtest.recordCue({ action: this.selected === entry.id ? 'put-back' : 'take', room: this.playtest.storyRoom, item: entry.id });
       if (this.selected === entry.id) this.release();
       else {
         this.$emit('select', entry.id);
@@ -194,7 +194,7 @@ export default {
     inspect(entry) {
       this.combinationSucceeded = false;
       this.comment = this.dialogue.inspect[entry.id];
-      this.playtest.recordCue({ action: 'examine-item', room: this.playtest.location, item: entry.id });
+      this.playtest.recordCue({ action: 'examine-item', room: this.playtest.storyRoom, item: entry.id });
       this.recordFeedback();
     },
     slotRect() { return this.$refs.icon.getBoundingClientRect(); },

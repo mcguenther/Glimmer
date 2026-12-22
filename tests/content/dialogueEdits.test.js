@@ -26,6 +26,7 @@ it('validates, reviews and applies a bilingual batch to the authoritative source
     copyReaderCheckout(cwd, fixture.mission.id);
     const reused = fixture.rooms[fixture.goal.room].interactions[0].lineWithout;
     const example = Object.values(lines).find(line => line.id.startsWith('adventure.encounter.'));
+    const opening = 'stillgrund.opening.pip-welcome';
     const changes = [
       edit(reused, 'de', text => `${text} Lokale Prüfung.`),
       edit(refs.room.answer, 'en', text => `${text}!`), // Punctuation alone invalidates the existing take.
@@ -33,6 +34,8 @@ it('validates, reviews and applies a bilingual batch to the authoritative source
       edit(refs.guidance.wiring[0], 'de', text => `${text} Lokaler Hinweis.`),
       edit(example.id, 'en', () => 'Edited preview dialogue.'),
       edit(refs.hint.item, 'de', () => '{name} überprüft: {item}'),
+      edit(opening, 'de', text => `${text} Willkommen an Bord.`),
+      edit(opening, 'en', text => `${text} Welcome aboard.`),
     ];
     const files = [...new Set(changes.map(({ id, language }) => lines[id].source[language].split('#')[0]))];
     const fixturePath = join(cwd, 'tools/playtest-p1/fixture.json');
@@ -132,9 +135,10 @@ it('validates, reviews and applies a bilingual batch to the authoritative source
       expect(result.line).toMatchObject({ text: changes[index].revised, voiced: false });
       expect(result.audio).toBe(false);
       expect(result.shown).toBe(true);
-      expect(result.review).toEqual([changes[index].language]);
+      if (changes[index].id !== opening) expect(result.review).toEqual([changes[index].language]);
     }
     expect(roundTrip[0].occurrences).toEqual(Array(2).fill(changes[0].revised));
+    expect(roundTrip.slice(-2).flatMap(result => result.occurrences)).toEqual(changes.slice(-2).map(change => change.revised));
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

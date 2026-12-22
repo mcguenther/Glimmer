@@ -89,6 +89,9 @@ export const labels = {
 
 export const cues = {
   start: ['Der Durchlauf beginnt.', 'The run begins.'],
+  'talk-ship': ['Spricht das Schiff an.', 'Talks to the ship.'],
+  'choose-reply': ['Wählt eine Antwort.', 'Chooses a reply.'],
+  show: ['Zeigt Pip {item}.', 'Shows {item} to Pip.'],
   leave: ['Zurück in den Korridor.', 'Back to the corridor.'],
   search: ['Die Suche beginnt.', 'The search begins.'],
   find: ['Gefunden: {target}.', 'Found: {target}.'],
@@ -111,6 +114,9 @@ export const cues = {
 };
 
 export const triggers = {
+  'arrival-beat': ['Beginn des Abschnitts: {stage}', 'Story beat starts: {stage}'],
+  'arrival-questions': ['Optionales Gespräch mit dem Schiff', 'Optional conversation with the ship'],
+  'arrival-reaction': ['Pip reagiert: {stage}', 'Pip responds: {stage}'],
   entry: ['Szenenabschnitt beginnt: {stage}', 'Story beat starts: {stage}'],
   'inspect-console-with-fork': ['Liedkonsole mit Stimmgabel untersuchen', 'Inspect the song console with the tuning fork'],
   'inspect-dark-corner': ['Dunkle Ecke untersuchen', 'Inspect the dark corner'],
@@ -141,6 +147,13 @@ export const triggers = {
 };
 
 export const stages = {
+  'arrival-intro': ['Pip begrüßt den Besuch', 'Pip welcomes the visitor'],
+  found: ['Scannerzelle gefunden', 'Scanner cell found'],
+  registered: ['Anmeldung und Scannerstatus', 'Registration and scanner status'],
+  welcome: ['Begrüßung im unteren Korridor', 'Welcome in the lower corridor'],
+  unpowered: ['Falscher Gegenstand am Scanner', 'Wrong item at the scanner'],
+  show: ['Pip einen Gegenstand zeigen', 'Show Pip an item'],
+  companion: ['Pip ansprechen', 'Talk to Pip'],
   intro: ['Suche nach der Liedkonsole', 'Look for the console'],
   explore: ['Erkundung des Kerns', 'Explore the Core'],
   cabinet: ['Ankunft im Kuriositätenkabinett', 'Enter the Cabinet'],
@@ -171,6 +184,7 @@ export const stages = {
 };
 
 export const spots = {
+  'pip-scanner': ['Pips Scanner', 'Pip’s scanner'],
   'song-console': ['Liedkonsole', 'song console'],
   'dark-corner': ['dunkle Ecke', 'dark corner'],
   'lens-socket': ['Linsenfassung', 'lens mount'],

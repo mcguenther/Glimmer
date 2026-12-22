@@ -1,5 +1,6 @@
 <template>
   <section v-show="!paused" ref="root" class="scene-dialogue" :aria-label="name" :data-phase="choosing ? 'choices' : 'speaking'"
+    :data-line="line.lineId"
     @click.stop="skip" @pointerdown.stop="downs++">
     <div class="dialogue-frame">
       <svg class="speech-pointer" aria-hidden="true">
@@ -24,6 +25,7 @@
           </li>
         </ol>
         <p v-else-if="step.reply" class="spoken-choice"><strong>{{ game.speakerName('visitor') }}</strong> {{ game.line(step.reply.labelId).text }}</p>
+        <button v-else-if="lineId" type="button" class="continue-line" @click.stop="skip">{{ ui.next }}</button>
       </div>
     </div>
   </section>
@@ -31,7 +33,7 @@
 
 <script>
 import {
-  bubblePlacement, chooseReply, continuesAfterLine, dialogueStep, finishLine, greetingStep, openChoices, pointerWedge, savedDialogue,
+  bubblePlacement, chooseReply, closesAfterLine, continuesAfterLine, dialogueStep, finishLine, greetingStep, openChoices, pointerWedge, savedDialogue,
   startDialogue,
 } from '../../src/engine/dialogue.js';
 import { wordCues } from '../../src/engine/subtitles.js';
@@ -50,18 +52,20 @@ export default {
   components: { Subtitles },
   inject: ['playtest', 'game'],
   props: {
-    dialogue: { type: Object, required: true },
+    dialogue: Object,
+    lineId: String,
+    record: Boolean,
     /** Where an earlier visit left off: `{ node, used }`. */
     saved: { type: Object, default: null },
     /** Named places in this scene: `{ name: { box: [left, top, width, height] in percent, aim } }`. */
     anchors: { type: Object, default: () => ({}) },
   },
-  emits: ['progress', 'close'],
+  emits: ['progress', 'close', 'reply'],
   data() {
     return {
-      state: startDialogue(this.dialogue, this.saved),
+      state: this.dialogue ? startDialogue(this.dialogue, this.saved) : null,
       // Coming back to a conversation that has run before: a short greeting, then the remaining replies.
-      greeting: greetingStep(this.dialogue, this.saved),
+      greeting: this.dialogue ? greetingStep(this.dialogue, this.saved) : null,
       said: null,
       // Pointer presses so far, and how many there had been when the replies appeared.
       downs: 0, downsAtChoices: 0, pickClicked: false, paused: false, wedge: '', voiced: null, cues: [], active: Infinity, choosing: false };
@@ -69,7 +73,10 @@ export default {
   computed: {
     lang() { return this.playtest.lang; },
     ui() { return dialogueUi[this.lang]; },
-    step() { return this.greeting ?? dialogueStep(this.dialogue, this.state); },
+    step() {
+      if (this.lineId) return { line: { lineId: this.lineId, speaker: this.game.line(this.lineId).speaker } };
+      return this.greeting ?? dialogueStep(this.dialogue, this.state);
+    },
     /** The line on screen: the one last spoken, which can outlast the step that produced it. */
     line() { return this.said ?? this.step.line; },
     presentation() { return speakers[this.line.speaker] ?? { kind: 'local' }; },
@@ -81,10 +88,10 @@ export default {
     spoken() { return this.game.line(this.step.line.lineId); },
     /** Remaining replies, then the way out. */
     offered() {
-      return [
-        ...openChoices(this.dialogue, this.state).map(({ index, choice }) => ({ index, text: this.game.line(choice.labelId).text })),
-        { farewell: true, text: this.game.line(this.dialogue.farewellId).text },
-      ];
+      const offered = openChoices(this.dialogue, this.state)
+        .map(({ index, choice }) => ({ index, choice, text: this.game.line(choice.labelId).text }));
+      if (this.dialogue.farewellId) offered.push({ farewell: true, text: this.game.line(this.dialogue.farewellId).text });
+      return offered;
     },
     /** The scene place this line points at; a speaker without one here stays unanchored. */
     target() { return this.anchors[this.line.anchor] ?? null; },
@@ -138,6 +145,10 @@ export default {
       if (this.paused) return;
       const token = this.token;
       const { game } = this;
+      if (this.record && !this.recordedStep) {
+        game.roomSession.onDialogue?.(this.spoken);
+        this.recordedStep = true;
+      }
       const speech = await speakLine({
         base: game.base, lang: this.lang, lineId, text, audio: game.audio, hasVoice: voiced,
         isCurrent: () => token === this.token && !this.paused && document.visibilityState !== 'hidden',
@@ -166,6 +177,7 @@ export default {
     },
     /** True when the replies come right after the current line. */
     leadsToChoices() {
+      if (this.lineId || closesAfterLine(this.dialogue, this.state)) return false;
       if (this.greeting) return true;
       const { dialogue, state } = this;
       if (!continuesAfterLine(dialogue, state)) return true;
@@ -191,6 +203,11 @@ export default {
       // A recording may trail a little after its last word; it fades out under the replies.
       this.silence(keepVoice);
       this.active = Infinity;
+      if (this.lineId || closesAfterLine(this.dialogue, this.state)) {
+        this.$emit('close');
+        return;
+      }
+      this.recordedStep = false;
       if (this.greeting) {
         this.greeting = null;
         this.showChoices();
@@ -260,6 +277,8 @@ export default {
         this.$emit('close');
         return;
       }
+      this.$emit('reply', entry.choice);
+      this.recordedStep = false;
       this.setState(chooseReply(this.dialogue, this.state, entry.index));
       this.speak();
     },
@@ -340,6 +359,11 @@ polygon.local { fill: #1b2f37; stroke: #a9c9c0; }
   background: #ffe1a0; box-shadow: 0 0 .55em #ffe1a0; transform: translateY(-50%) rotate(45deg);
 }
 .choice-number { color: #e4b46e; font-size: .79em; font-weight: 740; font-variant-numeric: tabular-nums; }
+.continue-line {
+  display: block; margin-inline: auto; min-height: 44px; padding: .3em .85em;
+  color: #ffda93; background: #102832; border: 1px solid #aa865c; border-radius: .55em;
+}
+.continue-line:hover, .continue-line:focus-visible { background: #285056; outline-offset: -2px; }
 .choices .farewell { color: #cfe3de; font-style: italic; }
 .spoken-choice { color: #b7d7d2; font-family: var(--font-display, Georgia, serif); font-size: 1.05em; }
 .spoken-choice strong { color: #8fc9c0; margin-right: .3em; font-family: Figtree, system-ui, sans-serif; font-size: .85em; }

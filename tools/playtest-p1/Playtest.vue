@@ -51,7 +51,11 @@
     <Game :key="runId" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session">
       <template #hall>
         <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
-          <CorridorScene :label="ui.hall" :upper="upper">
+          <ArrivalScene v-if="inVestibule" :phase="arrival.phase" :found="arrival.found" :hinted="hintedTool"
+            @find="findTool" @enter="enterCorridor">
+            <SceneDialogue v-if="hallLine" :key="hallLine" :line-id="hallLine" record @close="finishHallLine" />
+          </ArrivalScene>
+          <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper">
             <template v-for="id in roomIds" :key="id">
               <div v-if="speakingDoor(id)" class="door speaking-door" :class="{ 'is-open': doorOpen }">
                 <span class="door-sign">{{ text.rooms[id] }}</span>
@@ -65,21 +69,45 @@
                 </template>
               </div>
               <button v-else class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button"
-                :inert="hallConversation ? true : null" @click="session.store.visit(id)">
+                :inert="conversing || null" @click="session.store.visit(id)">
                 <span class="door-sign">{{ text.rooms[id] }}</span>
               </button>
             </template>
-            <button v-if="upper && hasPrism" type="button" class="hatch" :inert="hallConversation ? true : null" @click="session.store.visit(session.circuit.room)">
+            <button v-if="upper && hasPrism" type="button" class="hatch" :inert="conversing || null" @click="session.store.visit(session.circuit.room)">
               <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
             </button>
-            <button v-if="memoryFound" class="lift" type="button" :inert="hallConversation ? true : null" @click="takeLift()">
+            <button v-if="memoryFound" class="lift" type="button" :inert="conversing || null" @click="takeLift()">
               <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
               {{ upper ? ui.down : ui.up }}
             </button>
+            <div v-else-if="story" class="lift-locked"><LockKeyhole aria-hidden="true" />{{ arrivalUi.lockedLift }}</div>
+            <div v-if="story && !upper && !conversing" class="ship-station">
+              <button type="button" class="ship-talk" @click="askShip"><MessageCircle aria-hidden="true" />{{ arrivalUi.talkShip }}</button>
+              <ul :aria-label="ui.objective" class="ship-objectives">
+                <li><span :class="{ complete: soundDone }" aria-hidden="true"></span>{{ arrivalUi.sound }}</li>
+                <li><span :class="{ complete: senderDone }" aria-hidden="true"></span>{{ arrivalUi.transmitter }}</li>
+              </ul>
+            </div>
+            <button v-if="story && !upper && !conversing" type="button" class="vestibule-return" @click="returnToVestibule">
+              <ArrowLeft aria-hidden="true" />{{ arrivalUi.back }}
+            </button>
             <SceneDialogue v-if="hallConversation" :key="conversation.key" :dialogue="conversation.dialogue" :anchors="hallAnchors"
-              :saved="conversations[conversation.id]" @progress="progress(conversation.id, $event)" @close="endConversation" />
+              :saved="conversations[conversation.id]" :record="conversation.id === 'arrival-questions'"
+              @progress="progress(conversation.id, $event)" @close="endConversation" @reply="recordReply" />
+            <SceneDialogue v-else-if="hallLine" :key="hallLine" :line-id="hallLine" record @close="finishHallLine" />
           </CorridorScene>
-          <PanelFrame class="briefing" :title="upper ? ui.upperHall : ui.hall">
+          <PanelFrame class="briefing" :title="hallTitle"
+            :listing="showTools" :progress="showTools ? ' · ' + arrival.found.length + '/' + session.arrival.tools.length : ''"
+            @companion="talkToPip">
+            <template v-if="inVestibule" #help>
+              <button v-if="showTools" type="button" class="arrival-hint" :aria-label="arrivalUi.searchHint"
+                @click="hintTool">{{ ui.help }}</button>
+            </template>
+            <ul v-if="showTools" class="list-tools" :aria-label="arrivalUi.search">
+              <li v-for="tool in session.arrival.tools" :key="tool.id" :class="{ sorted: arrival.found.includes(tool.id) }">
+                {{ text.items[tool.id] }}
+              </li>
+            </ul>
             <template #inventory>
               <ToolCase :ui="ui" :entries="inventory" :selected="session.store.state.selected" @select="session.store.select($event)" />
             </template>
@@ -114,14 +142,17 @@
 
 <script>
 import CorridorScene from './CorridorScene.vue';
+import ArrivalScene from './ArrivalScene.vue';
+import { cell, corridor, scanner, vestibule } from './arrival.js';
 import { anchors, dialogueUi, speakers } from './dialogues.js';
 import PanelFrame from './PanelFrame.vue';
 import RoomDialogue from './RoomDialogue.vue';
 import SceneDialogue from './SceneDialogue.vue';
-import { ArrowLeft, ChevronsUp, ChevronsDown, MessageCircle, RotateCcw, Wrench } from 'lucide-vue-next';
+import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw, Wrench } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import lens from './resonance-lens.svg';
 import installedFork from './installed-fork.svg';
+import scannerCell from './scanner-cell.svg';
 import AdventureBar from './AdventureBar.vue';
 import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
@@ -145,20 +176,21 @@ const encounterKey = encounter && `${storageKey}:encounter:${encounter}`;
 
 /** Only well-formed `{ node, used }` entries for known conversations survive a reload. */
 function savedConversations(value) {
-  return Object.fromEntries(Object.entries(value ?? {}).filter(([id, entry]) => Object.hasOwn(dialogues, id)
+  return Object.fromEntries(Object.entries(value ?? {}).filter(([id, entry]) => (Object.hasOwn(dialogues, id) || id === 'arrival-questions')
     && typeof entry?.node === 'string' && Array.isArray(entry.used)));
 }
 
 export default {
   name: 'Playtest',
-  components: { ArrowLeft, CorridorScene, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown, Wrench },
+  components: { ArrowLeft, ArrivalScene, CorridorScene, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown, Wrench },
   provide() { return { playtest: this }; },
   data() {
     return {
       lang: encounter ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: scannerCell }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, dialogues, encounter, conversation: null, conversationKey: 0, conversations: {},
+      hintedTool: null, pipLine: null,
     };
   },
   created() {
@@ -170,7 +202,7 @@ export default {
     if (recording) {
       this.session.onCue = this.recordCue;
       this.session.onDialogue = (line, values, delivery) => {
-        recordDialogue(fixture.dialogue.lines, emit, this.location, line, values, delivery);
+        recordDialogue(fixture.dialogue.lines, emit, this.storyRoom, line, values, delivery);
       };
       return;
     }
@@ -184,6 +216,22 @@ export default {
     } catch { this.invalid = revision; }
   },
   computed: {
+    arrival() { return this.session.store.state.save.arrival; },
+    arrivalUi() { return fixture.arrival.ui[this.lang]; },
+    story() { return Boolean(this.arrival); },
+    inVestibule() { return Boolean(this.arrival?.inside); },
+    storyRoom() { return this.location ?? (this.story && !this.upper ? (this.inVestibule ? vestibule : corridor) : null); },
+    hallTitle() {
+      if (this.inVestibule) return this.arrivalUi.vestibule;
+      if (this.upper) return this.ui.upperHall;
+      return this.story ? this.text.rooms[corridor] : this.ui.hall;
+    },
+    registered() { return Boolean(this.arrival && !['intro', 'search', 'found', 'carry'].includes(this.arrival.phase)); },
+    arrivalLine() { return fixture.arrival.sequences[this.arrival?.phase]?.[this.arrival.line] ?? null; },
+    hallLine() { return this.arrivalLine ?? this.pipLine; },
+    showTools() { return this.inVestibule && this.arrival.phase === 'search'; },
+    soundDone() { return Boolean(this.session.store.state.save.puzzle?.result); },
+    senderDone() { return Boolean(this.session.store.state.save.circuit?.result); },
     upper() { return this.session.store.state.upper; },
     hasPrism() { return this.session.store.found(fixture.transfer.room).includes(fixture.transfer.target); },
     roomIds() { return this.upper ? [fixture.transfer.source, fixture.transfer.room] : [fixture.echo.room, fixture.goal.room]; },
@@ -191,7 +239,7 @@ export default {
     talkUi() { return dialogueUi[this.lang]; },
     example() { return dialogues[this.encounter]; },
     /** A conversation is open: the tool case, navigation and Pip's hint wait until it ends. */
-    conversing() { return Boolean(this.conversation); },
+    conversing() { return Boolean(this.conversation || this.hallLine); },
     /** The door opens once the conversation has reached its open state, and stays open. */
     doorOpen() { return this.encounter === 'door' && this.conversations.door?.node === 'open'; },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
@@ -207,7 +255,12 @@ export default {
     location() { return this.session.store.state.save.location; },
     memoryFound() { return this.session.store.found(fixture.echo.room).includes(fixture.echo.item); },
     echoPending() { return Boolean(this.session.store.state.save.puzzle?.result) && !this.memoryFound; },
-    cue() { return this.ui[this.objective]; },
+    cue() {
+      if (this.inVestibule) return this.arrivalUi[this.registered ? 'enter' : this.arrival.phase === 'carry' ? 'carry' : 'search'];
+      if (this.arrival?.phase === 'welcome') return this.arrivalUi.sound + ' · ' + this.arrivalUi.transmitter;
+      if (this.story && !this.location && this.objective === 'intro') return this.arrivalUi.console;
+      return this.ui[this.objective];
+    },
     objective() {
       const { room, interaction, needs } = fixture.goal;
       const { store } = this.session;
@@ -269,10 +322,68 @@ export default {
     asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
     releaseOnMiss(event) {
       const { store } = this.session;
-      if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect')) return;
+      if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion')) return;
       store.select(null);
       // A missed combination must not collect the item underneath the pointer.
       if (event.target.closest('.glimmer-scene') && !event.target.closest('button')) event.stopPropagation();
+    },
+    findTool(item) {
+      if (!this.session.store.arrival({ type: 'find', item })) return;
+      this.hintedTool = null;
+      this.recordCue({ action: 'find', room: vestibule, item });
+    },
+    hintTool() {
+      const { found } = this.arrival;
+      const tool = fixture.arrival.tools.find(tool => !found.includes(tool.id));
+      this.hintedTool = tool?.id ?? null;
+      this.recordCue({ action: 'hint', room: vestibule });
+    },
+    enterCorridor() {
+      if (!this.session.store.arrival({ type: 'enter' })) return;
+      this.recordCue({ action: 'enter', room: corridor });
+    },
+    returnToVestibule() {
+      if (this.upper || !this.session.store.arrival({ type: 'return' })) return;
+      this.recordCue({ action: 'enter', room: vestibule });
+    },
+    finishHallLine() {
+      if (this.arrivalLine) {
+        const { phase, line } = this.arrival;
+        if (this.session.store.arrival({ type: 'advance', phase, line }) && phase === 'intro' && this.showTools) {
+          this.recordCue({ action: 'search', room: vestibule });
+        }
+      } else this.pipLine = null;
+    },
+    pipReaction() {
+      const { store } = this.session;
+      const item = store.state.selected;
+      const { unpowered, registered, show, companion } = fixture.arrival.reactions;
+      if (!item) {
+        if (this.inVestibule && this.arrival.phase === 'carry') return fixture.arrival.sequences.found[0];
+        if (this.inVestibule && this.registered) return registered;
+        return companion;
+      }
+      if (this.inVestibule && store.arrival({ type: 'install', item })) {
+        this.recordCue({ action: 'use', room: vestibule, interaction: scanner, item });
+        return null;
+      }
+      store.select(null);
+      this.recordCue({ action: 'show', room: this.storyRoom, interaction: scanner, item });
+      return this.registered ? show : unpowered;
+    },
+    talkToPip() { this.pipLine = this.pipReaction(); },
+    askShip() {
+      if (!this.story || this.upper || this.inVestibule || this.conversing) return;
+      this.recordCue({ action: 'talk-ship', room: corridor });
+      this.conversation = {
+        id: 'arrival-questions', key: ++this.conversationKey,
+        dialogue: { ...fixture.dialogue.questions, scene: 'hall' },
+      };
+    },
+    recordReply(choice) {
+      if (this.conversation?.id !== 'arrival-questions') return;
+      this.recordCue({ action: 'choose-reply', room: corridor, choice: choice.id });
+      this.session.onDialogue?.({ ...fixture.dialogue.lines[choice.labelId], id: choice.labelId }, {}, 'text');
     },
     confirmStart(step = 'start') {
       this.step = step;
@@ -330,7 +441,7 @@ export default {
     persist() {
       if (recording || !this.playing) return;
       try {
-        const run = snapshot(this.session.store, revision, this.lang);
+        const run = snapshot(this.session.store, revision, this.lang, this.encounter ? undefined : this.conversations);
         if (this.encounter) window.localStorage.setItem(encounterKey, JSON.stringify({ run, conversations: this.conversations }));
         else window.localStorage.setItem(storageKey, run);
         this.storageFailed = false;
@@ -339,19 +450,27 @@ export default {
     resume() {
       this.session.store = this.saved.store;
       this.session.rooms = this.saved.store.rooms;
+      this.pipLine = null;
+      this.conversation = null;
+      this.conversations = savedConversations(this.saved.conversations);
       this.playing = true;
       this.persist();
     },
     start() {
       this.$refs.confirm.close();
       try {
-        const store = checkpoint(fixture, this.step);
+        const store = checkpoint(fixture, this.step === 'start' ? 'arrival' : this.step);
         if (recording) recordSession(store, this.recordCue);
         this.recordCue({ action: 'start', room: null, checkpoint: this.step });
+        if (this.step === 'start') this.recordCue({ action: 'enter', room: vestibule });
         store.state.settings = this.session.store.state.settings;
         this.runId++;
         this.session.store = store;
         this.session.rooms = store.rooms;
+        this.pipLine = null;
+        this.hintedTool = null;
+        this.conversation = null;
+        this.conversations = {};
         this.invalid = '';
         this.playing = true;
         this.persist();
@@ -361,7 +480,7 @@ export default {
     },
     exit() {
       this.playing = false;
-      this.saved = { store: this.session.store, lang: this.lang };
+      this.saved = { store: this.session.store, lang: this.lang, conversations: this.conversations };
     },
   },
 };
@@ -379,15 +498,50 @@ export default {
 }
 .hatch svg { width: 2em; height: 2em; }
 .hatch:hover, .hatch:focus-visible { box-shadow: 0 0 1.5em #ffcf78; }
-.lift {
+.lift, .lift-locked {
   position: absolute; top: 46%; left: 50%; transform: translateX(-50%);
   display: grid; justify-items: center; padding: .6em 1.1em; gap: .25em;
   color: #ffe2a6; font-size: 1.45cqw; font-weight: bold; cursor: pointer;
   border: .14em solid #d5a866; border-radius: .8em; background: linear-gradient(#214047,#081d29);
   box-shadow: 0 .35em .6em #08151799, inset 0 0 0 .2em #081517;
 }
-.lift svg { width: 2em; height: 2em; color: #96f6dd; }
+.lift svg, .lift-locked svg { width: 2em; height: 2em; color: #96f6dd; }
 .lift:hover, .lift:focus-visible { box-shadow: 0 0 1.2em #96f6dd; }
+.lift-locked { cursor: default; color: #dbc5a6; box-shadow: inset 0 0 0 .2em #081517; }
+.lift-locked:hover { box-shadow: inset 0 0 0 .2em #081517; }
+.lift-locked svg { color: #dfab83; }
+.ship-station {
+  position: absolute; top: 66%; left: 50%; transform: translateX(-50%); width: 28%;
+  display: grid; justify-items: center; gap: .4em; text-align: center;
+  font-size: clamp(.74rem, 1.4cqw, 1rem);
+}
+.ship-talk {
+  display: flex; align-items: center; gap: .5em; justify-content: center;
+  min-height: 44px; padding: .3em .65em; color: #f9db9e; background: #112833;
+  border: 1px solid #ccac7a; border-radius: .6em; line-height: 1.1;
+}
+.ship-talk:hover, .ship-talk:focus-visible { background: #31555a; }
+.ship-talk svg { width: 1.2em; flex: none; }
+.vestibule-return {
+  position: absolute; left: 3%; bottom: 3%; display: flex; align-items: center; gap: .45em;
+  min-height: 44px; padding: .3em .65em; color: #cfe7df; background: #102630ed;
+  border: 1px solid #54777b; border-radius: .55em; font-size: clamp(.74rem, 1.4cqw, 1rem);
+}
+.vestibule-return svg { width: 1.15em; }
+.ship-objectives {
+  display: grid; gap: .25em; width: max-content; max-width: 100%; text-align: left;
+  padding: .4em .65em; background: #102630ed; border: 1px solid #54777b; border-radius: .55em;
+  color: #f5ead0; line-height: 1.2;
+}
+.ship-objectives li { display: flex; align-items: center; gap: .45em; }
+.ship-objectives span { width: .43em; height: .43em; flex: none; border: 1px solid #dfb375; border-radius: 50%; }
+.ship-objectives .complete { background: #a2edc8; border-color: #a2edc8; }
+.list-tools {
+  flex: 1; align-self: center; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .3em; font-size: .9em; line-height: 1.18;
+}
+.list-tools li { padding: .45em; color: #fff1d2; background: #112833; border: 1px solid #5b7876; border-radius: .5em; overflow-wrap: anywhere; }
+.list-tools .sorted { color: #a9c5be; text-decoration: line-through; border-color: transparent; }
 
 .encounter-bar {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .4rem;

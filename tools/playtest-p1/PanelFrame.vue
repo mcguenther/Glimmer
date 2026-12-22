@@ -8,7 +8,14 @@
       </button>
     </div>
     <!-- Settings and fullscreen remain usable while the conversation holds the other controls. -->
-    <div class="bar-slot" :inert="held">
+    <div :class="playtest.story ? 'companion-controls' : 'bar-slot'" :inert="held">
+      <button v-if="playtest.story" type="button" class="pip-companion"
+        :aria-label="game.helper.name" :class="{ 'has-item': selected }" @click="$emit('companion')">
+        <img :src="game.helper.image" alt="" />
+        <span>{{ game.helper.name }}</span>
+        <span v-if="playtest.inVestibule" class="scanner-light" :class="{ ready: playtest.registered }"
+          role="img" :aria-label="playtest.registered ? playtest.arrivalUi.ready : playtest.arrivalUi.unpowered"></span>
+      </button>
       <slot name="help">
         <PipHelp v-if="game.roomSession.dialogue.refs.guidance[playtest.objective]" @ask="$emit('ask')" />
         <button v-else type="button" disabled class="pip-help"><img :src="game.helper.image" alt="" />{{ ui.help }}</button>
@@ -40,7 +47,7 @@ export default {
   components: { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope, PipHelp },
   inject: ['game', 'playtest'],
   props: { progress: { type: String, default: '' }, listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String },
-  emits: ['leave', 'ask'],
+  emits: ['leave', 'ask', 'companion'],
   computed: {
     ui() { return this.playtest.ui; },
     selected() { return this.game.store.state.selected; },
@@ -51,6 +58,20 @@ export default {
 
 <style scoped>
 .bar-slot { display: contents; }
+.companion-controls { display: grid; align-content: center; gap: .25em; }
+.pip-companion, .companion-controls :deep(.pip-help:not(.compact)), .companion-controls :deep(.arrival-hint) {
+  display: flex; align-items: center; justify-content: center; gap: .35em;
+  width: 100%; height: auto; min-height: 44px;
+  border: 1px solid #54777b; border-radius: .6em; background: #10232e;
+  color: #b7eee2; font-size: .79em; font-weight: 700;
+}
+.pip-companion img { width: 1.8rem; }
+.companion-controls :deep(.pip-help:not(.compact) img) { display: none; }
+.pip-companion:hover, .pip-companion.has-item, .companion-controls :deep(.arrival-hint:hover) {
+  border-color: #9af4e1; background: #2b5155;
+}
+.scanner-light { width: .44rem; height: .44rem; border-radius: 50%; background: #e19668; }
+.scanner-light.ready { background: #a4ffb4; box-shadow: 0 0 .45rem #a4ffb4; }
 .switches { display: grid; align-content: center; gap: .25em; }
 .switches button {
   display: grid; place-items: center; width: 44px; height: 44px; color: #b6d9d4;
@@ -85,7 +106,7 @@ button:disabled { cursor: default; opacity: .65; }
 .location-control svg { width: 3.1em; height: 3.1em; stroke-width: 1.55; }
 .location-control small { font-size: .73em; line-height: 1.1; }
 .location-control:disabled svg { width: 2.45em; height: 2.45em; }
-.location-control span { font-size: .85em; font-weight: 750; line-height: 1.15; }
+.location-control span { padding-inline: .25em; font-size: .85em; font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
 @media (max-width: 1050px) {
   .guide { gap: .55em; font-size: .9em; }
 }

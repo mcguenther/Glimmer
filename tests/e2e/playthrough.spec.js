@@ -71,7 +71,7 @@ test('replays the legal browser run twice and matches the Workbench trace', asyn
   ]);
   const { inspectHint, combineHint, assemblyResult } = fixture.dialogue.refs.case;
   expect(dialogue.filter(event => [inspectHint, combineHint, assemblyResult].includes(event.lineId)).map(event => event.lineId))
-    .toEqual([inspectHint, combineHint, inspectHint, combineHint, inspectHint, combineHint, assemblyResult, combineHint]);
+    .toEqual([inspectHint, combineHint, inspectHint, combineHint, inspectHint, combineHint, inspectHint, combineHint, assemblyResult, combineHint]);
   const { tuningDone, memory, sent, answer, last } = fixture.dialogue.refs.room;
   expect(dialogue.map(event => event.lineId)).toEqual(expect.arrayContaining([tuningDone, memory]));
   expect(dialogue.slice(-3).map(event => event.lineId)).toEqual([sent, answer, last]);
