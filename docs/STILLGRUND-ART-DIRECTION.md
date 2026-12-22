@@ -14,6 +14,7 @@ Until the trial is judged, paint-in with Gemini ([paint_room.py](../tools/images
 - On 2026-12-22 the owner extended the trial to the upper corridor, with at most five pictures. Three were used ([note](../assets-src/stillgrund/upper-corridor.md)).
 - Only in a local session, using only the Codex allowance included in the ChatGPT plan.
 - Ask the owner before using an API key, buying credits or exceeding the limit.
+- On 2026-12-22 the owner also approved three pictures for the light of the Observation Deck. All three were used ([note](../assets-src/stillgrund/observation-deck.md)).
 - The chosen picture may go into the adventure preview. Whether it is good enough for a release is a separate owner decision.
 
 The owner decides after the trial whether Codex becomes a regular method. How the corridors were made, step by step: [codex.md](../tools/images/codex.md).
