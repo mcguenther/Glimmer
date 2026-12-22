@@ -150,11 +150,19 @@
     },
     "stillgrund.cabinet.pip-loans": {
       "speaker": "pip",
-      "text": "Mein Monokel! Ich habe es überall gesucht. Und wenn wir schon dabei sind, könnten wir uns vielleicht auch den Magnetstein ausleihen. Ein guter Ermittler kann nie genug Werkzeug dabeihaben."
+      "text": "Und mein Monokel war nicht zufällig auch dabei? Ich habe es schon überall gesucht."
+    },
+    "stillgrund.cabinet.register-no-monocle": {
+      "speaker": "register",
+      "text": "Nein. Beim Sortieren ist mir bisher kein einziges Monokel begegnet."
+    },
+    "stillgrund.cabinet.pip-magnet-request": {
+      "speaker": "pip",
+      "text": "Verdächtig. Könnten wir uns dann wenigstens den Magnetstein ausleihen? Ein guter Ermittler kann nie genug Werkzeug dabeihaben."
     },
     "stillgrund.cabinet.register-loans": {
       "speaker": "register",
-      "text": "Einverstanden. Ich vermerke alle drei als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebenen Inventarnummern darauf."
+      "text": "Einverstanden. Ich vermerke die Stimmgabel und den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebenen Inventarnummern darauf."
     },
     "stillgrund.cabinet.register-return": {
       "speaker": "register",
@@ -178,7 +186,7 @@
     },
     "stillgrund.cabinet.pip-fork-shown": {
       "speaker": "pip",
-      "text": "Damit können wir den Klang im Kern einstellen. Am Griff ist übrigens eine ganz kleine Gravur."
+      "text": "Damit können wir den Klang im Kern einstellen. Am Griff ist eine ganz kleine Gravur. Mit meinem Monokel könnte ich sie bestimmt lesen."
     },
     "stillgrund.cabinet.pip-magnet-shown": {
       "speaker": "pip",
@@ -677,6 +685,8 @@
           "lines": [
             "stillgrund.cabinet.register-complete",
             "stillgrund.cabinet.pip-loans",
+            "stillgrund.cabinet.register-no-monocle",
+            "stillgrund.cabinet.pip-magnet-request",
             "stillgrund.cabinet.register-loans"
           ],
           "effect": "After catalogue search, Register explicitly hands over the loaned tools during dialogue, once per item. Other found objects are filed by Register. Persist removal patches and loans; do not require inspecting the Core or lift first.",
