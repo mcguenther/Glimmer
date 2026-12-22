@@ -34,8 +34,8 @@ async function clippedTexts(page, selector) {
 }
 
 const helperLines = (lang) => {
-  const h = JSON.parse(fs.readFileSync(`public/missions/small-misunderstanding/text/${lang}.json`, 'utf8')).helper;
-  return [...h.idle, ...h.hint.flat(), ...h.found].sort((a, b) => b.length - a.length)[0];
+  const h = JSON.parse(fs.readFileSync('public/missions/small-misunderstanding/text/story.json', 'utf8')).helper;
+  return [...h.idle, ...h.hint.flat(), ...h.found].map((bark) => bark[lang]).sort((a, b) => b.length - a.length)[0];
 };
 const LONGEST_BARK = { de: helperLines('de'), en: helperLines('en') };
 

@@ -7,7 +7,7 @@ import { t, pick, localizedPath } from '../i18n/index.js';
 
 const { lang, id } = Astro.props;
 const mission = (await getEntry('missions', id)).data;
-const text = (await getEntry('texts', `${id}/${lang}`))?.data;
+const names = (await getEntry('names', `${id}/names`)).data;
 const base = `/missions/${mission.id}`;
 ---
 <PageLayout lang={lang} path={`/missions/${mission.id}/`} title={pick(mission.title, lang)}
@@ -31,7 +31,7 @@ const base = `/missions/${mission.id}`;
       {mission.rooms.map((r, i) => (
         <li class="overflow-hidden rounded-theme border border-line bg-surface">
           <img src={`${base}/rooms/${r}/thumb.webp`} alt="" loading="lazy" class="aspect-video w-full object-cover" />
-          <p class="px-3 py-2 text-sm"><span class="text-muted tabular-nums">{i + 1}/{mission.rooms.length}</span> · {text?.rooms[r] ?? r}</p>
+          <p class="px-3 py-2 text-sm"><span class="text-muted tabular-nums">{i + 1}/{mission.rooms.length}</span> · {pick(names.rooms[r], lang)}</p>
         </li>
       ))}
     </ol>

@@ -5,7 +5,8 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Mission, Room, MissionText, LANGS } from '../../src/content/schemas.js';
+import { Mission, Room, Names, RoomText, StoryText, LANGS } from '../../src/content/schemas.js';
+import { NAMES, STORY, lineFile, mergeMissionText, textFiles } from '../../src/engine/missionText.js';
 
 const ROOT = path.resolve('public/missions');
 const ITEM_FILES = ['mask.png', 'sprite.webp', 'patch.webp', 'icon.webp'];
@@ -21,9 +22,12 @@ describe.each(missionIds)('mission %s', (id) => {
   const mission = Mission.parse(readJson(path.join(dir, 'mission.json')));
   const strict = mission.status === 'playable';
   const rooms = Object.fromEntries(mission.rooms.map((r) => [r, Room.parse(readJson(path.join(dir, 'rooms', r, 'room.json')))]));
-  const texts = Object.fromEntries(LANGS.map((l) => [l, MissionText.parse(readJson(path.join(dir, 'text', `${l}.json`)))]));
+  // The schemas demand every name, line and bark in both languages.
+  const files = Object.fromEntries(textFiles(mission.rooms).map((f) => [f,
+    ({ [NAMES]: Names, [STORY]: StoryText }[f] ?? RoomText).parse(readJson(path.join(dir, 'text', `${f}.json`)))]));
+  const texts = Object.fromEntries(LANGS.map((l) => [l, mergeMissionText(files, mission.rooms, l)]));
   const referenced = new Set(['mission.json', 'cover.webp', 'social.webp', mission.helper.image,
-    ...LANGS.map((l) => `text/${l}.json`), ...mission.music.tracks.map((t) => `audio/music/${t}.mp3`)]);
+    ...Object.keys(files).map((f) => `text/${f}.json`), ...mission.music.tracks.map((t) => `audio/music/${t}.mp3`)]);
 
   it('folder name matches the mission id', () => expect(mission.id).toBe(id));
 
@@ -62,9 +66,10 @@ describe.each(missionIds)('mission %s', (id) => {
     expect(unused).toEqual([]);
   });
 
-  it('has the same texts in every language', () => {
-    const keys = (l, part) => Object.keys(texts[l][part]).sort();
-    for (const part of ['rooms', 'items', 'lines']) expect(keys('de', part)).toEqual(keys('en', part));
+  it('keeps every line in the file its id belongs to', () => {
+    for (const [file, { lines }] of Object.entries(files)) {
+      for (const lineId of Object.keys(lines ?? {})) expect(lineFile(lineId, mission.rooms), lineId).toBe(file);
+    }
   });
 
   it('names every room and item, and has every cutscene line', () => {

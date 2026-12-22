@@ -4,7 +4,7 @@
 
 Companion to [the story and puzzle flow](STILLGRUND-STORY-FLOW.md) and [Issue #17](https://github.com/mcguenther/Glimmer/issues/17). These cards preserve the established characterization of Ship, Pip and the small voice, develop the proposed supporting characters, and record information boundaries for the agreed Windturm / Tamu backstory. They are an editorial reference, not a new game content pack, recorded script, rendering specification or implementation approval.
 
-Existing characterization and speaker IDs are grounded in the earlier story discussions and the playable [mission manifest](../public/missions/small-misunderstanding/mission.json), [German dialogue](../public/missions/small-misunderstanding/text/de.json) and P5.2 reference at `50b7f49`. Older dialogue is evidence of voice and comedic rhythm, **not** of the revised plot: the old Hush/first-contact claims, five-piece lens and old ending must not be reintroduced. The existing ship name, Geflecht, age, companion, hobbies and sentient nature stay. New names and examples are working proposals unless already agreed in the story.
+Existing characterization and speaker IDs are grounded in the earlier story discussions and the playable [mission manifest](../public/missions/small-misunderstanding/mission.json), [dialogue](../public/missions/small-misunderstanding/text/) and P5.2 reference at `50b7f49`. Older dialogue is evidence of voice and comedic rhythm, **not** of the revised plot: the old Hush/first-contact claims, five-piece lens and old ending must not be reintroduced. The existing ship name, Geflecht, age, companion, hobbies and sentient nature stay. New names and examples are working proposals unless already agreed in the story.
 
 ## How to use the cards
 

@@ -19,6 +19,6 @@ const reply = dialogue.lines['epilogue.ship-answer'];
 
 Authoring locations use a repository-relative path followed by a JSON Pointer. Triggers in Vue components identify their owning member or component. Room selections and explicit fixture overrides establish which lines are active in the adventure. The original dark-corner response is superseded by Pip's fixture response in this preview. The linear mission retains the original response.
 
-Edit the indicated source and reload the catalogue through `loadFixture()`. The local preview reloads when watched dialogue sources change. Menu controls, objective captions and status labels are outside the catalogue. Character-attributed help, case feedback and named search hints are included even when they are displayed as text only.
+Mission lines live in `public/missions/<mission>/text/<room>.json` or `story.json`, with German and English side by side in one entry. Edit the indicated source and reload the catalogue through `loadFixture()`. The local preview reloads when watched dialogue sources change. Menu controls, objective captions and status labels are outside the catalogue. Character-attributed help, case feedback and named search hints are included even when they are displayed as text only.
 
 Run `npm test -- tests/content/dialogueCatalogue.test.js` to check the 169 dialogue records, both languages, source locations, stable references, repeated triggers, parameter rendering, edited text, recording compatibility and source diagnostics.
