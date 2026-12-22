@@ -12,7 +12,7 @@ decisions in the parent GitHub issue. [P1 starts at #1](https://github.com/mcgue
    target pull requests at `dev`. Resume existing feature branches only after checking their
    history and relationship to `dev`. Do not use `main` or the legacy P1 branch as the base
    for new work.
-3. Use the relevant step of the [roadmap](ADVENTURE-ROADMAP.md#playable-increments).
+3. Take the next step from the open GitHub tickets. The [roadmap](ADVENTURE-ROADMAP.md) is historical.
    A phase identifies the next playable result. A pillar identifies which work it involves.
    For GitHub triage use one phase label such as `phase:p1` and any applicable
    `pillar:game`, `pillar:engine` and `pillar:workbench` labels. Reserve `agent-ready` for
@@ -27,13 +27,12 @@ decisions in the parent GitHub issue. [P1 starts at #1](https://github.com/mcgue
 ## Delegate within the owner's scope
 
 - Delegate when requested. Use one writer for shared game, store, schema and engine files.
-  For P1 run at most two subagents concurrently, one implementation and one supporting task.
+  Run at most two subagents concurrently, one implementation and one supporting task.
   No recursive delegation. Share the phase budget across all tasks and review it halfway.
-- When the owner selects Astra, Sol and Terra, keep integration and hard decisions with Astra.
-  Prefer `gpt-6.2-sol` for implementation and code review, `gpt-6.1-terra` for bounded reviews,
-  test execution and editorial drafts. Check available models. Use low or medium reasoning
-  according to the task. In Codex, set `fork_turns="none"` for explicit model overrides.
-  Do not default to inheriting Astra for routine tasks or substitute Luna without agreement.
+- Match the model to the task: the strongest available one for integration and hard decisions,
+  cheaper ones for bounded reviews, test runs and drafts, with reasoning effort to match. Check which
+  models are available. Do not go below the level agreed with the owner without asking. In Codex,
+  set `fork_turns="none"` for explicit model overrides.
 - Give each worker a compact brief with issue, exact starting SHA, allowed files or read-only
   scope, relevant guides, acceptance checks, budget and stop condition. Include the root
   rules when context is not inherited. Keep large logs and unrelated chat history out.

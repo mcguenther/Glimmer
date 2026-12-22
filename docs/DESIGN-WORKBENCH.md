@@ -1,6 +1,6 @@
 # Glimmer design workbench
 
-**Internal review proposal** · Companion to the [adventure roadmap](ADVENTURE-ROADMAP.md), reviewed against `1d6225e`. The entries and controls below are planned. There is no workbench route in this revision.
+**Internal review proposal** · Companion to the [adventure roadmap](ADVENTURE-ROADMAP.md), reviewed against `1d6225e`. Since then an isolated adventure preview (`npm run dev:p1`) and a script reader (`npm run dev:reader`) have been built. The preview boundary and feedback rules apply; the other entries and controls below remain proposals.
 
 **Start with a player session and a reproducible observation.** A reviewer should be able to open the relevant build, try the interaction without seeing the solution and describe a problem precisely enough for someone else to reproduce it. The first review can use a launch link, a room sheet and a shared note. Spend on a web tool when a repeated review task takes more time than the tool is likely to save.
 
