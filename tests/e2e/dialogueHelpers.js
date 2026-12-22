@@ -1,14 +1,25 @@
 import { expect } from '@playwright/test';
+import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import dialogues from '../../tools/playtest-p1/dialogues.json' with { type: 'json' };
 
 /** Shared by the scene-dialogue specs. */
 export { dialogues };
+const { cast } = loadFixture().fixture.mission;
 
 export const { unnoticed, host, open } = dialogues.door.nodes;
 export const overlay = (page) => page.locator('.scene-dialogue');
 export const replies = (page) => page.locator('.scene-dialogue .choices button');
 export const speech = (page) => page.locator('.scene-dialogue .glimmer-subs');
 export const bubble = (page) => page.locator('.scene-dialogue .speech-bubble');
+/** The whole card: round symbol and bubble. */
+export const card = (page) => page.locator('.scene-dialogue .speech-card');
+/** The card shows this speaker with the colour of the cast. */
+export async function expectSpeaker(page, id) {
+  await expect(card(page)).toHaveAttribute('data-speaker', id);
+  const colour = await card(page).evaluate(el => el.style.getPropertyValue('--speaker'));
+  expect(colour).toBe(cast[id].look.color);
+  await expect(card(page).locator('.speaker-symbol :is(img, svg)')).toBeVisible();
+}
 export const doorway = (page) => page.locator('.speaking-door');
 export const talk = (page) => page.locator('.talk, .talk-target');
 export const barControls = (page) => page.locator('.switches button, .instrument-panel .pip-help, .tool-case, .location-control');
@@ -64,7 +75,7 @@ export async function expectReplies(page, labels, lang, farewell) {
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const labels = (node, lang, used = []) => node.choices.filter((_, index) => !used.includes(index)).map(choice => choice.label[lang]);
 
-/** Bubble on top, replies low over the scene with space above the bar; nothing overlaps. */
+/** The card directly above the replies, both low over the scene with space above the bar; nothing overlaps. */
 export async function expectLayout(page) {
   // A resize settles over a frame or two; check the layout once it has.
   await expect(async () => checkLayout(page)).toPass({ timeout: 5000 });
@@ -76,8 +87,9 @@ export async function checkLayout(page) {
   const panel = await page.locator('.reply-panel').boundingBox();
   const bar = await page.locator('.instrument-panel').boundingBox();
   expect(top.y + top.height).toBeLessThan(panel.y);
+  expect(top.y + top.height).toBeGreaterThan(panel.y - 24);
   expect(top.y).toBeGreaterThanOrEqual(scene.y);
-  expect(top.y).toBeLessThan(scene.y + scene.height * .2);
+  expect(await bubble(page).evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
   expect(panel.y + panel.height).toBeLessThanOrEqual(bar.y - 8);
   expect(panel.y + panel.height).toBeGreaterThan(scene.y + scene.height * .85);
   expect(Math.abs(panel.x + panel.width / 2 - (scene.x + scene.width / 2))).toBeLessThan(2);

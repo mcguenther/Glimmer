@@ -1,6 +1,6 @@
 <template>
   <SceneDialogue v-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :saved="playtest.conversations[playtest.conversation.id]"
-    :anchors="sceneAnchors" @progress="playtest.progress(playtest.conversation.id, $event)" @handover="playtest.completeHandover"
+    @progress="playtest.progress(playtest.conversation.id, $event)" @handover="playtest.completeHandover"
     @close="playtest.endConversation()" />
   <template v-else-if="talk">
     <!-- How the player addresses the character again: at its place, through the intercom or via Pip's symbol. -->
@@ -64,7 +64,7 @@ export default {
       const [left, top, width, height] = place.box;
       return { left: left + width / 2 + '%', top: top + height * (place.aim ?? .35) + '%' };
     },
-    /** Room anchors use scene pixels like room.json; the overlay works in percent of the scene. */
+    /** Room anchors use scene pixels like room.json; the marks are placed in percent of the scene. */
     sceneAnchors() {
       const { width, height } = this.view.room.scene;
       return Object.fromEntries(Object.entries(anchors[this.view.room.id] ?? {}).map(([name, { bbox: [x0, y0, x1, y1], aim }]) => [

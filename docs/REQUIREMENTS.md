@@ -18,6 +18,15 @@ Never replace one of these with a different idea; ask first.
   (room and map: room-layout.spec.js).
 - Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
 
+## Dialogue
+- Everyone who speaks uses the same card, always at the bottom centre of the picture: round symbol, name, words.
+  A speaker keeps one name, colour and symbol everywhere (speech-card.spec.js, scene-dialogue-look.spec.js).
+  Covering items during a dialogue is fine; the normal scene follows (issue #50).
+- Lines before and after a search run in the room's own picture, without a separate dimmed screen. The search
+  rests until the last line is over (speech-card.spec.js).
+- Lines triggered by a click during a search have no controls and never block the search (speech-card.spec.js).
+- In conversations the card sits directly above the numbered replies (scene-dialogue-look.spec.js).
+
 ## Menu (mission map)
 - Continue, start over (asks first), replay a finished room by clicking its card, restart the current room (menu.spec.js).
 - Nothing about restarting is hidden in the settings.
