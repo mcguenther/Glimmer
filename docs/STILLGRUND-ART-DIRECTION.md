@@ -15,7 +15,7 @@ Until the trial is judged, paint-in with Gemini ([paint_room.py](../tools/images
 - Ask the owner before using an API key, buying credits or exceeding the limit.
 - The chosen picture may go into the adventure preview. Whether it is good enough for a release is a separate owner decision.
 
-The owner decides after the trial whether Codex becomes a regular method.
+The owner decides after the trial whether Codex becomes a regular method. How the corridor was made, step by step: [codex.md](../tools/images/codex.md).
 
 Use the actual original room scenes as visual evidence when preparing a prompt, and inspect the existing art alongside each draft with the owner. Prior generation experiments found style-reference images in the old model could pull results toward ink outlines; use the established style prompt and only test image references if the chosen method warrants it. This document does not assert that a direct visual comparison has already been completed.
 

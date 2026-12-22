@@ -10,6 +10,7 @@ Requirements: Python 3, `requests`, `Pillow`, `numpy`, `scipy`, `ffmpeg`.
 | `images/build_room.py` | Old grid method; still the only script with `spots` and `cover` steps (see below) |
 | `images/or_image.py` | Generate or edit an image (OpenRouter, `google/gemini-nano-banana-2.1`, 2K via `--size 2K`) |
 | `images/place_items.py` | Old single-item experiment. Do not use for new rooms: its vision QA is no longer allowed |
+| `images/codex_image.sh`, `images/codex_patch.py` | **Trial (#43):** paint a background and its states with Codex on the ChatGPT plan; recipe in [images/codex.md](images/codex.md) |
 | `images/diff_mask.py` | Changed region between two images: heatmap, mask, sprite |
 | `text/lines.js` | Print all mission lines of one character: `npm run lines -- --speaker pip [--room cabinet] [--lang de]` |
 | `audio/el_design.py` | ElevenLabs voice design (v3): description → 3 preview voices |

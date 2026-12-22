@@ -69,21 +69,20 @@ Together with the six drafts and the test edit that makes nine calls.
 | `core-door-open.webp`: Core door open | 1172, 179 – 1445, 725 | 10.0 / 28 |
 | `lift-open.webp`: lift gate open | 696, 219 – 849, 479 | 10.1 / 35 |
 
-How an overlay is made:
-
-1. Codex edits the original picture and changes exactly one object.
-2. Bring the result to the size of the original if needed (the door came back as 1671×941).
-3. Cut the object out with a hand-drawn outline just outside its frame, edge blurred by 3 px. Only this patch is
-   used, so the rest of the picture stays identical.
-4. Measure the seam and look for large differences outside the outline. The door edit also lit the floor in front
-   of the doorway; that part is left out.
-5. The owner compares before and after in the preview.
+The steps and tools are in [codex.md](../../tools/images/codex.md). The door edit came back as 1671×941 and was scaled.
+It also lit the floor in front of the doorway; the cut leaves that out.
 
 Everything else is code: the dark lift out of service, status lamps, the light in the Cabinet door, door outlines
 and name plates. The painted plates are too small for the room names. The doors are placed in
 `tools/playtest-p1/corridor/places.js`, in pixels of the picture; the lift, the ship and their labels are placed in
 the styles of `CorridorScene.vue` and `Playtest.vue`. The left door is painted ajar, which fits: the Cabinet is
 never locked in the preview.
+
+## Not in the picture yet
+
+The planned lift puzzle ([I-04](../../docs/STILLGRUND-ACT-I-REVISION.md), #28) needs a control panel, a small grille and
+a service key behind it, in this corridor. None of them is painted. The lift is only about 150 px wide here, too small for
+a key behind a grille, so a close-up of the lift is worth considering.
 
 ## Prompts
 

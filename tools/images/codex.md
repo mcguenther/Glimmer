@@ -1,0 +1,80 @@
+# Painting a playable background with Codex
+
+How the lower corridor was made in [#43](https://github.com/mcguenther/Glimmer/issues/43), as a recipe for the next
+picture. Prompts, measurements and the list of drafts: [lower-corridor.md](../../assets-src/stillgrund/lower-corridor.md).
+
+**Codex is still a trial.** The [rules](../../docs/STILLGRUND-ART-DIRECTION.md#codex-trial-issue-43) apply: no API key,
+no credits, and the owner sets a number of pictures before the first call. Failed calls count too.
+
+## Needs
+
+- A local session on the owner's computer with the Codex app installed and signed in with ChatGPT. A cloud session
+  cannot do this.
+- Git Bash and Node for `codex_image.sh`; Python with Pillow and numpy for `codex_patch.py`.
+- A folder outside the repository for drafts. Only the chosen picture is committed.
+
+## 1. The picture
+
+```
+bash tools/images/codex_image.sh <drafts>/draft-1.png <drafts>/prompt-1.txt [input-picture ...]
+```
+
+One call makes one picture in about 50 to 90 seconds and prints the used allowance before and after. The six drafts and
+one edit moved the weekly window by about one percentage point.
+
+1. Agree on the view before generating. Three drafts were lost because they copied the symmetrical placeholder. What
+   worked: standing in the room, looking along it at an angle, large cropped objects in front, things people left behind.
+2. Start with text only until the owner likes the layout. Then pass that draft as the layout and one or two existing
+   rooms as style. Say in the prompt what each attached picture is for.
+3. Ask for more or less detail in a further call with the liked draft as its base.
+4. Leave space for everything the player clicks. List every state and object the story needs **before** the picture is
+   chosen; adding them later costs one call each.
+5. Ask for empty sign plates and no lettering. Names are set in code, in both languages.
+6. Show the drafts beside existing rooms. The owner judges the style, not the agent.
+
+The result is about 1672×941. The tool has no size setting, and the existing rooms are 2752×1536.
+
+## 2. States as overlays
+
+Codex repaints the whole picture slightly on every edit. Never use an edited picture as it is; cut out the one object.
+
+1. Decide which states need paint. Light, lamps, outlines and darkening are code. Paint only what shows new things,
+   such as the room behind an open door.
+2. Ask for exactly one change, say that the frame keeps its shape and position, and that everything else stays. Attach
+   the original, never an earlier edit.
+3. Cut and measure, with an outline just outside the object's frame:
+
+   ```
+   python tools/images/codex_patch.py <original.png> <edit.png> <output-folder> "1186,300 1206,225 ..."
+   ```
+
+4. Look at `compare.png`, then show it to the owner. Both corridor overlays had a mean seam difference of about 10 and
+   showed no visible edge. `clearly changed` pixels outside the outline point to changes nobody asked for; the cut
+   discards them, unless they touch the outline.
+5. Save the patch as WebP. The printed patch box is its position in the picture.
+
+## 3. Into the preview
+
+- Write positions in pixels of the picture and turn them into percent in one place:
+  [places.js](../playtest-p1/corridor/places.js). Then everything follows the picture at every window size.
+- Click areas follow the painted outline ([DoorShape.vue](../playtest-p1/DoorShape.vue)), with at least 44 px for touch.
+- Fill the space beside the picture with a blurred copy of it.
+- [corridor.spec.js](../../tests/e2e/corridor.spec.js) checks labels and click areas in five window sizes. A tall door
+  can lie behind the replies of a conversation, so tests must tap a visible part.
+
+## Hidden-object rooms: promising, not proven
+
+The standard method ([paint in, take out](../../docs/LEARNINGS.md#images-paint-in-take-out)) also compares two
+pictures and keeps only the changed areas, so it fits. Checked with the one existing test edit, a removed mug: the
+comparison used by `paint_room.py` (blur 2, threshold 40) found changes at the mug and nowhere else in the picture.
+
+Still open:
+
+- **Size.** Small objects get about 37% of the pixels they have in the existing rooms.
+- **Clean removal.** The area around the mug was 221×181 px, larger than the mug, because Codex also changed the cloth
+  next to it. Such a patch would alter the scene when the object is collected.
+- **Many objects at once.** Removing 10 to 12 in one edit has not been tried.
+- `paint_room.py` calls Gemini through OpenRouter. It cannot take Codex pictures yet.
+
+A sensible test before a whole room: paint one scene with a few small objects, remove them all in one edit, then check
+the masks. That is two calls. [#44](https://github.com/mcguenther/Glimmer/issues/44) is the first ticket that would need it.
