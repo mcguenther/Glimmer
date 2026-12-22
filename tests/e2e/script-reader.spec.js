@@ -355,7 +355,7 @@ test('switches between the game script and the planned draft and narrows it to t
   const search = page.locator('#search--stillgrund-cabinet-catalogue');
   await expect(search.locator('.targets li')).toHaveCount(6);
   await expect(search.locator('.pending')).toContainText('Monokel');
-  await expect(page.locator('#event--stillgrund-cabinet--catalogue-complete .grant')).toHaveCount(3);
+  await expect(page.locator('#event--stillgrund-cabinet--catalogue-complete .grant')).toContainText(['Stimmgabel', 'Magnetstein']);
   await expect(page.locator('#stillgrund\\.cabinet .options .when')).toContainText('Nur wenn');
 
   await page.getByRole('button', { name: 'Nur #28' }).click();
