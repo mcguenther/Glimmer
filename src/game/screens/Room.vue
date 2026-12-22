@@ -13,7 +13,7 @@
       :class="{ invisible: !ready }">
     <!-- The full picture; when the layout crops item-free edges (instead of black margins), it is shifted inside the view. -->
     <div ref="scene" class="glimmer-scene absolute left-0" :style="imageStyle"
-      :class="{ 'cursor-crosshair': selectedInv }" role="application" :aria-label="game.ui('game.scene')"
+      :class="{ 'cursor-crosshair': selectedInv }" :inert="Boolean(story)" role="application" :aria-label="game.ui('game.scene')"
       @pointerdown="pointerType = $event.pointerType" @click="onSceneClick">
       <img ref="background" :src="alternate || sceneSmall" :srcset="alternate ? null : `${sceneSmall} 1376w, ${sceneLarge} 2752w`" :sizes="`${layout.imgW ?? layout.sceneW}px`" :alt="roomName"
         class="absolute inset-0 h-full w-full select-none" draggable="false" />
@@ -65,10 +65,12 @@
       <Toast :message="toast" />
       <Transition name="glimmer-fade">
         <!-- Click-through: the bubble never blocks items underneath; it closes by itself. -->
-        <div v-if="bubble && !bubble.inline" :class="{ 'adventure-line': game.roomSession }" :data-speaker="bubble.id" class="pointer-events-none absolute inset-x-[10%] bottom-[1em] z-20 rounded-theme border border-line bg-bg/85 px-[1.4em] py-[1em] shadow-xl backdrop-blur-sm">
-          <Subtitles :speaker="bubble.speaker" :cues="bubble.cues" :active="bubble.active" size="text-[1.15em]" />
+        <div v-if="bubble && !bubble.inline" class="room-line speech-place">
+          <SpeechCard :speaker="bubble.speaker" :cues="bubble.cues" :active="bubble.active" />
         </div>
       </Transition>
+      <!-- Lines before and after the search: the room is already there, the search waits. -->
+      <StoryLines v-if="story" :key="story.key" :line-ids="story.data.lines" @done="$emit('story-done')" />
       <!-- Optional layer over the scene supplied by an isolated room session (never by the linear game). -->
       <component v-if="game.roomSession?.overlay" :is="game.roomSession.overlay" />
     </div>
@@ -93,10 +95,10 @@
             <span class="ml-[.3em] text-[.8em] text-muted">{{ game.ui('game.found') }}</span></p>
         </div>
       </div>
-      <HintHelper v-if="game.helper" class="shrink-0" :class="side ? '' : 'w-[18em]'" :vertical="side" :name="game.helper.name" :image="game.helper.image"
+      <HintHelper v-if="game.helper" class="shrink-0" :class="[side ? '' : 'w-[18em]', { resting: story }]" :inert="Boolean(story)" :vertical="side" :name="game.helper.name" :image="game.helper.image"
         :bark="bark" :target="hintTargetText" :charge="charge" @ask="askHint" />
-      <ItemList ref="list" :class="side ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain' : 'min-w-0 flex-1 overflow-x-auto'" :column="side" :items="listItems" :selected="selectedItem" :hinted="hintedItem" @select="selectedItem = $event" />
-      <Inventory v-if="inventory.length" class="shrink-0" :column="side" :entries="inventory" :selected="selectedInv" @select="selectInventory" />
+      <ItemList ref="list" :class="[side ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain' : 'min-w-0 flex-1 overflow-x-auto', { resting: story }]" :inert="Boolean(story)" :column="side" :items="listItems" :selected="selectedItem" :hinted="hintedItem" @select="selectedItem = $event" />
+      <Inventory v-if="inventory.length" class="shrink-0" :class="{ resting: story }" :inert="Boolean(story)" :column="side" :entries="inventory" :selected="selectedInv" @select="selectInventory" />
     </div>
   </section>
 </template>
@@ -112,7 +114,8 @@ import GameButton from '../ui/GameButton.vue';
 import HintHelper from '../ui/HintHelper.vue';
 import ItemList from '../ui/ItemList.vue';
 import Inventory from '../ui/Inventory.vue';
-import Subtitles from '../ui/Subtitles.vue';
+import SpeechCard from '../ui/SpeechCard.vue';
+import StoryLines from '../ui/StoryLines.vue';
 import Toast from '../ui/Toast.vue';
 
 const TOLERANCE = { mouse: 10, pen: 12, touch: 18 };
@@ -151,7 +154,7 @@ function boxMask(bbox, scene, scale = 8) {
 /** The hidden-object scene: find items, use inventory items on interaction spots, ask the helper. */
 export default {
   name: 'Room',
-  components: { GameButton, HintHelper, ItemList, Inventory, Subtitles, Toast, Search, DoorOpen, Menu, Settings, Maximize, Minimize },
+  components: { GameButton, HintHelper, ItemList, Inventory, SpeechCard, StoryLines, Toast, Search, DoorOpen, Menu, Settings, Maximize, Minimize },
   inject: ['game'],
   provide() { return { roomView: this }; },
   props: {
@@ -159,8 +162,10 @@ export default {
     index: { type: Number, required: true },
     autoComplete: { type: Boolean, default: true },
     showMenu: { type: Boolean, default: true },
+    /** Story lines before or after the search: `{ key, data }`. The search rests while they run. */
+    story: { type: Object, default: null },
   },
-  emits: ['complete', 'menu', 'settings'],
+  emits: ['complete', 'story-done', 'menu', 'settings'],
   data() {
     return {
       ready: !this.game.roomSession, slow: false, failed: false, attempt: 0, alternate: null,
@@ -255,6 +260,14 @@ export default {
     hintStyle() {
       const c = this.hint.circle, ar = this.size.w / this.size.h;
       return { left: `${(c.x - c.r) * 100}%`, top: `${(c.y - c.r * ar) * 100}%`, width: `${c.r * 200}%`, height: `${c.r * ar * 200}%` };
+    },
+  },
+  watch: {
+    story(story) {
+      if (!story) return;
+      this.closeBubble();
+      this.hint = null;
+      this.showToast('', 0);
     },
   },
   async mounted() {
@@ -507,7 +520,7 @@ export default {
       const hasVoice = line.voiced ?? Boolean(this.game.mission?.voices?.includes(this.game.lang));
       this.closeBubble();
       const token = (this.bubbleToken = (this.bubbleToken ?? 0) + 1);
-      this.bubble = { inline, id: line.speaker, speaker: this.game.speakerName(line.speaker), cues: wordCues(line.text, []), active: Infinity };
+      this.bubble = { inline, speaker: line.speaker, cues: wordCues(line.text, []), active: Infinity };
       this.game.roomSession?.onDialogue?.(line, values);
       this.game.audio?.hold('bubble');
       const speech = await speakLine({
@@ -582,7 +595,7 @@ export default {
     },
 
     checkComplete() {
-      if (!this.autoComplete || this.completing || !roomComplete(this.room, this.found, this.used)) return;
+      if (!this.autoComplete || this.story || this.completing || !roomComplete(this.room, this.found, this.used)) return;
       this.completing = true;
       this.hint = null;
       this.completeTimer = setTimeout(() => {
@@ -617,6 +630,8 @@ export default {
 }
 .glimmer-target { border: 3px solid var(--c-accent); border-radius: 1em; box-shadow: 0 0 1.5em var(--c-accent), inset 0 0 1.5em color-mix(in srgb, var(--c-accent) 40%, transparent); animation: glimmer-target 1.4s ease-in-out infinite; }
 @keyframes glimmer-target { 50% { opacity: .45; } }
+/* The list, inventory and helper wait while story lines run. */
+.glimmer-bar .resting { opacity: .45; }
 /* Warm light over a used interaction spot; screen blending brightens dark areas, fades in once. */
 .glimmer-light { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-glow) 55%, transparent), transparent 70%); mix-blend-mode: screen; animation: glimmer-light-in 1.6s ease-out both; }
 @keyframes glimmer-light-in { from { opacity: 0; } to { opacity: 1; } }

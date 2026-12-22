@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readingTimeMs } from '../../src/engine/subtitles.js';
-import { dialogues, overlay, replies, speech, bubble, goto, reload, tick } from './dialogueHelpers.js';
+import { dialogues, overlay, replies, speech, card, goto, reload, tick } from './dialogueHelpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -38,12 +38,12 @@ test('reused lines keep their recorded voice, follow on after it, and new lines 
   const core = dialogues.core.nodes;
   // Addressing the crystal is the gesture that lets the recordings play.
   await page.locator('.talk-place').click();
-  await expect(bubble(page)).toHaveAttribute('data-voice', 'core-enter.ship-warming');
+  await expect(card(page)).toHaveAttribute('data-voice', 'core-enter.ship-warming');
   await expect.poll(() => playing(page)).toEqual(['core-enter.ship-warming.mp3']);
   // The next line replaces the previous recording once it has been spoken; nothing plays underneath.
-  await expect(bubble(page)).toHaveAttribute('data-voice', 'core-enter.voice-look', { timeout: 15000 });
+  await expect(card(page)).toHaveAttribute('data-voice', 'core-enter.voice-look', { timeout: 15000 });
   await expect.poll(() => playing(page)).toEqual(['core-enter.voice-look.mp3']);
-  await expect(bubble(page)).toHaveAttribute('data-voice', 'core-enter.pip-hum', { timeout: 15000 });
+  await expect(card(page)).toHaveAttribute('data-voice', 'core-enter.pip-hum', { timeout: 15000 });
   await expect(replies(page)).toHaveCount(3, { timeout: 15000 });
   // The replies follow the end of the recording without an extra pause.
   await expect.poll(() => page.evaluate(() => window.__ended['core-enter.pip-hum.mp3'] ?? null), { timeout: 5000 }).not.toBeNull();
@@ -51,7 +51,7 @@ test('reused lines keep their recorded voice, follow on after it, and new lines 
   expect(shown - ended).toBeLessThan(400);
   await page.keyboard.press('2');
   await expect(speech(page)).toHaveText(core.hum.choices[1].response.en);
-  await expect(bubble(page)).not.toHaveAttribute('data-voice');
+  await expect(card(page)).not.toHaveAttribute('data-voice');
   await expect.poll(() => playing(page)).toEqual([]);
   await expect(speech(page)).toHaveText(core.end.line.en, { timeout: 15000 });
   await expect(replies(page)).toHaveCount(1, { timeout: 15000 });
@@ -101,6 +101,39 @@ test.describe('with the word reveal', () => {
     await expectHandover(pip.again.en);
   });
 
+  test('the box with the chosen reply stays and only grows when the next replies appear', async ({ page }) => {
+    await page.goto('/?encounter=door&lang=de');
+    await page.locator('.talk').click();
+    const panel = page.locator('.reply-panel');
+    await card(page).click(); // Skip to the replies.
+    await expect(replies(page)).toHaveCount(5);
+    await panel.evaluate((el) => { el.dataset.same = 'yes'; });
+    // This reply leads through an answer and the next question before there are replies again.
+    await replies(page).first().click();
+    await expect(page.locator('.spoken-choice')).toBeVisible();
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      window.__heights = [];
+      const measure = () => {
+        window.__heights.push(document.querySelector('.reply-panel')?.offsetHeight ?? 0);
+        requestAnimationFrame(measure);
+      };
+      measure();
+    });
+    await card(page).click();
+    await expect(speech(page)).toHaveText(dialogues.door.nodes.host.line.de);
+    await expect(page.locator('.spoken-choice')).toBeVisible();
+    await card(page).click();
+    await expect(replies(page).first()).toBeVisible();
+    await page.waitForTimeout(400);
+    await expect(panel).toHaveAttribute('data-same', 'yes');
+    const heights = await page.evaluate(() => window.__heights);
+    expect(heights.at(-1)).toBeGreaterThan(heights[0] * 2);
+    // Never smaller than before, and not in one jump.
+    for (const [i, height] of heights.entries()) if (i) expect(height).toBeGreaterThanOrEqual(heights[i - 1]);
+    expect(new Set(heights).size).toBeGreaterThan(3);
+  });
+
   test('missing recordings still bring the replies on time, never early', async ({ page }) => {
     // Recordings that fail to load fall back to reading time.
     await page.route('**/audio/voice/**', route => route.abort());
@@ -110,8 +143,8 @@ test.describe('with the word reveal', () => {
     await expect(replies(page)).toHaveCount(0);
     await page.waitForTimeout(1000);
     await expect(replies(page)).toHaveCount(0);
-    await expect(bubble(page)).not.toHaveAttribute('data-voice');
-    await expect(bubble(page)).toHaveClass(/muted/, { timeout: 15000 });
+    await expect(card(page)).not.toHaveAttribute('data-voice');
+    await expect(card(page)).toHaveAttribute('data-speaker', 'small-voice', { timeout: 15000 });
     await expect(replies(page)).toHaveCount(3, { timeout: 20000 });
     await expect(speech(page)).toHaveText('Dein Summen ist schief, Schiff. Das ist es sonst nie.');
   });

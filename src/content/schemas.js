@@ -11,6 +11,8 @@ export const LineId = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-
 export const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'hex colour #rrggbb');
 export const Radius = z.enum(['none', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'full']);
 export const LANGS = ['en', 'de'];
+/** Round symbol beside a speaker's lines: the helper's own picture or an icon of src/game/ui/SpeechCard.vue. */
+export const SpeakerSymbol = z.enum(['helper', 'signal', 'whisper', 'door', 'book', 'leaf']);
 /** A text in both languages. */
 export const Localized = z.object({ en: z.string().min(1), de: z.string().min(1) }).strict();
 /** A box in source pixels: [x0, y0, x1, y1], inclusive. */
@@ -51,8 +53,12 @@ export const Mission = z.object({
   genre: Localized,
   theme: Theme,
   helper: z.object({ name: Localized, image: z.string().min(1), voice: Id }).strict(),
-  /** Speakers that appear in text lines: id → display name. */
-  cast: z.record(Id, z.object({ name: Localized, voice: Id }).strict()),
+  /** Speakers that appear in text lines: id → display name, voice and how the speech card shows them. */
+  cast: z.record(Id, z.object({
+    name: Localized, voice: Id,
+    /** `quiet` sets the words in italics. */
+    look: z.object({ color: Hex, symbol: SpeakerSymbol, quiet: z.boolean().default(false) }).strict(),
+  }).strict()),
   /** Room ids in play order; each has rooms/<id>/room.json. */
   rooms: z.array(Id).min(1),
   cutscenes: z.record(Id, Cutscene),

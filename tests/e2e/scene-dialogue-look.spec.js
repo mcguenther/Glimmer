@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { dialogueUi } from '../../tools/playtest-p1/dialogues.js';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
-import { dialogues, overlay, replies, speech, bubble, talk, barControls, heldControls, rects, untilReplies, advanceUntil, goto, reload, tick, expectReplies, labels, expectLayout, expectHeld } from './dialogueHelpers.js';
+import { dialogues, overlay, replies, speech, bubble, card, expectSpeaker, talk, barControls, heldControls, rects, untilReplies, advanceUntil, goto, reload, tick, expectReplies, labels, expectLayout, expectHeld } from './dialogueHelpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
 // German has the longer texts; the other scene-dialogue specs play these cards in English.
-test('Ship, Pip and the small voice share one presentation in two rooms', async ({ page }) => {
+test('Ship, Pip and the small voice each keep one look, with the card above the replies', async ({ page }) => {
   const lang = 'de';
   await page.clock.install();
   const deck = dialogues['deck-ship'];
@@ -15,18 +15,16 @@ test('Ship, Pip and the small voice share one presentation in two rooms', async 
   await untilReplies(page);
   await expect(speech(page)).toHaveText(deck.nodes.chairs.line[lang]);
   await expectReplies(page, labels(deck.nodes.chairs, lang), lang, deck.farewell[lang]);
-  // Ship: named warm intercom card with its signal mark and no pointer.
-  await expect(bubble(page)).toHaveClass(/intercom/);
+  // Everyone has the same card; name, colour and symbol tell who speaks.
+  await expectSpeaker(page, 'ship');
   await expect(bubble(page).locator('.glimmer-speaker')).toHaveText(lang === 'de' ? 'Das Schiff' : 'The Ship');
-  expect(await bubble(page).locator('.glimmer-speaker').evaluate(el => getComputedStyle(el, '::before').maskImage)).toContain('svg');
-  await expect(page.locator('.speech-pointer polygon')).toHaveCount(0);
   await expectLayout(page);
   await page.keyboard.press('1');
-  // The small voice follows by itself: muted card, own name, italic words, no pointer.
-  await advanceUntil(page, () => expect(bubble(page)).toHaveClass(/muted/, { timeout: 100 }));
+  // The small voice follows by itself: own name, italic words.
+  await advanceUntil(page, () => expect(card(page)).toHaveAttribute('data-speaker', 'small-voice', { timeout: 100 }));
+  await expectSpeaker(page, 'small-voice');
   await expect(bubble(page)).toContainText(lang === 'de' ? 'Eine leise Stimme' : 'A Small Voice');
   await expect(speech(page)).toHaveCSS('font-style', 'italic');
-  await expect(page.locator('.speech-pointer polygon')).toHaveCount(0);
   await untilReplies(page);
   await expect(speech(page)).toHaveText(deck.nodes.done.line[lang]);
   await expectReplies(page, [], lang, deck.farewell[lang]);
@@ -38,34 +36,24 @@ test('Ship, Pip and the small voice share one presentation in two rooms', async 
   await page.getByRole('button', { name: dialogueUi[lang].talkTo('Pip') }).click();
   await untilReplies(page);
   await expectReplies(page, labels(pip.nodes.telescope, lang), lang, pip.farewell[lang]);
-  await expect(bubble(page)).toHaveClass(/companion/);
-  await expect(page.locator('.companion-symbol img')).toHaveAttribute('src', /helper\.svg$/);
-  await expect(page.locator('.speech-pointer polygon.companion')).toHaveCount(1);
+  await expectSpeaker(page, 'pip');
+  await expect(card(page).locator('.speaker-symbol img')).toHaveAttribute('src', /helper\.svg$/);
   await expectLayout(page);
 
   const core = dialogues.core;
   await goto(page, `/?encounter=core&lang=${lang}`);
   await tick(page);
   await page.locator('.talk-place').click();
-  const crystal = page.locator('.speech-pointer polygon');
-  await expect(bubble(page)).toHaveClass(/intercom/);
+  await expectSpeaker(page, 'ship');
   await expect(speech(page)).toHaveText(lang === 'de' ? 'Es wärmt sich noch auf. Wie alles hier drin.' : 'It is warming up. Like everything in here.');
-  await expect(crystal).toHaveClass(/intercom/);
   // The Ship, the small voice and Pip follow one another without input.
-  await advanceUntil(page, () => expect(crystal).toHaveClass(/muted/, { timeout: 100 }));
-  await expect(bubble(page)).toHaveClass(/muted/);
+  await advanceUntil(page, () => expect(card(page)).toHaveAttribute('data-speaker', 'small-voice', { timeout: 100 }));
   await untilReplies(page);
-  await expect(bubble(page)).toHaveClass(/companion/);
+  await expectSpeaker(page, 'pip');
   await expectReplies(page, labels(core.nodes.hum, lang), lang, core.farewell[lang]);
   await page.keyboard.press('1');
-  await expect(bubble(page)).toHaveClass(/intercom/);
+  await expectSpeaker(page, 'ship');
   await expect(speech(page)).toHaveText(core.nodes.hum.choices[0].response[lang]);
-  // The pointer reaches the crystal: its tip lies inside the anchor box.
-  const [tipX, tipY] = (await crystal.getAttribute('points')).split(' ')[2].split(',').map(Number);
-  const scene = await overlay(page).boundingBox();
-  const sceneBox = await page.locator('.glimmer-scene').boundingBox();
-  const x = (tipX + scene.x - sceneBox.x) / sceneBox.width * 2752, y = (tipY + scene.y - sceneBox.y) / sceneBox.height * 1536;
-  expect(x > 1230 && x < 1530 && y > 140 && y < 1100).toBe(true);
 });
 
 test('the tool case, navigation and hint wait greyed out during a conversation; settings and the bar layout stay', async ({ page }) => {
@@ -141,7 +129,7 @@ test('the tool case, navigation and hint wait greyed out during a conversation; 
   await expectHeld(page, false);
   expect(await rects(barControls(page))).toEqual(hall);
 
-  // Resizing while replies are on offer keeps the bubble, pointer and replies inside the scene.
+  // Resizing while replies are on offer keeps the card and replies inside the scene.
   await goto(page, '/?encounter=core&lang=en');
   await tick(page);
   await page.locator('.talk-place').click();
@@ -149,12 +137,6 @@ test('the tool case, navigation and hint wait greyed out during a conversation; 
   for (const size of [{ width: 1600, height: 1000 }, { width: 1366, height: 768 }]) {
     await page.setViewportSize(size);
     await expectLayout(page);
-    const points = await page.locator('.speech-pointer polygon').getAttribute('points');
-    const box = await overlay(page).boundingBox();
-    for (const pair of points.split(' ')) {
-      const [x, y] = pair.split(',').map(Number);
-      expect(x >= 0 && x <= box.width && y >= 0 && y <= box.height).toBe(true);
-    }
   }
 });
 
@@ -166,7 +148,7 @@ const sayTimed = (page, { id }) => page.evaluate((lineId) => {
 }, id);
 const timedDone = (page) => page.evaluate(() => window.__timed ?? []);
 const look = (locator) => locator.evaluate((el) => {
-  const card = getComputedStyle(el);
+  const card = getComputedStyle(el.querySelector('.speech-bubble'));
   const name = getComputedStyle(el.querySelector('.glimmer-speaker'));
   return { border: card.borderTopColor, background: card.backgroundImage, name: [name.fontFamily, name.color, name.fontWeight] };
 });
@@ -178,14 +160,14 @@ test('ordinary lines look like conversation lines, wait for a conversation and k
   const [first, second, third, fourth] = [refs.room.wrong, refs.room.wrongMount, refs.room.wrongSpot, refs.room.mountReady]
     .map(id => lines[id]);
   await page.locator('.talk-companion').click();
-  await expect(bubble(page)).toHaveClass(/companion/);
-  const conversationLook = await look(bubble(page));
+  await expectSpeaker(page, 'pip');
+  const conversationLook = await look(card(page));
   await sayTimed(page, first);
   await sayTimed(page, second);
   // Nothing appears over the conversation, and no callback runs early.
   await bubble(page).click(); // Skip to the replies instead of waiting out the line.
   await expect(replies(page)).toHaveCount(3, { timeout: 20000 });
-  await expect(page.locator('.adventure-line')).toHaveCount(0);
+  await expect(page.locator('.room-line .speech-card')).toHaveCount(0);
   expect(await timedDone(page)).toEqual([]);
   await page.keyboard.press('2');
   await bubble(page).click(); // Skip the answer, too.
@@ -193,7 +175,7 @@ test('ordinary lines look like conversation lines, wait for a conversation and k
   await replies(page).click();
   await expect(overlay(page)).toHaveCount(0);
   // Both lines then play in order with their callbacks, in the same card as Pip's conversation lines.
-  const line = page.locator('.adventure-line');
+  const line = page.locator('.room-line .speech-card');
   await expect(line).toContainText(first.text.en);
   await expect(line).toHaveAttribute('data-speaker', 'pip');
   expect(await look(line)).toEqual(conversationLook);

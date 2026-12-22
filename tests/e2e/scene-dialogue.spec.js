@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { dialogueUi } from '../../tools/playtest-p1/dialogues.js';
 import { reachLowerCorridor } from './arrivalRoute.js';
-import { dialogues, overlay, replies, speech, bubble, doorway, talk, previewStorage, untilReplies, advanceUntil, goto, reload, tick, freeze, expectReplies, labels, expectLayout, expectHeld } from './dialogueHelpers.js';
+import { dialogues, overlay, replies, speech, bubble, expectSpeaker, doorway, talk, previewStorage, untilReplies, advanceUntil, goto, reload, tick, freeze, expectReplies, labels, expectLayout, expectHeld } from './dialogueHelpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -18,9 +18,8 @@ test('replies appear by themselves after each line, are used up, and the farewel
   await expect(overlay(page)).toHaveCount(0);
   await talk(page).click();
   await expect(speech(page)).toHaveText(unnoticed.line.en);
-  await expect(bubble(page)).toHaveClass(/local/);
+  await expectSpeaker(page, 'schwelle');
   await expect(bubble(page)).toContainText('Threshold');
-  await expect(page.locator('.speech-pointer polygon')).toHaveCount(1);
   await expect(replies(page)).toHaveCount(0);
   await untilReplies(page);
   await expectReplies(page, labels(unnoticed, 'en'), 'en', dialogues.door.farewell.en);
@@ -122,13 +121,13 @@ test('a click, tap or Enter skips one line at a time and never chooses a reply',
   // One click: the next line, not the one after it.
   await tick(page);
   await bubble(page).click();
-  await expect(bubble(page)).toHaveClass(/muted/);
+  await expectSpeaker(page, 'small-voice');
   await expect(replies(page)).toHaveCount(0);
   // Enter skips like a click; Space does nothing.
   await page.keyboard.press(' ');
-  await expect(bubble(page)).toHaveClass(/muted/);
+  await expectSpeaker(page, 'small-voice');
   await page.keyboard.press('Enter');
-  await expect(bubble(page)).toHaveClass(/companion/);
+  await expectSpeaker(page, 'pip');
   await expect(replies(page)).toHaveCount(0);
   // Skipping the last line before the replies shows them at once.
   await tick(page);
@@ -148,17 +147,17 @@ test('a click, tap or Enter skips one line at a time and never chooses a reply',
   await page.getByRole('button', { name: dialogueUi.en.replay }).click();
   await expect(speech(page)).toHaveText('It is warming up. Like everything in here.');
   await page.mouse.dblclick(target.x + target.width / 2, target.y + target.height / 2);
-  await expect(bubble(page)).toHaveClass(/companion/);
+  await expectSpeaker(page, 'pip');
   await expect(replies(page)).toHaveCount(0);
   await page.mouse.dblclick(target.x + target.width / 2, target.y + target.height / 2);
   await expect(replies(page)).toHaveCount(3);
   await expect(page.locator('.spoken-choice')).toHaveCount(0);
-  await expect(bubble(page)).toHaveClass(/companion/);
+  await expectSpeaker(page, 'pip');
   // A held Enter skips the line and does not go on to choose the reply that then has focus.
   await page.getByRole('button', { name: dialogueUi.en.replay }).click();
   await expect(speech(page)).toHaveText('It is warming up. Like everything in here.');
   await page.mouse.dblclick(target.x + target.width / 2, target.y + target.height / 2);
-  await expect(bubble(page)).toHaveClass(/companion/);
+  await expectSpeaker(page, 'pip');
   await page.keyboard.down('Enter');
   await expect(replies(page)).toHaveCount(3);
   await page.keyboard.down('Enter');
@@ -199,7 +198,7 @@ test('re-addressing greets briefly with the remaining replies, across room chang
   await tick(page);
   await page.locator('.talk-companion').click();
   await expect(speech(page)).toHaveText(pip.again.en);
-  await expect(bubble(page)).toHaveClass(/companion/);
+  await expectSpeaker(page, 'pip');
   await untilReplies(page);
   await expect(speech(page)).toHaveText(pip.again.en);
   await expectReplies(page, labels(telescope, 'en', [0]), 'en', pip.farewell.en);
@@ -383,7 +382,7 @@ test('the preview save and resume ignore speaker examples, and production carrie
   };
   walk('dist');
   expect(files.length).toBeGreaterThan(0);
-  const markers = ['scene-dialogue', 'speech-bubble', 'talk-target', ':encounter:', 'stillgrund.opening.', 'arrival-vestibule', dialogues.door.nodes.open.line.en,
+  const markers = ['scene-dialogue', 'reply-panel', 'talk-target', ':encounter:', 'stillgrund.opening.', 'arrival-vestibule', dialogues.door.nodes.open.line.en,
     dialogues['deck-pip'].nodes.telescope.line.de, dialogues.door.farewell.de, 'encounter='];
   for (const file of files) {
     const content = readFileSync(file, 'utf8');

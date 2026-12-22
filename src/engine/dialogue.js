@@ -18,11 +18,10 @@ export function freezeDialogue(value) {
 /**
  * Choice dialogue: a small graph of nodes, independent of missions, Vue and the DOM.
  *
- * A dialogue is `{ speaker, start, anchors?, nodes }`. A node has a `line` and either numbered
+ * A dialogue is `{ speaker, start, nodes }`. A node has a `line` and either numbered
  * `choices` (`{ label, response, next }`), a `next` node that follows once the line has been
  * spoken, or nothing (an end). A line is inline text per language (`{ en, de }`) or a reference to
  * an existing mission line (`{ lineId }`); `speaker` may be set on the dialogue, a node or a response.
- * `anchors` maps a speaker to a named place in the scene. A missing place means no anchor.
  * A line or response may carry a `handoverId`. Explicit `next: null` closes a terminal node.
  *
  * A chosen reply is used up unless it is marked `repeat`. A `null` destination ends the conversation.
@@ -83,7 +82,7 @@ export function finishLine(dialogue, state) {
   return state;
 }
 
-/** The latest counterpart line with its speaker and anchor name, and the reply it answers. */
+/** The latest counterpart line with its speaker, and the reply it answers. */
 export function dialogueStep(dialogue, state) {
   const node = current(dialogue, state);
   if (!node) return null;
@@ -94,7 +93,7 @@ export function dialogueStep(dialogue, state) {
     reply,
     end: !node.choices?.length && !node.next,
     handoverId: said.handoverId,
-    line: { speaker, lineId: said.lineId ?? null, text: said.lineId ? null : said, anchor: dialogue.anchors?.[speaker] ?? null },
+    line: { speaker, lineId: said.lineId ?? null, text: said.lineId ? null : said },
   };
 }
 
@@ -107,7 +106,7 @@ export function greetingStep(dialogue, saved) {
   const state = startDialogue(dialogue, saved);
   if (!dialogue.nodes[state.node] || continuesAfterLine(dialogue, state) || closesAfterLine(dialogue, state)) return null;
   const speaker = dialogue.again.speaker ?? dialogue.speaker;
-  return { reply: null, end: false, greeting: true, line: { speaker, lineId: dialogue.again.lineId ?? null, text: dialogue.again.lineId ? null : dialogue.again, anchor: dialogue.anchors?.[speaker] ?? null } };
+  return { reply: null, end: false, greeting: true, line: { speaker, lineId: dialogue.again.lineId ?? null, text: dialogue.again.lineId ? null : dialogue.again } };
 }
 
 /** What to remember between visits: where the conversation stands and which replies are used up. */
@@ -167,39 +166,4 @@ export function checkDialogue(dialogue, { speakers, langs, lineSpeaker }) {
   }
   for (const id of ids) if (!reachable.has(id)) problems.push(`${id}: unreachable`);
   return problems;
-}
-
-/**
- * A speech pointer from a bubble to a target point, all in the same pixel space.
- * Returns three points (two on the bubble edge, the tip) or null when the target is inside the bubble.
- */
-export function pointerWedge(rect, target, { inset = 14, halfWidth = 10, gap = 4 } = {}) {
-  const { left, top, width, height } = rect;
-  const right = left + width, bottom = top + height;
-  if (target.x >= left && target.x <= right && target.y >= top && target.y <= bottom) return null;
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
-  // The base sits on the edge nearest to the target, away from the rounded corners.
-  const base = { x: clamp(target.x, left + inset, right - inset), y: clamp(target.y, top + inset, bottom - inset) };
-  const distance = Math.hypot(target.x - base.x, target.y - base.y);
-  if (distance <= gap + 1) return null;
-  const ux = (target.x - base.x) / distance, uy = (target.y - base.y) / distance;
-  const tip = { x: target.x - ux * gap, y: target.y - uy * gap };
-  return [
-    { x: base.x - uy * halfWidth, y: base.y + ux * halfWidth },
-    { x: base.x + uy * halfWidth, y: base.y - ux * halfWidth },
-    tip,
-  ];
-}
-
-/**
- * Horizontal place of a bubble next to an anchor box (percent of the scene, `[left, top, width, height]`):
- * beside the anchor on the side with more room, so the anchor itself stays visible.
- */
-export function bubblePlacement(box, gap = 1.5) {
-  if (!box) return { side: 'center' };
-  const [left, , width] = box;
-  const center = left + width / 2;
-  return center >= 50
-    ? { side: 'left', end: Math.max(0, 100 - left + gap) }
-    : { side: 'right', start: Math.min(100, left + width + gap) };
 }

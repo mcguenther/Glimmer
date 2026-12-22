@@ -84,6 +84,17 @@ describe.each(missionIds)('mission %s', (id) => {
     }
   });
 
+  it('shows the lines around a search in the picture of their own room', () => {
+    for (const [r, room] of Object.entries(rooms)) for (const id of [room.enter, room.leave]) {
+      if (id) expect(mission.cutscenes[id].background, id).toBe(`rooms/${r}/scene-1376.webp`);
+    }
+  });
+
+  it('gives every speaker a colour and symbol of their own', () => {
+    const looks = Object.values(mission.cast).map((c) => c.look);
+    for (const key of ['color', 'symbol']) expect(new Set(looks.map((l) => l[key])).size).toBe(looks.length);
+  });
+
   it('refers only to existing cutscenes', () => {
     const cs = Object.keys(mission.cutscenes);
     for (const ref of [mission.intro, mission.outro, ...Object.values(rooms).flatMap((r) => [r.enter, r.leave]).filter(Boolean)]) expect(cs).toContain(ref);

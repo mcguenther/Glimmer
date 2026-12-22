@@ -386,10 +386,10 @@ test('fixed controls and preview skips follow the whole mission without bypassin
   await samePanel();
   await skip();
   await expectCenteredGuide(page);
-  await expect(page.locator('.adventure-line')).toBeVisible();
+  await expect(page.locator('.room-line .speech-card')).toBeVisible();
   for (const width of [960, 1920]) {
     await page.setViewportSize({ width, height: 800 });
-    await expect.poll(() => page.locator('.adventure-line').evaluate(el => {
+    await expect.poll(() => page.locator('.room-line .speech-card').evaluate(el => {
       const rect = el.getBoundingClientRect();
       return rect.width < 800 && Math.abs(rect.left + rect.width / 2 - innerWidth / 2) < 1;
     })).toBe(true);

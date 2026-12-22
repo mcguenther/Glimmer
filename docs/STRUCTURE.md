@@ -51,6 +51,10 @@ Text file shapes:
   `<room>-enter.…` and `<room>-leave.…` line
 - `story.json`: everything else (intro, epilogue, shards, the helper's barks)
 
+Each `cast` entry in `mission.json` has a `look` for the speech card: a `color`, a `symbol` (names in
+`src/content/schemas.js`; a new one also needs its icon in `src/game/ui/SpeechCard.vue`) and optionally `quiet` for
+words in italics. No two speakers share a colour or symbol.
+
 `assets-src/missions/<mission-id>/` holds `plan.json` (ids, picture descriptions and briefs, no names),
 `music.json`, `voices.json`, `voices.lock.json`, per-room state in `rooms/` and `raw/` (git-ignored).
 

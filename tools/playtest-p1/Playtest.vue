@@ -93,7 +93,7 @@
             <button v-if="story && !upper && !conversing" type="button" class="vestibule-return" @click="returnToVestibule">
               <ArrowLeft aria-hidden="true" />{{ arrivalUi.back }}
             </button>
-            <SceneDialogue v-if="hallConversation" :key="conversation.key" :dialogue="conversation.dialogue" :anchors="hallAnchors"
+            <SceneDialogue v-if="hallConversation" :key="conversation.key" :dialogue="conversation.dialogue"
               :saved="conversations[conversation.id]" :record="conversation.id === 'arrival-questions'"
               @progress="progress(conversation.id, $event)" @close="endConversation" @reply="recordReply" />
             <SceneDialogue v-else-if="hallLine" :key="hallLine" :line-id="hallLine" record @close="finishHallLine" />
@@ -148,7 +148,7 @@ import DoorShape from './DoorShape.vue';
 import { doors } from './corridor/places.js';
 import ArrivalScene from './ArrivalScene.vue';
 import { cell, corridor, scanner, vestibule } from './arrival.js';
-import { anchors, dialogueUi, speakers } from './dialogues.js';
+import { dialogueUi } from './dialogues.js';
 import PanelFrame from './PanelFrame.vue';
 import RoomDialogue from './RoomDialogue.vue';
 import SceneDialogue from './SceneDialogue.vue';
@@ -255,7 +255,6 @@ export default {
     /** The door opens once the conversation has reached its open state, and stays open. */
     doorOpen() { return this.encounter === 'door' && this.conversations.door?.node === 'open'; },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
-    hallAnchors() { return anchors.hall; },
     text() { return fixture.texts[this.lang]; },
     portrait() { return this.asset(fixture.mission.helper.image); },
     inventory() {
@@ -406,7 +405,7 @@ export default {
     },
     speakingDoor(id) { return this.encounter === 'door' && id === fixture.goal.room; },
     speakerName(id) {
-      return (fixture.mission.cast?.[id] ?? speakers[id]).name[this.lang];
+      return fixture.mission.cast[id].name[this.lang];
     },
     /** Address the example's character; the conversation continues where it was left. */
     converse(id = this.encounter) {

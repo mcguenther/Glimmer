@@ -66,21 +66,34 @@
         "en": "The Ship",
         "de": "Das Schiff"
       },
-      "voice": "ship"
+      "voice": "ship",
+      "look": {
+        "color": "#F0B866",
+        "symbol": "signal"
+      }
     },
     "pip": {
       "name": {
         "en": "Pip",
         "de": "Pip"
       },
-      "voice": "pip"
+      "voice": "pip",
+      "look": {
+        "color": "#5FD4C8",
+        "symbol": "helper"
+      }
     },
     "small-voice": {
       "name": {
         "en": "A Small Voice",
         "de": "Eine leise Stimme"
       },
-      "voice": "ship"
+      "voice": "ship",
+      "look": {
+        "color": "#B9A6F0",
+        "symbol": "whisper",
+        "quiet": true
+      }
     }
   },
   "rooms": [
