@@ -137,8 +137,11 @@ test('the prism lights the workshop hatch, and every way out leads where its sig
     const box = await passage(page).boundingBox();
     return [box.x + box.width * x / 100, box.y + box.height * y / 100];
   };
-  await page.mouse.move(...await at(hatch));
-  await expect(page.locator('.hatch .shape')).toHaveCSS('stroke', 'rgb(255, 220, 151)');
+  // The picture follows a new window size a moment later, so aim again until the mouse is really on the hatch.
+  await expect(async () => {
+    await page.mouse.move(...await at(hatch));
+    await expect(page.locator('.hatch .shape')).toHaveCSS('stroke', 'rgb(255, 220, 151)', { timeout: 300 });
+  }).toPass({ timeout: 5000 });
   await page.screenshot({ path: testInfo.outputPath('workshop-hover.png') });
   for (const [point, name] of [[observatory, 'Observation Deck'], [garden, 'Arboretum'], [hatch, 'Workshop and Fabricator']]) {
     await page.mouse.click(...await at(point));
