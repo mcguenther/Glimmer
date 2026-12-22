@@ -4,9 +4,9 @@
     @click.stop="skip" @pointerdown.stop="downs++">
     <div class="dialogue-frame">
       <!-- The horn is rooted at the edge of the picture; Pip hovers beside the card. -->
-      <Transition name="guest"><SceneFigure v-if="guest === 'horn'" ref="horn" id="horn" guest class="guest horn-guest" :class="guestState" /></Transition>
+      <GuestFigure ref="horn" id="horn" :shown="guest === 'horn'" :class="guestState" />
       <div class="speaker-row">
-        <Transition name="guest"><SceneFigure v-if="guest === 'pip'" ref="pip" id="pip" guest class="guest pip-guest" :class="guestState" /></Transition>
+        <GuestFigure ref="pip" id="pip" :shown="guest === 'pip'" :class="guestState" />
         <SpeechCard ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null">
           <button v-if="lineId" type="button" class="speech-next" @click.stop="skip">{{ game.ui('game.next') }}</button>
         </SpeechCard>
@@ -35,7 +35,7 @@ import { wordCues } from '../../src/engine/subtitles.js';
 import SpeechCard from '../../src/game/ui/SpeechCard.vue';
 import { speakLine } from '../../src/game/speech.js';
 import { dialogueUi } from './dialogues.js';
-import SceneFigure from './figures/SceneFigure.vue';
+import GuestFigure from './figures/GuestFigure.vue';
 
 /**
  * In-scene conversation: the latest counterpart line in the shared speech card, which reveals word by
@@ -46,7 +46,7 @@ import SceneFigure from './figures/SceneFigure.vue';
  */
 export default {
   name: 'SceneDialogue',
-  components: { SceneFigure, SpeechCard },
+  components: { GuestFigure, SpeechCard },
   inject: ['playtest', 'game'],
   props: {
     dialogue: Object,
@@ -328,17 +328,6 @@ export default {
 }
 /* With replies open the card stands above the horn's bell. */
 .has-guest.choosing[data-guest=horn] .speech-card :deep(.speech-bubble)::before { display: none; }
-.guest {
-  --beside: calc(50cqw - var(--card) / 2 + .4em);
-  position: absolute; z-index: 1; filter: drop-shadow(0 .5em .8em #000b);
-}
-.pip-guest { right: calc(100% - 1em); bottom: .2em; height: min(22cqh, var(--beside) / 1.315); aspect-ratio: 960 / 730; }
-.horn-guest { right: calc(50% + var(--card) / 2 - 1em); bottom: 0; height: min(37cqh, var(--beside) / .637); aspect-ratio: 905 / 1420; }
-@media (prefers-reduced-motion: no-preference) {
-  .guest-enter-active { transition: opacity .45s, translate .45s cubic-bezier(.2, .8, .3, 1); }
-  .guest-leave-active { transition: opacity .35s, translate .35s ease-in; }
-  .guest-enter-from, .guest-leave-to { opacity: 0; translate: -45% 0; }
-}
 .speech-card :deep(.speech-bubble) { max-height: 100%; }
 .reply-panel {
   flex: none; max-width: 100%; max-height: 64cqh; overflow-y: auto; scrollbar-width: thin;

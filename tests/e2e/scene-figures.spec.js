@@ -121,6 +121,53 @@ test('guests take turns at the left of the card on the observation deck, without
   }
 });
 
+/** Lets the room say a line, as it does when the player enters or tries something. */
+const remark = (page, id) => page.evaluate((lineId) => {
+  document.querySelector('.instrument-panel').__vueParentComponent.parent.proxy.say(lineId);
+}, id);
+const lineOf = speaker => Object.values(fixture.dialogue.lines).find(line => line.speaker === speaker).id;
+
+for (const [encounter, expected] of Object.entries({
+  'deck-pip': { pip: 'pip', ship: 'horn', 'small-voice': 'horn' },
+  core: { ship: 'crystal', 'small-voice': 'crystal', pip: 'pip' },
+  'register-handover': { register: 'register', pip: 'pip', ship: 'horn' },
+  'ranke-handover': { ranke: 'ranke', pip: 'pip' },
+})) {
+  test(`remarks in a room show who speaks, too, while the camera stays still (${encounter})`, async ({ page }, testInfo) => {
+    const line = page.locator('.room-line .speech-card');
+    const pointer = () => line.locator('.speech-bubble').evaluate((el) => {
+      const { display, left } = getComputedStyle(el, '::before');
+      return display === 'none' ? null : parseFloat(left);
+    });
+    const speaking = page.locator('.speaking[data-figure], .remark .guest:not(.guest-leave-active)');
+    await page.goto(`/?encounter=${encounter}&lang=de`);
+    await expect(page.locator('.glimmer-scene')).toBeVisible();
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      for (const [speaker, figure] of Object.entries(expected)) {
+        await remark(page, lineOf(speaker));
+        await expect(line).toHaveAttribute('data-speaker', speaker);
+        await expect(speaking).toHaveAttribute('data-figure', figure);
+        await expect(async () => {
+          const view = await page.locator('.remark').boundingBox();
+          await checkFigure(page, view, await line.boundingBox(), speaking);
+        }).toPass({ timeout: 5000 });
+        // The card points left to a guest and up to a figure of the room.
+        const guest = ['pip', 'horn'].includes(figure);
+        expect(await pointer() < 0, `${encounter}: ${speaker}`).toBe(guest);
+        await expect(page.locator('.voice-tint')).toHaveCSS('opacity', speaker === 'small-voice' ? '0.82' : '0');
+        expect(await zoomOf(page.locator('.glimmer-scene'))).toBe(1);
+        if (width === 1280 && height === 720) await page.screenshot({ path: testInfo.outputPath(`${encounter}-${speaker}.png`) });
+      }
+    }
+    // The figure leaves with its words, and never catches a click.
+    expect(await page.locator('.remark').evaluate(el => getComputedStyle(el).pointerEvents)).toBe('none');
+    await page.evaluate(() => document.querySelector('.instrument-panel').__vueParentComponent.parent.proxy.view.closeBubble());
+    await expect(line).toHaveCount(0);
+    await expect(speaking).toHaveCount(0);
+  });
+}
+
 test('the ship greets from its horn in the corridor while Pip joins beside the card', async ({ page }, testInfo) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start fresh' }).click();

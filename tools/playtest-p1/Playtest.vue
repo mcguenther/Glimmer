@@ -205,6 +205,8 @@ export default {
       hintedTool: null, pipLine: null,
       // Who has the word in the conversation on screen: `{ speaker, talking }`. The figures and the camera follow it.
       voice: null,
+      // The same for a remark in a room, which the figures follow but not the camera.
+      remark: null,
     };
   },
   created() {
@@ -267,8 +269,9 @@ export default {
     doorOpen() { return this.encounter === 'door' && this.conversations.door?.node === 'open'; },
     /** Speakers with a figure of their own in the scene on screen. */
     residents() { return residents[this.location ?? (this.inVestibule || this.upper ? null : 'hall')] ?? {}; },
-    speakingFigure() { return this.residents[this.voice?.speaker] ?? null; },
-    quietVoice() { return Boolean(fixture.mission.cast[this.voice?.speaker]?.look?.quiet); },
+    heard() { return this.voice ?? this.remark; },
+    speakingFigure() { return this.residents[this.heard?.speaker] ?? null; },
+    quietVoice() { return Boolean(fixture.mission.cast[this.heard?.speaker]?.look?.quiet); },
     /** The figure a conversation is about. The camera stays with it while others join in. */
     cameraFigure() {
       if (!this.voice) return null;

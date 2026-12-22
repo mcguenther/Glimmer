@@ -107,15 +107,15 @@ export async function checkLayout(page) {
   }
 }
 
-/** A guest stands uncut beside the card. The face of a figure in the scene stays visible above it. */
-export async function checkFigure(page, scene, card) {
-  const figure = await speakingFigure(page).boundingBox();
-  const id = await speakingFigure(page).getAttribute('data-figure');
-  if (await page.locator('.scene-dialogue').getAttribute('data-guest')) {
+/** A guest stands uncut beside the card, clear of it and of its pointer. The face of a figure in the scene stays visible above it. */
+export async function checkFigure(page, scene, card, speaking = speakingFigure(page)) {
+  const figure = await speaking.boundingBox();
+  const id = await speaking.getAttribute('data-figure');
+  if (Object.values(guests).includes(id)) {
     expect(figure.x).toBeGreaterThanOrEqual(scene.x);
     expect(figure.y).toBeGreaterThanOrEqual(scene.y);
     expect(figure.y + figure.height).toBeLessThanOrEqual(scene.y + scene.height + 1);
-    expect(figure.x + figure.width).toBeLessThan(card.x + 24);
+    expect(figure.x + figure.width).toBeLessThan(card.x - 8);
     expect(figure.height).toBeGreaterThan(70);
     return;
   }

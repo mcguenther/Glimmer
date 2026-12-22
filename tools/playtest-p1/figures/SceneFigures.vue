@@ -2,7 +2,7 @@
   <!-- The small voice tints the whole picture. The crystal stays above the tint. -->
   <div class="voice-tint" :class="{ on: whisper }" aria-hidden="true"></div>
   <component :is="id === 'crystal' ? 'CrystalLight' : 'SceneFigure'" v-for="id in figures" :id="id" :key="id" :picture="id === 'crystal' ? picture : null"
-    class="placed" :class="{ speaking: speaking === id, talking: speaking === id && playtest.voice.talking, listening: playtest.voice && speaking !== id, whisper, 'is-open': id === 'schwelle' && playtest.doorOpen }"
+    class="placed" :class="{ speaking: speaking === id, talking: speaking === id && playtest.heard.talking, listening: playtest.heard && speaking !== id, whisper, 'is-open': id === 'schwelle' && playtest.doorOpen }"
     :style="style(id)" />
 </template>
 
@@ -23,11 +23,11 @@ export default {
   computed: {
     speaking() { return this.playtest.speakingFigure; },
     whisper() { return this.playtest.quietVoice; },
-    /** The crystal is part of the painted room and only wakes for a conversation. Schwelle appears in her own example. */
+    /** The crystal is part of the painted room and only wakes when someone speaks. Schwelle appears in her own example. */
     figures() {
-      const { residents, voice, encounter } = this.playtest;
+      const { residents, heard, encounter } = this.playtest;
       return [...new Set(Object.values(residents))]
-        .filter(id => (id === 'crystal' ? voice : id !== 'schwelle' || encounter === 'door'));
+        .filter(id => (id === 'crystal' ? heard : id !== 'schwelle' || encounter === 'door'));
     },
   },
   methods: {
