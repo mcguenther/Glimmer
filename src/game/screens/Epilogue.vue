@@ -1,7 +1,7 @@
 <template>
   <section class="absolute inset-0 grid place-items-center overflow-hidden bg-bg">
-    <img :src="cover" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30" draggable="false" />
-    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent,var(--c-background)_75%)]"></div>
+    <!-- The same ambient light as around a room, in the colours of the cover. -->
+    <AmbientLight :src="cover" :share="0.6" />
     <div class="relative grid max-w-[40em] justify-items-center gap-[1em] rounded-theme border border-line bg-surface/85 px-[3em] py-[2.4em] text-center shadow-2xl backdrop-blur">
       <svg class="spark glimmer-pulse h-[2.4em] w-[2.4em] text-glow" aria-hidden="true"><use href="#spark" /></svg>
       <p class="text-[.85em] font-bold uppercase tracking-[.14em] text-muted">{{ game.ui('game.epilogue.title') }}</p>
@@ -23,11 +23,12 @@
 
 <script>
 import GameButton from '../ui/GameButton.vue';
+import AmbientLight from '../ui/AmbientLight.vue';
 
 /** End card after the outro cutscene, with everything found and the way back to the collection. */
 export default {
   name: 'Epilogue',
-  components: { GameButton },
+  components: { AmbientLight, GameButton },
   inject: ['game'],
   emits: ['replay', 'map'],
   computed: {
