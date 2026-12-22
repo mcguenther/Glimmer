@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
 import { createServer } from 'vite';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { readDialogueJson } from '../../tools/playtest-p1/readDialogueJson.js';
+import { draftSource, draftTarget, loadDraft } from '../../tools/script-reader/draft.js';
 import { localSavePath } from '../../tools/script-reader/localDialogueSave.js';
 import { createReader, traceSource } from '../../tools/script-reader/reader.js';
 import { copyReaderCheckout } from '../readerCheckout.js';
@@ -17,6 +18,7 @@ const run = reader.events.filter(event => event.type === 'dialogue');
 const last = run.at(-1);
 const origin = 'http://localhost:4402';
 const execute = promisify(execFile);
+const draft = loadDraft();
 const sentinels = {
   [`glimmer:save:${fixture.mission.id}`]: 'save sentinel',
   'glimmer:settings': '{"muted":false}',
@@ -296,7 +298,7 @@ test('ignores normal Glimmer storage and installs no service worker', async ({ p
 });
 
 test('reader pages, assets and trace stay out of the production build', async ({ request }) => {
-  for (const route of ['/script-reader/', '/tools/script-reader/', '/en.html']) {
+  for (const route of ['/script-reader/', '/tools/script-reader/', '/en.html', '/draft.html']) {
     expect((await request.get(route)).status()).toBe(404);
   }
   const prod = new URL('../../dist/', import.meta.url);
@@ -337,4 +339,108 @@ test('finds a passage and edits consecutive lines without leaving the script', a
   await page.locator('#next-change').click();
   await expect(page.locator('textarea:focus')).toHaveValue(/ Test\.$/);
   await expect(page.locator('#scene-01')).not.toBeInViewport();
+});
+
+test('switches between the game script and the planned draft and narrows it to the #28 scenes', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(origin);
+  await page.getByRole('link', { name: 'Entwurf Akt I' }).click();
+  await expect(page.getByRole('heading', { name: 'Akt I · Geplanter Entwurf' })).toBeVisible();
+  await expect(page.getByText('Geplant, nicht im Spiel')).toBeVisible();
+  await expect(page.locator('.problems')).toHaveCount(0);
+  await expect(page.locator('.scene')).toHaveCount(draft.scenes.length);
+
+  // One search with its loans, and a conditional choice.
+  const search = page.locator('#search--stillgrund-cabinet-catalogue');
+  await expect(search.locator('.targets li')).toHaveCount(6);
+  await expect(search.locator('.pending')).toContainText('Monokel');
+  await expect(page.locator('#event--stillgrund-cabinet--catalogue-complete .grant')).toHaveCount(3);
+  await expect(page.locator('#stillgrund\\.cabinet .options .when')).toContainText('Nur wenn');
+
+  await page.getByRole('button', { name: 'Nur #28' }).click();
+  await expect(page.locator('.scene:visible')).toHaveCount(4);
+  await expect(page.locator('#stillgrund\\.workshop')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('.scene:visible')).toHaveCount(4);
+  await page.getByRole('searchbox').fill('Register');
+  await expect(page.locator('.match')).toBeVisible();
+
+  // Nothing is approved until a verdict is chosen.
+  const comment = page.getByRole('textbox', { name: 'Text für das Ticket' });
+  await expect(page.getByRole('button', { name: 'Text kopieren' })).toBeDisabled();
+  await expect(comment).toHaveValue('');
+  await page.getByRole('textbox', { name: 'Anmerkungen' }).fill('Monokel anpassen.');
+  await expect(comment).toHaveValue('');
+  await page.getByRole('radio', { name: 'Noch nicht, erst Korrekturen' }).check();
+  await expect(comment).toHaveValue(/#28 scenes: CHANGES REQUESTED\nDraft revision: [a-f0-9]{40}[\s\S]*Monokel anpassen\./);
+
+  await page.getByRole('button', { name: 'Ganzer Akt I' }).click();
+  await expect(page.locator('.scene:visible')).toHaveCount(draft.scenes.length);
+  for (const viewport of [{ width: 1024, height: 768 }, { width: 820, height: 615 }]) {
+    await page.setViewportSize(viewport);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+  }
+  await page.getByRole('link', { name: 'Im Spiel', exact: true }).click();
+  await expect(page.locator('#run')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('keeps draft edits apart from game drafts, discards them and exports them for the draft', async ({ page }) => {
+  // The same ID exists in the game. Its draft must not carry over.
+  const id = 'stillgrund.opening.pip-welcome';
+  await page.goto(`${origin}/draft.html`);
+  const row = page.locator(`[data-line-id="${id}"]`);
+  await row.locator('.words').click();
+  await row.locator('textarea').fill('Entwurf im Plan.');
+  await page.reload();
+  await expect(row.locator('.words')).toHaveText('Entwurf im Plan.');
+  await expect(row.locator('.draft-review')).toBeHidden();
+  await page.locator('#export-draft summary').click();
+  expect(JSON.parse(await page.locator('#draft-json').inputValue())).toEqual({
+    version: 1,
+    revision: await page.locator('[data-revision]').getAttribute('data-revision'),
+    source: draftTarget,
+    changes: [{ id, language: 'de', original: draft.lines[id].text, revised: 'Entwurf im Plan.' }],
+  });
+
+  await page.getByRole('link', { name: 'Im Spiel', exact: true }).click();
+  await expect(page.locator('#draft-count')).toHaveText('(0)');
+  await page.goto(`${origin}/draft.html`);
+  await row.locator('.words').click();
+  await row.getByRole('button', { name: 'Änderung verwerfen' }).click();
+  await expect(row.locator('.words')).toHaveText(draft.lines[id].text);
+  await expect(page.locator('#draft-count')).toHaveText('(0)');
+});
+
+test('saves a draft edit locally into the editorial source and reads it back', async ({ page }) => {
+  const cwd = await mkdtemp(join(tmpdir(), 'glimmer-draft-save-'));
+  let server;
+  try {
+    await execute('git', ['clone', '--shared', '--no-checkout', process.cwd(), cwd]);
+    copyReaderCheckout(cwd, fixture.mission.id);
+    server = await createServer({
+      configFile: join(cwd, 'tools/script-reader/vite.config.js'),
+      cacheDir: join(cwd, 'vite-cache'),
+      server: { port: 0 },
+    });
+    await server.listen();
+    await page.goto(`http://localhost:${server.httpServer.address().port}/draft.html`);
+    const id = 'stillgrund.cabinet.register-loans';
+    const path = join(cwd, draftSource);
+    const before = await readFile(path, 'utf8');
+    const row = page.locator(`[data-line-id="${id}"]`);
+    await row.locator('.words').click();
+    const revised = `${draft.lines[id].text} Lokal gelesen.`;
+    await row.locator('textarea').fill(revised);
+    await page.getByRole('button', { name: 'Lokal speichern' }).click();
+    await expect(page.locator('#edit-status')).toContainText('Änderungen wurden lokal gespeichert.');
+    await expect(row.locator('.words')).toHaveText(revised);
+    await expect(page.locator('#draft-count')).toHaveText('(0)');
+    expect(await readFile(path, 'utf8'))
+      .toBe(before.replace(JSON.stringify(draft.lines[id].text), JSON.stringify(revised)));
+  } finally {
+    await server?.close();
+    await rm(cwd, { force: true, recursive: true });
+  }
 });

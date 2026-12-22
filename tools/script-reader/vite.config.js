@@ -8,6 +8,9 @@ import { createReader, traceSource } from './reader.js';
 import { renderReader } from './renderReader.js';
 import { changedLanguages } from './authoringSources.js';
 import { configureLocalSave, localSavePath } from './localDialogueSave.js';
+import { draftLines, loadDraft } from './draft.js';
+import { renderDraft, renderDraftError } from './renderDraft.js';
+import reviewNotes from './reviewNotes.json' with { type: 'json' };
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../../', import.meta.url));
@@ -34,11 +37,23 @@ async function scriptReader() {
       const { revision, worktree } = waitForSave ? await checkout() : buildCheckout;
       await waitForSave?.();
       const { fixture } = loadFixture();
+      const savePath = waitForSave ? localSavePath : undefined;
+      const script = body => html.replace('<!-- SCRIPT -->', () => body);
+      if (context.filename.endsWith('/draft.html')) {
+        // A broken draft is reported on its page and leaves the game script usable.
+        try {
+          const draft = loadDraft();
+          const review = await changedLanguages(draftLines(draft), revision, repo);
+          return script(renderDraft({ draft, notes: reviewNotes, fixture, revision,
+            worktree: worktree || Boolean(review.size), changed: review, localSavePath: savePath }));
+        } catch (error) {
+          return script(renderDraftError(error));
+        }
+      }
       const reader = createReader(fixture, readDialogueJson(tracePath));
       const lang = context.filename.endsWith('/en.html') ? 'en' : 'de';
       const review = await changedLanguages(Object.values(fixture.dialogue.lines), revision, repo);
-      return html.replace('<!-- SCRIPT -->', () => renderReader(reader, lang, revision,
-        worktree || Boolean(review.size), review, waitForSave ? localSavePath : undefined));
+      return script(renderReader(reader, lang, revision, worktree || Boolean(review.size), review, savePath));
     },
   };
 }
@@ -52,7 +67,7 @@ export default defineConfig(async () => ({
   preview: { host: 'localhost', port: 4402, strictPort: true },
   build: {
     rolldownOptions: {
-      input: ['index.html', 'en.html'].map(file => fileURLToPath(new URL(file, import.meta.url))),
+      input: ['index.html', 'en.html', 'draft.html'].map(file => fileURLToPath(new URL(file, import.meta.url))),
     },
   },
 }));

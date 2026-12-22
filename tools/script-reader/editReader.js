@@ -5,7 +5,9 @@ const language = document.documentElement.lang;
 const otherLanguage = language === 'de' ? 'en' : 'de';
 const ui = labels[language];
 const revision = document.querySelector('[data-revision]').dataset.revision;
-const storageKey = 'glimmer:script-reader:draft';
+// Set on the planned draft page. It keeps its own drafts and export target, and has German text only.
+const source = document.body.dataset.source;
+const storageKey = `glimmer:script-reader:${source ?? 'draft'}`;
 const placeholder = /\{([A-Za-z0-9_]+)\}/g;
 const invalidCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\uD800-\uDFFF]/u;
 const select = id => document.getElementById(id);
@@ -50,7 +52,7 @@ function renderLine(id, line) {
   const revised = draft?.revised ?? original;
   const error = draft ? errorFor(draft) : '';
   const label = draft ? language : otherLanguage;
-  const review = draft && !alternate ? ui.draftReview(otherLanguage.toUpperCase()) : '';
+  const review = draft && !alternate && !source ? ui.draftReview(otherLanguage.toUpperCase()) : '';
 
   for (const occurrence of line.occurrences) {
     const { editor, words, parameters, initial, input, discard, warning, draftLabel, reviewLabel, recording } = occurrence;
@@ -82,7 +84,7 @@ function renderExport() {
   nextChange.textContent = ui.nextChange;
   mode.textContent = (editing ? ui.readingMode : ui.editMode)
     + (edits.length ? ` · ${ui.unsaved} (${edits.length})` : '');
-  json.value = download.disabled ? '' : JSON.stringify({ version: 1, revision, changes: edits });
+  json.value = download.disabled ? '' : JSON.stringify({ version: 1, revision, source, changes: edits });
   status.textContent = [notice, older.length ? ui.staleDraft : '', invalid ? ui.invalidDrafts : ''].filter(Boolean).join(' ');
   status.hidden = !status.textContent;
   staleDrafts.hidden = !older.length;
@@ -273,6 +275,8 @@ window.addEventListener('pageshow', event => {
 
 // Keep native document search and anchor links usable without JavaScript.
 const articles = [...document.querySelectorAll('.line')];
+// A review scope can hide scenes.
+const shown = element => !element.closest('[hidden]');
 const search = document.querySelector('form[role="search"]');
 const query = search.querySelector('input');
 const result = search.querySelector('output');
@@ -280,7 +284,7 @@ let currentMatch;
 
 function findPassage(next) {
   const term = query.value.trim().toLocaleLowerCase(language);
-  const matches = term ? articles.filter(article =>
+  const matches = term ? articles.filter(shown).filter(article =>
     ['.speaker', '.words', ':scope > .triggers'].some(selector =>
       article.querySelector(selector)?.textContent.toLocaleLowerCase(language).includes(term))) : [];
   const index = next && matches.length ? (matches.indexOf(currentMatch) + 1) % matches.length : 0;
@@ -316,24 +320,25 @@ for (const [index, article] of articles.entries()) {
   input.addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
     event.preventDefault();
-    if (articles[index + 1]) {
+    const following = articles.slice(index + 1).find(shown);
+    if (following) {
       article.querySelector('.editor').open = false;
-      openLine(articles[index + 1]);
+      openLine(following);
     }
   });
 }
 
 let reviewed;
 nextChange.addEventListener('click', () => {
-  const edited = articles.filter(article => changes.has(changeKey(article.dataset.lineId, language)));
+  const edited = articles.filter(shown).filter(article => changes.has(changeKey(article.dataset.lineId, language)));
   reviewed = edited[(edited.indexOf(reviewed) + 1) % edited.length];
   openLine(reviewed);
 });
 
 const links = [...document.querySelectorAll('.contents a')];
-const headings = links.map(link => document.querySelector(link.hash));
+const headings = links.map(link => document.getElementById(link.hash.slice(1)));
 function markScene() {
-  const active = headings.findLastIndex(heading => heading.getBoundingClientRect().top <= 110);
+  const active = headings.findLastIndex(heading => shown(heading) && heading.getBoundingClientRect().top <= 110);
   links.forEach((link, index) => link.toggleAttribute('data-current', index === active));
 }
 window.addEventListener('scroll', markScene, { passive: true });
@@ -341,7 +346,7 @@ markScene();
 
 // A line ID can occur more than once. Follow the visible occurrence across languages.
 const alternate = document.querySelector('.language a');
-alternate.addEventListener('click', () => {
+alternate?.addEventListener('click', () => {
   const top = document.querySelector('.masthead').getBoundingClientRect().bottom;
   const first = articles.find(article => article.getBoundingClientRect().bottom > top);
   alternate.hash = window.scrollY && first ? first.id : '';

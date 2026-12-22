@@ -2,6 +2,8 @@
 
 The German-first editorial draft is held in [act-i.de.json](act-i.de.json). It is planning content, outside public/, not connected to the running game or workbench. The Act I map, dependencies and puzzle descriptions live in [the revision](../STILLGRUND-ACT-I-REVISION.md); [character cards](../STILLGRUND-CHARACTERS.md) contain writing guidance, not an independent dialogue catalogue.
 
+Read and revise the draft in the [script reader](../../tools/script-reader/README.md#read-and-revise-the-planned-draft-35).
+
 ## Data contract for editorial work (provisional)
 
 - The `lines` dictionary follows the established mission `text/de.json` structure: stable line ID -> speaker ID and German text. Do not change an ID for copy edits. Player lines exist only for explicit choices. Dialogue, responses and objectives have separate stable IDs.
