@@ -1,9 +1,9 @@
 <template>
   <section class="absolute inset-0 flex" :class="side ? 'flex-row' : 'flex-col'">
     <!-- The scene at its full size (engine/layout.js); the bar sits directly at its bottom or right edge. -->
-    <!-- Scene column: the picture centred; any leftover space shows a blurred extension instead of black. -->
-    <div class="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-black">
-    <img :src="sceneSmall" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" draggable="false" />
+    <!-- Scene column: the picture centred; any leftover space glows in the picture's edge colours instead of black. -->
+    <div class="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-bg">
+    <AmbientLight :src="sceneSmall" :width="layout.sceneW" :height="layout.sceneH" />
     <div v-if="!ready && (slow || failed)" class="room-opening" :role="failed ? 'alert' : 'status'">
       <strong>{{ roomName }}</strong>
       <p>{{ failed ? sessionText.loadError : sessionText.opening }}</p>
@@ -117,6 +117,7 @@ import Inventory from '../ui/Inventory.vue';
 import SpeechCard from '../ui/SpeechCard.vue';
 import StoryLines from '../ui/StoryLines.vue';
 import Toast from '../ui/Toast.vue';
+import AmbientLight from '../ui/AmbientLight.vue';
 
 const TOLERANCE = { mouse: 10, pen: 12, touch: 18 };
 const MISS_BURST = { count: 5, windowMs: 4000 };
@@ -154,7 +155,7 @@ function boxMask(bbox, scene, scale = 8) {
 /** The hidden-object scene: find items, use inventory items on interaction spots, ask the helper. */
 export default {
   name: 'Room',
-  components: { GameButton, HintHelper, ItemList, Inventory, SpeechCard, StoryLines, Toast, Search, DoorOpen, Menu, Settings, Maximize, Minimize },
+  components: { AmbientLight, GameButton, HintHelper, ItemList, Inventory, SpeechCard, StoryLines, Toast, Search, DoorOpen, Menu, Settings, Maximize, Minimize },
   inject: ['game'],
   provide() { return { roomView: this }; },
   props: {
@@ -307,7 +308,7 @@ export default {
         clearTimeout(notice);
         clearTimeout(timeout);
       };
-      // The blurry extension is decorative. Decode the actual responsive image, patches
+      // The ambient light is decorative. Decode the actual responsive image, patches
       // and installed parts before enabling the room or marking its dialogue as heard.
       for (let pass = 0; pass < 2; pass++) {
         if (pass || this.attempt) this.attempt++;

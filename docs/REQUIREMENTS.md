@@ -16,6 +16,9 @@ Never replace one of these with a different idea; ask first.
 - Music is quiet background music, pauses during spoken lines and when the tab is hidden.
 - Never black bands, on any screen: space the picture cannot cover shows a blurred extension of it
   (room and map: room-layout.spec.js).
+- In the room screen that extension is an ambient light: the picture's edge colours, blurred, glow into the
+  mission's background colour and breathe very slightly (still with reduced motion). Blur 70 % and dimming
+  65 % of the reviewed mockup (owner choice 2026-12-22, ambient-light.spec.js).
 - Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
 
 ## Dialogue
