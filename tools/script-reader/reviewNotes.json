@@ -1,0 +1,32 @@
+{
+  "scopes": [
+    {
+      "id": "28",
+      "issue": 28,
+      "title": "Kabinett, Aufzug, Kern und oberer Korridor",
+      "scenes": ["stillgrund.cabinet", "stillgrund.lift", "stillgrund.core", "stillgrund.upper-corridor"],
+      "summary": [
+        "Kabinett: Registers Katalogsuche führt zu Leihgaben. Stimmgabel und Magnetstein werden in diesem Abschnitt gebraucht.",
+        "Aufzug: Der Magnetstein holt den Wartungsschlüssel hinter dem Gitter hervor. Der Schlüssel im Bedienfeld gibt den Aufzug in den oberen Korridor frei.",
+        "Kern: Konsole freiräumen, Stimmgabel einsetzen und den Klang einstellen, auch mit Hilfestellung.",
+        "Aufzug und Klang hängen nicht voneinander ab. Kabinett zuerst oder Kern zuerst, beides ist möglich."
+      ]
+    }
+  ],
+  "pendingChanges": [
+    {
+      "id": "monocle-from-second-search",
+      "decided": "2026-12-22",
+      "issues": [28, 42],
+      "text": "Das Monokel kommt erst aus der zweiten, verpflichtenden Kabinettsuche (#42). Nach der ersten Suche leiht Register nur Stimmgabel und Magnetstein. Der Entwurfstext ist noch nicht angepasst: Stellen mit dem Monokel als erster Leihgabe müssen redaktionell überarbeitet werden.",
+      "anchors": [
+        { "sceneId": "stillgrund.cabinet", "searchId": "stillgrund.cabinet.catalogue" },
+        { "sceneId": "stillgrund.cabinet", "eventId": "catalogue-complete" },
+        { "sceneId": "stillgrund.cabinet", "eventId": "show-monocle" },
+        { "sceneId": "stillgrund.cabinet", "eventId": "show-pip-monocle" },
+        { "sceneId": "stillgrund.workshop", "eventId": "show-monocle" },
+        { "sceneId": "stillgrund.workshop", "eventId": "assemble-lens" }
+      ]
+    }
+  ]
+}

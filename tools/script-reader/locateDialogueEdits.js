@@ -2,12 +2,16 @@ import { readFileSync } from 'node:fs';
 import { findNodeAtLocation, parseTree } from 'jsonc-parser';
 import { loadFixture } from '../playtest-p1/loadFixture.js';
 import { sourceLocation } from './authoringSources.js';
+import { draftLines, draftTarget, loadDraft } from './draft.js';
 
 // Python uses the same catalogue as the reader and preview. Edit only the JSON string tokens.
-const { fixture } = loadFixture();
+// An export from the planned draft targets the draft file instead.
+const catalogue = process.argv[2] === draftTarget
+  ? draftLines(loadDraft())
+  : Object.values(loadFixture().fixture.dialogue.lines);
 const files = new Map();
 const targets = [];
-for (const line of Object.values(fixture.dialogue.lines)) {
+for (const line of catalogue) {
   for (const [language, location] of Object.entries(line.source)) {
     const { file, path } = sourceLocation(location);
     if (!files.has(file)) {
