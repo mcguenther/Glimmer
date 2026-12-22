@@ -17,21 +17,31 @@
       <MessageCircle aria-hidden="true" /><span>{{ label }}</span>
     </button>
   </template>
+  <HandoverFlight v-if="handover && reward" :entry="reward" :giver="ui.from(playtest.speakerName(handover.sourceSpeakerId))"
+    :source="handover.source" :shown="handover.shown" :measure-opening="measureOpening" :continue-label="ui.continueHandover"
+    @center="handover.shown = true" @approach="openCase" @land="handover.landed = true" @finish="playtest.handover = null" />
 </template>
 
 <script>
 import { MessageCircle, Radio } from 'lucide-vue-next';
 import SceneDialogue from './SceneDialogue.vue';
+import HandoverFlight from './HandoverFlight.vue';
 import { anchors, dialogueUi } from './dialogues.js';
 
 /** Hosts the current conversation inside any room scene. Rooms need no dialogue code of their own. */
 export default {
   name: 'RoomDialogue',
-  components: { MessageCircle, Radio, SceneDialogue },
+  components: { HandoverFlight, MessageCircle, Radio, SceneDialogue },
   inject: { view: 'roomView', playtest: 'playtest' },
   data() { return { shown: false }; },
   computed: {
     ui() { return dialogueUi[this.playtest.lang]; },
+    handover() {
+      const { handover } = this.playtest;
+      return handover?.room === this.view.room.id ? handover : null;
+    },
+    reward() { return this.view.inventory.find(({ id }) => id === this.handover?.itemId); },
+    held() { return Boolean(this.shown || this.handover); },
     /** The conversation belongs to this room. */
     active() {
       const conversation = this.playtest.conversation;
@@ -40,7 +50,7 @@ export default {
     /** The example's character can be addressed here while no conversation is open. */
     talk() {
       const { encounter, example, conversation } = this.playtest;
-      if (!encounter || conversation || !this.view.ready || example.scene !== this.view.room.id) return null;
+      if (!encounter || conversation || this.handover || !this.view.ready || example.scene !== this.view.room.id) return null;
       if (example.handoverId && !this.view.store.canOfferHandover(example.handoverId)) return null;
       return example.talk;
     },
@@ -61,16 +71,16 @@ export default {
   watch: {
     active: { immediate: true, handler: 'update' },
     'view.bubble': 'update',
-    shown: 'holdScene',
+    held: 'holdScene',
   },
+  mounted() { this.holdScene(this.held); },
   beforeUnmount() { this.holdScene(false); },
   methods: {
     receive(completion) {
-      const handover = this.playtest.completeHandover(completion);
-      if (!handover) return;
-      this.view.$refs.tools?.finishFlights();
-      this.view.showToast(this.ui.received(this.playtest.speakerName(handover.sourceSpeakerId), this.playtest.text.items[handover.itemId]), 4500);
+      if (this.playtest.completeHandover(completion)) this.view.$refs.tools?.finishFlights();
     },
+    measureOpening() { return this.view.$refs.tools?.caseOpening(); },
+    openCase(arrival) { this.view.$refs.tools?.receiveHandover(arrival); },
     /**
      * A timed line that is already playing finishes first (with its follow-up) before the conversation
      * appears; lines that arrive later wait in the instrument bar until the conversation has ended.

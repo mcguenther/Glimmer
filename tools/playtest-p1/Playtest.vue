@@ -44,7 +44,7 @@
         <h1>{{ example.title[lang] }}</h1>
         <p>{{ example.handoverId ? talkUi.handoverExample : talkUi.unvoiced }}</p>
       </div>
-      <button type="button" class="encounter-action" :disabled="example.handoverId && !canReplayHandover" @click="restart">
+      <button type="button" class="encounter-action" :disabled="example.handoverId && (!canReplayHandover || Boolean(handover))" @click="restart">
         <RotateCcw aria-hidden="true" />{{ talkUi.replay }}
       </button>
     </header>
@@ -189,7 +189,7 @@ export default {
       lang: encounter ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
       session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: scannerCell }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
-      revision, dialogues, encounter, conversation: null, conversationKey: 0, conversations: {},
+      revision, dialogues, encounter, conversation: null, conversationKey: 0, conversations: {}, handover: null,
       hintedTool: null, pipLine: null,
     };
   },
@@ -245,8 +245,8 @@ export default {
       const { inventory, consumed } = this.session.store.state.save;
       return ![...inventory, ...consumed].some(entry => entry.id === itemId);
     },
-    /** A conversation is open: the tool case, navigation and Pip's hint wait until it ends. */
-    conversing() { return Boolean(this.conversation || this.hallLine); },
+    /** The tool case, navigation and hints wait until the dialogue and handover are over. */
+    conversing() { return Boolean(this.conversation || this.hallLine || this.handover); },
     /** The door opens once the conversation has reached its open state, and stays open. */
     doorOpen() { return this.encounter === 'door' && this.conversations.door?.node === 'open'; },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
@@ -403,7 +403,7 @@ export default {
     },
     /** Address the example's character; the conversation continues where it was left. */
     converse(id = this.encounter) {
-      if (this.conversation || !dialogues[id]) return;
+      if (this.conversation || this.handover || !dialogues[id]) return;
       const dialogue = dialogues[id];
       if (dialogue.handoverId && !this.session.store.canOfferHandover(dialogue.handoverId)) return;
       this.conversation = { id, dialogue, key: ++this.conversationKey };
@@ -412,11 +412,15 @@ export default {
       this.conversations = { ...this.conversations, [id]: saved };
       this.persist();
     },
-    completeHandover({ eventId, lineId, saved }) {
+    completeHandover({ eventId, lineId, saved, source }) {
       if (this.conversation?.dialogue.handoverId !== eventId) return null;
       // The store's synchronous save watcher now sees completed dialogue and inventory together.
       this.conversations = { ...this.conversations, [this.conversation.id]: saved };
-      if (this.session.store.completeHandover(eventId, lineId)) return fixture.dialogue.handovers[eventId];
+      if (this.session.store.completeHandover(eventId, lineId)) {
+        const { itemId, sourceSpeakerId, room } = fixture.dialogue.handovers[eventId];
+        this.handover = { itemId, sourceSpeakerId, room, source, shown: false, landed: false };
+        return true;
+      }
       this.persist();
       return null;
     },
@@ -456,7 +460,7 @@ export default {
     },
     restart() {
       if (!this.example.handoverId) return this.startEncounter(true);
-      if (!this.canReplayHandover) return;
+      if (!this.canReplayHandover || this.handover) return;
       this.endConversation();
       this.conversations = {};
       this.persist();
