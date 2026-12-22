@@ -1,7 +1,8 @@
 # Painting a playable background with Codex
 
-How the lower corridor was made in [#43](https://github.com/mcguenther/Glimmer/issues/43), as a recipe for the next
-picture. Prompts, measurements and the list of drafts: [lower-corridor.md](../../assets-src/stillgrund/lower-corridor.md).
+How the two corridors were made in [#43](https://github.com/mcguenther/Glimmer/issues/43), as a recipe for the next
+picture. Prompts, measurements and the lists of drafts: [lower-corridor.md](../../assets-src/stillgrund/lower-corridor.md)
+and [upper-corridor.md](../../assets-src/stillgrund/upper-corridor.md).
 
 **Codex is still a trial.** The [rules](../../docs/STILLGRUND-ART-DIRECTION.md#codex-trial-issue-43) apply: no API key,
 no credits, and the owner sets a number of pictures before the first call. Failed calls count too.
@@ -19,13 +20,14 @@ no credits, and the owner sets a number of pictures before the first call. Faile
 bash tools/images/codex_image.sh <drafts>/draft-1.png <drafts>/prompt-1.txt [input-picture ...]
 ```
 
-One call makes one picture in about 50 to 90 seconds and prints the used allowance before and after. The six drafts and
+One call makes one picture in about 50 to 100 seconds and prints the used allowance before and after. The six drafts and
 one edit moved the weekly window by about one percentage point.
 
 1. Agree on the view before generating. Three drafts were lost because they copied the symmetrical placeholder. What
    worked: standing in the room, looking along it at an angle, large cropped objects in front, things people left behind.
 2. Start with text only until the owner likes the layout. Then pass that draft as the layout and one or two existing
-   rooms as style. Say in the prompt what each attached picture is for.
+   rooms as style. Say in the prompt what each attached picture is for. For the upper corridor one room as style from
+   the first call was enough: three different views, one draft each, and the owner took one unchanged.
 3. Ask for more or less detail in a further call with the liked draft as its base.
 4. Leave space for everything the player clicks. List every state and object the story needs **before** the picture is
    chosen; adding them later costs one call each.
