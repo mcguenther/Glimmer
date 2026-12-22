@@ -55,14 +55,13 @@
             @find="findTool" @enter="enterCorridor">
             <SceneDialogue v-if="hallLine" :key="hallLine" :line-id="hallLine" record @close="finishHallLine" />
           </ArrivalScene>
-          <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper" :lift-open="memoryFound">
+          <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper" :lift-open="memoryFound" :camera="hallStage.transform">
             <template v-for="id in roomIds" :key="id">
               <div v-if="speakingDoor(id)" class="door speaking-door" :class="{ 'is-open': doorOpen }" :style="paintedDoor(id).style">
                 <span class="open-passage" aria-hidden="true"></span>
                 <DoorShape :place="paintedDoor(id)" />
                 <span class="door-sign" :style="paintedDoor(id).sign">{{ text.rooms[id] }}</span>
-                <span v-if="hallConversation" class="voice-light" aria-hidden="true"></span>
-                <template v-else>
+                <template v-if="!hallConversation">
                   <button v-if="doorOpen" type="button" class="door-target" :aria-label="text.rooms[id]" @click="session.store.visit(id)"></button>
                   <button type="button" class="talk" :aria-label="talkUi.talkTo(speakerName(example.speaker))" @click="converse()">
                     <MessageCircle aria-hidden="true" />{{ talkUi.talk }}
@@ -75,6 +74,7 @@
                 <span class="door-sign" :style="paintedDoor(id).sign">{{ text.rooms[id] }}</span>
               </button>
             </template>
+            <SceneFigures />
             <button v-if="upper && hasPrism" type="button" class="hatch" :aria-label="text.rooms[session.circuit.room]" :style="hatch.style"
               :inert="conversing || null" @click="session.store.visit(session.circuit.room)">
               <DoorShape :place="hatch" />
@@ -96,10 +96,12 @@
             <button v-if="story && !upper && !conversing" type="button" class="vestibule-return" @click="returnToVestibule">
               <ArrowLeft aria-hidden="true" />{{ arrivalUi.back }}
             </button>
-            <SceneDialogue v-if="hallConversation" :key="conversation.key" :dialogue="conversation.dialogue"
-              :saved="conversations[conversation.id]" :record="conversation.id === 'arrival-questions'"
-              @progress="progress(conversation.id, $event)" @close="endConversation" @reply="recordReply" />
-            <SceneDialogue v-else-if="hallLine" :key="hallLine" :line-id="hallLine" record @close="finishHallLine" />
+            <template #dialogue>
+              <SceneDialogue v-if="hallConversation" :key="conversation.key" :dialogue="conversation.dialogue" :tail="hallStage.tail"
+                :saved="conversations[conversation.id]" :record="conversation.id === 'arrival-questions'"
+                @progress="progress(conversation.id, $event)" @close="endConversation" @reply="recordReply" />
+              <SceneDialogue v-else-if="hallLine" :key="hallLine" :line-id="hallLine" :tail="hallStage.tail" record @close="finishHallLine" />
+            </template>
           </CorridorScene>
           <PanelFrame class="briefing" :title="hallTitle"
             :listing="showTools" :progress="showTools ? ' · ' + arrival.found.length + '/' + session.arrival.tools.length : ''"
@@ -156,6 +158,8 @@ import { dialogueUi } from './dialogues.js';
 import PanelFrame from './PanelFrame.vue';
 import RoomDialogue from './RoomDialogue.vue';
 import SceneDialogue from './SceneDialogue.vue';
+import SceneFigures from './figures/SceneFigures.vue';
+import { guests, places, residents, shot, transformOf } from './figures/stage.js';
 import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import lens from './resonance-lens.svg';
@@ -190,7 +194,7 @@ function savedConversations(value) {
 
 export default {
   name: 'Playtest',
-  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown },
+  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
   provide() { return { playtest: this }; },
   data() {
     return {
@@ -199,6 +203,10 @@ export default {
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, dialogues, encounter, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, pipLine: null,
+      // Who has the word in the conversation on screen: `{ speaker, talking }`. The figures and the camera follow it.
+      voice: null,
+      // The same for a remark in a room, which the figures follow but not the camera.
+      remark: null,
     };
   },
   created() {
@@ -259,6 +267,18 @@ export default {
     conversing() { return Boolean(this.conversation || this.hallLine || this.caseFlight); },
     /** The door opens once the conversation has reached its open state, and stays open. */
     doorOpen() { return this.encounter === 'door' && this.conversations.door?.node === 'open'; },
+    /** Speakers with a figure of their own in the scene on screen. */
+    residents() { return residents[this.location ?? (this.inVestibule || this.upper ? null : 'hall')] ?? {}; },
+    heard() { return this.voice ?? this.remark; },
+    speakingFigure() { return this.residents[this.heard?.speaker] ?? null; },
+    quietVoice() { return Boolean(fixture.mission.cast[this.heard?.speaker]?.look?.quiet); },
+    /** The figure a conversation is about. The camera stays with it while others join in. */
+    cameraFigure() {
+      if (!this.voice) return null;
+      const subject = this.conversation ? this.conversation.dialogue.speaker : this.arrivalLine ? 'ship' : this.voice.speaker;
+      return this.residents[subject ?? 'ship'] ?? null;
+    },
+    hallStage() { return this.stage(); },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
     text() { return fixture.texts[this.lang]; },
     portrait() { return this.asset(fixture.mission.helper.image); },
@@ -338,6 +358,13 @@ export default {
       this.session.store.state.upper = !this.upper;
       this.recordCue({ action: 'lift', room: null, to: this.upper ? 'upper' : 'lower' });
     },
+    /** The camera of a scene and where its speaker is, for the part of the picture that is visible. */
+    stage(view = { left: 0, top: 0, width: 1, height: 1 }) {
+      const { tail, ...camera } = shot(view, places[this.cameraFigure], places[this.speakingFigure]);
+      return { tail, transform: transformOf(camera), zoom: camera.zoom };
+    },
+    /** The figure that joins beside the card because the speaker has none in the scene. */
+    guestOf(speaker) { return this.residents[speaker] ? null : guests[speaker] ?? null; },
     asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
     releaseOnMiss(event) {
       const { store } = this.session;
@@ -615,10 +642,6 @@ export default {
 .is-open .talk { top: 13%; }
 .talk:hover, .talk:focus-visible { background: #2e5459; outline: 2px solid #ffdc97; outline-offset: 2px; }
 .talk svg { width: 1.15em; height: 1.15em; }
-.voice-light {
-  position: absolute; top: 45%; left: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%);
-  border: 1px solid #a4e8d5; border-radius: 50%; box-shadow: 0 0 1.1em #82dcca88, inset 0 0 .7em #82dcca66;
-}
 .open-passage { position: absolute; inset: 0; opacity: 0; background: url('./corridor/core-door-open.webp') center / 100% 100%; }
 .is-open .open-passage { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {

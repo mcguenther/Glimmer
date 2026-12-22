@@ -49,6 +49,11 @@ test('Register lends the fork only after the completed search and dialogue, and 
   await expect(handover(page)).toHaveAttribute('data-phase', 'waiting', { timeout: 8000 });
   await expect(handover(page).locator('.handover-caption strong')).toHaveText('Silver tuning fork');
   await expect(handover(page).locator('.handover-caption span')).toHaveText('From Register');
+  // The fork comes out of Register, whom the camera showed close up.
+  const source = await handover(page).evaluate(el => { const { width, height } = el.__vueParentComponent.props.source; return { width, height }; });
+  const figure = await page.locator('[data-figure=register]').boundingBox();
+  expect(source.width / figure.width).toBeCloseTo(1.75, 1);
+  expect(source.height / figure.height).toBeCloseTo(1.75, 1);
   await expect(caseCount(page)).toHaveText('1');
   expect((await saved(page)).inventory).toEqual([{ room, id: 'monocle' }, { room, id: goal.needs }]);
   await expect(page.locator('.objective')).toHaveText(fixture.ui.en.returnWith);

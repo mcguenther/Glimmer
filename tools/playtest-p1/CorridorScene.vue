@@ -2,9 +2,13 @@
   <section class="hall" :class="{ upstairs: upper }" :aria-label="label">
     <!-- Space beside the picture glows in its edge colours, like the rooms do. -->
     <AmbientLight :src="upper ? upperPainting : lowerPainting" />
-    <div class="passage" :class="{ upper }">
-      <span v-if="!upper" class="lift-state" :class="liftOpen ? 'is-open' : 'is-off'" aria-hidden="true"></span>
-      <slot />
+    <div class="view">
+      <!-- The camera moves the picture with everything in it; the conversation stays in front. -->
+      <div class="passage" :class="{ upper, 'close-up': camera !== 'none' }" :style="{ transform: camera }">
+        <span v-if="!upper" class="lift-state" :class="liftOpen ? 'is-open' : 'is-off'" aria-hidden="true"></span>
+        <slot />
+      </div>
+      <slot name="dialogue" />
     </div>
   </section>
 </template>
@@ -19,7 +23,7 @@ export default {
   name: 'CorridorScene',
   components: { AmbientLight },
   data: () => ({ lowerPainting, upperPainting }),
-  props: { label: { type: String, required: true }, upper: Boolean, liftOpen: Boolean },
+  props: { label: { type: String, required: true }, upper: Boolean, liftOpen: Boolean, camera: { type: String, default: 'none' } },
 };
 </script>
 
@@ -29,23 +33,31 @@ export default {
   position: relative; overflow: hidden; container-type: size; display: grid; place-items: center; background: var(--c-background);
 }
 .hall.upstairs { --painting: url('./corridor/upper.webp'); }
+.view { position: relative; width: min(100cqw, 177.777cqh); aspect-ratio: 16/9; overflow: hidden; }
 .passage {
-  position: relative; width: min(100cqw, 177.777cqh); aspect-ratio: 16/9;
+  position: absolute; inset: 0; transform-origin: 0 0;
   background: var(--painting) center / 100% 100% no-repeat; container-type: inline-size;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .passage { transition: transform 1s cubic-bezier(.3, .1, .2, 1); }
 }
 
 /* Box of `lift-open.webp`. Out of service the cabin is dark, otherwise its gate stands open. */
 .lift-state { position: absolute; left: 41.627%; top: 23.273%; width: 9.151%; height: 27.63%; pointer-events: none; }
 .lift-state.is-open { background: url('./corridor/lift-open.webp') center / 100% 100%; }
 .lift-state.is-off::before {
-  content: ''; position: absolute; inset: 0; background: #06151acc; filter: blur(.25cqw);
-  clip-path: polygon(11% 27%, 25% 16%, 48% 7%, 71% 16%, 89% 27%, 89% 93%, 11% 93%);
+  content: ''; position: absolute; inset: 7% 12% 8%; background: #06151a; border-radius: 50% 50% 6% 6% / 24% 24% 3% 3%;
+  opacity: .8; filter: blur(.3cqw);
 }
 .lift-state::after {
   content: ''; position: absolute; left: 48%; top: 20%; width: .75cqw; aspect-ratio: 1; transform: translateX(-50%);
   border-radius: 50%; background: #e2583c; box-shadow: 0 0 .7cqw #e2583c;
 }
 .lift-state.is-open::after { background: #93f3c9; box-shadow: 0 0 .7cqw #93f3c9; }
+
+/* Labels of controls would grow with a close-up; the painted door plates belong to the picture. */
+.passage :deep(:is(.lift span, .lift-locked)) { transition: opacity .3s; }
+.close-up :deep(:is(.lift span, .lift-locked)) { opacity: 0; }
 
 /* Only the painted outline of a door and its name plate react. */
 .passage :deep(:is(.door, .hatch)) { position: absolute; pointer-events: none; outline: none; }

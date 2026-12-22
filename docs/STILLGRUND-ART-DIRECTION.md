@@ -16,6 +16,8 @@ Until the trial is judged, paint-in with Gemini ([paint_room.py](../tools/images
 - Ask the owner before using an API key, buying credits or exceeding the limit.
 - On 2026-12-22 the owner also approved three pictures for the light of the Observation Deck. All three were used ([note](../assets-src/stillgrund/observation-deck.md)).
 - The chosen picture may go into the adventure preview. Whether it is good enough for a release is a separate owner decision.
+- The owner approved four more pictures for speaking figures in the adventure preview: Register, Ranke, Pip and the ship's
+  horn. All four are used ([figures.md](../assets-src/stillgrund/figures/figures.md)).
 
 The owner decides after the trial whether Codex becomes a regular method. How the corridors were made, step by step: [codex.md](../tools/images/codex.md).
 

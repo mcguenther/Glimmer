@@ -15,7 +15,7 @@ test('Ship, Pip and the small voice each keep one look, with the card above the 
   await untilReplies(page);
   await expect(speech(page)).toHaveText(deck.nodes.chairs.line[lang]);
   await expectReplies(page, labels(deck.nodes.chairs, lang), lang, deck.farewell[lang]);
-  // Everyone has the same card; name, colour and symbol tell who speaks.
+  // Everyone has the same card; name, colour and the visible figure tell who speaks.
   await expectSpeaker(page, 'ship');
   await expect(bubble(page).locator('.glimmer-speaker')).toHaveText(lang === 'de' ? 'Das Schiff' : 'The Ship');
   await expectLayout(page);
@@ -37,7 +37,7 @@ test('Ship, Pip and the small voice each keep one look, with the card above the 
   await untilReplies(page);
   await expectReplies(page, labels(pip.nodes.telescope, lang), lang, pip.farewell[lang]);
   await expectSpeaker(page, 'pip');
-  await expect(card(page).locator('.speaker-symbol img')).toHaveAttribute('src', /helper\.svg$/);
+  await expect(page.locator('.guest[data-figure=pip]')).toBeVisible();
   await expectLayout(page);
 
   const core = dialogues.core;
@@ -121,7 +121,9 @@ test('the tool case, navigation and hint wait greyed out during a conversation; 
   await talk(page).click();
   await expectHeld(page, true);
   await expect(page.locator('.door').first()).toHaveJSProperty('inert', true);
-  await page.locator('.door').first().click({ force: true });
+  // The close-up of Schwelle leaves the other door outside the picture; clicks on the scene do nothing.
+  await expect(page.locator('.door').first()).not.toBeInViewport();
+  await page.locator('.view').click({ position: { x: 40, y: 200 } });
   await expect(page.locator('.passage')).toBeVisible();
   await untilReplies(page);
   await expect(rects(barControls(page))).resolves.toEqual(hall);

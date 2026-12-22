@@ -78,6 +78,17 @@ Deck keeps its sharp original and lays only the light over it
 - [corridor.spec.js](../../tests/e2e/corridor.spec.js) checks labels and click areas in five window sizes. A tall door
   can lie behind the replies of a conversation, so tests must tap a visible part.
 
+## Figures in moving parts
+
+How Register, Ranke, Pip and the ship's horn were made: [figures.md](../../assets-src/stillgrund/figures/figures.md).
+
+1. Sketch the figure flat, with every part where it belongs. Attach the sketch for the design and one room for the style.
+2. Ask for a flat background in a colour the figure does not have (pure green or magenta), and for a visible gap between
+   parts that will move. Leave out eyes, lights and mouths: they are code, so they can blink and speak.
+3. Cut and split with [codex_cutout.py](codex_cutout.py). Each part keeps the size of the picture, so parts lie on top
+   of each other without offsets, and a joint is one point in picture pixels.
+4. Check that the figure covers no search item ([figures.test.js](../../tests/content/figures.test.js)).
+
 ## Hidden-object rooms: promising, not proven
 
 The standard method ([paint in, take out](../../docs/LEARNINGS.md#images-paint-in-take-out)) also compares two

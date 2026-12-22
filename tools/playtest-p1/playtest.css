@@ -105,3 +105,19 @@
   cursor: pointer; margin-top: 1em; padding: .65em 1em; border-radius: .55em;
   color: #98f4de; border: 1px solid #98f4de;
 }
+
+/* The camera of a conversation (RoomDialogue.vue) moves the room picture with everything in it. */
+.glimmer-scene { transform-origin: 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .glimmer-scene { transition: transform 1s cubic-bezier(.3, .1, .2, 1); }
+}
+/* Remarks in a room look like a conversation: same width, no symbol, and the card points at the figure
+   (RoomDialogue.vue). Only the camera stays where it is, because the search goes on. */
+.room-line .speech-card { width: 42em; }
+.room-line .speech-bubble { flex: 1; }
+.room-line .speaker-symbol, .room-line .speech-bubble::before { display: none; }
+[data-pointer=guest] > .room-line .speech-bubble::before { display: block; }
+[data-pointer=figure] > .room-line .speech-bubble::before {
+  display: block; top: -.42em; transform: rotate(135deg);
+  left: clamp(1.2em, calc(50% + var(--pointer) - .4em), calc(100% - 2em));
+}

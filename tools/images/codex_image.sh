@@ -20,7 +20,7 @@ done
 work=$(mktemp -d)
 node "$here/codex_limits.mjs" "$codex" || true
 {
-  echo "Use the built-in image_gen tool exactly once for the request below. Pass the request verbatim as the prompt and any attached images as its input. If the tool accepts a size, request 2752x1536; otherwise ask for 16:9 at the highest available resolution. Never call image_gen a second time, even if the result is imperfect or the call fails. Never use the CLI fallback, scripts or an API key. Do not run shell commands. Afterwards reply only with the size you requested and whether the call succeeded."
+  echo "Use the built-in image_gen tool exactly once for the request below. Pass the request verbatim as the prompt and any attached images as its input. If the tool accepts a size, request the highest one in the format the request names (16:9 if it names none); otherwise ask for that format at the highest available resolution. Never call image_gen a second time, even if the result is imperfect or the call fails. Never use the CLI fallback, scripts or an API key. Do not run shell commands. Afterwards reply only with the size you requested and whether the call succeeded."
   echo
   echo "REQUEST:"
   cat "$prompt"
