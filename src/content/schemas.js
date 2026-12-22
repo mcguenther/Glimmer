@@ -33,7 +33,7 @@ export const Theme = z.object({
 export const Cutscene = z.object({
   /** Image behind the narration, relative to the mission folder. */
   background: z.string().min(1),
-  /** Line ids from text/<lang>.json, played in order. */
+  /** Line ids from the mission's text files, played in order. */
   lines: z.array(LineId).min(1),
 }).strict();
 
@@ -109,17 +109,20 @@ export const Room = z.object({
   minigame: Minigame.optional(),
 }).strict();
 
-export const Line = z.object({ speaker: Id, text: z.string().min(1) }).strict();
+export const Line = z.object({ speaker: Id, text: Localized }).strict();
 
-export const MissionText = z.object({
-  rooms: z.record(Id, z.string().min(1)),
-  items: z.record(Id, z.string().min(1)),
-  /** Every spoken or shown line: cutscenes, room clues, hints, interactions, memory shards. */
-  lines: z.record(LineId, Line),
+/** text/names.json: the only place for room and item names. */
+export const Names = z.object({ rooms: z.record(Id, Localized), items: z.record(Id, Localized) }).strict();
+
+/** text/<room>.json: every line of one room (cutscenes, clues, interactions, mini-game). */
+export const RoomText = z.object({ lines: z.record(LineId, Line) }).strict();
+
+/** text/story.json: the lines outside rooms (intro, epilogue, memory shards) and the helper. */
+export const StoryText = RoomText.extend({
   /** Helper barks for the three hint levels and success, picked at random. */
   helper: z.object({
-    idle: z.array(z.string().min(1)).min(1),
-    hint: z.tuple([z.array(z.string().min(1)).min(1), z.array(z.string().min(1)).min(1), z.array(z.string().min(1)).min(1)]),
-    found: z.array(z.string().min(1)).min(1),
+    idle: z.array(Localized).min(1),
+    hint: z.tuple([z.array(Localized).min(1), z.array(Localized).min(1), z.array(Localized).min(1)]),
+    found: z.array(Localized).min(1),
   }).strict(),
 }).strict();

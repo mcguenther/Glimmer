@@ -1,0 +1,254 @@
+{
+  "rooms": {
+    "cabinet": {
+      "en": "Cabinet of Curiosities",
+      "de": "Kuriositätenkabinett"
+    },
+    "arboretum": {
+      "en": "Arboretum",
+      "de": "Arboretum"
+    },
+    "workshop": {
+      "en": "Workshop and Fabricator",
+      "de": "Werkstatt und Fabrikator"
+    },
+    "observation-deck": {
+      "en": "Observation Deck",
+      "de": "Aussichtsdeck"
+    },
+    "core": {
+      "en": "The Core",
+      "de": "Der Kern"
+    }
+  },
+  "items": {
+    "brass-bezel": {
+      "en": "Engraved brass arc",
+      "de": "Gravierter Messingbogen"
+    },
+    "lodestone": {
+      "en": "Lodestone",
+      "de": "Magnetstein"
+    },
+    "tuning-fork": {
+      "en": "Silver tuning fork",
+      "de": "Silberne Stimmgabel"
+    },
+    "starflower": {
+      "en": "Pressed flower",
+      "de": "Gepresste Blume"
+    },
+    "clockwork-beetle": {
+      "en": "Golden beetle",
+      "de": "Goldkäfer"
+    },
+    "monocle": {
+      "en": "Monocle",
+      "de": "Monokel"
+    },
+    "fossil-shell": {
+      "en": "Fossil shell",
+      "de": "Fossile Muschel"
+    },
+    "pocket-orrery": {
+      "en": "Little orrery",
+      "de": "Kleines Planetenmodell"
+    },
+    "chess-knight": {
+      "en": "Ivory chess knight",
+      "de": "Schachpferd"
+    },
+    "music-box-key": {
+      "en": "Winding key",
+      "de": "Aufziehschlüssel"
+    },
+    "ship-in-bottle": {
+      "en": "Tiny ship in a bottle",
+      "de": "Buddelschiff"
+    },
+    "quill": {
+      "en": "Feathered quill",
+      "de": "Federkiel"
+    },
+    "seed-crystal": {
+      "en": "Seed crystal",
+      "de": "Saatkristall"
+    },
+    "lantern-bloom": {
+      "en": "Lantern bloom",
+      "de": "Laternenblüte"
+    },
+    "painted-snail": {
+      "en": "Snail with a painted shell",
+      "de": "Schnecke mit bemaltem Haus"
+    },
+    "watering-can": {
+      "en": "Watering can",
+      "de": "Gießkanne"
+    },
+    "birds-nest": {
+      "en": "Bird's nest",
+      "de": "Vogelnest"
+    },
+    "lost-sandal": {
+      "en": "Lost sandal",
+      "de": "Verlorene Sandale"
+    },
+    "garden-gnome": {
+      "en": "Garden gnome",
+      "de": "Gartenzwerg"
+    },
+    "fallen-pear": {
+      "en": "Fallen pear",
+      "de": "Heruntergefallene Birne"
+    },
+    "trowel": {
+      "en": "Copper trowel",
+      "de": "Kupferkelle"
+    },
+    "dragonfly": {
+      "en": "Dragonfly",
+      "de": "Libelle"
+    },
+    "goat-bell": {
+      "en": "Goat bell",
+      "de": "Ziegenglocke"
+    },
+    "door-shim": {
+      "en": "Door shim",
+      "de": "Türkeil"
+    },
+    "spirit-level": {
+      "en": "Spirit level",
+      "de": "Wasserwaage"
+    },
+    "tiny-top-hat": {
+      "en": "Tiny top hat",
+      "de": "Winziger Zylinder"
+    },
+    "sorry-card": {
+      "en": "Sorry card",
+      "de": "Entschuldigungskarte"
+    },
+    "coil-spring": {
+      "en": "Coil spring",
+      "de": "Spiralfeder"
+    },
+    "magnifying-visor": {
+      "en": "Magnifying visor",
+      "de": "Lupenbrille"
+    },
+    "oil-can": {
+      "en": "Oil can",
+      "de": "Ölkännchen"
+    },
+    "chipped-teacup": {
+      "en": "Chipped teacup",
+      "de": "Angeschlagene Teetasse"
+    },
+    "spanner": {
+      "en": "Spanner",
+      "de": "Schraubenschlüssel"
+    },
+    "measuring-tape": {
+      "en": "Measuring tape",
+      "de": "Maßband"
+    },
+    "soldering-iron": {
+      "en": "Soldering iron",
+      "de": "Lötkolben"
+    },
+    "blueprint-roll": {
+      "en": "Blueprint roll",
+      "de": "Bauplanrolle"
+    },
+    "focusing-prism": {
+      "en": "Focusing prism",
+      "de": "Bündelprisma"
+    },
+    "speech-draft": {
+      "en": "Speech draft no. 47",
+      "de": "Redeentwurf Nr. 47"
+    },
+    "star-chart": {
+      "en": "Star chart",
+      "de": "Sternkarte"
+    },
+    "telescope-eyepiece": {
+      "en": "Telescope eyepiece",
+      "de": "Okular"
+    },
+    "blanket": {
+      "en": "Blanket",
+      "de": "Decke"
+    },
+    "cold-tea": {
+      "en": "Cold cup of tea",
+      "de": "Kalte Tasse Tee"
+    },
+    "paper-crane": {
+      "en": "Paper crane",
+      "de": "Papierkranich"
+    },
+    "binoculars": {
+      "en": "Binoculars",
+      "de": "Fernglas"
+    },
+    "crumpled-draft": {
+      "en": "Crumpled draft no. 12",
+      "de": "Zerknüllter Entwurf Nr. 12"
+    },
+    "constellation-marble": {
+      "en": "Constellation marble",
+      "de": "Sternbild-Murmel"
+    },
+    "reading-glasses": {
+      "en": "Reading glasses",
+      "de": "Lesebrille"
+    },
+    "brass-bell": {
+      "en": "Small brass bell",
+      "de": "Kleine Messingglocke"
+    },
+    "mounting-ring": {
+      "en": "Lens mounting ring",
+      "de": "Linsenhalterung"
+    },
+    "old-name-plate": {
+      "en": "Old name plate",
+      "de": "Altes Namensschild"
+    },
+    "prototype-wing": {
+      "en": "Pip's prototype wing",
+      "de": "Pips Prototyp-Flügel"
+    },
+    "childs-drawing": {
+      "en": "Child's drawing of the ship",
+      "de": "Kinderzeichnung des Schiffs"
+    },
+    "thank-you-letter": {
+      "en": "Thank-you letter",
+      "de": "Dankesbrief"
+    },
+    "beach-pebble": {
+      "en": "Pebble from a far beach",
+      "de": "Kiesel von einem fernen Strand"
+    },
+    "toy-rocket": {
+      "en": "Toy rocket",
+      "de": "Spielzeugrakete"
+    },
+    "folded-map": {
+      "en": "Folded map",
+      "de": "Gefaltete Karte"
+    },
+    "origami-star": {
+      "en": "Origami star",
+      "de": "Origami-Stern"
+    },
+    "polishing-cloth": {
+      "en": "Polishing cloth",
+      "de": "Poliertuch"
+    }
+  }
+}

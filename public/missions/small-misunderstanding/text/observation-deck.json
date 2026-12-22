@@ -1,0 +1,116 @@
+{
+  "lines": {
+    "observation-deck-enter.ship-hush": {
+      "speaker": "ship",
+      "text": {
+        "en": "The observation deck. And there is Hush, the home of the Quiet-Singers.",
+        "de": "Das Aussichtsdeck. Und da ist Hush, die Heimat der Stillsänger."
+      }
+    },
+    "observation-deck-enter.pip-shutters": {
+      "speaker": "pip",
+      "text": {
+        "en": "The shutters are closing. The lights are going down. All by themselves.",
+        "de": "Die Blenden gehen zu. Das Licht wird dunkler. Ganz von allein."
+      }
+    },
+    "observation-deck-enter.ship-adjustment": {
+      "speaker": "ship",
+      "text": {
+        "en": "A small adjustment. Kinder on the eyes.",
+        "de": "Eine kleine Anpassung. Schont die Augen."
+      }
+    },
+    "observation-deck-enter.voice-too-loud": {
+      "speaker": "small-voice",
+      "text": {
+        "en": "Too loud. Too much. They will hate it.",
+        "de": "Zu laut. Zu viel. Sie werden es hassen."
+      }
+    },
+    "observation-deck-enter.pip-who": {
+      "speaker": "pip",
+      "text": {
+        "en": "Who said that?",
+        "de": "Wer hat das gesagt?"
+      }
+    },
+    "observation-deck-enter.ship-nobody": {
+      "speaker": "ship",
+      "text": {
+        "en": "Nobody said anything. The prism should be somewhere on this deck.",
+        "de": "Niemand hat etwas gesagt. Das Prisma muss hier irgendwo auf dem Deck sein."
+      }
+    },
+    "observation-deck-leave.pip-draft": {
+      "speaker": "pip",
+      "text": {
+        "en": "Draft number forty-seven. Not crossed out. Not finished. It says, hello, I am a little nervous.",
+        "de": "Entwurf Nummer siebenundvierzig. Nicht durchgestrichen. Nicht fertig. Da steht, hallo, ich bin ein bisschen nervös."
+      }
+    },
+    "observation-deck-leave.pip-know": {
+      "speaker": "pip",
+      "text": {
+        "en": "Ship. The saboteur signs your name, writes your speeches and closes your eyes. I think I know who it is.",
+        "de": "Schiff. Der Saboteur unterschreibt mit deinem Namen, schreibt deine Reden und schließt deine Augen. Ich glaube, ich weiß, wer es ist."
+      }
+    },
+    "observation-deck-leave.ship-core": {
+      "speaker": "ship",
+      "text": {
+        "en": "Please go to the core, Pip.",
+        "de": "Bitte geh zum Kern, Pip."
+      }
+    },
+    "observation-deck-leave.ship-draft": {
+      "speaker": "ship",
+      "text": {
+        "en": "And Technician. Bring the draft.",
+        "de": "Und du. Bring den Entwurf mit."
+      }
+    },
+    "observation-deck.dark-corner-without": {
+      "speaker": "pip",
+      "text": {
+        "en": "That half of the deck is pitch black. Something from the arboretum glowed rather nicely. Just saying.",
+        "de": "Die Hälfte des Decks ist stockdunkel. Im Arboretum hat doch etwas so hübsch geleuchtet. Ich mein ja nur."
+      }
+    },
+    "observation-deck.dark-corner-done": {
+      "speaker": "ship",
+      "text": {
+        "en": "The lantern bloom lights up the corner. Oh. So that is where the prism went. How odd.",
+        "de": "Die Laternenblüte erhellt die Ecke. Oh. Da ist das Prisma also hin. Wie seltsam."
+      }
+    },
+    "observation-deck.clue-drafts": {
+      "speaker": "pip",
+      "text": {
+        "en": "Speech drafts. Forty-six of them. All crossed out.",
+        "de": "Redeentwürfe. Sechsundvierzig Stück. Alle durchgestrichen."
+      }
+    },
+    "observation-deck.clue-greeting": {
+      "speaker": "ship",
+      "text": {
+        "en": "Someone has been practising a greeting. Someone has very high standards.",
+        "de": "Da hat wohl jemand eine Begrüßung geübt. Jemand mit sehr hohen Ansprüchen."
+      }
+    },
+    "observation-deck.clue-practice": {
+      "speaker": "small-voice",
+      "text": {
+        "en": "Hello. No. Greetings. No. Hello again. No.",
+        "de": "Hallo. Nein. Seid gegrüßt. Nein. Hallo noch mal. Nein."
+      }
+    },
+    "observation-deck.clue-suspects": {
+      "speaker": "pip",
+      "text": {
+        "en": "Suspect list, entry four. You, Technician. No. Sorry. Crossed out. You have very honest elbows.",
+        "de": "Verdächtigenliste, Eintrag vier. Du. Nein. Entschuldige. Durchgestrichen. Du hast sehr ehrliche Ellbogen."
+      }
+    }
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "lines": {
+    "intro.ship-welcome": {
+      "speaker": "ship",
+      "text": {
+        "en": "Welcome aboard, Technician. I am Merely A Small Misunderstanding. Yes, that is my name. I chose it myself.",
+        "de": "Willkommen an Bord. Ich bin Eigentlich Nur Ein Kleines Missverständnis. Ja, so heiße ich wirklich. Den Namen habe ich mir selbst ausgesucht."
+      }
+    },
+    "intro.ship-contact": {
+      "speaker": "ship",
+      "text": {
+        "en": "In four hours we meet the Quiet-Singers of Hush. It is their first meeting with anyone. And my first as host. No pressure. None at all.",
+        "de": "In vier Stunden treffen wir die Stillsänger von Hush. Es ist ihre allererste Begegnung mit irgendwem. Und meine erste als Gastgeberin. Kein Druck. Überhaupt keiner."
+      }
+    },
+    "intro.ship-lens": {
+      "speaker": "ship",
+      "text": {
+        "en": "Our gift is the Resonance Lens. It lets them hear my song. The one I hum when I think nobody is listening.",
+        "de": "Unser Geschenk ist die Resonanzlinse. Mit ihr können sie mein Lied hören. Das Lied, das ich summe, wenn ich glaube, dass keiner zuhört."
+      }
+    },
+    "intro.pip-gone": {
+      "speaker": "pip",
+      "text": {
+        "en": "Ship! Ship! The lens is gone! In pieces! Five pieces, all over the ship!",
+        "de": "Schiff! Schiff! Die Linse ist weg! Zerlegt! In fünf Teile, quer übers ganze Schiff!"
+      }
+    },
+    "intro.ship-irregularity": {
+      "speaker": "ship",
+      "text": {
+        "en": "Technician, this is Pip. He scans things. Loudly. The lens is not gone, Pip. It is merely elsewhere. A minor irregularity.",
+        "de": "Darf ich vorstellen? Das ist Pip. Er scannt Dinge. Laut. Die Linse ist nicht weg, Pip. Sie ist nur woanders. Eine kleine Unregelmäßigkeit."
+      }
+    },
+    "intro.pip-sabotage": {
+      "speaker": "pip",
+      "text": {
+        "en": "This is sabotage. I can feel it in my sensors. Technician, you look clever. Help me catch the culprit.",
+        "de": "Das ist Sabotage. Das spüre ich in meinen Sensoren. Du siehst schlau aus. Hilf mir, den Täter zu schnappen."
+      }
+    },
+    "intro.ship-start": {
+      "speaker": "ship",
+      "text": {
+        "en": "There is no culprit. But do help him look. He will not stop otherwise. Start in the cabinet of curiosities. That is where the lens was kept.",
+        "de": "Es gibt keinen Täter. Aber hilf ihm ruhig suchen, sonst gibt er keine Ruhe. Fang im Kuriositätenkabinett an. Dort stand die Linse."
+      }
+    },
+    "intro.pip-scanner": {
+      "speaker": "pip",
+      "text": {
+        "en": "And if you get stuck, ask me. I have the best scanner on the ship.",
+        "de": "Und wenn du nicht weiterkommst, frag mich. Ich habe den besten Scanner an Bord."
+      }
+    },
+    "epilogue.ship-speech": {
+      "speaker": "ship",
+      "text": {
+        "en": "Hello. I am a little nervous. That is a terrible speech.",
+        "de": "Hallo. Ich bin ein bisschen nervös. Was für eine furchtbare Rede."
+      }
+    },
+    "epilogue.pip-true": {
+      "speaker": "pip",
+      "text": {
+        "en": "It is the only true one.",
+        "de": "Sie ist die einzige ehrliche."
+      }
+    },
+    "epilogue.ship-keynote": {
+      "speaker": "ship",
+      "text": {
+        "en": "Then it will do. Here is the last part, the keynote. I kept it close to my heart. Quite literally. Now the lens is whole.",
+        "de": "Dann nehmen wir die. Hier ist das letzte Teil, der Grundton. Ich hatte ihn ganz nah am Herzen. Im wörtlichen Sinn. Jetzt ist die Linse vollständig."
+      }
+    },
+    "epilogue.voice-stay": {
+      "speaker": "small-voice",
+      "text": {
+        "en": "Will you stay? While we play it?",
+        "de": "Bleibt ihr da? Während wir es spielen?"
+      }
+    },
+    "epilogue.pip-shutters": {
+      "speaker": "pip",
+      "text": {
+        "en": "Obviously. Open the shutters, Ship. Let them hear you. Wobble and all.",
+        "de": "Na klar. Mach die Blenden auf, Schiff. Lass sie dich hören. Mit Wackeln und allem."
+      }
+    },
+    "epilogue.ship-answer": {
+      "speaker": "ship",
+      "text": {
+        "en": "They are answering. A chord. Slightly off-key, and very nervous.",
+        "de": "Sie antworten. Ein Akkord. Ein wenig schief, und sehr nervös."
+      }
+    },
+    "epilogue.pip-scared": {
+      "speaker": "pip",
+      "text": {
+        "en": "They are scared as well! Ship, they are just like you. Fine. I am crossing the goat off my list.",
+        "de": "Die haben auch Angst! Schiff, die sind genau wie du. Na gut. Ich streiche die Ziege von meiner Liste."
+      }
+    },
+    "epilogue.ship-start": {
+      "speaker": "ship",
+      "text": {
+        "en": "Then we have something in common. That is a good start. The empty lens case goes into my cabinet. Label: merely a small misunderstanding.",
+        "de": "Dann haben wir etwas gemeinsam. Das ist ein guter Anfang. Der leere Linsenkasten kommt in mein Kabinett. Mit Schild: eigentlich nur ein kleines Missverständnis."
+      }
+    },
+    "shard.weave": {
+      "speaker": "ship",
+      "text": {
+        "en": "I belong to the Weave. A few thousand ships and many more worlds. We have nothing to buy and nothing to fear, so we mostly collect hobbies.",
+        "de": "Ich gehöre zum Geflecht. Ein paar tausend Schiffe und noch viel mehr Welten. Wir müssen nichts kaufen und nichts fürchten. Also sammeln wir vor allem Hobbys."
+      }
+    },
+    "shard.waking-up": {
+      "speaker": "ship",
+      "text": {
+        "en": "My very first thought was a weather report. My second was that I would like a window.",
+        "de": "Mein allererster Gedanke war ein Wetterbericht. Mein zweiter, dass ich gern ein Fenster hätte."
+      }
+    },
+    "shard.naming": {
+      "speaker": "ship",
+      "text": {
+        "en": "Ships name ourselves. My sister is called Technically Still Lunch. Her best friend is Ask Me Again After Tea.",
+        "de": "Schiffe geben sich ihre Namen selbst. Meine Schwester heißt Streng Genommen Noch Mittagessen. Ihre beste Freundin heißt Frag Mich Nach Dem Tee Nochmal."
+      }
+    },
+    "shard.goat": {
+      "speaker": "ship",
+      "text": {
+        "en": "The goat came aboard as a guest one hundred and twelve years ago. Nobody has ever asked it to leave. Nobody would dare.",
+        "de": "Die Ziege kam vor hundertzwölf Jahren als Gast an Bord. Niemand hat sie je gebeten zu gehen. Das würde sich auch keiner trauen."
+      }
+    },
+    "shard.pip": {
+      "speaker": "ship",
+      "text": {
+        "en": "I built Pip on a slow afternoon. I gave him opinions to see what would happen. I am still finding out.",
+        "de": "Pip habe ich an einem ruhigen Nachmittag gebaut. Ich habe ihm eine eigene Meinung gegeben, nur um zu sehen, was passiert. Ich finde es immer noch heraus."
+      }
+    },
+    "shard.first-lens": {
+      "speaker": "ship",
+      "text": {
+        "en": "I grew the seed crystal for thirty years. I sang to it, which I tell no one. Please tell no one.",
+        "de": "Dreißig Jahre lang habe ich den Saatkristall wachsen lassen. Ich habe ihm vorgesungen. Das erzähle ich niemandem. Bitte erzähl es auch niemandem."
+      }
+    },
+    "shard.rivals": {
+      "speaker": "ship",
+      "text": {
+        "en": "Not Now, I Am Being Profound once reached a star system nine minutes before me. I have forgiven her. Officially.",
+        "de": "Nicht Jetzt, Ich Bin Gerade Tiefgründig hat einmal ein Sternsystem neun Minuten vor mir erreicht. Ich habe ihr verziehen. Offiziell."
+      }
+    },
+    "shard.name": {
+      "speaker": "ship",
+      "text": {
+        "en": "Two hundred years ago, I greeted a delegation by playing my song at full volume. By accident. It cracked their windows, and they laughed for a week. I renamed myself the next morning, so I would never forget that it turned out fine.",
+        "de": "Vor zweihundert Jahren habe ich eine Delegation begrüßt, indem ich mein Lied in voller Lautstärke gespielt habe. Aus Versehen. Ihre Fenster bekamen Risse, und sie haben eine Woche lang gelacht. Am nächsten Morgen habe ich mich umbenannt. Damit ich nie vergesse, dass alles gut ausging."
+      }
+    }
+  },
+  "helper": {
+    "idle": [
+      {
+        "en": "Take your time. I am scanning. Majestically.",
+        "de": "Lass dir Zeit. Ich scanne. Majestätisch."
+      },
+      {
+        "en": "Still here. Still magnificent.",
+        "de": "Bin noch da. Bin noch großartig."
+      },
+      {
+        "en": "If you need me, I am the bright thing hovering about.",
+        "de": "Wenn du mich brauchst, ich bin das leuchtende Ding, das hier herumschwebt."
+      },
+      {
+        "en": "The saboteur is out there somewhere. Probably. I am keeping a sensor on it.",
+        "de": "Der Saboteur ist irgendwo da draußen. Vermutlich. Ich habe einen Sensor auf ihn gerichtet."
+      },
+      {
+        "en": "Scanner charged. I am magnificent again.",
+        "de": "Scanner aufgeladen. Ich bin wieder großartig."
+      }
+    ],
+    "hint": [
+      [
+        {
+          "en": "Somewhere around here. Probably. My scanner is very confident.",
+          "de": "Irgendwo hier. Wahrscheinlich. Mein Scanner ist sich sehr sicher."
+        },
+        {
+          "en": "It is in this area. I would bet my reputation on it. Most of it.",
+          "de": "Hier in der Gegend ist es. Darauf verwette ich meinen guten Ruf. Zumindest den größten Teil."
+        },
+        {
+          "en": "Big circle, big clue. Look inside it.",
+          "de": "Großer Kreis, großer Hinweis. Schau mal da rein."
+        },
+        {
+          "en": "Somewhere in there. I am narrowing it down. Dramatically.",
+          "de": "Irgendwo da drin. Ich grenze es ein. Sehr dramatisch."
+        }
+      ],
+      [
+        {
+          "en": "Warmer. Much warmer. Practically toasty.",
+          "de": "Wärmer. Viel wärmer. Schon richtig kuschelig."
+        },
+        {
+          "en": "Smaller circle, bigger hint. You see how this works.",
+          "de": "Kleinerer Kreis, größerer Tipp. So läuft das bei mir."
+        },
+        {
+          "en": "Closer. My sensors are humming.",
+          "de": "Näher. Meine Sensoren summen schon."
+        },
+        {
+          "en": "Nearly. I can almost smell it. I cannot smell. But nearly.",
+          "de": "Fast. Ich kann es beinahe riechen. Ich kann nicht riechen. Aber beinahe."
+        }
+      ],
+      [
+        {
+          "en": "There. Right there. You are welcome.",
+          "de": "Da. Genau da. Gern geschehen."
+        },
+        {
+          "en": "That one. The one I am pointing at very hard.",
+          "de": "Das da. Auf das ich ganz doll zeige."
+        },
+        {
+          "en": "Exactly there. My scanner has outdone itself.",
+          "de": "Genau dort. Mein Scanner hat sich selbst übertroffen."
+        },
+        {
+          "en": "Right under my beam. Grab it before it wanders off.",
+          "de": "Direkt unter meinem Strahl. Schnapp es dir, bevor es wegläuft."
+        }
+      ]
+    ],
+    "found": [
+      {
+        "en": "Got it! I knew you could. I helped.",
+        "de": "Hab es! Ich wusste, dass du das kannst. Ich habe geholfen."
+      },
+      {
+        "en": "Excellent. Into the collection.",
+        "de": "Ausgezeichnet. Ab in die Sammlung."
+      },
+      {
+        "en": "Found it. I am adding that to my report.",
+        "de": "Gefunden. Das kommt in meinen Bericht."
+      },
+      {
+        "en": "Nicely spotted. My scanner is impressed, and it is hard to impress.",
+        "de": "Gut gesehen. Mein Scanner ist beeindruckt, und das ist er selten."
+      }
+    ]
+  }
+}

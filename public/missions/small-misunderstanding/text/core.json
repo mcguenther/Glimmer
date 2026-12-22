@@ -1,0 +1,165 @@
+{
+  "lines": {
+    "core-enter.ship-heart": {
+      "speaker": "ship",
+      "text": {
+        "en": "The core. My heart, more or less. Please mind the hatch. It sticks.",
+        "de": "Der Kern. Sozusagen mein Herz. Pass auf die Luke auf. Sie klemmt."
+      }
+    },
+    "core-enter.pip-hum": {
+      "speaker": "pip",
+      "text": {
+        "en": "Your hum is off-key, Ship. It never does that.",
+        "de": "Dein Summen ist schief, Schiff. Das ist es sonst nie."
+      }
+    },
+    "core-enter.ship-warming": {
+      "speaker": "ship",
+      "text": {
+        "en": "It is warming up. Like everything in here.",
+        "de": "Es wärmt sich noch auf. Wie alles hier drin."
+      }
+    },
+    "core-enter.pip-keepsakes": {
+      "speaker": "pip",
+      "text": {
+        "en": "Keepsakes. Everywhere. Ship, these are all yours.",
+        "de": "Andenken. Überall. Schiff, das gehört ja alles dir."
+      }
+    },
+    "core-enter.voice-look": {
+      "speaker": "small-voice",
+      "text": {
+        "en": "Please do not look too closely.",
+        "de": "Bitte schau nicht so genau hin."
+      }
+    },
+    "core-enter.ship-ring": {
+      "speaker": "ship",
+      "text": {
+        "en": "Find the mounting ring for the lens. And please, be gentle with the rest.",
+        "de": "Such die Halterung für die Linse. Und sei bitte behutsam mit dem Rest."
+      }
+    },
+    "core-leave.ship-where": {
+      "speaker": "ship",
+      "text": {
+        "en": "Technician. Is that the draft? Where did you find it?",
+        "de": "Ist das der Entwurf? Wo hast du den gefunden?"
+      }
+    },
+    "core-leave.pip-under": {
+      "speaker": "pip",
+      "text": {
+        "en": "On the observation deck. Under forty-six crossed-out ones.",
+        "de": "Auf dem Aussichtsdeck. Unter sechsundvierzig durchgestrichenen."
+      }
+    },
+    "core-leave.voice-unfinished": {
+      "speaker": "small-voice",
+      "text": {
+        "en": "It is not finished.",
+        "de": "Er ist noch nicht fertig."
+      }
+    },
+    "core-leave.ship-confess": {
+      "speaker": "ship",
+      "text": {
+        "en": "That was me. A small part of me. The part that writes drafts at three in the morning. There is no saboteur, Pip. I took the lens apart.",
+        "de": "Das war ich. Ein kleiner Teil von mir. Der Teil, der um drei Uhr nachts Entwürfe schreibt. Es gibt keinen Saboteur, Pip. Ich habe die Linse zerlegt."
+      }
+    },
+    "core-leave.voice-wrong": {
+      "speaker": "small-voice",
+      "text": {
+        "en": "They have never heard anyone before. What if the first song they hear is wrong? It wobbles. It always wobbles.",
+        "de": "Sie haben noch nie jemanden gehört. Was, wenn das erste Lied, das sie hören, falsch ist? Es wackelt. Es wackelt immer."
+      }
+    },
+    "core-leave.ship-afraid": {
+      "speaker": "ship",
+      "text": {
+        "en": "I am four hundred years old. I have crossed the dark between the stars. And I am afraid of a first impression.",
+        "de": "Ich bin vierhundert Jahre alt. Ich habe die Dunkelheit zwischen den Sternen durchquert. Und ich habe Angst vor einem ersten Eindruck."
+      }
+    },
+    "core-leave.pip-goat": {
+      "speaker": "pip",
+      "text": {
+        "en": "You hid the crystal in the arboretum. You made the fabricator say sorry. And I put the goat on my suspect list!",
+        "de": "Du hast den Kristall im Arboretum versteckt. Du hast den Fabrikator Entschuldigung sagen lassen. Und ich habe die Ziege verdächtigt!"
+      }
+    },
+    "core-leave.ship-forgive": {
+      "speaker": "ship",
+      "text": {
+        "en": "The goat will forgive you. Eventually. Technician, you left the wobble in my song. You found every piece. So I will let them hear it.",
+        "de": "Die Ziege wird dir verzeihen. Irgendwann. Und du hast das Wackeln in meinem Lied gelassen. Du hast jedes Teil gefunden. Also sollen sie es hören."
+      }
+    },
+    "core.core-door-without": {
+      "speaker": "pip",
+      "text": {
+        "en": "This hatch will not budge. Something small and wedge-shaped from the workshop might help.",
+        "de": "Die Luke rührt sich nicht. Etwas Kleines, Keilförmiges aus der Werkstatt könnte helfen."
+      }
+    },
+    "core.core-door-done": {
+      "speaker": "ship",
+      "text": {
+        "en": "It is not stuck. It is shy. Thank you for being patient with it.",
+        "de": "Sie klemmt nicht. Sie ist schüchtern. Danke, dass du so geduldig mit ihr bist."
+      }
+    },
+    "core.song-console-without": {
+      "speaker": "ship",
+      "text": {
+        "en": "This console tunes my song. It needs a clean reference tone. The silver tuning fork from the cabinet would do.",
+        "de": "An dieser Konsole wird mein Lied gestimmt. Sie braucht einen sauberen Referenzton. Die silberne Stimmgabel aus dem Kabinett wäre ideal."
+      }
+    },
+    "core.song-console-done": {
+      "speaker": "ship",
+      "text": {
+        "en": "A clean tone. Lovely. Now we can tune the song.",
+        "de": "Ein sauberer Ton. Wunderbar. Jetzt können wir das Lied stimmen."
+      }
+    },
+    "core.minigame-start": {
+      "speaker": "ship",
+      "text": {
+        "en": "Match the three sliders to my waveform. Pitch, warmth and volume. Close is good enough.",
+        "de": "Bring die drei Regler auf meine Wellenform. Tonhöhe, Wärme und Lautstärke. Ungefähr reicht völlig."
+      }
+    },
+    "core.minigame-done": {
+      "speaker": "small-voice",
+      "text": {
+        "en": "It still wobbles. It always wobbles.",
+        "de": "Es wackelt immer noch. Es wackelt immer."
+      }
+    },
+    "core.clue-name-plate": {
+      "speaker": "pip",
+      "text": {
+        "en": "Your old name plate. Your first name was so boring, Ship. I scanned it and nearly fell asleep.",
+        "de": "Dein altes Namensschild. Dein erster Name war so langweilig, Schiff. Ich habe ihn gescannt und bin fast eingeschlafen."
+      }
+    },
+    "core.clue-wing": {
+      "speaker": "pip",
+      "text": {
+        "en": "My prototype wing. You kept it. I did not know you kept it.",
+        "de": "Mein Prototyp-Flügel. Den hast du aufgehoben. Das wusste ich gar nicht."
+      }
+    },
+    "core.clue-suspects": {
+      "speaker": "pip",
+      "text": {
+        "en": "Suspect list, final entry. I have run out of suspects. Except one. I do not like it.",
+        "de": "Verdächtigenliste, letzter Eintrag. Mir gehen die Verdächtigen aus. Bis auf einen. Und der gefällt mir nicht."
+      }
+    }
+  }
+}
