@@ -4,7 +4,7 @@ Run `npm ci` once for a fresh checkout. Run `npm run dev:reader` and open
 <http://localhost:4402/>. German opens by default.
 Use **EN** to read the English page and **DE** to switch back. Scroll through the example
 run or jump to **Other dialogue**. Browser Find covers both sections of the open language.
-Open **ID and source** under a line for its ID, locale-specific text file and JSON pointer.
+Open **ID and source** (ⓘ) beside a line for its ID, locale-specific text file and JSON pointer.
 The disclosure also lists the files and references that bind the line to gameplay.
 
 The reader joins the [validated example run](../playtest-p1/validatedPlaythrough.json)
@@ -13,6 +13,15 @@ The run retains its recorded order and repetitions. Adjacent finds and puzzle mo
 condensed into stage directions. Other dialogue shows the remaining catalogue IDs once each
 with their triggers, including isolated speaker examples and player replies. Missing line IDs
 or translations produce a diagnostic with the source location.
+
+## Review the reading layout (#34)
+
+Compare the German opening at 1280 × 720 with dev base `785809c7cb15ea3fae740a1b699b3aee508ece45`.
+At default zoom the first screen in Chromium fits six complete dialogue passages instead
+of one. Jump to the second visit to the core using the numbered scene links. Search for
+Pip and press Enter to cycle. Repeated catalogue contexts appear once per adjacent group.
+Check individual triggers and recording warnings with ⓘ. On narrow screens the tools
+move above the script. Static builds support export only.
 
 ## Review item handovers
 
@@ -33,8 +42,10 @@ handover conversation keeps its tool case and room progress, including spent ite
 
 ## Edit and export dialogue
 
-1. Select **Edit dialogue** (**Dialoge bearbeiten** in German), then open **Edit text**
-   below a line. The editor shows the original source template and the draft in the current
+1. Click dialogue directly or select **Edit dialogue** and use a pencil button.
+   Press Enter to continue to the next line or Shift+Enter for a line break.
+   **Next change** cycles through edited occurrences in the current language.
+   The editor shows the original source template and the draft in the current
    language. Preserve placeholders such as `{item}` and `{name}`. The example run substitutes
    the example's values in the displayed dialogue as you edit.
 2. Switch between **DE** and **EN** to edit both versions. Every appearance of an ID in the

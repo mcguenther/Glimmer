@@ -11,6 +11,7 @@ const invalidCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\uD800-\
 const select = id => document.getElementById(id);
 const mode = select('edit-mode');
 const tools = select('edit-tools');
+const nextChange = select('next-change');
 const count = select('draft-count');
 const json = select('draft-json');
 const download = select('download-draft');
@@ -77,6 +78,10 @@ function renderExport() {
   download.disabled = copy.disabled = !edits.length || invalid;
   if (save) save.disabled = download.disabled || saving || needsReload;
   count.textContent = `(${edits.length})`;
+  nextChange.hidden = !edits.some(edit => edit.language === language);
+  nextChange.textContent = ui.nextChange;
+  mode.textContent = (editing ? ui.readingMode : ui.editMode)
+    + (edits.length ? ` · ${ui.unsaved} (${edits.length})` : '');
   json.value = download.disabled ? '' : JSON.stringify({ version: 1, revision, changes: edits });
   status.textContent = [notice, older.length ? ui.staleDraft : '', invalid ? ui.invalidDrafts : ''].filter(Boolean).join(' ');
   status.hidden = !status.textContent;
@@ -91,7 +96,6 @@ function renderExport() {
 
 function render() {
   tools.hidden = !editing;
-  mode.textContent = editing ? ui.readingMode : ui.editMode;
   mode.setAttribute('aria-expanded', String(editing));
   for (const [id, line] of lines) renderLine(id, line);
   renderExport();
@@ -182,6 +186,8 @@ download.addEventListener('click', () => {
   link.href = url;
   link.download = download.dataset.filename;
   link.click();
+  notice = ui.exported;
+  renderExport();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
@@ -263,4 +269,80 @@ window.addEventListener('pageshow', event => {
       render();
     }
   }
+});
+
+// Keep native document search and anchor links usable without JavaScript.
+const articles = [...document.querySelectorAll('.line')];
+const search = document.querySelector('form[role="search"]');
+const query = search.querySelector('input');
+const result = search.querySelector('output');
+let currentMatch;
+
+function findPassage(next) {
+  const term = query.value.trim().toLocaleLowerCase(language);
+  const matches = term ? articles.filter(article =>
+    ['.speaker', '.words', ':scope > .triggers'].some(selector =>
+      article.querySelector(selector)?.textContent.toLocaleLowerCase(language).includes(term))) : [];
+  const index = next && matches.length ? (matches.indexOf(currentMatch) + 1) % matches.length : 0;
+  currentMatch?.classList.remove('match');
+  currentMatch = matches[index];
+  result.textContent = currentMatch ? `${index + 1}/${matches.length}` : term ? '0' : '';
+  currentMatch?.classList.add('match');
+  currentMatch?.scrollIntoView({ block: 'center' });
+}
+
+search.hidden = false;
+query.addEventListener('input', () => findPassage(false));
+search.addEventListener('submit', event => {
+  event.preventDefault();
+  findPassage(true);
+});
+
+function openLine(article) {
+  if (!article || saving || needsReload) return;
+  if (!editing) mode.click();
+  const editor = article.querySelector('.editor');
+  editor.open = true;
+  const input = editor.querySelector('textarea');
+  input.focus({ preventScroll: true });
+  editor.scrollIntoView({ block: 'nearest' });
+}
+
+for (const [index, article] of articles.entries()) {
+  article.querySelector('.words').addEventListener('click', () => {
+    if (window.getSelection().isCollapsed) openLine(article);
+  });
+  const input = article.querySelector('textarea');
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (articles[index + 1]) {
+      article.querySelector('.editor').open = false;
+      openLine(articles[index + 1]);
+    }
+  });
+}
+
+let reviewed;
+nextChange.addEventListener('click', () => {
+  const edited = articles.filter(article => changes.has(changeKey(article.dataset.lineId, language)));
+  reviewed = edited[(edited.indexOf(reviewed) + 1) % edited.length];
+  openLine(reviewed);
+});
+
+const links = [...document.querySelectorAll('.contents a')];
+const headings = links.map(link => document.querySelector(link.hash));
+function markScene() {
+  const active = headings.findLastIndex(heading => heading.getBoundingClientRect().top <= 110);
+  links.forEach((link, index) => link.toggleAttribute('data-current', index === active));
+}
+window.addEventListener('scroll', markScene, { passive: true });
+markScene();
+
+// A line ID can occur more than once. Follow the visible occurrence across languages.
+const alternate = document.querySelector('.language a');
+alternate.addEventListener('click', () => {
+  const top = document.querySelector('.masthead').getBoundingClientRect().bottom;
+  const first = articles.find(article => article.getBoundingClientRect().bottom > top);
+  alternate.hash = window.scrollY && first ? first.id : '';
 });
