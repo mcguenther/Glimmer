@@ -10,7 +10,7 @@ all in ONE edit. The diff gives the masks, the edited image is the clean backgro
 
 - Model `google/gemini-nano-banana-2.1` (OpenRouter). 1376×768: ~$0.037, ~8 s. 2K: ~$0.055, ~17 s.
   Generate at 2K directly: upscaling shifts colours noticeably.
-- ~$0.17 per room. In the cabinet test one pass removed 10 of 12; a follow-up with only the missed two got the rest.
+- $0.17–0.45 per shipped room, $0.30 on average (`cost` in the `rooms/*.paint.json` files). In the cabinet test one pass removed 10 of 12; a follow-up with only the missed two got the rest.
 - Separately painted items (item sheets) missed style and size; three quarters stood out as different.
 - Always use the full original style line and no style reference image (it pulled towards ink outlines).
 - Name items after what the picture shows ("brass ring", not "bezel"). Ask for muted colours; glow stands out.
