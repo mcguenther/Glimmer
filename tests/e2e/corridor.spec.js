@@ -24,6 +24,18 @@ async function openCheckpoint(page, step) {
   await expect(page.locator('.door')).toHaveCount(2);
 }
 
+/** The picture follows a new window size a moment later. Until then a point may lie outside the window. */
+async function resize(page, width, height) {
+  await page.setViewportSize({ width, height });
+  let last;
+  await expect.poll(async () => {
+    const box = await passage(page).boundingBox();
+    const settled = JSON.stringify(box) === last && box.width <= width && box.height <= height;
+    last = JSON.stringify(box);
+    return settled;
+  }, { intervals: [100] }).toBe(true);
+}
+
 /** What lies at a point given in percent of the picture: the closest control's class list. */
 const controlAt = (page, x, y) => page.evaluate(([x, y]) => {
   const box = document.querySelector('.passage').getBoundingClientRect();
@@ -63,8 +75,7 @@ test('doors, ship and locked lift match the painting at all window sizes', async
   await expect(page.locator('.lift-locked')).toHaveText('Lift out of service');
   await expect(page.locator('.lift')).toHaveCount(0);
   for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height });
-    await expect.poll(async () => (await passage(page).boundingBox()).width).toBeLessThanOrEqual(width);
+    await resize(page, width, height);
     await expectTidy(page, 'button');
     expect(await controlAt(page, 24, 60)).toBe('Cabinet of Curiosities');
     expect(await controlAt(page, 79, 45)).toBe('The Core');
@@ -73,7 +84,7 @@ test('doors, ship and locked lift match the painting at all window sizes', async
     for (const [x, y] of [[36, 40], [66, 80], [91, 70]]) expect(await controlAt(page, x, y)).toBeNull();
     await page.screenshot({ path: testInfo.outputPath(`corridor-${width}x${height}.png`) });
   }
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await resize(page, 1440, 900);
   await page.locator('.door-sign').first().click();
   await expect(page.locator('.glimmer-scene')).toBeVisible();
 });
@@ -89,11 +100,11 @@ test('the resonating Cabinet and the running lift are recognisable without colou
   await expect(page.locator('.gap-light')).toHaveCount(0);
   await expect(lift(page)).toHaveClass(/is-open/);
   for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height });
+    await resize(page, width, height);
     await expectTidy(page, 'button');
     expect(await controlAt(page, 46.2, 38)).toBe('Upper deck');
   }
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await resize(page, 1440, 900);
   await page.screenshot({ path: testInfo.outputPath('lift-open.png') });
   await page.locator('.lift').click();
   await expect(passage(page)).toHaveClass(/\bupper\b/);
@@ -106,8 +117,7 @@ test('the resonating Cabinet and the running lift are recognisable without colou
 test('garden, observatory and lift match the upper painting while the workshop is dark', async ({ page }, testInfo) => {
   await openCheckpoint(page, 'upper');
   for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height });
-    await expect.poll(async () => (await passage(page).boundingBox()).width).toBeLessThanOrEqual(width);
+    await resize(page, width, height);
     await expectTidy(page, 'button');
     expect(await controlAt(page, ...garden)).toBe('Arboretum');
     expect(await controlAt(page, ...observatory)).toBe('Observation Deck');
@@ -126,18 +136,18 @@ test('the prism lights the workshop hatch, and every way out leads where its sig
   await openCheckpoint(page, 'workshop');
   await expect(page.locator('.hatch')).not.toHaveClass(/is-off/);
   for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height });
+    await resize(page, width, height);
     await expectTidy(page, 'button');
     expect(await controlAt(page, ...hatch)).toBe('Workshop and Fabricator');
     for (const [x, y] of scenery) expect(await controlAt(page, x, y)).toBeNull();
     await page.screenshot({ path: testInfo.outputPath(`workshop-${width}x${height}.png`) });
   }
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await resize(page, 1440, 900);
   const at = async ([x, y]) => {
     const box = await passage(page).boundingBox();
     return [box.x + box.width * x / 100, box.y + box.height * y / 100];
   };
-  // The picture follows a new window size a moment later, so aim again until the mouse is really on the hatch.
+  // Aim again if the picture still moved.
   await expect(async () => {
     await page.mouse.move(...await at(hatch));
     await expect(page.locator('.hatch .shape')).toHaveCSS('stroke', 'rgb(255, 220, 151)', { timeout: 300 });
@@ -152,7 +162,7 @@ test('the prism lights the workshop hatch, and every way out leads where its sig
 
 test('free space beside the pictures continues them instead of a plain band', async ({ page }) => {
   await openCheckpoint(page, 'memory');
-  await page.setViewportSize({ width: 2560, height: 1080 });
+  await resize(page, 2560, 1080);
   const backdrop = () => page.locator('.hall').evaluate((el) => {
     const { backgroundImage, filter } = getComputedStyle(el, '::before');
     return backgroundImage + ' ' + filter;
@@ -193,7 +203,7 @@ test.describe('touch in German', () => {
   test('all names fit in the upper corridor; hatch and lift answer a tap at every size', async ({ page }, testInfo) => {
     await openCheckpoint(page, 'workshop');
     for (const [width, height] of [[1024, 768], [1180, 820], [1366, 768]]) {
-      await page.setViewportSize({ width, height });
+      await resize(page, width, height);
       await expectTidy(page, 'button');
       await expect(page.locator('.door-sign')).toHaveText(['Arboretum', 'Aussichtsdeck', 'Werkstatt und Fabrikator']);
       await page.screenshot({ path: testInfo.outputPath(`upper-german-${width}.png`) });
