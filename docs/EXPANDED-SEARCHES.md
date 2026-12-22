@@ -11,14 +11,25 @@
 
 The compact echo that exists today (one winding key) remains the fallback at every step.
 
-### Decisions for the owner
+### Owner decisions, 2026-12-22
 
-| # | Question | Proposal |
-| --- | --- | --- |
-| 1 | Approve the Cabinet room change as the first experiment? | Yes, ticket A below. |
-| 2 | The binding rule is [10–12 items per room](REQUIREMENTS.md#content). Does it count painted items per room, or per room state? | Count per room state. Contextual searches may use a subset, as the preview does today. Until this is decided, the rule stands and all experiments stay in the preview. |
-| 3 | The Cabinet has only four spare painted targets. Use them for a longer first catalogue or for the second search? | Second search. The same objects cannot serve both. |
-| 4 | Pay for changed Cabinet artwork? | Decide after playing ticket A. |
+| # | Decision |
+| --- | --- |
+| 1 | The changed Cabinet is the first experiment. |
+| 2 | The [10–12 items rule](REQUIREMENTS.md#content) counts per room state, not per room. |
+| 3 | The spare Cabinet targets go to the second search, not to a longer first catalogue. |
+| 4 | New artwork should be tested soon, starting with the schematic corridors. A local Codex installation is the suggested tool. |
+
+These decisions do not dispatch any ticket.
+
+### Still open
+
+| Question | Proposal |
+| --- | --- |
+| The second search has four existing targets. Does the minimum of 10 apply to it at release? | Accept four in the preview. If the search is kept, ticket D adds painted targets or the owner grants an exception. |
+| Which corridor is painted first, and with what limit? | Lower corridor, at most three image generations, then review. |
+| Is changed Cabinet artwork worth producing? | Decide after playing ticket A. |
+| Is a movable cover worth producing? | Decide after ticket A. |
 
 ## What exists today
 
@@ -192,13 +203,13 @@ If the return feels like an errand, keep the single echo item and stop. If only 
 
 Drafts for owner review, not filed as issues. All stay in the preview: no `main`, deployment, story rewrite or recording.
 
-**Order:** B and C are independent. A follows [#28](https://github.com/mcguenther/Glimmer/issues/28), which owns Register's loans and the compact echo. D and E each need a positive result from A and separate approval. A, B and E touch shared files and need coordination with other agents.
+**Order:** B, C and F are independent. F can run alongside A and shows whether Codex suits ticket D. A follows [#28](https://github.com/mcguenther/Glimmer/issues/28), which owns Register's loans and the compact echo. D and E each need a positive result from A and separate approval. A, B, E and F touch shared files and need coordination with other agents.
 
 ### A. Return to a changed Cabinet with a second search
 
 **Goal:** After calibrating the sound, the player finds the Cabinet visibly marked as changed and can complete a short optional search there.
 
-**Depends on:** #28, owner decisions 1–3.
+**Depends on:** #28 and dispatch by the owner.
 
 - [ ] After solved or assisted calibration, entering the Cabinet shows a persistent temporary marker and a list with only the second search's targets.
 - [ ] All state rules above hold after leaving midway, revisiting and reloading.
@@ -215,7 +226,7 @@ Drafts for owner review, not filed as issues. All stay in the preview: no `main`
 
 **Goal:** A regular search of 8–12 targets is readable and tappable without scrolling.
 
-**Depends on:** owner decision 2 for the larger Core list only.
+**Depends on:** owner approval of the longer target list, for the Core change only.
 
 - [ ] Lists of 4, 8, 10 and 12 fit the bar in DE and EN at 1280×720, 1440×900, 1920×1080, 2560×1080, 1180×820 and 1024×768.
 - [ ] Touch targets are at least 44 px high. No name is cut off, and the picture does not shrink against today's layout.
@@ -264,6 +275,21 @@ Drafts for owner review, not filed as issues. All stay in the preview: no `main`
 
 **Out of scope:** dragging, stacked covers and use in more than one room.
 
+### F. A painted lower corridor instead of the schematic drawing
+
+**Goal:** The lower corridor looks like part of the same ship as the five painted rooms, and the owner can judge whether Codex is a suitable image tool.
+
+**Depends on:** a local session with Codex installed and signed in, and owner approval of the generation limit. Follows the [art direction](STILLGRUND-ART-DIRECTION.md), which so far allows a single draft of the arrival vestibule. The owner now prefers the corridors.
+
+- [ ] At most three generations produce one 16:9 draft with two doors, the lift and room for the ship's speaker. It contains no lettering.
+- [ ] The owner compares the draft with the existing rooms **before** it is built into the preview.
+- [ ] Doors, lift, signs and dialogue anchors line up with the painting at all supported window sizes, with mouse and touch.
+- [ ] Locked, open and resonating states stay readable. The SVG remains available as a fallback.
+- [ ] Actual pixel size, prompt, tool, usage and rejected attempts are recorded. Drafts stay out of the repository.
+- [ ] One extra test edit checks whether Codex can change a small region and leave the rest of the picture unchanged. Ticket D depends on that.
+
+**Out of scope:** the upper corridor, the arrival vestibule, hidden objects and production release. The three scenes share one drawing today, so each needs its own follow-up decision.
+
 ## Fit with existing tickets
 
 | Ticket | Relationship |
@@ -287,4 +313,4 @@ Drafts for owner review, not filed as issues. All stay in the preview: no `main`
 
 A concept stays **planned** until its search exists in the game data. It becomes **implemented** then, and **verified** only when a recorded legal run has passed through it. The Workbench should derive the last two from game data and traces, not from a hand-set label.
 
-**Conflict to resolve:** the [story flow](STILLGRUND-STORY-FLOW.md#7-rooms-as-changing-places-not-new-levels) currently plans "no extra full-room search" for the Cabinet. This proposal adds a short optional one. Approving decision 1 should include updating that line.
+**Conflict to resolve:** the [story flow](STILLGRUND-STORY-FLOW.md#7-rooms-as-changing-places-not-new-levels) currently plans "no extra full-room search" for the Cabinet. This proposal adds a short optional one. The owner chose the second search, so the story owner should update that line. The requirements document also needs the clarified wording from decision 2.
