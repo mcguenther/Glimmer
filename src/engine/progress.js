@@ -45,6 +45,22 @@ export function openInteractions(room, usedIds = []) {
   return (room.interactions ?? []).filter((i) => !usedIds.includes(i.id));
 }
 
+/**
+ * The search orders on display: at most `size` targets, in their slots. A find hands its slot to the next
+ * waiting target, so the others do not move. A waiting target found early just leaves the queue. Once
+ * nothing waits, finds stay in their slots. Derived from the saved finds, in the order they were made.
+ */
+export function openOrders(targetIds, foundIds = [], size = targetIds.length) {
+  const slots = targetIds.slice(0, size);
+  let waiting = targetIds.slice(size);
+  for (const id of foundIds) {
+    const slot = slots.indexOf(id);
+    if (slot === -1) waiting = waiting.filter((target) => target !== id);
+    else if (waiting.length) slots[slot] = waiting.shift();
+  }
+  return slots;
+}
+
 export function allItemsFound(room, foundIds = []) {
   return room.items.every((it) => foundIds.includes(it.id));
 }

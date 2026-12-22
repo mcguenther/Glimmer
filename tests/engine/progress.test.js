@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   isRoomUnlocked, isRoomFinished, isMissionFinished, currentRoomIndex, isCollectable, collectableItems,
-  openInteractions, allItemsFound, interactionOutcome, roomStep, afterRoom, missionStep, foundCount, lockingInteraction,
+  openInteractions, allItemsFound, interactionOutcome, roomStep, afterRoom, missionStep, foundCount, lockingInteraction, openOrders,
 } from '../../src/engine/progress.js';
 import { emptySave } from '../../src/engine/save.js';
 
@@ -101,5 +101,39 @@ describe('room completion with interaction spots', () => {
     expect(roomComplete(room, ['a'], ['door'])).toBe(true);
     expect(roomStep(room, { found: ['a'], used: [] })).toBe('play');
     expect(roomStep(room, { found: ['a'], used: ['door'] })).toBe('next');
+  });
+});
+
+describe('search orders', () => {
+  const targets = (count) => Array.from({ length: count }, (_, index) => `item-${index}`);
+
+  it('shows a short search completely, finds included', () => {
+    expect(openOrders(targets(4), ['item-1'], 6)).toEqual(targets(4));
+    expect(openOrders(targets(4))).toEqual(targets(4));
+  });
+
+  it('hands a found slot to the next waiting target', () => {
+    expect(openOrders(targets(8), [], 6)).toEqual(targets(6));
+    expect(openOrders(targets(8), ['item-2'], 6)).toEqual(['item-0', 'item-1', 'item-6', 'item-3', 'item-4', 'item-5']);
+  });
+
+  it('drops a waiting target that was found early', () => {
+    expect(openOrders(targets(8), ['item-6'], 6)).toEqual(targets(6));
+    expect(openOrders(targets(8), ['item-6', 'item-0'], 6)[0]).toBe('item-7');
+  });
+
+  it('keeps the last finds in their slots and ignores finds outside the search', () => {
+    const found = ['item-0', 'elsewhere', 'item-6', 'item-1'];
+    expect(openOrders(targets(8), found, 6)).toEqual(['item-7', 'item-1', 'item-2', 'item-3', 'item-4', 'item-5']);
+  });
+
+  it.each([4, 8, 10, 12])('offers every one of %i targets before the search ends', (count) => {
+    const found = [];
+    while (found.length < count) {
+      const next = openOrders(targets(count), found, 6).find((id) => !found.includes(id));
+      expect(next).toBeDefined();
+      found.push(next);
+    }
+    expect(new Set(found).size).toBe(count);
   });
 });
