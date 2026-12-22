@@ -15,7 +15,7 @@ Never replace one of these with a different idea; ask first.
 - Selecting an inventory item shows where it belongs (glowing spot) or that it belongs to another room (room-play.spec.js).
 - Music is quiet background music, pauses during spoken lines and when the tab is hidden.
 - Never black bands, on any screen: space the picture cannot cover shows a blurred extension of it
-  (room and map: fill.spec.js).
+  (room and map: room-layout.spec.js).
 - Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
 
 ## Menu (mission map)
