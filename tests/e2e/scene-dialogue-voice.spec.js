@@ -101,6 +101,39 @@ test.describe('with the word reveal', () => {
     await expectHandover(pip.again.en);
   });
 
+  test('the box with the chosen reply stays and only grows when the next replies appear', async ({ page }) => {
+    await page.goto('/?encounter=door&lang=de');
+    await page.locator('.talk').click();
+    const panel = page.locator('.reply-panel');
+    await card(page).click(); // Skip to the replies.
+    await expect(replies(page)).toHaveCount(5);
+    await panel.evaluate((el) => { el.dataset.same = 'yes'; });
+    // This reply leads through an answer and the next question before there are replies again.
+    await replies(page).first().click();
+    await expect(page.locator('.spoken-choice')).toBeVisible();
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      window.__heights = [];
+      const measure = () => {
+        window.__heights.push(document.querySelector('.reply-panel')?.offsetHeight ?? 0);
+        requestAnimationFrame(measure);
+      };
+      measure();
+    });
+    await card(page).click();
+    await expect(speech(page)).toHaveText(dialogues.door.nodes.host.line.de);
+    await expect(page.locator('.spoken-choice')).toBeVisible();
+    await card(page).click();
+    await expect(replies(page).first()).toBeVisible();
+    await page.waitForTimeout(400);
+    await expect(panel).toHaveAttribute('data-same', 'yes');
+    const heights = await page.evaluate(() => window.__heights);
+    expect(heights.at(-1)).toBeGreaterThan(heights[0] * 2);
+    // Never smaller than before, and not in one jump.
+    for (const [i, height] of heights.entries()) if (i) expect(height).toBeGreaterThanOrEqual(heights[i - 1]);
+    expect(new Set(heights).size).toBeGreaterThan(3);
+  });
+
   test('missing recordings still bring the replies on time, never early', async ({ page }) => {
     // Recordings that fail to load fall back to reading time.
     await page.route('**/audio/voice/**', route => route.abort());

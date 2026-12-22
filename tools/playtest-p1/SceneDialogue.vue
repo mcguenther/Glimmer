@@ -6,8 +6,9 @@
       <SpeechCard ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null">
         <button v-if="lineId" type="button" class="speech-next" @click.stop="skip">{{ game.ui('game.next') }}</button>
       </SpeechCard>
-      <div v-if="choosing" class="reply-panel is-choices">
-        <ol class="choices" :aria-label="ui.replies">
+      <!-- One box for the chosen reply and the next replies: it stays and only changes its height. -->
+      <div v-if="panel" ref="panel" class="reply-panel">
+        <ol v-if="choosing" class="choices" :aria-label="ui.replies">
           <li v-for="(entry, position) in offered" :key="entry.index ?? 'farewell'">
             <button type="button" :class="{ farewell: entry.farewell }" :aria-keyshortcuts="String(position + 1)" @click.stop="pick(position, $event)">
               <span class="choice-number">{{ position + 1 }}</span>
@@ -15,9 +16,7 @@
             </button>
           </li>
         </ol>
-      </div>
-      <div v-else-if="step.reply" class="reply-panel">
-        <p class="spoken-choice"><strong>{{ game.speakerName('visitor') }}</strong> {{ game.line(step.reply.labelId).text }}</p>
+        <p v-else class="spoken-choice"><strong>{{ game.speakerName('visitor') }}</strong> {{ game.line(chosen.labelId).text }}</p>
       </div>
     </div>
   </section>
@@ -56,6 +55,8 @@ export default {
       // Coming back to a conversation that has run before: a short greeting, then the remaining replies.
       greeting: this.dialogue ? greetingStep(this.dialogue, this.saved) : null,
       said: null,
+      // The reply just given; it stays on screen until the next replies are offered.
+      chosen: null,
       // Pointer presses so far, and how many there had been when the replies appeared.
       downs: 0, downsAtChoices: 0, pickClicked: false, paused: false, voiced: null, cues: [], active: Infinity, choosing: false };
   },
@@ -70,6 +71,8 @@ export default {
     line() { return this.said ?? this.step.line; },
     name() { return this.game.speakerName(this.line.speaker); },
     spoken() { return this.game.line(this.step.line.lineId); },
+    /** What the box below the card shows. */
+    panel() { return this.choosing ? 'choices' : this.chosen && 'reply'; },
     /** Remaining replies, then the way out. */
     offered() {
       const offered = openChoices(this.dialogue, this.state)
@@ -79,6 +82,7 @@ export default {
     },
   },
   watch: {
+    panel: 'resizePanel',
     paused(paused) {
       // A dialog on top stops the line; afterwards the line starts again from its beginning.
       if (paused) this.silence();
@@ -194,6 +198,7 @@ export default {
     },
     showChoices(handover) {
       this.choosing = true;
+      this.chosen = null;
       this.downsAtChoices = this.downs;
       // The conversation has now been heard: the next visit starts with a short greeting.
       this.saveProgress(this.state, handover);
@@ -218,6 +223,16 @@ export default {
         this.$emit('handover', { ...handover, saved, source });
       } else this.$emit('progress', saved);
     },
+    /** Glide from the height the box has now to the one it needs, instead of opening from nothing each time. */
+    async resizePanel() {
+      const from = this.$refs.panel?.offsetHeight ?? 0;
+      this.growing?.cancel();
+      await this.$nextTick();
+      const { panel } = this.$refs;
+      if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const frame = height => ({ height: `${height}px`, overflowY: 'hidden' });
+      this.growing = panel.animate([frame(from), frame(panel.offsetHeight)], { duration: 220, easing: 'ease-out' });
+    },
     focusReplies() {
       this.$nextTick(() => {
         if (!this.paused) this.$refs.root?.querySelector('.choices button')?.focus({ preventScroll: true });
@@ -237,6 +252,7 @@ export default {
         this.$emit('close');
         return;
       }
+      this.chosen = entry.choice;
       this.$emit('reply', entry.choice);
       this.recordedStep = false;
       this.setState(chooseReply(this.dialogue, this.state, entry.index));
@@ -281,15 +297,13 @@ export default {
 .dialogue-frame > * { width: 42em; }
 .speech-card { flex: 0 1 auto; min-height: 5.5em; }
 .speech-card :deep(.speech-bubble) { max-height: 100%; }
-/* The list opens upwards from the lower edge, so the card glides up instead of jumping. */
 .reply-panel {
-  flex: none; display: grid; grid-template-rows: 1fr; max-width: 100%; max-height: 64cqh; overflow-y: auto; scrollbar-width: thin;
+  flex: none; max-width: 100%; max-height: 64cqh; overflow-y: auto; scrollbar-width: thin;
   font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); line-height: 1.38;
-  border-left: 2px solid #d3a66eb4; border-radius: 3px 1.2em 1.2em 3px; transition: grid-template-rows .22s ease-out;
+  border-left: 2px solid #d3a66eb4; border-radius: 3px 1.2em 1.2em 3px;
   background: linear-gradient(90deg, #091923f6 8%, #0c2027ea 64%, #13252beb); box-shadow: 0 .8em 2.2em #070e15a6;
+  padding: .5em .9em .6em;
 }
-@starting-style { .reply-panel { grid-template-rows: 0fr; } }
-.reply-panel > * { min-height: 0; overflow: hidden; padding: .5em .9em .6em; }
 .choices { display: grid; gap: .1em; font-family: var(--font-display, Georgia, serif); font-size: 1.04em; font-weight: 540; }
 .choices button {
   position: relative; display: grid; width: 100%; grid-template-columns: 1.1em minmax(0, 1fr); align-items: baseline; gap: .56em;
