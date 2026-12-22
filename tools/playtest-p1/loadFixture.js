@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cell } from './arrival.js';
 import { validTuning } from '../../src/engine/visitTuning.js';
 import { createDialogueCatalogue } from './dialogueCatalogue.js';
 import { speakers } from './dialogues.js';
@@ -41,6 +42,11 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     .map(([speakerId, { name }]) => [speakerId, { name }]));
   const mission = { id, theme, helper, cast: { ...previewCast, ...cast }, voices, music: { tracks: definition.music } };
   const { tuning, echo } = definition;
+  const arrival = readSource(fileURLToPath(new URL('./arrival.json', import.meta.url)));
+  if (arrival.tools.length === 0 || new Set(arrival.tools.map(tool => tool.id)).size !== arrival.tools.length) {
+    throw new Error('arrival.json: expected distinct search targets');
+  }
+  for (const { sprite } of arrival.tools) if (sprite) include(`rooms/${sprite}`);
   if (!definition.rooms[echo?.room] || !echo.item) throw new Error('fixture.json: invalid echo');
   if (!validTuning(tuning)) throw new Error('fixture.json: invalid tuning configuration');
   const rooms = {};
@@ -133,7 +139,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const guidance = readSource(fileURLToPath(new URL('./guidance.json', import.meta.url)));
   const examples = readSource(fileURLToPath(new URL('./dialogues.json', import.meta.url)));
   const dialogue = createDialogueCatalogue({
-    definition, mission, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples,
+    definition, mission, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples, arrival,
     voiceWords(lang, lineId) {
       const base = source(`audio/voice/${lang}/${lineId}`);
       const timing = `${base}.words.json`;
@@ -160,8 +166,16 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       if (!text.items[itemId]) throw new Error(`${path}: missing item name ${itemId}`);
     }
     texts[lang] = {
-      items: { ...Object.fromEntries([...items.keys()].map(itemId => [itemId, text.items[itemId]])), [recipe.output]: definition.ui[lang].circuitTitle },
-      rooms: Object.fromEntries(Object.keys(rooms).map((roomId) => [roomId, text.rooms[roomId]])),
+      items: {
+        ...Object.fromEntries([...items.keys()].map(itemId => [itemId, text.items[itemId]])),
+        ...Object.fromEntries(arrival.tools.map(tool => [tool.id, tool.name[lang]])),
+        [recipe.output]: definition.ui[lang].circuitTitle,
+        [cell]: arrival.cellName[lang],
+      },
+      rooms: {
+        ...Object.fromEntries(Object.keys(rooms).map(roomId => [roomId, text.rooms[roomId]])),
+        ...Object.fromEntries(Object.entries(arrival.roomNames).map(([roomId, name]) => [roomId, name[lang]])),
+      },
     };
   }
 
@@ -169,7 +183,9 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     assets, sources,
     fixture: {
       mission,
-      rooms, pair, recipe, tuning, echo, transfer, circuit, dialogue, goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
+      rooms, pair, recipe, tuning, echo, transfer, circuit, dialogue,
+      arrival: { tools: arrival.tools, ui: arrival.ui, sequences: arrival.sequences, reactions: arrival.reactions },
+      goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };
 }

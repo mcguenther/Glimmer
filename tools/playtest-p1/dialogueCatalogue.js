@@ -1,4 +1,5 @@
 import { checkDialogue, freezeDialogue } from '../../src/engine/dialogue.js';
+import { cell, corridor, vestibule } from './arrival.js';
 import { pointer } from './readDialogueJson.js';
 
 const langs = ['en', 'de'];
@@ -8,6 +9,7 @@ const localized = (read) => Object.fromEntries(langs.map(lang => [lang, read(lan
 const fixtureAt = (...parts) => 'tools/playtest-p1/fixture.json#' + pointer(parts);
 const guidanceAt = (...parts) => 'tools/playtest-p1/guidance.json#' + pointer(parts);
 const exampleAt = (...parts) => 'tools/playtest-p1/dialogues.json#' + pointer(parts);
+const arrivalAt = (...parts) => 'tools/playtest-p1/arrival.json#' + pointer(parts);
 const bar = 'tools/playtest-p1/AdventureBar.vue#';
 const roomView = 'src/game/screens/Room.vue#';
 const toolCase = 'tools/playtest-p1/ToolCase.vue#';
@@ -18,7 +20,7 @@ const params = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, ke
 const keys = (read) => new Set(langs.flatMap(lang => Object.keys(read(lang) ?? {})));
 
 /** Walk effective content and playback bindings without simulating player actions. */
-export function createDialogueCatalogue({ definition, mission, texts, uiTexts, interactions, inventory, guidance, examples, voiceWords }) {
+export function createDialogueCatalogue({ definition, mission, texts, uiTexts, interactions, inventory, guidance, examples, arrival, voiceWords }) {
   const issues = [];
   const recordedIds = new Set();
   const lines = Object.create(null);
@@ -222,6 +224,51 @@ export function createDialogueCatalogue({ definition, mission, texts, uiTexts, i
     return [id, { ...definition, farewellId, again, nodes }];
   }));
 
+  for (const [id, { speaker, text }] of Object.entries(arrival.lines)) {
+    add(id, speaker, text, localized(lang => arrivalAt('lines', id, 'text', lang)));
+  }
+  for (const phase of ['intro', 'found', 'registered', 'welcome']) {
+    const ids = arrival.sequences[phase];
+    if (!Array.isArray(ids) || !ids.length) {
+      issues.push(`${arrivalAt('sequences', phase)}: expected one or more lines`);
+      continue;
+    }
+    const room = phase === 'welcome' ? corridor : vestibule;
+    ids.forEach((id, index) => bind(id, 'arrival-beat', arrivalAt('sequences', phase, index), { room, key: phase === 'intro' ? 'arrival-intro' : phase }));
+  }
+  for (const [reaction, id] of Object.entries(arrival.reactions)) {
+    bind(id, 'arrival-reaction', arrivalAt('reactions', reaction), { key: reaction });
+  }
+  refs.inspect[cell] = bind('stillgrund.opening.pip-cell-inspect', 'inspect-case-item', toolCase + 'inspect', { item: cell });
+
+  const { prompt, choices } = arrival.questions;
+  const choiceIds = new Set(choices.map(choice => choice.id));
+  if (choiceIds.size !== choices.length || !choiceIds.has('start')) {
+    issues.push(`${arrivalAt('questions', 'choices')}: expected distinct reply IDs and a start reply`);
+  }
+  const questionLine = (id, path) => {
+    bind(id, 'arrival-questions', arrivalAt(...path), { room: corridor });
+    return { lineId: id, speaker: lines[id]?.speaker };
+  };
+  const questions = {
+    start: 'questions',
+    nodes: {
+      questions: {
+        line: questionLine(prompt, ['questions', 'prompt']),
+        choices: choices.map(({ id, label, response }, index) => {
+          const labelLine = questionLine(label, ['questions', 'choices', index, 'label']);
+          if (labelLine.speaker !== 'visitor') issues.push(`${arrivalAt('questions', 'choices', index)}: expected visitor reply`);
+          return {
+            id, labelId: labelLine.lineId,
+            response: questionLine(response, ['questions', 'choices', index, 'response']),
+            next: id === 'start' ? null : 'questions',
+            repeat: id === 'start',
+          };
+        }),
+      },
+    },
+  };
+
   if (issues.length) throw new Error(issues.join('\n'));
-  return freezeDialogue({ lines, refs, examples: compiledExamples });
+  return freezeDialogue({ lines, refs, examples: compiledExamples, questions });
 }

@@ -11,6 +11,261 @@
     {
       "type": "cue",
       "action": "enter",
+      "room": "arrival-vestibule"
+    },
+    {
+      "type": "dialogue",
+      "room": "arrival-vestibule",
+      "lineId": "stillgrund.opening.pip-welcome",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "arrival-vestibule",
+      "lineId": "stillgrund.opening.pip-mission",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "arrival-vestibule",
+      "lineId": "stillgrund.opening.pip-scanner",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "arrival-vestibule",
+      "lineId": "stillgrund.opening.pip-search",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "search",
+      "room": "arrival-vestibule"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arrival-vestibule",
+      "item": "tutorial-screwdriver"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arrival-vestibule",
+      "item": "tutorial-brush"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arrival-vestibule",
+      "item": "tutorial-cloth"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arrival-vestibule",
+      "item": "tutorial-oil-can"
+    },
+    {
+      "type": "dialogue",
+      "room": "arrival-vestibule",
+      "lineId": "stillgrund.opening.pip-cell-found",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "open-case",
+      "room": "arrival-vestibule"
+    },
+    {
+      "type": "dialogue",
+      "room": "arrival-vestibule",
+      "lineId": "adventure.case.inspect-hint",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "cue",
+      "action": "take",
+      "room": "arrival-vestibule",
+      "item": "scanner-cell"
+    },
+    {
+      "type": "dialogue",
+      "room": "arrival-vestibule",
+      "lineId": "adventure.case.combine-hint",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "cue",
+      "action": "close-case",
+      "room": "arrival-vestibule"
+    },
+    {
+      "type": "cue",
+      "action": "use",
+      "room": "arrival-vestibule",
+      "interaction": "pip-scanner",
+      "item": "scanner-cell"
+    },
+    {
+      "type": "dialogue",
+      "room": "arrival-vestibule",
+      "lineId": "stillgrund.opening.pip-cell-installed",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "enter",
+      "room": "lower-corridor"
+    },
+    {
+      "type": "dialogue",
+      "room": "lower-corridor",
+      "lineId": "stillgrund.opening.ship-welcome",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "lower-corridor",
+      "lineId": "stillgrund.opening.ship-mission",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "lower-corridor",
+      "lineId": "stillgrund.opening.pip-two-problems",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "talk-ship",
+      "room": "lower-corridor"
+    },
+    {
+      "type": "dialogue",
+      "room": "lower-corridor",
+      "lineId": "stillgrund.opening.ship-questions",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "choose-reply",
+      "room": "lower-corridor",
+      "choice": "cake"
+    },
+    {
+      "type": "dialogue",
+      "room": "lower-corridor",
+      "lineId": "stillgrund.opening.choice.hobby",
+      "speaker": "visitor",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "dialogue",
+      "room": "lower-corridor",
+      "lineId": "stillgrund.opening.pip-cake",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "choose-reply",
+      "room": "lower-corridor",
+      "choice": "start"
+    },
+    {
+      "type": "dialogue",
+      "room": "lower-corridor",
+      "lineId": "stillgrund.opening.choice.start",
+      "speaker": "visitor",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "dialogue",
+      "room": "lower-corridor",
+      "lineId": "stillgrund.opening.pip-start",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "enter",
       "room": "core"
     },
     {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { MISSION } from './helpers.js';
+import { reachLowerCorridor } from './arrivalRoute.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -93,6 +94,7 @@ async function start(page, label) {
   if (await page.locator('.switches').isVisible()) await page.locator('.switches button').first().click();
   await page.getByRole('button', { name: label, exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: label, exact: true }).click();
+  await reachLowerCorridor(page, label === 'Neu starten' ? 'de' : 'en');
   await expect(page.locator('.door')).toHaveCount(2);
   await expect(toolCase(page)).toHaveCSS('width', '96px');
   await expect(toolCase(page)).toHaveCSS('height', '104px');
@@ -157,7 +159,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.glimmer-scene')).toHaveCount(0);
   await start(page, 'Start fresh');
 
-  await expect(page.getByText(/song console in the Core/)).toBeVisible();
+  await expect(page.getByText(/sound console in the Core/)).toBeVisible();
   await expect(page.locator('.leave-area')).toHaveCount(0);
   await toolCase(page).click();
   await expect(page.locator('.case-empty')).toBeVisible();
@@ -215,6 +217,15 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.case-item')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await leave(page);
+  await page.locator('.vestibule-return').click();
+  await selectFork(page);
+  await page.locator('.pip-companion').click();
+  const pip = page.locator('.scene-dialogue[data-line="stillgrund.opening.pip-show-item"]');
+  await expect(pip).toBeVisible();
+  await pip.locator('.speech-bubble').click();
+  await expect(page.locator('.case-count')).toHaveText('2');
+  await page.locator('.inner-hatch').click();
+  await expect(page.locator('.scene-dialogue')).toHaveCount(0);
   await enter(page, 'The Core');
   await selectFork(page);
   await clickScene(page, .25, .3);
@@ -288,8 +299,9 @@ test.describe('landscape touch in German', () => {
       Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled'); } });
     });
     await page.goto('/');
-    await expect(page.getByText(/Finde die Liedkonsole/)).toBeVisible();
+    await expect(page.getByText(/Ein Raumschiff hat um Hilfe gerufen/)).toBeVisible();
     await start(page, 'Neu starten');
+    await expect(page.getByText('Finde die Klangkonsole im Kern.')).toBeVisible();
     await enter(page, 'Kuriositätenkabinett');
     await expectRoomInsideViewport(page);
     await page.setViewportSize({ width: 960, height: 720 });
@@ -299,7 +311,7 @@ test.describe('landscape touch in German', () => {
     await page.getByRole('button', { name: /Einstellungen/ }).click();
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: /Schließen/ }).click();
-    await page.locator('.glimmer-bar button[aria-label*="Pip"], .glimmer-bar button[aria-label*="Hilfe"]').first().click();
+    await page.locator('.glimmer-bar .pip').tap();
     await expect(page.getByText(/Pip sucht:.*Stimmgabel/)).toBeVisible();
     await clickItem(page, 'tuning-fork', true);
     await expect(page.locator('.case-count')).toHaveText('0');

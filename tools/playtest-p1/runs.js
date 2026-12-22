@@ -1,5 +1,6 @@
 import { createRoomSession } from '../../src/game/roomSession.js';
 import { normalizeSettings } from '../../src/engine/save.js';
+import { arrivalAction, beginArrival, replayArrival } from './arrival.js';
 
 function requireStep(ok, step) {
   if (!ok) throw new Error(step);
@@ -20,10 +21,24 @@ export function checkpoint(fixture, step, compact = step !== 'upper') {
     rooms[source.id] = { ...source, items: source.items.slice(0, 3) };
   }
   const store = createRoomSession(rooms, fixture);
+  const visit = store.visit;
+  store.visit = (id) => {
+    const arrival = store.state.save.arrival;
+    return (!arrival || (!arrival.inside && arrival.phase === 'settled')) && visit(id);
+  };
+  store.arrival = (action) => {
+    const save = store.state.save;
+    const next = arrivalAction(save, fixture.arrival, action);
+    if (next === save) return false;
+    if (action.type === 'install') store.select(null);
+    store.state.save = next;
+    return true;
+  };
   store.rooms = rooms;
   store.compact = compact;
   store.state.upper = ['upper', 'short', 'workshop'].includes(step);
-  if (step === 'start') return store;
+  if (step === 'arrival') store.state.save = beginArrival(store.state.save);
+  if (step === 'start' || step === 'arrival') return store;
   requireStep(['empty', 'carrying', 'inserted', 'partial', 'echo', 'memory', 'upper', 'short', 'workshop'].includes(step), 'checkpoint');
   if (step !== 'empty') {
     const source = Object.values(rooms).find((room) => room.items.some(i => i.id === goal.needs));
@@ -62,9 +77,9 @@ export function checkpoint(fixture, step, compact = step !== 'upper') {
   return store;
 }
 
-export function snapshot(store, revision, lang) {
+export function snapshot(store, revision, lang, conversations = {}) {
   const { save, settings, entries } = store.state;
-  return JSON.stringify({ version: 1, revision, lang, save, settings, entries, compact: store.compact, upper: store.state.upper });
+  return JSON.stringify({ version: 1, revision, lang, save, settings, entries, compact: store.compact, upper: store.state.upper, conversations });
 }
 
 /** Rebuild via legal finds and use. Reject contradictory inventories, locks or outcomes. */
@@ -73,7 +88,8 @@ export function restore(fixture, revision, raw) {
   requireStep(data.version === 1 && data.revision === revision && ['en', 'de'].includes(data.lang), 'version');
   const { save } = data;
   requireStep(typeof data.compact === 'boolean' && typeof data.upper === 'boolean', 'variant');
-  const store = checkpoint(fixture, 'start', data.compact);
+  const store = checkpoint(fixture, save.arrival ? 'arrival' : 'start', data.compact);
+  if (save.arrival) replayArrival(store, save.arrival);
   const { transfer, circuit } = fixture;
   for (const [room, ids] of Object.entries(save.found)) {
     if (room === circuit.room || room === transfer.source || room === transfer.room) continue;
@@ -125,10 +141,13 @@ export function restore(fixture, revision, raw) {
     requireStep(store.visit(save.location), 'location');
     if (save.searching && !store.state.save.searching) requireStep(store.search(), 'search');
   }
+  if (save.arrival?.phase === 'settled' && save.arrival.inside) {
+    requireStep(!data.upper && store.arrival({ type: 'return' }), 'arrival return');
+  }
   requireStep(JSON.stringify(store.state.save) === JSON.stringify(save), 'inconsistent save');
   const known = new Set([...Object.keys(fixture.dialogue.refs.entry), 'sent']);
   requireStep(Array.isArray(data.entries) && data.entries.every(key => known.has(key)), 'entries');
   store.state.entries = [...new Set(data.entries)];
   store.state.settings = normalizeSettings(data.settings);
-  return { store, lang: data.lang };
+  return { store, lang: data.lang, conversations: data.conversations };
 }

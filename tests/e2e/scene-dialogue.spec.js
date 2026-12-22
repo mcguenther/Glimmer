@@ -1,3 +1,4 @@
+import { reachLowerCorridor } from './arrivalRoute.js';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -606,6 +607,7 @@ test('the preview save and resume ignore speaker examples, and production carrie
   await page.reload();
   await page.getByRole('button', { name: 'Start fresh' }).click();
   await page.locator('dialog[open]').getByRole('button', { name: 'Start fresh' }).click();
+  await reachLowerCorridor(page);
   await expect(page.locator('.passage')).toBeVisible();
   await expect(overlay(page)).toHaveCount(0);
   await expect(talk(page)).toHaveCount(0);
@@ -631,7 +633,7 @@ test('the preview save and resume ignore speaker examples, and production carrie
   };
   walk('dist');
   expect(files.length).toBeGreaterThan(0);
-  const markers = ['scene-dialogue', 'speech-bubble', 'talk-target', ':encounter:', dialogues.door.nodes.open.line.en,
+  const markers = ['scene-dialogue', 'speech-bubble', 'talk-target', ':encounter:', 'stillgrund.opening.', 'arrival-vestibule', dialogues.door.nodes.open.line.en,
     dialogues['deck-pip'].nodes.telescope.line.de, dialogues.door.farewell.de, 'encounter='];
   for (const file of files) {
     const content = readFileSync(file, 'utf8');

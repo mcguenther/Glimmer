@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { arrivalAction, cell, scanner, vestibule } from '../../tools/playtest-p1/arrival.js';
+import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
+import { checkpoint, restore, snapshot } from '../../tools/playtest-p1/runs.js';
+
+const { fixture } = loadFixture();
+
+function advance(store) {
+  const { phase, line } = store.state.save.arrival;
+  return store.arrival({ type: 'advance', phase, line });
+}
+
+describe('preview arrival', () => {
+  it('only accepts active tools and installs a carried cell once', () => {
+    const store = checkpoint(fixture, 'arrival');
+    const find = item => store.arrival({ type: 'find', item });
+    const install = item => store.arrival({ type: 'install', item });
+    expect(store.visit(fixture.goal.room)).toBe(false);
+    expect(store.arrival({ type: 'enter' })).toBe(false);
+    expect(find(fixture.arrival.tools[0].id)).toBe(false);
+    expect(install(cell)).toBe(false);
+    while (advance(store)) {}
+    expect(find('invented')).toBe(false);
+    for (const { id } of fixture.arrival.tools) {
+      expect(find(id)).toBe(true);
+      expect(find(id)).toBe(false);
+    }
+    expect(store.state.save.inventory).toEqual([{ room: vestibule, id: cell }]);
+    expect(install(cell)).toBe(false); // Pip is still identifying the cell.
+    advance(store);
+    const save = store.state.save;
+    expect(arrivalAction(save, fixture.arrival, { type: 'install', item: fixture.goal.needs })).toBe(save);
+    expect(install(cell)).toBe(true);
+    expect(install(cell)).toBe(false);
+    expect(store.state.save.inventory).toEqual([]);
+    expect(store.state.save.consumed).toEqual([{ room: vestibule, id: cell, by: scanner }]);
+    expect(store.arrival({ type: 'advance', phase: 'found', line: 0 })).toBe(false);
+    advance(store);
+    expect(store.arrival({ type: 'enter' })).toBe(true);
+    expect(store.visit(fixture.goal.room)).toBe(false);
+    while (advance(store)) {}
+    expect(store.visit(fixture.goal.room)).toBe(true);
+  });
+
+  it('rejects a save claiming registration without the cell being earned and consumed', () => {
+    const store = checkpoint(fixture, 'arrival');
+    const saved = JSON.parse(snapshot(store, 'rev', 'en'));
+    saved.save.arrival.phase = 'hatch';
+    expect(() => restore(fixture, 'rev', JSON.stringify(saved))).toThrow('scanner install');
+  });
+});
