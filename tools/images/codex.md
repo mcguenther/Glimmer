@@ -99,8 +99,9 @@ The tool sees only what the walkthrough shows: optional conversations and their 
 2026-12-23 it found the Codex backgrounds and patches and a few item icons too small, and of the mission rooms only the
 workshop, a paint-in room (0.54 in its close-up, 3058 px wanted). The arrival room, upper corridor and lift close-up need 2528 px (2752 is fine), the lower corridor 3641 px
 because of the close-up on the ship (`--width 3650` makes 934 kB). The item icons are cut from small objects and shown
-large while they fly into the case; what to do with them is open. The preview's Codex backgrounds
-and patches are enlarged since then; their notes in `assets-src/stillgrund/` say how to repeat it.
+large while they fly into the case; what to do with them is open. The preview's Codex backgrounds, the
+workshop ([its note](../../assets-src/missions/small-misunderstanding/rooms/workshop.md))
+and the deck light are enlarged since then; the other notes are in `assets-src/stillgrund/`.
 
 ### Enlarging
 
@@ -129,7 +130,8 @@ downloads the packages (several GB for Nvidia) and the model; nothing goes into 
 - **Patches:** pass each one with `--patch` and the top left corner of its box. It is enlarged while lying on the picture
   and is opaque within its shape. In Chrome, the open core door and lift gate differed by 4.1 and 5.6 levels of 255 at
   their edges from the picture enlarged as a whole (1.5 to 2 elsewhere, from compression). Look at the edges yourself.
-- **Light layers:** not tried. Enlarge the repainted picture first and give that to `light_layers.mjs`.
+- **Light layers:** enlarge the repainted picture first and give that to `light_layers.mjs`, as the
+  [Observation Deck](../../assets-src/stillgrund/observation-deck.md#layers) does.
 - Devices painted from an enlarged crop are sharp already.
 - **Another picture, or doubts:** leave out `--apply` to compare all methods on a page with detail crops; name the crops
   in [upscale-spots.json](upscale-spots.json) and add `--reference <published scene.webp>`.
