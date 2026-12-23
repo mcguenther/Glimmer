@@ -1,7 +1,8 @@
 <template>
   <section class="absolute inset-0 grid grid-rows-[auto_auto_1fr] overflow-hidden">
-    <img :src="cover" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 blur-sm" draggable="false" @error="hide" />
-    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/60 via-bg/80 to-bg"></div>
+    <!-- The same ambient light as around a room, in the colours of the cover; the veil keeps the text readable. -->
+    <AmbientLight :src="cover" :share="0.6" />
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/60 via-bg/50 to-bg/70"></div>
 
     <header class="relative flex items-start justify-between gap-[1em] px-[3em] pt-[2em]">
       <a :href="game.homeUrl" class="tap btn btn-ghost !px-[1em] !py-[.4em]">← {{ game.ui('game.back') }}</a>
@@ -63,11 +64,12 @@
 import { isRoomFinished, isRoomUnlocked, foundCount } from '../../engine/progress.js';
 import { Settings, Maximize, Minimize, RotateCcw } from 'lucide-vue-next';
 import GameButton from '../ui/GameButton.vue';
+import AmbientLight from '../ui/AmbientLight.vue';
 
 /** Mission start screen: title, rooms in order (locked until the previous one is done), start/continue. */
 export default {
   name: 'MissionMap',
-  components: { GameButton, Settings, Maximize, Minimize, RotateCcw },
+  components: { AmbientLight, GameButton, Settings, Maximize, Minimize, RotateCcw },
   inject: ['game'],
   emits: ['start', 'settings', 'replay', 'restart'],
   data() { return { confirmRestart: false }; },

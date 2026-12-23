@@ -59,14 +59,13 @@
             @inspect="useLift" @ride="takeLift" @back="closeup = false">
             <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </LiftCloseup>
-          <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper" :lift-open="liftReady">
+          <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper" :lift-open="liftReady" :camera="hallStage.transform">
             <template v-for="id in roomIds" :key="id">
               <div v-if="speakingDoor(id)" class="door speaking-door" :class="{ 'is-open': doorOpen }" :style="paintedDoor(id).style">
                 <span class="open-passage" aria-hidden="true"></span>
                 <DoorShape :place="paintedDoor(id)" />
                 <span class="door-sign" :style="paintedDoor(id).sign">{{ text.rooms[id] }}</span>
-                <span v-if="hallConversation" class="voice-light" aria-hidden="true"></span>
-                <template v-else>
+                <template v-if="!hallConversation">
                   <button v-if="doorOpen" type="button" class="door-target" :aria-label="text.rooms[id]" @click="session.store.visit(id)"></button>
                   <button type="button" class="talk" :aria-label="talkUi.talkTo(speakerName(example.speaker))" @click="converse()">
                     <MessageCircle aria-hidden="true" />{{ talkUi.talk }}
@@ -74,19 +73,22 @@
                 </template>
               </div>
               <button v-else class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button"
-                :style="paintedDoor(id)?.style" :inert="conversing || null" @click="session.store.visit(id)">
-                <DoorShape v-if="paintedDoor(id)" :place="paintedDoor(id)" :resonating="echoPending && id === session.echo.room" />
-                <span class="door-sign" :style="paintedDoor(id)?.sign">{{ text.rooms[id] }}</span>
+                :style="paintedDoor(id).style" :inert="conversing || null" @click="session.store.visit(id)">
+                <DoorShape :place="paintedDoor(id)" :resonating="echoPending && id === session.echo.room" />
+                <span class="door-sign" :style="paintedDoor(id).sign">{{ text.rooms[id] }}</span>
               </button>
             </template>
-            <button v-if="upper" type="button" class="hatch" :inert="conversing || null" @click="session.store.visit(session.circuit.room)">
-              <Wrench aria-hidden="true" />{{ text.rooms[session.circuit.room] }}
+            <SceneFigures />
+            <button v-if="upper" type="button" class="hatch" :aria-label="text.rooms[session.circuit.room]" :style="hatch.style"
+              :inert="conversing || null" @click="session.store.visit(session.circuit.room)">
+              <DoorShape :place="hatch" />
+              <span class="door-sign" :style="hatch.sign">{{ text.rooms[session.circuit.room] }}</span>
             </button>
-            <button v-if="liftReady" class="lift" :class="{ painted: !upper }" type="button" :inert="conversing || null" @click="takeLift()">
+            <button v-if="liftReady" class="lift" :class="{ upstairs: upper }" type="button" :inert="conversing || null" @click="takeLift()">
               <component :is="upper ? 'ChevronsDown' : 'ChevronsUp'" aria-hidden="true" />
               <span>{{ upper ? ui.down : ui.up }}</span>
             </button>
-            <button v-else-if="!encounter" class="lift painted out-of-service" type="button" :inert="conversing || null" @click="inspectLift">
+            <button v-else-if="!encounter" class="lift out-of-service" type="button" :inert="conversing || null" @click="inspectLift">
               <span><LockKeyhole aria-hidden="true" />{{ deckUi.inspectLift }}</span>
             </button>
             <div v-if="story && !upper && !conversing" class="ship-station">
@@ -99,10 +101,12 @@
             <button v-if="story && !upper && !conversing" type="button" class="vestibule-return" @click="returnToVestibule">
               <ArrowLeft aria-hidden="true" />{{ arrivalUi.back }}
             </button>
-            <SceneDialogue v-if="hallConversation" :key="conversation.key" :dialogue="conversation.dialogue"
-              :saved="conversations[conversation.id]" :record="conversation.id === 'arrival-questions'"
-              @progress="progress(conversation.id, $event)" @close="endConversation" @reply="recordReply" />
-            <SceneDialogue v-else-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
+            <template #dialogue>
+              <SceneDialogue v-if="hallConversation" :key="conversation.key" :dialogue="conversation.dialogue" :tail="hallStage.tail"
+                :saved="conversations[conversation.id]" :record="conversation.id === 'arrival-questions'"
+                @progress="progress(conversation.id, $event)" @close="endConversation" @reply="recordReply" />
+              <SceneDialogue v-else-if="hallLine" :key="hallKey" :line-id="hallLine" :tail="hallStage.tail" record @close="finishHallLine" />
+            </template>
           </CorridorScene>
           <PanelFrame class="briefing" :title="hallTitle"
             :listing="showTools" :progress="showTools ? ' · ' + arrival.found.length + '/' + session.arrival.tools.length : ''"
@@ -150,8 +154,9 @@
 
 <script>
 import CorridorScene from './CorridorScene.vue';
+import DeckLight from './DeckLight.vue';
 import DoorShape from './DoorShape.vue';
-import { doors } from './corridor/places.js';
+import { doors, hatch, upperDoors } from './corridor/places.js';
 import LiftCloseup from './LiftCloseup.vue';
 import ArrivalScene from './ArrivalScene.vue';
 import { cell, corridor, scanner, vestibule } from './arrival.js';
@@ -159,7 +164,9 @@ import { dialogueUi } from './dialogues.js';
 import PanelFrame from './PanelFrame.vue';
 import RoomDialogue from './RoomDialogue.vue';
 import SceneDialogue from './SceneDialogue.vue';
-import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw, Wrench } from 'lucide-vue-next';
+import SceneFigures from './figures/SceneFigures.vue';
+import { guests, places, residents, shot, transformOf } from './figures/stage.js';
+import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import lens from './resonance-lens.svg';
 import installedFork from './installed-fork.svg';
@@ -197,15 +204,19 @@ function savedConversations(value) {
 
 export default {
   name: 'Playtest',
-  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, ToolCase, ChevronsUp, ChevronsDown, Wrench },
+  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
   provide() { return { playtest: this }; },
   data() {
     return {
       lang: encounter ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: scannerCell, [panel.needs]: serviceKey }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: scannerCell, [panel.needs]: serviceKey }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, dialogues, encounter, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, pipLine: null, closeup: false,
+      // Who has the word in the conversation on screen: `{ speaker, talking }`. The figures and the camera follow it.
+      voice: null,
+      // The same for a remark in a room, which the figures follow but not the camera.
+      remark: null,
     };
   },
   created() {
@@ -231,6 +242,7 @@ export default {
     } catch { this.invalid = revision; }
   },
   computed: {
+    hatch: () => hatch,
     arrival() { return this.session.store.state.save.arrival; },
     arrivalUi() { return fixture.arrival.ui[this.lang]; },
     story() { return Boolean(this.arrival); },
@@ -289,6 +301,18 @@ export default {
     conversing() { return Boolean(this.conversation || this.beat || this.hallLine || this.caseFlight); },
     /** The door opens once the conversation has reached its open state, and stays open. */
     doorOpen() { return this.encounter === 'door' && this.conversations.door?.node === 'open'; },
+    /** Speakers with a figure of their own in the scene on screen. */
+    residents() { return residents[this.location ?? (this.inVestibule || this.upper || this.liftClose ? null : 'hall')] ?? {}; },
+    heard() { return this.voice ?? this.remark; },
+    speakingFigure() { return this.residents[this.heard?.speaker] ?? null; },
+    quietVoice() { return Boolean(fixture.mission.cast[this.heard?.speaker]?.look?.quiet); },
+    /** The figure a conversation is about. The camera stays with it while others join in. */
+    cameraFigure() {
+      if (!this.voice) return null;
+      const subject = this.conversation ? this.conversation.dialogue.speaker : this.arrivalLine ? 'ship' : this.beat ? Object.keys(this.residents)[0] : this.voice.speaker;
+      return this.residents[subject ?? 'ship'] ?? null;
+    },
+    hallStage() { return this.stage(); },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
     text() { return fixture.texts[this.lang]; },
     portrait() { return this.asset(fixture.mission.helper.image); },
@@ -383,8 +407,8 @@ export default {
     recordCue(cue) {
       if (recording) emit({ type: 'cue', ...cue });
     },
-    /** Outline and name plate of a door in the painted lower corridor; the drawn upper one has none. */
-    paintedDoor(id) { return this.upper ? null : doors[this.roomIds.indexOf(id)]; },
+    /** Outline and name plate of a door in the painting. */
+    paintedDoor(id) { return (this.upper ? upperDoors : doors)[this.roomIds.indexOf(id)]; },
     carries(id) { return this.save.inventory.some(entry => entry.id === id); },
     searchDone(room) { return allItemsFound(fixture.rooms[room], this.session.store.found(room)); },
     stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady' }[step] ?? step]; },
@@ -447,6 +471,13 @@ export default {
       this.closeup = false;
       this.recordCue({ action: 'lift', room: null, to: this.upper ? 'upper' : 'lower' });
     },
+    /** The camera of a scene and where its speaker is, for the part of the picture that is visible. */
+    stage(view = { left: 0, top: 0, width: 1, height: 1 }) {
+      const { tail, ...camera } = shot(view, places[this.cameraFigure], places[this.speakingFigure]);
+      return { tail, transform: transformOf(camera), zoom: camera.zoom };
+    },
+    /** The figure that joins beside the card because the speaker has none in the scene. */
+    guestOf(speaker) { return this.residents[speaker] ? null : guests[speaker] ?? null; },
     asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
     releaseOnMiss(event) {
       const { store } = this.session;
@@ -654,39 +685,24 @@ export default {
 
 <style scoped>
 .launch { background: linear-gradient(#071a24a8, #071a24d9), url('./corridor.svg') center / cover; }
-.hatch {
-  position: absolute; left: 50%; top: 21%; transform: translateX(-50%); width: 21%;
-  display: grid; justify-items: center; gap: .3em; padding: 1em .45em;
-  background: linear-gradient(160deg,#36575c,#102632); color: #ffe4a1;
-  border: .22em double #e6bc76; border-radius: 2em 2em .6em .6em;
-  box-shadow: inset 0 0 1em #091521, 0 0 1.4em #ffcf7855;
-  font-size: 1.35cqw; font-weight: bold; cursor: pointer;
-}
-.hatch svg { width: 2em; height: 2em; }
-.hatch:hover, .hatch:focus-visible { box-shadow: 0 0 1.5em #ffcf78; }
+/* The painted lift itself is the button; its label hangs below it. */
 .lift {
-  position: absolute; top: 46%; left: 50%; transform: translateX(-50%);
-  display: grid; justify-items: center; padding: .6em 1.1em; gap: .25em;
-  color: #ffe2a6; font-size: 1.45cqw; font-weight: bold; cursor: pointer;
-  border: .14em solid #d5a866; border-radius: .8em; background: linear-gradient(#214047,#081d29);
-  box-shadow: 0 .35em .6em #08151799, inset 0 0 0 .2em #081517;
+  position: absolute; top: 24%; left: 46.2%; width: 8.4%; height: 26.4%; transform: translateX(-50%);
+  font-size: 1.45cqw; cursor: pointer; border: 2px solid transparent; border-radius: .8em;
 }
-.lift svg { width: 2em; height: 2em; color: #96f6dd; }
-.lift:hover, .lift:focus-visible { box-shadow: 0 0 1.2em #96f6dd; }
-/* In the painted corridor the lift itself is the button; its label hangs below it. */
-.lift.painted {
-  top: 24%; left: 46.2%; width: 8.4%; height: 26.4%; padding: 0; align-items: end; justify-content: center;
-  border: 2px solid transparent; background: none; box-shadow: none;
+.lift.upstairs { top: 50.4%; left: 40.4%; width: 7.2%; height: 20.2%; }
+.lift:hover, .lift:focus-visible { border-color: #ffdc97; background: #ffe2a01f; outline: none; }
+.lift svg {
+  position: absolute; top: 46%; left: 50%; width: 2em; height: 2em; transform: translate(-50%, -50%);
+  color: #96f6dd; filter: drop-shadow(0 0 .3em #06201f);
 }
-.lift.painted:hover, .lift.painted:focus-visible { border-color: #ffdc97; background: #ffe2a01f; box-shadow: none; outline: none; }
-.lift.painted svg { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); filter: drop-shadow(0 0 .3em #06201f); }
-.lift.painted span {
+.lift span {
   position: absolute; left: 50%; top: calc(100% + .45em); transform: translateX(-50%); width: max-content;
   padding: .3em .65em; color: #ffe2a6; background: #112833f2; border: 1px solid #ccac7a; border-radius: .55em;
   font-size: clamp(.74rem, 1.4cqw, 1rem); font-weight: 700; line-height: 1.15;
 }
-.lift.painted.out-of-service span { left: 32%; max-width: 9.5em; display: flex; align-items: center; gap: .4em; text-align: left; text-wrap: balance; }
-.lift.painted.out-of-service svg { position: static; flex: none; transform: none; width: 1.15em; height: 1.15em; color: #f0a07f; }
+.lift.out-of-service span { left: 32%; max-width: 9.5em; display: flex; align-items: center; gap: .4em; text-align: left; text-wrap: balance; }
+.lift.out-of-service svg { position: static; flex: none; transform: none; width: 1.15em; height: 1.15em; color: #f0a07f; }
 .ship-station { font-size: clamp(.74rem, 1.4cqw, 1rem); }
 /* The nook with the speaking horn is the button; its label lies on the bench. */
 .ship-talk {
@@ -718,8 +734,12 @@ export default {
   flex: 1; align-self: center; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .3em; font-size: .9em; line-height: 1.18;
 }
-.list-tools li { padding: .45em; color: #fff1d2; background: #112833; border: 1px solid #5b7876; border-radius: .5em; overflow-wrap: anywhere; }
-.list-tools .sorted { color: #a9c5be; text-decoration: line-through; border-color: transparent; }
+.list-tools li {
+  display: grid; place-items: center; min-height: 44px; padding: .3em .8em; text-align: center; text-wrap: balance;
+  font-weight: 700; color: var(--slip-ink); background: var(--slip-paper); box-shadow: var(--slip-shadow);
+  border: 1px solid var(--slip-edge); border-radius: .65em; overflow-wrap: anywhere;
+}
+.list-tools .sorted { color: #a9c5be; background: #0c2129; box-shadow: none; font-weight: 500; text-decoration: line-through; border-color: transparent; }
 
 .encounter-bar {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .4rem;
@@ -750,10 +770,6 @@ export default {
 .is-open .talk { top: 13%; }
 .talk:hover, .talk:focus-visible { background: #2e5459; outline: 2px solid #ffdc97; outline-offset: 2px; }
 .talk svg { width: 1.15em; height: 1.15em; }
-.voice-light {
-  position: absolute; top: 45%; left: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%);
-  border: 1px solid #a4e8d5; border-radius: 50%; box-shadow: 0 0 1.1em #82dcca88, inset 0 0 .7em #82dcca66;
-}
 .open-passage { position: absolute; inset: 0; opacity: 0; background: url('./corridor/core-door-open.webp') center / 100% 100%; }
 .is-open .open-passage { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {

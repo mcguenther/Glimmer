@@ -1,6 +1,14 @@
 <template>
-  <SceneDialogue v-if="beat" :key="beat.id + beat.line" :line-id="beat.lineId" record @close="playtest.finishBeatLine" />
-  <SceneDialogue v-else-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :saved="playtest.conversations[playtest.conversation.id]"
+  <Teleport v-if="scene" :to="scene"><SceneFigures :picture="view.alternate || view.sceneLarge" /></Teleport>
+  <!-- Whoever has no figure in the room joins its remarks (Room.vue) like a conversation. -->
+  <div class="remark" aria-hidden="true">
+    <div class="remark-frame">
+      <GuestFigure id="horn" :shown="remarkGuest === 'horn'" :class="remarkState" />
+      <div class="remark-row"><GuestFigure id="pip" :shown="remarkGuest === 'pip'" :class="remarkState" /></div>
+    </div>
+  </div>
+  <SceneDialogue v-if="beat" :key="beat.id + beat.line" :line-id="beat.lineId" :tail="stage.tail" record @close="playtest.finishBeatLine" />
+  <SceneDialogue v-else-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :tail="stage.tail" :saved="playtest.conversations[playtest.conversation.id]"
     :record="playtest.conversation.story"
     @progress="playtest.progress(playtest.conversation.id, $event)" @handover="playtest.completeHandover" @reply="playtest.recordReply"
     @close="playtest.endConversation()" />
@@ -27,17 +35,38 @@
 
 <script>
 import { MessageCircle, Radio } from 'lucide-vue-next';
+import { markRaw } from 'vue';
 import SceneDialogue from './SceneDialogue.vue';
 import HandoverFlight from './HandoverFlight.vue';
+import GuestFigure from './figures/GuestFigure.vue';
+import SceneFigures from './figures/SceneFigures.vue';
 import { anchors, dialogueUi } from './dialogues.js';
 
-/** Hosts conversations and captioned case flights in the room scene. */
+/** Hosts conversations, the figures of the room with their camera, and captioned case flights in the room scene. */
 export default {
   name: 'RoomDialogue',
-  components: { HandoverFlight, MessageCircle, Radio, SceneDialogue },
+  components: { GuestFigure, HandoverFlight, MessageCircle, Radio, SceneDialogue, SceneFigures },
   inject: { view: 'roomView', playtest: 'playtest' },
-  data() { return { shown: false }; },
+  data() { return { shown: false, scene: null }; },
   computed: {
+    /** The camera, for the part of the picture that this window shows. */
+    stage() {
+      const { sceneW, sceneH, imgW = sceneW, imgH = sceneH, offsetX = 0, offsetY = 0 } = this.view.layout;
+      return this.playtest.stage({ left: offsetX / imgW, top: offsetY / imgH, width: sceneW / imgW, height: sceneH / imgH });
+    },
+    /** Who makes a remark in the room: `{ speaker, talking }`. Remarks inside a panel stay there. */
+    remark() {
+      const { bubble } = this.view;
+      return bubble && !bubble.inline && !this.shown ? { speaker: bubble.speaker, talking: bubble.active < bubble.cues.length - 1 } : null;
+    },
+    remarkGuest() { return this.remark && this.playtest.guestOf(this.remark.speaker); },
+    remarkState() { return { talking: this.remark?.talking, whisper: this.playtest.quietVoice }; },
+    /** What the remark's card points at: the guest, or the figure so many pixels off the centre of the view. */
+    remarkPointer() {
+      if (!this.remark) return null;
+      const { tail } = this.stage;
+      return this.remarkGuest ? { to: 'guest' } : tail === null ? null : { to: 'figure', offset: (tail - .5) * this.view.layout.sceneW };
+    },
     ui() { return dialogueUi[this.playtest.lang]; },
     flight() {
       const { caseFlight } = this.playtest;
@@ -82,14 +111,35 @@ export default {
     'view.bubble': 'update',
     held: 'holdScene',
     beat: { immediate: true, handler(beat) { if (beat) this.view.closeBubble(); } },
+    remark: { immediate: true, handler(remark) { this.playtest.remark = remark; } },
+    remarkPointer: 'pointRemark',
+    stage: 'moveCamera',
   },
-  mounted() { this.holdScene(this.held); },
-  beforeUnmount() { this.holdScene(false); },
+  mounted() {
+    this.scene = markRaw(this.view.$refs.scene);
+    this.holdScene(this.held);
+    this.moveCamera(this.stage);
+    this.pointRemark(this.remarkPointer);
+  },
+  beforeUnmount() {
+    this.holdScene(false);
+    this.playtest.remark = null;
+    this.scene.style.transform = '';
+  },
   methods: {
     address() {
       if (!this.talk.story) return this.playtest.converse();
       const line = this.playtest.address();
       if (line) this.view.say(line);
+    },
+    /** The card belongs to the shared room, so the pointer is styled from outside (playtest.css). */
+    pointRemark(pointer) {
+      const view = this.scene?.parentElement;
+      if (!view) return;
+      // A card that fades out keeps its pointer.
+      if (!pointer && !this.remark) return;
+      view.dataset.pointer = pointer?.to ?? '';
+      view.style.setProperty('--pointer', `${pointer?.offset ?? 0}px`);
     },
     measureOpening() { return this.view.$refs.tools?.caseOpening(); },
     openCase(arrival) { this.view.$refs.tools?.receiveFlight(arrival); },
@@ -106,6 +156,14 @@ export default {
       if (!this.active) this.shown = false;
       else if (!this.view.bubble) this.shown = true;
     },
+    moveCamera({ transform, zoom }) {
+      if (!this.scene) return;
+      this.scene.style.transform = transform;
+      // A close-up needs the large picture on screens where the small one was enough.
+      const { background } = this.view.$refs;
+      const { imgW, sceneW } = this.view.layout;
+      if (zoom > 1 && background) background.sizes = `${Math.ceil((imgW ?? sceneW) * zoom)}px`;
+    },
     /** Keep keyboard focus and clicks out of the scene behind an active overlay. */
     holdScene(shown) {
       if (shown) this.view.showToast('', 0);
@@ -120,6 +178,10 @@ export default {
 </script>
 
 <style scoped>
+/* The same measures as a conversation's card (SceneDialogue.vue), just behind the remark's card. */
+.remark { position: absolute; inset: 0; z-index: 19; container-type: size; pointer-events: none; }
+.remark-frame { --card: min(42em, 95cqw); position: absolute; inset: 0; font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); }
+.remark-row { position: absolute; left: calc(50% - var(--card) / 2); bottom: clamp(.75rem, 2.2vh, 1.75rem); width: var(--card); }
 .talk-target {
   position: absolute; z-index: 20; display: flex; align-items: center; gap: .35em; min-width: 44px; min-height: 44px;
   padding: .25em .7em; font-size: clamp(.85rem, 1.3vw, 1.05rem); font-weight: 700; white-space: nowrap; cursor: pointer;
@@ -128,10 +190,10 @@ export default {
 .talk-target:hover, .talk-target:focus-visible { background: #2e5459; outline: 2px solid #ffdc97; outline-offset: 2px; }
 .talk-target svg { width: 1.2em; height: 1.2em; flex: none; }
 .talk-place { transform: translate(-50%, -50%); }
-.talk-local { right: 2%; bottom: 4%; }
+.talk-local { right: 2%; top: 3%; }
 .talk-intercom { top: 3%; right: 2%; color: #ffda9d; border-color: #b98d5f; background: #3a302de8; }
 .talk-companion {
-  left: 2%; bottom: 4%; justify-content: center; width: 3.6em; height: 3.6em; padding: 0; border-radius: 50%;
+  right: 2%; bottom: 4%; justify-content: center; width: 3.6em; height: 3.6em; padding: 0; border-radius: 50%;
   border: 2px solid #6fe0cb; background: radial-gradient(circle at 40% 35%, #1f6d6a, #0a2c32 72%);
 }
 .talk-companion img { width: 72%; height: 72%; object-fit: contain; }

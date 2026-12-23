@@ -16,7 +16,15 @@ Never replace one of these with a different idea; ask first.
 - Music is quiet background music, pauses during spoken lines and when the tab is hidden.
 - Never black bands, on any screen: space the picture cannot cover shows a blurred extension of it
   (room and map: room-layout.spec.js).
+- That extension is an ambient light, the same on the room screen, the painted corridors, the mission map,
+  the mini-games and the epilogue: the picture's edge colours, blurred, glow into the mission's background
+  colour and breathe very slightly (still with reduced motion). Map and epilogue take their colours from the
+  cover, a mini-game from its room. Blur 70 % and dimming 65 % of the
+  reviewed mockup (owner choice 2026-12-22, ambient-light.spec.js, corridor.spec.js).
 - Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
+- Adventure preview only: a search need not list everything at once, so its size does not limit the choice of
+  objects. Six orders are open; each find brings the next one. A target which is not listed yet can be
+  found too. Each name sits in the middle of its slip, well clear of the edges (p1-orders.spec.js).
 
 ## Dialogue
 - Everyone who speaks uses the same card, always at the bottom centre of the picture: round symbol, name, words.
@@ -25,6 +33,10 @@ Never replace one of these with a different idea; ask first.
 - Lines before and after a search run in the room's own picture, without a separate dimmed screen. The search
   rests until the last line is over (speech-card.spec.js).
 - Lines triggered by a click during a search have no controls and never block the search (speech-card.spec.js).
+- Adventure preview only: whoever speaks is visible, so the card has no round symbol. A figure of the room stays in its
+  place and the camera comes close while it speaks. Everyone else (Pip, the ship) joins at the left of the card, and the
+  camera widens for them. In the Core the crystal speaks for the ship. The small voice tints the picture. Remarks in a
+  room show the same figures, but the camera stays still. No guest touches the card (scene-figures.spec.js, scene-dialogue-look.spec.js).
 - In conversations the card sits directly above the numbered replies (scene-dialogue-look.spec.js).
 
 ## Menu (mission map)

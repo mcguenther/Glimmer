@@ -57,6 +57,11 @@ export default {
 </script>
 
 <style scoped>
+/* The look of one search order, shared by the toolbar's lists. */
+.instrument-panel {
+  --slip-paper: linear-gradient(#f8ecce, #e6d0a3); --slip-ink: #2d2113; --slip-edge: #b08a52;
+  --slip-shadow: inset 0 0 0 1px #fff8, 0 2px 0 #0006;
+}
 .bar-slot { display: contents; }
 .companion-controls { display: grid; align-content: center; gap: .25em; }
 .pip-companion, .companion-controls :deep(.pip-help:not(.compact)), .companion-controls :deep(.arrival-hint) {

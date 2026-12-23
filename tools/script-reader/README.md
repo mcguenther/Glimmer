@@ -51,12 +51,11 @@ In **Other dialogue**, search for `cabinet.fork-loan` or `arboretum.bloom-loan`.
 Each handover names the giver and item on the line that transfers it. **ID and source**
 shows the event ID, the line ID and the location of `itemGrant` in the example data.
 
-Run `npm run dev:p1` and open its existing speaker examples
-[Register](http://localhost:4401/?encounter=register-handover&lang=en) and
-[Ranke](http://localhost:4401/?encounter=ranke-handover&lang=en). Either link accepts `lang=de`
-for German. Register becomes available after the Cabinet search. Ranke's example offers a
-reply as soon as the Arboretum is open. The latter is a mechanic check for a handover with
-no search prerequisite. The [Act I watering event](../../docs/stillgrund-script/act-i.de.json)
+Run `npm run dev:p1` and open the speaker example
+[Ranke](http://localhost:4401/?encounter=ranke-handover&lang=en). The link accepts `lang=de`
+for German. The example offers a reply as soon as the Arboretum is open: a mechanic check for a
+handover with no search prerequisite. Register's loans are part of the
+[preview's story](http://localhost:4401/) in the Cabinet. The [Act I watering event](../../docs/stillgrund-script/act-i.de.json)
 remains an authoring reference.
 
 The examples share the preview's room, dialogue and inventory controls. Replaying a

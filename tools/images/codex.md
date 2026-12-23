@@ -1,7 +1,8 @@
 # Painting a playable background with Codex
 
-How the lower corridor was made in [#43](https://github.com/mcguenther/Glimmer/issues/43), as a recipe for the next
-picture. Prompts, measurements and the list of drafts: [lower-corridor.md](../../assets-src/stillgrund/lower-corridor.md).
+How the two corridors were made in [#43](https://github.com/mcguenther/Glimmer/issues/43), as a recipe for the next
+picture. Prompts, measurements and the lists of drafts: [lower-corridor.md](../../assets-src/stillgrund/lower-corridor.md)
+and [upper-corridor.md](../../assets-src/stillgrund/upper-corridor.md).
 
 **Codex is still a trial.** The [rules](../../docs/STILLGRUND-ART-DIRECTION.md#codex-trial-issue-43) apply: no API key,
 no credits, and the owner sets a number of pictures before the first call. Failed calls count too.
@@ -19,13 +20,14 @@ no credits, and the owner sets a number of pictures before the first call. Faile
 bash tools/images/codex_image.sh <drafts>/draft-1.png <drafts>/prompt-1.txt [input-picture ...]
 ```
 
-One call makes one picture in about 50 to 90 seconds and prints the used allowance before and after. The six drafts and
+One call makes one picture in about 50 to 100 seconds and prints the used allowance before and after. The six drafts and
 one edit moved the weekly window by about one percentage point.
 
 1. Agree on the view before generating. Three drafts were lost because they copied the symmetrical placeholder. What
    worked: standing in the room, looking along it at an angle, large cropped objects in front, things people left behind.
 2. Start with text only until the owner likes the layout. Then pass that draft as the layout and one or two existing
-   rooms as style. Say in the prompt what each attached picture is for.
+   rooms as style. Say in the prompt what each attached picture is for. For the upper corridor one room as style from
+   the first call was enough: three different views, one draft each, and the owner took one unchanged.
 3. Ask for more or less detail in a further call with the liked draft as its base.
 4. Leave space for everything the player clicks. List every state and object the story needs **before** the picture is
    chosen; adding them later costs one call each.
@@ -53,6 +55,20 @@ Codex repaints the whole picture slightly on every edit. Never use an edited pic
    discards them, unless they touch the outline.
 5. Save the patch as WebP. The printed patch box is its position in the picture.
 
+## Light as layers
+
+When a room goes dark or gets a new lamp, the whole picture changes, so a cut-out object is not enough. The Observation
+Deck keeps its sharp original and lays only the light over it
+([observation-deck.md](../../assets-src/stillgrund/observation-deck.md)):
+
+- **Darker:** `light_layers.mjs shade` divides the repainted picture by the original and saves the result as a small
+  picture for `mix-blend-mode: multiply`. It carries no objects, so it also fits every patch of a collected item.
+- **Brighter:** the same trick fails for strong light. A nearly black original multiplied up to 18 times shows only its
+  noise. `light_layers.mjs cover` cuts out a piece of the repainted picture with soft edges instead. It hides patches
+  below it, so items that can be collected there need their own patch from a second edit.
+- Check the alignment first. The dark edit had slipped by up to 6 px towards the right edge, the lit one by at most 2.
+- Put the soft edge where both pictures are similar, not across a bright object.
+
 ## 3. Into the preview
 
 - Write positions in pixels of the picture and turn them into percent in one place:
@@ -61,6 +77,17 @@ Codex repaints the whole picture slightly on every edit. Never use an edited pic
 - Fill the space beside the picture with a blurred copy of it.
 - [corridor.spec.js](../../tests/e2e/corridor.spec.js) checks labels and click areas in five window sizes. A tall door
   can lie behind the replies of a conversation, so tests must tap a visible part.
+
+## Figures in moving parts
+
+How Register, Ranke, Pip and the ship's horn were made: [figures.md](../../assets-src/stillgrund/figures/figures.md).
+
+1. Sketch the figure flat, with every part where it belongs. Attach the sketch for the design and one room for the style.
+2. Ask for a flat background in a colour the figure does not have (pure green or magenta), and for a visible gap between
+   parts that will move. Leave out eyes, lights and mouths: they are code, so they can blink and speak.
+3. Cut and split with [codex_cutout.py](codex_cutout.py). Each part keeps the size of the picture, so parts lie on top
+   of each other without offsets, and a joint is one point in picture pixels.
+4. Check that the figure covers no search item ([figures.test.js](../../tests/content/figures.test.js)).
 
 ## Hidden-object rooms: promising, not proven
 

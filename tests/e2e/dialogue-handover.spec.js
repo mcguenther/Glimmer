@@ -78,7 +78,7 @@ test.describe('landscape touch with reduced motion', () => {
     await itemCard(page, transfer.needs, lang).tap();
     await page.locator('.case-header button').tap();
     await page.locator('.dark-area').tap();
-    await expect(page.locator('.installed-part img')).toHaveAttribute('alt', texts[lang].items[transfer.needs]);
+    await expect(page.locator('.deck-light .lantern')).toHaveAttribute('alt', texts[lang].items[transfer.needs]);
     await clickItem(page, transfer.room, transfer.target, true);
     await page.locator('.location-control').tap();
     await revisit(page, transfer.source, lang, press);

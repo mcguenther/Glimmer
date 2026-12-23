@@ -274,7 +274,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
         return;
       }
       await spotButton(room).click();
-      await expect(scene.locator('.installed-part, .glimmer-light').first()).toBeVisible();
+      await expect(scene.locator('.installed-part, .glimmer-light, .deck-light.lit').first()).toBeVisible();
     },
     // The console opens by itself after the ship's request.
     async 'open-tuning'() { await expect(page.locator('.tuning-console')).toBeVisible(); },

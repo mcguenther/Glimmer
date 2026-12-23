@@ -64,8 +64,8 @@ sealed diary; the ship reads it by choice and reconnects.
 | **Mission starts with** | `arrival-vestibule` only, nothing carried, a call for help | — | yes |
 | I-01/02 arrival | Pip's `scanner-cell` missing | four `tutorial-*` tools; cell found and used on Pip; `lower-corridor` opens; both repair goals; `cabinet`, `core` open | yes |
 | I-03 `cabinet` | nothing carried | six finds; Register lends `lodestone`, and `tuning-fork` once the console in `core` has been inspected; `monocle` stays missing | yes |
-| I-04 lift | `lodestone`; key behind grille | `lodestone` (kept) gets `lift-service-key`, used on panel; upper deck open | yes, with a temporary drawing of the close-up |
-| I-05 `core` | console covered | three finds; `tuning-fork` on `song-console`; tuned; optional `music-box-key` echo | yes |
+| I-04 lift | `lodestone`; key behind grille | `lodestone` (kept) gets `lift-service-key`, used on panel; upper deck open | yes |
+| I-05 `core` | console covered | eight finds; `tuning-fork` on `song-console`; tuned; optional `music-box-key` echo | yes |
 | I-06/07 `arboretum`, `observation-deck` | upper deck open | five finds; `watering-can` (kept) waters the pot, Ranke lends `lantern-bloom`; used on `dark-corner`; `focusing-prism` | three finds give the bloom; no watering |
 | I-08 `workshop` | `monocle`, prism | seven finds; `resonance-lens` combined and fitted; circuit solved | three finds; stops at the empty mount until [#42](https://github.com/mcguenther/Glimmer/issues/42) adds the `monocle`; the rest only from the prepared test entry |
 | I-09 send | both repairs | confession, consent, Send; reply "Schön, dass du wieder da bist. Jetzt sind wir so weit." | no: old Hush reply, only from the prepared test entry |

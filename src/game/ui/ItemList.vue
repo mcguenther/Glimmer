@@ -1,6 +1,6 @@
 <template>
   <ul ref="ul" class="grid min-w-0 gap-x-[.45em] gap-y-[.35em]" :class="column ? 'content-start' : 'content-center'" :style="gridStyle" :aria-label="game.ui('game.items')">
-    <li v-for="it in items" :key="it.id" class="min-w-0">
+    <li v-for="it in items" :key="it.id" class="min-w-0" :class="{ 'next-order': it.next }">
       <button type="button" :ref="(el) => setRef(it.id, el)"
         class="tap flex w-full min-w-0 items-center gap-[.35em] rounded-theme border px-[.45em] text-left text-[.82em] leading-[1.1] transition-colors"
         :class="[lines > 2 ? 'min-h-[2.6em]' : 'min-h-[2.3em]', it.found ? 'border-accent/40 bg-surface/60 text-ink/80' : hinted === it.id ? 'glimmer-hinted border-accent bg-raised' : selected === it.id ? 'border-accent bg-raised' : 'border-line bg-surface hover:border-accent/60']"

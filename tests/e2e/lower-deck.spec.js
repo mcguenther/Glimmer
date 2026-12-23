@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { finishStory } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
-import { askForFork, borrowLodestone, learnAboutFork, clickItem, coreFinds, enter, leave, repairLift, selectFork, spoken, start, story, takeItem, clickSpot, consoleBox, startSearch } from './p1Helpers.js';
+import { askForFork, borrowLodestone, learnAboutFork, clickItem, coreTargets, enter, leave, repairLift, selectFork, spoken, start, story, takeItem, clickSpot, consoleBox, startSearch } from './p1Helpers.js';
 
 /** Issue 28: Register's loans, the lift repair and the sound, in either order. */
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });

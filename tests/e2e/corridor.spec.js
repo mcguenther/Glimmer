@@ -1,22 +1,42 @@
 import { expect, test } from '@playwright/test';
 import { doors } from '../../tools/playtest-p1/corridor/places.js';
 import { finishStory } from './arrivalRoute.js';
-import { leave, start } from './p1Helpers.js';
+import { leave, start, takeItem } from './p1Helpers.js';
+import { colour } from './pixels.js';
 
-/** The painted lower corridor: click areas, states and labels match the picture at every window size. */
+/** The two painted corridors: click areas, states and labels match the picture at every window size. */
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
 const sizes = [[1024, 768], [1280, 800], [1366, 768], [1920, 1080], [2560, 1080]];
 const passage = page => page.locator('.passage');
 const lift = page => page.locator('.lift-state');
+const room = (page, name) => page.locator('.glimmer-scene').getByRole('img', { name, exact: true });
 
+/** Ways out of the upper corridor and painted things that lead nowhere, in percent of the picture. */
+const garden = [57.4, 57.4], observatory = [72.7, 51], hatch = [87, 40], down = [40.4, 61.6];
+const scenery = [[15, 25], [32, 58], [66, 62], [80, 60], [93, 83], [65, 90]];
+
+/** Starts at a checkpoint and stands in the corridor; `upper` and `workshop` begin on the upper deck. */
 async function openCheckpoint(page, step) {
   await page.goto('/');
   await page.locator('summary').click();
   await page.locator(`[data-checkpoint=${step}]`).click();
   await page.locator('dialog[open] .btn-primary').click();
-  if (step === 'short') await page.locator('.lift').click(); // This entry starts on the upper deck.
-  else await leave(page);
+  if (step === 'short') await page.locator('.lift').click();
+  else if (!['upper', 'workshop'].includes(step)) await leave(page);
+  await expect(page.locator('.door')).toHaveCount(2);
+}
+
+/** The picture follows a new window size a moment later. Until then a point may lie outside the window. */
+async function resize(page, width, height) {
+  await page.setViewportSize({ width, height });
+  let last;
+  await expect.poll(async () => {
+    const box = await passage(page).boundingBox();
+    const settled = JSON.stringify(box) === last && box.width <= width && box.height <= height;
+    last = JSON.stringify(box);
+    return settled;
+  }, { intervals: [100] }).toBe(true);
 }
 
 /** What lies at a point given in percent of the picture: the closest control's class list. */
@@ -57,8 +77,7 @@ test('doors, ship and stopped lift match the painting at all window sizes', asyn
   await expect(lift(page)).toHaveClass(/is-off/);
   await expect(page.locator('.lift.out-of-service')).toHaveText('Inspect the lift');
   for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height });
-    await expect.poll(async () => (await passage(page).boundingBox()).width).toBeLessThanOrEqual(width);
+    await resize(page, width, height);
     await expectTidy(page, 'button');
     expect(await controlAt(page, 24, 60)).toBe('Cabinet of Curiosities');
     expect(await controlAt(page, 79, 45)).toBe('The Core');
@@ -68,7 +87,7 @@ test('doors, ship and stopped lift match the painting at all window sizes', asyn
     for (const [x, y] of [[36, 40], [66, 80], [91, 70]]) expect(await controlAt(page, x, y)).toBeNull();
     await page.screenshot({ path: testInfo.outputPath(`corridor-${width}x${height}.png`) });
   }
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await resize(page, 1440, 900);
   await page.locator('.door-sign').first().click();
   await expect(page.locator('.glimmer-scene')).toBeVisible();
 });
@@ -85,30 +104,81 @@ test('the resonating Cabinet and the running lift are recognisable without colou
   await openCheckpoint(page, 'short');
   await expect(lift(page)).toHaveClass(/is-open/);
   for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height });
+    await resize(page, width, height);
     await expectTidy(page, 'button');
     expect(await controlAt(page, 46.2, 38)).toBe('Upper deck');
   }
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await resize(page, 1440, 900);
   await page.screenshot({ path: testInfo.outputPath('lift-open.png') });
   await page.locator('.lift').click();
   await expect(passage(page)).toHaveClass(/\bupper\b/);
-  await expect(passage(page)).toHaveCSS('background-image', /corridor.*svg/);
+  await expect(passage(page)).toHaveCSS('background-image', /upper.*webp/);
   await expect(lift(page)).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath('upper.png') });
   await page.locator('.lift').click();
   await expect(passage(page)).toHaveCSS('background-image', /lower.*webp/);
 });
 
-test('free space beside the picture continues it instead of a plain band', async ({ page }) => {
-  await openCheckpoint(page, 'memory');
-  await page.setViewportSize({ width: 2560, height: 1080 });
-  const backdrop = await page.locator('.hall').evaluate((el) => {
-    const { backgroundImage, filter } = getComputedStyle(el, '::before');
-    return { backgroundImage, filter };
-  });
-  expect(backdrop.backgroundImage).toMatch(/lower.*webp/);
-  expect(backdrop.filter).toContain('blur');
+test('garden, observatory, workshop and lift match the upper painting', async ({ page }, testInfo) => {
+  await openCheckpoint(page, 'upper');
+  for (const [width, height] of sizes) {
+    await resize(page, width, height);
+    await expectTidy(page, 'button');
+    expect(await controlAt(page, ...garden)).toBe('Arboretum');
+    expect(await controlAt(page, ...observatory)).toBe('Observation Deck');
+    expect(await controlAt(page, ...down)).toBe('Main deck');
+    expect(await controlAt(page, ...hatch)).toBe('Workshop and Fabricator');
+    // Glass, ladder, walls, the lantern and the garland in front are not doors.
+    for (const [x, y] of scenery) expect(await controlAt(page, x, y)).toBeNull();
+    await page.screenshot({ path: testInfo.outputPath(`upper-${width}x${height}.png`) });
+  }
+  await page.locator('.door-sign').first().click();
+  await expect(room(page, 'Arboretum')).toBeVisible();
+});
+
+test('every way out of the upper corridor leads where its sign says', async ({ page }, testInfo) => {
+  await openCheckpoint(page, 'workshop');
+  for (const [width, height] of sizes) {
+    await resize(page, width, height);
+    await expectTidy(page, 'button');
+    expect(await controlAt(page, ...hatch)).toBe('Workshop and Fabricator');
+    for (const [x, y] of scenery) expect(await controlAt(page, x, y)).toBeNull();
+    await page.screenshot({ path: testInfo.outputPath(`workshop-${width}x${height}.png`) });
+  }
+  await resize(page, 1440, 900);
+  const at = async ([x, y]) => {
+    const box = await passage(page).boundingBox();
+    return [box.x + box.width * x / 100, box.y + box.height * y / 100];
+  };
+  // Aim again if the picture still moved.
+  await expect(async () => {
+    await page.mouse.move(...await at(hatch));
+    await expect(page.locator('.hatch .shape')).toHaveCSS('stroke', 'rgb(255, 220, 151)', { timeout: 300 });
+  }).toPass({ timeout: 5000 });
+  await page.screenshot({ path: testInfo.outputPath('workshop-hover.png') });
+  for (const [point, name] of [[observatory, 'Observation Deck'], [garden, 'Arboretum'], [hatch, 'Workshop and Fabricator']]) {
+    await page.mouse.click(...await at(point));
+    await expect(room(page, name)).toBeVisible();
+    await leave(page);
+  }
+});
+
+test('free space beside the pictures glows in their colours instead of a plain band', async ({ page }) => {
+  await openCheckpoint(page, 'short');
+  await resize(page, 2560, 1080);
+  await expect(page.locator('.hall .ambient-glow')).toBeVisible();
+  // Just left of the picture the light of its edge shows; at the window's edge it has faded.
+  const glows = async () => {
+    await expect(async () => {
+      const picture = await passage(page).boundingBox();
+      const strip = (x) => colour(page, { x: Math.round(x), y: 300, width: 4, height: 300 });
+      const light = ([r, g, b]) => 0.3 * r + 0.6 * g + 0.1 * b;
+      expect(light(await strip(picture.x - 8))).toBeGreaterThan(light(await strip(0)) + 8);
+    }).toPass({ timeout: 5000 });
+  };
+  await glows();
+  await page.locator('.lift').click();
+  await expect(passage(page)).toHaveClass(/\bupper\b/);
+  await glows();
 });
 
 test('the open Core door covers exactly the painted one and its outline leads on', async ({ page }, testInfo) => {
@@ -147,11 +217,42 @@ test('the lift close-up stays readable and reachable at all window sizes, before
       await page.screenshot({ path: testInfo.outputPath(`${name}-${width}x${height}.png`) });
     }
   };
+  const parts = () => closeup.locator('[data-part]').evaluateAll(els => els.map(el => el.dataset.part));
+  /** Every painted state is loaded and shown without distortion. */
+  const undistorted = () => closeup.locator('img').evaluateAll(els => els.every((el) => {
+    const { width, height } = el.getBoundingClientRect();
+    return el.complete && el.naturalWidth > 0 && Math.abs(width / height / (el.naturalWidth / el.naturalHeight) - 1) < .01;
+  }));
+  const spot = (x, y) => closeup.evaluate((root, [x, y]) => {
+    const { left, top, width, height } = root.getBoundingClientRect();
+    return document.elementFromPoint(left + width * x / 1672, top + height * y / 941)?.closest('button')?.dataset.spot ?? null;
+  }, [x, y]);
   await openCheckpoint(page, 'memory');
   await page.locator('.lift').click();
   await finishStory(page, 'lift.first-inspection');
   await expect(closeup.locator('.lift-status')).toHaveText('Maintenance');
+  await expect(closeup.locator('.key-glint')).toHaveCount(1);
+  expect(await parts()).toEqual([]);
   await check('lift');
+  // Lamp, keyhole and lever belong to the panel, the key to the grille; the closed gate, pipe and mug do nothing.
+  for (const [x, y] of [[1104, 254], [1103, 362], [1240, 170]]) expect(await spot(x, y)).toBe('lift-panel');
+  expect(await spot(1225, 665)).toBe('lift-grille');
+  for (const [x, y] of [[550, 500], [900, 300], [1600, 500]]) expect(await spot(x, y)).toBeNull();
+
+  await takeItem(page, 'lodestone');
+  await closeup.locator('[data-spot=lift-grille]').click();
+  await finishStory(page, 'lift.retrieve-key');
+  expect(await parts()).toEqual(['key-gone']);
+  await expect(closeup.locator('.key-glint')).toHaveCount(0);
+  await takeItem(page, 'lift-service-key');
+  await closeup.locator('[data-spot=lift-panel]').click();
+  await finishStory(page, 'lift.unlock-lift-sound-ready');
+  expect(await parts()).toEqual(['key-gone', 'key-in-panel', 'gate-open']);
+  await expect(closeup.locator('.lamp')).toHaveClass(/\bready\b/);
+  await check('lift-open');
+  expect(await undistorted()).toBe(true);
+  expect(await spot(550, 300)).toBe('lift-gate');
+  expect(await spot(1225, 665)).toBeNull();
   await openCheckpoint(page, 'short');
   await expect(page.locator('.lift.out-of-service')).toHaveCount(0);
 });
@@ -167,5 +268,25 @@ test.describe('touch in German', () => {
     const box = await passage(page).boundingBox();
     await page.touchscreen.tap(box.x + box.width * .79, box.y + box.height * .45);
     await expect(page.locator('.glimmer-scene')).toBeVisible();
+  });
+
+  test('all names fit in the upper corridor; hatch and lift answer a tap at every size', async ({ page }, testInfo) => {
+    await openCheckpoint(page, 'workshop');
+    for (const [width, height] of [[1024, 768], [1180, 820], [1366, 768]]) {
+      await resize(page, width, height);
+      await expectTidy(page, 'button');
+      await expect(page.locator('.door-sign')).toHaveText(['Arboretum', 'Aussichtsdeck', 'Werkstatt und Fabrikator']);
+      await page.screenshot({ path: testInfo.outputPath(`upper-german-${width}.png`) });
+      const tap = async ([x, y]) => {
+        const box = await passage(page).boundingBox();
+        await page.touchscreen.tap(box.x + box.width * x / 100, box.y + box.height * y / 100);
+      };
+      await tap(hatch);
+      await expect(room(page, 'Werkstatt und Fabrikator')).toBeVisible();
+      await leave(page);
+      await tap(down);
+      await expect(passage(page)).toHaveCSS('background-image', /lower.*webp/);
+      await page.locator('.lift').tap();
+    }
   });
 });

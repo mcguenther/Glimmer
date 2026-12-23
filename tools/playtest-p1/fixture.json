@@ -21,7 +21,12 @@
       "items": [
         "prototype-wing",
         "folded-map",
-        "origami-star"
+        "origami-star",
+        "toy-rocket",
+        "polishing-cloth",
+        "beach-pebble",
+        "childs-drawing",
+        "old-name-plate"
       ],
       "interactions": [
         "song-console"
@@ -88,7 +93,7 @@
       "back": "To corridor",
       "hall": "Ship corridor",
       "intro": "Find the sound console in the Core.",
-      "search": "Clear the three objects off the cover.",
+      "search": "Tidy up the loose things to free the cover.",
       "blocked": "The cover is stuck. Clear the items on the list first.",
       "uncovered": "Inspect the uncovered console.",
       "cabinet": "Find the six objects on Register’s list.",
@@ -216,7 +221,7 @@
       "back": "Zum Flur",
       "hall": "Schiffsflur",
       "intro": "Finde die Klangkonsole im Kern.",
-      "search": "Räume die drei Teile von der Klappe.",
+      "search": "Räume die losen Teile weg, damit die Klappe aufgeht.",
       "blocked": "Die Klappe klemmt noch. Räume zuerst die Teile auf der Liste weg.",
       "uncovered": "Untersuche die freigelegte Konsole.",
       "cabinet": "Finde die sechs Gegenstände auf Registers Liste.",

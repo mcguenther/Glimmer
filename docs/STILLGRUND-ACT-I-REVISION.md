@@ -41,7 +41,7 @@ flowchart BT
   E --- UH
 ```
 
-Prototype already has both corridor views, but uses `tools/playtest-p1/corridor.svg` for them. Final design proposal: two separate hand-painted backgrounds with consistent materials/proportions, light, palette and recognisable door/lift language matching Glimmer's existing art.
+The prototype shows both corridors as painted trial backgrounds (`tools/playtest-p1/corridor/`); the arrival vestibule still uses `tools/playtest-p1/corridor.svg`. Final design proposal: two separate hand-painted backgrounds with consistent materials/proportions, light, palette and recognisable door/lift language matching Glimmer's existing art.
 
 - **Arrival vestibule:** small maintenance/visitor shelf area, closed hatch to the lower corridor; several naturally painted search items. Pip remains in the companion slot. Keep scope small; one concept for review.
 - **Lower corridor:** entry/transfer area, door to Cabinet, Core entrance (Schwelle), lift and accessible maintenance grille/panel. No clutter obscuring navigation.

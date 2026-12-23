@@ -69,7 +69,9 @@ test('upper deck with every find, persistent light and a prism for the workshop'
   await page.setViewportSize({ width: 960, height: 720 });
   await enter(page, 'Arboretum');
   await expect(page.locator('.glimmer-subs')).toContainText('lantern bloom');
-  await expect(page.locator('.finds button')).toHaveCount(count);
+  // Six of the ten orders are open at once.
+  await expect(page.locator('.finds button')).toHaveCount(6);
+  await expect(page.locator('.guide')).toContainText(`0/${count}`);
   const targets = garden.items.filter(item => item.id !== 'seed-crystal').slice(0, count);
   for (const { id } of targets) await clickItem(page, id);
   await expect(page.locator('.case-count')).toHaveText('2');
@@ -96,11 +98,11 @@ test('upper deck with every find, persistent light and a prism for the workshop'
   await expect(page.locator('.glimmer-target')).toHaveCount(0);
   await carryOutside(page);
   await page.locator('.dark-area').click();
-  await expect(page.locator('.glimmer-light')).toBeVisible();
+  await expect(page.locator('.deck-light.lit .lantern')).toHaveCSS('opacity', '1');
   await expect(page.locator('.glimmer-subs')).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(page.locator('.lamp img')).toBeVisible();
+  await expect(page.locator('.deck-light.lit .lantern')).toHaveAttribute('alt', 'Lantern bloom');
   await expect(page.locator('.case-count')).toHaveText('1');
   await clickItem(page, 'focusing-prism');
   await expect(page.locator('.glimmer-subs')).toContainText('colours');

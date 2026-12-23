@@ -336,6 +336,36 @@
       "item": "origami-star"
     },
     {
+      "type": "cue",
+      "action": "find",
+      "room": "core",
+      "item": "toy-rocket"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "core",
+      "item": "polishing-cloth"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "core",
+      "item": "beach-pebble"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "core",
+      "item": "childs-drawing"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "core",
+      "item": "old-name-plate"
+    },
+    {
       "type": "dialogue",
       "room": "core",
       "lineId": "stillgrund.core.ship-cleared",

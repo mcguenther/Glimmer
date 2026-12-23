@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { MISSION } from './helpers.js';
 import { finishStory } from './arrivalRoute.js';
-import { askForFork, cabinet, cabinetFinds, coreFinds, openList, repairLift, spoken, story, consoleBox, light, patch, forkButton, toolCase, carryOutside, selectFork, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';
+import { askForFork, cabinet, cabinetFinds, coreTargets, openList, repairLift, spoken, story, consoleBox, light, patch, forkButton, toolCase, carryOutside, selectFork, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -41,6 +41,9 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await clickItem(page, 'origami-star');
   await expect(page.locator('.glimmer-shutter')).toBeVisible();
   await clickItem(page, 'folded-map');
+  for (const id of ['toy-rocket', 'polishing-cloth', 'beach-pebble', 'childs-drawing']) await clickItem(page, id);
+  await expect(page.locator('.glimmer-shutter')).toBeVisible();
+  await clickItem(page, 'old-name-plate');
   await expect(page.locator('.glimmer-uncovered')).toBeVisible();
   await finishStory(page, 'core.console-cleared');
   await expect(page.locator('.leave-area')).toHaveCount(0);
@@ -196,7 +199,7 @@ test.describe('landscape touch in German', () => {
     await startSearch(page);
     await expect(toolCase(page)).not.toHaveClass(/has-selection/);
     await expect(light(page)).toHaveCount(0);
-    for (const id of coreFinds) await clickItem(page, id, true);
+    for (const id of coreTargets) await clickItem(page, id, true);
     await hear('core.console-cleared');
     await expect(page.locator('.glimmer-uncovered')).toBeVisible();
     await clickSpot(page, consoleBox, true);
@@ -295,7 +298,7 @@ test('the first conversations play once and leave a short task, without asking f
   await enter(page, 'The Core', 'core.first-visit');
   await expect(objective).toHaveText('Inspect the cover.');
   await startSearch(page);
-  await expect(objective).toHaveText('Clear the three objects off the cover.');
+  await expect(objective).toHaveText('Tidy up the loose things to free the cover.');
   await leave(page);
   await start(page, 'Start fresh');
   await enter(page, 'Cabinet of Curiosities', 'cabinet.first-visit');

@@ -11,6 +11,9 @@ export const garden = readRoom('arboretum');
 export const deck = readRoom('observation-deck');
 export const workshop = readRoom('workshop');
 export const cabinet = readRoom('cabinet');
+/** The preview's Core search, in the order the list offers it. */
+export const coreTargets = ['prototype-wing', 'folded-map', 'origami-star', 'toy-rocket',
+  'polishing-cloth', 'beach-pebble', 'childs-drawing', 'old-name-plate'];
 export const consoleBox = core.interactions.find((spot) => spot.id === 'song-console').bbox;
 /** The catalogue text of a line. New English lines are placeholders until the texts are final. */
 export const spoken = (id, lang = 'en') => fixture.dialogue.lines[id].text[lang];
@@ -115,13 +118,13 @@ export async function enter(page, label, ...beats) {
   await page.getByRole('button', { name: label, exact: true }).click();
   await expect(page.locator('.glimmer-scene')).toBeVisible();
   await expect(page.locator('.door')).toHaveCount(0);
-  await expectRoomInsideViewport(page);
   for (const beat of beats) await finishStory(page, beat);
+  // While someone speaks the camera is close and the picture larger than the window.
+  if (!await page.locator('.scene-dialogue').count()) await expectRoomInsideViewport(page);
 }
 
 export const cabinetFinds = cabinet.items.map(({ id }) => id)
   .filter(id => fixture.rooms.cabinet.items.some(item => item.id === id));
-export const coreFinds = ['folded-map', 'prototype-wing', 'origami-star'];
 
 /** Finish the first Cabinet visit before the Core: Register lends the lodestone, and nobody mentions the fork. */
 export async function borrowLodestone(page, label = 'Cabinet of Curiosities') {
@@ -136,7 +139,7 @@ export async function borrowLodestone(page, label = 'Cabinet of Curiosities') {
 export async function learnAboutFork(page, label = 'The Core', lang = 'en') {
   await enter(page, label, 'core.first-visit');
   await startSearch(page);
-  for (const id of coreFinds) await clickItem(page, id);
+  for (const id of coreTargets) await clickItem(page, id);
   await finishStory(page, 'core.console-cleared');
   await clickSpot(page, consoleBox);
   await expect(page.locator('.glimmer-subs')).toContainText(spoken(story.needFork, lang));
@@ -146,7 +149,11 @@ export async function learnAboutFork(page, label = 'The Core', lang = 'en') {
 export async function askForFork(page, input = 'click') {
   await page.locator('.talk-place')[input]();
   await page.locator('.choices button').first()[input]();
-  await page.locator('.scene-dialogue[data-line="stillgrund.cabinet.register-fork-found"] .speech-bubble')[input]();
+  const found = page.locator('.scene-dialogue[data-line="stillgrund.cabinet.register-fork-found"] .speech-bubble');
+  await expect(found).toBeVisible();
+  // A tap close to the chosen reply right after it counts as a double tap and leaves the answer alone.
+  await page.waitForTimeout(600);
+  await found[input]();
   await finishStory(page, 'cabinet.lend-fork', input);
 }
 

@@ -55,6 +55,9 @@ Each `cast` entry in `mission.json` has a `look` for the speech card: a `color`,
 `src/content/schemas.js`; a new one also needs its icon in `src/game/ui/SpeechCard.vue`) and optionally `quiet` for
 words in italics. No two speakers share a colour or symbol.
 
+The adventure preview shows figures instead of the symbol. `tools/playtest-p1/figures/stage.js` says who has a figure in
+which scene, who joins as a guest, and where the camera goes; originals are in `assets-src/stillgrund/figures/`.
+
 `assets-src/missions/<mission-id>/` holds `plan.json` (ids, picture descriptions and briefs, no names),
 `music.json`, `voices.json`, `voices.lock.json`, per-room state in `rooms/` and `raw/` (git-ignored).
 

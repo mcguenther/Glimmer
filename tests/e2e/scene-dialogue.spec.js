@@ -300,16 +300,15 @@ test.describe('landscape touch', () => {
     await expectReplies(page, labels(unnoticed, 'de'), 'de', 'Ich komme später wieder vorbei.');
     for (const size of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
       await page.setViewportSize(size);
-      await expect(page.locator('.passage')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.view')).toBeInViewport({ ratio: 1 });
       await expectLayout(page);
     }
-    // Taps on the tool case and the corridor's other door do nothing while she talks.
+    // Taps on the tool case and the corridor do nothing while she talks.
     await expectHeld(page, true);
     await page.locator('.tool-case').tap({ force: true });
-    // The painted door is tall and the replies cover its middle; tap the part that stays in sight.
-    const otherDoor = page.locator('.door').first();
-    const { width, height } = await otherDoor.boundingBox();
-    await otherDoor.tap({ force: true, position: { x: width / 2, y: height * .2 } });
+    // Her close-up leaves the other door outside the picture.
+    await expect(page.locator('.door').first()).not.toBeInViewport();
+    await page.locator('.view').tap({ position: { x: 40, y: 200 } });
     await expect(replies(page)).toHaveCount(5);
     await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(page.locator('.passage')).toBeVisible();
@@ -381,8 +380,10 @@ test('the preview save and resume ignore speaker examples, and production carrie
     }
   };
   walk('dist');
+  // The painted figures belong to the preview alone.
+  expect(readdirSync('dist', { recursive: true }).filter(name => /(register|ranke|pip)-(body|head|arm|rotor)|horn/.test(name))).toEqual([]);
   expect(files.length).toBeGreaterThan(0);
-  const markers = ['scene-dialogue', 'reply-panel', 'talk-target', ':encounter:', 'stillgrund.opening.', 'arrival-vestibule', dialogues.door.nodes.open.line.en,
+  const markers = ['scene-dialogue', 'scene-figure', 'crystal-light', 'voice-tint', 'reply-panel', 'talk-target', ':encounter:', 'stillgrund.opening.', 'arrival-vestibule', dialogues.door.nodes.open.line.en,
     dialogues['deck-pip'].nodes.telescope.line.de, dialogues.door.farewell.de, 'encounter='];
   for (const file of files) {
     const content = readFileSync(file, 'utf8');

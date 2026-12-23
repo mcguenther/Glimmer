@@ -1,9 +1,9 @@
 <template>
   <section class="absolute inset-0 flex" :class="side ? 'flex-row' : 'flex-col'">
     <!-- The scene at its full size (engine/layout.js); the bar sits directly at its bottom or right edge. -->
-    <!-- Scene column: the picture centred; any leftover space shows a blurred extension instead of black. -->
-    <div class="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-black">
-    <img :src="sceneSmall" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" draggable="false" />
+    <!-- Scene column: the picture centred; any leftover space glows in the picture's edge colours instead of black. -->
+    <div class="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-bg">
+    <AmbientLight :src="sceneSmall" :width="layout.sceneW" :height="layout.sceneH" :shades="shades" />
     <div v-if="!ready && (slow || failed)" class="room-opening" :role="failed ? 'alert' : 'status'">
       <strong>{{ roomName }}</strong>
       <p>{{ failed ? sessionText.loadError : sessionText.opening }}</p>
@@ -22,6 +22,8 @@
       <!-- Painted objects that this visit must not show yet: their place is patched over from the start. -->
       <img v-for="it in room.hidden" :key="'h-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
         class="glimmer-patch on pointer-events-none absolute" :style="boxStyle(it.patch)" />
+      <!-- Painted light over the picture and its patches, supplied per room by an isolated session. -->
+      <component v-if="light" :is="light" />
       <div v-if="room.resonance && !isFound(room.resonance.id)" class="echo-light pointer-events-none absolute"
         :style="boxStyle(room.resonance.bbox)" aria-hidden="true"></div>
       <div v-for="spot in room.covered" :key="spot.id" class="glimmer-shutter pointer-events-none absolute"
@@ -46,16 +48,14 @@
           :aria-label="used.includes(spot.id) ? sessionText.circuitTitle : sessionText.mount" @click.stop="interact(spot)">
           <span v-if="!used.includes(spot.id)" aria-hidden="true">△</span>
         </button>
-        <button v-for="spot in lockedAreas" :key="spot.id" type="button" class="scene-inspect dark-area"
-          :style="boxStyle(spot.bbox)" :aria-label="sessionText.lookDark" @click.stop="interact(spot)"></button>
       </template>
       <!-- A used interaction spot stays lit (e.g. the lantern bloom brightening a dark corner). -->
       <!-- Using an item frees another one: it lifts and shimmers, so the change is visible in the picture. -->
-      <img v-if="revealItem" :key="'r-' + revealItem.id" :src="itemAsset(revealItem.id, 'sprite.webp')" alt="" draggable="false"
+      <img v-if="revealItem && !light" :key="'r-' + revealItem.id" :src="itemAsset(revealItem.id, 'sprite.webp')" alt="" draggable="false"
         class="glimmer-reveal pointer-events-none absolute" :style="boxStyle(revealItem.bbox)" />
       <div v-for="sp in litSpots" :key="'l-' + sp.id" class="glimmer-light pointer-events-none absolute" :style="boxStyle(sp.bbox)"></div>
       <template v-if="game.roomSession">
-        <div v-for="spot in installed" :key="'part-' + spot.id" class="installed-part pointer-events-none absolute" :class="{ lamp: spot.unlocks }"
+        <div v-for="spot in installed" :key="'part-' + spot.id" class="installed-part pointer-events-none absolute"
           :style="boxStyle(spot.bbox)">
           <img :src="spot.icon" :alt="game.itemName(spot.needs)" />
         </div>
@@ -120,6 +120,7 @@ import Inventory from '../ui/Inventory.vue';
 import SpeechCard from '../ui/SpeechCard.vue';
 import StoryLines from '../ui/StoryLines.vue';
 import Toast from '../ui/Toast.vue';
+import AmbientLight from '../ui/AmbientLight.vue';
 
 const TOLERANCE = { mouse: 10, pen: 12, touch: 18 };
 const MISS_BURST = { count: 5, windowMs: 4000 };
@@ -157,7 +158,7 @@ function boxMask(bbox, scene, scale = 8) {
 /** The hidden-object scene: find items, use inventory items on interaction spots, ask the helper. */
 export default {
   name: 'Room',
-  components: { GameButton, HintHelper, ItemList, Inventory, SpeechCard, StoryLines, Toast, Search, DoorOpen, Menu, Settings, Maximize, Minimize },
+  components: { AmbientLight, GameButton, HintHelper, ItemList, Inventory, SpeechCard, StoryLines, Toast, Search, DoorOpen, Menu, Settings, Maximize, Minimize },
   inject: ['game'],
   provide() { return { roomView: this }; },
   props: {
@@ -172,7 +173,8 @@ export default {
   data() {
     return {
       ready: !this.game.roomSession, slow: false, failed: false, attempt: 0, alternate: null,
-      masks: {}, selectedItem: null, linearSelection: null, hint: null, lastHintAt: null, now: Date.now(),
+      /** Set by a room's painted light (`light`): what darkens the picture, so the ambient light matches. */
+      shades: [], masks: {}, selectedItem: null, linearSelection: null, hint: null, lastHintAt: null, now: Date.now(),
       bark: '', toast: '', revealed: null, misses: [], bubble: null, pointerType: 'mouse', completing: false,
     };
   },
@@ -243,7 +245,9 @@ export default {
     sockets() { return this.room.interactions?.filter(spot => spot.circuit) ?? []; },
     lockedAreas() { return this.availableSpots.filter(spot => spot.unlocks); },
     availableSpots() { return openInteractions(this.room, this.used); },
-    litSpots() { return (this.room.interactions ?? []).filter((i) => this.used.includes(i.id)); },
+    light() { return this.game.roomSession?.lights?.[this.room.id] ?? null; },
+    /** Used spots that need a drawn light; a room with painted light shows its own. */
+    litSpots() { return this.light ? [] : (this.room.interactions ?? []).filter((i) => this.used.includes(i.id)); },
     roomName() { return this.game.roomName(this.room.id); },
     sceneSmall() { return this.game.asset(`rooms/${this.room.id}/scene-1376.webp`); },
     sceneLarge() { return this.game.asset(`rooms/${this.room.id}/scene.webp`); },
@@ -310,7 +314,7 @@ export default {
         clearTimeout(notice);
         clearTimeout(timeout);
       };
-      // The blurry extension is decorative. Decode the actual responsive image, patches
+      // The ambient light is decorative. Decode the actual responsive image, patches
       // and installed parts before enabling the room or marking its dialogue as heard.
       for (let pass = 0; pass < 2; pass++) {
         if (pass || this.attempt) this.attempt++;
