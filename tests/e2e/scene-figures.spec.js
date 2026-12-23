@@ -148,6 +148,8 @@ for (const [encounter, expected] of Object.entries({
         await remark(page, lineOf(speaker));
         await expect(line).toHaveAttribute('data-speaker', speaker);
         await expect(speaking).toHaveAttribute('data-figure', figure);
+        // The ship's heart rests while someone else has the word.
+        if (encounter === 'core') await expect(page.locator('[data-figure=crystal]')).toHaveCSS('opacity', figure === 'crystal' ? '1' : '0');
         await expect(async () => {
           const view = await page.locator('.remark').boundingBox();
           await checkFigure(page, view, await line.boundingBox(), speaking);

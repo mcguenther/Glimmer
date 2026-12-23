@@ -23,7 +23,7 @@ export default {
   computed: {
     speaking() { return this.playtest.speakingFigure; },
     whisper() { return this.playtest.quietVoice; },
-    /** The crystal is part of the painted room and only wakes when someone speaks. Schwelle appears in her own example. */
+    /** The crystal is part of the painted room and only wakes when the ship speaks. Schwelle appears in her own example. */
     figures() {
       const { residents, heard, encounter } = this.playtest;
       return [...new Set(Object.values(residents))]
