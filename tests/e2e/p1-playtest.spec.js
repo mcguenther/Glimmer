@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { MISSION } from './helpers.js';
 import { finishStory } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
-import { askForFork, cabinet, cabinetFinds, coreTargets, openList, repairLift, spoken, story, consoleBox, light, patch, forkButton, toolCase, carryOutside, selectFork, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';
+import { askForFork, cabinet, cabinetFinds, coreTargets, openList, repairLift, spoken, story, consoleBox, light, patch, resonance, forkButton, toolCase, carryOutside, selectFork, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -60,14 +60,14 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await leave(page);
   await enter(page, 'Cabinet of Curiosities', 'cabinet.first-visit');
 
-  // The painted monocle stays hidden until it can be found.
-  await expect(page.locator('.glimmer-patch')).toHaveCount(7);
-  await expect(page.locator('.glimmer-patch.on')).toHaveCount(1);
+  // What only turns up after the tuning stays hidden until then.
+  await expect(page.locator('.glimmer-patch')).toHaveCount(11);
+  await expect(page.locator('.glimmer-patch.on')).toHaveCount(5);
   await expect(patch(page, 'monocle')).toHaveClass(/\bon\b/);
   await openList(page);
   await expect(page.locator('.finds button')).toHaveCount(6);
   await clickItem(page, 'music-box-key');
-  await expect(page.locator('.echo-light, .memory-replay')).toHaveCount(0);
+  await expect(page.locator('.room-change, .memory-replay')).toHaveCount(0);
   await expect(page.locator('.finds')).not.toContainText('Winding key');
   const [x0, y0, x1, y1] = cabinet.items.find(({ id }) => id === 'monocle').bbox;
   await clickScene(page, (x0 + x1) / 2 / cabinet.scene.width, (y0 + y1) / 2 / cabinet.scene.height);
@@ -129,7 +129,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await expect(page.locator('.glimmer-subs')).toHaveCount(0);
   await expect(page.locator('.tuning-console')).toHaveCount(0);
   await finishStory(page, 'core.sound-ready');
-  await expect(page.locator('.guide')).toContainText('Get the lift running again');
+  await expect(page.locator('.guide')).toContainText('Look in on Register in the Cabinet');
   await leave(page);
   await enter(page, 'Cabinet of Curiosities', 'cabinet.echo-visit');
   await expect(patch(page, 'quill')).toHaveClass(/\bon\b/);
@@ -230,18 +230,20 @@ test.describe('landscape touch in German', () => {
     await page.locator('.tuning-assist').tap();
     await expect(page.locator('.tuning-console')).toHaveCount(0);
     await hear('core.sound-ready');
-    await expect(page.locator('.guide')).toContainText('Bring den Aufzug wieder in Gang.');
+    await expect(page.locator('.guide')).toContainText('Schau im Kabinett bei Register vorbei.');
     await leave(page);
     await expect(page.locator('.door.resonating')).toHaveCount(1);
     await enter(page, 'Kuriositätenkabinett');
     await hear('cabinet.echo-visit');
-    await expect(page.locator('.finds button')).toHaveCount(1);
-    await expect(page.locator('.guide')).toContainText('0/1');
-    await page.locator('.pip').tap();
-    await expect(page.locator('.guide')).toContainText('Aufziehschlüssel');
-    await clickItem(page, 'music-box-key', true);
+    await expect(page.locator('.room-change')).toBeVisible();
+    await expect(page.locator('.guide')).toContainText('Hilf Register beim Einsammeln.');
+    await page.locator('.memory-replay').tap();
+    await expect(page.locator('.finds button')).toHaveCount(5);
+    await expect(page.locator('.guide')).toContainText('0/5');
+    for (const { id } of resonance.items) await clickItem(page, id, true);
     await hear('cabinet.echo-key');
-    await expect(page.locator('.echo-light')).toHaveCount(0);
+    await hear('cabinet.monocle-return');
+    await expect(page.locator('.room-change')).toHaveCount(0);
     await expectCenteredGuide(page);
     await page.reload();
     await expect(page.getByText(/Speichern nicht möglich/)).toBeVisible();
@@ -306,27 +308,48 @@ test('the first conversations play once and leave a short task, without asking f
   expect(missing).toEqual([]);
 });
 
-test('echo survives travel, then its conversation can be replayed without granting another item', async ({ page }) => {
+test('the changed Cabinet keeps its second search through travel and reload and hands over the monocle once', async ({ page }) => {
   await page.goto('/');
   await page.locator('summary').click();
   await page.locator('[data-checkpoint=echo]').click();
   await page.locator('dialog[open] .btn-primary').click();
-  await expect(page.locator('.echo-light')).toBeVisible();
+  const finds = page.locator('.finds button');
+  const removed = page.locator('.glimmer-patch.on');
+  const resume = async () => {
+    await page.reload();
+    await page.getByRole('button', { name: 'Resume' }).click();
+  };
+  await finishStory(page, 'cabinet.echo-visit');
+  await expect(page.locator('.room-change')).toBeVisible();
+  await expect(page.locator('.objective')).toHaveText('Help Register pick things up. Open the inventory list.');
   await leave(page);
   await expect(page.locator('.door.resonating')).toContainText('Cabinet');
   await enter(page, 'Cabinet of Curiosities');
-  await expect(page.locator('.glimmer-patch.on')).toHaveCount(7); // Six finds and the hidden monocle.
-  await expect(page.locator('.finds button')).toHaveCount(1);
-  await clickItem(page, 'music-box-key');
+  await openList(page);
+  await expect(finds).toHaveCount(5);
+  await expect(removed).toHaveCount(6); // The earlier finds do not return.
+  const [first, second, ...rest] = resonance.items.map(({ id }) => id);
+  await clickItem(page, first);
+  await leave(page);
+  await enter(page, 'Cabinet of Curiosities');
+  await expect(finds).toHaveCount(5);
+  await clickItem(page, second);
+  await resume();
+  await expect(finds).toHaveCount(5);
+  await expect(removed).toHaveCount(8);
+  for (const id of rest) await clickItem(page, id);
+  // The reward survives a reload in the middle of the conversation that hands it over.
   await expect(page.locator('.scene-dialogue[data-line="stillgrund.cabinet.echo-register-found"]')).toBeVisible();
-  await page.reload();
-  await page.getByRole('button', { name: 'Resume' }).click();
+  await resume();
   await finishStory(page, 'cabinet.echo-key');
-  await expect(page.locator('.glimmer-patch.on')).toHaveCount(8);
-  await expect(page.locator('.echo-light')).toHaveCount(0);
+  await finishStory(page, 'cabinet.monocle-return');
+  await expect(removed).toHaveCount(11);
+  await expect(page.locator('.room-change')).toHaveCount(0);
+  const carried = await page.locator('.case-count').textContent();
   await page.locator('.memory-replay').click();
   await finishStory(page, 'cabinet.echo-key');
-  await expect(page.locator('.case-count')).toHaveText('1');
+  await expect(page.locator('.scene-dialogue')).toHaveCount(0); // The memory alone, without a second handover.
+  await expect(page.locator('.case-count')).toHaveText(carried);
   await leave(page);
   await expect(page.locator('.door.resonating')).toHaveCount(0);
 });
@@ -396,8 +419,10 @@ test('fixed controls and preview skips follow the whole mission without bypassin
   await finishStory(page, 'core.sound-ready');
   await leave(page);
   await enter(page, 'Cabinet of Curiosities', 'cabinet.echo-visit');
+  await openList(page);
   await skip();
   await finishStory(page, 'cabinet.echo-key');
+  await finishStory(page, 'cabinet.monocle-return');
   await leave(page);
   await repairLift(page, { unlock: 'lift.unlock-lift-sound-ready' });
   await samePanel();
@@ -430,10 +455,10 @@ test('fixed controls and preview skips follow the whole mission without bypassin
       return rect.width < 800 && Math.abs(rect.left + rect.width / 2 - innerWidth / 2) < 1;
     })).toBe(true);
   }
-  // Without Pip's monocle the honest run ends at the empty mount.
-  await expect(page.locator('.objective')).toHaveText('The lens still needs Pip’s monocle. This preview ends here.');
+  // Helping Register has earned the monocle, so the lens can be put together.
+  await expect(page.locator('.objective')).toHaveText('Complete the resonance lens.');
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(page.locator('.objective')).toContainText('This preview ends here.');
+  await expect(page.locator('.objective')).toHaveText('Complete the resonance lens.');
   await expect(button).toHaveCount(0);
 });

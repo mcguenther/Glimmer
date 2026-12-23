@@ -87,8 +87,10 @@ export async function clickItem(page, id, touch = false, finishReward = true) {
     context.drawImage(image, 0, 0);
     const [x0, y0, x1, y1] = bbox.map((value) => Math.floor(value / 2));
     const { data } = context.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
-    const pixel = data.findIndex((value, index) => index % 4 === 0 && value === 255) / 4;
-    if (pixel < 0) throw new Error(`No painted pixel in ${path}`);
+    const painted = Array.from({ length: data.length / 4 }, (_, index) => index).filter(index => data[index * 4] === 255);
+    // The middle one, as a player would: the outer edges of neighbouring masks can overlap.
+    const pixel = painted[painted.length >> 1];
+    if (pixel === undefined) throw new Error(`No painted pixel in ${path}`);
     const px = x0 + pixel % (x1 - x0 + 1);
     const py = y0 + Math.floor(pixel / (x1 - x0 + 1));
     return [(px + 0.5) / canvas.width, (py + 0.5) / canvas.height];
@@ -125,6 +127,9 @@ export async function enter(page, label, ...beats) {
 
 export const cabinetFinds = cabinet.items.map(({ id }) => id)
   .filter(id => fixture.rooms.cabinet.items.some(item => item.id === id));
+
+/** What rattles out of the back compartments once the console is tuned. */
+export const [resonance] = fixture.rooms.cabinet.laterSearches;
 
 /** Finish the first Cabinet visit before the Core: Register lends the lodestone, and nobody mentions the fork. */
 export async function borrowLodestone(page, label = 'Cabinet of Curiosities') {

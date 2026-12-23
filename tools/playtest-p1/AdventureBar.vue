@@ -16,7 +16,7 @@
     </template>
     <button v-if="canOpenList" type="button" class="memory-replay" @click="view.beginSearch()">
       <ClipboardList aria-hidden="true" />{{ playtest.deckUi.openList }}</button>
-    <button v-else-if="view.room.resonance && playtest.memoryFound" type="button" class="memory-replay"
+    <button v-else-if="canReplayMemory" type="button" class="memory-replay"
       @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
     <button v-else-if="inWorkshop && circuit?.result" class="memory-replay" @click="finale"><Music2 />{{ ui.replayEnd }}</button>
     <ItemList v-else-if="showList" :class="{ dense: orders.length > 4, trio: orders.length === 3 }" ref="list" class="finds" :items="orders" :selected="view.selectedItem"
@@ -89,7 +89,8 @@ export default {
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
     dialogue() { return this.game.roomSession.dialogue.refs; },
-    replay() { return Boolean((this.view.room.resonance && this.playtest.memoryFound) || (this.inWorkshop && this.circuit?.result)); },
+    replay() { return Boolean(this.canReplayMemory || (this.inWorkshop && this.circuit?.result)); },
+    canReplayMemory() { return this.view.room.id === this.game.roomSession.echo.room && this.playtest.memoryHeard && !this.view.searching; },
     progress() {
       return (this.showList ? ' · ' + this.foundCount + '/' + this.view.listItems.length : '');
     },
@@ -137,10 +138,9 @@ export default {
       for (const item of view.listItems) {
         if (!item.found && !view.store.markFound(view.room.id, item)) return;
       }
-      if (view.room.resonance) this.playMemory();
-      else if (view.inventory.length > before) this.introduce();
+      if (view.inventory.length > before) this.introduce();
     },
-    /** The echo's conversation starts with the find itself; later it can be heard again. */
+    /** The ship's story about the winding key ends the second search; later it can be heard again. */
     playMemory() { this.view.store.playBeat(this.game.roomSession.lowerDeck.beats.echo, true); },
     introduce(key = this.playtest.objective) {
       const { example } = this.playtest;

@@ -193,6 +193,7 @@ import { markRaw } from 'vue';
 import lens from './resonance-lens.svg';
 import cellIcon from './arrival/cell-icon.webp';
 import serviceKey from './service-key.svg';
+import scatteredCards from './scattered-cards.svg';
 import AdventureBar from './AdventureBar.vue';
 import { devices } from './devices/devices.js';
 import ToolCase from './ToolCase.vue';
@@ -245,7 +246,7 @@ export default {
   data() {
     return {
       lang: encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, closeup: false, remarks: [],
@@ -389,8 +390,9 @@ export default {
     },
     heldItem() { return this.inventory.find(({ id }) => id === this.session.store.state.selected) ?? null; },
     location() { return this.session.store.state.save.location; },
-    memoryFound() { return this.session.store.found(fixture.echo.room).includes(fixture.echo.item); },
-    echoPending() { return Boolean(this.session.store.state.save.puzzle?.result) && !this.memoryFound; },
+    memoryHeard() { return this.save.story.heard.includes(fixture.lowerDeck.beats.echo); },
+    /** The Cabinet has changed and still waits for help. */
+    echoPending() { return this.facts.changed; },
     cue() {
       if (this.inVestibule) return this.arrivalUi[this.registered ? 'enter' : ['intro', 'search'].includes(this.arrival.phase) || this.cellInPicture ? 'search' : 'carry'];
       if (this.arrival?.phase === 'welcome') return this.arrivalUi.sound + ' · ' + this.arrivalUi.transmitter;

@@ -14,7 +14,7 @@ describe('integrated script reader', () => {
     const run = reader.events.filter(event => event.type === 'dialogue');
     const ids = run.map(event => event.lineId);
     expect(ids).toEqual(trace.events.filter(event => event.type === 'dialogue').map(event => event.lineId));
-    expect(ids.at(-1)).toBe(fixture.dialogue.refs.room.emptyMount);
+    expect(ids.at(-1)).toBe(fixture.dialogue.refs.room.last);
 
     const clue = fixture.rooms[fixture.goal.room].interactions[0].lineWithout;
     expect(run.filter(event => event.lineId === clue).map(event => event.repeated)).toEqual([false, true]);

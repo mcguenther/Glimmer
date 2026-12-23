@@ -51,7 +51,7 @@ async function followSteps(page, plan, lang = 'en') {
       for (let time = 0; time < (step.times ?? 1); time += 1) for (const id of step.items) await item(id).click();
     },
     async find(step) {
-      const room = Object.values(fixture.rooms).find(({ items, echoItem }) => [...items, echoItem].some(entry => entry?.id === step.item));
+      const room = Object.values(fixture.rooms).find(({ items, laterSearches = [] }) => [{ items }, ...laterSearches].some(search => search.items.some(({ id }) => id === step.item)));
       await clickItem(page, room.id, step.item);
     },
     inspect: step => spot(step).click(),

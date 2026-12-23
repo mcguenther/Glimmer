@@ -472,15 +472,78 @@
     "stillgrund.cabinet.echo-register": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
-        "de": "Als der Ton aus dem Kern kam, hat hier etwas mitgeschwungen. Dem Klang nach ein alter Aufziehschlüssel. Ich kann ihn nur gerade nicht finden. Schau doch einmal nach, wenn du magst."
+        "en": "When that note came from the Core, everything in here hummed along. The back compartments sprang open, and now half my card index is on the floor.",
+        "de": "Als der Ton aus dem Kern kam, hat hier alles mitgeschwungen. Die hinteren Fächer sind aufgesprungen, und jetzt liegt meine halbe Kartei auf dem Boden."
+      }
+    },
+    "stillgrund.cabinet.echo-pip-order": {
+      "speaker": "pip",
+      "text": {
+        "en": "So now you have a third filing system.",
+        "de": "Dann hast du jetzt ein drittes Ordnungssystem."
+      }
+    },
+    "stillgrund.cabinet.echo-register-order": {
+      "speaker": "register",
+      "text": {
+        "en": "Yes. By where things landed. Quite a few of them I have never catalogued.",
+        "de": "Ja. Nach dem Ort, an dem die Dinge gelandet sind. Darunter ist einiges, was ich noch nie erfasst habe."
+      }
+    },
+    "stillgrund.cabinet.echo-pip-monocle": {
+      "speaker": "pip",
+      "text": {
+        "en": "Wait, back compartments? I never looked for my monocle in there!",
+        "de": "Moment, hintere Fächer? Da habe ich mein Monokel noch gar nicht gesucht!"
+      }
+    },
+    "stillgrund.cabinet.echo-register-request": {
+      "speaker": "register",
+      "text": {
+        "en": "Then do help me pick things up. Something is still humming, too. An old winding key, by the sound of it.",
+        "de": "Dann helft mir doch beim Einsammeln. Irgendwo summt auch noch etwas. Dem Klang nach ein alter Aufziehschlüssel."
+      }
+    },
+    "stillgrund.cabinet.register-resonance-questions": {
+      "speaker": "register",
+      "text": {
+        "en": "Will you help me pick everything up?",
+        "de": "Hilfst du mir, die Sachen wieder einzusammeln?"
+      }
+    },
+    "stillgrund.cabinet.choice.compartments": {
+      "speaker": "visitor",
+      "text": {
+        "en": "What was in the back compartments?",
+        "de": "Was war denn in den hinteren Fächern?"
+      }
+    },
+    "stillgrund.cabinet.register-compartments": {
+      "speaker": "register",
+      "text": {
+        "en": "The label only says “File later”. It is my handwriting.",
+        "de": "Auf dem Schild steht nur: „Später einordnen“. Es ist meine Handschrift."
+      }
+    },
+    "stillgrund.cabinet.choice.help-collect": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Of course. What are you still missing?",
+        "de": "Klar. Was fehlt dir denn noch?"
+      }
+    },
+    "stillgrund.cabinet.register-help-collect": {
+      "speaker": "register",
+      "text": {
+        "en": "I have already started writing a list.",
+        "de": "Ich habe schon einmal angefangen, eine Liste zu schreiben."
       }
     },
     "stillgrund.cabinet.echo-register-found": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
-        "de": "Ah, da ist er. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
+        "en": "There, that was everything. And here is the winding key as well. Curious. It is a perfectly ordinary key, really.",
+        "de": "So, das war alles. Und da ist ja auch der Aufziehschlüssel. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
       }
     },
     "stillgrund.cabinet.echo-ship": {
@@ -502,6 +565,27 @@
       "text": {
         "en": "Placeholder",
         "de": "Den Namen mag ich immer noch. Nur die Lautstärke stelle ich seitdem etwas vorsichtiger ein."
+      }
+    },
+    "stillgrund.cabinet.pip-monocle-found": {
+      "speaker": "pip",
+      "text": {
+        "en": "My monocle! And I really did look everywhere. Everywhere except the back compartments.",
+        "de": "Mein Monokel! Ich habe es doch wirklich überall gesucht. Überall, nur nicht in den hinteren Fächern."
+      }
+    },
+    "stillgrund.cabinet.register-monocle-handover": {
+      "speaker": "register",
+      "text": {
+        "en": "Provenance: Pip. Then it does not belong in my collection. Here you are.",
+        "de": "Herkunft: Pip. Dann gehört es nicht in meine Sammlung. Hier, bitte."
+      }
+    },
+    "stillgrund.cabinet.pip-monocle-thanks": {
+      "speaker": "pip",
+      "text": {
+        "en": "Thanks! The brass ring still opens, too. A good mount always comes in handy.",
+        "de": "Danke! Der Messingring geht sogar noch auf. So eine Fassung kann man immer gebrauchen."
       }
     },
     "stillgrund.upper.pip-arrival": {
@@ -612,23 +696,30 @@
     "cabinet.echo-visit": {
       "room": "cabinet",
       "after": {
-        "sound": true,
-        "unfound": [
+        "opened": [
           "cabinet",
-          "music-box-key"
+          "stillgrund.cabinet.resonance"
+        ],
+        "unfinished": [
+          "cabinet",
+          "stillgrund.cabinet.resonance"
         ]
       },
       "blocks": true,
       "lines": [
-        "stillgrund.cabinet.echo-register"
+        "stillgrund.cabinet.echo-register",
+        "stillgrund.cabinet.echo-pip-order",
+        "stillgrund.cabinet.echo-register-order",
+        "stillgrund.cabinet.echo-pip-monocle",
+        "stillgrund.cabinet.echo-register-request"
       ]
     },
     "cabinet.echo-key": {
       "room": "cabinet",
       "after": {
-        "found": [
+        "finished": [
           "cabinet",
-          "music-box-key"
+          "stillgrund.cabinet.resonance"
         ]
       },
       "lines": [
@@ -636,6 +727,29 @@
         "stillgrund.cabinet.echo-ship",
         "stillgrund.cabinet.echo-pip",
         "stillgrund.cabinet.echo-ship-end"
+      ],
+      "then": "cabinet.monocle-return"
+    },
+    "cabinet.monocle-return": {
+      "room": "cabinet",
+      "after": {
+        "finished": [
+          "cabinet",
+          "stillgrund.cabinet.resonance"
+        ]
+      },
+      "lines": [
+        "stillgrund.cabinet.pip-monocle-found",
+        "stillgrund.cabinet.register-monocle-handover",
+        "stillgrund.cabinet.pip-monocle-thanks"
+      ],
+      "grants": [
+        {
+          "eventId": "cabinet.monocle-return",
+          "itemId": "monocle",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.register-monocle-handover"
+        }
       ]
     },
     "lift.first-inspection": {
@@ -867,6 +981,25 @@
           "id": "curiosity",
           "label": "stillgrund.cabinet.choice.curiosity",
           "response": "stillgrund.cabinet.register-curiosity"
+        }
+      ]
+    },
+    "cabinet.register-resonance-talk": {
+      "scene": "cabinet",
+      "speaker": "register",
+      "prompt": "stillgrund.cabinet.register-resonance-questions",
+      "choices": [
+        {
+          "id": "compartments",
+          "label": "stillgrund.cabinet.choice.compartments",
+          "response": "stillgrund.cabinet.register-compartments"
+        },
+        {
+          "id": "search",
+          "label": "stillgrund.cabinet.choice.help-collect",
+          "response": "stillgrund.cabinet.register-help-collect",
+          "closes": true,
+          "effect": "search"
         }
       ]
     },

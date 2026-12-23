@@ -48,8 +48,8 @@ The first human run always uses **Start fresh** with no inspector, solution labe
 | `carrying` | Visit cabinet, collect fork, visit core | Fork absent from the cabinet scene and present once in inventory. Console unused. |
 | `inserted` | From carrying, select fork and use console | One consumption, console lit, puzzle ready. Revisiting cannot issue another part. |
 | `partial` | Open tuning, change one slider to a known unsolved value, leave and return | Same target, changed slider, inserted part. Reload resumes. |
-| `echo` | Solve tuning through the game, then visit the cabinet | Persistent response, winding key active, fork still removed. Also exercise assistance in a separate run. |
-| `memory` | Collect the winding key | Key removed, memory available, no repeated reward after reload. |
+| `echo` | Solve tuning through the game, then visit the cabinet | Register asks for help, the second search is open, the finds of the first stay removed. Also exercise assistance in a separate run. |
+| `memory` | Complete the second search | Monocle received once, sign of change gone, memory available, no repeated reward after reload. |
 
 Add entries when their actions exist. If the owner drops tuning, remove its steps and derive the echo from insertion. Build checkpoints by replaying short action sequences through the same validated transitions as player input. Assert expected state before showing the scene. If setup is invalid, report revision, step and failed prerequisite and leave the previous run intact. Do not use the test helper's room index as an adventure checkpoint. A fresh launch may rebuild the scenario once. Reload must resume the current run instead of replaying its starting actions.
 

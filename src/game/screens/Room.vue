@@ -24,8 +24,10 @@
         class="glimmer-patch on pointer-events-none absolute" :style="boxStyle(it.patch)" />
       <!-- Painted light over the picture and its patches, supplied per room by an isolated session. -->
       <component v-if="light" :is="light" />
-      <div v-if="room.resonance && !isFound(room.resonance.id)" class="echo-light pointer-events-none absolute"
-        :style="boxStyle(room.resonance.bbox)" aria-hidden="true"></div>
+      <!-- A drawn sign that the room has changed since its last search, supplied by an isolated session. -->
+      <Transition name="glimmer-fade">
+        <img v-if="changeSign" :src="changeSign" alt="" draggable="false" class="room-change pointer-events-none absolute inset-0 h-full w-full" />
+      </Transition>
       <!-- Painted states of the devices: a cover slides open, a hatch gives way to what is behind it. -->
       <template v-for="{ id, covered, closed, open } in devices" :key="'d-' + id">
         <div v-if="closed" class="glimmer-cover pointer-events-none absolute overflow-hidden" :class="{ 'glimmer-shutter': covered }" :style="boxStyle(closed.box)">
@@ -257,6 +259,7 @@ export default {
     lockedAreas() { return this.availableSpots.filter(spot => spot.unlocks); },
     availableSpots() { return openInteractions(this.room, this.used); },
     light() { return this.game.roomSession?.lights?.[this.room.id] ?? null; },
+    changeSign() { return this.game.roomSession?.signs?.[this.room.change] ?? null; },
     /** Used spots that need a drawn light; a room with painted light shows its own. */
     litSpots() { return this.light ? [] : (this.room.interactions ?? []).filter((i) => this.used.includes(i.id)); },
     roomName() { return this.game.roomName(this.room.id); },
@@ -424,10 +427,7 @@ export default {
       }
       if (this.hint?.key === `item:${id}`) this.hint = null;
       if (this.selectedItem === id) this.selectedItem = null;
-      if (id === this.room.resonance?.id) {
-        this.showToast('', 0);
-        this.$refs.tools.playMemory();
-      } else this.showToast(this.game.ui('game.foundToast'));
+      this.showToast(this.game.ui('game.foundToast'));
       if (Math.random() < 0.5) this.bark = this.game.pick(this.game.text.helper?.found);
       this.checkComplete();
     },

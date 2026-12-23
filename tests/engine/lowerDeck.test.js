@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
+import { roomForVisit } from '../../src/engine/roomVisit.js';
+import { objectiveOf } from '../../tools/playtest-p1/objective.js';
 import { checkpoint, exampleRun, finishBeat, restore, snapshot } from '../../tools/playtest-p1/runs.js';
 
 const { fixture } = loadFixture();
-const { goal, echo, lowerDeck, tuning } = fixture;
+const { goal, echo, lowerDeck, recipe, transfer, circuit, tuning } = fixture;
 const [grille, panel] = lowerDeck.lift.fixtures;
+const [resonance] = fixture.rooms[echo.room].laterSearches;
 const resume = store => restore(fixture, 'rev', snapshot(store, 'rev', 'de')).store;
 const carried = store => store.state.save.inventory.map(({ id }) => id);
 const { early, lend } = lowerDeck.beats;
@@ -33,6 +36,19 @@ class Player {
     for (const item of this.store.rooms[room].items) expect(this.store.markFound(room, item)).toBe(true);
     this.hear(...beats);
   }
+  /** The second search, on request like the first. A reload after each find must not lose or repeat one. */
+  tidy() {
+    expect(this.store.search()).toBe(true);
+    for (const item of resonance.items) {
+      expect(carried(this.store)).not.toContain('monocle');
+      expect(this.store.markFound(echo.room, item)).toBe(true);
+      this.store = resume(this.store);
+      expect(this.store.markFound(echo.room, item)).toBe(false);
+    }
+    this.hear('cabinet.echo-key', 'cabinet.monocle-return');
+    expect(carried(this.store)).toContain('monocle');
+  }
+  objective() { return objectiveOf(fixture, this.store.state); }
   use(spot, item, ...beats) { expect(this.store.useFixture(spot.id, item)).toBe(true); this.hear(...beats); }
 }
 
@@ -54,7 +70,7 @@ const parts = {
   },
   tune(player) {
     if (!carried(player.store).includes(goal.needs)) {
-      player.enter(echo.room, 'cabinet.return');
+      player.enter(echo.room, ...(heard(player.store, 'cabinet.return') ? [] : ['cabinet.return']));
       expect(player.store.playBeat(lend)).toBe(true);
       player.hear(lend);
       expect(carried(player.store)).toContain(goal.needs);
@@ -84,21 +100,81 @@ describe('the lower deck', () => {
     for (const part of order) parts[part](player);
     expect(carried(player.store)).toEqual([grille.needs]);
     expect(player.store.state.save.consumed.map(({ id }) => id).sort()).toEqual([goal.needs, panel.needs].sort());
-    // The echo is optional: the upper deck is open without it.
-    expect(player.store.found(echo.room)).not.toContain(echo.item);
+    // The upper deck is open before the second search.
+    expect(player.objective()).toBe('cabinetChanged');
     expect(player.store.takeLift()).toBe(true);
     player.hear('upper.arrival');
     expect(player.store.takeLift()).toBe(true);
     player.enter(echo.room, 'cabinet.echo-visit');
-    expect(player.store.markFound(echo.room, { id: echo.item })).toBe(true);
-    player.hear('cabinet.echo-key');
+    expect(player.objective()).toBe('resonanceTalk');
+    player.tidy();
     player.leave();
     player.enter(echo.room, ...(heard(player.store, 'cabinet.return') ? [] : ['cabinet.return']));
     player.leave();
     player.enter(goal.room, 'core.return-tuned');
     player.leave();
     player.enter(goal.room);
-    expect(carried(player.store)).toEqual([grille.needs]);
+    expect(carried(player.store)).toEqual([grille.needs, 'monocle']);
+  });
+
+  it('has no dead end when the upper deck comes first, and needs the second search for the lens', () => {
+    const player = new Player();
+    parts.borrow(player);
+    parts.lift(player);
+    expect(player.store.takeLift()).toBe(true);
+    player.hear('upper.arrival');
+    player.enter(transfer.source);
+    player.search(transfer.source);
+    player.leave();
+    player.enter(transfer.room);
+    expect(player.store.useInteraction(transfer.room, { id: transfer.interaction }, transfer.needs)).toBe(true);
+    expect(player.store.markFound(transfer.room, { id: transfer.target })).toBe(true);
+    player.leave();
+    player.enter(circuit.room);
+    player.search(circuit.room);
+    expect(player.store.combine(...recipe.inputs)).toBe(false);
+    expect(player.objective()).toBe('missingRingSound');
+    player.leave();
+    expect(player.store.takeLift()).toBe(true);
+    // Without the sound nothing has changed in the Cabinet.
+    player.enter(echo.room, 'cabinet.return');
+    expect(player.store.search()).toBe(false);
+    expect(player.store.markFound(echo.room, resonance.items[0])).toBe(false);
+    player.leave();
+    parts.clear(player);
+    parts.tune(player);
+    expect(player.store.takeLift()).toBe(true);
+    expect(player.objective()).toBe('missingRing');
+    expect(player.store.takeLift()).toBe(true);
+    player.enter(echo.room, 'cabinet.echo-visit');
+    player.tidy();
+    player.leave();
+    expect(player.store.takeLift()).toBe(true);
+    expect(player.objective()).toBe('transferDone');
+    expect(player.store.combine(...recipe.inputs)).toBe(true);
+    player.store = resume(player.store);
+    player.enter(circuit.room);
+    expect(player.store.useInteraction(circuit.room, { id: circuit.interaction }, circuit.needs)).toBe(true);
+    expect(player.store.wire('assist')).toBe(true);
+    expect(resume(player.store).state.save.circuit.result).toBe('assisted');
+  });
+
+  it('keeps the second search after leaving midway and never lists an earlier find', () => {
+    const store = checkpoint(fixture, 'echo');
+    // The test entry opens where Register asks for help. Nothing is searched while they speak.
+    expect(store.state.save.story.playing).toEqual({ id: 'cabinet.echo-visit', line: 0 });
+    expect(store.search()).toBe(false);
+    finishBeat(store);
+    expect(store.search()).toBe(true);
+    expect(store.markFound(echo.room, resonance.items[0])).toBe(true);
+    for (const item of store.rooms[echo.room].items) expect(store.markFound(echo.room, item)).toBe(false);
+    expect(store.leave()).toBe(true);
+    const next = resume(store);
+    expect(next.visit(echo.room)).toBe(true);
+    // No welcome and no return line in the middle of the search. It simply continues.
+    expect(beat(next)).toBeNull();
+    expect(next.state.save.searching).toBe(true);
+    expect(roomForVisit(next.rooms[echo.room], next.state.save).targets).toEqual(resonance.items);
   });
 
   it('lends each item once, exactly when its line is over', () => {
@@ -142,6 +218,41 @@ describe('the lower deck', () => {
     expect(carried(player.store).sort()).toEqual([grille.needs, goal.needs].sort());
   });
 
+  it('keeps the run when the page is reloaded while the memory is heard again', () => {
+    const { lines } = fixture.lowerDeck.events[fixture.lowerDeck.beats.echo];
+    for (const step of ['memory', 'workshop']) {
+      let store = checkpoint(fixture, step);
+      if (step === 'workshop') {
+        expect(store.combine(...fixture.recipe.inputs)).toBe(true);
+        while (store.state.save.location) store.leave();
+        store.takeLift();
+        store.visit(echo.room);
+        finishBeat(store);
+      }
+      const before = carried(store);
+      expect(store.playBeat(fixture.lowerDeck.beats.echo, true)).toBe(true);
+      for (const line of lines.keys()) {
+        store = resume(store);
+        expect(store.state.save.story.playing).toEqual({ id: fixture.lowerDeck.beats.echo, line });
+        store.advanceBeat(fixture.lowerDeck.beats.echo, line);
+      }
+      expect(store.state.save.story.playing).toBeNull();
+      expect(carried(resume(store))).toEqual(before);
+    }
+  });
+
+  it('keeps the second search out of speaker examples, which have no story beats', () => {
+    const store = exampleRun(fixture, 'core');
+    if (store.state.save.location !== goal.room) store.visit(goal.room);
+    store.select(goal.needs);
+    expect(store.useInteraction(goal.room, { id: goal.interaction }, goal.needs)).toBe(true);
+    expect(store.tune('assist') && store.acknowledgeTuning()).toBe(true);
+    store.leave();
+    expect(store.visit(echo.room)).toBe(true);
+    expect(store.search()).toBe(false);
+    expect(resume(store).state.save.story.quiet).toBe(true);
+  });
+
   it('keeps every item after a wrong use and needs no inspection first', () => {
     const store = checkpoint(fixture, 'lift');
     const before = store.state.save;
@@ -171,13 +282,13 @@ describe('the lower deck', () => {
     reject(data => data.save.story.heard.push(lend));
     reject(data => { data.save.story.playing = { id: 'lift.unlock-lift', line: 0 }; });
     reject(data => { data.save.inventory.push({ room: echo.room, id: 'monocle' }); });
+    reject(data => data.save.story.heard.push('cabinet.echo-visit'));
+    reject(data => data.save.story.heard.push('cabinet.monocle-return'));
   });
 
-  it('offers the monocle only in the labelled test entry', () => {
-    for (const step of ['carrying', 'lift', 'upper', 'short']) expect(carried(checkpoint(fixture, step))).not.toContain('monocle');
-    const prepared = checkpoint(fixture, 'workshop');
-    expect(prepared.prepared).toBe(true);
-    expect(carried(resume(prepared))).toContain('monocle');
+  it('hands over the monocle only for the second search', () => {
+    for (const step of ['carrying', 'lift', 'upper', 'short', 'echo']) expect(carried(checkpoint(fixture, step))).not.toContain('monocle');
+    for (const step of ['memory', 'workshop']) expect(carried(resume(checkpoint(fixture, step)))).toContain('monocle');
   });
 
   it('welcomes the player again after turning back from a room without pictures', () => {

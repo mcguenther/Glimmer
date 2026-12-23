@@ -58,8 +58,8 @@ export function createReader(fixture, trace) {
     spoken.add(line.id);
     return { ...event, line, text, repeated };
   });
-  // The lens needs a find that the preview does not have yet, so a complete run ends at its empty mount.
-  const last = dialogue.refs.room.emptyMount;
+  // A complete run ends with the reply to the repaired sender.
+  const last = dialogue.refs.room.last;
   const first = events.find(event => event.type === 'dialogue');
   if (events[0]?.action !== 'start' || !first || events.at(-1)?.lineId !== last) {
     throw new Error(`${traceSource}: expected a fresh run ending with "${last}"`);

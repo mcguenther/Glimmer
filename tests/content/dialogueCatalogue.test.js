@@ -38,7 +38,7 @@ function atJsonPointer(location) {
 
 describe('P5.2 shared dialogue catalogue', () => {
   it('covers the effective spoken and character-attributed lines in both languages', () => {
-    expect(Object.keys(lines)).toHaveLength(278);
+    expect(Object.keys(lines)).toHaveLength(302);
     expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(55);
     for (const line of Object.values(lines)) {
       expect(lines[line.id]).toBe(line);
@@ -64,7 +64,8 @@ describe('P5.2 shared dialogue catalogue', () => {
   it('indexes each handover by event and binds it to its line, giver and inventory item', () => {
     const { examples, handovers } = fixture.dialogue;
     expect(Object.keys(handovers).sort()).toEqual([
-      'arboretum.bloom-loan', 'cabinet.fork-loan', 'cabinet.fork-loan-later', 'cabinet.lodestone-loan', 'cabinet.lodestone-loan-early']);
+      'arboretum.bloom-loan', 'cabinet.fork-loan', 'cabinet.fork-loan-later', 'cabinet.lodestone-loan', 'cabinet.lodestone-loan-early',
+      'cabinet.monocle-return']);
     const reply = examples['ranke-handover'].nodes.bloom.choices[0].response;
     expect(reply.handoverId).toBe('arboretum.bloom-loan');
     for (const [eventId, lineId, speaker, itemId, searchRequired, room] of [
@@ -73,13 +74,15 @@ describe('P5.2 shared dialogue catalogue', () => {
       ['cabinet.fork-loan-later', 'stillgrund.cabinet.register-fork-lent', 'register', 'tuning-fork', true, 'cabinet'],
       ['cabinet.lodestone-loan', 'stillgrund.cabinet.register-loans', 'register', 'lodestone', true, 'cabinet'],
       ['cabinet.lodestone-loan-early', 'stillgrund.cabinet.register-magnet-loan', 'register', 'lodestone', true, 'cabinet'],
+      ['cabinet.monocle-return', 'stillgrund.cabinet.register-monocle-handover', 'register', 'monocle', true, 'cabinet'],
     ]) {
       const handover = handovers[eventId];
       expect(handover).toMatchObject({ eventId, afterLineId: lineId, sourceSpeakerId: speaker, itemId, room, searchRequired });
       expect(atJsonPointer(handover.source)).toMatchObject({ eventId, sourceSpeakerId: speaker, itemId });
       expect(lines[lineId].speaker).toBe(speaker);
       expect(lines[lineId].triggers).toContainEqual({ ...handover, event: 'dialogue-handover' });
-      expect(fixture.rooms[room].items).toContainEqual(expect.objectContaining({ id: itemId, inventory: true }));
+      const { items, laterSearches = [] } = fixture.rooms[room];
+      expect([...items, ...laterSearches.flatMap(search => search.items)]).toContainEqual(expect.objectContaining({ id: itemId, inventory: true }));
     }
   });
 
@@ -101,8 +104,11 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(ask).toMatchObject({ effect: 'lend', next: null });
     expect(lines[ask.labelId].text.de).toMatch(/Stimmgabel/);
     const { cabinet } = fixture.rooms;
-    expect(cabinet.hidden.map(({ id }) => id)).toEqual(['monocle']);
     expect(cabinet.items.map(({ id }) => id)).not.toContain('monocle');
+    // The monocle belongs to the second search, which has targets of its own.
+    const [{ items: later }] = cabinet.laterSearches;
+    expect(later.filter(item => item.inventory).map(({ id }) => id)).toEqual(['monocle']);
+    expect(later.filter(({ id }) => cabinet.items.some(item => item.id === id))).toEqual([]);
     expect(cabinet.items.filter(item => item.inventory).map(({ id }) => id)).toEqual(['tuning-fork', 'lodestone']);
   });
 

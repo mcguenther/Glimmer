@@ -23,16 +23,15 @@ The answers of Pip and Register to the tuning fork and the lodestone are script 
 [lowerDeck.json](../tools/playtest-p1/lowerDeck.json). While the service key still lies behind the grille, Pip answers to
 the lodestone with a clue instead.
 
-The remarks about the monocle and the resonance lens can only be tried from the labelled workshop entry until the
-monocle can be found ([#42](https://github.com/mcguenther/Glimmer/issues/42)). `tuning-fork` + `monocle` and
-`tuning-fork` + `resonance-lens` have no remark of their own yet and get a varied one.
+`tuning-fork` never meets `monocle` or `resonance-lens`: it is used up for the sound, and only the sound brings the
+monocle to light. `lift-service-key` never meets the items of the upper deck, because it is used up at the lift.
 
 ## Waiting for items or figures
 
 Approved German lines that the preview cannot use yet. Move a line to `reactions.json`, with its English version, when
 its item or figure arrives. Then remove it here. `watering-can` as an inventory item and Flick come with
 [#29](https://github.com/mcguenther/Glimmer/issues/29), Schwelle in the corridor with
-[#18](https://github.com/mcguenther/Glimmer/issues/18).
+Act II ([#18](https://github.com/mcguenther/Glimmer/issues/18)), which is parked.
 
 ### Pip: pairs in the case
 
@@ -44,8 +43,6 @@ its item or figure arrives. Then remove it here. `watering-can` as an inventory 
 | `watering-can` + `lantern-bloom` | Die hat heute schon getrunken. Wenn sie noch heller wird, brauche ich eine Sonnenbrille. Mit nur einem Glas. |
 | `watering-can` + `focusing-prism` | Mit Wasser und Sonne gäbe das einen Regenbogen. Moment, wir haben ja schon einen. Dann sparen wir uns das Wasser. |
 | `watering-can` + `resonance-lens` | Die Linse ist frisch zusammengebaut, nicht frisch gepflanzt. Wachsen wird sie davon nicht. |
-
-`lift-service-key` never meets the items of the upper deck, because it is used up at the lift.
 
 ### Figures
 
