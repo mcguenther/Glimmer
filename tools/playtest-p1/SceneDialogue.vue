@@ -86,7 +86,7 @@ export default {
     guest() { return this.playtest.guestOf(this.line.speaker); },
     /** The words are running: every line reveals or speaks word by word. */
     talking() { return !this.choosing && !this.paused && (Boolean(this.voiced) || this.active < this.cues.length - 1); },
-    voice() { return { speaker: this.line.speaker, talking: this.talking }; },
+    voice() { return { speaker: this.line.speaker, talking: this.talking, lineId: this.line.lineId }; },
     guestState() { return { talking: this.talking, whisper: this.playtest.quietVoice }; },
     /** What the box below the card shows. */
     panel() { return this.choosing ? 'choices' : this.chosen && 'reply'; },

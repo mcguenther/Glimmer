@@ -109,7 +109,7 @@ export function storyTalkOf({ goal, echo, garden, circuit, dialogue: { conversat
   else if (facts.location === echo.room && facts.forkToAsk) id = 'cabinet.register-lend-talk';
   else if (facts.location === echo.room && facts.listClosed) id = 'cabinet.register-talk';
   else if (facts.location === echo.room && facts.changed) id = 'cabinet.register-resonance-talk';
-  else if (facts.location === garden.room && !facts.watered) id = 'arboretum.ranke-talk';
+  else if (facts.location === garden.room && facts.searchDone(garden.room) && !facts.watered) id = 'arboretum.ranke-talk';
   else if (facts.location === circuit.room && facts.confessed && !facts.consent) id = 'workshop.ready-to-send-talk';
   if (!id) return null;
   const known = { ...facts, liftInspected: facts.liftInspected && !facts.liftReady };
