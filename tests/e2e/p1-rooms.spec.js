@@ -153,7 +153,7 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
   await takeItem(page, 'monocle');
   await page.getByRole('button', { name: 'Flick: Show Monocle' }).click();
   await says(page, fixture.dialogue.refs.shown.flick.monocle[0]);
-  await expect(page.locator('.case-count')).toHaveText('4');
+  await expect(page.locator('.case-count')).toHaveText('6');
   for (const { id } of fixture.rooms.workshop.items) await clickItem(page, id);
   await finishStory(page, 'workshop.bench-cleared');
   await expect(page.locator('.talk-place')).toBeVisible();
@@ -166,11 +166,11 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
     await page.locator('.lens-socket').click();
     await says(page, fixture.dialogue.refs.mismatch[`${item}:lens-socket`] ?? story.wrongMount);
   }
-  await expect(page.locator('.case-count')).toHaveText('4');
+  await expect(page.locator('.case-count')).toHaveText('6');
   await toolCase(page).click();
   await assembleLens(page, true); // Monocle first: the reverse of the recipe order.
   await page.locator('.lens-socket').click();
-  await expect(page.locator('.case-count')).toHaveText('2');
+  await expect(page.locator('.case-count')).toHaveText('4');
   await finishStory(page, 'workshop.install-lens');
   await page.locator('.lens-socket').click();
   const tiles = page.locator('.circuit-board button');

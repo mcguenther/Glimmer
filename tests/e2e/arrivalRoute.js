@@ -21,8 +21,8 @@ export async function finishArrivalLines(page, stage, input = 'click') {
   }
 }
 
-/** Hear a story beat of the lower deck to its end, including the items it hands over. */
-export async function finishStory(page, event, input = 'click') {
+/** Hear a story beat of the lower deck to its end, including the items it hands over. A `replay` hands over nothing. */
+export async function finishStory(page, event, input = 'click', replay = false) {
   const { lines, grants = [], interludes = {} } = fixture.lowerDeck.events[event];
   for (const id of lines) {
     if (interludes[id] === 'signal') {
@@ -41,9 +41,14 @@ export async function finishStory(page, event, input = 'click') {
     await expect(card).toBeVisible();
     await card[input]();
     await expect(card).toHaveCount(0);
-    const count = grants.filter(({ afterLineId }) => afterLineId === id).length;
-    for (let flight = 0; flight < count; flight++) await confirmHandover(page.locator('.handover-flight[data-kind="dialogue"]'), input);
-    if (count) await expect(page.locator('.handover-flight')).toHaveCount(0);
+    if (replay) continue;
+    const given = grants.filter(({ afterLineId }) => afterLineId === id);
+    for (const [index, { itemId }] of given.entries()) {
+      // A tap right after the one for the item before counts as a double tap and is ignored.
+      if (index) await page.waitForTimeout(600);
+      await confirmHandover(page.locator(`.handover-flight[data-kind="dialogue"][data-item="${itemId}"]`), input);
+    }
+    if (given.length) await expect(page.locator('.handover-flight')).toHaveCount(0);
   }
 }
 

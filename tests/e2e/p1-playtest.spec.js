@@ -164,7 +164,7 @@ test('the changed Cabinet keeps its second search through travel and reload and 
   await expect(page.locator('.room-change')).toHaveCount(0);
   const carried = await page.locator('.case-count').textContent();
   await page.locator('.memory-replay').click();
-  await finishStory(page, 'cabinet.echo-key');
+  await finishStory(page, 'cabinet.echo-key', 'click', true);
   await expect(page.locator('.scene-dialogue')).toHaveCount(0); // The memory alone, without a second handover.
   await expect(page.locator('.case-count')).toHaveText(carried);
   await leave(page);
