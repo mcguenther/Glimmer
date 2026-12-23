@@ -107,6 +107,14 @@ test('held digits, key repeats and double clicks on replies take one action each
   await expect(speech(page)).toHaveText(host.choices[2].response.en);
   await untilReplies(page);
   await expectReplies(page, labels(host, 'en', [2]), 'en', dialogues.door.farewell.en);
+  // A tablet can count a tap away from the reply as the second of a double tap. It still skips the answer.
+  await replies(page).first().click();
+  await expect(speech(page)).toHaveText(host.choices[0].response.en);
+  const card = await bubble(page).boundingBox();
+  await page.mouse.move(card.x + card.width / 2, card.y + card.height / 2);
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.up({ clickCount: 2 });
+  await expect(speech(page)).not.toHaveText(host.choices[0].response.en);
 });
 
 test('a click, tap or Enter skips one line at a time and never chooses a reply', async ({ page }) => {

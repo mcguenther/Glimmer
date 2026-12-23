@@ -37,6 +37,9 @@ import { speakLine } from '../../src/game/speech.js';
 import { dialogueUi } from './dialogues.js';
 import GuestFigure from './figures/GuestFigure.vue';
 
+/** How far apart, in CSS px, the two clicks of a double click can be and still mean the same spot. */
+const SAME_SPOT = 40;
+
 /**
  * In-scene conversation: the latest counterpart line in the shared speech card, which reveals word by
  * word like every other spoken line, and the remaining replies in a list directly below it. Once a line
@@ -221,10 +224,21 @@ export default {
       this.saveProgress(this.state, handover);
       this.focusReplies();
     },
+    /**
+     * Whether a click is the second one of a double click; ask once for every click. Android tablets count
+     * taps up to 100 px apart as one double tap, so it also has to land where the click before it did.
+     */
+    repeats(event) {
+      // Keys press a button without a position.
+      if (!event?.detail) return false;
+      const last = this.clickedAt;
+      this.clickedAt = { x: event.clientX, y: event.clientY };
+      return event.detail > 1 && (!last || Math.hypot(event.clientX - last.x, event.clientY - last.y) <= SAME_SPOT);
+    },
     /** A click or tap on the conversation ends the line on screen; one line per click. */
     skip(event) {
       // The second click of a double click on a reply leaves its answer alone.
-      const afterPick = this.pickClicked && event?.detail > 1;
+      const afterPick = this.repeats(event) && this.pickClicked;
       this.pickClicked = false;
       if (this.paused || this.choosing || afterPick) return;
       this.lineDone();
@@ -262,7 +276,7 @@ export default {
     },
     /** One reply per press: replies vanish while the answer is spoken, so repeats find nothing. */
     pick(position, event) {
-      if (this.paused || !this.choosing || event?.detail > 1) return;
+      if (this.repeats(event) || this.paused || !this.choosing) return;
       // A click that was pressed before the replies appeared (one that skipped the line) chooses none.
       if (event?.detail > 0 && this.downs === this.downsAtChoices) return;
       const entry = this.offered[position];

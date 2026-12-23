@@ -137,7 +137,9 @@ export default {
     returnFocus() {
       this.clearComment();
       this.opened = false;
-      this.$refs.opener?.focus();
+      // The close event only arrives with the next frame. By then the focus may have moved on; leave it there.
+      const active = document.activeElement;
+      if (active === document.body || this.$refs.dialog.contains(active)) this.$refs.opener?.focus();
     },
     release() {
       this.$emit('select', null);
