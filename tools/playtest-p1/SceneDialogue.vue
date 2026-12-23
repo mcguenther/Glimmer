@@ -313,7 +313,7 @@ export default {
 }
 .dialogue-frame { --card: min(42em, 95cqw); font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); }
 .reply-panel { width: var(--card); }
-.speaker-row { position: relative; display: flex; flex: 0 1 auto; width: var(--card); min-height: 5.5em; }
+.speaker-row { position: relative; display: flex; flex: 0 1 auto; width: var(--card); }
 .speech-card { flex: 1; }
 /* The figures show who speaks, so the card has no symbol. It points left to a guest or up to the figure in the scene. */
 .speech-card :deep(.speaker-symbol) { display: none; }
