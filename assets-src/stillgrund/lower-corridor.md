@@ -69,6 +69,16 @@ Together with the six drafts and the test edit that makes nine calls.
 | `core-door-open.webp`: Core door open | 1172, 179 – 1445, 725 | 10.0 / 28 |
 | `lift-open.webp`: lift gate open | 696, 219 – 849, 479 | 10.1 / 35 |
 
+**The preview ships an enlarged copy** ([#86](https://github.com/mcguenther/Glimmer/issues/86), 2026-12-23):
+`lower.webp` is 3650×2054, because of the camera close-up on the ship, and both overlays are larger by the same factor,
+WebP quality 86. Positions stay in pixels of the original. The overlays at their original size are in git history
+(commit `8a51657`); enlarge from those or from a new cut, never from the shipped files, and copy `lower-corridor.webp`
+to `lower.webp`:
+
+```
+uv run tools/images/upscale.py assets-src/stillgrund/lower-corridor.png --apply plksr --width 3650 --out <folder> --patch <original-size>/core-door-open.webp@1172,179 --patch <original-size>/lift-open.webp@696,219
+```
+
 The steps and tools are in [codex.md](../../tools/images/codex.md). The door edit came back as 1671×941 and was scaled.
 It also lit the floor in front of the doorway; the cut leaves that out.
 

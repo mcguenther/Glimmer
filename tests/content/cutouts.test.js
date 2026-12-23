@@ -24,9 +24,11 @@ describe.each(rooms)('cut-outs in %s', (_, dir) => {
   it('fit their item box, show one object on transparency and fly only what the patch hides', async () => {
     const { items } = JSON.parse(fs.readFileSync(path.join(dir, 'room.json'), 'utf8'));
     const problems = [];
-    for (const { id, bbox: [x0, y0, x1, y1], patch: [px0, py0] } of items) {
+    for (const { id, bbox: [x0, y0, x1, y1], patch: [px0, py0, px1, py1] } of items) {
       const file = (name) => path.join(dir, 'items', id, name);
-      const [sprite, patch, icon] = await Promise.all(['sprite.webp', 'patch.webp', 'icon.webp'].map((n) => rgba(file(n))));
+      const [sprite, icon] = await Promise.all(['sprite.webp', 'icon.webp'].map((n) => rgba(file(n))));
+      // The patch may be enlarged with its painting: look at it in the pixels of room.json.
+      const patch = await rgba(await sharp(file('patch.webp')).resize(px1 - px0 + 1, py1 - py0 + 1, { fit: 'fill' }).png().toBuffer());
       if (sprite.width !== x1 - x0 + 1 || sprite.height !== y1 - y0 + 1) problems.push(`${id}: sprite is not the size of its box`);
       if (Math.max(icon.width, icon.height) > 256) problems.push(`${id}: icon is larger than 256 px`);
 

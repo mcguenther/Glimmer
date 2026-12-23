@@ -5,9 +5,10 @@
 //
 // node tools/images/light_layers.mjs shade <original> <repainted> <new.webp> <settings.json> [shade-below.webp]
 //   What became darker, for mix-blend-mode: multiply. The original keeps its size, details and removable items.
-//   { "keep": [x0, x1], "drift": [[x, dx, dy], ...], "items": [[x0, y0, x1, y1], ...] }
+//   { "keep": [x0, x1], "drift": [[x, dx, dy], ...], "items": [[x0, y0, x1, y1], ...], "reach": 14 }
 //   keep: left of x0 nothing changes, from x1 on everything counts. drift: how far the copy has slipped at some x.
-//   items: boxes of removable items, whose own shape must not be left behind in the light.
+//   items: boxes of removable items or closed windows, whose own shape must not be left behind in the light.
+//   reach: how far (px of a 1376 wide copy) the light around them is spread into them. Raise it for large boxes.
 //   shade-below: a layer that always lies under the new one. Its shade is not counted twice.
 // node tools/images/light_layers.mjs cover <original> <repainted> <new.webp> <settings.json>
 //   A piece of the copy with soft edges, for light that brightens: a multiplied dark original only shows its noise.
@@ -42,7 +43,7 @@ if (mode === 'cover') {
   process.exit();
 }
 
-const { keep, drift = [[0, 0, 0]], items = [] } = settings;
+const { keep, drift = [[0, 0, 0]], items = [], reach = 14 } = settings;
 const W = 1376, H = Math.round(full.height * W / full.width), scale = W / full.width;
 
 const pixels = async file => Float32Array.from(await sharp(file).resize(W, H, { fit: 'fill' }).removeAlpha().raw().toBuffer());
@@ -99,8 +100,8 @@ if (items.length) {
     const [x0, y0, x1, y1] = box.map(value => value * scale);
     for (let y = Math.floor(y0); y <= y1; y++) for (let x = Math.floor(x0); x <= x1; x++) if (x >= 0 && y >= 0 && x < W && y < H) inside[y * W + x] = 1;
   }
-  const outside = blur(inside.map(value => 1 - value), 14, 1);
-  const spread = blur(light.map((value, i) => value * (1 - inside[Math.floor(i / 3)])), 14);
+  const outside = blur(inside.map(value => 1 - value), reach, 1);
+  const spread = blur(light.map((value, i) => value * (1 - inside[Math.floor(i / 3)])), reach);
   const edge = blur(inside, 3, 1);
   for (let i = 0; i < light.length; i++) {
     const p = Math.floor(i / 3);
