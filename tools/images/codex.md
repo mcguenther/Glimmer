@@ -75,6 +75,9 @@ Deck keeps its sharp original and lays only the light over it
   below it, so items that can be collected there need their own patch from a second edit.
 - Check the alignment first. The dark edit had slipped by up to 6 px towards the right edge, the lit one by at most 2.
 - Put the soft edge where both pictures are similar, not across a bright object.
+- Something painted over a darkened area, such as the deck's closed shutters, needs a painting for each light, and the
+  shade over it must come from its surroundings (`items` with a larger `reach`), or it inherits the shape of what it covers
+  ([observation-deck.md](../../assets-src/stillgrund/observation-deck.md#shutters)).
 
 ## Size: measure, then enlarge
 

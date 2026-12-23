@@ -5,13 +5,11 @@
     <img :src="images.litLantern" :alt="lit ? view.game.itemName(spot.needs) : ''" class="lantern" :style="view.boxStyle(boxes.lit)" draggable="false" />
     <img :src="images.prismGone" alt="" class="prism-gone" :class="{ on: lit && view.isFound(spot.unlocks) }"
       :style="view.boxStyle(boxes.prismGone)" draggable="false" />
-    <!-- The ship keeps the rear windows shut until its greeting. Telescopes in front of them stay visible. -->
-    <svg class="shutters" :class="{ open }" viewBox="0 0 1376 768" preserveAspectRatio="none" aria-hidden="true">
-      <template v-for="(pane, i) in shutters" :key="i">
-        <clipPath :id="uid + i"><path :d="pane.glass" clip-rule="evenodd" /></clipPath>
-        <g :clip-path="`url(#${uid}${i})`"><g class="blind"><path v-for="(slat, n) in pane.slats" :key="n" :d="slat" :fill="n % 2 ? '#3b3038' : '#473a40'" /></g></g>
-      </template>
-    </svg>
+    <!-- The ship keeps the rear windows shut until its greeting. The painted shutters roll up behind the telescopes. -->
+    <div class="shutters" :class="{ open }" :style="[view.boxStyle(boxes.shutters), shutterMask]" aria-hidden="true">
+      <img :src="images.shutters" alt="" draggable="false" />
+      <img :src="images.shuttersLit" alt="" class="shutters-lit" draggable="false" />
+    </div>
     <img :src="images.darkness" alt="" class="shade darkness" :style="torch && { maskImage: hole, WebkitMaskImage: hole }" draggable="false" />
     <template v-if="!lit">
       <!-- Overlay at most doubles the light and never burns out, so two of them add up. -->
@@ -25,38 +23,31 @@
 </template>
 
 <script>
-import { useId } from 'vue';
 import lampOff from './deck/lamp-off.webp?url';
 import darkness from './deck/dark.webp?url';
 import litLantern from './deck/lit.webp?url';
 import prismGone from './deck/prism-gone.webp?url';
+import shutters from './deck/shutters.webp?url';
+import shuttersLit from './deck/shutters-lit.webp?url';
+import shutterShape from './deck/shutters-mask.webp?url';
 
-const images = { lampOff, darkness, litLantern, prismGone };
+const images = { lampOff, darkness, litLantern, prismGone, shutters, shuttersLit };
+/** Where the shutters may be seen: the window openings, without the telescopes and the globe in front of them. */
+const shutterMask = { maskImage: `url(${shutterShape})`, WebkitMaskImage: `url(${shutterShape})` };
 
-// Pixels of the original scene. The layers and their boxes come from tools/images/light_layers.mjs.
-const boxes = { lit: [1769.6, 0, 2751, 1535], prismGone: [2128.8, 890.1, 2270.5, 1028.5] };
+// Pixels of the original scene. The layers and their boxes come from tools/images/light_layers.mjs, the shutters from
+// assets-src/stillgrund/observation-deck/shutters.py.
+const boxes = { lit: [1769.6, 0, 2751, 1535], prismGone: [2128.8, 890.1, 2270.5, 1028.5], shutters: [1720, 214, 2751, 793] };
 const darkBox = [1560, 0, 2751, 1535];
 /** Outline of what looks dark: past the big window and the armchair, down to the front table. */
 const darkShape = [[1560, 0], [2752, 0], [2752, 1536], [1760, 1536], [1860, 1180], [1780, 790], [1570, 790], [1570, 690], [1660, 640], [1650, 420], [1560, 250]];
 const clipPath = `polygon(${darkShape.map(([x, y]) => `${((x - 1560) / 1192 * 100).toFixed(2)}% ${(y / 1536 * 100).toFixed(2)}%`).join(', ')})`;
 
-/** Glass of the four rear windows in the 1376 × 768 picture; `left` and `right` are `[x, top, bottom]` of its edges. */
-const shutters = [
-  { glass: 'M1213 241L1227 231L1226 313L1213 318Z', left: [1213, 241, 318], right: [1227, 231, 314], count: 9 },
-  { glass: 'M1247 215L1285 185L1282 346L1246 332ZM1247 312L1269 297L1275 308L1247 324Z', left: [1246, 215, 333], right: [1285, 185, 346], count: 13 },
-  { glass: 'M1331 153L1376 117L1376 388L1323 367Z', left: [1323, 158, 367], right: [1376, 117, 388], count: 17 },
-  { glass: 'M911 311L928 314L932 326L975 320L977 309L959 300L963 290L995 304C995 270 992 252 980 235C966 218 948 212 934 221C919 232 912 262 911 311Z', left: [908, 214, 326], right: [996, 214, 322], count: 13 },
-].map(({ glass, left: [x0, top0, bottom0], right: [x1, top1, bottom1], count }) => {
-  const at = (top, bottom, n) => (top + (bottom - top) * n / count).toFixed(1);
-  return { glass, slats: Array.from({ length: count }, (_, n) =>
-    `M${x0} ${at(top0, bottom0, n)}L${x1} ${at(top1, bottom1, n)}L${x1} ${at(top1, bottom1, n + 1)}L${x0} ${at(top0, bottom0, n + 1)}Z`) };
-});
-
 /** The deck's dark half: unlit until the lantern bloom stands on the table, which lights the painted room. */
 export default {
   name: 'DeckLight',
   inject: { view: 'roomView', playtest: 'playtest' },
-  data() { return { images, uid: useId(), shutters, open: false, boxes, darkBox, clipPath, point: null }; },
+  data() { return { images, shutterMask, open: false, boxes, darkBox, clipPath, point: null }; },
   computed: {
     spot() { return this.view.room.interactions.find(spot => spot.unlocks); },
     lit() { return this.view.used.includes(this.spot.id); },
@@ -108,9 +99,11 @@ export default {
 
 <style>
 .deck-light > img { position: absolute; max-width: none; user-select: none; }
-.shutters { position: absolute; inset: 0; width: 100%; height: 100%; }
-.shutters path { stroke: #1b1519; stroke-width: 1; }
-.shutters.open .blind { transform: translateY(-300px); }
+.deck-light .shutters { position: absolute; overflow: hidden; mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
+.shutters img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; user-select: none; }
+.shutters.open img { transform: translateY(-100%); }
+.shutters-lit { opacity: 0; }
+.lit .shutters-lit { opacity: 1; }
 .deck-light .shade { inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; }
 .deck-light .lantern, .deck-light .prism-gone { opacity: 0; }
 .deck-light.lit .lantern, .deck-light .prism-gone.on { opacity: 1; }
@@ -144,7 +137,7 @@ export default {
 @media (prefers-reduced-motion: no-preference) {
   .deck-light .lantern, .deck-light .darkness { transition: opacity 1.8s ease-out; }
   .deck-light .prism-gone { transition: opacity .6s ease-out; }
-  .shutters .blind { transition: transform 3s ease-in-out; }
+  .shutters img { transition: transform 3s ease-in-out, opacity 1.8s ease-out; }
   .glint { animation: deck-glint 7s ease-in-out infinite; }
   .lit .glint { animation-duration: 2.4s; }
   @keyframes deck-glint {
