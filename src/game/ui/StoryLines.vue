@@ -3,10 +3,6 @@
   <div class="absolute inset-0 z-20" @click="next">
     <div class="speech-place">
       <SpeechCard v-if="current" class="is-steady" :speaker="current.speaker" :cues="cues" :active="active">
-        <button v-if="hasVoice" type="button" :class="{ invisible: !voiced }" :aria-label="game.ui('game.listen')" :title="game.ui('game.listen')" @click.stop="startLine">
-          <RotateCcw aria-hidden="true" />
-        </button>
-        <button type="button" class="speech-skip" @click.stop="finish">{{ game.ui('game.skip') }}</button>
         <span class="speech-count" aria-hidden="true">{{ idx + 1 }} / {{ lines.length }}</span>
       </SpeechCard>
     </div>
@@ -14,7 +10,6 @@
 </template>
 
 <script>
-import { RotateCcw } from 'lucide-vue-next';
 import { wordCues } from '../../engine/subtitles.js';
 import { speakLine } from '../speech.js';
 import SpeechCard from './SpeechCard.vue';
@@ -22,15 +17,15 @@ import SpeechCard from './SpeechCard.vue';
 /**
  * Story lines over a picture, one card after another: before and after a search, intro and epilogue.
  * Voiced lines highlight word by word; unvoiced lines show in full. Each line moves on by itself after
- * its spoken length or reading time; a click, Enter or Space moves on at once, and Skip is always there.
+ * its spoken length or reading time; a click, Enter or Space moves on at once, and Escape ends the scene. The card has no controls.
  */
 export default {
   name: 'StoryLines',
-  components: { RotateCcw, SpeechCard },
+  components: { SpeechCard },
   inject: ['game'],
   props: { lineIds: { type: Array, required: true } },
   emits: ['done'],
-  data() { return { idx: 0, cues: [], active: Infinity, voiced: false }; },
+  data() { return { idx: 0, cues: [], active: Infinity }; },
   computed: {
     lines() { return this.lineIds.filter((id) => this.game.line(id)); },
     current() { return this.game.line(this.lines[this.idx]); },
@@ -74,7 +69,6 @@ export default {
       const { text } = this.current;
       this.cues = wordCues(text, []);
       this.active = Infinity;
-      this.voiced = false;
       const speech = await speakLine({
         base: this.game.base, lang: this.game.lang, lineId: this.lines[this.idx], text, audio: this.game.audio,
         hasVoice: this.hasVoice, isCurrent: () => token === this.token,
@@ -83,7 +77,6 @@ export default {
       if (token !== this.token) { speech.stop(); return; }
       this.speech = speech;
       this.cues = speech.cues;
-      this.voiced = speech.voiced;
       this.timer = setTimeout(() => this.next(), speech.durationMs);
     },
     next() {

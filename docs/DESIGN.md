@@ -79,11 +79,12 @@ theme to its root and loads the mission fonts from fonts.bunny.net once.
 - **Spoken lines**: `ui/SpeechCard.vue` is the one look for everyone who speaks, in the mission and the adventure
   preview, which shows figures instead of the symbol. Colour and symbol come from `cast.<id>.look` in
   `mission.json`. `ui/StoryLines.vue` runs a list of lines
-  with Listen again and Skip; a click, Enter or Space moves on: over a background picture for intro and epilogue (`screens/Cutscene.vue`), and
+  without controls (a click, Enter or Space moves on, Escape ends the scene): over a background picture for intro and
+  epilogue (`screens/Cutscene.vue`), and
   inside the room for the lines around a search, while the list and picture are inert. A single line in the room has
   no controls and lets clicks through. Word-level highlighting when `audio/voice/<lang>/<line>.words.json` and `.mp3`
   exist; otherwise the full text. Lines move on after the spoken length or a reading time from the text length
-  (`engine/subtitles.js`); audio never decides game logic. A click moves to the next line and Skip is always available.
+  (`engine/subtitles.js`); audio never decides game logic.
 - **Mini-games**: `conduits` (rotate tiles, generator guarantees a solvable start) and `tuning` (three sliders
   match a target wave). Config comes from `room.json` `minigame.config`; an empty config uses defaults. Both can
   be skipped after 20 seconds.

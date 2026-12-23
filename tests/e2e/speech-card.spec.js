@@ -7,10 +7,10 @@ const { cast, cutscenes } = read('mission.json');
 const lineText = (id, lang) => read(`text/${id.split('.')[0].replace(/-(enter|leave)$/, '').replace(/^(intro|epilogue)$/, 'story')}.json`).lines[id].text[lang];
 const card = (page) => page.locator('.speech-card');
 const words = (page) => page.locator('.speech-card .glimmer-subs');
-const skip = (page) => page.locator('.speech-card .speech-skip');
-/** A click on the card's words moves on; there is no button for it. */
+const count = (page) => page.locator('.speech-card .speech-count');
+/** A click on the card's words moves on; the card has no buttons. */
 async function next(page) {
-  await expect(page.getByRole('button', { name: /^(Weiter|Next)$/ })).toHaveCount(0);
+  await expect(card(page).getByRole('button')).toHaveCount(0);
   const { x, y, width, height } = await words(page).boundingBox();
   await page.mouse.click(x + width / 2, y + height / 2);
 }
@@ -129,14 +129,14 @@ for (const [width, height, lang] of [[1280, 720, 'de'], [1440, 900, 'en'], [1024
       for (const [i, id] of ids.entries()) {
         await expect(words(page)).toHaveText(lineText(id, lang));
         await expectAtBottom(page, picture);
-        // Same name and colour as in the cast; the controls stay where they are from line to line.
+        // Same name and colour as in the cast; the line count stays where it is from line to line.
         const { speaker } = read(`text/${id.startsWith('intro') ? 'story' : id.split('.')[0].replace(/-(enter|leave)$/, '')}.json`).lines[id];
         await expect(card(page).locator('.glimmer-speaker')).toHaveText(cast[speaker].name[lang]);
         expect(await card(page).evaluate((el) => el.style.getPropertyValue('--speaker'))).toBe(cast[speaker].look.color);
         expect(await card(page).locator('.speech-bubble').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-        const { x, y } = await skip(page).boundingBox();
-        if (spot) expect([Math.round(x), Math.round(y)]).toEqual(spot);
-        spot = [Math.round(x), Math.round(y)];
+        const { x, y, width } = await count(page).boundingBox();
+        if (spot) expect([Math.round(x + width), Math.round(y)]).toEqual(spot);
+        spot = [Math.round(x + width), Math.round(y)];
         if (i < ids.length - 1) await next(page);
       }
     };

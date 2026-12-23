@@ -71,8 +71,6 @@
   "game.inventory": "Inventory",
   "game.inventoryUse": "Use {name}",
   "game.scene": "Scene: click on hidden items",
-  "game.skip": "Skip",
-  "game.listen": "Listen again",
   "game.minigame.skip": "Skip",
   "game.minigame.solved": "Solved!",
   "game.minigame.continue": "Continue",
