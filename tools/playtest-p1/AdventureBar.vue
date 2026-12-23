@@ -210,8 +210,10 @@ export default {
       this.view.hint = null;
       this.view.selectedItem = null;
       this.view.showToast('', 0);
-      if (this.view.ready) this.view.store.leave();
-      else this.view.store.turnBack();
+      this.playtest.travel(() => {
+        if (this.view.ready) this.view.store.leave();
+        else this.view.store.turnBack();
+      });
     },
   },
 };

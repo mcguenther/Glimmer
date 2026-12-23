@@ -9,6 +9,7 @@ import { roomForVisit } from '../../src/engine/roomVisit.js';
 import { corridor, vestibule } from './arrival.js';
 import { liftCloseup, upperHall } from './preload.js';
 import { guests, residents } from './figures/stage.js';
+import { devices } from './devices/devices.js';
 import vestibuleSketch from './corridor.svg';
 
 const art = import.meta.glob(['./arrival/*.webp', './corridor/*.webp', './deck/*.webp', './figures/*.webp'], { eager: true, import: 'default' });
@@ -21,7 +22,7 @@ const figuresIn = (place) => Object.values(residents[place] ?? {});
 /** Speakers without a figure of their own can join anywhere. */
 const guestParts = () => Object.values(guests).flatMap(figureParts);
 
-function roomPictures(id, { asset, rooms, save, sizes, lights }) {
+function roomPictures(id, { asset, rooms, save, sizes, lights, signs }) {
   const room = roomForVisit(rooms[id], save);
   const found = save.found[id] ?? [];
   const items = [...room.items, ...(room.handoverItem ? [room.handoverItem] : [])];
@@ -36,6 +37,9 @@ function roomPictures(id, { asset, rooms, save, sizes, lights }) {
     ...(figuresIn(id).includes('crystal') ? [large] : []),
     ...figuresIn(id).flatMap(figureParts),
     ...(lights[id] ? painted('./deck/') : []),
+    // Every painted state of the room's devices, and the sign that the room has changed.
+    ...(room.interactions ?? []).flatMap((spot) => Object.values(devices[spot.id] ?? {}).map(({ src }) => src)),
+    ...(signs[room.change] ? [signs[room.change]] : []),
     // Objects this visit must not show are patched over from the start.
     ...[...items, ...(room.hidden ?? [])].map((item) => itemFile(item, 'patch.webp')),
     ...room.items.map((item) => itemFile(item, 'mask.png')),
@@ -46,7 +50,7 @@ function roomPictures(id, { asset, rooms, save, sizes, lights }) {
 
 /**
  * @param {string} place a room ID, the vestibule, one of the corridors or the lift close-up
- * @param {object} view `asset(path)`, the run's `rooms`, `save` and `lights`, `liftReady`, whether the
+ * @param {object} view `asset(path)`, the run's `rooms`, `save`, `lights` and `signs`, `liftReady`, whether the
  *   `doorExample` is running, and `sizes`: how wide the room picture is on screen
  */
 export function placePictures(place, view) {

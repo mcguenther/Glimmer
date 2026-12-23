@@ -26,7 +26,7 @@
       </button>
 
       <button class="inner-hatch" type="button" :style="hatch.style" :disabled="!unlocked" :inert="playtest.conversing || null"
-        :aria-label="unlocked ? playtest.text.rooms[corridor] : ui.lockedHatch" @click="$emit('enter')">
+        :aria-label="unlocked ? playtest.text.rooms[corridor] : ui.lockedHatch" @click="$emit('enter', $event.currentTarget)">
         <DoorShape v-if="unlocked" :place="hatch" />
         <span v-else class="hatch-note"><LockKeyhole aria-hidden="true" /><span v-for="part in ui.lockedHatch.split(' · ')" :key="part">{{ part }}</span></span>
       </button>

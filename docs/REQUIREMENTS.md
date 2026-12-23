@@ -29,6 +29,9 @@ Never replace one of these with a different idea; ask first.
   background and a figure). Only neighbours, and only once the current room is fully loaded
   (p1-preload.spec.js). This also holds for places and pictures added later
   (preload.test.js).
+- Adventure preview only: a change of place is calm. Through a painted door the new room grows softly out
+  of the door while the old picture darkens (0.7 s). Without a door the new picture fades in over the old one
+  (0.5 s), never through black. With reduced motion every change is that fade (p1-travel.spec.js).
 
 ## Dialogue
 - Everyone who speaks uses the same card, always at the bottom centre of the picture: round symbol, name, words.
