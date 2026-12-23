@@ -166,5 +166,7 @@
   "workshop.before-sending",
   "workshop.send",
   "act1.ending.reply",
-  "act1.ending.farewell"
+  "act1.ending.farewell",
+  "observation-deck.inspect-dark-corner-with-bloom",
+  "workshop.inspect-empty-mount-with-prism"
 ]

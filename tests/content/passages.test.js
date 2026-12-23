@@ -34,6 +34,8 @@ describe('entries from script passages', () => {
       line('core.pip-return'),
       // The run leaves the garden with everything found.
       line('garden.ranke-return'),
+      // The run already carries the bloom to the dark corner and the prism to the empty mount.
+      line('deck.pip-garden'), line('workshop.flick-mount'),
       // Pairs and answers for items this run never brings together, or never carries to that figure.
       ...['monocle:lift-service-key', 'tuning-fork:lantern-bloom', 'tuning-fork:focusing-prism', 'tuning-fork:watering-can'].map(key => refs.case.pairs[key]),
       ...Object.values(shown).flatMap(answers => answers.default),

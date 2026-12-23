@@ -112,6 +112,13 @@
         "de": "Vielleicht hat Ranke etwas, das wir hier abstellen können. Im Arboretum leuchtet ja sogar das Grünzeug."
       }
     },
+    "stillgrund.deck.pip-have-bloom": {
+      "speaker": "pip",
+      "text": {
+        "en": "But we have Ranke’s lantern bloom with us! We could put it down here.",
+        "de": "Wir haben doch Rankes Laternenblüte dabei! Die könnten wir hier abstellen."
+      }
+    },
     "stillgrund.deck.pip-light": {
       "speaker": "pip",
       "text": {
@@ -161,11 +168,25 @@
         "de": "Ach, willkommen! Wenn du deine Hand ein bisschen stillhältst, kann ich dir einen Hut für den Daumen anpassen."
       }
     },
+    "stillgrund.workshop.flick-sender": {
+      "speaker": "flick",
+      "text": {
+        "en": "You must be here about the transmitter. Its lens is missing. Only the empty mount is left.",
+        "de": "Du kommst bestimmt wegen des Senders. Dem fehlt die Linse. Da ist nur noch die leere Fassung."
+      }
+    },
     "stillgrund.workshop.flick-mount": {
       "speaker": "flick",
       "text": {
-        "en": "The lens is missing. The prism was last seen on the Observation Deck, and the old ring is so bent that it would sit better on a potato.",
-        "de": "Die Linse fehlt. Das Prisma lag zuletzt auf dem Aussichtsdeck, und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
+        "en": "The lens is a prism and a ring. The prism was last seen on the Observation Deck, and the old ring is so bent that it would sooner fit a potato.",
+        "de": "Zur Linse gehören ein Prisma und ein Ring. Das Prisma lag zuletzt auf dem Aussichtsdeck, und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
+      }
+    },
+    "stillgrund.workshop.flick-mount-prism": {
+      "speaker": "flick",
+      "text": {
+        "en": "You already have the prism with you. That leaves a ring. The old one is so bent that it would sooner fit a potato.",
+        "de": "Das Prisma habt ihr ja schon dabei. Fehlt noch ein Ring. Der alte ist so verbogen, dass er eher auf eine Kartoffel passen würde."
       }
     },
     "stillgrund.workshop.pip-potato": {
@@ -444,12 +465,26 @@
     "observation-deck.inspect-dark-corner": {
       "room": "observation-deck",
       "after": {
-        "inspected": "dark-corner"
+        "inspected": "dark-corner",
+        "unheard": "observation-deck.inspect-dark-corner-with-bloom"
       },
       "lines": [
         "stillgrund.deck.pip-glint",
         "stillgrund.deck.ship-lamp",
         "stillgrund.deck.pip-garden"
+      ]
+    },
+    "observation-deck.inspect-dark-corner-with-bloom": {
+      "room": "observation-deck",
+      "after": {
+        "inspected": "dark-corner",
+        "owned": "lantern-bloom",
+        "unheard": "observation-deck.inspect-dark-corner"
+      },
+      "lines": [
+        "stillgrund.deck.pip-glint",
+        "stillgrund.deck.ship-lamp",
+        "stillgrund.deck.pip-have-bloom"
       ]
     },
     "observation-deck.place-bloom": {
@@ -483,6 +518,7 @@
       "room": "workshop",
       "lines": [
         "stillgrund.workshop.flick-intro",
+        "stillgrund.workshop.flick-sender",
         "stillgrund.workshop.flick-clear"
       ]
     },
@@ -499,10 +535,25 @@
       "room": "workshop",
       "after": {
         "inspected": "lens-socket",
-        "unowned": "resonance-lens"
+        "unowned": "resonance-lens",
+        "unheard": "workshop.inspect-empty-mount-with-prism"
       },
       "lines": [
         "stillgrund.workshop.flick-mount",
+        "stillgrund.workshop.pip-potato",
+        "stillgrund.workshop.flick-potato"
+      ]
+    },
+    "workshop.inspect-empty-mount-with-prism": {
+      "room": "workshop",
+      "after": {
+        "inspected": "lens-socket",
+        "owned": "focusing-prism",
+        "unowned": "resonance-lens",
+        "unheard": "workshop.inspect-empty-mount"
+      },
+      "lines": [
+        "stillgrund.workshop.flick-mount-prism",
         "stillgrund.workshop.pip-potato",
         "stillgrund.workshop.flick-potato"
       ]
@@ -602,7 +653,9 @@
       "workshop.install-lens"
     ],
     "inspect": [
+      "observation-deck.inspect-dark-corner-with-bloom",
       "observation-deck.inspect-dark-corner",
+      "workshop.inspect-empty-mount-with-prism",
       "workshop.inspect-empty-mount",
       "workshop.before-sending"
     ],
@@ -619,6 +672,7 @@
     "assembled": "stillgrund.workshop.pip-assemble",
     "flickBench": "stillgrund.workshop.flick-clear",
     "flickMount": "stillgrund.workshop.flick-mount",
+    "flickMountPrism": "stillgrund.workshop.flick-mount-prism",
     "flickPanel": "stillgrund.workshop.flick-installed",
     "flickDone": "stillgrund.act1.flick-thumb",
     "circuitStart": "stillgrund.workshop.ship-conduits"

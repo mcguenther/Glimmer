@@ -608,10 +608,12 @@ export default {
     },
     /** Flick repeats what matters now. */
     flickLine() {
-      const { circuit } = fixture;
+      const { circuit, recipe, transfer } = fixture;
       if (this.facts.sent) return reactions.flickDone;
       if (this.facts.used(circuit.room).includes(circuit.interaction)) return reactions.flickPanel;
-      return this.facts.searchDone(circuit.room) ? reactions.flickMount : reactions.flickBench;
+      if (!this.facts.searchDone(circuit.room)) return reactions.flickBench;
+      if (this.facts.carries(recipe.output)) return fixture.dialogue.refs.shown.flick[recipe.output][0];
+      return this.facts.carries(transfer.target) ? reactions.flickMountPrism : reactions.flickMount;
     },
     /** The ending takes the player to the Observation Deck and back, which is a change of place like any other. */
     finishBeatLine(source) {

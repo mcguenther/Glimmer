@@ -186,6 +186,16 @@ describe('the lower deck', () => {
     expect(roomForVisit(next.rooms[echo.room], next.state.save).targets).toEqual(resonance.items);
   });
 
+  it('moves the task on with the last find, before Register has handed over the fork', () => {
+    const player = new Player();
+    parts.clear(player);
+    player.enter(echo.room, 'cabinet.first-visit');
+    expect(player.store.search()).toBe(true);
+    for (const { id } of player.store.rooms[echo.room].items) player.store.markFound(echo.room, { id });
+    expect(carried(player.store)).not.toContain(goal.needs);
+    expect(player.objective()).toBe('returnWith');
+  });
+
   it('lends each item once, exactly when its line is over', () => {
     const player = new Player();
     parts.clear(player);

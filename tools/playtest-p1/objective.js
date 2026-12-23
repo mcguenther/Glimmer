@@ -39,6 +39,8 @@ export function factsOf(fixture, { save, upper }) {
   facts.changed = later.open && !later.finished && !story.quiet;
   // The list is done, but nobody knew yet what the fork is for. Now the player can ask Register for it.
   facts.forkToAsk = facts.forkNeeded && story.heard.includes(beats.early) && !facts.owned(goal.needs);
+  // Register hands the fork over a few lines after the last find. The task moves on with the find.
+  facts.forkComing = facts.forkNeeded && facts.searchDone(echo.room) && !facts.forkToAsk && !facts.owned(goal.needs) && !story.quiet;
   return facts;
 }
 
@@ -70,7 +72,7 @@ export function helpTopicOf(fixture, state) {
 
 function soundObjective({ goal: { room, interaction, needs } }, facts, searching) {
   const { location } = facts;
-  const carrying = facts.carries(needs);
+  const carrying = facts.carries(needs) || facts.forkComing;
   if (facts.used(room).includes(interaction)) return 'tune';
   const missing = facts.forkToAsk ? 'askFork' : facts.forkNeeded ? 'need' : null;
   if (location !== room) return carrying ? (location ? 'returnWith' : 'carry') : missing ?? 'intro';

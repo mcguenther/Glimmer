@@ -35,7 +35,7 @@
     },
     "stillgrund.opening.pip-cell-how": {
       "speaker": "pip",
-      "text": "Öffne einfach den Koffer, wähl die Batteriezelle aus und gib sie mir."
+      "text": "Sie liegt jetzt in deinem Koffer. Öffne ihn einfach, wähl die Batteriezelle aus und gib sie mir."
     },
     "stillgrund.opening.pip-cell-installed": {
       "speaker": "pip",
@@ -115,7 +115,7 @@
     },
     "stillgrund.cabinet.register-fork": {
       "speaker": "register",
-      "text": "Eine silberne Stimmgabel müsste hier irgendwo liegen. Das Schiff hat sie mir zum Katalogisieren gegeben. Wenn wir sie finden, kannst du sie gerne mitnehmen."
+      "text": "Eine silberne Stimmgabel müsste hier irgendwo liegen. Das Schiff hat sie mir zum Katalogisieren gegeben. Sie steht ganz oben auf meiner Liste."
     },
     "stillgrund.cabinet.choice.lift": {
       "speaker": "player",
@@ -311,7 +311,7 @@
     },
     "stillgrund.core.ship-tuned": {
       "speaker": "ship",
-      "text": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt brauchen wir nur noch einen funktionierenden Sender."
+      "text": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt fehlt nur noch der Sender. Er steht oben in der Werkstatt."
     },
     "stillgrund.core.small-voice-tuned": {
       "speaker": "small-voice",
@@ -431,7 +431,7 @@
     },
     "stillgrund.upper.pip-arrival": {
       "speaker": "pip",
-      "text": "So, das Oberdeck. Da drüben ist die Werkstatt, dort geht es ins Arboretum, und das Aussichtsdeck ist gleich nebenan. Such dir was aus!"
+      "text": "So, das Oberdeck. Da drüben ist die Werkstatt mit dem Sender, dort geht es ins Arboretum, und das Aussichtsdeck ist gleich nebenan. Such dir was aus!"
     },
     "stillgrund.garden.ranke-arrival": {
       "speaker": "ranke",
@@ -497,6 +497,10 @@
       "speaker": "pip",
       "text": "Vielleicht hat Ranke etwas, das wir hier abstellen können. Im Arboretum leuchtet ja sogar das Grünzeug."
     },
+    "stillgrund.deck.pip-have-bloom": {
+      "speaker": "pip",
+      "text": "Wir haben doch Rankes Laternenblüte dabei! Die könnten wir hier abstellen."
+    },
     "stillgrund.deck.pip-light": {
       "speaker": "pip",
       "text": "Ah, daher kam das Funkeln. Da liegt etwas auf dem kleinen Tisch."
@@ -525,9 +529,17 @@
       "speaker": "flick",
       "text": "Ach, willkommen! Wenn du deine Hand ein bisschen stillhältst, kann ich dir einen Hut für den Daumen anpassen."
     },
+    "stillgrund.workshop.flick-sender": {
+      "speaker": "flick",
+      "text": "Du kommst bestimmt wegen des Senders. Dem fehlt die Linse. Da ist nur noch die leere Fassung."
+    },
     "stillgrund.workshop.flick-mount": {
       "speaker": "flick",
-      "text": "Die Linse fehlt. Das Prisma lag zuletzt auf dem Aussichtsdeck, und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
+      "text": "Zur Linse gehören ein Prisma und ein Ring. Das Prisma lag zuletzt auf dem Aussichtsdeck, und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
+    },
+    "stillgrund.workshop.flick-mount-prism": {
+      "speaker": "flick",
+      "text": "Das Prisma habt ihr ja schon dabei. Fehlt noch ein Ring. Der alte ist so verbogen, dass er eher auf eine Kartoffel passen würde."
     },
     "stillgrund.workshop.pip-potato": {
       "speaker": "pip",
@@ -1573,6 +1585,16 @@
           "effect": "Give location-specific hint. Blinds remain closed. No gate on accepting a light."
         },
         {
+          "id": "inspect-dark-corner-with-bloom",
+          "trigger": "inspect dark corner before light, lantern bloom already in the case",
+          "lines": [
+            "stillgrund.deck.pip-glint",
+            "stillgrund.deck.ship-lamp",
+            "stillgrund.deck.pip-have-bloom"
+          ],
+          "effect": "Same moment as inspect-dark-corner; only one of the two plays. Pip remembers the bloom instead of sending the player to Ranke."
+        },
+        {
           "id": "place-bloom",
           "trigger": "use lantern-bloom at dark corner",
           "lines": [
@@ -1622,6 +1644,7 @@
           "trigger": "first Workshop entry",
           "lines": [
             "stillgrund.workshop.flick-intro",
+            "stillgrund.workshop.flick-sender",
             "stillgrund.workshop.flick-clear"
           ],
           "effect": "Offer an inspectable mount and the workshop search regardless of inventory or sound state. The visible Flick embodiment is separate from the sender."
@@ -1635,6 +1658,16 @@
             "stillgrund.workshop.flick-potato"
           ],
           "effect": "Point the player to the Observation Deck. First inspection only plays the exchange; leave a short replayable clue."
+        },
+        {
+          "id": "inspect-empty-mount-with-prism",
+          "trigger": "inspect unfilled mount, prism already in the case",
+          "lines": [
+            "stillgrund.workshop.flick-mount-prism",
+            "stillgrund.workshop.pip-potato",
+            "stillgrund.workshop.flick-potato"
+          ],
+          "effect": "Same moment as inspect-empty-mount; only one of the two plays. Only the ring is still missing."
         },
         {
           "id": "bench-cleared",

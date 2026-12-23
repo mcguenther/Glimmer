@@ -190,7 +190,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     [goal.interaction]: { lineWithout: story.needFork, lineWrong: story.wrongSlot },
     [plant.interaction]: { lineWithout: story.dryPlant, lineWrong: story.dryPlant },
     [transfer.interaction]: { lineWithout: story.cornerAgain, lineWrong: story.wrongCorner },
-    [circuit.interaction]: { lineWithout: story.emptyMount, lineWrong: story.wrongMount, lineReady: mountReady },
+    [circuit.interaction]: { lineWithout: story.emptyMount, lineOwning: { [transfer.target]: story.flickMountPrism }, lineWrong: story.wrongMount, lineReady: mountReady },
   };
   for (const room of Object.values(rooms)) {
     room.interactions = room.interactions.map(spot => ({ ...spot, ...spotLines[spot.id], lineDone: null }));

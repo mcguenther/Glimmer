@@ -21,6 +21,38 @@ function hear(store, id) {
   return store;
 }
 
+describe('what the player already carries', () => {
+  const [corner, mount] = ['observation-deck.inspect-dark-corner', 'workshop.inspect-empty-mount'];
+  const look = (store, room, spot) => { store.inspect(room, spot); return store.state.save.story.playing?.id; };
+  const visit = (store, room) => { store.visit(room); finishBeat(store); };
+
+  it('sends nobody for a light or a prism that is in the case, and says it only once', () => {
+    let store = checkpoint(fixture, 'upper');
+    visit(store, transfer.room);
+    expect(look(store, transfer.room, transfer.interaction)).toBe(corner);
+    finishBeat(store);
+    store.leave();
+    visit(store, garden.room);
+    store.markFound(garden.room, { id: garden.needs });
+    finishBeat(store);
+    store.useInteraction(garden.room, { id: garden.interaction }, garden.needs);
+    finishBeat(store);
+    store.leave();
+    visit(store, transfer.room);
+    expect(look(store, transfer.room, transfer.interaction)).toBeUndefined();
+
+    store = checkpoint(fixture, 'workshop');
+    visit(store, circuit.room);
+    expect(look(store, circuit.room, circuit.interaction)).toBe(`${mount}-with-prism`);
+    store = hear(store, `${mount}-with-prism`);
+    expect(look(store, circuit.room, circuit.interaction)).toBeUndefined();
+
+    store = checkpoint(fixture, 'upper');
+    visit(store, circuit.room);
+    expect(look(store, circuit.room, circuit.interaction)).toBe(mount);
+  });
+});
+
 describe('the garden', () => {
   function enter() {
     const store = checkpoint(fixture, 'upper');

@@ -45,8 +45,8 @@
     "stillgrund.opening.pip-cell-how": {
       "speaker": "pip",
       "text": {
-        "en": "Just open the case, pick the power cell and give it to me.",
-        "de": "Öffne einfach den Koffer, wähl die Batteriezelle aus und gib sie mir."
+        "en": "It’s in your case now. Just open it, pick the power cell and give it to me.",
+        "de": "Sie liegt jetzt in deinem Koffer. Öffne ihn einfach, wähl die Batteriezelle aus und gib sie mir."
       }
     },
     "stillgrund.opening.pip-cell-installed": {

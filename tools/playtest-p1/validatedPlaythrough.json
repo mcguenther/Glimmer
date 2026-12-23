@@ -1582,7 +1582,7 @@
     {
       "type": "dialogue",
       "room": "observation-deck",
-      "lineId": "stillgrund.deck.pip-garden",
+      "lineId": "stillgrund.deck.pip-have-bloom",
       "speaker": "pip",
       "parameters": {
         "en": {},
@@ -1721,6 +1721,17 @@
     {
       "type": "dialogue",
       "room": "workshop",
+      "lineId": "stillgrund.workshop.flick-sender",
+      "speaker": "flick",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
       "lineId": "stillgrund.workshop.flick-clear",
       "speaker": "flick",
       "parameters": {
@@ -1791,7 +1802,7 @@
     {
       "type": "dialogue",
       "room": "workshop",
-      "lineId": "stillgrund.workshop.flick-mount",
+      "lineId": "stillgrund.workshop.flick-mount-prism",
       "speaker": "flick",
       "parameters": {
         "en": {},

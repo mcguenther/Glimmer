@@ -16,13 +16,14 @@ export const placeOf = (save, upper) => save.location ?? (upper ? upperCorridor 
 
 /** Has the thing happened that a beat talks about? A beat without `after` is always possible. */
 export function possible(save, rooms, { after = {} }) {
-  const { search, opened, unfinished, finished, used, sound, sender, inspected, uninspected, heard, unheard, found, unowned, consent } = after;
+  const { search, opened, unfinished, finished, used, sound, sender, inspected, uninspected, heard, unheard, found, owned, unowned, consent } = after;
   const { story } = save;
+  const has = item => [...save.inventory, ...save.consumed].some(({ id }) => id === item);
   const later = ([room, id]) => laterSearch(rooms[room], save, id);
   return (!search || allItemsFound(rooms[search], save.found[search] ?? []))
     && (!opened || later(opened).open) && (!unfinished || !later(unfinished).finished) && (!finished || later(finished).finished)
     && (!found || Boolean(save.found[found[0]]?.includes(found[1])))
-    && (!unowned || ![...save.inventory, ...save.consumed].some(({ id }) => id === unowned))
+    && (!owned || has(owned)) && (!unowned || !has(unowned))
     && (!consent || Boolean(story.consent))
     && (!used || Boolean(save.used[used[0]]?.includes(used[1])))
     && (!sound || Boolean(save.announced)) && (!sender || Boolean(save.circuit?.result))

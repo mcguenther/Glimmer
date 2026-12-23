@@ -45,8 +45,8 @@
     "stillgrund.cabinet.register-fork": {
       "speaker": "register",
       "text": {
-        "en": "There should be a silver tuning fork here somewhere. The ship gave it to me to catalogue. If we find it, you are welcome to take it with you.",
-        "de": "Eine silberne Stimmgabel müsste hier irgendwo liegen. Das Schiff hat sie mir zum Katalogisieren gegeben. Wenn wir sie finden, kannst du sie gerne mitnehmen."
+        "en": "There should be a silver tuning fork here somewhere. The ship gave it to me to catalogue. It is at the very top of my list.",
+        "de": "Eine silberne Stimmgabel müsste hier irgendwo liegen. Das Schiff hat sie mir zum Katalogisieren gegeben. Sie steht ganz oben auf meiner Liste."
       }
     },
     "stillgrund.cabinet.choice.lift": {
@@ -374,8 +374,8 @@
     "stillgrund.core.ship-tuned": {
       "speaker": "ship",
       "text": {
-        "en": "Much better. I think I like the way I sound now. All we need now is a working transmitter.",
-        "de": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt brauchen wir nur noch einen funktionierenden Sender."
+        "en": "Much better. I think I like my sound this way. Now only the transmitter is left. It is upstairs in the workshop.",
+        "de": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt fehlt nur noch der Sender. Er steht oben in der Werkstatt."
       }
     },
     "stillgrund.core.small-voice-tuned": {
@@ -584,8 +584,8 @@
     "stillgrund.upper.pip-arrival": {
       "speaker": "pip",
       "text": {
-        "en": "Here we are, the upper deck. The workshop is over there, that way is the Arboretum, and the Observation Deck is right next door. Take your pick!",
-        "de": "So, das Oberdeck. Da drüben ist die Werkstatt, dort geht es ins Arboretum, und das Aussichtsdeck ist gleich nebenan. Such dir was aus!"
+        "en": "Here we are, the upper deck. Over there is the workshop with the transmitter, that way is the Arboretum, and the Observation Deck is right next door. Take your pick!",
+        "de": "So, das Oberdeck. Da drüben ist die Werkstatt mit dem Sender, dort geht es ins Arboretum, und das Aussichtsdeck ist gleich nebenan. Such dir was aus!"
       }
     },
     "stillgrund.lift.pip-key-inspect": {

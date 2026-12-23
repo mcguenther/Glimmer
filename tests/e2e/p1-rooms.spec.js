@@ -155,9 +155,9 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
   for (const { id } of fixture.rooms.workshop.items) await clickItem(page, id);
   await finishStory(page, 'workshop.bench-cleared');
   await page.locator('.lens-socket').click();
-  await finishStory(page, 'workshop.inspect-empty-mount');
+  await finishStory(page, 'workshop.inspect-empty-mount-with-prism');
   await page.locator('.lens-socket').click();
-  await says(page, story.emptyMount);
+  await says(page, story.flickMountPrism);
   for (const item of ['focusing-prism', 'monocle', 'watering-can']) {
     await takeItem(page, item);
     await page.locator('.lens-socket').click();
