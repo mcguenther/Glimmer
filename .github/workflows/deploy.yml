@@ -1,7 +1,7 @@
 name: Pages
 
-# Every push to main runs the tests and publishes the site on GitHub Pages under https://playglimmer.de/
-# (custom domain via public/CNAME). No releases: always the current state of main.
+# Every push to main runs the tests of the published game and publishes the site on GitHub Pages under
+# https://playglimmer.de/ (custom domain via public/CNAME). No releases: always the current state of main.
 
 on:
   push:
@@ -28,10 +28,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      # Only the published game. Preview and tool tests run before merging into dev.
+      - run: npm run test:game
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - run: npm run test:e2e:game
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

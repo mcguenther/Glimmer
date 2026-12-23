@@ -4,9 +4,17 @@
 
 - Run commands at the repository root. Use focused tests while iterating, for example
   `npm test -- tests/engine/progress.test.js` or `npm test -- tests/content/missions.test.js`.
+- `npm run check` compares the branch and the worktree with `origin/dev` and runs the browser
+  tests of the affected groups (`npm run check -- --list` only names them). The published game is
+  always checked; the adventure preview and the script reader only when they can be affected. The
+  full walkthrough runs only with `npm run test:e2e`, or when it or its recorded trace changes.
+- A spec's group follows from the server it uses: port 4401 is the preview, 4402 the script reader,
+  otherwise it tests the published game. Keep one group per file. The Pages release runs only the
+  published game (`test:game`, `test:e2e:game`); list new unit tests of the preview or the tools
+  in [groups.js](groups.js).
 - Build before browser checks. Run `npm run test:e2e -- tests/e2e/room-play.spec.js`
   for a focused room check. The default [Playwright config](../playwright.config.js)
-  reuses port 4400. Confirm it serves the candidate. Follow the root checks before pushing.
+  reuses port 4400. Confirm it serves the candidate. Follow the root checks before pushing and merging.
 - Verify DE and EN, mouse and landscape touch, muted play, 16:9, 16:10 and 4:3 where
   relevant. Record actual devices separately from emulation. Keep screenshots outside Git.
 
