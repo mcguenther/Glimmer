@@ -99,7 +99,8 @@ The tool sees only what the walkthrough shows: optional conversations and their 
 2026-12-23 it found the Codex backgrounds and patches and a few item icons too small, and of the mission rooms only the
 workshop, a paint-in room (0.54 in its close-up, 3058 px wanted). The arrival room, upper corridor and lift close-up need 2528 px (2752 is fine), the lower corridor 3641 px
 because of the close-up on the ship (`--width 3650` makes 934 kB). The item icons are cut from small objects and shown
-large while they fly into the case; what to do with them is open.
+large while they fly into the case; what to do with them is open. The preview's Codex backgrounds
+and patches are enlarged since then; their notes in `assets-src/stillgrund/` say how to repeat it.
 
 ### Enlarging
 

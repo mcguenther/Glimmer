@@ -101,6 +101,17 @@ If a distractor became a search object, this would have to be checked again.
 Positions are pixels of the picture, as `x0, y0 – x1, y1` with the right and bottom edge excluded. All files are in
 `tools/playtest-p1/arrival/`, WebP quality 92.
 
+**The preview ships an enlarged copy** ([#86](https://github.com/mcguenther/Glimmer/issues/86), 2026-12-23): the room is
+2752×1550 and the patches are larger by the same factor, WebP quality 86. Positions and sizes here stay in pixels of the
+1671×941 picture. `build.py` writes the small files again, all of them from `edit-*.png`, so enlarge after running it:
+
+```
+uv run tools/images/upscale.py assets-src/stillgrund/arrival-room.png --apply plksr --out <folder> --patch <file>@<x0>,<y0> ...
+```
+
+Pass each `*-gone` patch, `cell` and `hatch-open` with its corner from the table, and copy `arrival-room.webp` to
+`room.webp`. `flashlight-whole` and `cell-icon` stay as `build.py` writes them.
+
 | File | Position | Size | Seam difference (mean / 95th percentile) |
 | --- | --- | --- | --- |
 | `room.webp` | whole picture | 1671×941 | — |
