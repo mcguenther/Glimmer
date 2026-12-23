@@ -28,6 +28,14 @@
       "speaker": "pip",
       "text": "Ah, da ist ja die Batteriezelle! Unter dem ganzen Werkzeug. Dabei hatte ich sie extra an einen Ort gelegt, an dem ich sie nicht verlieren kann."
     },
+    "stillgrund.opening.pip-cell-ask": {
+      "speaker": "pip",
+      "text": "Gibst du sie mir bitte? Falls du mich suchst: Ich warte hier unten links auf dich."
+    },
+    "stillgrund.opening.pip-cell-how": {
+      "speaker": "pip",
+      "text": "Öffne einfach den Koffer, wähl die Batteriezelle aus und gib sie mir."
+    },
     "stillgrund.opening.pip-cell-installed": {
       "speaker": "pip",
       "text": "Hervorragend! Scanner einsatzbereit. Du bist angemeldet. Ich würde sagen, unsere Zusammenarbeit läuft ausgesprochen gut."
@@ -592,7 +600,9 @@
           "id": "tools-complete",
           "trigger": "search stillgrund.opening.tools completed",
           "lines": [
-            "stillgrund.opening.pip-cell-found"
+            "stillgrund.opening.pip-cell-found",
+            "stillgrund.opening.pip-cell-ask",
+            "stillgrund.opening.pip-cell-how"
           ],
           "effect": "Reveal beneath clutter and grant scanner-cell once"
         },

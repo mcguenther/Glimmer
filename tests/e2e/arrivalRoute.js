@@ -10,6 +10,7 @@ export async function finishArrivalLines(page, stage, input = 'click') {
     await expect(bubble).toBeVisible();
     await bubble[input]();
     await expect(bubble).toHaveCount(0);
+    if (id === fixture.arrival.sequences.found[0]) await page.locator('.handover-continue')[input]();
   }
 }
 

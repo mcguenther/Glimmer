@@ -65,7 +65,8 @@
     <Game :key="runId" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session">
       <template #hall>
         <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
-          <ArrivalScene v-if="inVestibule" :phase="arrival.phase" :found="arrival.found" :hinted="hintedTool"
+          <ArrivalScene v-if="inVestibule" ref="airlock" :phase="arrival.phase" :found="arrival.found" :hinted="hintedTool"
+            :cell-shown="cellInPicture" :order-slot="orderSlot"
             @find="findTool" @enter="enterCorridor">
             <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </ArrivalScene>
@@ -122,18 +123,22 @@
               <SceneDialogue v-else-if="hallLine" :key="hallKey" :line-id="hallLine" :tail="hallStage.tail" record @close="finishHallLine" />
             </template>
           </CorridorScene>
-          <PanelFrame class="briefing" :title="hallTitle"
+          <HandoverFlight v-if="hallFlight" :key="hallFlight.itemId" class="hall-flight" :entry="inventory.find(({ id }) => id === hallFlight.itemId)"
+            :caption="ui.reward" kind="search" :source="hallFlight.source" :shown="hallFlight.shown" :continue-label="talkUi.continueHandover"
+            :measure-opening="() => $refs.hallCase?.openingRect()"
+            @center="hallFlight.shown = true" @approach="$refs.hallCase?.receive($event)" @land="hallFlight.landed = true" @finish="caseFlights.shift()" />
+          <PanelFrame class="briefing" :title="hallTitle" :spotlight="spotlight"
             :listing="showTools" :progress="showTools ? ' · ' + arrival.found.length + '/' + session.arrival.tools.length : ''"
             @companion="talkToPip">
             <template v-if="inVestibule" #help>
               <button v-if="showTools" type="button" class="arrival-hint" :aria-label="arrivalUi.searchHint"
                 @click="hintTool">{{ ui.help }}</button>
             </template>
-            <ul v-if="showTools" class="list-tools" :aria-label="arrivalUi.search">
-              <li v-for="{ id, sorted, next } in toolOrders" :key="id" :class="{ sorted, 'next-order': next }">{{ text.items[id] }}</li>
+            <ul v-if="showTools" ref="orders" class="list-tools" :aria-label="arrivalUi.search">
+              <li v-for="{ id, sorted, next } in toolOrders" :key="id" :data-order="id" :class="{ sorted, 'next-order': next }">{{ text.items[id] }}</li>
             </ul>
             <template #inventory>
-              <ToolCase :ui="ui" :entries="inventory" :selected="session.store.state.selected" @select="session.store.select($event)" />
+              <ToolCase ref="hallCase" :ui="ui" :entries="caseEntries" :selected="session.store.state.selected" @select="session.store.select($event)" />
             </template>
           </PanelFrame>
         </div>
@@ -177,6 +182,7 @@ import LiftCloseup from './LiftCloseup.vue';
 import ArrivalScene from './ArrivalScene.vue';
 import { cell, corridor, scanner, vestibule } from './arrival.js';
 import { dialogueUi } from './dialogues.js';
+import HandoverFlight from './HandoverFlight.vue';
 import PanelFrame from './PanelFrame.vue';
 import RoomDialogue from './RoomDialogue.vue';
 import SceneDialogue from './SceneDialogue.vue';
@@ -186,7 +192,7 @@ import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, Rotate
 import { markRaw } from 'vue';
 import lens from './resonance-lens.svg';
 import installedFork from './installed-fork.svg';
-import scannerCell from './scanner-cell.svg';
+import cellIcon from './arrival/cell-icon.webp';
 import serviceKey from './service-key.svg';
 import AdventureBar from './AdventureBar.vue';
 import ToolCase from './ToolCase.vue';
@@ -234,12 +240,12 @@ function savedConversations(value) {
 
 export default {
   name: 'Playtest',
-  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
+  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, HandoverFlight, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
   provide() { return { playtest: this }; },
   data() {
     return {
       lang: encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: scannerCell, [panel.needs]: serviceKey }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, pipLine: null, closeup: false,
@@ -295,7 +301,7 @@ export default {
       return playing ? { ...playing, lineId: fixture.lowerDeck.events[playing.id].lines[playing.line] } : null;
     },
     hallBeat() { return this.location ? null : this.beat; },
-    hallLine() { return this.arrivalLine ?? this.hallBeat?.lineId ?? this.pipLine; },
+    hallLine() { return this.hallFlight ? null : this.arrivalLine ?? this.hallBeat?.lineId ?? this.pipLine; },
     hallKey() { return this.hallBeat && !this.arrivalLine ? this.hallBeat.id + this.hallBeat.line : this.hallLine; },
     deckUi() { return deckUi[this.lang]; },
     save() { return this.session.store.state.save; },
@@ -318,6 +324,19 @@ export default {
       const ids = fixture.arrival.tools.map(({ id }) => id);
       const { found } = this.arrival;
       return openOrders(ids, found, OPEN_ORDERS).map(id => ({ id, sorted: found.includes(id), next: ids.indexOf(id) >= OPEN_ORDERS }));
+    },
+    cellInPicture() { return this.arrival?.phase === 'found' && this.arrival.line === 0; },
+    /** The cell on its way from the toolbox into the case. */
+    hallFlight() { return this.inVestibule ? this.caseFlight : null; },
+    /** What lies in the case here. An item in the picture or in the air is not in it yet. */
+    caseEntries() {
+      return this.inventory.filter(({ id }) => !(id === cell && this.cellInPicture) && !(id === this.hallFlight?.itemId && !this.hallFlight.landed));
+    },
+    /** The first handover shows the player round: where Pip is, where the case is. */
+    spotlight() {
+      if (!this.inVestibule || this.hallFlight) return null;
+      if (this.arrival.phase === 'carry' && !this.pipLine) return this.session.store.state.selected === cell ? 'pip' : 'case';
+      return fixture.arrival.spotlights[this.hallLine] ?? null;
     },
     showTools() { return this.inVestibule && this.arrival.phase === 'search'; },
     soundDone() { return Boolean(this.session.store.state.save.puzzle?.result); },
@@ -370,7 +389,7 @@ export default {
     memoryFound() { return this.session.store.found(fixture.echo.room).includes(fixture.echo.item); },
     echoPending() { return Boolean(this.session.store.state.save.puzzle?.result) && !this.memoryFound; },
     cue() {
-      if (this.inVestibule) return this.arrivalUi[this.registered ? 'enter' : this.arrival.phase === 'carry' ? 'carry' : 'search'];
+      if (this.inVestibule) return this.arrivalUi[this.registered ? 'enter' : ['intro', 'search'].includes(this.arrival.phase) || this.cellInPicture ? 'search' : 'carry'];
       if (this.arrival?.phase === 'welcome') return this.arrivalUi.sound + ' · ' + this.arrivalUi.transmitter;
       if (this.story && !this.location && this.objective === 'intro') return this.arrivalUi.console;
       if (this.waitingForHandover) return this.talkUi.talkTo(this.speakerName(this.example.speaker));
@@ -481,6 +500,11 @@ export default {
       this.hintedTool = null;
       this.recordCue({ action: 'find', room: vestibule, item });
     },
+    /** A thing whose order still waits flies to the list as a whole. */
+    orderSlot(id) {
+      const { orders } = this.$refs;
+      return (orders?.querySelector(`[data-order="${id}"]`) ?? orders)?.getBoundingClientRect();
+    },
     hintTool() {
       this.hintedTool = this.toolOrders.find(({ sorted }) => !sorted)?.id ?? null;
       this.recordCue({ action: 'hint', room: vestibule });
@@ -496,6 +520,8 @@ export default {
     finishHallLine() {
       if (this.arrivalLine) {
         const { phase, line } = this.arrival;
+        const source = this.cellInPicture && this.$refs.airlock?.cellRect();
+        if (source) this.caseFlights.push({ itemId: cell, room: vestibule, source, shown: false, landed: false });
         if (this.session.store.arrival({ type: 'advance', phase, line }) && phase === 'intro' && this.showTools) {
           this.recordCue({ action: 'search', room: vestibule });
         }
@@ -507,7 +533,7 @@ export default {
       const item = store.state.selected;
       const { unpowered, registered, show, companion } = fixture.arrival.reactions;
       if (!item) {
-        if (this.inVestibule && this.arrival.phase === 'carry') return fixture.arrival.sequences.found[0];
+        if (this.inVestibule && this.arrival.phase === 'carry') return fixture.arrival.sequences.found.at(-1);
         if (this.inVestibule && this.registered) return registered;
         return companion;
       }
@@ -720,6 +746,7 @@ export default {
 .ship-objectives li { display: flex; align-items: center; gap: .45em; }
 .ship-objectives li > span { width: .43em; height: .43em; flex: none; border: 1px solid #dfb375; border-radius: 50%; }
 .ship-objectives .complete { background: #a2edc8; border-color: #a2edc8; }
+.hall-flight { grid-area: 1 / 1; }
 .list-tools {
   flex: 1; align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .3em; font-size: .9em; line-height: 1.18;

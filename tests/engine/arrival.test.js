@@ -33,6 +33,9 @@ describe('preview arrival', () => {
     expect(store.state.save.inventory).toEqual([{ room: vestibule, id: cell }]);
     expect(install(cell)).toBe(false); // Pip is still identifying the cell.
     advance(store);
+    // An interrupted explanation goes on at the same line after a reload.
+    expect(restore(fixture, 'rev', snapshot(store, 'rev', 'en')).store.state.save.arrival).toMatchObject({ phase: 'found', line: 1 });
+    while (advance(store)) {}
     const save = store.state.save;
     expect(arrivalAction(save, fixture.arrival, { type: 'install', item: fixture.goal.needs })).toBe(save);
     expect(install(cell)).toBe(true);

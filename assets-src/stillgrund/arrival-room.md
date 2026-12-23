@@ -4,7 +4,7 @@ Start room of the Stillgrund adventure, where Pip greets the player, 2026-12-23.
 ([#43](https://github.com/mcguenther/Glimmer/issues/43)), which the owner released for this room.
 [arrival-room.png](arrival-room.png) is draft 3, chosen by the owner, with one repaired spot (see below).
 The adventure preview uses these files (`tools/playtest-p1/ArrivalScene.vue`, positions in `arrival/places.js`;
-`flashlight-whole.webp` is still unused). Steps and tools: [codex.md](../../tools/images/codex.md).
+`flashlight-whole.webp` is the flashlight in flight). Steps and tools: [codex.md](../../tools/images/codex.md).
 The owner accepted the pictures on 2026-12-23.
 
 ## Continue editing
@@ -122,7 +122,8 @@ Positions are pixels of the picture, as `x0, y0 – x1, y1` with the right and b
   bounding boxes of pincers and paintbrush overlap. Outside the patches no pixel changes.
 - `cell` lies in the free compartment of the toolbox. `hatch-open` replaces the closed disc inside the copper ring.
   Both fit any state of the search.
-- `flashlight-whole` is the complete flashlight on transparency, for the flight to the list and the icon. In the
+- `cell-icon` (115×60) is the cell without the toolbox, cut from edit 6, for the tool case.
+- `flashlight-whole` is the complete flashlight on transparency, for the flight to the list. In the
   room its lower end is hidden behind the sponge. The other nine objects are fully visible and can be cut from the
   original along their outlines.
 - Light in the lamp above the hatch and any glow of the cell come from code.

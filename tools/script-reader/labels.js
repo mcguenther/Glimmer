@@ -174,7 +174,7 @@ export const triggers = {
 
 export const stages = {
   'arrival-intro': ['Pip begrüßt den Besuch', 'Pip welcomes the visitor'],
-  found: ['Scannerzelle gefunden', 'Scanner cell found'],
+  found: ['Batteriezelle gefunden', 'Power cell found'],
   registered: ['Anmeldung und Scannerstatus', 'Registration and scanner status'],
   welcome: ['Begrüßung im unteren Korridor', 'Welcome in the lower corridor'],
   unpowered: ['Falscher Gegenstand am Scanner', 'Wrong item at the scanner'],

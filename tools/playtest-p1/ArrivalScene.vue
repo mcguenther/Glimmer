@@ -1,23 +1,25 @@
 <template>
   <section class="vestibule" :aria-label="playtest.text.rooms[room]">
     <AmbientLight :src="painting" />
-    <div class="vestibule-view">
+    <div ref="view" class="vestibule-view">
       <img class="painting" :src="painting" alt="" draggable="false" />
       <!-- Painted states (`arrival/`); lamp, sign and the glow of the cell come from here. -->
-      <img v-for="id in found" :key="id" class="part" :src="places[id].gone" :style="places[id].patch" alt="" :data-gone="id" draggable="false" />
-      <template v-if="phase === 'found'">
-        <img class="part cell" :src="cell" :style="parts.cell" alt="" data-part="cell" draggable="false" />
+      <!-- As in the other rooms every patch is there from the start: a find fades in, a later visit shows it at once. -->
+      <img v-for="(place, id) in places" :key="id" class="part gone" :class="{ on: found.includes(id) }" :src="place.gone" :style="place.patch"
+        alt="" decoding="sync" :data-gone="id" draggable="false" />
+      <template v-if="cellShown">
+        <img ref="cell" class="part cell" :src="cell" :style="parts.cell" alt="" data-part="cell" draggable="false" />
         <span class="part cell-glow" :style="parts.cell" aria-hidden="true"></span>
       </template>
-      <img v-if="unlocked" class="part" :src="hatchOpen" :style="parts.hatchOpen" alt="" data-part="hatch-open" draggable="false" />
+      <img v-if="unlocked" class="part" :src="hatchOpen" :style="parts.hatchOpen" alt="" decoding="sync" data-part="hatch-open" draggable="false" />
       <span class="part lamp" :class="{ ready: unlocked }" :style="parts.lamp" aria-hidden="true"></span>
       <span class="part sign" :style="parts.sign" aria-hidden="true">{{ playtest.text.rooms[corridor] }}</span>
 
-      <!-- The outlines show neither cursor nor glow, so the pointer does not give away what belongs to the search. -->
+      <!-- The outlines show neither a hand nor a glow, so the pointer does not give away what belongs to the search. -->
       <button v-for="tool in remaining" :key="tool.id" type="button" class="arrival-tool"
         :class="{ hinted: hinted === tool.id }" :style="places[tool.id].style" :data-tool="tool.id"
         :aria-label="playtest.text.items[tool.id]" :disabled="phase !== 'search'" :inert="playtest.conversing || null"
-        @click="$emit('find', tool.id)">
+        @click="collect(tool.id)">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path class="reach" :d="places[tool.id].shape" /><path class="glow" :d="places[tool.id].shape" />
         </svg>
@@ -37,6 +39,7 @@
 <script>
 import { LockKeyhole } from 'lucide-vue-next';
 import AmbientLight from '../../src/game/ui/AmbientLight.vue';
+import { flyToSlot } from '../../src/game/flyToSlot.js';
 import DoorShape from './DoorShape.vue';
 import { corridor, vestibule } from './arrival.js';
 import { hatch, parts, tools } from './arrival/places.js';
@@ -44,18 +47,58 @@ import cell from './arrival/cell.webp';
 import hatchOpen from './arrival/hatch-open.webp';
 import painting from './arrival/room.webp';
 
+const percent = style => ['left', 'top', 'width', 'height'].map(side => parseFloat(style[side]));
+
 /** The painted arrival airlock. Only Pip's own things can be taken; everything else just lies around. */
 export default {
   name: 'ArrivalScene',
   components: { AmbientLight, DoorShape, LockKeyhole },
-  inject: ['playtest'],
-  props: { phase: String, found: Array, hinted: String },
+  inject: ['game', 'playtest'],
+  props: {
+    phase: String, found: Array, hinted: String,
+    /** The recovered cell lies in the toolbox until it goes into the case. */
+    cellShown: Boolean,
+    /** Screen rectangle of the order for a thing. */
+    orderSlot: Function,
+  },
   emits: ['find', 'enter'],
+  expose: ['cellRect'],
   data: () => ({ room: vestibule, corridor, painting, cell, hatchOpen, hatch, parts, places: tools }),
   computed: {
     ui() { return this.playtest.arrivalUi; },
     unlocked() { return this.playtest.registered; },
     remaining() { return this.playtest.session.arrival.tools.filter(tool => !this.found.includes(tool.id)); },
+  },
+  created() { this.flyers = new Set(); },
+  beforeUnmount() { for (const flyer of this.flyers) flyer.cancel(); },
+  methods: {
+    collect(id) {
+      const { style, whole } = tools[id];
+      const from = this.screenRect((whole ?? { style }).style);
+      const slot = this.orderSlot(id);
+      this.$emit('find', id);
+      this.game.audio?.sfx('found');
+      flyToSlot(this.cutOut(id), from, slot, this.flyers);
+    },
+    screenRect(style) {
+      const view = this.$refs.view.getBoundingClientRect();
+      const [left, top, width, height] = percent(style);
+      return { left: view.left + view.width * left / 100, top: view.top + view.height * top / 100, width: view.width * width / 100, height: view.height * height / 100 };
+    },
+    /** The thing itself, cut out of the painting along its outline. */
+    cutOut(id) {
+      const { style, shape, whole } = tools[id];
+      if (whole) return Object.assign(document.createElement('img'), { src: whole.src, alt: '' });
+      const [left, top, width, height] = percent(style);
+      const node = document.createElement('div');
+      node.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <clipPath id="cut-${id}"><path d="${shape}"/></clipPath>
+        <image href="${painting}" preserveAspectRatio="none" clip-path="url(#cut-${id})" x="${-left / width * 100}" y="${-top / height * 100}"
+          width="${10000 / width}" height="${10000 / height}"/></svg>`;
+      Object.assign(node.firstChild.style, { display: 'block', width: '100%', height: '100%' });
+      return node;
+    },
+    cellRect() { return this.$refs.cell?.getBoundingClientRect(); },
   },
 };
 </script>
@@ -65,7 +108,10 @@ export default {
 .vestibule-view { position: relative; width: min(100cqw, 177.777cqh); aspect-ratio: 16/9; overflow: hidden; container-type: inline-size; }
 .painting { position: absolute; inset: 0; width: 100%; height: 100%; }
 .part { position: absolute; pointer-events: none; }
+.gone { opacity: 0; }
+.gone.on { opacity: 1; }
 .arrival-tool, .inner-hatch { position: absolute; pointer-events: none; outline: none; }
+.arrival-tool { cursor: default; }
 .arrival-tool svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .arrival-tool path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 /* A click just beside the outline still counts. */
@@ -91,7 +137,8 @@ export default {
 .lamp.ready { --lamp: #38dc8c; }
 .cell-glow { background: radial-gradient(closest-side, #ffe9b0, transparent); mix-blend-mode: soft-light; }
 @media (prefers-reduced-motion: no-preference) {
-  .part[data-gone], .cell { animation: appear .25s ease-out; }
+  .gone { transition: opacity .25s ease-out; }
+  .cell { animation: appear .25s ease-out; }
   .cell-glow { animation: cell-glow 2s ease-in-out infinite alternate; }
 }
 @keyframes appear { from { opacity: 0; } }

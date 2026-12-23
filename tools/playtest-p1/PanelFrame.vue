@@ -1,5 +1,5 @@
 <template>
-  <footer class="instrument-panel" :style="{ height: game.layout.barH + 'px' }">
+  <footer class="instrument-panel" :data-spotlight="spotlight" :style="{ height: game.layout.barH + 'px' }">
     <div class="switches">
       <button type="button" :aria-label="game.ui('game.settings')" @click="game.settingsOpen = true"><Settings /></button>
       <button type="button" :disabled="!game.fullscreenAvailable"
@@ -46,7 +46,9 @@ export default {
   name: 'PanelFrame',
   components: { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope, PipHelp },
   inject: ['game', 'playtest'],
-  props: { progress: { type: String, default: '' }, listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String },
+  props: { progress: { type: String, default: '' }, listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String,
+    /** `pip` or `case`: the control that a line is about. */
+    spotlight: String },
   emits: ['leave', 'ask', 'companion'],
   computed: {
     ui() { return this.playtest.ui; },

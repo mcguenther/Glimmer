@@ -4,6 +4,7 @@ import paintbrushGone from './paintbrush-gone.webp';
 import clothGone from './cloth-gone.webp';
 import oilCanGone from './oil-can-gone.webp';
 import flashlightGone from './flashlight-gone.webp';
+import flashlightWhole from './flashlight-whole.webp';
 import tapeGone from './tape-gone.webp';
 import pincersGone from './pincers-gone.webp';
 import whistleGone from './whistle-gone.webp';
@@ -15,9 +16,12 @@ import bellGone from './bell-gone.webp';
  * positions come from `assets-src/stillgrund/arrival-room.md`.
  */
 const width = 1671;
-const tool = (box, shape, gone, patch) => ({ ...area(box, shape, width), gone, patch: placed(patch, width) });
+const tool = (box, shape, gone, patch, whole) => ({ ...area(box, shape, width), gone, patch: placed(patch, width), whole });
 
-/** Pip's things by ID: the clickable outline, and the patch that shows the place without them. */
+/**
+ * Pip's things by ID: the clickable outline, and the patch that shows the place without them. `whole` is the complete
+ * thing where the room hides a part of it.
+ */
 export const tools = {
   'tutorial-screwdriver': tool([819, 415, 983, 537], [
     [819, 429], [820, 424], [824, 419], [829, 416], [835, 415], [841, 417], [851, 423], [860, 429], [867, 434], [874, 440], [880, 446],
@@ -43,7 +47,7 @@ export const tools = {
   'tutorial-torch': tool([347, 109, 437, 216], [
     [378, 120], [383, 112], [393, 109], [407, 112], [420, 122], [430, 133], [437, 146], [435, 155], [422, 170], [410, 172], [383, 216],
     [375, 207], [365, 201], [347, 195], [372, 147], [371, 138], [373, 130],
-  ], flashlightGone, [314, 91, 456, 230]),
+  ], flashlightGone, [314, 91, 456, 230], { src: flashlightWhole, style: placed([317, 110, 438, 249], width) }),
   'tutorial-tape': tool([694, 287, 773, 367], [
     [694, 313], [697, 303], [703, 297], [720, 290], [732, 287], [743, 290], [757, 302], [768, 320], [773, 338], [770, 353], [758, 363],
     [748, 366], [728, 367], [717, 362], [705, 351], [696, 333],

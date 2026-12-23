@@ -109,6 +109,7 @@
 <script>
 import { findHit, maskHit } from '../../engine/hitTest.js';
 import { hintCircle, hintTarget, helperCharge, DEFAULT_COOLDOWN_MS } from '../../engine/hints.js';
+import { flyToSlot } from '../flyToSlot.js';
 import { collectableItems, isCollectable, lockingInteraction, openInteractions, interactionOutcome, roomComplete } from '../../engine/progress.js';
 import { wordCues } from '../../engine/subtitles.js';
 import { speakLine } from '../speech.js';
@@ -568,37 +569,17 @@ export default {
       this.toastTimer = setTimeout(() => { this.toast = ''; }, ms);
     },
 
-    /** Sprite flies from the scene to its slot in the list (skipped with reduced motion). */
+    /** Sprite flies from the scene to its slot in the list. */
     flyToList(item, rect) {
-      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       const target = this.game.roomSession
         ? this.$refs.tools?.listSlot(item.id)
         : this.$refs.list?.slotRect(item.id);
-      if (!target) return;
       const k = rect.width / this.size.w;
       const [x0, y0, x1, y1] = item.bbox;
-      const w = (x1 - x0 + 1) * k, h = (y1 - y0 + 1) * k;
       const img = document.createElement('img');
       img.src = this.itemAsset(item.id, 'sprite.webp');
       img.alt = '';
-      img.className = 'glimmer-flyer';
-      Object.assign(img.style, { left: `${rect.left + x0 * k}px`, top: `${rect.top + y0 * k}px`, width: `${w}px`, height: `${h}px` });
-      document.body.appendChild(img);
-      const dx = target.left + target.height * 0.55 - (rect.left + x0 * k + w / 2);
-      const dy = target.top + target.height / 2 - (rect.top + y0 * k + h / 2);
-      const s = Math.min(1, (target.height * 0.8) / Math.max(w, h));
-      const anim = img.animate([
-        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-        { transform: `translate(${dx * 0.35}px, ${dy * 0.2 - 40}px) scale(${Math.max(s, 1.15)})`, opacity: 1, offset: 0.35 },
-        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.9 },
-      ], { duration: 900, easing: 'cubic-bezier(.5,0,.3,1)' });
-      this.flyers.add(anim);
-      const remove = () => {
-        this.flyers.delete(anim);
-        img.remove();
-      };
-      anim.onfinish = remove;
-      anim.oncancel = remove;
+      flyToSlot(img, { left: rect.left + x0 * k, top: rect.top + y0 * k, width: (x1 - x0 + 1) * k, height: (y1 - y0 + 1) * k }, target, this.flyers);
     },
 
     checkComplete() {

@@ -134,6 +134,28 @@
       "delivery": "speech"
     },
     {
+      "type": "dialogue",
+      "room": "arrival-vestibule",
+      "lineId": "stillgrund.opening.pip-cell-ask",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "arrival-vestibule",
+      "lineId": "stillgrund.opening.pip-cell-how",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
       "type": "cue",
       "action": "open-case",
       "room": "arrival-vestibule"

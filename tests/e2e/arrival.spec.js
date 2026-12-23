@@ -45,6 +45,8 @@ test('a fresh German touch run keeps partial finds, the cell and visitor registr
     await page.screenshot({ path: '/tmp/glimmer-arrival-de.png' });
     await page.getByRole('button', { name: fixture.arrival.ui.de.searchHint }).tap();
     await expect(page.locator('.arrival-tool.hinted')).toHaveCount(1);
+    // The pointer must not give away what can be collected.
+    expect(await page.locator('.arrival-tool path').evaluateAll(paths => [...new Set(paths.map(path => getComputedStyle(path).cursor))])).toEqual(['default']);
     // Six orders wait at a time. Things that are not on Pip's list stay where they are: umbrella, boot, jar, ball.
     const orders = page.locator('.list-tools li');
     await expect(orders).toHaveCount(6);
