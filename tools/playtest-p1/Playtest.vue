@@ -70,7 +70,7 @@
       <template #hall>
         <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
           <ArrivalScene v-if="inVestibule" ref="airlock" :phase="arrival.phase" :found="arrival.found" :hinted="hintedTool"
-            :cell-shown="cellInPicture" :order-slot="orderSlot"
+            :toolbox-open="cellInPicture || Boolean(hallFlight)" :cell-shown="cellInPicture" :order-slot="orderSlot"
             @find="findTool" @enter="enterCorridor">
             <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </ArrivalScene>

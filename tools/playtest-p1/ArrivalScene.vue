@@ -7,6 +7,8 @@
       <!-- As in the other rooms every patch is there from the start: a find fades in, a later visit shows it at once. -->
       <img v-for="(place, id) in places" :key="id" class="part gone" :class="{ on: found.includes(id) }" :src="place.gone" :style="place.patch"
         alt="" decoding="sync" :data-gone="id" draggable="false" />
+      <img class="part gone" :class="{ on: toolboxOpen }" :src="boxOpen" :style="parts.toolboxOpen" alt="" decoding="sync"
+        data-part="toolbox-open" draggable="false" />
       <template v-if="cellShown">
         <img ref="cell" class="part cell" :src="cell" :style="parts.cell" alt="" data-part="cell" draggable="false" />
         <span class="part cell-glow" :style="parts.cell" aria-hidden="true"></span>
@@ -45,6 +47,7 @@ import { corridor, vestibule } from './arrival.js';
 import { hatch, parts, tools } from './arrival/places.js';
 import cell from './arrival/cell.webp?url';
 import hatchOpen from './arrival/hatch-open.webp?url';
+import boxOpen from './arrival/toolbox-open.webp?url';
 import painting from './arrival/room.webp?url';
 
 const percent = style => ['left', 'top', 'width', 'height'].map(side => parseFloat(style[side]));
@@ -56,6 +59,8 @@ export default {
   inject: ['game', 'playtest'],
   props: {
     phase: String, found: Array, hinted: String,
+    /** Pip opens his toolbox once all his things are together, and closes it when the cell is out. */
+    toolboxOpen: Boolean,
     /** The recovered cell lies in the toolbox until it goes into the case. */
     cellShown: Boolean,
     /** Screen rectangle of the order for a thing. */
@@ -63,7 +68,7 @@ export default {
   },
   emits: ['find', 'enter'],
   expose: ['cellRect'],
-  data: () => ({ room: vestibule, corridor, painting, cell, hatchOpen, hatch, parts, places: tools }),
+  data: () => ({ room: vestibule, corridor, painting, cell, hatchOpen, boxOpen, hatch, parts, places: tools }),
   computed: {
     ui() { return this.playtest.arrivalUi; },
     unlocked() { return this.playtest.registered; },
