@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { findArrivalTools, finishArrivalLines, finishStory, selectScannerCell } from './arrivalRoute.js';
+import { findArrivalTools, finishArrivalLines, finishStory, selectScannerCell, skipArrival } from './arrivalRoute.js';
 import { enter, startSearch } from './p1Helpers.js';
 
 // Owner requirement: the preview changes places calmly, out of a painted door and with a fade everywhere else.
@@ -79,14 +79,7 @@ test('out of the airlock leads through its hatch', async ({ page }) => {
 
 test('putting a search aside stays in the room without a change of place', async ({ page }) => {
   await open(page);
-  await finishArrivalLines(page, 'intro');
-  await findArrivalTools(page);
-  await finishArrivalLines(page, 'found');
-  await selectScannerCell(page);
-  await page.locator('.pip-companion').click();
-  await finishArrivalLines(page, 'registered');
-  await page.locator('.inner-hatch').click();
-  await finishArrivalLines(page, 'welcome');
+  await skipArrival(page);
   await enter(page, 'The Core', 'core.first-visit');
   await startSearch(page);
   await expect(page.locator('html')).not.toHaveClass(/glimmer-travel/);

@@ -14,8 +14,9 @@ const game = 'menu.spec.js', preview = 'p1-case.spec.js', walk = 'playthrough.sp
 const slow = 'scene-figures.spec.js';
 
 test.each([
-  [[], [game]],
-  [['docs/DESIGN.md', 'tests/engine/save.test.js', 'tools/images/export.py'], [game]],
+  [[], []],
+  [['README.md', 'docs/DESIGN.md', 'tests/engine/save.test.js', 'tools/images/export.py'], []],
+  [['docs/DESIGN.md', 'src/game/Game.vue'], [game, preview]],
   [['docs/stillgrund-script/act-i.de.json'], [game, reader]],
   [['tools/script-reader/reader.js'], [game, reader]],
   [['tools/playtest-p1/Playtest.vue'], [game, preview, reader]],

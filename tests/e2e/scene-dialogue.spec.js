@@ -2,7 +2,7 @@ import { expect, test } from './previewTest.js';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { dialogueUi } from '../../tools/playtest-p1/dialogues.js';
-import { reachLowerCorridor } from './arrivalRoute.js';
+import { skipArrival } from './arrivalRoute.js';
 import { dialogues, overlay, replies, speech, bubble, expectSpeaker, doorway, talk, previewStorage, untilReplies, advanceUntil, goto, reload, tick, freeze, expectReplies, labels, expectLayout, expectHeld } from './dialogueHelpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -363,7 +363,7 @@ test('the preview save and resume ignore speaker examples, and production carrie
   await page.reload();
   await page.getByRole('button', { name: 'Start fresh' }).click();
   await page.locator('dialog[open]').getByRole('button', { name: 'Start fresh' }).click();
-  await reachLowerCorridor(page);
+  await skipArrival(page);
   await expect(page.locator('.passage')).toBeVisible();
   await expect(overlay(page)).toHaveCount(0);
   await expect(talk(page)).toHaveCount(0);

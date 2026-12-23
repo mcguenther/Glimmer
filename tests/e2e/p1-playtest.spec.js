@@ -140,7 +140,8 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await enter(page, 'The Core', 'core.return-tuned');
   await expect(light(page)).toHaveCount(1);
   await leave(page);
-  await start(page, 'Start fresh');
+  // Played through, so that nothing but the new start clears the finished run.
+  await start(page, 'Start fresh', { play: true });
   await enter(page, 'The Core', 'core.first-visit');
   await expect(page.locator('.glimmer-shutter')).toBeVisible();
   await expect(light(page)).toHaveCount(0);
