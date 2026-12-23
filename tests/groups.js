@@ -23,6 +23,7 @@ export const TOOL_TESTS = [
   'tests/content/dialogueCatalogue.test.js',
   'tests/content/dialogueEdits.test.js',
   'tests/content/figures.test.js',
+  'tests/content/passages.test.js',
   'tests/content/scriptDraft.test.js',
   'tests/content/scriptReader.test.js',
   'tests/engine/arrival.test.js',

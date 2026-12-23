@@ -6,6 +6,8 @@ import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
 import { createServer } from 'vite';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
+import { gameUrl } from '../../tools/playtest-p1/passages.js';
+import { passageVersion } from '../../tools/playtest-p1/passageVersion.js';
 import { readDialogueJson } from '../../tools/playtest-p1/readDialogueJson.js';
 import { draftSource, draftTarget, loadDraft } from '../../tools/script-reader/draft.js';
 import { localSavePath } from '../../tools/script-reader/localDialogueSave.js';
@@ -13,7 +15,8 @@ import { createReader, traceSource } from '../../tools/script-reader/reader.js';
 import { copyReaderCheckout } from '../readerCheckout.js';
 
 const { fixture } = loadFixture();
-const reader = createReader(fixture, readDialogueJson(new URL('../../' + traceSource, import.meta.url)));
+const trace = readDialogueJson(new URL('../../' + traceSource, import.meta.url));
+const reader = createReader(fixture, trace);
 const run = reader.events.filter(event => event.type === 'dialogue');
 const last = run.at(-1);
 const origin = 'http://localhost:4402';
@@ -275,6 +278,56 @@ test('stays apart from the game: storage untouched, no service worker, nothing i
     const contents = await readFile(new URL(path, prod), 'utf8');
     expect(contents, path).not.toMatch(/script-reader|validatedPlaythrough|id="other-dialogue"/);
   }
+});
+
+test('filters the script, opens a match in its context or in the game and returns to the same place', async ({ page }) => {
+  await page.goto(origin);
+  const visible = page.locator('.line:visible');
+  const ids = () => visible.evaluateAll(rows => rows.map(row => row.dataset.lineId));
+  const speaker = page.getByLabel('Figur', { exact: true });
+  const section = page.getByLabel('Abschnitt', { exact: true });
+  const others = check => reader.other.filter(check).map(line => line.id);
+  const spoken = check => run.filter(check).map(event => event.lineId);
+
+  // One speaker across every room and both parts of the script, then one room with both visits in order.
+  await speaker.selectOption('ship');
+  expect(await ids()).toEqual([...spoken(event => event.speaker === 'ship'), ...others(line => line.speaker === 'ship')]);
+  await speaker.selectOption('');
+  await page.getByLabel('Raum', { exact: true }).selectOption('cabinet');
+  expect(await ids()).toEqual([...spoken(event => event.room === 'cabinet'), ...others(line => reader.rooms[line.id].includes('cabinet'))]);
+  await expect(page.locator('.room:visible')).toHaveText([/^Szene 04Kuriositätenkabinett$/, /^Szene 06 · 2\. BesuchKuriositätenkabinett$/]);
+  await section.selectOption('scene-06');
+  await speaker.selectOption('ship');
+  expect(await ids()).toEqual([fixture.dialogue.refs.room.memory]);
+  await page.getByRole('searchbox').fill('Zzz');
+  await expect(visible).toHaveCount(0);
+  await page.locator('#no-matches').getByRole('button', { name: 'Filter zurücksetzen' }).click();
+  await expect(visible).toHaveCount(run.length + reader.other.length);
+
+  // Into the context and back, also after a reload in between.
+  await speaker.selectOption('pip');
+  const pip = await ids();
+  const row = page.locator(`#${await visible.nth(30).getAttribute('id')}`);
+  await row.scrollIntoViewIfNeeded();
+  const top = () => row.evaluate(element => Math.round(element.getBoundingClientRect().top));
+  const before = await top();
+  await row.getByRole('button', { name: 'Im Kontext' }).click();
+  await expect(visible).toHaveCount(run.length + reader.other.length);
+  await expect(row).toBeInViewport();
+  await page.reload();
+  await page.getByRole('button', { name: 'Zurück zu den Treffern' }).click();
+  expect(await ids()).toEqual(pip);
+  expect(Math.abs(await top() - before)).toBeLessThanOrEqual(2);
+
+  // Into the game, which passages.spec.js covers, and back through its link.
+  await page.route(`${gameUrl}**`, route => route.fulfill({ contentType: 'text/html', body: '' }));
+  const id = await row.getAttribute('id');
+  await row.hover();
+  await row.getByRole('link', { name: 'Ab hier im Spiel testen' }).click();
+  await expect(page).toHaveURL(`${gameUrl}?passage=${id.replace('passage-', '')}&v=${passageVersion(fixture, trace)}&lang=de`);
+  await page.goto(`${origin}/#${id}`);
+  expect(await ids()).toEqual(pip);
+  await expect.poll(async () => Math.abs(await top() - before)).toBeLessThanOrEqual(2);
 });
 
 test('keeps draft edits apart from game drafts, discards them and exports them for the draft', async ({ page }) => {
