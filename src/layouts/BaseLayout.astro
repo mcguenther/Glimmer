@@ -7,7 +7,7 @@
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/figtree';
 import '../styles/global.css';
-import { LANGS, localizedPath, t } from '../i18n/index.js';
+import { LANGS, localizedPath, t, withBase } from '../i18n/index.js';
 
 const { lang, path, title, description = t(lang, 'site.description'), image = '/social/og-default.png', noindex = false, langRedirect = false } = Astro.props;
 const site = Astro.site;
@@ -18,13 +18,13 @@ const fullTitle = title ? `${title} · Glimmer` : `Glimmer · ${t(lang, 'site.ta
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    {langRedirect && <script is:inline>
+    {langRedirect && <script is:inline define:vars={{ germanHome: localizedPath('de', '/') }}>
       (function () {
         var stored = null;
         try { stored = localStorage.getItem('glimmer:lang'); } catch (e) { /* storage unavailable */ }
         var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
         var german = langs.some(function (l) { return /^de(-|$)/i.test(l); });
-        if (stored === 'de' || (!stored && german)) location.replace('/de/');
+        if (stored === 'de' || (!stored && german)) location.replace(germanHome);
       })();
     </script>}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -39,14 +39,14 @@ const fullTitle = title ? `${title} · Glimmer` : `Glimmer · ${t(lang, 'site.ta
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(image, site).href} />
+    <meta property="og:image" content={new URL(withBase(image), site).href} />
     <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <meta name="theme-color" content="#2B2128" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <script is:inline src="/registerSW.js" defer></script>
+    <link rel="manifest" href={withBase('/manifest.webmanifest')} />
+    <script is:inline src={withBase('/registerSW.js')} defer></script>
     <slot name="head" />
   </head>
   <body class="min-h-screen bg-bg text-ink font-body antialiased">

@@ -48,7 +48,8 @@ describe('tuning in an isolated visit', () => {
 });
 
 describe('the cabinet response', () => {
-  const { room, item } = fixture.echo;
+  const { room } = fixture.echo;
+  const [{ items: [{ id: item }] }] = fixture.rooms[room].laterSearches;
 
   it.each(['change', 'assist'])('gates the second search on %s and preserves its outcome', action => {
     const store = checkpoint(fixture, 'inserted');
@@ -67,13 +68,14 @@ describe('the cabinet response', () => {
     next.leave();
     next.visit(room);
     finishBeat(next);
+    expect(next.search()).toBe(true);
     expect(next.markFound(room, { id: item })).toBe(true);
     expect(resume(next).markFound(room, { id: item })).toBe(false);
     expect(next.state.save.inventory.map(i => i.id)).toEqual(['lodestone']);
     expect(next.state.save.consumed).toHaveLength(1);
   });
 
-  it('rejects a memory injected before tuning', () => {
+  it('rejects a later find injected before tuning', () => {
     const data = JSON.parse(snapshot(checkpoint(fixture, 'inserted'), 'rev', 'en'));
     data.save.found[room].push(item);
     expect(() => restore(fixture, 'rev', JSON.stringify(data))).toThrow();
@@ -153,7 +155,7 @@ it('assembles the lens once in either order and restores it before installation'
     expect(store.state.save).toBe(before);
     expect(store.combine(...pair)).toBe(true);
     const next = resume(store);
-    expect(next.state.save.inventory.map(e => e.id)).toEqual(['lodestone', output]);
+    expect(next.state.save.inventory.map(e => e.id).sort()).toEqual(['lodestone', output]);
     expect(next.combine(...pair)).toBe(false);
     const forged = JSON.parse(snapshot(next, 'rev', 'de'));
     forged.save.consumed.pop();

@@ -9,10 +9,14 @@ import { LANGS, localizedPath, routeOf, registerMissions } from './src/i18n/rout
 // The config runs outside Vite: register the mission slugs for the sitemap by reading the manifests.
 registerMissions(fs.readdirSync('./public/missions').map((d) => JSON.parse(fs.readFileSync(`./public/missions/${d}/mission.json`, 'utf8'))));
 
-const SITE = 'https://playglimmer.de';
+// The Pages workflow passes the address of this repository's page; a project page lives under "/<repo>/".
+const SITE = process.env.SITE_URL || 'https://playglimmer.de';
+const ROOT = (process.env.BASE_PATH || '').replace(/\/$/, '');
+const routePath = (url) => new URL(url).pathname.slice(ROOT.length);
 
 export default defineConfig({
   site: SITE,
+  base: `${ROOT}/`,
   trailingSlash: 'always',
   i18n: {
     locales: ['en', 'de'],
@@ -24,10 +28,10 @@ export default defineConfig({
     // German pages have German slugs (src/i18n/routes.js), so the alternates come from the route map.
     // Game pages are noindex and stay out of the sitemap.
     sitemap({
-      filter: (url) => !/^\/(play|spielen)\//.test(new URL(url).pathname),
+      filter: (url) => !/^\/(play|spielen)\//.test(routePath(url)),
       serialize(item) {
-        const { key } = routeOf(new URL(item.url).pathname);
-        return { ...item, links: LANGS.map((lang) => ({ lang, url: new URL(localizedPath(lang, key), SITE).href })) };
+        const { key } = routeOf(routePath(item.url));
+        return { ...item, links: LANGS.map((lang) => ({ lang, url: new URL(ROOT + localizedPath(lang, key), SITE).href })) };
       },
     }),
     AstroPWA({
@@ -41,9 +45,9 @@ export default defineConfig({
         background_color: '#fbf7f1',
         theme_color: '#2b2128',
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       generateSW: {

@@ -9,9 +9,9 @@ export const sceneTitles = {
   'stillgrund.arboretum': 'Arboretum',
   'stillgrund.observation-deck': 'Aussichtsdeck',
   'stillgrund.workshop': 'Werkstatt',
-  'stillgrund.act1.cliffhanger': 'Die Antwort',
+  'stillgrund.act1.ending': 'Antwort und Abschluss',
 };
 
 // Proposed characters and objects which have no name in the game or in a search list yet.
-export const extraSpeakers = { player: 'Du (Besucher)', flick: 'Flick', tamu: 'Tamu (im Spiel: unbekannte Stimme)' };
+export const extraSpeakers = { player: 'Du (Besucher)', flick: 'Flick' };
 export const extraItems = { 'lift-service-key': 'Wartungsschlüssel', lodestone: 'Magnetstein' };

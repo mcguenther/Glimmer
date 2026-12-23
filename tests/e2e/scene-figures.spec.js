@@ -158,6 +158,8 @@ for (const [encounter, expected] of Object.entries({
         await remark(page, lineOf(speaker));
         await expect(line).toHaveAttribute('data-speaker', speaker);
         await expect(speaking).toHaveAttribute('data-figure', figure);
+        // The ship's heart rests while someone else has the word.
+        if (encounter === 'core') await expect(page.locator('[data-figure=crystal]')).toHaveCSS('opacity', figure === 'crystal' ? '1' : '0');
         await expect(async () => {
           const view = await page.locator('.remark').boundingBox();
           await checkFigure(page, view, await line.boundingBox(), speaking);
@@ -240,10 +242,10 @@ test('story scenes keep the camera with the figure of the room, and the lift has
   await expect(speakingFigure(page)).toHaveAttribute('data-figure', 'horn');
   const wide = await zoomOf(scene);
   expect(wide).toBeLessThan(places.register.zoom - .1);
-  await page.locator('.scene-dialogue .speech-next').click();
+  await bubble(page).click();
   await expectSpeaker(page, 'register');
   expect(await zoomOf(scene)).toBeCloseTo(places.register.zoom, 2);
-  while (await page.locator('.scene-dialogue .speech-next').count()) await page.locator('.scene-dialogue .speech-next').click();
+  while (await bubble(page).count()) await bubble(page).click();
   expect(await zoomOf(scene)).toBe(1);
   await leave(page);
   await page.locator('.lift').click();

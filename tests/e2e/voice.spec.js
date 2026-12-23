@@ -39,7 +39,7 @@ test('Pip names one suspect per room outside the search', async ({ page }) => {
     await page.getByRole('button', { name: /Weiterspielen|Los geht/ }).first().click();
     const line = page.locator('.glimmer-stage').getByText('Verdächtigenliste');
     await page.locator('.glimmer-subs').waitFor();
-    for (let i = 0; i < 6 && !(await line.isVisible()); i++) await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+    for (let i = 0; i < 6 && !(await line.isVisible()); i++) await page.keyboard.press('Enter');
     await expect(page.locator('.glimmer-stage'), scene).toContainText(entry);
     await voice;
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/suspect-${index}.png` });

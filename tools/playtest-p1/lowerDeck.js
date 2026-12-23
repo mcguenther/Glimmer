@@ -1,4 +1,4 @@
-import { giveDialogueItem } from '../../src/engine/roomVisit.js';
+import { giveDialogueItem, laterSearch } from '../../src/engine/roomVisit.js';
 import { allItemsFound } from '../../src/engine/progress.js';
 import { corridor } from './arrival.js';
 
@@ -16,11 +16,11 @@ export const placeOf = (save, upper) => save.location ?? (upper ? upperCorridor 
 
 /** Has the thing happened that a beat talks about? A beat without `after` is always possible. */
 export function possible(save, rooms, { after = {} }) {
-  const { search, found, unfound, used, sound, sender, inspected, uninspected, heard, unheard } = after;
+  const { search, opened, unfinished, finished, used, sound, sender, inspected, uninspected, heard, unheard } = after;
   const { story } = save;
-  const has = ([room, item]) => Boolean(save.found[room]?.includes(item));
+  const later = ([room, id]) => laterSearch(rooms[room], save, id);
   return (!search || allItemsFound(rooms[search], save.found[search] ?? []))
-    && (!found || has(found)) && (!unfound || !has(unfound))
+    && (!opened || later(opened).open) && (!unfinished || !later(unfinished).finished) && (!finished || later(finished).finished)
     && (!used || Boolean(save.used[used[0]]?.includes(used[1])))
     && (!sound || Boolean(save.announced)) && (!sender || Boolean(save.circuit?.result))
     && (!inspected || story.inspected.includes(inspected)) && (!uninspected || !story.inspected.includes(uninspected))
@@ -44,20 +44,21 @@ export function triggerBeat(save, deck, rooms, moment, place) {
   return save;
 }
 
-/** The line is over. Its item grant and the next line are saved in the same step. */
+/** The line is over. Its item grant and the next line are saved in the same step. A beat may lead into another one, `then`. */
 export function advanceBeat(save, { events }, rooms, id, line) {
   const { story } = save;
   if (story?.playing?.id !== id || story.playing.line !== line) return save;
-  const { lines, grants = [] } = events[id];
+  const { lines, grants = [], then } = events[id];
   const grant = grants.find(entry => entry.afterLineId === lines[line]);
   const next = grant ? giveDialogueItem(save, rooms, grant, lines[line]) : save;
   const done = line + 1 === lines.length;
+  const follows = then && !story.heard.includes(then) ? { id: then, line: 0 } : null;
   return {
     ...next,
     story: {
       ...story,
       heard: done && !story.heard.includes(id) ? [...story.heard, id] : story.heard,
-      playing: done ? null : { id, line: line + 1 },
+      playing: done ? follows : { id, line: line + 1 },
     },
   };
 }
@@ -67,7 +68,7 @@ export function validStory(save, { events }, rooms, spots, upper) {
   const { heard, inspected, playing, quiet = false } = save.story;
   const known = (list, allowed) => Array.isArray(list) && new Set(list).size === list.length && list.every(id => allowed.includes(id));
   return known(heard, Object.keys(events)) && known(inspected, spots) && typeof quiet === 'boolean'
-    && (quiet || heard.every(id => possible(save, rooms, { after: { ...events[id].after, unfound: undefined, uninspected: undefined } })))
+    && (quiet || heard.every(id => possible(save, rooms, { after: { ...events[id].after, unfinished: undefined, uninspected: undefined } })))
     && (playing === null || (Object.hasOwn(events, playing?.id) && possible(save, rooms, events[playing.id])
       && Number.isInteger(playing.line) && playing.line >= 0 && playing.line < events[playing.id].lines.length
       && events[playing.id].room === placeOf(save, upper)));

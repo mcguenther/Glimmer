@@ -8,18 +8,25 @@
       <radialGradient :id="ref('voice')"><stop stop-color="#7dfff0" stop-opacity=".55" /><stop offset="1" stop-color="#7dfff0" stop-opacity="0" /></radialGradient>
     </defs>
 
-    <g v-if="id === 'register'" class="hanging">
-      <image :href="art.registerBody" v-bind="tall" />
-      <image :href="art.registerArmLeft" v-bind="tall" class="joint arm" style="transform-origin: 295px 948px" />
-      <image :href="art.registerArmRight" v-bind="tall" class="joint arm other" style="transform-origin: 694px 951px" />
-      <g class="mouth" fill="#8fd0ff" opacity=".9"><rect x="470" y="799" width="52" height="7" rx="3" /><rect x="470" y="815" width="52" height="7" rx="3" /></g>
-      <g class="joint head" style="transform-origin: 495px 574px">
-        <image :href="art.registerHead" v-bind="tall" />
-        <clipPath :id="ref('lens')"><path d="M334 540C420 490 570 490 658 540C664 660 590 738 495 738S326 660 334 540Z" /></clipPath>
-        <g :clip-path="url('lens')"><g class="eye"><g class="gaze">
-          <circle cx="495" cy="618" r="88" :fill="url('eye')" :filter="url('soft')" /><circle cx="495" cy="618" r="80" fill="none" stroke="#2c5488" stroke-width="5" opacity=".7" />
-          <circle cx="495" cy="618" r="37" fill="#0a1422" /><circle cx="465" cy="588" r="19" fill="#fff" opacity=".95" /><circle cx="522" cy="648" r="8" fill="#fff" opacity=".6" />
-        </g></g></g>
+    <!-- Register hangs from an arm with a ball joint: each part carries the next one. -->
+    <g v-if="id === 'register'" class="joint boom" style="transform-origin: 480px -20px">
+      <image :href="art.registerRodUpper" v-bind="tall" />
+      <g class="joint elbow" style="transform-origin: 627px 200px">
+        <image :href="art.registerRodLower" v-bind="tall" />
+        <g class="joint hanging" style="transform-origin: 522px 385px">
+          <image :href="art.registerBody" v-bind="tall" />
+          <image :href="art.registerArmLeft" v-bind="tall" class="joint arm" style="transform-origin: 295px 948px" />
+          <image :href="art.registerArmRight" v-bind="tall" class="joint arm other" style="transform-origin: 694px 951px" />
+          <g class="mouth" fill="#8fd0ff" opacity=".9"><rect x="470" y="799" width="52" height="7" rx="3" /><rect x="470" y="815" width="52" height="7" rx="3" /></g>
+          <g class="joint head" style="transform-origin: 495px 574px">
+            <image :href="art.registerHead" v-bind="tall" />
+            <clipPath :id="ref('lens')"><path d="M334 540C420 490 570 490 658 540C664 660 590 738 495 738S326 660 334 540Z" /></clipPath>
+            <g :clip-path="url('lens')"><g class="eye"><g class="gaze">
+              <circle cx="495" cy="618" r="88" :fill="url('eye')" :filter="url('soft')" /><circle cx="495" cy="618" r="80" fill="none" stroke="#2c5488" stroke-width="5" opacity=".7" />
+              <circle cx="495" cy="618" r="37" fill="#0a1422" /><circle cx="465" cy="588" r="19" fill="#fff" opacity=".95" /><circle cx="522" cy="648" r="8" fill="#fff" opacity=".6" />
+            </g></g></g>
+          </g>
+        </g>
       </g>
     </g>
 
@@ -93,8 +100,10 @@ import registerArmLeft from './register-arm-left.webp';
 import registerArmRight from './register-arm-right.webp';
 import registerBody from './register-body.webp';
 import registerHead from './register-head.webp';
+import registerRodLower from './register-rod-lower.webp';
+import registerRodUpper from './register-rod-upper.webp';
 
-const art = { horn, pipBody, pipRotorLeft, pipRotorRight, rankeArmLeft, rankeArmRight, rankeBody, rankeHead, registerArmLeft, registerArmRight, registerBody, registerHead };
+const art = { horn, pipBody, pipRotorLeft, pipRotorRight, rankeArmLeft, rankeArmRight, rankeBody, rankeHead, registerArmLeft, registerArmRight, registerBody, registerHead, registerRodLower, registerRodUpper };
 const tall = { width: 1024, height: 1536 };
 const broad = { width: 1536, height: 1024 };
 /** Size of the drawing in a scene, and the part a guest shows beside the card. */
@@ -124,8 +133,7 @@ export default {
 
 <style scoped>
 .scene-figure { display: block; overflow: visible; pointer-events: none; user-select: none; }
-.joint, .hanging, .growing, .hovering { transform-box: view-box; }
-.hanging { transform-origin: 50% 0; }
+.joint, .growing, .hovering { transform-box: view-box; }
 .growing { transform-origin: 50% 100%; }
 .eye, .lid, .mouth, .bars path, .door-handle { transform-box: fill-box; transform-origin: center; }
 .lid { transform-origin: 50% 0; }
@@ -140,7 +148,12 @@ export default {
 .is-open .door-handle { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hanging, .growing { animation: sway 5s ease-in-out infinite; }
+  .growing { animation: sway 5s ease-in-out infinite; }
+  /* The elbow bends against the swing and the body follows a little later, so it stays nearly upright.
+     The pace stays the same while talking: a change would make the whole figure jump. */
+  .boom { animation: boom 6s ease-in-out infinite; }
+  .elbow { animation: elbow 6s ease-in-out -.35s infinite; }
+  .hanging { animation: hang 6s ease-in-out .3s infinite both; }
   .hovering { animation: hover 2.6s ease-in-out infinite; }
   .arm { animation: arm 3.8s ease-in-out infinite; }
   .arm.other { animation: arm 4.4s ease-in-out infinite reverse; }
@@ -159,6 +172,9 @@ export default {
   .door-eyes { transition: transform .55s ease-out; }
 }
 @keyframes sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes boom { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes elbow { 0%, 100% { transform: rotate(6deg); } 50% { transform: rotate(-7deg); } }
+@keyframes hang { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
 @keyframes hover { 50% { transform: translateY(-13px) rotate(1.5deg); } }
 @keyframes arm { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(7deg); } }
 @keyframes nod { 0%, 100% { transform: rotate(-2.4deg); } 50% { transform: rotate(2.8deg); } }

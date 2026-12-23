@@ -1,3 +1,5 @@
+import { outlinePath } from '../../../src/engine/outline.js';
+
 /**
  * Where things are in the painted corridors (`lower.webp`, `upper.webp`) and the lift close-up, all the same size. All
  * coordinates are pixels of the picture; the helpers turn them into percentages, so everything stays aligned at every size.
@@ -10,25 +12,14 @@ const round = (value) => Math.round(value * 1000) / 1000;
 export const percentBox = ([x0, y0, x1, y1], pictureWidth = width) => [x0 / pictureWidth, y0 / height, (x1 - x0) / pictureWidth, (y1 - y0) / height]
   .map(value => round(value * 100));
 
-/**
- * The outline of a painted object as a closed SVG path in percent of its own box. The curve runs
- * through the middle of each side and rounds the corners, so few points follow a painted shape.
- */
-function outline([x0, y0, x1, y1], points) {
-  const at = points.map(([x, y]) => [(x - x0) / (x1 - x0) * 100, (y - y0) / (y1 - y0) * 100]);
-  const write = ([x, y]) => `${round(x)} ${round(y)}`;
-  const middle = index => at[index].map((value, axis) => (value + at[(index + 1) % at.length][axis]) / 2);
-  return `M${write(middle(at.length - 1))}` + at.map((point, index) => `Q${write(point)} ${write(middle(index))}`).join('') + 'Z';
-}
-
 /** A door with its clickable outline and its name plate (`sign`: centre, width and least height in pixels). */
 function door({ box, shape, gap, sign: [x, y, signWidth, signHeight = 0] }) {
   const [left, top, w, h] = percentBox(box);
   return {
     box: [left, top, w, h],
     style: { left: left + '%', top: top + '%', width: w + '%', height: h + '%' },
-    shape: outline(box, shape),
-    gap: gap ? outline(box, gap) : null,
+    shape: outlinePath(box, shape),
+    gap: gap ? outlinePath(box, gap) : null,
     sign: {
       left: round((x - signWidth / 2 - box[0]) / (box[2] - box[0]) * 100) + '%',
       top: round((y - box[1]) / (box[3] - box[1]) * 100) + '%',
@@ -99,7 +90,7 @@ export function placed(box, pictureWidth) {
   return { left: left + '%', top: top + '%', width: w + '%', height: h + '%' };
 }
 /** A painted object that can be clicked: its position and its outline. */
-export const area = (box, shape, pictureWidth) => ({ style: placed(box, pictureWidth), shape: outline(box, shape) });
+export const area = (box, shape, pictureWidth) => ({ style: placed(box, pictureWidth), shape: outlinePath(box, shape) });
 
 /** The lift close-up (`lift-closeup.webp`): what can be clicked, by the fixture's ID. */
 export const liftSpots = {

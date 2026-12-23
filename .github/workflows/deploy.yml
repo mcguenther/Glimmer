@@ -1,7 +1,7 @@
 name: Pages
 
-# Every push to main runs the tests of the published game and publishes the site on GitHub Pages under
-# https://playglimmer.de/ (custom domain via public/CNAME). No releases: always the current state of main.
+# Every push to main runs the tests of the published game and publishes the site on GitHub Pages under the
+# address set in the repository's Pages settings. No releases: always the current state of main.
 
 on:
   push:
@@ -34,6 +34,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e:game
       - uses: actions/configure-pages@v5
+        id: pages
+      # The tests ran against a build at "/". The published build gets the address of this repository's page.
+      - run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

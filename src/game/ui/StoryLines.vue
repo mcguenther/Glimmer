@@ -1,21 +1,13 @@
 <template>
-  <!-- Covers the picture while the lines run: a click beside the card moves on as well. -->
-  <div class="absolute inset-0 z-20" @click.self="next">
+  <!-- Covers the picture while the lines run: a click anywhere, also on the card, moves on. -->
+  <div class="absolute inset-0 z-20" @click="next">
     <div class="speech-place">
-      <SpeechCard v-if="current" class="is-steady" :speaker="current.speaker" :cues="cues" :active="active">
-        <button type="button" class="speech-next" @click="next">{{ game.ui('game.next') }}</button>
-        <button v-if="hasVoice" type="button" :class="{ invisible: !voiced }" :aria-label="game.ui('game.listen')" :title="game.ui('game.listen')" @click="startLine">
-          <RotateCcw aria-hidden="true" />
-        </button>
-        <button type="button" class="speech-skip" @click="finish">{{ game.ui('game.skip') }}</button>
-        <span class="speech-count" aria-hidden="true">{{ idx + 1 }} / {{ lines.length }}</span>
-      </SpeechCard>
+      <SpeechCard v-if="current" class="is-steady" :speaker="current.speaker" :cues="cues" :active="active" />
     </div>
   </div>
 </template>
 
 <script>
-import { RotateCcw } from 'lucide-vue-next';
 import { wordCues } from '../../engine/subtitles.js';
 import { speakLine } from '../speech.js';
 import SpeechCard from './SpeechCard.vue';
@@ -23,15 +15,15 @@ import SpeechCard from './SpeechCard.vue';
 /**
  * Story lines over a picture, one card after another: before and after a search, intro and epilogue.
  * Voiced lines highlight word by word; unvoiced lines show in full. Each line moves on by itself after
- * its spoken length or reading time; Next and Skip are always there.
+ * its spoken length or reading time; a click, Enter or Space moves on at once, and Escape ends the scene. The card has no controls.
  */
 export default {
   name: 'StoryLines',
-  components: { RotateCcw, SpeechCard },
+  components: { SpeechCard },
   inject: ['game'],
   props: { lineIds: { type: Array, required: true } },
   emits: ['done'],
-  data() { return { idx: 0, cues: [], active: Infinity, voiced: false }; },
+  data() { return { idx: 0, cues: [], active: Infinity }; },
   computed: {
     lines() { return this.lineIds.filter((id) => this.game.line(id)); },
     current() { return this.game.line(this.lines[this.idx]); },
@@ -42,7 +34,15 @@ export default {
     'game.settingsOpen'(open) { if (open) this.stopLine(); else this.startLine(); },
   },
   mounted() {
-    this.onKey = (e) => { if (e.key === 'Escape' && !this.game.settingsOpen) this.finish(); };
+    this.onKey = (e) => {
+      if (this.game.settingsOpen) return;
+      if (e.key === 'Escape') this.finish();
+      // A focused button keeps its own Enter and Space; a held key moves only one line.
+      else if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !e.target.closest?.('button, a')) {
+        e.preventDefault();
+        this.next();
+      }
+    };
     window.addEventListener('keydown', this.onKey);
     // Story time: the background music pauses until the last line is over.
     this.game.audio?.hold('cutscene');
@@ -67,7 +67,6 @@ export default {
       const { text } = this.current;
       this.cues = wordCues(text, []);
       this.active = Infinity;
-      this.voiced = false;
       const speech = await speakLine({
         base: this.game.base, lang: this.game.lang, lineId: this.lines[this.idx], text, audio: this.game.audio,
         hasVoice: this.hasVoice, isCurrent: () => token === this.token,
@@ -76,7 +75,6 @@ export default {
       if (token !== this.token) { speech.stop(); return; }
       this.speech = speech;
       this.cues = speech.cues;
-      this.voiced = speech.voiced;
       this.timer = setTimeout(() => this.next(), speech.durationMs);
     },
     next() {

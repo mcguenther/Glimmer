@@ -114,7 +114,7 @@ test('upper deck with every find, persistent light and a prism for the workshop'
 });
 
 // Wiring by hand is played by the playthrough; here Pip finishes a partly turned, reloaded circuit.
-test('workshop circuit and ending with Pip from the prepared test entry', async ({ page }) => {
+test('workshop circuit and ending with Pip from the test entry', async ({ page }) => {
   await page.goto('/');
   await page.locator('summary').click();
   await page.locator('[data-checkpoint=workshop]').click();
@@ -124,7 +124,7 @@ test('workshop circuit and ending with Pip from the prepared test entry', async 
   for (const id of ['tiny-top-hat', 'oil-can', 'spanner']) await clickItem(page, id);
   await expect(page.locator('.glimmer-subs')).toContainText('empty mount');
   await page.locator('.lens-socket').click();
-  await expect(page.locator('.glimmer-subs')).toContainText('Three sides');
+  await expect(page.locator('.glimmer-subs')).toContainText('Three claws');
   await toolCase(page).click();
   await page.locator('.case-item').filter({ hasText: /prism/i }).click();
   await carryOutside(page);

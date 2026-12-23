@@ -1092,10 +1092,156 @@
       "delivery": "speech"
     },
     {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.echo-pip-order",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.echo-register-order",
+      "speaker": "register",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.echo-pip-monocle",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.echo-register-request",
+      "speaker": "register",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "talk",
+      "room": "cabinet",
+      "speaker": "register"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.register-resonance-questions",
+      "speaker": "register",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "choose-reply",
+      "room": "cabinet",
+      "choice": "compartments"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.choice.compartments",
+      "speaker": "visitor",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.register-compartments",
+      "speaker": "register",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "choose-reply",
+      "room": "cabinet",
+      "choice": "search"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.choice.help-collect",
+      "speaker": "visitor",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.register-help-collect",
+      "speaker": "register",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "search",
+      "room": "cabinet"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
+      "item": "monocle"
+    },
+    {
       "type": "cue",
       "action": "find",
       "room": "cabinet",
       "item": "music-box-key"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
+      "item": "starflower"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
+      "item": "pocket-orrery"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
+      "item": "ship-in-bottle"
     },
     {
       "type": "dialogue",
@@ -1135,6 +1281,39 @@
       "room": "cabinet",
       "lineId": "stillgrund.cabinet.echo-ship-end",
       "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.pip-monocle-found",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.register-monocle-handover",
+      "speaker": "register",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
+      "lineId": "stillgrund.cabinet.pip-monocle-thanks",
+      "speaker": "pip",
       "parameters": {
         "en": {},
         "de": {}
@@ -1365,6 +1544,253 @@
       "type": "dialogue",
       "room": "workshop",
       "lineId": "adventure.room.empty-mount",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "open-case",
+      "room": "workshop"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "adventure.case.inspect-hint",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "cue",
+      "action": "take",
+      "room": "workshop",
+      "item": "monocle"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "adventure.case.combine-hint",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "cue",
+      "action": "combine",
+      "room": "workshop",
+      "items": [
+        "monocle",
+        "focusing-prism"
+      ]
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "adventure.case.assembly-result",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "cue",
+      "action": "take",
+      "room": "workshop",
+      "item": "resonance-lens"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "adventure.case.combine-hint",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "cue",
+      "action": "close-case",
+      "room": "workshop"
+    },
+    {
+      "type": "cue",
+      "action": "use",
+      "room": "workshop",
+      "interaction": "lens-socket",
+      "item": "resonance-lens"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "adventure.entry.connect",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "open-circuit",
+      "room": "workshop",
+      "interaction": "lens-socket"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "workshop.minigame-start",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "wire",
+      "room": "workshop",
+      "mode": "turn",
+      "tile": {
+        "r": 0,
+        "c": 2
+      },
+      "result": null
+    },
+    {
+      "type": "cue",
+      "action": "wire",
+      "room": "workshop",
+      "mode": "turn",
+      "tile": {
+        "r": 0,
+        "c": 4
+      },
+      "result": null
+    },
+    {
+      "type": "cue",
+      "action": "wire",
+      "room": "workshop",
+      "mode": "turn",
+      "tile": {
+        "r": 1,
+        "c": 0
+      },
+      "result": null
+    },
+    {
+      "type": "cue",
+      "action": "wire",
+      "room": "workshop",
+      "mode": "turn",
+      "tile": {
+        "r": 1,
+        "c": 0
+      },
+      "result": null
+    },
+    {
+      "type": "cue",
+      "action": "wire",
+      "room": "workshop",
+      "mode": "turn",
+      "tile": {
+        "r": 1,
+        "c": 1
+      },
+      "result": null
+    },
+    {
+      "type": "cue",
+      "action": "wire",
+      "room": "workshop",
+      "mode": "turn",
+      "tile": {
+        "r": 1,
+        "c": 1
+      },
+      "result": null
+    },
+    {
+      "type": "cue",
+      "action": "wire",
+      "room": "workshop",
+      "mode": "turn",
+      "tile": {
+        "r": 1,
+        "c": 2
+      },
+      "result": null
+    },
+    {
+      "type": "cue",
+      "action": "wire",
+      "room": "workshop",
+      "mode": "turn",
+      "tile": {
+        "r": 1,
+        "c": 3
+      },
+      "result": null
+    },
+    {
+      "type": "cue",
+      "action": "wire",
+      "room": "workshop",
+      "mode": "turn",
+      "tile": {
+        "r": 1,
+        "c": 4
+      },
+      "result": "solved"
+    },
+    {
+      "type": "cue",
+      "action": "close-circuit",
+      "room": "workshop"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "adventure.entry.sent",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "epilogue.ship-answer",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "adventure.finale.pip-reply",
       "speaker": "pip",
       "parameters": {
         "en": {},

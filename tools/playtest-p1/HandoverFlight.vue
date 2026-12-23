@@ -10,6 +10,7 @@
         <strong>{{ entry.name }}</strong>
         <span>{{ caption }}</span>
       </div>
+      <!-- Not shown: a click anywhere moves on. It keeps the step reachable for keyboard and screen reader. -->
       <button v-if="phase === 'waiting'" ref="continue" type="button" class="handover-continue"
         :aria-describedby="captionId" aria-keyshortcuts="Enter Space">{{ continueLabel }}</button>
     </div>
@@ -190,7 +191,7 @@ export default {
   translate: -50% 0; display: grid; justify-items: center; gap: .55rem;
   width: max-content; max-width: min(72vw, 22rem);
 }
-.handover-caption, .handover-continue {
+.handover-caption {
   border: 1px solid #aa865c; border-radius: .45rem; background: #12201bf2; text-align: center;
 }
 .handover-caption {
@@ -199,11 +200,7 @@ export default {
 }
 .handover-caption strong, .handover-caption span { display: block; }
 .handover-caption span { margin-top: .13rem; color: #f0c684; }
-.handover-continue {
-  min-height: 44px; padding: .3rem .85rem; pointer-events: auto;
-  color: #f0c684; font-size: .85rem; font-weight: 650; cursor: pointer;
-}
-.handover-continue:hover, .handover-continue:focus-visible { outline: 2px solid #ffdc97; outline-offset: 2px; }
+.handover-continue { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .handover-ring {
   left: calc(var(--center-x) + var(--opening-x)); top: calc(var(--center-y) + var(--opening-y));
   translate: -50% -50%; width: 2.5rem; height: 1.5rem; opacity: 0;

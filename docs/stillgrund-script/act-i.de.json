@@ -1,11 +1,12 @@
 {
   "status": "editorial-draft-not-runtime",
   "language": "de",
-  "source": "Complete German Act I editorial pass, from arrival through the approved Stillgrund reply; pending owner read-through and playtest",
+  "source": "Complete German Act I editorial pass, from arrival through the musical reply and epilogue; ending pending owner read-through",
   "objectives": {
     "stillgrund.sound": "Klang einstellen",
     "stillgrund.sender": "Sender reparieren",
-    "stillgrund.lift": "Aufzug wieder in Betrieb nehmen"
+    "stillgrund.lift": "Aufzug wieder in Betrieb nehmen",
+    "stillgrund.complete": "Gruß gesendet, Antwort erhalten"
   },
   "lines": {
     "stillgrund.opening.pip-welcome": {
@@ -87,18 +88,6 @@
     "stillgrund.opening.pip-start": {
       "speaker": "pip",
       "text": "Ich bin dabei!"
-    },
-    "stillgrund.act1.reply": {
-      "speaker": "tamu",
-      "text": "Schön, dass du wieder da bist. Jetzt sind wir so weit."
-    },
-    "stillgrund.act1.pip-surprise": {
-      "speaker": "pip",
-      "text": "Wieder?"
-    },
-    "stillgrund.act1.ship-surprise": {
-      "speaker": "ship",
-      "text": "Das ... dürfte eigentlich nicht möglich sein."
     },
     "stillgrund.cabinet.ship-intro": {
       "speaker": "ship",
@@ -330,7 +319,7 @@
     },
     "stillgrund.core.small-voice-tuned": {
       "speaker": "small-voice",
-      "text": "Ja. So klingt es schön."
+      "text": "Ja. Es wackelt noch ein bisschen. Aber so klingt es schön."
     },
     "stillgrund.core.pip-echo": {
       "speaker": "pip",
@@ -338,7 +327,7 @@
     },
     "stillgrund.core.pip-return": {
       "speaker": "pip",
-      "text": "Hörst du das? Kein schiefer Ton mehr. Ich habe extra zweimal nachgemessen."
+      "text": "Hörst du das? Kein schiefer Ton mehr. Nur das kleine Wackeln ist noch da. Ich habe extra zweimal nachgemessen."
     },
     "stillgrund.core.wrong-fork-slot": {
       "speaker": "ship",
@@ -378,11 +367,47 @@
     },
     "stillgrund.cabinet.echo-register": {
       "speaker": "register",
-      "text": "Als der Ton aus dem Kern kam, hat hier etwas mitgeschwungen. Dem Klang nach ein alter Aufziehschlüssel. Ich kann ihn nur gerade nicht finden. Schau doch einmal nach, wenn du magst."
+      "text": "Als der Ton aus dem Kern kam, hat hier alles mitgeschwungen. Die hinteren Fächer sind aufgesprungen, und jetzt liegt meine halbe Kartei auf dem Boden."
+    },
+    "stillgrund.cabinet.echo-pip-order": {
+      "speaker": "pip",
+      "text": "Dann hast du jetzt ein drittes Ordnungssystem."
+    },
+    "stillgrund.cabinet.echo-register-order": {
+      "speaker": "register",
+      "text": "Ja. Nach dem Ort, an dem die Dinge gelandet sind. Darunter ist einiges, was ich noch nie erfasst habe."
+    },
+    "stillgrund.cabinet.echo-pip-monocle": {
+      "speaker": "pip",
+      "text": "Moment, hintere Fächer? Da habe ich mein Monokel noch gar nicht gesucht!"
+    },
+    "stillgrund.cabinet.echo-register-request": {
+      "speaker": "register",
+      "text": "Dann helft mir doch beim Einsammeln. Irgendwo summt auch noch etwas. Dem Klang nach ein alter Aufziehschlüssel."
+    },
+    "stillgrund.cabinet.register-resonance-questions": {
+      "speaker": "register",
+      "text": "Hilfst du mir, die Sachen wieder einzusammeln?"
+    },
+    "stillgrund.cabinet.choice.compartments": {
+      "speaker": "player",
+      "text": "Was war denn in den hinteren Fächern?"
+    },
+    "stillgrund.cabinet.register-compartments": {
+      "speaker": "register",
+      "text": "Auf dem Schild steht nur: „Später einordnen“. Es ist meine Handschrift."
+    },
+    "stillgrund.cabinet.choice.help-collect": {
+      "speaker": "player",
+      "text": "Klar. Was fehlt dir denn noch?"
+    },
+    "stillgrund.cabinet.register-help-collect": {
+      "speaker": "register",
+      "text": "Ich habe schon einmal angefangen, eine Liste zu schreiben."
     },
     "stillgrund.cabinet.echo-register-found": {
       "speaker": "register",
-      "text": "Ah, da ist er. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
+      "text": "So, das war alles. Und da ist ja auch der Aufziehschlüssel. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
     },
     "stillgrund.cabinet.echo-ship": {
       "speaker": "ship",
@@ -395,6 +420,18 @@
     "stillgrund.cabinet.echo-ship-end": {
       "speaker": "ship",
       "text": "Den Namen mag ich immer noch. Nur die Lautstärke stelle ich seitdem etwas vorsichtiger ein."
+    },
+    "stillgrund.cabinet.pip-monocle-found": {
+      "speaker": "pip",
+      "text": "Mein Monokel! Ich habe es doch wirklich überall gesucht. Überall, nur nicht in den hinteren Fächern."
+    },
+    "stillgrund.cabinet.register-monocle-handover": {
+      "speaker": "register",
+      "text": "Herkunft: Pip. Dann gehört es nicht in meine Sammlung. Hier, bitte."
+    },
+    "stillgrund.cabinet.pip-monocle-thanks": {
+      "speaker": "pip",
+      "text": "Danke! Der Messingring geht sogar noch auf. So eine Fassung kann man immer gebrauchen."
     },
     "stillgrund.upper.pip-arrival": {
       "speaker": "pip",
@@ -454,7 +491,11 @@
     },
     "stillgrund.deck.ship-shutters": {
       "speaker": "ship",
-      "text": "Könnten die Blenden noch unten bleiben? Ich habe heute schon lange genug hinausgeschaut. Eine kleine Lampe in der Ecke wäre in Ordnung."
+      "text": "Das ist mein Aussichtsdeck. Könnten die Blenden da hinten bitte unten bleiben? Ich habe heute schon lange genug hinausgeschaut."
+    },
+    "stillgrund.deck.ship-lamp": {
+      "speaker": "ship",
+      "text": "Eine kleine Lampe in der Ecke wäre in Ordnung."
     },
     "stillgrund.deck.pip-garden": {
       "speaker": "pip",
@@ -462,11 +503,23 @@
     },
     "stillgrund.deck.pip-light": {
       "speaker": "pip",
-      "text": "Ah, daher kam das Funkeln. Da steckt was zwischen dem Boden und der Wand."
+      "text": "Ah, daher kam das Funkeln. Da liegt etwas auf dem kleinen Tisch."
     },
     "stillgrund.deck.pip-prism": {
       "speaker": "pip",
       "text": "Ein Prisma! Der Rand hat eine Rille. Da war wohl mal ein Rahmen drumherum."
+    },
+    "stillgrund.deck.pip-suspects": {
+      "speaker": "pip",
+      "text": "Und jemand hat es im Dunkeln versteckt. Ich führe ab sofort eine Liste mit Verdächtigen. Ganz oben steht die Ziege."
+    },
+    "stillgrund.deck.ship-goat": {
+      "speaker": "ship",
+      "text": "Die Ziege war den ganzen Tag im Arboretum."
+    },
+    "stillgrund.deck.pip-goat": {
+      "speaker": "pip",
+      "text": "Genau. Viel zu unauffällig."
     },
     "stillgrund.deck.pip-wrong": {
       "speaker": "pip",
@@ -538,11 +591,15 @@
     },
     "stillgrund.workshop.ship-confession": {
       "speaker": "ship",
-      "text": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden. Ich weiß nicht, warum mir das ausgerechnet heute so schwerfällt."
+      "text": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
+    },
+    "stillgrund.workshop.ship-stage-fright": {
+      "speaker": "ship",
+      "text": "Einen Gruß kann man nicht zurückholen. Was, wenn er ihnen nicht gefällt? Ich bin vierhundert Jahre alt, und ich habe Lampenfieber."
     },
     "stillgrund.workshop.pip-goat": {
       "speaker": "pip",
-      "text": "Dann kann ich die Ziege von meiner Liste streichen. Gut. Ich hatte ohnehin nur einen sehr vagen Verdacht."
+      "text": "Dann war es gar nicht die Ziege? Hm. Ich lasse sie vorsichtshalber noch auf der Liste."
     },
     "stillgrund.workshop.choice-send": {
       "speaker": "player",
@@ -550,7 +607,7 @@
     },
     "stillgrund.workshop.ship-consent": {
       "speaker": "ship",
-      "text": "Ja. Ich glaube schon. Drück auf Senden, wenn du so weit bist."
+      "text": "Ja. Ich glaube schon. Wenn du auf Senden drückst, spiele ich mein Lied."
     },
     "stillgrund.workshop.choice-wait": {
       "speaker": "player",
@@ -571,6 +628,42 @@
     "stillgrund.workshop.pip-sending": {
       "speaker": "pip",
       "text": "Unser Gruß ist unterwegs."
+    },
+    "epilogue.voice-stay": {
+      "speaker": "small-voice",
+      "text": "Bleibt ihr da? Während wir es spielen?"
+    },
+    "epilogue.pip-shutters": {
+      "speaker": "pip",
+      "text": "Na klar. Mach die Blenden auf, Schiff. Lass sie dich hören. Mit Wackeln und allem."
+    },
+    "epilogue.ship-answer": {
+      "speaker": "ship",
+      "text": "Sie antworten. Ein Akkord. Ein wenig schief, und sehr nervös."
+    },
+    "epilogue.pip-scared": {
+      "speaker": "pip",
+      "text": "Die haben auch Angst! Schiff, die sind genau wie du. Na gut. Ich streiche die Ziege von meiner Liste."
+    },
+    "stillgrund.act1.ship-same": {
+      "speaker": "ship",
+      "text": "Dann haben wir ja etwas gemeinsam. Und ich dachte, nur mir geht es so."
+    },
+    "stillgrund.act1.voice-again": {
+      "speaker": "small-voice",
+      "text": "Spielen wir es noch mal?"
+    },
+    "stillgrund.act1.ship-again": {
+      "speaker": "ship",
+      "text": "Gern. Danke, dass ihr dageblieben seid. Und die Blenden lasse ich jetzt offen."
+    },
+    "stillgrund.act1.flick-thumb": {
+      "speaker": "flick",
+      "text": "Fertig! Dein Hut für den Daumen. Zum Knöpfedrücken brauchst du ihn jetzt ja nicht mehr."
+    },
+    "stillgrund.act1.pip-hobby": {
+      "speaker": "pip",
+      "text": "Zwei Probleme an einem Tag gelöst. Weißt du was? Ich glaube, du hast ein Hobby gefunden."
     }
   },
   "scenes": [
@@ -816,7 +909,7 @@
         },
         {
           "id": "return",
-          "trigger": "subsequent entry after catalogue, except when echo event is available",
+          "trigger": "subsequent entry after catalogue, except while the second search is due or unfinished",
           "lines": [
             "stillgrund.cabinet.register-return"
           ],
@@ -872,22 +965,47 @@
         },
         {
           "id": "echo-visit",
-          "trigger": "first Cabinet entry after sound calibrated and echo not resolved",
+          "trigger": "first Cabinet entry after sound calibrated, solved or assisted",
           "lines": [
-            "stillgrund.cabinet.echo-register"
+            "stillgrund.cabinet.echo-register",
+            "stillgrund.cabinet.echo-pip-order",
+            "stillgrund.cabinet.echo-register-order",
+            "stillgrund.cabinet.echo-pip-monocle",
+            "stillgrund.cabinet.echo-register-request"
           ],
-          "effect": "Optional direct search for vibrating music-box-key; preserve Cabinet's prior removals; no gate on lift, sender or Act II."
+          "effect": "The room has changed. Offer register-resonance-talk or inspect inventory list to start the second search. It is required, because it returns the monocle for the lens. Preserve the Cabinet's prior removals; no gate on lift or upper deck.",
+          "note": "New dialogue (#42), approved by the owner on 2026-12-23. Temporary sign of the change until #44: Register's index cards lie scattered on the floor until the search is done."
         },
         {
           "id": "echo-key",
-          "trigger": "find music-box-key during optional echo",
+          "trigger": "search stillgrund.cabinet.resonance completed",
           "lines": [
             "stillgrund.cabinet.echo-register-found",
             "stillgrund.cabinet.echo-ship",
             "stillgrund.cabinet.echo-pip",
             "stillgrund.cabinet.echo-ship-end"
           ],
-          "effect": "Play unrelated old name anecdote, Register retains key; persist resolved/replayable memory. Do not mix with Stillgrund evidence."
+          "effect": "Play unrelated old name anecdote once, Register retains key; persist resolved/replayable memory. Do not mix with Stillgrund evidence. Continue with monocle-return.",
+          "note": "After the whole search, not on finding the key, so no dialogue interrupts the search. The first line is changed (#42), approved by the owner on 2026-12-23."
+        },
+        {
+          "id": "monocle-return",
+          "trigger": "directly after echo-key",
+          "lines": [
+            "stillgrund.cabinet.pip-monocle-found",
+            "stillgrund.cabinet.register-monocle-handover",
+            "stillgrund.cabinet.pip-monocle-thanks"
+          ],
+          "effect": "Register hands over Pip's monocle once. Together with the prism it makes the lens.",
+          "itemGrants": [
+            {
+              "itemId": "monocle",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.register-monocle-handover",
+              "mode": "dialogue-handover"
+            }
+          ],
+          "note": "New dialogue (#42), approved by the owner on 2026-12-23."
         }
       ],
       "searches": [
@@ -923,14 +1041,31 @@
           "onCompleteEventId": "catalogue-complete"
         },
         {
-          "id": "stillgrund.cabinet.echo",
+          "id": "stillgrund.cabinet.resonance",
           "targets": [
+            {
+              "id": "monocle",
+              "label": "Monokel"
+            },
             {
               "id": "music-box-key",
               "label": "Aufziehschlüssel"
+            },
+            {
+              "id": "starflower",
+              "label": "Gepresste Blume"
+            },
+            {
+              "id": "pocket-orrery",
+              "label": "Kleines Planetenmodell"
+            },
+            {
+              "id": "ship-in-bottle",
+              "label": "Buddelschiff"
             }
           ],
-          "note": "Optional contextual single find once sound ready; not a new full Wimmelbild; key rattles/glints on return, no new inventory item."
+          "note": "Required second search once the sound is ready. The five targets stay out of the picture until then; finds of the first search stay removed. No target enters the case when found: the monocle comes from monocle-return, Register keeps the rest.",
+          "onCompleteEventId": "echo-key"
         }
       ],
       "conversations": [
@@ -979,7 +1114,7 @@
               ]
             }
           },
-          "note": "Before search completion only. Leave via ordinary scene navigation/cancel. Questions and joke are optional loops; direct list inspection can start search without dialogue. Once complete use return/item-show lines instead of offering search again."
+          "note": "Before catalogue completion only. Leave via ordinary scene navigation/cancel. Questions and joke are optional loops; direct list inspection can start search without dialogue. Once complete use return/item-show lines instead of offering search again; the second search has register-resonance-talk."
         },
         {
           "id": "stillgrund.cabinet.register-lend-talk",
@@ -1009,6 +1144,35 @@
             }
           },
           "note": "Only after catalogue-complete-early, once the console in the Core has been inspected and until the fork is lent. Leave via the end button."
+        },
+        {
+          "id": "stillgrund.cabinet.register-resonance-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "line": "stillgrund.cabinet.register-resonance-questions",
+              "choices": [
+                {
+                  "id": "compartments",
+                  "line": "stillgrund.cabinet.choice.compartments",
+                  "response": [
+                    "stillgrund.cabinet.register-compartments"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "search",
+                  "line": "stillgrund.cabinet.choice.help-collect",
+                  "response": [
+                    "stillgrund.cabinet.register-help-collect"
+                  ],
+                  "next": null,
+                  "effect": "Open second search"
+                }
+              ]
+            }
+          },
+          "note": "From echo-visit until the second search is complete. Direct list inspection can start the search without dialogue. New dialogue (#42), approved by the owner on 2026-12-23."
         }
       ]
     },
@@ -1162,7 +1326,7 @@
             "stillgrund.core.small-voice-tuned",
             "stillgrund.core.pip-echo"
           ],
-          "effect": "Set sound-ready once, enable optional Cabinet echo; sender path unchanged."
+          "effect": "Set sound-ready once; the Cabinet is changed on the next entry and offers the required second search. Sender path unchanged."
         },
         {
           "id": "sound-ready-sender-ready",
@@ -1172,7 +1336,8 @@
             "stillgrund.core.small-voice-tuned",
             "stillgrund.core.pip-echo"
           ],
-          "effect": "Set sound-ready once, enable optional Cabinet echo; do not send automatically; Workshop consent/explicit send remain."
+          "effect": "Set sound-ready once; the Cabinet is changed on the next entry. Do not send automatically; Workshop consent/explicit send remain.",
+          "note": "Out of reach since the lens needs the monocle from the second Cabinet search, which follows calibration. Kept until #29 decides."
         },
         {
           "id": "return-tuned",
@@ -1405,11 +1570,19 @@
       "location": "observation-deck",
       "events": [
         {
+          "id": "first-visit",
+          "trigger": "first entry",
+          "lines": [
+            "stillgrund.deck.ship-shutters"
+          ],
+          "effect": "Set up the closed shutters on every route. The big window with the planet is open from the start; the line means the dark rear half."
+        },
+        {
           "id": "inspect-dark-corner",
           "trigger": "inspect dark corner before light",
           "lines": [
             "stillgrund.deck.pip-glint",
-            "stillgrund.deck.ship-shutters",
+            "stillgrund.deck.ship-lamp",
             "stillgrund.deck.pip-garden"
           ],
           "effect": "Give location-specific hint. Blinds remain closed. No gate on accepting a light."
@@ -1426,9 +1599,12 @@
           "id": "find-prism",
           "trigger": "take focusing-prism in lit corner",
           "lines": [
-            "stillgrund.deck.pip-prism"
+            "stillgrund.deck.pip-prism",
+            "stillgrund.deck.pip-suspects",
+            "stillgrund.deck.ship-goat",
+            "stillgrund.deck.pip-goat"
           ],
-          "effect": "Grant prism once. Keep pot and glow, remove prism from room, keep other finds unchanged on revisit."
+          "effect": "Grant prism once. Keep pot and glow, remove prism from room, keep other finds unchanged on revisit. Sets up the goat on every route, because the prism is required."
         },
         {
           "id": "wrong-light",
@@ -1546,7 +1722,8 @@
             "stillgrund.workshop.flick-power",
             "stillgrund.workshop.ship-need-sound"
           ],
-          "effect": "Set sender-ready; leave other progress intact and direct player back to Core."
+          "effect": "Set sender-ready; leave other progress intact and direct player back to Core.",
+          "note": "Out of reach since the lens needs the monocle from the second Cabinet search, which follows calibration. Kept until #29 decides."
         },
         {
           "id": "sender-powered-sound-ready",
@@ -1562,17 +1739,19 @@
           "lines": [
             "stillgrund.workshop.pip-return-ready",
             "stillgrund.workshop.ship-confession",
+            "stillgrund.workshop.ship-stage-fright",
             "stillgrund.workshop.pip-goat"
           ],
-          "effect": "Record confession and offer choice menu. Never rewrite historical memories here. If deferred, return to choices without repeating confession."
+          "effect": "Record confession and offer choice menu. The ship names stage fright as the plain and complete reason; nothing hints at another cause. If deferred, return to choices without repeating confession."
         },
         {
           "id": "send",
           "trigger": "explicitly activate Send after both repair flags and ship's consent",
           "lines": [
-            "stillgrund.workshop.pip-sending"
+            "epilogue.voice-stay",
+            "epilogue.pip-shutters"
           ],
-          "effect": "Transmit player's greeting only once and start reply event. If revisiting after send, allow reading recorded reply rather than sending or granting progress again."
+          "effect": "A last hesitation after the press, then the ending starts by itself. Send only once. If revisiting after send, allow replaying the ending rather than sending or granting progress again."
         }
       ],
       "searches": [
@@ -1652,21 +1831,32 @@
       ]
     },
     {
-      "id": "stillgrund.act1.cliffhanger",
-      "location": "workshop",
+      "id": "stillgrund.act1.ending",
+      "location": "observation-deck",
       "events": [
         {
           "id": "reply",
           "trigger": "after stillgrund.workshop event send",
           "lines": [
-            "stillgrund.act1.reply",
-            "stillgrund.act1.pip-surprise",
-            "stillgrund.act1.ship-surprise"
+            "stillgrund.workshop.pip-sending",
+            "epilogue.ship-answer",
+            "epilogue.pip-scared",
+            "stillgrund.act1.ship-same",
+            "stillgrund.act1.voice-again",
+            "stillgrund.act1.ship-again"
           ],
-          "speakerDisplayOverrides": {
-            "tamu": "Stimme aus Stillgrund"
-          },
-          "effect": "Persist reply and reactions. For isolated Act I playtest end here with the reply available to reread; full adventure can activate the Act II investigation later. Keep Tamu unidentified."
+          "stageDirection": "The picture changes to the lit Observation Deck with the planet in the big window; the shutters in the rear are open. The ship's song plays after Pip's line, then a pause, then the reply: one chord, slightly crooked. Show song and chord visibly too, for muted play. No words come from Stillgrund.",
+          "effect": "Persist the reply once. It can be replayed later."
+        },
+        {
+          "id": "farewell",
+          "trigger": "after reply",
+          "lines": [
+            "stillgrund.act1.flick-thumb",
+            "stillgrund.act1.pip-hobby"
+          ],
+          "stageDirection": "Back in the Workshop, where the visitor pressed Send.",
+          "effect": "Complete Act I and show a clear completion. No new objective and no open question. All rooms stay open to visit."
         }
       ]
     }
@@ -1681,7 +1871,7 @@
       },
       "title": "Bestandsaufnahme ausbauen",
       "reason": "Register hat eine umfangreiche Sammlung, deshalb kann seine Inventur glaubwürdig mehr als sechs Stücke umfassen.",
-      "design": "Aktuelle sechs Funde als spielbaren Ausschnitt behandeln. Für reguläre Wimmelbilder auf etwa 8–12 aktive Funde zielen; bei guter Bildkomposition auch 12–16 oder mehr. Weitere unkritische Stücke bzw. neu gemalte Alltagskuriositäten ergänzen. Überlappungen und schrittweise freigelegte Dinge nur nach Prüfung der Masken und der Erkennbarkeit. Den Aufziehschlüssel und die späteren Beweise nicht vorzeitig einsammeln.",
+      "design": "Aktuelle sechs Funde als spielbaren Ausschnitt behandeln. Für reguläre Wimmelbilder auf etwa 8–12 aktive Funde zielen; bei guter Bildkomposition auch 12–16 oder mehr. Weitere unkritische Stücke bzw. neu gemalte Alltagskuriositäten ergänzen. Überlappungen und schrittweise freigelegte Dinge nur nach Prüfung der Masken und der Erkennbarkeit. Die Ziele der zweiten Suche und die späteren Beweise nicht vorzeitig einsammeln.",
       "workbench": "An der Inventur eine Ausbau-Notiz mit aktueller Suchliste, weiteren möglichen Funden und Zielumfang anzeigen.",
       "issues": [
         21
@@ -1704,39 +1894,33 @@
     },
     {
       "id": "stillgrund.expansion.cabinet-resonance",
-      "status": "optional-not-implemented",
+      "status": "preview-implemented-artwork-open",
       "anchor": {
         "sceneId": "stillgrund.cabinet",
         "eventId": "echo-visit",
-        "searchId": "stillgrund.cabinet.echo",
+        "searchId": "stillgrund.cabinet.resonance",
         "triggerSceneId": "stillgrund.core",
         "triggerEventId": "sound-ready"
       },
-      "title": "Kabinett nach der Resonanz — zweite Raumfassung",
-      "reason": "Das Einstellen des Klangs hat die Arretierung eines beweglichen Sortierregals zum Vibrieren gebracht. Das Regal ist ein kleines Stück gerollt, einige Schubladen sind aufgegangen, lose Kuriositäten sind in eine Auffangschale gerutscht. Nichts ist kaputt.",
-      "design": "Bei freiwilliger Rückkehr erscheint eine erkennbare zweite Bildfassung desselben Kabinetts: verschobene Regalelemente, offene Fächer, neue sichtbare Gegenstände. Mögliches zweites Wimmelbild mit mehreren bisher nicht gefundenen bzw. neu freigelegten Dingen; darunter der Aufziehschlüssel. Nach der Suche kann er die bekannte optionale Namensgeschichte auslösen. Keine Wiederholung der zuvor gefundenen sechs Objekte oder doppelten Leihgaben; keine Veränderung der Beweiszugänge zu Akt II. Der kompakte Einzelfund bleibt die günstige Alternative. Die Abweichung ist rein optional und blockiert die zwei Reparaturpfade nicht.",
+      "title": "Kabinett nach der Resonanz — gemalte zweite Raumfassung",
+      "reason": "Der Klang aus dem Kern hat die hinteren Fächer aufspringen lassen. Dinge, die dort lagen, sind zum Vorschein gekommen, und Registers Kartei liegt auf dem Boden. Nichts ist kaputt.",
+      "design": "Die verpflichtende zweite Suche mit fünf Zielen, Namensgeschichte und Monokel ist in der isolierten Vorschau mit den vorhandenen Bildern gebaut (#42). Offen ist das neue Bild (#44): dasselbe Kabinett mit offenen Fächern, verstreuten Karteikarten, verschobenen Regalelementen und weiteren Gegenständen. Keine Wiederholung der sechs Funde der ersten Suche oder doppelte Leihgaben; keine Veränderung der Beweiszugänge zu Akt II. Die beiden Ideensätze passen nur, wenn das Bild das gerollte Regal und die Auffangschalen zeigt.",
       "conceptDialogue": [
         {
           "speaker": "register",
           "text": "Seit du im Kern den Klang eingestellt hast, ist mein Sortierregal ein Stück weitergerollt. Ein paar Schubladen sind aufgegangen. Zum Glück lagen darunter meine Auffangschalen."
         },
         {
-          "speaker": "pip",
-          "text": "Dann hast du jetzt ein drittes Ordnungssystem."
-        },
-        {
-          "speaker": "register",
-          "text": "Ja. Nach dem Ort, an dem die Dinge gelandet sind."
-        },
-        {
           "speaker": "register",
           "text": "Wenn du mir beim Einsortieren hilfst, können wir mal sehen, was da alles zum Vorschein gekommen ist."
         }
       ],
-      "workbench": "An der Rückkehr zur selben room ID zwei Zustände mit Auslöser, Vorher/Nachher-Bildplatzhalter und jeweiliger Suchliste zeigen; die erweiterte zweite Fassung als ungebaut markieren. Verzweigung für beide sound-ready Ereignisse; kein zweites physisches Kabinett.",
+      "workbench": "An der Rückkehr zur selben room ID zwei Zustände mit Auslöser, Vorher/Nachher-Bildplatzhalter und jeweiliger Suchliste zeigen; nur das neue Bild als offen markieren. Verzweigung für beide sound-ready Ereignisse; kein zweites physisches Kabinett.",
       "issues": [
         21,
-        14
+        14,
+        42,
+        44
       ]
     },
     {

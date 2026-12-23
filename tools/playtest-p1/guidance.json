@@ -12,8 +12,8 @@
     },
     "socket": {
       "suggestion": "The transmitter is missing a part.",
-      "clue": "Look at the triangular mount.",
-      "solution": "Take the resonance lens from your case and click the triangle."
+      "clue": "The mount is a brass ring with three claws.",
+      "solution": "Take the resonance lens from your case and click the brass ring."
     },
     "connect": {
       "suggestion": "The transmitter needs power.",
@@ -84,6 +84,26 @@
       "suggestion": "The light revealed something.",
       "clue": "Something sparkles on the Observation Deck.",
       "solution": "Look below the bloom on the right of the Observation Deck for the prism."
+    },
+    "cabinetChanged": {
+      "suggestion": "Something rattled in the Cabinet earlier.",
+      "clue": "Register could probably use some help.",
+      "solution": "Go to the Cabinet of Curiosities and help Register pick things up."
+    },
+    "resonanceTalk": {
+      "suggestion": "Register can’t keep up with all this alone.",
+      "clue": "There’s already a new inventory list.",
+      "solution": "Open the inventory list and find everything on it."
+    },
+    "missingRing": {
+      "suggestion": "The prism needs a ring to hold it.",
+      "clue": "My monocle has a ring like that. And something rattled in the Cabinet earlier.",
+      "solution": "Take the lift down, go to the Cabinet of Curiosities and help Register pick things up."
+    },
+    "missingRingSound": {
+      "suggestion": "We still need a ring to hold the prism.",
+      "clue": "My monocle has a ring like that. If only I knew where it was.",
+      "solution": "Tune the sound in the Core first. Then we’ll look in on Register in the Cabinet of Curiosities again."
     }
   },
   "de": {
@@ -99,8 +119,8 @@
     },
     "socket": {
       "suggestion": "Der Sender wartet auf sein letztes Teil.",
-      "clue": "Die Fassung ist dreieckig.",
-      "solution": "Nimm die Resonanzlinse aus dem Koffer und klicke auf das Dreieck."
+      "clue": "Die Fassung ist ein Messingring mit drei Klammern.",
+      "solution": "Nimm die Resonanzlinse aus dem Koffer und klicke auf den Messingring."
     },
     "connect": {
       "suggestion": "Der Sender hat keinen Strom.",
@@ -171,6 +191,26 @@
       "suggestion": "Das Licht hat etwas sichtbar gemacht.",
       "clue": "Auf dem Aussichtsdeck funkelt etwas.",
       "solution": "Suche auf dem Aussichtsdeck rechts unterhalb der Blüte nach dem Prisma."
+    },
+    "cabinetChanged": {
+      "suggestion": "Im Kabinett hat vorhin etwas gescheppert.",
+      "clue": "Register kann bestimmt Hilfe gebrauchen.",
+      "solution": "Geh ins Kuriositätenkabinett und hilf Register beim Einsammeln."
+    },
+    "resonanceTalk": {
+      "suggestion": "Register kommt mit dem Einsammeln allein nicht hinterher.",
+      "clue": "Eine neue Bestandsliste gibt es auch schon.",
+      "solution": "Öffne die Bestandsliste und finde alles, was darauf steht."
+    },
+    "missingRing": {
+      "suggestion": "Das Prisma braucht einen Ring, der es festhält.",
+      "clue": "Mein Monokel hätte so einen Ring. Und im Kabinett hat vorhin etwas gescheppert.",
+      "solution": "Fahr mit dem Aufzug nach unten, geh ins Kuriositätenkabinett und hilf Register beim Einsammeln."
+    },
+    "missingRingSound": {
+      "suggestion": "Uns fehlt noch ein Ring, der das Prisma festhält.",
+      "clue": "Mein Monokel hätte so einen Ring. Wenn ich nur wüsste, wo es steckt.",
+      "solution": "Stell erst einmal im Kern den Klang ein. Danach schauen wir noch mal bei Register im Kuriositätenkabinett vorbei."
     }
   },
   "aliases": {

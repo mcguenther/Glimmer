@@ -89,6 +89,8 @@ export const Item = z.object({
 export const Interaction = z.object({
   id: Id,
   bbox: Box,
+  /** Outline of the painted object inside the box: its glow and click area. A point given twice is a sharp corner. */
+  shape: z.array(z.tuple([z.number(), z.number()])).min(3).optional(),
   /** Inventory item id (found in an earlier room) the player has to use here. */
   needs: Id,
   /** Item in this room that can only be collected after the interaction. */

@@ -46,7 +46,7 @@ async function isolatedRun(browser, route) {
 }
 
 test('plays the whole adventure in both languages and matches the Workbench trace', async ({ browser }) => {
-  test.setTimeout(160_000);
+  test.setTimeout(240_000);
   const runs = await Promise.allSettled([
     isolatedRun(browser, runPlaythrough),
     isolatedRun(browser, page => runPlaythrough(page, playthroughRoute, 'de')),
@@ -66,16 +66,18 @@ test('plays the whole adventure in both languages and matches the Workbench trac
   expect(dialogue.filter(event => event.lineId === fixture.dialogue.refs.hint.item)).toEqual([
     expect.objectContaining({ parameters: { name: fixture.mission.helper.name.en, item: fixture.texts.en.items[fixture.goal.needs] } }),
   ]);
-  const { inspectHint, combineHint } = fixture.dialogue.refs.case;
-  // Five items are taken from the case, each on its own.
-  expect(dialogue.filter(event => [inspectHint, combineHint].includes(event.lineId)).map(event => event.lineId))
-    .toEqual(Array(5).fill([inspectHint, combineHint]).flat());
+  const { inspectHint, combineHint, assemblyResult } = fixture.dialogue.refs.case;
+  // Five items are taken from the case, each on its own. The sixth time two of them become the lens.
+  expect(dialogue.filter(event => [inspectHint, combineHint, assemblyResult].includes(event.lineId)).map(event => event.lineId))
+    .toEqual([...Array(6).fill([inspectHint, combineHint]).flat(), assemblyResult, combineHint]);
   const ids = dialogue.map(event => event.lineId);
   // The wish for the fork comes before Register hands it over.
   expect(ids.indexOf('stillgrund.cabinet.pip-fork-request')).toBeGreaterThan(-1);
   expect(ids.indexOf('stillgrund.cabinet.pip-fork-request')).toBeLessThan(ids.indexOf('stillgrund.cabinet.register-fork-loan'));
   expect(ids).toEqual(expect.arrayContaining(['stillgrund.core.ship-tuned', 'stillgrund.cabinet.echo-ship']));
-  expect(first.filter(event => event.action === 'tune' && event.result).map(event => event.result)).toEqual(['solved']);
+  const { sent, answer, last } = fixture.dialogue.refs.room;
+  expect(ids.slice(-3)).toEqual([sent, answer, last]);
+  expect(first.filter(event => ['tune', 'wire'].includes(event.action) && event.result).map(event => event.result)).toEqual(['solved', 'solved']);
 
   const withoutParameters = events => events.map(({ parameters, ...event }) => event);
   expect(withoutParameters(german)).toEqual(withoutParameters(first));

@@ -47,7 +47,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   }
   const lowerDeck = readSource(fileURLToPath(new URL('./lowerDeck.json', import.meta.url)));
   const loans = Object.values(lowerDeck.events).flatMap(({ room, grants = [] }) => grants.map(({ itemId }) => `${room}/${itemId}`));
-  if (!definition.rooms[echo?.room] || !echo.item) throw new Error('fixture.json: invalid echo');
+  if (!definition.rooms[echo?.room]?.laterSearches?.some(({ id }) => id === echo.search)) throw new Error('fixture.json: invalid echo');
   if (!validTuning(tuning)) throw new Error('fixture.json: invalid tuning configuration');
   const rooms = {};
   const items = new Map();
@@ -61,32 +61,24 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     if (roomId === definition.goal.room && room.minigame?.type !== tuning.type) throw new Error(`${path}: expected tuning`);
     const selected = select(room.items, selection.items, path);
     const keep = select(selected, selection.keep ?? [], path);
-    const activeItems = selected.map((item) => ({
-      ...item, ...(keep.includes(item) && { inventory: true }), ...(loans.includes(`${roomId}/${item.id}`) && { inventorySource: 'dialogue' }),
-    }));
+    const activate = (item) => {
+      const loan = loans.includes(`${roomId}/${item.id}`);
+      return { ...item, ...((loan || keep.includes(item)) && { inventory: true }), ...(loan && { inventorySource: 'dialogue' }) };
+    };
+    const activeItems = selected.map(activate);
     // Painted objects of a later chapter: patched over, never listed or collectable.
     const hidden = select(room.items, selection.hidden ?? [], path).map(({ id, patch }) => ({ id, patch }));
-    const exitBox = selection.exit ? select(room.interactions, [selection.exit], path)[0].bbox : null;
+    const exit = selection.exit ? select(room.interactions, [selection.exit], path)[0] : null;
     const activeSpots = select(room.interactions ?? [], selection.interactions, path);
-    rooms[roomId] = { id: room.id, scene: room.scene, exitBox, rewardOnComplete: Boolean(selection.rewardOnComplete), searchOnRequest: Boolean(selection.searchOnRequest), hidden, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
+    rooms[roomId] = { id: room.id, scene: room.scene, exitBox: exit?.bbox ?? null, exitShape: exit?.shape, rewardOnComplete: Boolean(selection.rewardOnComplete), searchOnRequest: Boolean(selection.searchOnRequest), hidden, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
     if (room.id !== roomId) throw new Error(`${path}: expected room ${roomId}`);
 
     include(`${roomFolder}/scene.webp`);
     include(`${roomFolder}/scene-1376.webp`);
-    const mediaItems = [...activeItems];
-    if (roomId === echo.room) {
-      const [echoItem] = select(room.items, [echo.item], path);
-      if (echoItem.inventory) throw new Error(`${path}: the memory target cannot grant inventory`);
-      rooms[roomId].echoItem = echoItem;
-      mediaItems.push(echoItem);
-    }
+    const laterSearches = selection.laterSearches?.map(({ id, after, items }) => ({ id, after, items: select(room.items, items, path).map(activate) }));
+    if (laterSearches) rooms[roomId].laterSearches = laterSearches;
+    const mediaItems = [...activeItems, ...(laterSearches ?? []).flatMap(({ items }) => items)];
     for (const { id } of hidden) include(`${roomFolder}/items/${id}/patch.webp`);
-    if (roomId === definition.prepared.room) {
-      for (const item of select(room.items, definition.prepared.items, path)) {
-        items.set(item.id, { ...item, inventory: true });
-        include(`${roomFolder}/items/${item.id}/icon.webp`);
-      }
-    }
     for (const item of mediaItems) {
       if (items.has(item.id)) throw new Error(`${path}: duplicate item ${item.id}`);
       items.set(item.id, item);
@@ -135,7 +127,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   if (!workshop?.searchFirst
     || !Number.isInteger(circuit.grid.seed)) throw new Error('fixture.json: invalid circuit');
   workshop.requires = rooms[deck].requires;
-  workshop.interactions.push({ id: circuit.interaction, bbox: circuit.bbox, needs: circuit.needs, circuit: true });
+  workshop.interactions.push({ id: circuit.interaction, bbox: circuit.bbox, shape: circuit.shape, needs: circuit.needs, circuit: true });
 
   const goal = definition.goal;
   const goalSpot = rooms[goal.room]?.interactions.find((spot) => spot.id === goal.interaction);
@@ -162,7 +154,8 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     },
   });
   for (const grant of Object.values(dialogue.handovers)) {
-    if (!rooms[grant.room]?.items.some(item => item.id === grant.itemId && item.inventory)) {
+    const { items, laterSearches = [] } = rooms[grant.room] ?? { items: [] };
+    if (![...items, ...laterSearches.flatMap(search => search.items)].some(item => item.id === grant.itemId && item.inventory)) {
       throw new Error(`${grant.source}: expected ${grant.itemId} in ${grant.room}'s inventory items`);
     }
   }
@@ -207,7 +200,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     assets, sources,
     fixture: {
       mission,
-      rooms, recipe, prepared: definition.prepared, tuning, echo, transfer, circuit, dialogue,
+      rooms, recipe, tuning, echo, transfer, circuit, dialogue,
       arrival: { tools: arrival.tools, ui: arrival.ui, sequences: arrival.sequences, spotlights: arrival.spotlights, reactions: arrival.reactions },
       lowerDeck: { events, triggers: lowerDeck.triggers, beats: lowerDeck.beats, lift, ui: lowerDeck.ui },
       goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,

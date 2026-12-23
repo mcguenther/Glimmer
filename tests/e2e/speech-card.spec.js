@@ -7,7 +7,12 @@ const { cast, cutscenes } = read('mission.json');
 const lineText = (id, lang) => read(`text/${id.split('.')[0].replace(/-(enter|leave)$/, '').replace(/^(intro|epilogue)$/, 'story')}.json`).lines[id].text[lang];
 const card = (page) => page.locator('.speech-card');
 const words = (page) => page.locator('.speech-card .glimmer-subs');
-const next = (page, lang = 'de') => page.getByRole('button', { name: lang === 'de' ? 'Weiter' : 'Next', exact: true });
+/** A click on the card's words moves on; the card has no buttons. */
+async function next(page) {
+  await expect(card(page).getByRole('button')).toHaveCount(0);
+  const { x, y, width, height } = await words(page).boundingBox();
+  await page.mouse.click(x + width / 2, y + height / 2);
+}
 
 /** The room's save with one of its scenes still ahead; for the lines after a search everything is found. */
 function before(scene, index) {
@@ -57,12 +62,12 @@ test('entering a room shows it at once; the search rests until the last line and
   await expect(words(page)).toHaveText(lineText(lines[1], 'de'));
 
   for (const id of lines.slice(2)) {
-    await next(page).click();
+    await next(page);
     await expect(words(page)).toHaveText(lineText(id, 'de'));
   }
   // Pip's list is one line of this dialogue like any other.
   await expect(words(page)).toContainText('Verdächtigenliste');
-  await next(page).click();
+  await page.keyboard.press('Enter');
   await expect(card(page)).toHaveCount(0);
   await expect(scene).toHaveAttribute('data-same', 'yes');
   await clickItem(page, 'cabinet', 'quill');
@@ -87,7 +92,7 @@ test('after the last find the lines run in the same picture, then the next room 
 
 test('leaving for the menu in the middle of the lines starts them again next time', async ({ page }) => {
   await openRoom(page, before('cabinet-enter', 0));
-  await next(page).click();
+  await next(page);
   await page.getByRole('button', { name: 'Menü' }).click();
   await expect(card(page)).toHaveCount(0);
   await page.getByRole('button', { name: /Weiterspielen|Los geht/ }).first().click();
@@ -123,15 +128,16 @@ for (const [width, height, lang] of [[1280, 720, 'de'], [1440, 900, 'en'], [1024
       for (const [i, id] of ids.entries()) {
         await expect(words(page)).toHaveText(lineText(id, lang));
         await expectAtBottom(page, picture);
-        // Same name and colour as in the cast; the controls stay where they are from line to line.
+        // Same name and colour as in the cast; the card keeps its width and place from line to line.
         const { speaker } = read(`text/${id.startsWith('intro') ? 'story' : id.split('.')[0].replace(/-(enter|leave)$/, '')}.json`).lines[id];
         await expect(card(page).locator('.glimmer-speaker')).toHaveText(cast[speaker].name[lang]);
         expect(await card(page).evaluate((el) => el.style.getPropertyValue('--speaker'))).toBe(cast[speaker].look.color);
         expect(await card(page).locator('.speech-bubble').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-        const { x, y } = await next(page, lang).boundingBox();
-        if (spot) expect([Math.round(x), Math.round(y)]).toEqual(spot);
-        spot = [Math.round(x), Math.round(y)];
-        if (i < ids.length - 1) await next(page, lang).click();
+        const { x, y, width, height } = await card(page).boundingBox();
+        const place = [Math.round(x), Math.round(width), Math.round(y + height)];
+        if (spot) expect(place).toEqual(spot);
+        spot = place;
+        if (i < ids.length - 1) await next(page);
       }
     };
     await openRoom(page, before(longest, rooms.indexOf(longest.replace(/-(enter|leave)$/, ''))), lang);

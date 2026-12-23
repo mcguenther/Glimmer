@@ -1,4 +1,5 @@
 import { allItemsFound } from '../../src/engine/progress.js';
+import { laterSearch } from '../../src/engine/roomVisit.js';
 
 /** Search orders shown at once; the rest of a longer search waits its turn. */
 export const OPEN_ORDERS = 6;
@@ -27,6 +28,9 @@ export function factsOf(fixture, { save, upper }) {
   facts.liftReady = facts.used(lift.place).includes(panel.id);
   facts.keyTrapped = !facts.used(lift.place).includes(grille.id);
   facts.listClosed = !facts.searchDone(echo.room);
+  // The sound has changed the room, and what fell out is not collected yet.
+  const later = laterSearch(fixture.rooms[echo.room], save, echo.search);
+  facts.changed = later.open && !later.finished && !story.quiet;
   // The list is done, but nobody knew yet what the fork is for. Now the player can ask Register for it.
   facts.forkToAsk = facts.forkNeeded && story.heard.includes(beats.early) && !facts.owned(goal.needs);
   return facts;
@@ -39,13 +43,14 @@ export function objectiveOf(fixture, state) {
   if (facts.senderDone) return 'finished';
   if (facts.upper) return upperObjective(fixture, facts);
   if (facts.location === echo.room) {
-    if (facts.soundDone && !facts.found(echo.room).includes(echo.item)) return 'echoCue';
+    if (facts.changed) return state.save.searching ? 'resonance' : 'resonanceTalk';
     if (facts.listClosed) return state.save.searching ? 'cabinet' : 'cabinetTalk';
   }
   // The sound and the lift are independent. In the corridor a lift that was looked at comes first.
-  const lift = !facts.liftReady && (facts.soundDone || (facts.location !== goal.room && facts.liftInspected));
-  if (lift) return facts.carries(liftSpots(fixture)['lift-panel'].needs) ? 'liftKey' : facts.liftInspected ? 'lift' : 'liftLocked';
-  if (facts.soundDone) return missingRing(fixture, facts) ?? 'ascend';
+  const atLift = !facts.liftReady && facts.location !== goal.room && facts.liftInspected;
+  if (facts.changed && !atLift) return 'cabinetChanged';
+  if (atLift || (facts.soundDone && !facts.liftReady)) return facts.carries(liftSpots(fixture)['lift-panel'].needs) ? 'liftKey' : facts.liftInspected ? 'lift' : 'liftLocked';
+  if (facts.soundDone) return 'ascend';
   return soundObjective(fixture, facts, state.save.searching);
 }
 
@@ -83,10 +88,9 @@ function upperObjective(fixture, facts) {
   return location === transfer.room ? 'dark' : 'seekLight';
 }
 
-/** The ring for the lens is not part of this preview yet. Say so once everything else is ready for it. */
-function missingRing({ transfer, circuit, recipe: { inputs, output } }, facts) {
-  const missing = facts.found(transfer.room).includes(transfer.target) && facts.searchDone(circuit.room)
-    && !facts.owned(output) && !inputs.every(facts.carries);
+/** Everything else for the lens is ready. The ring turns up in the Cabinet, once the sound has shaken it. */
+function missingRing({ transfer, circuit, recipe: { inputs } }, facts) {
+  const missing = facts.found(transfer.room).includes(transfer.target) && facts.searchDone(circuit.room) && !inputs.every(facts.owned);
   return missing ? (facts.soundDone ? 'missingRing' : 'missingRingSound') : null;
 }
 
@@ -96,6 +100,7 @@ export function storyTalkOf({ goal, echo, dialogue: { conversations } }, facts) 
   if (facts.location === goal.room && !facts.soundDone) id = 'core.ship-talk';
   else if (facts.location === echo.room && facts.forkToAsk) id = 'cabinet.register-lend-talk';
   else if (facts.location === echo.room && facts.listClosed) id = 'cabinet.register-talk';
+  else if (facts.location === echo.room && facts.changed) id = 'cabinet.register-resonance-talk';
   if (!id) return null;
   const known = { ...facts, liftInspected: facts.liftInspected && !facts.liftReady };
   return { id, dialogue: conversations[id], open: choice => !choice.when || known[choice.when] };
