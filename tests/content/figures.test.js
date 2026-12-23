@@ -24,7 +24,7 @@ describe('figures of the preview', () => {
   });
 
   test.each([
-    ['register', 'cabinet', ['body', 'head', 'arm-left', 'arm-right']],
+    ['register', 'cabinet', ['body', 'head', 'arm-left', 'arm-right', 'rod-upper', 'rod-lower']],
     ['ranke', 'arboretum', ['body', 'head', 'arm-left', 'arm-right']],
   ])('%s covers no search item', async (id, roomId, parts) => {
     const room = fixture.rooms[roomId];
