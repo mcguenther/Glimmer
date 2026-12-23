@@ -4,12 +4,33 @@ import { cell } from '../../tools/playtest-p1/arrival.js';
 
 const { fixture } = loadFixture();
 
+/** A click anywhere sends the item into the case, once it waits in the middle. */
+async function confirmHandover(flight, input) {
+  await expect(flight).toHaveAttribute('data-phase', 'waiting');
+  await flight[input]();
+}
+
 export async function finishArrivalLines(page, stage, input = 'click') {
   for (const id of fixture.arrival.sequences[stage]) {
     const bubble = page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
     await expect(bubble).toBeVisible();
     await bubble[input]();
     await expect(bubble).toHaveCount(0);
+    if (id === fixture.arrival.sequences.found[0]) await confirmHandover(page.locator('.handover-flight'), input);
+  }
+}
+
+/** Hear a story beat of the lower deck to its end, including the items it hands over. */
+export async function finishStory(page, event, input = 'click') {
+  const { lines, grants = [] } = fixture.lowerDeck.events[event];
+  for (const id of lines) {
+    const card = page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
+    await expect(card).toBeVisible();
+    await card[input]();
+    await expect(card).toHaveCount(0);
+    if (!grants.some(({ afterLineId }) => afterLineId === id)) continue;
+    await confirmHandover(page.locator('.handover-flight[data-kind="dialogue"]'), input);
+    await expect(page.locator('.handover-flight')).toHaveCount(0);
   }
 }
 

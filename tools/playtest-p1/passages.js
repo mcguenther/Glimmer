@@ -1,7 +1,7 @@
 import { chooseReply, finishLine, openChoices, startDialogue } from '../../src/engine/dialogue.js';
 import { interactionsAvailable, roomForVisit } from '../../src/engine/roomVisit.js';
 import { cell, corridor, vestibule } from './arrival.js';
-import { objectiveOf } from './objective.js';
+import { factsOf, helpTopicOf, objectiveOf, storyTalkOf } from './objective.js';
 import { checkpoint, exampleRun } from './runs.js';
 
 /**
@@ -13,21 +13,33 @@ import { checkpoint, exampleRun } from './runs.js';
 export const gameUrl = 'http://localhost:4401/';
 export const readerUrl = 'http://localhost:4402/';
 
+/** The line of the story beat which is being spoken. */
+function beatLine(fixture, { story }) {
+  return story.playing && fixture.lowerDeck.events[story.playing.id].lines[story.playing.line];
+}
+
 /** The line the hall or a room speaks by itself when the game opens in this state. */
-function openingLine(fixture, { save, entries, upper, inspected }) {
-  const { goal, circuit, arrival: { sequences }, dialogue: { refs } } = fixture;
+function openingLine(fixture, state) {
+  const { save, entries } = state;
+  const { circuit, arrival: { sequences }, dialogue: { refs } } = fixture;
+  const beat = beatLine(fixture, save);
+  if (beat) return beat;
   if (!save.location) return sequences[save.arrival.phase]?.[save.arrival.line] ?? null;
   if (save.location === circuit.room && save.circuit?.result && !entries.includes('sent')) return refs.room.sent;
-  if (save.location === goal.room && save.puzzle?.result && !save.announced) return refs.room.tuningDone;
-  const key = objectiveOf(fixture, { save, upper, inspected });
+  const key = objectiveOf(fixture, state);
   return entries.includes(key) ? null : refs.entry[key] ?? null;
 }
 
-/** A heard line moves the arrival on, or counts as the entry line of its room. */
+/** A heard line moves the arrival or its story beat on, or counts as the entry line of its room. */
 function hear(fixture, store, lineId) {
   const { state } = store;
   const { arrival, location } = state.save;
   const { refs } = fixture.dialogue;
+  if (beatLine(fixture, state.save) === lineId) {
+    const { id, line } = state.save.story.playing;
+    store.advanceBeat(id, line);
+    return;
+  }
   if (!location) {
     if (fixture.arrival.sequences[arrival.phase]?.[arrival.line] === lineId) {
       store.arrival({ type: 'advance', phase: arrival.phase, line: arrival.line });
@@ -55,6 +67,7 @@ function perform(fixture, store, cue) {
     case 'inspect': store.inspect(room, cue.interaction); return true;
     case 'use': {
       if (room === vestibule) return store.arrival({ type: 'install', item });
+      if (room === fixture.lowerDeck.lift.place) return store.useFixture(cue.interaction, item);
       store.select(item);
       const accepted = store.useInteraction(room, { id: cue.interaction }, state.selected);
       store.select(null);
@@ -64,13 +77,10 @@ function perform(fixture, store, cue) {
     case 'tune': return store.tune(cue.mode, cue.values);
     case 'acknowledge-tuning': return store.acknowledgeTuning();
     case 'wire': return store.wire(cue.mode, cue.tile);
-    case 'lift':
-      if (!store.found(fixture.echo.room).includes(fixture.echo.item)) return false;
-      state.upper = cue.to === 'upper';
-      return true;
+    case 'lift': return store.takeLift() && state.upper === (cue.to === 'upper');
     case 'take': return state.save.inventory.some(entry => entry.id === item);
     // Panels, the tool case, hints and conversations open again at the player's hand.
-    case 'start': case 'open-case': case 'close-case': case 'hint': case 'talk-ship': case 'choose-reply':
+    case 'start': case 'open-case': case 'close-case': case 'hint': case 'talk': case 'talk-ship': case 'choose-reply':
     case 'open-tuning': case 'close-tuning': case 'open-circuit': case 'close-circuit': return true;
     default: return false;
   }
@@ -86,7 +96,7 @@ function replay(fixture, events, afterEach) {
   return store;
 }
 
-const snapshot = ({ save, entries, upper, inspected }) => ({ save, entries, upper: Boolean(upper), inspected });
+const snapshot = ({ save, entries, upper }) => ({ save, entries, upper: Boolean(upper) });
 
 /** Every state of the recorded run as far as the current game accepts it. `states[n]` follows the first n events. */
 function runStates(fixture, events) {
@@ -97,20 +107,28 @@ function runStates(fixture, events) {
   return { states, problem };
 }
 
+/** Panel and grille are only within reach in front of the lift. */
+const atLift = (fixture, interaction) => fixture.lowerDeck.lift.fixtures.some(({ id }) => id === interaction) ? [{ do: 'open-lift' }] : [];
+
 /** Steps for a cue which has to happen before the player's eyes. */
 function stepsFor(fixture, cue) {
   const { item, interaction } = cue;
   switch (cue.action) {
     case 'take': return [{ do: 'open-case' }, { do: 'take', item }];
-    case 'use': return [{ do: 'open-case' }, { do: 'take', item }, { do: 'use', item, interaction }];
+    case 'use': return [...atLift(fixture, interaction), { do: 'open-case' }, { do: 'take', item }, { do: 'use', item, interaction }];
     case 'combine': return [{ do: 'open-case' }, { do: 'combine', items: cue.items }];
     case 'choose-reply': {
-      const { choices } = fixture.dialogue.questions.nodes.questions;
-      return [{ do: 'talk', speaker: 'ship' }, { do: 'choose', lineId: choices.find(choice => choice.id === cue.choice).labelId }];
+      const { questions, conversations } = fixture.dialogue;
+      for (const { scene, speaker, nodes } of [...Object.values(conversations), { ...questions, scene: corridor, speaker: 'ship' }]) {
+        const choice = scene === cue.room && nodes.questions.choices.find(({ id }) => id === cue.choice);
+        if (choice) return [{ do: 'talk', speaker }, { do: 'choose', lineId: choice.labelId }];
+      }
+      return null;
     }
+    case 'talk': return [{ do: 'talk', speaker: cue.speaker }];
     case 'talk-ship': return [{ do: 'talk', speaker: 'ship' }];
     case 'find': return [{ do: 'find', item }];
-    case 'inspect': case 'open-tuning': case 'open-circuit': return [{ do: 'inspect', interaction }];
+    case 'inspect': case 'open-tuning': case 'open-circuit': return [...atLift(fixture, interaction), { do: 'inspect', interaction }];
     case 'open-case': case 'hint': return [{ do: cue.action }];
     default: return null;
   }
@@ -118,7 +136,6 @@ function stepsFor(fixture, cue) {
 
 function planRun(fixture, events, states) {
   const plans = [];
-  const { entry, room } = fixture.dialogue.refs;
   let previous = -1;
   for (const [index, { type, lineId, parameters }] of events.entries()) {
     if (type !== 'dialogue') continue;
@@ -127,8 +144,8 @@ function planRun(fixture, events, states) {
     while (until > previous && !(states[until] && openingLine(fixture, states[until]) === lineId)) until -= 1;
     const trigger = events[index - 1];
     // The state after the trigger exists only if the game accepted it.
-    // A find speaks at once only when it frees the console or wakes the memory. Other lines depend on the new state.
-    const live = trigger.action !== 'find' || [entry.cleared, room.memory].includes(lineId);
+    // What a find or a story beat says follows from the new state. Only the cleared bench speaks at the find itself.
+    const live = trigger.action !== 'find' || lineId === fixture.dialogue.refs.entry.socket;
     const steps = trigger.type === 'cue' && live && states[index] ? stepsFor(fixture, trigger) : null;
     if (until > previous) plans.push({ lineId, parameters, until, steps: [] });
     // Without an action in between, the line follows the one before it.
@@ -141,9 +158,11 @@ function planRun(fixture, events, states) {
 }
 
 /** Situations of the run in which a line outside of it can be heard: a test for the state, and what is left to do. */
-function situations(fixture, trigger) {
-  const { goal, transfer, circuit, recipe, pair, dialogue: { refs } } = fixture;
+function situations(fixture, trigger, line) {
+  const { goal, transfer, circuit, recipe, dialogue: { refs } } = fixture;
   const holds = (save, id) => save.inventory.some(entry => entry.id === id);
+  const { lift } = fixture.lowerDeck;
+  const [grille, panel] = lift.fixtures;
   const settled = ({ save }) => save.arrival.phase === 'settled';
   const inCorridor = state => settled(state) && !state.save.location && !state.save.arrival.inside && !state.upper;
   const unusedSpot = (state, room, interaction) => state.save.location === room
@@ -158,6 +177,42 @@ function situations(fixture, trigger) {
       return item && [{ do: 'open-case' }, { do: 'take', item }, { do: 'use', item, interaction }];
     },
   });
+  /** Hold an item out to Pip or Register. */
+  const showing = (speaker, reachable, itemOf) => ({
+    when: state => reachable(state) && itemOf(state),
+    steps: state => [{ do: 'open-case' }, { do: 'take', item: itemOf(state) }, { do: 'show', item: itemOf(state), speaker }],
+  });
+  const carried = id => ({ save }) => holds(save, id) && id;
+  const magnetExplained = (state) => {
+    const facts = factsOf(fixture, state);
+    return facts.liftInspected && facts.keyTrapped;
+  };
+  const inCabinet = state => state.save.location === fixture.echo.room;
+  /** Try an item at the lift where it does not belong. */
+  const wrongAtLift = ({ id, needs }) => {
+    const itemOf = ({ save }) => save.inventory.map(entry => entry.id).find(item => item !== needs);
+    return {
+      when: state => inCorridor(state) && !state.save.used[lift.place]?.includes(id) && itemOf(state),
+      steps: state => [{ do: 'open-lift' }, { do: 'open-case' }, { do: 'take', item: itemOf(state) }, { do: 'use', item: itemOf(state), interaction: id }],
+    };
+  };
+  const reactions = {
+    registerReturn: () => ({
+      when: state => inCabinet(state) && !storyTalkOf(fixture, factsOf(fixture, state)), steps: () => [{ do: 'talk', speaker: 'register' }],
+    }),
+    registerFork: () => showing('register', inCabinet, carried(goal.needs)),
+    registerLodestone: () => showing('register', inCabinet, carried(grille.needs)),
+    pipFork: () => showing('pip', inCorridor, carried(goal.needs)),
+    pipLodestone: () => showing('pip', state => inCorridor(state) && !magnetExplained(state), carried(grille.needs)),
+    pipLodestoneAfterInspection: () => showing('pip', state => inCorridor(state) && magnetExplained(state), carried(grille.needs)),
+    wrongGrille: () => wrongAtLift(grille),
+    wrongPanel: () => wrongAtLift(panel),
+    haveFork: () => ({
+      when: state => unusedSpot(state, goal.room, goal.interaction) && holds(state.save, goal.needs),
+      steps: () => [{ do: 'inspect', interaction: goal.interaction }],
+    }),
+    wrongSlot: () => wrongItem(goal.room, goal.interaction),
+  };
   /** The help button is there while no list of targets is open. */
   const canAsk = (state) => {
     const { save } = state;
@@ -171,7 +226,17 @@ function situations(fixture, trigger) {
   const { event, item, topic, level } = trigger;
   const ask = ['help', 'nextHint', 'solution'].slice(0, (level ?? 0) + 1).map(button => ({ do: 'press', button }));
   switch (event) {
-    case 'wrong-console-item': return wrongItem(goal.room, goal.interaction);
+    case 'story-reaction': return reactions[trigger.key]?.() ?? null;
+    case 'story-questions': return {
+      when: state => storyTalkOf(fixture, factsOf(fixture, state))?.id === trigger.key,
+      steps(state) {
+        const { dialogue: { speaker, nodes: { questions } }, open } = storyTalkOf(fixture, factsOf(fixture, state));
+        const talk = { do: 'talk', speaker };
+        if (questions.line.lineId === line.id) return [talk];
+        const choice = questions.choices.find(entry => [entry.labelId, entry.response.lineId].includes(line.id));
+        return open(choice) && [talk, { do: 'choose', lineId: choice.labelId }];
+      },
+    };
     case 'wrong-dark-corner-item': return wrongItem(transfer.room, transfer.interaction);
     case 'wrong-mount-item': return wrongItem(circuit.room, circuit.interaction);
     case 'wrong-item-alternate': return wrongItem(
@@ -187,16 +252,13 @@ function situations(fixture, trigger) {
       when: state => holds(state.save, item) && (item === cell ? state.save.arrival.phase === 'carry' : settled(state)),
       steps: () => [{ do: 'open-case' }, { do: 'examine', item }],
     };
-    case 'inspect-item-pair': return {
-      when: ({ save }) => pair.every(id => holds(save, id)), steps: () => [{ do: 'open-case' }, { do: 'combine', items: pair }],
-    };
     case 'failed-combination': return {
       when: settled,
       steps({ save }) {
         const ids = save.inventory.map(entry => entry.id);
-        const together = (set, first, second) => set.includes(first) && set.includes(second);
+        const together = (first, second) => recipe.inputs.includes(first) && recipe.inputs.includes(second);
         for (const first of ids) for (const second of ids) {
-          if (first !== second && !together(pair, first, second) && !together(recipe.inputs, first, second)) {
+          if (first !== second && !together(first, second)) {
             return [{ do: 'open-case' }, { do: 'combine', items: [first, second] }];
           }
         }
@@ -206,10 +268,9 @@ function situations(fixture, trigger) {
     case 'arrival-reaction': return {
       registered: { when: ({ save }) => save.arrival.phase === 'hatch', steps: () => [{ do: 'talk', speaker: 'pip' }] },
       companion: { when: inCorridor, steps: () => [{ do: 'talk', speaker: 'pip' }] },
-      show: {
-        when: state => inCorridor(state) && state.save.inventory.length,
-        steps: ({ save }) => [{ do: 'open-case' }, { do: 'take', item: save.inventory[0].id }, { do: 'show', item: save.inventory[0].id }],
-      },
+      // Pip has a line of their own for every item they know.
+      show: showing('pip', inCorridor, ({ save }) => save.inventory.map(entry => entry.id)
+        .find(id => ![goal.needs, grille.needs, panel.needs].includes(id))),
     }[trigger.key] ?? null;
     case 'ask-pip':
       if (topic === 'sliders') return {
@@ -220,7 +281,7 @@ function situations(fixture, trigger) {
         when: ({ save }) => save.location === circuit.room && save.used[circuit.room]?.includes(circuit.interaction) && !save.circuit?.result,
         steps: () => [{ do: 'inspect', interaction: circuit.interaction }, ...ask],
       };
-      return { when: state => canAsk(state) && objectiveOf(fixture, state) === topic, steps: () => ask };
+      return { when: state => canAsk(state) && helpTopicOf(fixture, state) === topic, steps: () => ask };
     default: return null;
   }
 }
@@ -251,6 +312,8 @@ function conversationSteps(dialogue, lineId, talk) {
 }
 
 function planOther(fixture, line, states) {
+  // While someone speaks or the solved console is still open, nothing else can be started.
+  const free = ({ save }) => !save.story.playing && (!save.puzzle?.result || save.announced);
   const { examples, questions } = fixture.dialogue;
   for (const trigger of line.triggers) {
     if (trigger.event === 'speaker-example') {
@@ -265,12 +328,12 @@ function planOther(fixture, line, states) {
       if (until >= 0 && steps) return { until, steps };
       continue;
     }
-    const situation = situations(fixture, trigger);
+    const situation = situations(fixture, trigger, line);
     if (!situation) continue;
     // Some help is only offered after stepping back into the corridor.
     for (const leave of [false, true]) {
       for (const [until, state] of states.entries()) {
-        if (leave && !state.save.location) continue;
+        if (!free(state) || leave && !state.save.location) continue;
         const entry = leave ? { ...state, save: { ...state.save, location: null, searching: false } } : state;
         const steps = situation.when(entry) && situation.steps(entry);
         if (steps) return { until, ...(leave && { leave }), steps };
@@ -301,7 +364,6 @@ export function openPassage(fixture, events, plan) {
   const opening = openingLine(fixture, store.state);
   if (!plan.steps.length && !plan.follows && opening !== plan.lineId) throw new Error(`expected ${plan.lineId}`);
   // Only the selected passage should speak. A line which the room would speak first counts as heard.
-  if (plan.steps.length && opening === fixture.dialogue.refs.room.tuningDone) store.acknowledgeTuning();
-  else if (plan.steps.length && opening) hear(fixture, store, opening);
+  if (plan.steps.length && opening) hear(fixture, store, opening);
   return store;
 }

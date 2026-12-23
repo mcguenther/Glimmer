@@ -7,9 +7,7 @@
       <GuestFigure ref="horn" id="horn" :shown="guest === 'horn'" :class="guestState" />
       <div class="speaker-row">
         <GuestFigure ref="pip" id="pip" :shown="guest === 'pip'" :class="guestState" />
-        <SpeechCard ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null">
-          <button v-if="lineId" type="button" class="speech-next" @click.stop="skip">{{ game.ui('game.next') }}</button>
-        </SpeechCard>
+        <SpeechCard ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null" />
       </div>
       <!-- One box for the chosen reply and the next replies: it stays and only changes its height. -->
       <div v-if="panel" ref="panel" class="reply-panel">
@@ -92,9 +90,10 @@ export default {
     panel() { return this.choosing ? 'choices' : this.chosen && 'reply'; },
     /** Remaining replies, then the way out. */
     offered() {
-      const offered = openChoices(this.dialogue, this.state)
+      const offered = openChoices(this.dialogue, this.state).filter(({ choice }) => !choice.hidden)
         .map(({ index, choice }) => ({ index, choice, text: this.game.line(choice.labelId).text }));
       if (this.dialogue.farewellId) offered.push({ farewell: true, text: this.game.line(this.dialogue.farewellId).text });
+      else if (this.dialogue.closeLabel) offered.push({ farewell: true, text: this.dialogue.closeLabel });
       return offered;
     },
   },
@@ -198,7 +197,7 @@ export default {
       this.active = Infinity;
       if (this.lineId || (!this.greeting && closesAfterLine(this.dialogue, this.state))) {
         if (handover) this.setState(finishLine(this.dialogue, this.state), handover);
-        this.$emit('close');
+        this.$emit('close', this.giverBox());
         return;
       }
       this.recordedStep = false;
@@ -249,12 +248,14 @@ export default {
     saveProgress(state, handover) {
       const saved = savedDialogue(this.dialogue, state);
       if (handover) {
-        // The item comes from the one who hands it over.
-        const { speakingFigure } = this.playtest;
-        const giver = (speakingFigure && document.querySelector(`[data-figure="${speakingFigure}"]`)) ?? this.$refs[this.guest]?.$el ?? this.$refs.card.$el;
-        const source = giver.getBoundingClientRect();
-        this.$emit('handover', { ...handover, saved, source });
+        this.$emit('handover', { ...handover, saved, source: this.giverBox() });
       } else this.$emit('progress', saved);
+    },
+    /** Where an item handed over after this line starts its way to the case: at the one who speaks. */
+    giverBox() {
+      const { speakingFigure } = this.playtest;
+      const giver = (speakingFigure && document.querySelector(`[data-figure="${speakingFigure}"]`)) ?? this.$refs[this.guest]?.$el ?? this.$refs.card.$el;
+      return giver.getBoundingClientRect();
     },
     /** Glide from the height the box has now to the one it needs, instead of opening from nothing each time. */
     async resizePanel() {
@@ -329,7 +330,7 @@ export default {
 }
 .dialogue-frame { --card: min(42em, 95cqw); font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); }
 .reply-panel { width: var(--card); }
-.speaker-row { position: relative; display: flex; flex: 0 1 auto; width: var(--card); min-height: 5.5em; }
+.speaker-row { position: relative; display: flex; flex: 0 1 auto; width: var(--card); }
 .speech-card { flex: 1; }
 /* The figures show who speaks, so the card has no symbol. It points left to a guest or up to the figure in the scene. */
 .speech-card :deep(.speaker-symbol) { display: none; }

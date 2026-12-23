@@ -2,8 +2,8 @@
 
 Close-up of the lift in the lower corridor for [I-04](../../docs/STILLGRUND-ACT-I-REVISION.md) (#28), 2026-12-22.
 [lift-closeup.png](lift-closeup.png) is the picture the owner chose. It is the unmodified tool output.
-The adventure preview does not use it yet. The placeholder drawing it replaces,
-`tools/playtest-p1/LiftCloseup.vue`, is on the branch `claude/gifted-allen-0j1v8o` and not yet in `dev`.
+The adventure preview shows it in `tools/playtest-p1/LiftCloseup.vue`. The panel's lamp and the glint of the key are
+light drawn in code; the positions are in `tools/playtest-p1/corridor/places.js`.
 Steps and tools: [codex.md](../../tools/images/codex.md).
 
 ## Tool and size

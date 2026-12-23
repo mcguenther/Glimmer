@@ -28,6 +28,14 @@
       "speaker": "pip",
       "text": "Ah, da ist ja die Batteriezelle! Unter dem ganzen Werkzeug. Dabei hatte ich sie extra an einen Ort gelegt, an dem ich sie nicht verlieren kann."
     },
+    "stillgrund.opening.pip-cell-ask": {
+      "speaker": "pip",
+      "text": "Gibst du sie mir bitte? Falls du mich suchst: Ich warte hier unten links auf dich."
+    },
+    "stillgrund.opening.pip-cell-how": {
+      "speaker": "pip",
+      "text": "Öffne einfach den Koffer, wähl die Batteriezelle aus und gib sie mir."
+    },
     "stillgrund.opening.pip-cell-installed": {
       "speaker": "pip",
       "text": "Hervorragend! Scanner einsatzbereit. Du bist angemeldet. Ich würde sagen, unsere Zusammenarbeit läuft ausgesprochen gut."
@@ -110,7 +118,7 @@
     },
     "stillgrund.cabinet.register-questions": {
       "speaker": "register",
-      "text": "Kann ich dir irgendwie behilflich sein?"
+      "text": "Bevor wir anfangen: Hast du noch Fragen?"
     },
     "stillgrund.cabinet.choice.fork": {
       "speaker": "player",
@@ -146,15 +154,51 @@
     },
     "stillgrund.cabinet.register-complete": {
       "speaker": "register",
-      "text": "Wunderbar, jetzt ist die Liste vollständig. Die Stimmgabel kannst du gerne mitnehmen."
+      "text": "Wunderbar, jetzt ist die Liste vollständig."
+    },
+    "stillgrund.cabinet.pip-fork-request": {
+      "speaker": "pip",
+      "text": "Und da ist die Stimmgabel! Die brauchen wir im Kern, um den Klang einzustellen. Dürfen wir sie mitnehmen?"
+    },
+    "stillgrund.cabinet.register-fork-loan": {
+      "speaker": "register",
+      "text": "Natürlich, die gehört ohnehin in den Kern."
     },
     "stillgrund.cabinet.pip-loans": {
       "speaker": "pip",
-      "text": "Mein Monokel! Ich habe es überall gesucht. Und wenn wir schon dabei sind, könnten wir uns vielleicht auch den Magnetstein ausleihen. Ein guter Ermittler kann nie genug Werkzeug dabeihaben."
+      "text": "Und mein Monokel war nicht zufällig auch dabei? Ich habe es schon überall gesucht."
+    },
+    "stillgrund.cabinet.register-no-monocle": {
+      "speaker": "register",
+      "text": "Nein. Beim Sortieren ist mir bisher kein einziges Monokel begegnet."
+    },
+    "stillgrund.cabinet.pip-magnet-request": {
+      "speaker": "pip",
+      "text": "Verdächtig. Könnten wir uns dann wenigstens den Magnetstein ausleihen? Ein guter Ermittler kann nie genug Werkzeug dabeihaben."
     },
     "stillgrund.cabinet.register-loans": {
       "speaker": "register",
-      "text": "Einverstanden. Ich vermerke alle drei als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebenen Inventarnummern darauf."
+      "text": "Einverstanden. Ich vermerke die Stimmgabel und den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebenen Inventarnummern darauf."
+    },
+    "stillgrund.cabinet.register-magnet-loan": {
+      "speaker": "register",
+      "text": "Einverstanden. Ich vermerke den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebene Inventarnummer darauf."
+    },
+    "stillgrund.cabinet.register-more": {
+      "speaker": "register",
+      "text": "Kann ich dir noch mit etwas weiterhelfen?"
+    },
+    "stillgrund.cabinet.choice.borrow-fork": {
+      "speaker": "visitor",
+      "text": "Können wir uns die Stimmgabel ausleihen, die wir vorhin gefunden haben?"
+    },
+    "stillgrund.cabinet.register-fork-found": {
+      "speaker": "register",
+      "text": "Die silberne? Natürlich, die gehört ohnehin in den Kern. Einen Moment, ich habe sie gerade erst einsortiert."
+    },
+    "stillgrund.cabinet.register-fork-lent": {
+      "speaker": "register",
+      "text": "So, hier bitte. Ich vermerke sie als ausgeliehen."
     },
     "stillgrund.cabinet.register-return": {
       "speaker": "register",
@@ -178,15 +222,15 @@
     },
     "stillgrund.cabinet.pip-fork-shown": {
       "speaker": "pip",
-      "text": "Damit können wir den Klang im Kern einstellen. Am Griff ist übrigens eine ganz kleine Gravur."
+      "text": "Damit können wir den Klang im Kern einstellen. Am Griff ist eine ganz kleine Gravur. Mit meinem Monokel könnte ich sie bestimmt lesen."
     },
     "stillgrund.cabinet.pip-magnet-shown": {
       "speaker": "pip",
-      "text": "Ein Stück Stein, das sich sein Werkzeug selbst aussucht. Faszinierend!"
+      "text": "Ein Stein, der von ganz allein an Eisen hängen bleibt. So ein Talent hätte ich auch gern."
     },
     "stillgrund.lift.ship-locked": {
       "speaker": "ship",
-      "text": "Der Aufzug steht noch auf Wartung. Zum Zurückschalten brauchen wir den kleinen Schlüssel am Bedienfeld."
+      "text": "Der Aufzug steht noch auf Wartung. Umschalten lässt er sich nur mit dem kleinen Schlüssel, der normalerweise im Bedienfeld steckt."
     },
     "stillgrund.lift.pip-missing-key": {
       "speaker": "pip",
@@ -208,9 +252,13 @@
       "speaker": "pip",
       "text": "Versuch mal, den Magnetstein aus dem Koffer an das Gitter zu halten."
     },
+    "stillgrund.lift.hint-three-no-magnet": {
+      "speaker": "pip",
+      "text": "Register müsste einen Magnetstein in der Sammlung haben. Lass uns mal im Kabinett nachsehen."
+    },
     "stillgrund.lift.pip-key-retrieved": {
       "speaker": "pip",
-      "text": "Da kommt er! Das nenne ich mal einen Schlüssel, der sich zu seiner Aufgabe hingezogen fühlt."
+      "text": "Da kommt er! Als hätte er nur darauf gewartet, dass mal jemand fragt."
     },
     "stillgrund.lift.ship-unlocked": {
       "speaker": "ship",
@@ -219,6 +267,10 @@
     "stillgrund.lift.pip-unlocked": {
       "speaker": "pip",
       "text": "Dann hätten wir noch drei Räume zu untersuchen. Oder wir kümmern uns erst einmal um den Klang. Ganz wie du möchtest."
+    },
+    "stillgrund.lift.pip-unlocked-sound-ready": {
+      "speaker": "pip",
+      "text": "Dann hätten wir noch drei Räume zu untersuchen. Den Klang haben wir ja schon."
     },
     "stillgrund.lift.wrong-item": {
       "speaker": "pip",
@@ -246,7 +298,7 @@
     },
     "stillgrund.core.pip-cover": {
       "speaker": "pip",
-      "text": "Dann sollten wir an die Klangkonsole kommen. Da liegen noch ein paar Sachen auf der Schutzklappe und drumherum. Hilfst du mir, sie wegzuräumen?"
+      "text": "Dann müssen wir erst mal an die Klangkonsole herankommen. Da liegen noch ein paar Sachen auf der Schutzklappe und drumherum. Hilfst du mir, sie wegzuräumen?"
     },
     "stillgrund.core.ship-cleared": {
       "speaker": "ship",
@@ -286,7 +338,7 @@
     },
     "stillgrund.core.pip-return": {
       "speaker": "pip",
-      "text": "Hier klingt es schon richtig gut."
+      "text": "Hörst du das? Kein schiefer Ton mehr. Ich habe extra zweimal nachgemessen."
     },
     "stillgrund.core.wrong-fork-slot": {
       "speaker": "ship",
@@ -326,7 +378,7 @@
     },
     "stillgrund.cabinet.echo-register": {
       "speaker": "register",
-      "text": "Als der Ton aus dem Kern kam, hat hier etwas mitgeschwungen. Es ist ein alter Aufziehschlüssel. Ich kann ihn gerade nicht finden. Schau doch einmal nach, wenn du magst."
+      "text": "Als der Ton aus dem Kern kam, hat hier etwas mitgeschwungen. Dem Klang nach ein alter Aufziehschlüssel. Ich kann ihn nur gerade nicht finden. Schau doch einmal nach, wenn du magst."
     },
     "stillgrund.cabinet.echo-register-found": {
       "speaker": "register",
@@ -346,7 +398,7 @@
     },
     "stillgrund.upper.pip-arrival": {
       "speaker": "pip",
-      "text": "So, das Oberdeck. Da drüben ist die Werkstatt. Und wenn du erst mal sehen willst, wo wir angekommen sind: Das Aussichtsdeck ist gleich nebenan."
+      "text": "So, das Oberdeck. Da drüben ist die Werkstatt, dort geht es ins Arboretum, und das Aussichtsdeck ist gleich nebenan. Such dir was aus!"
     },
     "stillgrund.garden.ranke-arrival": {
       "speaker": "ranke",
@@ -548,7 +600,9 @@
           "id": "tools-complete",
           "trigger": "search stillgrund.opening.tools completed",
           "lines": [
-            "stillgrund.opening.pip-cell-found"
+            "stillgrund.opening.pip-cell-found",
+            "stillgrund.opening.pip-cell-ask",
+            "stillgrund.opening.pip-cell-how"
           ],
           "effect": "Reveal beneath clutter and grant scanner-cell once"
         },
@@ -588,10 +642,34 @@
             {
               "id": "tutorial-oil-can",
               "label": "Ölkännchen"
+            },
+            {
+              "id": "tutorial-torch",
+              "label": "Taschenlampe"
+            },
+            {
+              "id": "tutorial-tape",
+              "label": "Klebebandrolle"
+            },
+            {
+              "id": "tutorial-pincers",
+              "label": "Kneifzange"
+            },
+            {
+              "id": "tutorial-whistle",
+              "label": "Trillerpfeife"
+            },
+            {
+              "id": "tutorial-notebook",
+              "label": "Notizbuch"
+            },
+            {
+              "id": "tutorial-bell",
+              "label": "Fahrradklingel"
             }
           ],
           "completionReward": "scanner-cell",
-          "note": "Provisional art-dependent target IDs; the cell is beneath the clutter, not a fifth required target. Tools are sorted, not retained."
+          "note": "The cell is beneath the clutter, not a required target. Tools are sorted, not retained."
         }
       ]
     },
@@ -673,18 +751,22 @@
         },
         {
           "id": "catalogue-complete",
-          "trigger": "search stillgrund.cabinet.catalogue completed",
+          "trigger": "search stillgrund.cabinet.catalogue completed, console in the Core already inspected",
           "lines": [
             "stillgrund.cabinet.register-complete",
+            "stillgrund.cabinet.pip-fork-request",
+            "stillgrund.cabinet.register-fork-loan",
             "stillgrund.cabinet.pip-loans",
+            "stillgrund.cabinet.register-no-monocle",
+            "stillgrund.cabinet.pip-magnet-request",
             "stillgrund.cabinet.register-loans"
           ],
-          "effect": "After catalogue search, Register explicitly hands over the loaned tools during dialogue, once per item. Other found objects are filed by Register. Persist removal patches and loans; do not require inspecting the Core or lift first.",
+          "effect": "After catalogue search, Register explicitly hands over the loaned tools during dialogue, once per item. Other found objects are filed by Register. Persist removal patches and loans; the fork is only requested once the console has shown that it is needed; the lift need not be inspected first.",
           "itemGrants": [
             {
               "itemId": "tuning-fork",
               "sourceSpeakerId": "register",
-              "afterLineId": "stillgrund.cabinet.register-complete",
+              "afterLineId": "stillgrund.cabinet.register-fork-loan",
               "mode": "dialogue-handover"
             },
             {
@@ -695,6 +777,42 @@
             }
           ],
           "note": "Proposed event annotations only (#20). The item grant belongs to this dialogue event, not also to search completion; one acquisition per physical item. Reuse acquisition animation with NPC origin if possible, otherwise existing fallback. Grant independent of animation execution and safe on replay/reload."
+        },
+        {
+          "id": "catalogue-complete-early",
+          "trigger": "search stillgrund.cabinet.catalogue completed, console in the Core not inspected yet",
+          "lines": [
+            "stillgrund.cabinet.register-complete",
+            "stillgrund.cabinet.pip-loans",
+            "stillgrund.cabinet.register-no-monocle",
+            "stillgrund.cabinet.pip-magnet-request",
+            "stillgrund.cabinet.register-magnet-loan"
+          ],
+          "effect": "Nobody knows yet that the fork is needed, so nobody asks for it. Register files it and lends only the lodestone. Later the player asks for the fork in register-lend-talk.",
+          "itemGrants": [
+            {
+              "itemId": "lodestone",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.register-magnet-loan",
+              "mode": "dialogue-handover"
+            }
+          ]
+        },
+        {
+          "id": "lend-fork",
+          "trigger": "reply borrow-fork chosen in register-lend-talk",
+          "lines": [
+            "stillgrund.cabinet.register-fork-lent"
+          ],
+          "effect": "Register hands over the fork once.",
+          "itemGrants": [
+            {
+              "itemId": "tuning-fork",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.register-fork-lent",
+              "mode": "dialogue-handover"
+            }
+          ]
         },
         {
           "id": "return",
@@ -829,7 +947,8 @@
                   "response": [
                     "stillgrund.cabinet.register-fork"
                   ],
-                  "next": "questions"
+                  "next": "questions",
+                  "when": "console in the Core inspected, so the need for the fork is known"
                 },
                 {
                   "id": "lift",
@@ -861,6 +980,35 @@
             }
           },
           "note": "Before search completion only. Leave via ordinary scene navigation/cancel. Questions and joke are optional loops; direct list inspection can start search without dialogue. Once complete use return/item-show lines instead of offering search again."
+        },
+        {
+          "id": "stillgrund.cabinet.register-lend-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "line": "stillgrund.cabinet.register-more",
+              "choices": [
+                {
+                  "id": "borrow-fork",
+                  "line": "stillgrund.cabinet.choice.borrow-fork",
+                  "response": [
+                    "stillgrund.cabinet.register-fork-found"
+                  ],
+                  "next": null,
+                  "effect": "Play lend-fork"
+                },
+                {
+                  "id": "curiosity",
+                  "line": "stillgrund.cabinet.choice.curiosity",
+                  "response": [
+                    "stillgrund.cabinet.register-curiosity"
+                  ],
+                  "next": "questions"
+                }
+              ]
+            }
+          },
+          "note": "Only after catalogue-complete-early, once the console in the Core has been inspected and until the fork is lent. Leave via the end button."
         }
       ]
     },
@@ -895,12 +1043,21 @@
         },
         {
           "id": "unlock-lift",
-          "trigger": "use lift-service-key on panel",
+          "trigger": "use lift-service-key on panel, sound not calibrated yet",
           "lines": [
             "stillgrund.lift.ship-unlocked",
             "stillgrund.lift.pip-unlocked"
           ],
           "effect": "Install key in panel/consume from case once; green/ready status, allow bidirectional lift independent of sound."
+        },
+        {
+          "id": "unlock-lift-sound-ready",
+          "trigger": "use lift-service-key on panel, sound already calibrated",
+          "lines": [
+            "stillgrund.lift.ship-unlocked",
+            "stillgrund.lift.pip-unlocked-sound-ready"
+          ],
+          "effect": "Same outcome as unlock-lift. Only Pip’s suggestion for the next step differs."
         },
         {
           "id": "wrong-item-grille",
@@ -930,11 +1087,20 @@
       "hints": [
         {
           "id": "stillgrund.lift.retrieve",
-          "when": "key behind grille and lift locked",
+          "when": "key behind grille and lift locked, lodestone in case",
           "lines": [
             "stillgrund.lift.hint-one",
             "stillgrund.lift.hint-two",
             "stillgrund.lift.hint-three"
+          ]
+        },
+        {
+          "id": "stillgrund.lift.retrieve-without-magnet",
+          "when": "key behind grille and lift locked, lodestone not lent yet",
+          "lines": [
+            "stillgrund.lift.hint-one",
+            "stillgrund.lift.hint-two",
+            "stillgrund.lift.hint-three-no-magnet"
           ]
         }
       ],

@@ -59,17 +59,21 @@ export function replayArrival(store, expected) {
     return act('advance', { phase, line });
   }
   function finish() { while (advance()) {} }
+  /** An interrupted scene goes on at the same line. */
+  function resumeAt({ phase, line }) {
+    for (let index = 0; index < line && store.state.save.arrival.phase === phase; index++) advance();
+  }
 
   if (!Array.isArray(expected.found)) throw new Error('arrival finds');
   if (expected.phase === 'intro') {
-    for (let index = 0; index < expected.line && store.state.save.arrival.phase === 'intro'; index++) advance();
-    return;
+    return resumeAt(expected);
   }
   finish();
   for (const item of expected.found) {
     if (!act('find', { item })) throw new Error('arrival find');
   }
-  if (expected.phase === 'search' || expected.phase === 'found') return;
+  if (expected.phase === 'search') return;
+  if (expected.phase === 'found') return resumeAt(expected);
   finish();
   if (expected.phase === 'carry') return;
   if (!act('install', { item: cell })) throw new Error('scanner install');
@@ -78,8 +82,7 @@ export function replayArrival(store, expected) {
   if (expected.phase === 'hatch') return;
   if (!act('enter')) throw new Error('arrival hatch');
   if (expected.phase === 'welcome') {
-    for (let index = 0; index < expected.line && store.state.save.arrival.phase === 'welcome'; index++) advance();
-    return;
+    return resumeAt(expected);
   }
   finish();
 }

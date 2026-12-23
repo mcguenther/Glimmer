@@ -124,9 +124,10 @@ describe('choice dialogue', () => {
     expect(openChoices(dialogue, startDialogue(dialogue, completed))).toEqual([]);
     expect(startDialogue(dialogue, { ...pending, reply: 2 }).reply).toBeNull();
     expect(startDialogue(dialogue, { ...pending, used: [] }).reply).toBeNull();
-    const automatic = examples['register-handover'];
+    // A handover on a line of its own, without a reply before it.
+    const automatic = { nodes: { start: { line: { lineId: 'loan', handoverId: 'loan' }, next: null } }, start: 'start' };
     expect(closesAfterLine(automatic, startDialogue(automatic))).toBe(true);
-    expect(dialogueStep(automatic, startDialogue(automatic)).handoverId).toBe('cabinet.fork-loan');
+    expect(dialogueStep(automatic, startDialogue(automatic)).handoverId).toBe('loan');
   });
 
   it('reports broken references, speakers, texts, farewells and unreachable nodes', () => {

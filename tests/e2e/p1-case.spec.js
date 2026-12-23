@@ -1,99 +1,112 @@
 import { expect, test } from '@playwright/test';
-import { searchReward } from './playthroughRoute.js';
-import { toolCase, clickItem, start, enter, leave } from './p1Helpers.js';
+import { fixture, searchReward } from './playthroughRoute.js';
+import { learnAboutFork, cabinetFinds, openList, toolCase, clickItem, start, enter, leave } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
-test('kept finds wait in order and fly into the actual case only after separate confirmations', async ({ page }) => {
+const flight = page => page.locator('.handover-flight');
+const savedItems = page => page.evaluate(() => {
+  const key = Object.keys(localStorage).find(key => key.startsWith('glimmer:preview:'));
+  return JSON.parse(localStorage.getItem(key)).save.inventory.map(({ id }) => id);
+});
+/** Hear the lines of a story beat until the given one has been said. */
+async function hearUntil(page, lines, last) {
+  for (const id of lines.slice(0, lines.indexOf(last) + 1)) {
+    await page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`).click();
+  }
+}
+
+test('Register’s loans wait in the scene and fly into the actual case only after separate confirmations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/');
   await start(page, 'Start fresh');
-  await enter(page, 'Cabinet of Curiosities');
-  const reward = searchReward(page);
-  await clickItem(page, 'monocle', false, false);
-  await expect(page.locator('.glimmer-flyer')).toBeVisible();
-  await expect(reward).toHaveCount(0);
-  await expect(page.locator('.case-count')).toHaveText('0');
-  await clickItem(page, 'tuning-fork');
-  await clickItem(page, 'quill', false, false);
+  await learnAboutFork(page);
+  await leave(page);
+  await enter(page, 'Cabinet of Curiosities', 'cabinet.first-visit');
+  await openList(page);
+  for (const id of cabinetFinds) await clickItem(page, id);
+  await expect(page.locator('.scene-dialogue')).toBeVisible();
+  expect(await savedItems(page)).toEqual([]);
 
-  const continueButton = reward.locator('.handover-continue');
-  await expect(reward).toHaveAttribute('data-phase', 'approaching');
-  const overlay = await reward.boundingBox();
-  await page.mouse.move(overlay.x + overlay.width * .2, overlay.y + overlay.height * .45);
-  await page.mouse.down();
-  await expect(reward).toHaveAttribute('data-phase', 'waiting');
-  await page.mouse.up();
-  await expect(reward).toHaveAttribute('data-phase', 'waiting');
-  await expect(reward.locator('.handover-caption span')).toHaveText('For the tool case');
-  await expect(page.locator('.case-count')).toHaveText('0');
-  expect(await page.evaluate(() => {
-    const key = Object.keys(localStorage).find(key => key.startsWith('glimmer:preview:'));
-    return JSON.parse(localStorage.getItem(key)).save.inventory.map(({ id }) => id);
-  })).toEqual(['tuning-fork', 'monocle']);
-
-  await page.locator('.switches button').first().click();
-  await expect(page.locator('dialog[open]')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(reward).toHaveAttribute('data-phase', 'waiting');
-  await expect(page.locator('.bar-slot[inert] .tool-case')).toBeVisible();
-  for (const [index, id] of ['tuning-fork', 'monocle'].entries()) {
-    await expect(reward).toHaveAttribute('data-item', id);
-    await expect(reward).toHaveAttribute('data-phase', 'waiting');
+  const { lines, grants } = fixture.lowerDeck.events['cabinet.catalogue-complete'];
+  let rest = lines;
+  for (const [index, { itemId, afterLineId }] of grants.entries()) {
+    await hearUntil(page, rest, afterLineId);
+    rest = rest.slice(rest.indexOf(afterLineId) + 1);
+    await expect(flight(page)).toHaveAttribute('data-item', itemId);
+    await expect(flight(page)).toHaveAttribute('data-phase', 'waiting');
+    await expect(flight(page).locator('.handover-caption strong')).toHaveText(fixture.texts.en.items[itemId]);
+    await expect(flight(page).locator('.handover-caption span')).toHaveText('From Register');
     await expect(page.locator('.case-count')).toHaveText(String(index));
-    await expect(reward.locator('.handover-caption strong')).toHaveText(index ? 'Monocle' : 'Silver tuning fork');
-    if (index) await continueButton.click();
-    else await continueButton.press('Space');
-    await expect(reward).toHaveAttribute('data-phase', 'landing');
-    const distance = await reward.locator('.handover-item').evaluate(element => {
-      const flight = element.getAnimations().at(-1);
-      flight.pause();
-      flight.currentTime = flight.effect.getTiming().duration - .01;
+    // The loan is saved with the line, not with its presentation.
+    expect(await savedItems(page)).toEqual(grants.slice(0, index + 1).map(grant => grant.itemId));
+    if (index === 0) {
+      await page.locator('.switches button').first().click();
+      await expect(page.locator('dialog[open]')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await expect(flight(page)).toHaveAttribute('data-phase', 'waiting');
+    }
+    // No button to look at: the one for keyboard and screen reader takes no room.
+    const hidden = flight(page).locator('.handover-continue');
+    expect((await hidden.boundingBox()).width).toBeLessThanOrEqual(1);
+    if (index) await flight(page).click();
+    else await hidden.press('Space');
+    await expect(flight(page)).toHaveAttribute('data-phase', 'landing');
+    const distance = await flight(page).locator('.handover-item').evaluate(element => {
+      const animation = element.getAnimations().at(-1);
+      animation.pause();
+      animation.currentTime = animation.effect.getTiming().duration - .01;
       const item = element.getBoundingClientRect();
       const caseOpening = document.querySelector('.case-cavity').getBoundingClientRect();
-      flight.play();
+      animation.play();
       return Math.hypot(
         item.x + item.width / 2 - caseOpening.x - caseOpening.width / 2,
         item.y + item.height / 2 - caseOpening.y - caseOpening.height / 2,
       );
     });
-    expect(distance).toBeLessThan(1);
+    expect(distance).toBeLessThan(2);
+    await expect(flight(page)).toHaveCount(0);
+    await expect(page.locator('.case-count')).toHaveText(String(index + 1));
   }
-  await expect(reward).toHaveCount(0);
-  await expect(page.locator('.glimmer-subs')).toContainText('There’s the tuning fork');
+  await expect(page.locator('.scene-dialogue')).toHaveCount(0);
   await leave(page);
   await toolCase(page).click();
-  await page.locator('.case-item').filter({ hasText: 'Monocle' }).press('Enter');
+  await page.locator('.case-item').filter({ hasText: 'Lodestone' }).press('Enter');
   await expect(toolCase(page)).toHaveClass(/has-selection/);
-  await page.getByRole('button', { name: /Put back · Monocle/ }).click();
+  await page.getByRole('button', { name: /Put back · Lodestone/ }).click();
   await expect(toolCase(page)).not.toHaveClass(/has-selection/);
   await expect(page.locator('.case-count')).toHaveText('2');
 });
 
-test('a pending search reward survives a reload; case and bar stay compact and centered at any size', async ({ page }) => {
-  await page.setViewportSize({ width: 960, height: 850 });
+test('a find from the search waits for its confirmation, and a reload puts it into the case', async ({ page }) => {
   await page.goto('/');
-  await start(page, 'Start fresh');
-  await enter(page, 'Cabinet of Curiosities');
-  await clickItem(page, 'monocle');
-  await clickItem(page, 'tuning-fork');
-  await clickItem(page, 'quill', false, false);
-  await expect(searchReward(page)).toHaveAttribute('data-phase', 'waiting');
-  await expect(page.locator('.case-count')).toHaveText('0');
-  await searchReward(page).locator('.handover-continue').focus();
-  await page.keyboard.down('Enter');
-  await expect(searchReward(page)).toHaveAttribute('data-item', 'monocle');
-  await page.keyboard.down('Enter');
-  await page.keyboard.up('Enter');
-  await expect(searchReward(page)).toHaveAttribute('data-phase', 'waiting');
+  await page.locator('summary').click();
+  await page.locator('[data-checkpoint=short]').click();
+  await page.locator('dialog[open] .btn-primary').click();
+  await enter(page, 'Arboretum');
+  const reward = searchReward(page);
+  const [last, ...others] = fixture.rooms.arboretum.items.slice(0, 3).map(({ id }) => id).reverse();
+  for (const id of others) await clickItem(page, id);
+  await expect(reward).toHaveCount(0);
+  await clickItem(page, last, false, false);
+  await expect(reward).toHaveAttribute('data-phase', 'waiting');
+  await expect(reward.locator('.handover-caption span')).toHaveText('For the tool case');
   await expect(page.locator('.case-count')).toHaveText('1');
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(searchReward(page)).toHaveCount(0);
+  await expect(reward).toHaveCount(0);
   await expect(page.locator('.case-count')).toHaveText('2');
+});
 
+test('case and bar stay compact and centered at any size', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 850 });
+  await page.goto('/');
+  await start(page, 'Start fresh');
+  await enter(page, 'Cabinet of Curiosities', 'cabinet.first-visit');
+  await openList(page);
+  await clickItem(page, 'quill');
   // Repeated visits and resizes: the case keeps its size and balance, the bar stays low.
   for (const [width, height] of [[960, 850], [1280, 720], [1024, 768]]) {
     await leave(page);

@@ -1,7 +1,7 @@
 import { outlinePath } from '../../../src/engine/outline.js';
 
 /**
- * Where things are in the painted corridors (`lower.webp` and `upper.webp`, both the same size). All
+ * Where things are in the painted corridors (`lower.webp`, `upper.webp`) and the lift close-up, all the same size. All
  * coordinates are pixels of the picture; the helpers turn them into percentages, so everything stays aligned at every size.
  */
 const width = 1672;
@@ -9,7 +9,7 @@ const height = 941;
 const round = (value) => Math.round(value * 1000) / 1000;
 
 /** `[x0, y0, x1, y1]` in pixels as `[left, top, width, height]` in percent of the picture. */
-export const percentBox = ([x0, y0, x1, y1]) => [x0 / width, y0 / height, (x1 - x0) / width, (y1 - y0) / height]
+export const percentBox = ([x0, y0, x1, y1], pictureWidth = width) => [x0 / pictureWidth, y0 / height, (x1 - x0) / pictureWidth, (y1 - y0) / height]
   .map(value => round(value * 100));
 
 /** A door with its clickable outline and its name plate (`sign`: centre, width and least height in pixels). */
@@ -83,3 +83,35 @@ export const hatch = door({
   ],
   sign: [1470, 136, 230, 126],
 });
+
+/** `[x0, y0, x1, y1]` in pixels as CSS position and size. */
+export function placed(box, pictureWidth) {
+  const [left, top, w, h] = percentBox(box, pictureWidth);
+  return { left: left + '%', top: top + '%', width: w + '%', height: h + '%' };
+}
+/** A painted object that can be clicked: its position and its outline. */
+export const area = (box, shape, pictureWidth) => ({ style: placed(box, pictureWidth), shape: outlinePath(box, shape) });
+
+/** The lift close-up (`lift-closeup.webp`): what can be clicked, by the fixture's ID. */
+export const liftSpots = {
+  'lift-gate': area([296, 134, 800, 882], [
+    [296, 182], [353, 155], [453, 138], [553, 134], [653, 142], [740, 162], [800, 195], [800, 852], [727, 868], [633, 878], [553, 882],
+    [453, 878], [353, 866], [296, 846],
+  ]),
+  'lift-panel': area([1004, 136, 1350, 438], [
+    [1004, 300], [1006, 172], [1024, 166], [1204, 148], [1240, 134], [1278, 142], [1336, 138], [1346, 156], [1350, 414], [1334, 438], [1180, 436], [1022, 432], [1006, 420],
+  ]),
+  'lift-grille': area([885, 464, 1484, 880], [
+    [890, 500], [908, 473], [945, 464], [1200, 466], [1445, 468], [1473, 485], [1484, 515], [1484, 850], [1464, 874], [1430, 880], [1020, 846],
+    [920, 828], [892, 808], [885, 775],
+  ]),
+};
+
+/** Boxes of the painted states that lie over the close-up, of the key's glint and of the panel's glass lamp. */
+export const liftParts = {
+  keyGone: placed([1140, 625, 1308, 706]),
+  keyInPanel: placed([1010, 313, 1161, 425]),
+  gateOpen: placed([275, 113, 816, 903]),
+  glint: placed([1130, 600, 1320, 730]),
+  lamp: placed([1070, 219, 1138, 291]),
+};

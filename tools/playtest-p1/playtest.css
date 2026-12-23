@@ -80,6 +80,21 @@
 .glimmer-scene.in-conversation :is(.scene-door span, .scene-search span),
 .instrument-panel .bar-slot[inert] > *, .instrument-panel > [inert] { opacity: .42 !important; filter: grayscale(.85); cursor: not-allowed; }
 
+/* The control that Pip is talking about stays bright and glows a few times. */
+.instrument-panel[data-spotlight=pip] > .companion-controls[inert], .instrument-panel[data-spotlight=case] > .bar-slot[inert] > .case-action {
+  opacity: 1 !important; filter: none;
+}
+.instrument-panel[data-spotlight=pip] > .companion-controls[inert] > :not(.pip-companion) { opacity: .42; filter: grayscale(.85); }
+[data-spotlight=pip] .pip-companion, [data-spotlight=case] .tool-case {
+  border-color: #ffdc97; box-shadow: 0 0 .5rem .1rem #ffd67e80;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-spotlight=pip] .pip-companion, [data-spotlight=case] .tool-case { animation: spotlight .55s ease-in-out 6 alternate; }
+  /* With the cell in hand, Pip waits until it is handed over. */
+  [data-spotlight=pip] .pip-companion.has-item { animation-iteration-count: infinite; }
+}
+@keyframes spotlight { to { box-shadow: 0 0 1.1rem .3rem #ffd67e; } }
+
 .room-opening {
   position: absolute; z-index: 2; max-width: min(90%, 32rem); padding: 1.15rem 2rem;
   text-align: center; background: #0c202bde; color: #fff3da; border-radius: 1rem;

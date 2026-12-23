@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enterSearch, leaveArea, emptyRoomVisit, findRoomItem, giveDialogueItem, useRoomItem, visitRoom } from '../../src/engine/roomVisit.js';
+import { enterSearch, leaveArea, emptyRoomVisit, findRoomItem, giveDialogueItem, useFixture, useRoomItem, visitRoom } from '../../src/engine/roomVisit.js';
 
 const rooms = {
   source: { items: [{ id: 'tool', inventory: true }, { id: 'extra' }] },
@@ -124,4 +124,41 @@ it.each([true, false])('awards a dialogue-only item once, including after consum
   }
   expect(state.inventory.map(entry => entry.id)).toEqual(['extra']);
   expect(give(state)).toBe(state);
+});
+
+it('opens quietly when the search waits for a request, and continues a search that is under way', () => {
+  const areas = { archive: { id: 'archive', searchOnRequest: true, items: [{ id: 'a' }, { id: 'b' }] } };
+  let s = visitRoom(emptyRoomVisit(), areas, 'archive');
+  expect(s.searching).toBe(false);
+  expect(findRoomItem(s, areas, 'archive', 'a')).toBe(s);
+  s = leaveArea(enterSearch(s, areas), areas);
+  expect(s).toMatchObject({ location: null, searching: false });
+  s = findRoomItem(enterSearch(visitRoom(s, areas, 'archive'), areas), areas, 'archive', 'a');
+  s = visitRoom(leaveArea(s, areas), areas, 'archive');
+  expect(s.searching).toBe(true);
+  s = findRoomItem(s, areas, 'archive', 'b');
+  expect(s.searching).toBe(false);
+  expect(visitRoom(leaveArea(s, areas), areas, 'archive').searching).toBe(false);
+});
+
+it('uses a kept tool and a spent key once each on fixtures outside the rooms', () => {
+  const place = {
+    place: 'passage',
+    fixtures: [{ id: 'slot', needs: 'hook', keep: true, grants: 'key' }, { id: 'lock', needs: 'key' }],
+  };
+  const start = { ...emptyRoomVisit(), inventory: [{ room: 'source', id: 'hook' }, { room: 'source', id: 'spare' }] };
+  const use = (state, id, item) => useFixture(state, place, id, item);
+  for (const [id, item] of [['slot', 'spare'], ['slot', null], ['lock', 'key'], ['lock', 'hook'], ['other', 'hook']]) {
+    expect(use(start, id, item)).toBe(start);
+  }
+  expect(use({ ...start, location: 'source' }, 'slot', 'hook').used).toEqual({});
+  let s = use(start, 'slot', 'hook');
+  expect(s.inventory.map(({ id }) => id)).toEqual(['hook', 'spare', 'key']);
+  expect(s.consumed).toEqual([]);
+  expect(use(s, 'slot', 'hook')).toBe(s);
+  s = use(s, 'lock', 'key');
+  expect(s.inventory.map(({ id }) => id)).toEqual(['hook', 'spare']);
+  expect(s.consumed).toEqual([{ room: 'passage', id: 'key', by: 'passage' }]);
+  expect(s.used).toEqual({ passage: ['slot', 'lock'] });
+  expect(use(s, 'lock', 'key')).toBe(s);
 });
