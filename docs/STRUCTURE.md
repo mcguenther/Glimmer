@@ -17,7 +17,7 @@ Every page is static HTML; only the game and the progress widgets run in the bro
 | `assets-src/missions/<mission-id>/` | Generation sources, not shipped |
 | `tools/images/`, `audio/`, `check/`, `lib/` | Offline asset pipeline (Python) |
 | `tools/playtest-p1/` | Isolated adventure preview (`npm run dev:p1`), never part of the site build |
-| `tools/script-reader/` | Dialogue reader and editor (`npm run dev:reader`) |
+| `tools/script-reader/` | Dialogue reader and editor, with entries into the adventure preview (`npm run dev:reader` starts both) |
 | `tests/e2e/` | Playwright browser tests |
 | `docs/` | Design, requirements, story drafts; `archive/` is history, not guidance |
 

@@ -1,7 +1,8 @@
 # Glimmer script reader
 
 Run `npm ci` once for a fresh checkout. Run `npm run dev:reader` and open
-<http://localhost:4402/>. German opens by default.
+<http://localhost:4402/>. German opens by default. The command also starts the game preview at
+<http://localhost:4401/> for the entries below, or uses the one that already runs there.
 Use **EN** to read the English page and **DE** to switch back. Scroll through the example
 run or jump to **Other dialogue**. Browser Find covers both sections of the open language.
 Open **ID and source** (ⓘ) beside a line for its ID, text file and JSON pointer. Mission lines live in
@@ -14,6 +15,41 @@ The run retains its recorded order and repetitions. Adjacent finds and puzzle mo
 condensed into stage directions. Other dialogue shows the remaining catalogue IDs once each
 with their triggers, including isolated speaker examples and player replies. Missing line IDs
 or translations produce a diagnostic with the source location.
+
+## Filter the script (#11)
+
+The search field, **Speaker**, **Room** and **Section** narrow the script to matching passages.
+They combine, so Pip in the Cabinet during the run is three choices. Matches keep their order
+and stay under the heading of their visit. Later visits to a room are numbered. The run and
+**Other dialogue** are counted separately. Lines which can occur anywhere, such as
+help and tool case remarks, are listed under **No fixed room**. A room or section alone also keeps
+the stage directions of its visits.
+
+**In context** opens a match in the whole script. **Back to the matches** restores the filtered
+list at the same place. Filters last in the tab, also across a language change or a reload.
+The draft page keeps its plain search.
+
+## Play from a line (#15)
+
+▶ at the end of a line opens the game shortly before it. The bar at the top names the line and the
+steps left to do, such as taking the tuning fork and using it. Without steps the line follows
+by itself. **Restart here** repeats the entry. **To the script** returns to the same
+place with the same filters. The steps are also listed under **ID and source**. A pale ▷ marks
+a line without an entry and says why.
+
+- An entry repeats the recorded run up to that point through the game's own guarded actions
+  ([passages.js](../playtest-p1/passages.js)). The speaker examples open at their existing checkpoint.
+- The link carries a passage number and a version made from the catalogue, the game data and the run.
+  The game rejects a link from any other version. Reload the script and select the line again.
+- The session stays in memory. A reload starts at the entry again. Normal saves, settings and the
+  preview's own saved run are neither read nor changed.
+- Static builds contain the same links. They need the game preview on the reader's own computer,
+  built from the same content. **To the script** always opens <http://localhost:4402/>. Use the
+  browser's Back button to return to a reader hosted elsewhere.
+
+`npm run test:e2e -- tests/e2e/passages.spec.js` plays a sample of the entries in both languages. After
+changes to the run, the dialogue or the preview, set `GLIMMER_ALL_PASSAGES=1` to play every one
+(about two minutes).
 
 ## Read and revise the planned draft (#35)
 

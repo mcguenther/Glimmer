@@ -31,6 +31,22 @@ describe('integrated script reader', () => {
     expect(reader.other.every(line => line.triggers.length)).toBe(true);
   });
 
+  it('assigns other dialogue to the rooms of its triggers', () => {
+    const { rooms, other } = createReader(fixture, trace);
+    expect(Object.keys(rooms)).toEqual(other.map(line => line.id));
+    const { goal, circuit, transfer, dialogue: { refs } } = fixture;
+    expect(rooms[refs.room.wrong]).toEqual([goal.room]);
+    expect(rooms[refs.room.wrongSpot]).toEqual([transfer.room]);
+    expect(rooms[refs.room.emptyMount]).toEqual([circuit.room]);
+    expect(rooms[refs.mismatch['monocle:lens-socket']]).toEqual([circuit.room]);
+    expect(rooms[refs.guidance.sliders[0]]).toEqual([goal.room]);
+    expect(rooms[refs.guidance.wiring[0]]).toEqual([circuit.room]);
+    expect(rooms[fixture.arrival.reactions.registered]).toEqual(['arrival-vestibule']);
+    expect(rooms[refs.case.noMatch]).toEqual([]);
+    const known = new Set(Object.keys(fixture.texts.de.rooms));
+    expect(Object.values(rooms).flat().filter(room => !known.has(room))).toEqual([]);
+  });
+
   it('fails with the missing ID and precise trace location', () => {
     const broken = structuredClone(trace);
     const index = broken.events.findIndex(event => event.type === 'dialogue');
