@@ -89,8 +89,10 @@ export default {
     },
     renderedRoom() {
       if (!this.roomSession) return this.room;
-      const room = roomForVisit(this.roomSession.rooms[this.store?.state.save.location], this.store?.state.save);
-      if (!room || interactionsAvailable(room, this.store.found(room.id))) return room;
+      const base = this.roomSession.rooms[this.store?.state.save.location];
+      const room = roomForVisit(base, this.store?.state.save);
+      // Only the room's first search can cover its interactions, as in the action guard.
+      if (!room || interactionsAvailable(base, this.store.found(room.id))) return room;
       return { ...room, covered: room.interactions, interactions: [] };
     },
     /** Room screen: scene + bar, as large as the window allows (engine/layout.js). Other screens: 16:9. */
