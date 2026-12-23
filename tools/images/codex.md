@@ -172,8 +172,8 @@ Still open:
   next to it. Such a patch would alter the scene when the object is collected.
 - **Many objects at once** worked at the first try: the arrival airlock lost all ten search objects in one edit, with
   no other clear change ([arrival-room.md](../../assets-src/stillgrund/arrival-room.md)). The changed Cabinet lost five
-  small objects in open drawers and on the floor the same way, from an enlarged crop
-  ([cabinet-resonance.md](../../assets-src/stillgrund/cabinet-resonance.md)). Two rooms, both at the first try.
+  small objects in open drawers and on the floor the same way, from an enlarged crop, and later seven
+  ([cabinet-resonance.md](../../assets-src/stillgrund/cabinet-resonance.md)). Two rooms, every time at the first try.
 - `paint_room.py` calls Gemini through OpenRouter. It cannot take Codex pictures yet.
 
 A sensible test before a whole room: paint one scene with a few small objects, remove them all in one edit, then check
@@ -183,3 +183,16 @@ the masks. That is two calls; [#44](https://github.com/mcguenther/Glimmer/issues
 finds already patched out), cut it along an outline, keep it transparent over every target that can still be collected,
 and reduce it to the scene's resolution as one transparent picture of the whole scene. Script and numbers:
 [cabinet-resonance/build.py](../../assets-src/stillgrund/cabinet-resonance/build.py).
+
+**Repainting decor without touching the targets.** Grey or washed-out decor gives away what is not clickable. Repaint
+it on enlarged crops of the room with every target of every search already patched out, then keep only the changed
+areas inside an outline, transparent over every target patch grown by 8 px. Draw that layer directly above the
+background, *below* the patches, so a collected target still shows what was behind it, not the old grey paint. A
+target that sits inside a repainted area (the Cabinet's quill) needs its own new patch: remove it in one more edit of
+the repainted crop and cut patch, mask and sprite from that pair.
+
+**New targets inside a change layer.** A target painted into the layer lies under nothing that is collected later, but
+its removal patch must be drawn with the layer and fade with it, not with the patches below it. `Room.vue` draws the
+patches of items marked `sign` inside the sign's own element. Patch, mask and sprite come from a removal edit of the
+changed crop, reduced to the scene; the preview serves them through Vite (`cabinet/paintedItems.js`), because they are
+not in the mission pack.

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { MISSION } from './helpers.js';
 import { finishStory, skipArrival } from './arrivalRoute.js';
-import { finishSearchRewards, fixture } from './playthroughRoute.js';
+import { finishSearchRewards, fixture, maskSource } from './playthroughRoute.js';
 
 /** Shared by the p1-*.spec.js files (the local playtest). */
 export const readRoom = (id) => JSON.parse(readFileSync(new URL(`../../public/missions/${MISSION}/rooms/${id}/room.json`, import.meta.url)));
@@ -19,7 +19,7 @@ export const consoleBox = core.interactions.find((spot) => spot.id === 'song-con
 export const spoken = (id, lang = 'en') => fixture.dialogue.lines[id].text[lang];
 export const { story } = fixture.dialogue.refs;
 export const light = (page) => page.locator('.glimmer-light');
-export const patch = (page, id) => page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`);
+export const patch = (page, id) => page.locator(`.glimmer-patch[data-item="${id}"]`);
 export const forkButton = (page) => page.locator('.case-item').filter({ hasText: /tuning fork|Stimmgabel/i });
 export const toolCase = (page) => page.locator('.tool-case');
 export async function carryOutside(page) {
@@ -74,8 +74,12 @@ export async function clickSpot(page, [x0, y0, x1, y1], touch = false) {
 
 /** Use the actual mask rather than assuming an item's painted pixels fill its box. */
 export async function clickItem(page, id, touch = false, finishReward = true) {
-  const room = [cabinet, core, garden, deck, workshop].find(r => r.items.some(item => item.id === id));
-  const { bbox } = room.items.find((item) => item.id === id);
+  // The preview's rooms: the selected items of the pack and the targets the preview painted itself.
+  const [roomId, item] = Object.entries(fixture.rooms).flatMap(([room, { items, laterSearches = [], handoverItem }]) =>
+    [...items, ...laterSearches.flatMap(search => search.items), ...(handoverItem ? [handoverItem] : [])].map(entry => [room, entry]))
+    .find(([, entry]) => entry.id === id) ?? [];
+  const room = [cabinet, core, garden, deck, workshop].find(r => r.id === roomId || r.items.some(entry => entry.id === id));
+  const { bbox } = item ?? room.items.find((entry) => entry.id === id);
   const [x, y] = await page.evaluate(async ({ path, bbox }) => {
     const image = new Image();
     image.src = path;
@@ -94,7 +98,7 @@ export async function clickItem(page, id, touch = false, finishReward = true) {
     const px = x0 + pixel % (x1 - x0 + 1);
     const py = y0 + Math.floor(pixel / (x1 - x0 + 1));
     return [(px + 0.5) / canvas.width, (py + 0.5) / canvas.height];
-  }, { path: `/missions/${MISSION}/rooms/${room.id}/items/${id}/mask.png`, bbox });
+  }, { path: item ? maskSource(room.id, item) : `/missions/${MISSION}/rooms/${room.id}/items/${id}/mask.png`, bbox });
   await clickScene(page, x, y, touch);
   if (finishReward) await finishSearchRewards(page, touch);
 }

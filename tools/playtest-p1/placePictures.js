@@ -24,7 +24,7 @@ const guestParts = () => Object.values(guests).flatMap(figureParts);
 
 /**
  * Rooms with painted layers over the picture: light (`DeckLight.vue`, `GardenLight.vue`) and the Cabinet after the
- * resonance, which `Playtest.vue` shows as the sign of the second search.
+ * resonance, which `Playtest.vue` shows as the sign of the second search, and its repainted decor (`decor.webp`).
  */
 const lightArt = { 'observation-deck': ['./deck/'], arboretum: ['./garden/'], cabinet: ['./cabinet/'] };
 

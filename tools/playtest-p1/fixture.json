@@ -12,6 +12,7 @@
       ],
       "interactions": [],
       "searchOnRequest": true,
+      "painted": "cabinet/items.json",
       "laterSearches": [
         {
           "id": "stillgrund.cabinet.resonance",
@@ -20,10 +21,17 @@
           },
           "items": [
             "monocle",
+            "nesting-doll",
             "music-box-key",
+            "hourglass",
             "starflower",
+            "violin",
+            "spinning-top",
             "pocket-orrery",
-            "ship-in-bottle"
+            "tin-soldier",
+            "wooden-elephant",
+            "ship-in-bottle",
+            "toy-drum"
           ]
         }
       ]

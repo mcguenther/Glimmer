@@ -1223,7 +1223,19 @@
       "type": "cue",
       "action": "find",
       "room": "cabinet",
+      "item": "nesting-doll"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
       "item": "music-box-key"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
+      "item": "hourglass"
     },
     {
       "type": "cue",
@@ -1235,13 +1247,43 @@
       "type": "cue",
       "action": "find",
       "room": "cabinet",
+      "item": "violin"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
+      "item": "spinning-top"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
       "item": "pocket-orrery"
     },
     {
       "type": "cue",
       "action": "find",
       "room": "cabinet",
+      "item": "tin-soldier"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
+      "item": "wooden-elephant"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
       "item": "ship-in-bottle"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "cabinet",
+      "item": "toy-drum"
     },
     {
       "type": "dialogue",

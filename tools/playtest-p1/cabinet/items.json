@@ -1,0 +1,13 @@
+{
+  "note": "Made by assets-src/stillgrund/cabinet-resonance/build.py (see cabinet-resonance.md): targets with pictures of the preview's own. An entry with a name is new; `sign` means it is painted into the change of the room and shows with it.",
+  "items": [
+    {"id": "quill", "bbox": [192, 590, 350, 728], "patch": [179, 577, 407, 742]},
+    {"id": "spinning-top", "bbox": [813, 1387, 873, 1467], "patch": [800, 1374, 886, 1524], "name": {"en": "Spinning top", "de": "Kreisel"}, "sign": true},
+    {"id": "nesting-doll", "bbox": [1054, 1147, 1136, 1243], "patch": [1020, 1134, 1161, 1257], "name": {"en": "Nesting doll", "de": "Matroschka"}, "sign": true},
+    {"id": "wooden-elephant", "bbox": [1032, 1216, 1177, 1347], "patch": [989, 1169, 1234, 1371], "name": {"en": "Carved elephant", "de": "Holzelefant"}, "sign": true},
+    {"id": "hourglass", "bbox": [1429, 1095, 1489, 1211], "patch": [1416, 1082, 1503, 1224], "name": {"en": "Hourglass", "de": "Sanduhr"}, "sign": true},
+    {"id": "tin-soldier", "bbox": [1697, 972, 1757, 1069], "patch": [1640, 959, 1771, 1082], "name": {"en": "Tin soldier", "de": "Zinnsoldat"}, "sign": true},
+    {"id": "violin", "bbox": [1225, 1393, 1443, 1528], "patch": [1212, 1380, 1457, 1535], "name": {"en": "Tiny violin", "de": "Kleine Geige"}, "sign": true},
+    {"id": "toy-drum", "bbox": [828, 1463, 947, 1535], "patch": [808, 1451, 960, 1535], "name": {"en": "Toy drum", "de": "Spielzeugtrommel"}, "sign": true}
+  ]
+}
