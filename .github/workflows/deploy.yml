@@ -2,6 +2,7 @@ name: Pages
 
 # Every push to main runs the tests of the published game and publishes the site on GitHub Pages under the
 # address set in the repository's Pages settings. No releases: always the current state of main.
+# Only main is published: a manual run on another branch skips both jobs.
 
 on:
   push:
@@ -20,6 +21,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

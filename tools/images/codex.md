@@ -150,13 +150,14 @@ downloads the packages (several GB for Nvidia) and the model; nothing goes into 
 
 ## Figures in moving parts
 
-How Register, Ranke, Pip and the ship's horn were made: [figures.md](../../assets-src/stillgrund/figures/figures.md).
+How Register, Ranke, Pip, Flick and the ship's horn were made: [figures.md](../../assets-src/stillgrund/figures/figures.md).
 
 1. Sketch the figure flat, with every part where it belongs. Attach the sketch for the design and one room for the style.
 2. Ask for a flat background in a colour the figure does not have (pure green or magenta), and for a visible gap between
    parts that will move. Leave out eyes, lights and mouths: they are code, so they can blink and speak.
 3. Cut and split with [codex_cutout.py](codex_cutout.py). Each part keeps the size of the picture, so parts lie on top
    of each other without offsets, and a joint is one point in picture pixels.
+   Parts painted side by side need offsets anyway: [tone.mjs](tone.mjs) trims them and can adjust their colours.
 4. Check that the figure covers no search item ([figures.test.js](../../tests/content/figures.test.js)).
 
 ## Hidden-object rooms: promising, not proven
@@ -171,8 +172,15 @@ Still open:
 - **Clean removal.** The area around the mug was 221×181 px, larger than the mug, because Codex also changed the cloth
   next to it. Such a patch would alter the scene when the object is collected.
 - **Many objects at once** worked at the first try: the arrival airlock lost all ten search objects in one edit, with
-  no other clear change ([arrival-room.md](../../assets-src/stillgrund/arrival-room.md)). One room is not yet proof.
+  no other clear change ([arrival-room.md](../../assets-src/stillgrund/arrival-room.md)). The changed Cabinet lost five
+  small objects in open drawers and on the floor the same way, from an enlarged crop
+  ([cabinet-resonance.md](../../assets-src/stillgrund/cabinet-resonance.md)). Two rooms, both at the first try.
 - `paint_room.py` calls Gemini through OpenRouter. It cannot take Codex pictures yet.
 
 A sensible test before a whole room: paint one scene with a few small objects, remove them all in one edit, then check
-the masks. That is two calls. [#44](https://github.com/mcguenther/Glimmer/issues/44) is the first ticket that would need it.
+the masks. That is two calls; [#44](https://github.com/mcguenther/Glimmer/issues/44) did exactly this.
+
+**A changed room state as a layer.** Paint the change on an enlarged crop of the room as the player finds it (earlier
+finds already patched out), cut it along an outline, keep it transparent over every target that can still be collected,
+and reduce it to the scene's resolution as one transparent picture of the whole scene. Script and numbers:
+[cabinet-resonance/build.py](../../assets-src/stillgrund/cabinet-resonance/build.py).

@@ -10,6 +10,10 @@ Its requirements are gone from this list; Act I is the game.
 - The picture is as large as possible above the bar; no black bands (layout.test.js, p1-playtest.spec.js).
 - No text in the bar is cut off; no scrollbars anywhere (p1-orders.spec.js, p1-case.spec.js, corridor.spec.js).
 - Settings icon is a gear (Lucide icon set), never a sun.
+- Pip on a control is the painted Pip of the dialogues, at rest. In the bar he blinks now and then, but never hovers or
+  turns his rotors, and he does not blink during a conversation or with reduced motion (owner choice 2026-12-23).
+- Adventure preview only: Pip and the hint are one button. Without an item in hand it gives a hint, with one it gives or
+  shows Pip the item (owner decision 2026-12-23, arrival.spec.js, p1-rooms.spec.js).
 - Helper says which item it points at ("Pip sucht: …") (p1-playtest.spec.js).
 - Selecting an inventory item shows where it belongs (glowing spot) (p1-playtest.spec.js).
 - Music is quiet background music, pauses during spoken lines and when the tab is hidden.
@@ -46,6 +50,9 @@ Its requirements are gone from this list; Act I is the game.
   camera widens for them. In the Core the crystal speaks for the ship and rests while others speak.
   The small voice tints the picture. Remarks in a room show the same figures, but the camera stays still.
   No guest touches the card (scene-figures.spec.js, scene-dialogue-look.spec.js).
+- Adventure preview only: a button for a figure or a way out belongs to its place in the picture and moves and grows with
+  it while the camera comes close or draws back (scene-figures.spec.js). Nobody has such a button while their room is being
+  searched; it returns with the last find (p1-rooms.spec.js, lower-deck.spec.js).
 - Adventure preview only: trying things out is rewarded. Two items which do nothing together get a remark by Pip, and a figure
   that is shown an item answers in its own words, with one plain line for anything it has no answer to. Nothing is used up
   ([lines](ITEM-REACTIONS.md), p1-item-reactions.spec.js).

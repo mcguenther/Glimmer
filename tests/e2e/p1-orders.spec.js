@@ -97,7 +97,7 @@ test('each find brings the next search order, and leaving or reloading keeps it'
   await expect(page.locator('.guide')).toContainText('2/8');
 
   // The helper points at an object which is on the list.
-  await page.locator('.pip-help, .pip').first().click();
+  await page.locator('.pip-companion').click();
   const hinted = await page.locator('.finds button.glimmer-hinted').textContent();
   await expect(page.locator('.guide')).toContainText(hinted.trim());
 

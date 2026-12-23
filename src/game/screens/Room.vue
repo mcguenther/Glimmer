@@ -24,7 +24,7 @@
         class="glimmer-patch on pointer-events-none absolute" :style="boxStyle(it.patch)" />
       <!-- Painted light over the picture and its patches, supplied per room by an isolated session. -->
       <component v-if="light" :is="light" />
-      <!-- A drawn sign that the room has changed since its last search, supplied by an isolated session. -->
+      <!-- A sign that the room has changed since its last search, supplied by an isolated session: a picture of the whole scene, transparent where nothing changed. -->
       <Transition name="glimmer-fade">
         <img v-if="changeSign" :src="changeSign" alt="" draggable="false" class="room-change pointer-events-none absolute inset-0 h-full w-full" />
       </Transition>
@@ -544,7 +544,7 @@ export default {
       const hasVoice = line.voiced ?? Boolean(this.game.mission?.voices?.includes(this.game.lang));
       this.closeBubble();
       const token = (this.bubbleToken = (this.bubbleToken ?? 0) + 1);
-      this.bubble = { inline, speaker: line.speaker, cues: wordCues(line.text, []), active: Infinity };
+      this.bubble = { inline, lineId, speaker: line.speaker, cues: wordCues(line.text, []), active: Infinity };
       this.game.roomSession?.onDialogue?.(line, values);
       this.game.audio?.hold('bubble');
       const speech = await speakLine({

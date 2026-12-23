@@ -114,12 +114,16 @@ test('Register and the ship answer questions, and neither talk is needed', async
   await page.locator('.choices button').first().click();
   await line(page, 'stillgrund.cabinet.register-search').click();
   await expect(page.locator('.finds button')).toHaveCount(6);
+  // Nobody has a talk button while the room is being searched.
+  await expect(page.locator('.talk-place')).toHaveCount(0);
   await leave(page);
   await enter(page, 'The Core', 'core.first-visit');
   await page.locator('.talk-place').click();
   await page.locator('.choices button').last().click();
   await say(page, 'stillgrund.core.ship-continue');
-  await expect(page.locator('.scene-search')).toBeVisible();
+  await expect(page.locator('.talk-place')).toBeVisible();
+  await page.locator('.scene-search').click();
+  await expect(page.locator('.talk-place')).toHaveCount(0);
 });
 
 test.describe('landscape touch in German', () => {
@@ -133,7 +137,7 @@ test.describe('landscape touch in German', () => {
     await finishStory(page, 'lift.first-inspection', 'tap');
     await expect(page.locator('.objective')).toHaveText(fixture.ui.de.lift);
     await page.screenshot({ path: testInfo.outputPath('lift-early-de.png') });
-    await page.locator('.pip-help').tap();
+    await page.locator('.pip-companion').tap();
     const advice = page.locator('.pip-advice[open]');
     for (const id of fixture.dialogue.refs.guidance.liftNoMagnet) {
       await expect(advice).toContainText(spoken(id, 'de'));
@@ -162,7 +166,7 @@ test.describe('landscape touch in German', () => {
     await learnAboutFork(page, 'Der Kern', 'de');
     await leave(page);
     await page.screenshot({ path: testInfo.outputPath('objective-ask-fork-de.png') });
-    await page.locator('.pip-help').tap();
+    await page.locator('.pip-companion').tap();
     await expect(advice).toContainText(spoken(fixture.dialogue.refs.guidance.askFork[0], 'de'));
     await page.keyboard.press('Escape');
     await enter(page, 'Kuriositätenkabinett');

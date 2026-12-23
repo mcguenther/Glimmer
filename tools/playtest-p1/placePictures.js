@@ -8,11 +8,12 @@
 import { roomForVisit } from '../../src/engine/roomVisit.js';
 import { corridor, vestibule } from './arrival.js';
 import { liftCloseup, upperHall } from './preload.js';
+import { rescued } from './figures/flick.js';
 import { guests, residents } from './figures/stage.js';
 import { devices } from './devices/devices.js';
 import vestibuleSketch from './corridor.svg?url';
 
-const art = import.meta.glob(['./arrival/*.webp', './corridor/*.webp', './deck/*.webp', './figures/*.webp', './garden/*.webp'], { eager: true, import: 'default', query: '?url' });
+const art = import.meta.glob(['./arrival/*.webp', './corridor/*.webp', './deck/*.webp', './figures/*.webp', './garden/*.webp', './cabinet/*.webp'], { eager: true, import: 'default', query: '?url' });
 /** Every painting whose path begins with one of these. */
 const painted = (...starts) => Object.entries(art).filter(([path]) => starts.some((start) => path.startsWith(start))).map(([, url]) => url);
 
@@ -22,8 +23,11 @@ const figuresIn = (place) => Object.values(residents[place] ?? {});
 /** Speakers without a figure of their own can join anywhere. */
 const guestParts = () => Object.values(guests).flatMap(figureParts);
 
-/** Rooms whose light is painted over the picture (`DeckLight.vue`, `GardenLight.vue`). */
-const lightArt = { 'observation-deck': ['./deck/'], arboretum: ['./garden/'] };
+/**
+ * Rooms with painted layers over the picture: light (`DeckLight.vue`, `GardenLight.vue`) and the Cabinet after the
+ * resonance, which `Playtest.vue` shows as the sign of the second search.
+ */
+const lightArt = { 'observation-deck': ['./deck/'], arboretum: ['./garden/'], cabinet: ['./cabinet/'] };
 
 function roomPictures(id, { asset, rooms, save, sizes, signs }) {
   const room = roomForVisit(rooms[id], save);
@@ -39,6 +43,8 @@ function roomPictures(id, { asset, rooms, save, sizes, signs }) {
     // The camera comes close to whoever welcomes the player, and the crystal lights up a copy: both need the large picture.
     ...(figuresIn(id).length ? [large] : []),
     ...figuresIn(id).flatMap(figureParts),
+    // Flick puts it on as soon as it is found.
+    ...items.filter((item) => item.id === rescued).map((item) => itemFile(item, 'sprite.webp')),
     ...painted(...(lightArt[id] ?? [])),
     // Every painted state of the room's devices, and the sign that the room has changed.
     ...(room.interactions ?? []).flatMap((spot) => Object.values(devices[spot.id] ?? {}).map(({ src }) => src)),

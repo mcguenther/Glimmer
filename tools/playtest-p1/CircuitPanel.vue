@@ -10,7 +10,7 @@
     <ConduitsGame :key="result || 'board'" class="circuit-board" :config="config.grid"
       :initial-tiles="save.circuit?.tiles" :solved="Boolean(result)" @turn="view.store.wire('turn', $event)" />
     <footer>
-      <PipHelp v-if="!result" compact circuit @ask="view.closeBubble()" />
+      <PipHelp v-if="!result" topic="wiring" @ask="view.closeBubble()" />
       <button v-if="!result" type="button" class="wire-assist" @click="view.store.wire('assist')">{{ ui.circuitHelp }}</button>
       <button type="button" class="close-board" autofocus @click="$refs.panel.close()">{{ ui.close }}</button>
     </footer>

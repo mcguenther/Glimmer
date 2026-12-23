@@ -178,10 +178,6 @@ test('the ship greets from its horn in the corridor while Pip joins beside the c
   await expect(overlay(page)).toHaveCount(0);
   expect(await zoomOf(passage)).toBe(1);
   await expect(page.locator('.lift.out-of-service span')).toHaveCSS('opacity', '1');
-
-  await page.locator('.pip-companion').click();
-  await expectSpeaker(page, 'pip');
-  expect(await zoomOf(passage)).toBe(1);
 });
 
 test('story scenes keep the camera with the figure of the room, and the lift has none', async ({ page }) => {
@@ -216,10 +212,28 @@ test('figures stand still when the system asks for less motion', async ({ page }
   await expect(page.locator('.glimmer-scene')).toHaveCSS('transition-duration', '0s');
 });
 
+/** Where the talk button sits in the picture (as fractions of it) in every frame until the camera is at rest. */
+const buttonDuringGlide = page => page.evaluate(async () => {
+  const scene = document.querySelector('.glimmer-scene');
+  const frames = [];
+  const zoom = () => new DOMMatrixReadOnly(getComputedStyle(scene).transform).a;
+  do {
+    const [picture, button] = [scene, document.querySelector('.talk-place')].map(el => el.getBoundingClientRect());
+    frames.push({
+      zoom: zoom(), width: button.width,
+      x: (button.x + button.width / 2 - picture.x) / picture.width, y: (button.y + button.height / 2 - picture.y) / picture.height,
+    });
+    await new Promise(requestAnimationFrame);
+  } while (frames.at(-1).zoom !== 1);
+  return frames;
+});
+
 test.describe('touch with motion', () => {
   test.use({ hasTouch: true, viewport: { width: 1180, height: 820 }, reducedMotion: 'no-preference' });
   test('the figure moves and the camera glides there and back', async ({ page }) => {
     await page.goto('/?encounter=ranke-handover&lang=de');
+    await talk(page).waitFor();
+    const [place] = await buttonDuringGlide(page);
     await talk(page).tap();
     await expectSpeaker(page, 'ranke');
     expect(await moving(page)).toBeGreaterThan(0);
@@ -228,7 +242,16 @@ test.describe('touch with motion', () => {
     await expectFigure(page);
     await expect(replies(page)).toHaveCount(2, { timeout: 15000 });
     await replies(page).last().tap();
+    // The button is back while the camera still draws back, and it is already at its place in the picture.
+    await talk(page).waitFor();
+    const glide = await buttonDuringGlide(page);
+    expect(glide[0].zoom).toBeGreaterThan(1.05);
+    expect(glide.at(-1).zoom).toBe(1);
+    for (const { zoom, x, y, width } of glide) {
+      expect(Math.abs(x - place.x)).toBeLessThan(.002);
+      expect(Math.abs(y - place.y)).toBeLessThan(.002);
+      expect(width / zoom).toBeCloseTo(place.width, 0);
+    }
     await expect(overlay(page)).toHaveCount(0);
-    await expect.poll(() => zoomOf(scene)).toBe(1);
   });
 });

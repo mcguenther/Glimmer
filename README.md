@@ -44,7 +44,8 @@ Set up once:
    Deployment branches and tags**, then allow `main`.
 
 After that, every push to `main` is tested and published to <https://mcguenther.github.io/Glimmer/>.
-To publish again by hand: **Actions → Pages → Run workflow → `main`**.
+To publish again by hand: **Actions → Pages → Run workflow → `main`**. GitHub preselects `dev` there;
+a run on any branch but `main` is skipped.
 
 Work lands on `dev`, so a release means merging `dev` into `main`. For an own domain, enter it under
 **Settings → Pages → Custom domain** and publish again; the build picks up the address by itself.

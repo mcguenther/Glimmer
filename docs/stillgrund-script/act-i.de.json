@@ -457,10 +457,6 @@
       "speaker": "ranke",
       "text": "Nein. Ich warte, bis er sich von selbst meldet."
     },
-    "stillgrund.garden.choice-search": {
-      "speaker": "player",
-      "text": "Ich schau mal nach der Kanne."
-    },
     "stillgrund.garden.ranke-can-found": {
       "speaker": "ranke",
       "text": "Da ist sie ja. Da müsste noch genug Wasser drin sein."
@@ -1535,18 +1531,11 @@
                     "stillgrund.garden.ranke-sandal"
                   ],
                   "next": "questions"
-                },
-                {
-                  "id": "search",
-                  "line": "stillgrund.garden.choice-search",
-                  "response": [],
-                  "next": null,
-                  "effect": "Open care search"
                 }
               ]
             }
           },
-          "note": "Before watering. Optional; the scene can open the same search directly."
+          "note": "After the search and before watering. Optional; nobody is addressed while a picture is being searched. Afterwards Ranke repeats that the bloom needs water."
         }
       ]
     },

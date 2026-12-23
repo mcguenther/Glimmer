@@ -21,7 +21,7 @@ function lineRooms(line, fixture) {
     needFork: goal.room, haveFork: goal.room, wrongSlot: goal.room,
     grille: lift.place, liftLocked: lift.place, wrongGrille: lift.place, wrongPanel: lift.place,
     dryPlant: garden.room, cornerAgain: transfer.room, wrongCorner: transfer.room, emptyMount: circuit.room, wrongMount: circuit.room,
-    circuitStart: circuit.room, flickBench: circuit.room, flickMount: circuit.room,
+    circuitStart: circuit.room, flickMount: circuit.room,
     flickPanel: circuit.room, flickDone: circuit.room,
   };
   const inVestibule = ({ event, key, item }) => item === cell
