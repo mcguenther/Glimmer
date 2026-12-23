@@ -1414,57 +1414,6 @@
     },
     {
       "type": "cue",
-      "action": "talk",
-      "room": "arboretum",
-      "speaker": "ranke"
-    },
-    {
-      "type": "cue",
-      "action": "choose-reply",
-      "room": "arboretum",
-      "choice": "bloom"
-    },
-    {
-      "type": "dialogue",
-      "room": "arboretum",
-      "lineId": "stillgrund.garden.choice-bloom",
-      "speaker": "visitor",
-      "parameters": {
-        "en": {},
-        "de": {}
-      },
-      "delivery": "text"
-    },
-    {
-      "type": "dialogue",
-      "room": "arboretum",
-      "lineId": "stillgrund.garden.ranke-bloom",
-      "speaker": "ranke",
-      "parameters": {
-        "en": {},
-        "de": {}
-      },
-      "delivery": "speech"
-    },
-    {
-      "type": "cue",
-      "action": "choose-reply",
-      "room": "arboretum",
-      "choice": "search"
-    },
-    {
-      "type": "dialogue",
-      "room": "arboretum",
-      "lineId": "stillgrund.garden.choice-search",
-      "speaker": "visitor",
-      "parameters": {
-        "en": {},
-        "de": {}
-      },
-      "delivery": "text"
-    },
-    {
-      "type": "cue",
       "action": "find",
       "room": "arboretum",
       "item": "watering-can"
@@ -1508,6 +1457,40 @@
       "type": "dialogue",
       "room": "arboretum",
       "lineId": "stillgrund.garden.ranke-done",
+      "speaker": "ranke",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "talk",
+      "room": "arboretum",
+      "speaker": "ranke"
+    },
+    {
+      "type": "cue",
+      "action": "choose-reply",
+      "room": "arboretum",
+      "choice": "bloom"
+    },
+    {
+      "type": "dialogue",
+      "room": "arboretum",
+      "lineId": "stillgrund.garden.choice-bloom",
+      "speaker": "visitor",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "dialogue",
+      "room": "arboretum",
+      "lineId": "stillgrund.garden.ranke-bloom",
       "speaker": "ranke",
       "parameters": {
         "en": {},

@@ -5,7 +5,7 @@ test.use({ baseURL: 'http://localhost:4401' });
 
 const conversation = page => page.locator('.scene-dialogue');
 const bubble = page => conversation(page).locator('.speech-bubble');
-const talk = page => page.locator('.talk-local');
+const talk = page => page.locator('.talk-place');
 const handover = page => page.locator('.handover-flight');
 const caseCount = page => page.locator('.case-count');
 
@@ -18,6 +18,8 @@ test.describe('landscape touch with motion', () => {
     const choose = page.getByRole('button', { name: /Laternenblüte ausleihen/ });
     await choose.tap();
     await expect(conversation(page)).toHaveAttribute('data-line', fixture.dialogue.handovers['arboretum.bloom-loan'].afterLineId);
+    // A tap close to the chosen reply right after it counts as a double tap and leaves the answer alone.
+    await page.waitForTimeout(600);
     await bubble(page).tap();
     await expect(handover(page)).toHaveAttribute('data-phase', 'waiting');
     const scene = page.locator('.glimmer-scene');

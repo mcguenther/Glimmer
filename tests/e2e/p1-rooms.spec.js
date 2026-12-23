@@ -85,6 +85,7 @@ test('the watering can alone brings the bloom, its light stays, and the prism is
   await expect(page.locator('.finds')).not.toContainText(/gnome/i);
   await clickSpot(page, garden.items.find(({ id }) => id === 'garden-gnome').bbox);
   await expect(page.locator('.guide')).toContainText('0/5');
+  await expect(page.locator('.talk-place')).toHaveCount(0);
   await page.locator('.plant').click();
   await says(page, story.dryPlant);
   await clickItem(page, 'watering-can');
@@ -148,12 +149,14 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
   await expect(page.locator('.lens-socket')).toHaveCount(0);
   await expect(page.locator('.finds button')).toHaveCount(6);
   await expect(page.locator('.guide')).toContainText('0/7');
+  await expect(page.locator('.talk-place')).toHaveCount(0);
   await takeItem(page, 'monocle');
   await page.getByRole('button', { name: 'Flick: Show Monocle' }).click();
   await says(page, fixture.dialogue.refs.shown.flick.monocle[0]);
   await expect(page.locator('.case-count')).toHaveText('4');
   for (const { id } of fixture.rooms.workshop.items) await clickItem(page, id);
   await finishStory(page, 'workshop.bench-cleared');
+  await expect(page.locator('.talk-place')).toBeVisible();
   await page.locator('.lens-socket').click();
   await finishStory(page, 'workshop.inspect-empty-mount');
   await page.locator('.lens-socket').click();

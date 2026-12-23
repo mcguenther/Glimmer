@@ -555,7 +555,7 @@ export default {
       const hasVoice = line.voiced ?? Boolean(this.game.mission?.voices?.includes(this.game.lang));
       this.closeBubble();
       const token = (this.bubbleToken = (this.bubbleToken ?? 0) + 1);
-      this.bubble = { inline, speaker: line.speaker, cues: wordCues(line.text, []), active: Infinity };
+      this.bubble = { inline, lineId, speaker: line.speaker, cues: wordCues(line.text, []), active: Infinity };
       this.game.roomSession?.onDialogue?.(line, values);
       this.game.audio?.hold('bubble');
       const speech = await speakLine({

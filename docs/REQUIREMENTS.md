@@ -46,6 +46,9 @@ Its requirements are gone from this list; Act I is the game.
   camera widens for them. In the Core the crystal speaks for the ship and rests while others speak.
   The small voice tints the picture. Remarks in a room show the same figures, but the camera stays still.
   No guest touches the card (scene-figures.spec.js, scene-dialogue-look.spec.js).
+- Adventure preview only: a button for a figure or a way out belongs to its place in the picture and moves and grows with
+  it while the camera comes close or draws back (scene-figures.spec.js). Nobody has such a button while their room is being
+  searched; it returns with the last find (p1-rooms.spec.js, lower-deck.spec.js).
 - Adventure preview only: trying things out is rewarded. Two items which do nothing together get a remark by Pip, and a figure
   that is shown an item answers in its own words, with one plain line for anything it has no answer to. Nothing is used up
   ([lines](ITEM-REACTIONS.md), p1-item-reactions.spec.js).

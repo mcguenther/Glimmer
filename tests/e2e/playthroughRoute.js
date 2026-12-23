@@ -109,13 +109,13 @@ export const playthroughRoute = [
   story('upper.arrival'),
   enter(garden.room),
   story('arboretum.first-visit'),
-  step('talk', 'Meet Ranke before addressing it.', { room: garden.room }),
-  step('choose-reply', 'Ask Ranke about the bloom.', { conversation: 'arboretum.ranke-talk', choice: 'bloom', number: 1 }),
-  step('choose-reply', 'Go and look for the can.', { conversation: 'arboretum.ranke-talk', choice: 'search', number: 2 }),
   find(garden.room, garden.needs),
   story('arboretum.can-found'),
   ...finds(garden.room, rooms[garden.room].items.filter(({ id }) => id !== garden.needs)),
   story('arboretum.search-complete'),
+  step('talk', 'Tidy up before addressing Ranke.', { room: garden.room }),
+  step('choose-reply', 'Ask Ranke about the bloom.', { conversation: 'arboretum.ranke-talk', choice: 'bloom', number: 1 }),
+  step('end-talk', 'Leave Ranke with a question unasked.', { room: garden.room }),
   select(garden.needs),
   spot('use', garden.room, garden.interaction, 'Find the watering can and take it from the case.', { item: garden.needs }),
   story('arboretum.water-plant'),
@@ -312,6 +312,10 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     async 'talk-ship'() { await page.locator('.ship-talk').click(); },
     async story({ event }) { await finishStory(page, event); },
     async talk() { await page.locator('.talk-place').click(); },
+    async 'end-talk'() {
+      await page.locator('.choices .farewell').click();
+      await expect(page.locator('.scene-dialogue')).toHaveCount(0);
+    },
     async 'step-back'() {
       await page.locator('.step-back').click();
       await expect(page.locator('.door')).toHaveCount(2);
@@ -394,7 +398,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       // The console opens by itself with the last click of the story beat before it.
       const before = launch || action.action === 'open-tuning' ? 0 : (await readPlaythroughEvents(page)).length;
       await handlers[action.action](action);
-      if (!launch && !['arrival-line', 'story', 'step-back'].includes(action.action)) {
+      if (!launch && !['arrival-line', 'story', 'step-back', 'end-talk'].includes(action.action)) {
         const events = (await readPlaythroughEvents(page)).slice(before);
         const accepted = events.some(event => event.type === 'cue' && event.action === action.action &&
           (action.room === undefined || event.room === action.room) &&

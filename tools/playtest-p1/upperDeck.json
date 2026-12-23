@@ -42,13 +42,6 @@
         "de": "Nein. Ich warte, bis er sich von selbst meldet."
       }
     },
-    "stillgrund.garden.choice-search": {
-      "speaker": "visitor",
-      "text": {
-        "en": "I’ll go and look for the can.",
-        "de": "Ich schau mal nach der Kanne."
-      }
-    },
     "stillgrund.garden.ranke-can-found": {
       "speaker": "ranke",
       "text": {
@@ -617,7 +610,6 @@
     "emptyMount": "stillgrund.workshop.flick-mount",
     "wrongMount": "stillgrund.workshop.flick-other",
     "assembled": "stillgrund.workshop.pip-assemble",
-    "flickBench": "stillgrund.workshop.flick-clear",
     "flickMount": "stillgrund.workshop.flick-mount",
     "flickPanel": "stillgrund.workshop.flick-installed",
     "flickDone": "stillgrund.act1.flick-thumb",
@@ -641,11 +633,6 @@
           "id": "sandal",
           "label": "stillgrund.garden.choice-sandal",
           "response": "stillgrund.garden.ranke-sandal"
-        },
-        {
-          "id": "search",
-          "label": "stillgrund.garden.choice-search",
-          "closes": true
         }
       ]
     },
