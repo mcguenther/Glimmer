@@ -3,7 +3,7 @@
 import { getEntry } from 'astro:content';
 import PageLayout from '../layouts/PageLayout.astro';
 import MissionProgress from '../islands/MissionProgress.vue';
-import { t, pick, localizedPath } from '../i18n/index.js';
+import { t, pick, localizedPath, withBase } from '../i18n/index.js';
 
 const { lang, id } = Astro.props;
 const mission = (await getEntry('missions', id)).data;
@@ -15,7 +15,7 @@ const base = `/missions/${mission.id}`;
   <article class="grid gap-8">
     <a href={localizedPath(lang, '/')} class="text-sm text-muted hover:text-ink">← {t(lang, 'mission.back')}</a>
     <header class="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center">
-      <img src={`${base}/cover.webp`} alt="" class="w-full rounded-theme border border-line" />
+      <img src={withBase(`${base}/cover.webp`)} alt="" class="w-full rounded-theme border border-line" />
       <div class="grid gap-4">
         <p class="text-xs font-bold uppercase tracking-[.14em] text-muted">{pick(mission.genre, lang)} · {t(lang, 'mission.rooms', { n: mission.rooms.length })}</p>
         <h1 class="font-display text-4xl leading-tight">{pick(mission.title, lang)}</h1>
@@ -30,7 +30,7 @@ const base = `/missions/${mission.id}`;
     <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {mission.rooms.map((r, i) => (
         <li class="overflow-hidden rounded-theme border border-line bg-surface">
-          <img src={`${base}/rooms/${r}/thumb.webp`} alt="" loading="lazy" class="aspect-video w-full object-cover" />
+          <img src={withBase(`${base}/rooms/${r}/thumb.webp`)} alt="" loading="lazy" class="aspect-video w-full object-cover" />
           <p class="px-3 py-2 text-sm"><span class="text-muted tabular-nums">{i + 1}/{mission.rooms.length}</span> · {pick(names.rooms[r], lang)}</p>
         </li>
       ))}

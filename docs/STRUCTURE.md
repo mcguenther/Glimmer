@@ -14,6 +14,7 @@ Every page is static HTML; only the game and the progress widgets run in the bro
 | `src/i18n/` | UI texts and localized routes. Story texts belong to the mission. |
 | `src/content/`, `src/content.config.js` | The content contract (zod), shared with `tests/content/` |
 | `public/` | Shipped as is, including `missions/`. No notes or review files. |
+| `docs/images/` | Pictures shown in the README |
 | `assets-src/missions/<mission-id>/` | Generation sources, not shipped |
 | `tools/images/`, `audio/`, `check/`, `lib/` | Offline asset pipeline (Python) |
 | `tools/playtest-p1/` | Isolated adventure preview (`npm run dev:p1`), never part of the site build |

@@ -37,7 +37,7 @@ import { resolveDialogue } from '../engine/dialogue.js';
 import { mergeMissionText, textFiles } from '../engine/missionText.js';
 import { themeStyle, bunnyFontUrl } from '../engine/theme.js';
 import { missionStep, currentRoomIndex, roomStep, afterRoom } from '../engine/progress.js';
-import { t, localizedPath } from '../i18n/index.js';
+import { t, localizedPath, withBase } from '../i18n/index.js';
 import { roomLayout, stageLayout } from '../engine/layout.js';
 import { createStore } from './store.js';
 import { createAudioPlayer } from './audioPlayer.js';
@@ -80,7 +80,7 @@ export default {
     };
   },
   computed: {
-    base() { return `/missions/${this.missionId}/`; },
+    base() { return withBase(`/missions/${this.missionId}/`); },
     homeUrl() { return localizedPath(this.lang, '/'); },
     rootStyle() {
       if (!this.mission) return '';

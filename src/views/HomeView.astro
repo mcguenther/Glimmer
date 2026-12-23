@@ -11,7 +11,7 @@ import MissionCard from '../components/MissionCard.astro';
 import ContinuePlaying from '../islands/ContinuePlaying.vue';
 import MissionProgress from '../islands/MissionProgress.vue';
 import FindsShelf from '../islands/FindsShelf.vue';
-import { t, pick, localizedPath } from '../i18n/index.js';
+import { t, pick, localizedPath, withBase } from '../i18n/index.js';
 
 const { lang } = Astro.props;
 const missions = (await getCollection('missions')).map((m) => m.data).sort((a, b) => a.order - b.order);
@@ -39,7 +39,7 @@ const continueData = missions.map((m) => ({
         </div>
         <article data-mission-card={featured.id} class="grid overflow-hidden rounded-theme border border-line bg-surface md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <a href={localizedPath(lang, `/missions/${featured.id}/`)} tabindex="-1" aria-hidden="true">
-            <img src={`/missions/${featured.id}/cover.webp`} alt="" class="h-full min-h-56 w-full object-cover" />
+            <img src={withBase(`/missions/${featured.id}/cover.webp`)} alt="" class="h-full min-h-56 w-full object-cover" />
           </a>
           <div class="grid content-center gap-4 p-6">
             <p class="text-xs font-bold uppercase tracking-[.14em] text-muted">{pick(featured.genre, lang)} · {t(lang, 'mission.rooms', { n: featured.rooms.length })}</p>
