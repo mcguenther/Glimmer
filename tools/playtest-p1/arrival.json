@@ -24,15 +24,15 @@
     "stillgrund.opening.pip-search": {
       "speaker": "pip",
       "text": {
-        "en": "Could you give me a hand putting these tools away?",
-        "de": "Könntest du mir kurz beim Aufräumen helfen?"
+        "en": "Could you give me a hand tidying up? My things all belong in the green toolbox.",
+        "de": "Könntest du mir kurz beim Aufräumen helfen? Meine Sachen gehören alle in den grünen Werkzeugkasten."
       }
     },
     "stillgrund.opening.pip-cell-found": {
       "speaker": "pip",
       "text": {
-        "en": "There’s the power cell! Under all that gear. I put it there specially so I wouldn’t lose it.",
-        "de": "Ah, da ist ja die Batteriezelle! Unter dem ganzen Werkzeug. Dabei hatte ich sie extra an einen Ort gelegt, an dem ich sie nicht verlieren kann."
+        "en": "That’s everything! I’ll just open the toolbox. Oh, there’s the power cell! I never thought of looking in the toolbox. There are never any tools in it.",
+        "de": "Das war alles! Dann mache ich mal den Kasten auf. Ah, da ist ja die Batteriezelle! Im Werkzeugkasten habe ich natürlich nicht nachgesehen. Da ist ja sonst nie Werkzeug drin."
       }
     },
     "stillgrund.opening.pip-cell-ask": {

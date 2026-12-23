@@ -70,7 +70,7 @@
       <template #hall>
         <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
           <ArrivalScene v-if="inVestibule" ref="airlock" :phase="arrival.phase" :found="arrival.found" :hinted="hintedTool"
-            :cell-shown="cellInPicture" :order-slot="orderSlot"
+            :toolbox-open="cellInPicture || Boolean(hallFlight)" :cell-shown="cellInPicture" :order-slot="orderSlot"
             @find="findTool" @enter="enterCorridor">
             <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </ArrivalScene>
@@ -131,6 +131,7 @@
             :caption="ui.reward" kind="search" :source="hallFlight.source" :shown="hallFlight.shown" :continue-label="talkUi.continueHandover"
             :measure-opening="() => $refs.hallCase?.openingRect()"
             @center="hallFlight.shown = true" @approach="$refs.hallCase?.receive($event)" @land="hallFlight.landed = true" @finish="caseFlights.shift()" />
+          <DebugSkip v-if="showTools" search :inert="conversing || null" @skip="skipTools" />
           <PanelFrame class="briefing" :title="hallTitle" :spotlight="spotlight"
             :listing="showTools" :progress="showTools ? ' · ' + arrival.found.length + '/' + session.arrival.tools.length : ''"
             @companion="talkToPip">
@@ -217,6 +218,7 @@ import { describeSteps, passageUi } from './passageText.js';
 import { checkpoint, exampleRun, restore, snapshot, steps } from './runs.js';
 import { recordDialogue, recordSession } from './recordPlaythrough.js';
 import TitleScreen from './TitleScreen.vue';
+import DebugSkip from './DebugSkip.vue';
 import SaveShelf from './saves/SaveShelf.vue';
 import NoticeBar from './saves/NoticeBar.vue';
 import { changeSlots } from '../../src/engine/saveSlots.js';
@@ -228,13 +230,15 @@ import { loadSave } from '../../src/engine/save.js';
 import { fixture, passages, released, revision } from 'virtual:glimmer-playtest';
 
 // Capture is opt-in on the existing local preview origin and keeps all state in memory.
-// The published game knows no test entries, so nothing in its address changes a run.
+// The published game knows no test entries, so nothing in its address changes a run by itself.
 const params = new URLSearchParams(released ? '' : location.search);
 const recording = params.get('record-playthrough') === '1';
 const { reactions, lift, ui: deckUi } = { ...fixture.lowerDeck, reactions: fixture.dialogue.refs.story };
 const [grille, panel] = lift.fixtures;
 const ship = shipOf(fixture);
 const conversations = fixture.dialogue.conversations;
+// Brings the skip arrow into the published game, typed or as `?debug` in the address. No secret: the built files show it.
+const SKIP_WORD = 'debug';
 const emit = detail => document.dispatchEvent(new CustomEvent('glimmer:playthrough', { detail }));
 
 const storageKey = released ? adventureKey(fixture.mission.id) : `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:${revision}`;
@@ -267,11 +271,11 @@ export default {
     pageLang: { type: String, default: null },
     missionTitle: { type: String, default: '' },
   },
-  components: { NoticeBar, SaveShelf, TitleScreen, ArrowLeft, ArrivalScene, CorridorScene, DoorShape, HandoverFlight, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
+  components: { NoticeBar, SaveShelf, TitleScreen, DebugSkip, ArrowLeft, ArrivalScene, CorridorScene, DoorShape, HandoverFlight, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
   provide() { return { playtest: this, travel: (change) => this.travel(change) }; },
   data() {
     return {
-      released, recording, retold: false,
+      released, recording, retold: false, skippable: !released,
       // The saves: whether they are on screen, whether a game waits behind them, the text of the automatic
       // save, the code of a save from another device, and what a load has just replaced.
       shelf: false, interrupted: false, run: null, arrivingCode: null, loaded: null, slotsKey: `${storageKey}:slots`,
@@ -324,8 +328,17 @@ export default {
   mounted() {
     this.preload();
     window.addEventListener('hashchange', this.receive);
+    if (this.skippable) return;
+    if (new URLSearchParams(location.search).has(SKIP_WORD)) this.skippable = true;
+    else {
+      this.typed = '';
+      window.addEventListener('keydown', this.readSkipWord, { capture: true });
+    }
   },
-  beforeUnmount() { window.removeEventListener('hashchange', this.receive); },
+  beforeUnmount() {
+    window.removeEventListener('hashchange', this.receive);
+    window.removeEventListener('keydown', this.readSkipWord, { capture: true });
+  },
   computed: {
     hatch: () => hatch,
     arrival() { return this.session.store.state.save.arrival; },
@@ -493,6 +506,12 @@ export default {
     },
   },
   methods: {
+    /** Typing has no effect until the word is complete. */
+    readSkipWord({ key, ctrlKey, metaKey, altKey }) {
+      if (key.length !== 1 || ctrlKey || metaKey || altKey) return;
+      this.typed = (this.typed + key.toLowerCase()).slice(-SKIP_WORD.length);
+      if (this.typed === SKIP_WORD) this.skippable = true;
+    },
     /** Progress in the mission this story replaces. It stays stored, but cannot be continued. */
     startedBefore() {
       try {
@@ -640,6 +659,10 @@ export default {
       if (!this.session.store.arrival({ type: 'find', item })) return;
       this.hintedTool = null;
       this.recordCue({ action: 'find', room: vestibule, item });
+    },
+    skipTools() {
+      this.remarks = [];
+      for (const { id } of this.session.arrival.tools) this.findTool(id);
     },
     /** A thing whose order still waits flies to the list as a whole. */
     orderSlot(id) {

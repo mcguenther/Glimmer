@@ -69,6 +69,8 @@ Its requirements are gone from this list; Act I is the game.
 - Footer: source code, privacy, legal notice (rightmost); legal pages are external (wi-wissen.de).
 - Home page explains the collection to newcomers; returning players see Continue first; each mission once;
   the finds shelf shows only the latest finds, icons inside their tiles (site.spec.js).
+- Published adventure: players see no skip arrow. It appears after `?debug` in the address of the play page or after
+  typing "debug" there, and lasts until the page is reloaded (published-adventure.spec.js).
 
 ## Content
 - Rooms of a mission are different places with their own viewpoint, palette and light; items are painted into
