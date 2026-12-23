@@ -142,14 +142,13 @@ export async function finishSearchRewards(page, touch = false) {
   let fromLeft = true;
   while (await reward.count()) {
     const item = await reward.getAttribute('data-item');
-    const proceed = reward.locator('.handover-continue');
+    await expect(reward).toHaveAttribute('data-phase', 'waiting');
     if (touch) {
       // Consecutive taps at one point are a double tap, which must not spend two confirmations.
-      await expect(proceed).toBeVisible();
-      const { width, height } = await proceed.boundingBox();
-      await proceed.tap({ position: { x: fromLeft ? 10 : width - 10, y: height / 2 } });
+      const { width, height } = await reward.boundingBox();
+      await reward.tap({ position: { x: width * (fromLeft ? .2 : .8), y: height / 2 } });
       fromLeft = !fromLeft;
-    } else await proceed.click();
+    } else await reward.click();
     await expect(reward.and(page.locator(`[data-item="${item}"]`))).toHaveCount(0);
   }
 }

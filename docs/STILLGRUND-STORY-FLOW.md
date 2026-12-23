@@ -5,6 +5,10 @@
 > the original P5.2 preview; for Act I use the [Act I revision](STILLGRUND-ACT-I-REVISION.md). In section 10, step 10a is
 > done and 10b continues in [#18](https://github.com/mcguenther/Glimmer/issues/18). Owner decisions in
 > [EXPANDED-SEARCHES.md](EXPANDED-SEARCHES.md) override both documents.
+>
+> **Acts II and III are postponed** (owner decision 2026-12-23). Act I ends as a complete story with a musical reply, so the
+> reply in A6, on which Act II builds here, has moved out of Act I. The [parked transition](STILLGRUND-ACT-II-TRANSITION.md) records it and proposes how
+> Act II can start.
 
 **Decision proposal · Issue [#17](https://github.com/mcguenther/Glimmer/issues/17) · 2026-12-17**
 

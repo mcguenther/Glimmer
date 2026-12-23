@@ -929,7 +929,7 @@
             "stillgrund.cabinet.echo-register-request"
           ],
           "effect": "The room has changed. Offer register-resonance-talk or inspect inventory list to start the second search. It is required, because it returns the monocle for the lens. Preserve the Cabinet's prior removals; no gate on lift or upper deck.",
-          "note": "New dialogue (#42), not yet approved by the owner. Temporary sign of the change until #44: Register's index cards lie scattered on the floor until the search is done."
+          "note": "New dialogue (#42), approved by the owner on 2026-12-23. Temporary sign of the change until #44: Register's index cards lie scattered on the floor until the search is done."
         },
         {
           "id": "echo-key",
@@ -941,7 +941,7 @@
             "stillgrund.cabinet.echo-ship-end"
           ],
           "effect": "Play unrelated old name anecdote once, Register retains key; persist resolved/replayable memory. Do not mix with Stillgrund evidence. Continue with monocle-return.",
-          "note": "After the whole search, not on finding the key, so no dialogue interrupts the search. The first line is changed (#42) and not yet approved by the owner."
+          "note": "After the whole search, not on finding the key, so no dialogue interrupts the search. The first line is changed (#42), approved by the owner on 2026-12-23."
         },
         {
           "id": "monocle-return",
@@ -960,7 +960,7 @@
               "mode": "dialogue-handover"
             }
           ],
-          "note": "New dialogue (#42), not yet approved by the owner."
+          "note": "New dialogue (#42), approved by the owner on 2026-12-23."
         }
       ],
       "searches": [
@@ -1127,7 +1127,7 @@
               ]
             }
           },
-          "note": "From echo-visit until the second search is complete. Direct list inspection can start the search without dialogue. New dialogue (#42), not yet approved by the owner."
+          "note": "From echo-visit until the second search is complete. Direct list inspection can start the search without dialogue. New dialogue (#42), approved by the owner on 2026-12-23."
         }
       ]
     },

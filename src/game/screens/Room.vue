@@ -28,27 +28,34 @@
       <Transition name="glimmer-fade">
         <img v-if="changeSign" :src="changeSign" alt="" draggable="false" class="room-change pointer-events-none absolute inset-0 h-full w-full" />
       </Transition>
-      <div v-for="spot in room.covered" :key="spot.id" class="glimmer-shutter pointer-events-none absolute"
-        :style="boxStyle(spot.bbox)" aria-hidden="true"></div>
+      <!-- Painted states of the devices: a cover slides open, a hatch gives way to what is behind it. -->
+      <template v-for="{ id, covered, closed, open } in devices" :key="'d-' + id">
+        <div v-if="closed" class="glimmer-cover pointer-events-none absolute overflow-hidden" :class="{ 'glimmer-shutter': covered }" :style="boxStyle(closed.box)">
+          <img :src="closed.src" alt="" class="h-full w-full" draggable="false" />
+        </div>
+        <img v-if="open" :src="open.src" alt="" class="glimmer-hatch pointer-events-none absolute max-w-none" :class="{ on: !covered }" :style="boxStyle(open.box)" draggable="false" />
+      </template>
       <div v-if="room.searchFirst && !searching && !targetSpot" v-for="spot in availableSpots" :key="spot.id"
-        class="glimmer-uncovered pointer-events-none absolute" :style="boxStyle(spot.bbox)" aria-hidden="true"></div>
+        class="glimmer-uncovered spot-mark pointer-events-none absolute" :style="boxStyle(spot.bbox)" aria-hidden="true"><SpotShape :spot="spot" /></div>
       <template v-if="game.roomSession && !searching">
         <button v-if="room.exitBox" type="button" class="scene-door" :style="boxStyle(room.exitBox)"
           :aria-label="sessionText.back" @click.stop="store.leave()">
+          <SpotShape :spot="{ bbox: room.exitBox, shape: room.exitShape }" />
           <span><DoorOpen aria-hidden="true" />{{ sessionText.back }}</span>
         </button>
         <button v-for="spot in room.covered" :key="'search-' + spot.id" type="button" class="scene-search"
           :style="boxStyle(spot.bbox)" :aria-label="sessionText.openSearch" @click.stop="beginSearch">
-          <Search aria-hidden="true" />
+          <SpotShape :spot="spot" />
+          <span><Search aria-hidden="true" /></span>
         </button>
         <button v-for="spot in room.interactions" :key="'inspect-' + spot.id" type="button" class="scene-inspect"
-          :style="boxStyle(spot.bbox)" :aria-label="used.includes(spot.id) ? sessionText.openConsole : sessionText.look" @click.stop="interact(spot)"></button>
+          :style="boxStyle(spot.bbox)" :aria-label="used.includes(spot.id) ? sessionText.openConsole : sessionText.look" @click.stop="interact(spot)"><SpotShape :spot="spot" /></button>
       </template>
       <template v-if="game.roomSession && searching">
         <button v-for="spot in sockets" :key="spot.id" type="button" class="scene-inspect lens-socket"
-          :class="{ powered: store.state.save.circuit?.result }" :style="boxStyle(spot.bbox)"
+          :class="{ powered: store.state.save.circuit?.result, 'spot-mark': !store.state.save.circuit?.result && !targetSpot }" :style="boxStyle(spot.bbox)"
           :aria-label="used.includes(spot.id) ? sessionText.circuitTitle : sessionText.mount" @click.stop="interact(spot)">
-          <span v-if="!used.includes(spot.id)" aria-hidden="true">△</span>
+          <SpotShape :spot="spot" />
         </button>
       </template>
       <!-- A used interaction spot stays lit (e.g. the lantern bloom brightening a dark corner). -->
@@ -57,13 +64,12 @@
         class="glimmer-reveal pointer-events-none absolute" :style="boxStyle(revealItem.bbox)" />
       <div v-for="sp in litSpots" :key="'l-' + sp.id" class="glimmer-light pointer-events-none absolute" :style="boxStyle(sp.bbox)"></div>
       <template v-if="game.roomSession">
-        <div v-for="spot in installed" :key="'part-' + spot.id" class="installed-part pointer-events-none absolute"
-          :style="boxStyle(spot.bbox)">
-          <img :src="spot.icon" :alt="game.itemName(spot.needs)" />
+        <div v-for="part in installed" :key="'part-' + part.id" class="installed-part pointer-events-none absolute" :style="boxStyle(part.box)">
+          <img :src="part.src" :alt="game.itemName(part.needs)" class="h-full w-full" />
         </div>
       </template>
       <!-- The spot where the selected inventory item belongs. -->
-      <div v-if="targetSpot && !(game.roomSession && targetSpot.unlocks)" :key="'t-' + targetSpot.id" class="glimmer-target pointer-events-none absolute" :style="boxStyle(targetSpot.bbox)"></div>
+      <div v-if="targetSpot && !(game.roomSession && targetSpot.unlocks)" :key="'t-' + targetSpot.id" class="glimmer-target spot-mark pointer-events-none absolute" :style="boxStyle(targetSpot.bbox)"><SpotShape :spot="targetSpot" /></div>
       <div v-if="hint" :key="hint.key + hint.level" class="glimmer-hint pointer-events-none absolute rounded-full" :class="'l' + hint.level" :style="hintStyle"></div>
       <div v-for="m in misses" :key="m.id" class="glimmer-miss pointer-events-none absolute" :style="{ left: m.x * 100 + '%', top: m.y * 100 + '%' }"></div>
     </div>
@@ -113,6 +119,7 @@ import { findHit, maskHit } from '../../engine/hitTest.js';
 import { hintCircle, hintTarget, helperCharge, DEFAULT_COOLDOWN_MS } from '../../engine/hints.js';
 import { flyToSlot } from '../flyToSlot.js';
 import { collectableItems, isCollectable, lockingInteraction, openInteractions, interactionOutcome, roomComplete } from '../../engine/progress.js';
+import { inOutline } from '../../engine/outline.js';
 import { wordCues } from '../../engine/subtitles.js';
 import { speakLine } from '../speech.js';
 import { Search, DoorOpen, Menu, Settings, Maximize, Minimize } from 'lucide-vue-next';
@@ -124,6 +131,7 @@ import SpeechCard from '../ui/SpeechCard.vue';
 import StoryLines from '../ui/StoryLines.vue';
 import Toast from '../ui/Toast.vue';
 import AmbientLight from '../ui/AmbientLight.vue';
+import SpotShape from '../ui/SpotShape.vue';
 
 const TOLERANCE = { mouse: 10, pen: 12, touch: 18 };
 const MISS_BURST = { count: 5, windowMs: 4000 };
@@ -161,7 +169,7 @@ function boxMask(bbox, scene, scale = 8) {
 /** The hidden-object scene: find items, use inventory items on interaction spots, ask the helper. */
 export default {
   name: 'Room',
-  components: { AmbientLight, GameButton, HintHelper, ItemList, Inventory, SpeechCard, StoryLines, Toast, Search, DoorOpen, Menu, Settings, Maximize, Minimize },
+  components: { AmbientLight, GameButton, HintHelper, ItemList, Inventory, SpeechCard, SpotShape, StoryLines, Toast, Search, DoorOpen, Menu, Settings, Maximize, Minimize },
   inject: ['game'],
   provide() { return { roomView: this }; },
   props: {
@@ -228,13 +236,15 @@ export default {
       const { inventory, consumed } = this.store.state.save;
       return [...inventory, ...consumed].some(entry => entry.id === item.id && entry.room === this.room.id) ? item.id : null;
     },
+    /** The room's spots with a painted device, supplied by an isolated session: `{ closed, open, installed }`. */
+    devices() {
+      const { covered = [], interactions = [] } = this.room;
+      return [...covered, ...interactions].filter(({ id }) => this.game.roomSession?.devices?.[id])
+        .map(({ id, needs }) => ({ id, needs, covered: covered.some(spot => spot.id === id), ...this.game.roomSession.devices[id] }));
+    },
     installed() {
-      return this.litSpots.flatMap(spot => {
-        const part = this.store.state.save.consumed.find(entry => entry.by === this.room.id && entry.id === spot.needs);
-        if (!part) return [];
-        const icon = this.game.roomSession.attachments?.[spot.id] ?? this.game.asset(`rooms/${part.room}/items/${part.id}/icon.webp`);
-        return [{ ...spot, icon }];
-      });
+      return this.devices.filter(({ id, installed }) => installed && this.used.includes(id))
+        .map(({ id, needs, installed }) => ({ id, needs, ...installed }));
     },
     /** Open interaction spot in this room that needs the selected inventory item. */
     targetSpot() {
@@ -325,7 +335,8 @@ export default {
         await this.$nextTick();
         if (stopped) return;
         const background = this.$refs.background;
-        const layers = [...this.$refs.scene.querySelectorAll('img')];
+        const parts = this.devices.filter(device => device.installed).map(({ installed }) => Object.assign(new Image(), { src: installed.src }));
+        const layers = [...this.$refs.scene.querySelectorAll('img'), ...parts];
         const masks = this.room.items.map(it => loadMask(this.itemAsset(it.id, 'mask.png')));
         try {
           const [loaded] = await Promise.race([
@@ -363,6 +374,9 @@ export default {
       const x = fx * this.size.w, y = fy * this.size.h, [x0, y0, x1, y1] = bbox;
       return x >= x0 - tolScenePx && x <= x1 + tolScenePx && y >= y0 - tolScenePx && y <= y1 + tolScenePx;
     },
+    onSpot({ bbox, shape }, fx, fy, tolScenePx) {
+      return shape ? inOutline(shape, fx * this.size.w, fy * this.size.h, tolScenePx) : this.inBox(bbox, fx, fy, tolScenePx);
+    },
 
     beginSearch() {
       this.closeBubble();
@@ -386,13 +400,13 @@ export default {
       const hit = findHit(candidates, new Set(), fx, fy, { toleranceScreenPx: tol, sceneWidthPx: rect.width });
       if (hit) { this.collect(hit.id, rect); return; }
 
-      if (this.room.covered?.some((spot) => this.inBox(spot.bbox, fx, fy, tolScenePx))) {
+      if (this.room.covered?.some((spot) => this.onSpot(spot, fx, fy, tolScenePx))) {
         this.showToast(this.room.covered.some(spot => spot.circuit) ? this.sessionText.clearBench : this.sessionText.blocked, 3200);
         return;
       }
 
       // 2. An interaction spot.
-      const spot = (this.room.interactions ?? []).find((i) => this.inBox(i.bbox, fx, fy, tolScenePx));
+      const spot = (this.room.interactions ?? []).find((i) => this.onSpot(i, fx, fy, tolScenePx));
       if (spot) { this.interact(spot); return; }
 
       // 3. An item that is still locked behind an interaction.
@@ -597,26 +611,15 @@ export default {
 </script>
 
 <style>
-.glimmer-shutter {
-  background: repeating-linear-gradient(175deg, #19323b 0 7%, #47636b 8%, #0c202a 11%);
-  border: .22em ridge #b58853;
-  border-radius: 12%;
-  box-shadow: inset 0 0 1.2em #06131f, 0 .25em .6em #0009;
-  transform: perspective(14em) rotateX(18deg) scale(1.05);
+.glimmer-cover:not(.glimmer-shutter) img { transform: translateY(101%); }
+.glimmer-hatch { clip-path: inset(100% 0 0); }
+.glimmer-hatch.on { clip-path: inset(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .glimmer-cover img { transition: transform 1.1s cubic-bezier(.6, 0, .3, 1) .25s; }
+  .glimmer-hatch { transition: clip-path 1.1s cubic-bezier(.6, 0, .3, 1) .25s; }
+  .glimmer-uncovered, .lens-socket.spot-mark > .spot-shape { animation: glimmer-target 2.4s ease-in-out infinite; }
 }
-.glimmer-shutter::after {
-  content: '';
-  position: absolute;
-  inset: 40% 36%;
-  border-radius: .2em;
-  background: repeating-linear-gradient(125deg,#d9a153 0 15%,#282925 16% 30%);
-  box-shadow: 0 0 0 .15em #19232d;
-}
-.glimmer-uncovered {
-  border-radius: 35%;
-  box-shadow: 0 0 1em #7fffea, inset 0 0 1em #7fffea99;
-}
-.glimmer-target { border: 3px solid var(--c-accent); border-radius: 1em; box-shadow: 0 0 1.5em var(--c-accent), inset 0 0 1.5em color-mix(in srgb, var(--c-accent) 40%, transparent); animation: glimmer-target 1.4s ease-in-out infinite; }
+.glimmer-target { animation: glimmer-target 1.4s ease-in-out infinite; }
 @keyframes glimmer-target { 50% { opacity: .45; } }
 /* The list, inventory and helper wait while story lines run. */
 .glimmer-bar .resting { opacity: .45; }

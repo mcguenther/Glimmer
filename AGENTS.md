@@ -15,6 +15,11 @@ commits and GitHub updates in English. Player-facing text needs English and Germ
   can publish the site. Release decisions remain with the owner.
 - For feature work, respect [owner requirements](docs/REQUIREMENTS.md) and follow
   [project structure](docs/STRUCTURE.md). Ask before changing an owner requirement.
+- **Current focus: Act I only.** Start only tickets from the milestone
+  [Act I playable](https://github.com/mcguenther/Glimmer/milestone/1), then from
+  [Act I released](https://github.com/mcguenther/Glimmer/milestone/2). Leave tickets labelled `later` alone. Act I is a
+  complete story: nothing a player sees may hint at Acts II and III
+  ([parked transition](docs/STILLGRUND-ACT-II-TRANSITION.md)). Exceptions only at the owner's request.
 - GitHub holds live status. Only the coordinator edits the parent issue and shared
   instructions. Do not maintain a shared status file. An issue alone does not authorize work.
 

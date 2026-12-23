@@ -1,6 +1,6 @@
 # Longer searches, changing rooms and layered finds
 
-**Decision proposal for [#21](https://github.com/mcguenther/Glimmer/issues/21).** Reviewed against `dev` at `0adb7ca` on 2026-12-22. Updated 2026-12-23: the second Cabinet search ([#42](https://github.com/mcguenther/Glimmer/issues/42)) is built in the isolated preview with existing art. Its dialogue is not approved yet. Other proposals here are not built unless GitHub says so.
+**Decision proposal for [#21](https://github.com/mcguenther/Glimmer/issues/21).** Reviewed against `dev` at `0adb7ca` on 2026-12-22. Updated 2026-12-23: the second Cabinet search ([#42](https://github.com/mcguenther/Glimmer/issues/42)) is built in the isolated preview with existing art. The owner played it and approved it with its German dialogue the same day. Other proposals here are not built unless GitHub says so.
 
 ## Recommendation
 
@@ -28,9 +28,8 @@ The former compact echo (one winding key) remains the fallback if the playtest f
 
 | Question | When |
 | --- | --- |
-| Approval of the second search's [German dialogue](stillgrund-script/act-i.de.json) | Before recording or translation |
 | The drafted lines for a sender repaired before the sound: the lens now needs calibration, so they cannot play | In [#29](https://github.com/mcguenther/Glimmer/issues/29) |
-| Changed Cabinet artwork and movable covers | After playing #42 |
+| Changed Cabinet artwork and movable covers | #42 is played and stays; see #44 and #45 |
 
 ## Starting point, before #42
 
@@ -190,7 +189,7 @@ This replaces the former optional echo and the monocle loan after the first sear
 | Changed Cabinet artwork | A 2K image cost about $0.055. The five shipped rooms recorded $0.17, $0.26, $0.29, $0.33 and $0.45 in total. | A local layer probably lands in the same range, about $0.11–0.45. Current prices were not checked. Manual mask work and review are the larger cost, and nobody recorded that time. |
 | Working from shipped images | The published 2752×1536 scene is available. | It is a compressed WebP, not the original. Quality after another edit is untested. |
 | Movable cover | Small extension of existing rules. | Needs new art and an export change. Discoverability is untested. |
-| New spoken lines | Twelve new and two changed German lines with English proposals, written for the experiment. | They need approval in both languages and later recording. |
+| New spoken lines | Twelve new and two changed German lines with English proposals, written for the experiment. | German approved 2026-12-23. English follows in [#76](https://github.com/mcguenther/Glimmer/issues/76), recording later. |
 
 ## Smallest experiment
 

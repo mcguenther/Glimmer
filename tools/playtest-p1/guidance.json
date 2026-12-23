@@ -12,8 +12,8 @@
     },
     "socket": {
       "suggestion": "The transmitter is missing a part.",
-      "clue": "Look at the triangular mount.",
-      "solution": "Take the resonance lens from your case and click the triangle."
+      "clue": "The mount is a brass ring with three claws.",
+      "solution": "Take the resonance lens from your case and click the brass ring."
     },
     "connect": {
       "suggestion": "The transmitter needs power.",
@@ -119,8 +119,8 @@
     },
     "socket": {
       "suggestion": "Der Sender wartet auf sein letztes Teil.",
-      "clue": "Die Fassung ist dreieckig.",
-      "solution": "Nimm die Resonanzlinse aus dem Koffer und klicke auf das Dreieck."
+      "clue": "Die Fassung ist ein Messingring mit drei Klammern.",
+      "solution": "Nimm die Resonanzlinse aus dem Koffer und klicke auf den Messingring."
     },
     "connect": {
       "suggestion": "Der Sender hat keinen Strom.",

@@ -42,8 +42,14 @@ Sources, newest first: [Act I revision](STILLGRUND-ACT-I-REVISION.md#3-revised-q
 [characters](STILLGRUND-CHARACTERS.md#knowledge-and-reveal-boundaries-at-a-glance).
 Preview: [tools/playtest-p1](../tools/playtest-p1/fixture.json), `npm run dev:p1`.
 
-**Plot.** The ship wants to answer a musical signal from the planet Stillgrund. The visitor repairs its sound
-and transmitter; the reply says they have met before. Solution: decades ago the ship befriended Tamu there,
+**Act I comes first and stands alone** (owner decision 2026-12-23). It will replace mission A. Acts II and III are postponed,
+and Act I does not hint at them. The earlier cliffhanger is kept in the [parked transition](STILLGRUND-ACT-II-TRANSITION.md).
+
+**Plot of Act I.** The ship wants to answer a musical signal from the planet Stillgrund. The visitor repairs its sound
+and transmitter. The ship admits it dismantled the lens out of stage fright and sends its greeting; Stillgrund answers with
+an equally nervous chord.
+
+**Plot of Acts II and III (postponed).** A message says they have met before. Solution: decades ago the ship befriended Tamu there,
 took over too much of the planet's own building work, withdrew to protect them and Tamu, and erased its own
 memory, agreeing that Stillgrund would make the next contact. Two tokens plus Tamu's fresh permission open the
 sealed diary; the ship reads it by choice and reconnects.
@@ -69,8 +75,9 @@ sealed diary; the ship reads it by choice and reconnects.
 | I-05 `cabinet` again | tuned; index cards on the floor | five newly visible finds, `music-box-key` anecdote; Register hands over `monocle` | yes, [#42](https://github.com/mcguenther/Glimmer/issues/42); artwork later |
 | I-06/07 `arboretum`, `observation-deck` | upper deck open | five finds; `watering-can` (kept) waters the pot, Ranke lends `lantern-bloom`; used on `dark-corner`; `focusing-prism` | three finds give the bloom; no watering |
 | I-08 `workshop` | `monocle`, prism | seven finds; `resonance-lens` combined and fitted; circuit solved | three finds, then as planned |
-| I-09 send | both repairs | confession, consent, Send; reply "Schön, dass du wieder da bist. Jetzt sind wir so weit." | no: old Hush reply until [#29](https://github.com/mcguenther/Glimmer/issues/29) |
-| [B1](STILLGRUND-STORY-FLOW.md#act-ii--the-forgotten-past) door | reply heard | Schwelle opens `core` again | only the isolated `?encounter=door` talk |
+| I-09 send | both repairs | confession, consent, Send; shutters open; the answer is music only; epilogue ([#77](https://github.com/mcguenther/Glimmer/issues/77)) | no: old Hush reply until [#29](https://github.com/mcguenther/Glimmer/issues/29) |
+| **Act I ends with** | reply heard | greeting answered, story complete | no |
+| [B1](STILLGRUND-STORY-FLOW.md#act-ii--the-forgotten-past) door (postponed) | message in words received | Schwelle opens `core` again | only the isolated `?encounter=door` talk |
 | B2 `core` | door open | `thank-you-letter` found, shown to Schwelle: visitors were here | no |
 | B3 `cabinet` | letter | shown to Register: sealed record, two token holders | no |
 | B4 `arboretum` | B3; order with B5 free | `garden-gnome` hides the plant token | no |
@@ -78,11 +85,10 @@ sealed diary; the ship reads it by choice and reconnects.
 | B6 `cabinet` | both tokens, reply | permission in the reply verified | no |
 | [C1/C2](STILLGRUND-STORY-FLOW.md#act-iii--remembering-without-taking-over) diary | two tokens | tokens used; ship opens and reads the [diary](STILLGRUND-STORY-FLOW.md#6-the-sealed-diary-causality-access-and-revelation) | no |
 | C3 `observation-deck` | diary read | hear Tamu first, then reply | no |
-| **Mission ends with** | — | contact resumed, voluntary on both sides | no |
+| **Act III ends with** | — | contact resumed, voluntary on both sides | no |
 
 ## Unclear
 
-- The dialogue of the second `cabinet` search ([decisions](EXPANDED-SEARCHES.md), #42) is not approved yet.
 - The lens now needs the calibrated sound. The drafted lines for a sender repaired before the sound cannot play
   (`stillgrund.core.ship-tuned-sender-ready`, `stillgrund.workshop.ship-need-sound`). #29 has to decide on them.
 - Lens: the owner decided on five pieces (arc, crystal, coil, prism, ring). The keynote belongs with the lens but
@@ -90,6 +96,6 @@ sealed diary; the ship reads it by choice and reconnects.
   together. German, chosen by the owner for now: "Dann nehmen wir die. Die Linse ist fertig, sie braucht nur noch
   einen Ton. Meinen Grundton. Ich hatte ihn ganz nah am Herzen. Im wörtlichen Sinn." English proposal: "Then it will
   do. The lens is finished, it only needs a note. My keynote. I kept it close to my heart. Quite literally."
-- Act I draft: `stillgrund.workshop.pip-goat` crosses the goat off a list that the draft never sets up.
+- Act I draft: `stillgrund.workshop.pip-goat` crosses the goat off a list that the draft never sets up. #77 adds the setup.
 - The preview opens with Stillgrund but still ends with the shipped Hush finale (#29).
 - `mission.json` calls the ship "she"; the character cards use "it".

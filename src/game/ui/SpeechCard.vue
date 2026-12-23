@@ -9,7 +9,6 @@
       <p class="glimmer-subs" :class="{ quiet: look.quiet }" aria-live="polite">
         <template v-for="(cue, i) in words" :key="i"><span :class="{ on: i <= active }">{{ cue.text }}</span>{{ i < words.length - 1 ? ' ' : '' }}</template>
       </p>
-      <div v-if="$slots.default" class="speech-actions"><slot /></div>
     </div>
   </div>
 </template>
@@ -22,7 +21,7 @@ import { wordCues } from '../../engine/subtitles.js';
 const ICONS = { signal: Radio, whisper: AudioWaveform, door: DoorClosed, book: BookOpen, leaf: Leaf };
 
 /**
- * The one look for everyone who speaks: round symbol, name, words and optional controls (default slot).
+ * The one look for everyone who speaks: round symbol, name and words.
  * Colour and symbol come from the mission's cast. Words up to `active` are lit (Infinity lights all).
  */
 export default {
@@ -60,7 +59,7 @@ export default {
   display: flex; align-items: flex-start; gap: .8em; min-width: 0; max-width: min(100%, 42em);
   font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); line-height: 1.38; text-align: left; color: #fff0d6;
 }
-/* Lines the player clicks through keep one width, so the controls stay in place from line to line. */
+/* Lines the player clicks through keep one width, so the card stays in place from line to line. */
 .speech-card.is-steady { width: 42em; }
 .speech-card.is-steady .speech-bubble { flex: 1; }
 .speaker-symbol {
@@ -83,18 +82,6 @@ export default {
 .glimmer-subs.quiet { font-style: italic; }
 .glimmer-subs span { opacity: .32; transition: opacity .12s; }
 .glimmer-subs span.on { opacity: 1; }
-.speech-actions { display: flex; align-items: center; gap: .5em; margin-top: .6em; font-size: .86em; pointer-events: auto; }
-.speech-actions button {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: .2em .95em;
-  border: 1px solid #ffffff38; border-radius: .6em; font-weight: 700; cursor: pointer;
-}
-.speech-actions button:hover { background: #ffffff1a; }
-.speech-actions .speech-next { border-color: transparent; background: var(--speech-ink); color: #10242a; }
-.speech-actions .speech-next:hover { background: color-mix(in srgb, var(--speech-ink) 80%, white); }
-.speech-actions .speech-skip { border-color: transparent; font-weight: 400; text-decoration: underline; }
-.speech-actions button:focus-visible { outline: 2px solid #ffdc97; outline-offset: 2px; }
-.speech-actions svg { width: 1.25em; height: 1.25em; }
-.speech-count { margin-left: auto; opacity: .7; font-variant-numeric: tabular-nums; }
 .speech-card.is-inline { max-width: none; font-size: 1rem; gap: .7em; }
 .is-inline .speech-bubble { flex: 1; padding: .5em .9em .6em; box-shadow: none; }
 .is-inline .speaker-symbol { width: 2.8em; height: 2.8em; box-shadow: none; }

@@ -191,11 +191,11 @@ import { guests, places, residents, shot, transformOf } from './figures/stage.js
 import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import lens from './resonance-lens.svg';
-import installedFork from './installed-fork.svg';
 import cellIcon from './arrival/cell-icon.webp';
 import serviceKey from './service-key.svg';
 import scatteredCards from './scattered-cards.svg';
 import AdventureBar from './AdventureBar.vue';
+import { devices } from './devices/devices.js';
 import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
 import { resolveDialogue } from '../../src/engine/dialogue.js';
@@ -246,7 +246,7 @@ export default {
   data() {
     return {
       lang: encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, pipLine: null, closeup: false,

@@ -4,6 +4,10 @@
 > [#29](https://github.com/mcguenther/Glimmer/issues/29). The arrival (#27), item handovers (#20), the lower
 > deck (#28) and the second Cabinet search (#42) are built in the isolated preview.
 > Owner decisions in [EXPANDED-SEARCHES.md](EXPANDED-SEARCHES.md) override it.
+>
+> **Owner decision 2026-12-23:** Act I is a complete story without a cliffhanger. Stillgrund answers with music only. The new
+> ending is written in [#77](https://github.com/mcguenther/Glimmer/issues/77) and replaces the reply below. The previous
+> transition is kept in the [parked transition](STILLGRUND-ACT-II-TRANSITION.md).
 
 **Complete creative draft · updated 2026-12-18 · pending read-through and playtest**
 
@@ -15,9 +19,9 @@ References: [#17](https://github.com/mcguenther/Glimmer/issues/17), [story flow 
 - Hidden-object searches are a core Glimmer mechanic, not just individual pickups of quest inventory. Several objects per search should matter. A character can reasonably request help tidying, sorting, locating scattered supplies or clearing access before offering an important clue. A complete search may be a meaningful prerequisite. Do not impose identical full-list gates on all rooms.
 - Combine searches with point-and-click inspection, conversations, applying objects to physical targets, showing objects to characters without consumption, inventory combinations and compact puzzles. Some knowledge comes through choices, but a player who understands an action may legitimately perform it directly. Search completion may reveal a separate reward that was not itself a listed target. Explain the discovery in dialogue and physically reveal it (e.g. the cell beneath sorted tools), instead of an unexplained reward. A character can also grant an inventory item during dialogue, without any search preceding it. Reuse acquisition animation with the giver as origin where possible; see #20. Treat the dialogue event as the single grant source, not a simultaneous separate search reward.
 - German terminology: avoid player-facing **„Lied stimmen“** and prefer **„Klangkonsole“** rather than „Liedkonsole“. The overall goal is „Die Begrüßung vorbereiten“; the technical task is „Klang einstellen“ / „Klangkonsole kalibrieren“. The tuning fork supplies a reference tone. Internal existing IDs (e.g. `song-console`, `tuning`) need not change.
-- **Creative script work is German only for now.** Draft all spoken dialogue, player choices, object responses and story clues in natural German. Do not translate each draft into EN in parallel; the game still requires both playable languages later, and existing approved technical prototype's language scope is unchanged. Repository planning prose stays English per AGENTS.md. Avoid constant short portentous lines; the first-act cliffhanger is an intentional exception.
+- **Creative script work is German only for now.** Draft all spoken dialogue, player choices, object responses and story clues in natural German. Do not translate each draft into EN in parallel; the game still requires both playable languages later, and existing approved technical prototype's language scope is unchanged. Repository planning prose stays English per AGENTS.md. Avoid constant short portentous lines.
 - Ranke's watering-can/lantern-bloom puzzle is worth testing. Both corridors should eventually have distinct coherent illustrations matching the existing five room scenes. See [art direction and one arrival concept brief](STILLGRUND-ART-DIRECTION.md). Prototype existing geometry/art and temporary hotspots first. One concept image may be commissioned in a future explicitly dispatched slice; no generation in this planning pass.
-- Owner-approved greeting: **„Schön, dass du wieder da bist. Jetzt sind wir so weit.“**. See section 5.
+- Stillgrund's reply: see section 5.
 
 Preserve the five rooms, existing case and interactions, concealed painted targets, removal masks/patches, music, hint conventions and optional puzzle assistance. The [release requirements](REQUIREMENTS.md) still call for 10–12 painted items per room. Shorter contextual searches may operate on subsets; do not quietly change the room counts. The new small corridor tutorial is a suggested exception in a navigation scene; explicitly review its final count rather than changing the general requirement. No random reset of found objects or saved milestones. No premature Act II letter, garden tag or archive evidence. The owner wants room for more extensive searches (suggested 8–12 active finds in ordinary searches and 12–16+ in suitable dense scenes) and layered/overlapping or newly revealed painted props, which need verified masks and removal priority. This is expansion potential, not a silent change to release requirements. Record local editorial opportunities in the structured script for the Workbench; #21 covers future gameplay/content exploration.
 
@@ -116,9 +120,9 @@ Show the prism to Flick for the detachable-rim clue, or combine it directly with
 
 ### I-09 — The ship chooses to send
 
-Both repair flags converge on the first interaction with the ready sender. The ship admits it dismantled the lens to delay its greeting and could not explain its own reluctance. Keep the fuller historical reasons, the pact and Tamu for later acts. Pip drops its goat suspicion. From the optional responses, offer to wait (leave the menu and come back freely), suggest asking the goat (a joke and return to choices), or ask whether the ship wants to try. The ship gives consent. Only explicit visitor activation of the visible Send control starts the transmission.
+Both repair flags converge on the first interaction with the ready sender. The ship admits it dismantled the lens to delay its greeting and gives a plain reason, such as the fear of a first impression. Nothing suggests a deeper or unknown cause. Pip drops its goat suspicion, which an earlier line has set up. From the optional responses, offer to wait (leave the menu and come back freely), suggest asking the goat (a joke and return to choices), or ask whether the ship wants to try. The ship gives consent. Only explicit visitor activation of the visible Send control starts the transmission.
 
-Show both outgoing greeting and incoming reply with visual/text cues. Retain the approved reply and short reactions. An Act-I-only review ends here with the reply available to reread. The full adventure can activate the investigation from the same event later.
+Show both outgoing greeting and incoming reply with visual/text cues. The ship opens the shutters, Stillgrund answers with a slightly crooked, nervous chord, and a short epilogue completes the mission. The reply stays available to replay. No investigation starts.
 
 ## 4. Dependency and Wimmelbild overview
 
@@ -150,7 +154,7 @@ flowchart TD
   Install --> Ready
   Ready --> Consent[Ship admits current sabotage and consents]
   Consent --> Send[Player sends the greeting]
-  Send --> Reply[Cryptic reply — Act I ends]
+  Send --> Reply[Musical reply and epilogue — story complete]
 ```
 
 | Scene | Wimmelbild task / purpose | Inventory/action outcome |
@@ -169,11 +173,11 @@ Numbers are experimental active-list sizes, not a lowering of the 10–12 painte
 
 **Legal path examples:** after tutorial, Cabinet-first or Core-first. Obtain the magnet through the Cabinet search, and the fork with it (Core-first) or later by asking Register (Cabinet-first). (a) Clear Core and calibrate → second Cabinet search → unlock lift → garden/deck/workshop → send. (b) Unlock lift first → garden/deck, clear the workbench → return to calibrate and do the second Cabinet search → return to Workshop, fit the lens and send. (c) Explore upper rooms in any order; make an additional lower-deck trip for the monocle/fork only if necessary. No room gate depends on the second Cabinet search or arbitrary failure to inspect the prism. Previously solved minigames and installations persist.
 
-## 5. A6 — owner-approved reply
+## 5. A6 — reply
 
-**„Schön, dass du wieder da bist. Jetzt sind wir so weit.“**
+Stillgrund answers with music only: a chord, slightly crooked and very nervous (owner decision 2026-12-23). The text and epilogue are written in [#77](https://github.com/mcguenther/Glimmer/issues/77).
 
-Owner selected alternative 1 on 2026-12-18. Keep the delivery brief and cryptic; do not identify Tamu. The line and short surprised reactions are in [the German script draft](stillgrund-script/act-i.de.json). Do not explain the old pact yet.
+The reply in words that the owner chose on 2026-12-18 is no longer part of Act I. It is kept for Act II in the [parked transition](STILLGRUND-ACT-II-TRANSITION.md). Until #77 is done, the German draft still contains it.
 
 ## 6. First Act I playtest scope
 
@@ -187,8 +191,8 @@ The German editorial draft now covers all beats from Pip's entrance through the 
 | Leave a search or revisit after an item pickup | Found items and room state persist. The four remaining Arboretum targets do not block watering or transmit readiness. Item handovers occur once. |
 | Wait at consent and come back, or choose the goat joke | The player may leave and return with the same repairs complete. Only consent followed by Send gives the reply. |
 
-Review from a fresh start, which now reaches the lens and the circuit without a prepared state. Ask whether players discover the light-to-prism-to-lens chain, understand what they can do independently, and recognize the reply as a surprise. Existing case UI, fixture assets and panels are the economical first choice. For the bloom, one pickup after Ranke's line is enough until #20 is available. If art placement or a local cue is unclear, record it for human review rather than commissioning a full second room.
+Review from a fresh start, which now reaches the lens and the circuit without a prepared state. Ask whether players discover the light-to-prism-to-lens chain, understand what they can do independently, and feel that the story is complete after the reply. Existing case UI, fixture assets and panels are the economical first choice. For the bloom, one pickup after Ranke's line is enough until #20 is available. If art placement or a local cue is unclear, record it for human review rather than commissioning a full second room.
 
-Future room variants (#21), bigger searches, both corridor illustrations, final voicing and localization stay subject to review. Stop the Act I trial after the reply. #18 remains separately gated and does not become an Act I implementation ticket.
+Future room variants (#21), bigger searches, both corridor illustrations, final voicing and localization stay subject to review. Stop the Act I trial after the epilogue. #18 remains separately gated and does not become an Act I implementation ticket.
 
 **Verification limits:** review of design, line references, and proposed search IDs only. Timing, on-screen placement, input, and persistence still require playtesting. The visual state cues and exact grouping of existing targets are proposed.
