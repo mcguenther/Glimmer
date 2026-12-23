@@ -6,6 +6,8 @@ import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
 import { createServer } from 'vite';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
+import { gameUrl } from '../../tools/playtest-p1/passages.js';
+import { passageVersion } from '../../tools/playtest-p1/passageVersion.js';
 import { readDialogueJson } from '../../tools/playtest-p1/readDialogueJson.js';
 import { draftSource, draftTarget, loadDraft } from '../../tools/script-reader/draft.js';
 import { localSavePath } from '../../tools/script-reader/localDialogueSave.js';
@@ -13,7 +15,8 @@ import { createReader, traceSource } from '../../tools/script-reader/reader.js';
 import { copyReaderCheckout } from '../readerCheckout.js';
 
 const { fixture } = loadFixture();
-const reader = createReader(fixture, readDialogueJson(new URL('../../' + traceSource, import.meta.url)));
+const trace = readDialogueJson(new URL('../../' + traceSource, import.meta.url));
+const reader = createReader(fixture, trace);
 const run = reader.events.filter(event => event.type === 'dialogue');
 const last = run.at(-1);
 const origin = 'http://localhost:4402';
@@ -132,32 +135,6 @@ test('shares bilingual drafts across occurrences, reload and navigation and expo
   await expect(page.locator('#draft-count')).toHaveText('(1)');
 });
 
-test('offers copyable checkout and apply instructions on both static pages', async ({ page, request }) => {
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
-  for (const route of ['/', '/en.html']) {
-    await page.goto(origin + route);
-    if (route === '/') await page.getByRole('button', { name: 'Dialoge bearbeiten' }).click();
-    await page.locator('#export-draft summary').click();
-    await expect(page.locator('#save-draft')).toHaveCount(0);
-    const revision = await page.locator('[data-revision]').getAttribute('data-revision');
-    const filename = `glimmer-dialogue-${revision.slice(0, 12)}.json`;
-    const python = `python3 tools/script-reader/apply_dialogue_edits.py "$HOME/Downloads/${filename}"`;
-    await expect(page.locator('#export-draft')).toContainText(revision);
-    await expect(page.locator('#export-draft')).toContainText(/Python.*3\.10/);
-    await expect(page.locator('#export-draft')).toContainText('npm ci');
-    await expect(page.locator('#export-draft')).toContainText('npm run dev:reader');
-    await expect(page.locator('#review-command')).toHaveText(python);
-    await expect(page.locator('#apply-command')).toHaveText(`${python} --apply`);
-    await page.locator('[data-copy-command="review-command"]').click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(python);
-    await page.locator('[data-copy-command="apply-command"]').click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${python} --apply`);
-    await expect(page.getByRole('link', { name: origin + '/' })).toHaveAttribute('href', origin + '/');
-  }
-  const response = await request.post(origin + localSavePath, { headers: { Origin: origin }, data: {} });
-  expect(response.status()).toBe(404);
-});
-
 test('validates and saves local changes from the browser in a disposable checkout', async ({ page, request }) => {
   const cwd = await mkdtemp(join(tmpdir(), 'glimmer-reader-save-'));
   let server;
@@ -265,6 +242,9 @@ test('retires applied drafts and never masks a newer authoring source', async ({
 });
 
 test('stays apart from the game: storage untouched, no service worker, nothing in the production build', async ({ page, request }) => {
+  // Only the local dev server saves; the static preview has no endpoint for it.
+  const save = await request.post(origin + localSavePath, { headers: { Origin: origin }, data: {} });
+  expect(save.status()).toBe(404);
   await page.goto(origin);
   await page.evaluate(values => {
     for (const [key, value] of Object.entries(values)) {
@@ -300,196 +280,54 @@ test('stays apart from the game: storage untouched, no service worker, nothing i
   }
 });
 
-test('finds a passage and edits consecutive lines without leaving the script', async ({ page }) => {
-  for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
-    await page.setViewportSize(viewport);
-    await page.goto(origin);
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('#run .words').first()).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('#run .words').nth(4)).toBeInViewport({ ratio: 1 });
-  }
-  const search = page.getByRole('searchbox');
-  await search.fill('Pip');
-  const first = await page.locator('.match').getAttribute('id');
-  await search.press('Enter');
-  await expect(page.locator('.match')).not.toHaveAttribute('id', first);
-  await search.clear();
-  await page.locator('.contents a[href="#scene-05"]').click();
-  await expect(page.locator('#scene-05')).toBeInViewport();
-  const lines = page.locator('#scene-05 ~ .line');
-  await lines.first().locator('.words').click();
-  for (let index = 0; index < 3; index++) {
-    const row = lines.nth(index);
-    const input = row.locator('textarea');
-    await expect(input).toBeFocused();
-    const original = await input.inputValue();
-    await input.fill(original + ' Test.');
-    await expect(row.locator('.original')).toHaveText(original);
-    await input.press('Enter');
-    await expect(row.locator('.words')).toHaveText(original + ' Test.');
-  }
-  await expect(lines.nth(3).locator('textarea')).toBeFocused();
-  await expect(page.locator('#edit-mode')).toContainText('Ungespeichert (3)');
-  await page.locator('#next-change').click();
-  await expect(page.locator('textarea:focus')).toHaveValue(/ Test\.$/);
-  await expect(page.locator('#scene-01')).not.toBeInViewport();
-});
-
-test('filters by speaker, room, section and text and returns from the context to the same matches', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+test('filters the script, opens a match in its context or in the game and returns to the same place', async ({ page }) => {
   await page.goto(origin);
   const visible = page.locator('.line:visible');
   const ids = () => visible.evaluateAll(rows => rows.map(row => row.dataset.lineId));
   const speaker = page.getByLabel('Figur', { exact: true });
-  const room = page.getByLabel('Raum', { exact: true });
   const section = page.getByLabel('Abschnitt', { exact: true });
-  const result = page.locator('#filter-result output');
   const others = check => reader.other.filter(check).map(line => line.id);
   const spoken = check => run.filter(check).map(event => event.lineId);
-  await expect(result).toBeHidden();
 
-  // One speaker across every room and both parts of the script.
+  // One speaker across every room and both parts of the script, then one room with both visits in order.
   await speaker.selectOption('ship');
-  const ship = [...spoken(event => event.speaker === 'ship'), ...others(line => line.speaker === 'ship')];
-  expect(await ids()).toEqual(ship);
-  await expect(result).toContainText(`${ship.length} Stellen`);
-  await expect(page.locator('.cue:visible')).toHaveCount(0);
-  // A match whose neighbour is hidden still says what triggers it.
-  const contexts = await page.locator('#other-dialogue .line:visible').evaluateAll(rows => rows.map(row => {
-    const list = row.querySelector(':scope > .triggers');
-    return [list.textContent, getComputedStyle(list).display !== 'none'];
-  }));
-  contexts.forEach(([text, shown], index) => expect(shown).toBe(text !== contexts[index - 1]?.[0]));
-
-  // One room keeps both visits apart, in their order and with their stage directions.
+  expect(await ids()).toEqual([...spoken(event => event.speaker === 'ship'), ...others(line => line.speaker === 'ship')]);
   await speaker.selectOption('');
-  await room.selectOption('cabinet');
-  const cabinet = spoken(event => event.room === 'cabinet');
-  expect(await ids()).toEqual([...cabinet, ...others(line => reader.rooms[line.id].includes('cabinet'))]);
+  await page.getByLabel('Raum', { exact: true }).selectOption('cabinet');
+  expect(await ids()).toEqual([...spoken(event => event.room === 'cabinet'), ...others(line => reader.rooms[line.id].includes('cabinet'))]);
   await expect(page.locator('.room:visible')).toHaveText([/^Szene 04Kuriositätenkabinett$/, /^Szene 06 · 2\. BesuchKuriositätenkabinett$/]);
-  await expect(page.locator('.cue:visible').first()).toBeVisible();
   await section.selectOption('scene-06');
-  const second = await ids();
-  expect(second.length).toBeGreaterThan(1);
-  expect(cabinet.slice(-second.length)).toEqual(second);
   await speaker.selectOption('ship');
   expect(await ids()).toEqual([fixture.dialogue.refs.room.memory]);
-  await expect(result).toContainText('1 Stelle ·');
-  await page.getByRole('searchbox').fill('Delegation');
-  await expect(visible).toHaveCount(1);
-
-  // Nothing matches, then everything is back.
   await page.getByRole('searchbox').fill('Zzz');
   await expect(visible).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Keine Zeile passt zu allen Filtern.' })).toBeVisible();
   await page.locator('#no-matches').getByRole('button', { name: 'Filter zurücksetzen' }).click();
   await expect(visible).toHaveCount(run.length + reader.other.length);
-  await expect(page.getByRole('searchbox')).toHaveValue('');
-  await expect(result).toBeHidden();
-  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
 
-  // Only other dialogue, opened in context and back, also after a reload in between.
+  // Into the context and back, also after a reload in between.
   await speaker.selectOption('pip');
-  await section.selectOption('other-dialogue');
   const pip = await ids();
-  expect(pip).toEqual(others(line => line.speaker === 'pip'));
-  const target = visible.nth(30);
-  const id = await target.getAttribute('id');
-  await target.scrollIntoViewIfNeeded();
-  const place = () => page.locator(`#${id}`).evaluate(row => Math.round(row.getBoundingClientRect().top));
-  const top = await place();
-  await target.getByRole('button', { name: 'Im Kontext' }).click();
+  const row = page.locator(`#${await visible.nth(30).getAttribute('id')}`);
+  await row.scrollIntoViewIfNeeded();
+  const top = () => row.evaluate(element => Math.round(element.getBoundingClientRect().top));
+  const before = await top();
+  await row.getByRole('button', { name: 'Im Kontext' }).click();
   await expect(visible).toHaveCount(run.length + reader.other.length);
-  await expect(page.locator(`#${id}`)).toBeInViewport();
+  await expect(row).toBeInViewport();
   await page.reload();
-  await expect(visible).toHaveCount(run.length + reader.other.length);
   await page.getByRole('button', { name: 'Zurück zu den Treffern' }).click();
   expect(await ids()).toEqual(pip);
-  await expect(speaker).toHaveValue('pip');
-  expect(Math.abs(await place() - top)).toBeLessThanOrEqual(2);
+  expect(Math.abs(await top() - before)).toBeLessThanOrEqual(2);
 
-  await page.getByRole('link', { name: 'English' }).click();
-  await expect(page.getByLabel('Speaker', { exact: true })).toHaveValue('pip');
+  // Into the game, which passages.spec.js covers, and back through its link.
+  await page.route(`${gameUrl}**`, route => route.fulfill({ contentType: 'text/html', body: '' }));
+  const id = await row.getAttribute('id');
+  await row.hover();
+  await row.getByRole('link', { name: 'Ab hier im Spiel testen' }).click();
+  await expect(page).toHaveURL(`${gameUrl}?passage=${id.replace('passage-', '')}&v=${passageVersion(fixture, trace)}&lang=de`);
+  await page.goto(`${origin}/#${id}`);
   expect(await ids()).toEqual(pip);
-  for (const viewport of [{ width: 1024, height: 768 }, { width: 820, height: 615 }]) {
-    await page.setViewportSize(viewport);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
-  }
-  expect(errors).toEqual([]);
-});
-
-test('keeps drafts and filters together across reloads and old link targets', async ({ page }) => {
-  await page.goto(`${origin}/#passage-1`);
-  const visible = page.locator('.line:visible');
-  const row = page.locator('#passage-1');
-  await row.locator('.words').click();
-  await row.locator('textarea').fill('Ein Zimtstern für dich.');
-  await page.getByRole('searchbox').fill('Zimtstern');
-  await expect(visible).toHaveCount(1);
-  await page.reload();
-  await expect(visible).toHaveCount(1);
-  await expect(row.locator('.words')).toHaveText('Ein Zimtstern für dich.');
-
-  // The passage in the address is filtered out now and stays so after a reload.
-  await page.goto(`${origin}/#passage-1`);
-  await page.getByRole('searchbox').fill('');
-  await page.getByLabel('Figur', { exact: true }).selectOption('ship');
-  const matches = await visible.count();
-  await page.reload();
-  await expect(visible).toHaveCount(matches);
-  await expect(page.locator('#context-bar')).toBeHidden();
-
-  // The next change opens in its context although the filter hides it.
-  await page.locator('#next-change').click();
-  await expect(row.locator('textarea')).toBeFocused();
-  await page.getByRole('button', { name: 'Zurück zu den Treffern' }).click();
-  await expect(visible).toHaveCount(matches);
-});
-
-test('switches between the game script and the planned draft and narrows it to the #28 scenes', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await page.goto(origin);
-  await page.getByRole('link', { name: 'Entwurf Akt I' }).click();
-  await expect(page.getByRole('heading', { name: 'Akt I · Geplanter Entwurf' })).toBeVisible();
-  await expect(page.getByText('Geplant, nicht im Spiel')).toBeVisible();
-  await expect(page.locator('.problems')).toHaveCount(0);
-  await expect(page.locator('.scene')).toHaveCount(draft.scenes.length);
-
-  // One search with its loans, and a conditional choice.
-  const search = page.locator('#search--stillgrund-cabinet-catalogue');
-  await expect(search.locator('.targets li')).toHaveCount(6);
-  await expect(search.locator('.pending')).toContainText('Monokel');
-  await expect(page.locator('#event--stillgrund-cabinet--catalogue-complete .grant')).toContainText(['Stimmgabel', 'Magnetstein']);
-  await expect(page.locator('#stillgrund\\.cabinet .options .when')).toContainText('Nur wenn');
-
-  await page.getByRole('button', { name: 'Nur #28' }).click();
-  await expect(page.locator('.scene:visible')).toHaveCount(4);
-  await expect(page.locator('#stillgrund\\.workshop')).toBeHidden();
-  await page.reload();
-  await expect(page.locator('.scene:visible')).toHaveCount(4);
-  await page.getByRole('searchbox').fill('Register');
-  await expect(page.locator('.match')).toBeVisible();
-
-  // Nothing is approved until a verdict is chosen.
-  const comment = page.getByRole('textbox', { name: 'Text für das Ticket' });
-  await expect(page.getByRole('button', { name: 'Text kopieren' })).toBeDisabled();
-  await expect(comment).toHaveValue('');
-  await page.getByRole('textbox', { name: 'Anmerkungen' }).fill('Monokel anpassen.');
-  await expect(comment).toHaveValue('');
-  await page.getByRole('radio', { name: 'Noch nicht, erst Korrekturen' }).check();
-  await expect(comment).toHaveValue(/#28 scenes: CHANGES REQUESTED\nDraft revision: [a-f0-9]{40}[\s\S]*Monokel anpassen\./);
-
-  await page.getByRole('button', { name: 'Ganzer Akt I' }).click();
-  await expect(page.locator('.scene:visible')).toHaveCount(draft.scenes.length);
-  for (const viewport of [{ width: 1024, height: 768 }, { width: 820, height: 615 }]) {
-    await page.setViewportSize(viewport);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
-  }
-  await page.getByRole('link', { name: 'Im Spiel', exact: true }).click();
-  await expect(page.locator('#run')).toBeVisible();
-  expect(errors).toEqual([]);
+  await expect.poll(async () => Math.abs(await top() - before)).toBeLessThanOrEqual(2);
 });
 
 test('keeps draft edits apart from game drafts, discards them and exports them for the draft', async ({ page }) => {

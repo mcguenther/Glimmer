@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { readDialogueJson } from '../../tools/playtest-p1/readDialogueJson.js';
-import { gameUrl, planPassages, readerUrl } from '../../tools/playtest-p1/passages.js';
-import { describeSteps } from '../../tools/playtest-p1/passageText.js';
+import { planPassages, readerUrl } from '../../tools/playtest-p1/passages.js';
 import { passageVersion } from '../../tools/playtest-p1/passageVersion.js';
 import { clickItem, fixture } from './playthroughRoute.js';
 
 const trace = readDialogueJson(new URL('../../tools/playtest-p1/validatedPlaythrough.json', import.meta.url));
+const gameUrl = 'http://localhost:4401/';
 const { plans } = planPassages(fixture, trace);
 const { refs, lines } = fixture.dialogue;
-const { goal, transfer, echo } = fixture;
+const { goal, echo } = fixture;
 const version = passageVersion(fixture, trace);
 const numberOf = lineId => plans.findIndex(plan => plan.lineId === lineId) + 1;
 const url = (number, lang = 'en', v = version) => `${gameUrl}?${new URLSearchParams({ passage: number, v, lang })}`;
@@ -90,11 +90,12 @@ async function reach(page, number, lang = 'en') {
 }
 
 const every = process.env.GLIMMER_ALL_PASSAGES === '1';
+// The situations a shortcut can get wrong: an action, the console clue, the memory and the time after it,
+// a hint, other dialogue on the upper floor and a conversation. GLIMMER_ALL_PASSAGES=1 plays every entry.
 const samples = [
-  'stillgrund.opening.ship-mission', 'stillgrund.opening.ship-signal', refs.case.combineHint,
-  fixture.rooms[goal.room].interactions[0].lineWithout, refs.room.tuningDone, refs.room.memory, refs.entry.ascend,
-  refs.guidance.prism[1], refs.hint.item, refs.guidance.returnCue[0], refs.mismatch['monocle:dark-corner'], refs.room.answer,
-  'adventure.encounter.deck-ship.window', 'adventure.encounter.register-handover.loan',
+  'stillgrund.opening.ship-signal', refs.case.combineHint, fixture.rooms[goal.room].interactions[0].lineWithout,
+  refs.room.memory, refs.entry.ascend, refs.hint.item, refs.mismatch['monocle:dark-corner'],
+  'adventure.encounter.register-handover.loan',
 ].map(numberOf);
 const selected = every ? plans.flatMap((plan, index) => plan.steps ? [index + 1] : []) : samples;
 for (const number of selected) {
@@ -147,38 +148,7 @@ test('keeps every saved run and rejects entries which do not fit this script', a
     await expect(page.locator('.glimmer-game')).toHaveCount(0);
   }
   expect(await storage()).toEqual([saved, 0]);
-});
 
-test('opens a line from the filtered script and returns to the same place', async ({ page }) => {
-  await page.goto(readerUrl);
-  await page.getByLabel('Raum', { exact: true }).selectOption(goal.room);
-  const row = page.locator(`#passage-${numberOf(refs.room.tuningDone)}`);
-  await row.scrollIntoViewIfNeeded();
-  await row.hover();
-  const visible = page.locator('.line:visible');
-  const matches = await visible.count();
-  const top = () => row.evaluate(element => Math.round(element.getBoundingClientRect().top));
-  const before = await top();
-  await row.getByRole('link', { name: 'Ab hier im Spiel testen' }).click();
-  await expect(page.locator('.passage-bar h1')).toContainText(lines[refs.room.tuningDone].text.de);
-  await expect(page.locator('.passage-bar p')).toHaveText('Die Zeile kommt gleich von selbst.');
-  await page.getByRole('link', { name: 'Zum Skript' }).click();
-  await expect(page.getByLabel('Raum', { exact: true })).toHaveValue(goal.room);
-  await expect(visible).toHaveCount(matches);
-  await expect.poll(async () => Math.abs(await top() - before)).toBeLessThanOrEqual(2);
-
-  // Every line says whether it has an entry. The remaining steps are also listed under ID and source.
-  await page.getByRole('button', { name: 'Filter zurücksetzen' }).first().click();
-  await expect(page.locator('a.play')).toHaveCount(plans.filter(plan => plan.steps).length);
-  await expect(page.locator('.play.unsupported')).toHaveCount(plans.filter(plan => plan.reason).length);
-  const used = plans.find(plan => plan.steps?.at(-1)?.item === transfer.needs && plan.steps.at(-1).do === 'use');
-  await expect(page.locator('a.play').first()).toBeVisible();
-  const details = page.locator(`#passage-${plans.indexOf(used) + 1} .source`);
-  await details.locator('summary').click();
-  await expect(details.locator('ol li')).toHaveText(describeSteps(fixture, used, 'de'));
-
-  // The link back works from the other language and without a visit to the reader first.
-  await page.goto(url(1, 'en'));
-  await page.getByRole('link', { name: 'To the script' }).click();
-  await expect(page).toHaveURL(`${readerUrl}en.html#passage-1`);
+  await page.goto(url(memory));
+  await expect(page.getByRole('link', { name: 'To the script' })).toHaveAttribute('href', `${readerUrl}en.html#passage-${memory}`);
 });

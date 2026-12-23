@@ -14,6 +14,7 @@ light-hearted sci-fi story aboard a vast, slightly nervous ship.
 npm install
 npm run dev      # local dev server
 npm test         # Vitest: engine and content checks
+npm run check    # before a push: tests, build and the affected browser tests
 npm run build    # static site in dist/
 ```
 
