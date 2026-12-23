@@ -1,13 +1,12 @@
 <template>
-  <!-- Covers the picture while the lines run: a click beside the card moves on as well. -->
-  <div class="absolute inset-0 z-20" @click.self="next">
+  <!-- Covers the picture while the lines run: a click anywhere, also on the card, moves on. -->
+  <div class="absolute inset-0 z-20" @click="next">
     <div class="speech-place">
       <SpeechCard v-if="current" class="is-steady" :speaker="current.speaker" :cues="cues" :active="active">
-        <button type="button" class="speech-next" @click="next">{{ game.ui('game.next') }}</button>
-        <button v-if="hasVoice" type="button" :class="{ invisible: !voiced }" :aria-label="game.ui('game.listen')" :title="game.ui('game.listen')" @click="startLine">
+        <button v-if="hasVoice" type="button" :class="{ invisible: !voiced }" :aria-label="game.ui('game.listen')" :title="game.ui('game.listen')" @click.stop="startLine">
           <RotateCcw aria-hidden="true" />
         </button>
-        <button type="button" class="speech-skip" @click="finish">{{ game.ui('game.skip') }}</button>
+        <button type="button" class="speech-skip" @click.stop="finish">{{ game.ui('game.skip') }}</button>
         <span class="speech-count" aria-hidden="true">{{ idx + 1 }} / {{ lines.length }}</span>
       </SpeechCard>
     </div>
@@ -23,7 +22,7 @@ import SpeechCard from './SpeechCard.vue';
 /**
  * Story lines over a picture, one card after another: before and after a search, intro and epilogue.
  * Voiced lines highlight word by word; unvoiced lines show in full. Each line moves on by itself after
- * its spoken length or reading time; Next and Skip are always there.
+ * its spoken length or reading time; a click, Enter or Space moves on at once, and Skip is always there.
  */
 export default {
   name: 'StoryLines',
@@ -42,7 +41,15 @@ export default {
     'game.settingsOpen'(open) { if (open) this.stopLine(); else this.startLine(); },
   },
   mounted() {
-    this.onKey = (e) => { if (e.key === 'Escape' && !this.game.settingsOpen) this.finish(); };
+    this.onKey = (e) => {
+      if (this.game.settingsOpen) return;
+      if (e.key === 'Escape') this.finish();
+      // A focused button keeps its own Enter and Space; a held key moves only one line.
+      else if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !e.target.closest?.('button, a')) {
+        e.preventDefault();
+        this.next();
+      }
+    };
     window.addEventListener('keydown', this.onKey);
     // Story time: the background music pauses until the last line is over.
     this.game.audio?.hold('cutscene');

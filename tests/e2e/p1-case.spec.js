@@ -27,6 +27,8 @@ test('kept finds wait in order and fly into the actual case only after separate 
   await page.mouse.up();
   await expect(reward).toHaveAttribute('data-phase', 'waiting');
   await expect(reward.locator('.handover-caption span')).toHaveText('For the tool case');
+  // No button to look at: the one for keyboard and screen reader takes no room.
+  expect((await continueButton.boundingBox()).width).toBeLessThanOrEqual(1);
   await expect(page.locator('.case-count')).toHaveText('0');
   expect(await page.evaluate(() => {
     const key = Object.keys(localStorage).find(key => key.startsWith('glimmer:preview:'));
@@ -44,7 +46,7 @@ test('kept finds wait in order and fly into the actual case only after separate 
     await expect(reward).toHaveAttribute('data-phase', 'waiting');
     await expect(page.locator('.case-count')).toHaveText(String(index));
     await expect(reward.locator('.handover-caption strong')).toHaveText(index ? 'Monocle' : 'Silver tuning fork');
-    if (index) await continueButton.click();
+    if (index) await reward.click();
     else await continueButton.press('Space');
     await expect(reward).toHaveAttribute('data-phase', 'landing');
     const distance = await reward.locator('.handover-item').evaluate(element => {

@@ -89,8 +89,6 @@ export default {
   border: 1px solid #ffffff38; border-radius: .6em; font-weight: 700; cursor: pointer;
 }
 .speech-actions button:hover { background: #ffffff1a; }
-.speech-actions .speech-next { border-color: transparent; background: var(--speech-ink); color: #10242a; }
-.speech-actions .speech-next:hover { background: color-mix(in srgb, var(--speech-ink) 80%, white); }
 .speech-actions .speech-skip { border-color: transparent; font-weight: 400; text-decoration: underline; }
 .speech-actions button:focus-visible { outline: 2px solid #ffdc97; outline-offset: 2px; }
 .speech-actions svg { width: 1.25em; height: 1.25em; }

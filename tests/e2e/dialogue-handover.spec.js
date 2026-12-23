@@ -66,9 +66,6 @@ test('Register lends the fork only after the completed search and dialogue, and 
   await page.setViewportSize({ width: 1024, height: 768 });
   await expect(handover(page)).toHaveAttribute('data-phase', 'waiting');
   await expect(caseCount(page)).toHaveText('1');
-  const caption = await handover(page).locator('.handover-caption').boundingBox();
-  const next = await continueHandover(page).boundingBox();
-  expect(next.y - caption.y - caption.height).toBeGreaterThan(4);
   await continueHandover(page).press('Enter');
   await expect(handover(page)).toHaveAttribute('data-phase', 'landing');
   expect(await page.evaluate(() => {
