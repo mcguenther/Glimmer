@@ -54,6 +54,9 @@ Never replace one of these with a different idea; ask first.
   ([lines](ITEM-REACTIONS.md), p1-item-reactions.spec.js).
 - In conversations the card sits directly above the numbered replies (scene-dialogue-look.spec.js).
 
+- Published adventure: players see no skip arrow. It appears after `?debug` in the address of the play page or after
+  typing "debug" there, and lasts until the page is reloaded (published-adventure.spec.js).
+
 ## Menu (mission map)
 - Continue, start over (asks first), replay a finished room by clicking its card, restart the current room (menu.spec.js).
 - Nothing about restarting is hidden in the settings.
