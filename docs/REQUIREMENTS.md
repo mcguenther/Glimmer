@@ -3,24 +3,21 @@
 The owner's decisions, close to their own words. Each line is checked by a test (file in brackets).
 Never replace one of these with a different idea; ask first.
 
+The room-by-room game with its mission map, side bar and mini-game screens is retired (owner decision 2026-12-23).
+Its requirements are gone from this list; Act I is the game.
+
 ## Room screen
-- The picture is as large as possible; no black bands (room-layout.spec.js).
-- Bar position: compute the picture size with a LEFT side bar and with a bar below (no cropping); the larger
-  picture wins. With the slim side bar this gives the left side bar on 16:9 (incl. fullscreen) and wider,
-  the bottom bar on taller windows like 16:10 or 4:3 (layout.test.js, room-layout.spec.js).
-- In the side bar only the item list scrolls; header, helper and inventory stay (room-layout.spec.js).
-- No text in the bar is cut off; no scrollbars anywhere (text-fit.spec.js, room-layout.spec.js).
+- The picture is as large as possible above the bar; no black bands (layout.test.js, p1-playtest.spec.js).
+- No text in the bar is cut off; no scrollbars anywhere (p1-orders.spec.js, p1-case.spec.js, corridor.spec.js).
 - Settings icon is a gear (Lucide icon set), never a sun.
-- Helper says which item it points at ("Pip sucht: …") (room-play.spec.js).
-- Selecting an inventory item shows where it belongs (glowing spot) or that it belongs to another room (room-play.spec.js).
+- Helper says which item it points at ("Pip sucht: …") (p1-playtest.spec.js).
+- Selecting an inventory item shows where it belongs (glowing spot) (p1-playtest.spec.js).
 - Music is quiet background music, pauses during spoken lines and when the tab is hidden.
-- Never black bands, on any screen: space the picture cannot cover shows a blurred extension of it
-  (room and map: room-layout.spec.js).
-- That extension is an ambient light, the same on the room screen, the painted corridors, the mission map,
-  the mini-games and the epilogue: the picture's edge colours, blurred, glow into the mission's background
-  colour and breathe very slightly (still with reduced motion). Map and epilogue take their colours from the
-  cover, a mini-game from its room. Blur 70 % and dimming 65 % of the
-  reviewed mockup (owner choice 2026-12-22, ambient-light.spec.js, p1-ambient-light.spec.js, corridor.spec.js).
+- Never black bands, on any screen: space the picture cannot cover shows a blurred extension of it.
+- That extension is an ambient light, the same in the rooms and the painted corridors: the picture's edge colours,
+  blurred, glow into the mission's background colour and breathe very slightly (still with reduced motion).
+  Blur 70 % and dimming 65 % of the reviewed mockup
+  (owner choice 2026-12-22, p1-ambient-light.spec.js, corridor.spec.js).
 - Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
 - Adventure preview only: a search need not list everything at once, so its size does not limit the choice of
   objects. Six orders are open; each find brings the next one. A target which is not listed yet can be
@@ -35,13 +32,13 @@ Never replace one of these with a different idea; ask first.
 
 ## Dialogue
 - Everyone who speaks uses the same card, always at the bottom centre of the picture: round symbol, name, words.
-  A speaker keeps one name, colour and symbol everywhere (speech-card.spec.js, scene-dialogue-look.spec.js).
+  A speaker keeps one name, colour and symbol everywhere (scene-dialogue-look.spec.js).
   Covering items during a dialogue is fine; the normal scene follows (issue #50).
 - Lines before and after a search run in the room's own picture, without a separate dimmed screen. The search
-  rests until the last line is over (speech-card.spec.js).
-- Lines triggered by a click during a search have no controls and never block the search (speech-card.spec.js).
+  rests until the last line is over (scene-dialogue-look.spec.js).
+- Lines triggered by a click during a search have no controls and never block the search (p1-playtest.spec.js).
 - No dialogue card has buttons (no Next, Listen again or Skip): a click moves on to the next line
-  (speech-card.spec.js).
+  (scene-dialogue.spec.js).
 - Adventure preview only: a found or received item has no button either; a click anywhere sends it to the tool case
   (p1-case.spec.js).
 - Adventure preview only: whoever speaks is visible, so the card has no round symbol. A figure of the room stays in its
@@ -54,12 +51,12 @@ Never replace one of these with a different idea; ask first.
   ([lines](ITEM-REACTIONS.md), p1-item-reactions.spec.js).
 - In conversations the card sits directly above the numbered replies (scene-dialogue-look.spec.js).
 
-## Menu (mission map)
-- Continue, start over (asks first), replay a finished room by clicking its card, restart the current room (menu.spec.js).
+## Menu
+- Continue, start over (asks first) (published-adventure.spec.js).
 - Nothing about restarting is hidden in the settings.
 
 ## Site
-- English pages with English addresses, German pages with German addresses, including mission slugs (menu.spec.js).
+- English pages with English addresses, German pages with German addresses, including mission slugs (site.spec.js).
 - "/" redirects German browsers to /de/ unless English was chosen (site.spec.js).
 - Footer: source code, privacy, legal notice (rightmost); legal pages are external (wi-wissen.de).
 - Home page explains the collection to newcomers; returning players see Continue first; each mission once;

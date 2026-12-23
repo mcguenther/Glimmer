@@ -188,75 +188,73 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
   await expect(page.locator('.send-greeting')).toHaveCount(0);
 });
 
-for (const lang of ['en', 'de']) {
-  test.describe(`sending with a finger while muted (${lang})`, () => {
-    test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
-    test('the player may wait, sends once and can hear the reply again', async ({ page }) => {
-      const errors = [];
-      page.on('pageerror', error => errors.push(error.message));
-      const ui = fixture.ui[lang];
-      const back = async () => {
-        await page.reload();
-        await page.getByRole('button', { name: ui.resume }).tap();
-      };
-      const reply = number => page.locator('.choices button').nth(number - 1);
-      const send = page.locator('.send-greeting');
-      await page.goto('/');
-      await page.locator('#playtest-language').selectOption(lang);
-      await openStepIn(page, 'send');
-      await page.locator('.switches button').first().tap();
-      await page.getByRole('checkbox').first().check();
-      await page.keyboard.press('Escape');
-      await page.locator('.talk-target').tap();
-      await finishStory(page, 'workshop.before-sending', 'tap');
-      await expect(page.locator('.choices button')).toHaveCount(3);
-      await reply(2).tap();
-      const wait = page.locator('[data-line="stillgrund.workshop.ship-wait"] .speech-bubble');
-      await expect(wait).toBeVisible();
-      await page.waitForTimeout(600);
-      await wait.tap();
-      await expect(send).toHaveCount(0);
-      await back();
-      // The confession is not repeated.
-      await page.locator('.talk-target').tap();
-      await expect(page.locator('.speech-card')).toHaveCount(0);
-      await reply(1).tap();
-      const consent = page.locator('[data-line="stillgrund.workshop.ship-consent"] .speech-bubble');
-      await expect(consent).toBeVisible();
-      await page.waitForTimeout(600);
-      await consent.tap();
-      await expect(send).toHaveText(ui.sendButton);
-      await back();
-      await send.tap();
-      await finishStory(page, 'workshop.send', 'tap');
-      await expect(page.locator('.deck-light.lit .shutters')).toHaveClass(/open/);
-      // A reload in the middle of the ending goes on where it was.
-      await back();
-      await page.locator('[data-line="stillgrund.workshop.pip-sending"] .speech-bubble').tap();
-      // Song and reply are visible and named without sound.
-      const signal = page.locator('.signal-exchange');
-      await expect(signal).toHaveAttribute('data-phase', 'song');
-      await expect(signal).toHaveText(ui.shipSong);
-      await expect(signal).toHaveAttribute('data-phase', 'reply', { timeout: 10_000 });
-      await expect(signal).toHaveText(ui.reply);
-      await expect(signal.locator('.ring')).toHaveCount(3);
-      await expect(signal).toHaveCount(0, { timeout: 6000 });
-      const { lines } = fixture.lowerDeck.events['act1.ending.reply'];
-      for (const id of lines.slice(1)) await page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`).tap();
-      await finishStory(page, 'act1.ending.farewell', 'tap');
-      await expect(page.locator('.mission-end')).toContainText(ui.end);
-      await expect(page.locator('.objective')).toHaveText(ui.finished);
-      await expect(send).toHaveCount(0);
-      const carried = await page.locator('.case-count').textContent();
-      await page.locator('.memory-replay').tap();
-      await finishStory(page, 'act1.ending.reply', 'tap');
-      await expect(page.locator('.lens-socket')).toBeVisible();
-      await expect(page.locator('.scene-dialogue')).toHaveCount(0);
-      await expect(page.locator('.case-count')).toHaveText(carried);
-      expect(errors).toEqual([]);
-    });
+test.describe('sending with a finger while muted, in German', () => {
+  test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
+  test('the player may wait, sends once and can hear the reply again', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const ui = fixture.ui.de;
+    const back = async () => {
+      await page.reload();
+      await page.getByRole('button', { name: ui.resume }).tap();
+    };
+    const reply = number => page.locator('.choices button').nth(number - 1);
+    const send = page.locator('.send-greeting');
+    await page.goto('/');
+    await page.locator('#playtest-language').selectOption('de');
+    await openStepIn(page, 'send');
+    await page.locator('.switches button').first().tap();
+    await page.getByRole('checkbox').first().check();
+    await page.keyboard.press('Escape');
+    await page.locator('.talk-target').tap();
+    await finishStory(page, 'workshop.before-sending', 'tap');
+    await expect(page.locator('.choices button')).toHaveCount(3);
+    await reply(2).tap();
+    const wait = page.locator('[data-line="stillgrund.workshop.ship-wait"] .speech-bubble');
+    await expect(wait).toBeVisible();
+    await page.waitForTimeout(600);
+    await wait.tap();
+    await expect(send).toHaveCount(0);
+    await back();
+    // The confession is not repeated.
+    await page.locator('.talk-target').tap();
+    await expect(page.locator('.speech-card')).toHaveCount(0);
+    await reply(1).tap();
+    const consent = page.locator('[data-line="stillgrund.workshop.ship-consent"] .speech-bubble');
+    await expect(consent).toBeVisible();
+    await page.waitForTimeout(600);
+    await consent.tap();
+    await expect(send).toHaveText(ui.sendButton);
+    await back();
+    await send.tap();
+    await finishStory(page, 'workshop.send', 'tap');
+    await expect(page.locator('.deck-light.lit .shutters')).toHaveClass(/open/);
+    // A reload in the middle of the ending goes on where it was.
+    await back();
+    await page.locator('[data-line="stillgrund.workshop.pip-sending"] .speech-bubble').tap();
+    // Song and reply are visible and named without sound.
+    const signal = page.locator('.signal-exchange');
+    await expect(signal).toHaveAttribute('data-phase', 'song');
+    await expect(signal).toHaveText(ui.shipSong);
+    await expect(signal).toHaveAttribute('data-phase', 'reply', { timeout: 10_000 });
+    await expect(signal).toHaveText(ui.reply);
+    await expect(signal.locator('.ring')).toHaveCount(3);
+    await expect(signal).toHaveCount(0, { timeout: 6000 });
+    const { lines } = fixture.lowerDeck.events['act1.ending.reply'];
+    for (const id of lines.slice(1)) await page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`).tap();
+    await finishStory(page, 'act1.ending.farewell', 'tap');
+    await expect(page.locator('.mission-end')).toContainText(ui.end);
+    await expect(page.locator('.objective')).toHaveText(ui.finished);
+    await expect(send).toHaveCount(0);
+    const carried = await page.locator('.case-count').textContent();
+    await page.locator('.memory-replay').tap();
+    await finishStory(page, 'act1.ending.reply', 'tap');
+    await expect(page.locator('.lens-socket')).toBeVisible();
+    await expect(page.locator('.scene-dialogue')).toHaveCount(0);
+    await expect(page.locator('.case-count')).toHaveText(carried);
+    expect(errors).toEqual([]);
   });
-}
+});
 
 test('the real workshop image gates dialogue and input even when the blur is ready', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });

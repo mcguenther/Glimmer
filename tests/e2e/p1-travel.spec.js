@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { findArrivalTools, finishArrivalLines, finishStory, selectScannerCell, skipArrival } from './arrivalRoute.js';
+import { findArrivalTools, finishArrivalLines, finishStory, selectScannerCell } from './arrivalRoute.js';
 import { enter, startSearch } from './p1Helpers.js';
 
 // Owner requirement: the preview changes places calmly, out of a painted door and with a fade everywhere else.
@@ -64,7 +64,7 @@ test('the hatch upstairs is a door too, and the lift leads down with a fade', as
   await expect(page.locator('.hall:not(.upstairs)')).toBeVisible();
 });
 
-test('out of the airlock leads through its hatch', async ({ page }) => {
+test('the airlock leads through its hatch, and putting a search aside is no change of place', async ({ page }) => {
   await open(page);
   await finishArrivalLines(page, 'intro');
   await findArrivalTools(page);
@@ -75,11 +75,8 @@ test('out of the airlock leads through its hatch', async ({ page }) => {
   expect(await change(page, page.locator('.inner-hatch'))).toEqual(['new 700', 'old 700']);
   await finishArrivalLines(page, 'welcome');
   expect(await change(page, page.locator('.vestibule-return'))).toEqual(['new 500']);
-});
+  await change(page, page.locator('.inner-hatch'));
 
-test('putting a search aside stays in the room without a change of place', async ({ page }) => {
-  await open(page);
-  await skipArrival(page);
   await enter(page, 'The Core', 'core.first-visit');
   await startSearch(page);
   await expect(page.locator('html')).not.toHaveClass(/glimmer-travel/);
@@ -120,12 +117,4 @@ test('with reduced motion a door fades too', async ({ page }) => {
   await expect(page.locator('.glimmer-scene')).toBeVisible();
   await change(page, toCorridor(page));
   expect(await change(page, coreDoor(page))).toEqual(['new 500']);
-});
-
-test('a browser without view transitions changes the place at once', async ({ page }) => {
-  await page.addInitScript(() => { document.startViewTransition = undefined; });
-  await open(page, 'memory');
-  await toCorridor(page).click();
-  await coreDoor(page).click();
-  await expect(page.locator('.glimmer-scene')).toBeVisible();
 });

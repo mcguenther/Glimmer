@@ -1,7 +1,7 @@
 import { expect, test } from './previewTest.js';
 import { finishStory } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
-import { askForFork, borrowLodestone, learnAboutFork, clickItem, coreTargets, enter, leave, repairLift, selectFork, spoken, start, story, takeItem, clickSpot, consoleBox, startSearch } from './p1Helpers.js';
+import { askForFork, borrowLodestone, learnAboutFork, enter, leave, spoken, start, story, takeItem } from './p1Helpers.js';
 
 /** Issue 28: Register's loans, the lift repair and the sound, in either order. */
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -18,7 +18,7 @@ async function say(page, id, input = 'click') {
   await expect(page.locator('.scene-dialogue')).toHaveCount(0);
 }
 
-test('the lift before the sound: wrong items change nothing, every step survives a reload, and the lift runs both ways', async ({ page }, testInfo) => {
+test('the lift before the sound: wrong items change nothing, and every step survives a reload', async ({ page }, testInfo) => {
   test.slow();
   await page.goto('/');
   await start(page, 'Start fresh');
@@ -56,39 +56,6 @@ test('the lift before the sound: wrong items change nothing, every step survives
   await expect(count(page)).toHaveText('1');
   await expect(page.locator('.lift-status')).toHaveText('Ready');
   await page.screenshot({ path: testInfo.outputPath('lift-ready.png') });
-  await page.locator('.step-back').click();
-
-  // Up and down again, before any sound. The cleared bench alone does not finish the deck.
-  await page.locator('.lift').click();
-  await finishStory(page, 'upper.arrival');
-  await enter(page, 'Workshop and Fabricator', 'workshop.first-visit');
-  for (const { id } of fixture.rooms.workshop.items) await clickItem(page, id);
-  await finishStory(page, 'workshop.bench-cleared');
-  await expect(page.locator('.objective')).toHaveText(fixture.ui.en.seekLight);
-  await leave(page);
-  await page.locator('.lift').click();
-  await expect(page.locator('.passage')).not.toHaveClass(/\bupper\b/);
-  await expect(page.locator('.scene-dialogue')).toHaveCount(0);
-
-  // The sound is still there to be tuned, by hand.
-  await learnAboutFork(page);
-  await leave(page);
-  await enter(page, 'Cabinet of Curiosities', 'cabinet.return');
-  await askForFork(page);
-  await expect(count(page)).toHaveText('2');
-  await leave(page);
-  await enter(page, 'The Core');
-  await selectFork(page);
-  await clickSpot(page, consoleBox);
-  await finishStory(page, 'core.insert-fork');
-  for (const [index, value] of ['800', '700', '550'].entries()) await page.locator('.tuning-console input').nth(index).fill(value);
-  await page.locator('.tuning-close.is-continue').click();
-  await finishStory(page, 'core.sound-ready');
-  await expect(count(page)).toHaveText('1');
-  await expect(page.locator('.glimmer-light')).toHaveCount(1);
-  await leave(page);
-  await expect(page.locator('.ship-objectives .complete')).toHaveCount(1);
-  await expect(page.locator('.ship-objectives')).toContainText('transmitter');
 });
 
 test('Cabinet first: nobody mentions the fork until the console needs it, then Register lends it on request', async ({ page }, testInfo) => {

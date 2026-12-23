@@ -32,6 +32,19 @@ test('pages load without errors in both languages', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('German pages use German words in the address, English pages English ones', async ({ page }) => {
+  await page.goto('/de/');
+  const de = await page.locator(`a[href^="/spielen/"], a[href^="/missionen/"]`).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(de.length).toBeGreaterThan(0);
+  for (const h of de) expect(h).toMatch(/^\/(spielen|missionen)\/eigentlich-nur-ein-kleines-missverstaendnis\/$/);
+  await page.goto('/');
+  const en = await page.locator(`a[href^="/play/"], a[href^="/missions/"]`).evaluateAll((as) => as.map((a) => a.getAttribute('href')).filter((h) => !h.endsWith('.webp')));
+  for (const h of en) expect(h).toMatch(/^\/(play|missions)\/merely-a-small-misunderstanding\/$/);
+  await page.goto('/missionen/eigentlich-nur-ein-kleines-missverstaendnis/');
+  await page.locator('[data-lang-choice="en"]').first().click();
+  await expect(page).toHaveURL(/\/missions\/merely-a-small-misunderstanding\/$/);
+});
+
 test('home page: explains the collection, then puts Continue first and shows only the latest finds', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/de/');

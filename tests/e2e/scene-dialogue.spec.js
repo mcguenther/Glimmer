@@ -1,73 +1,10 @@
 import { expect, test } from './previewTest.js';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { dialogueUi } from '../../tools/playtest-p1/dialogues.js';
-import { skipArrival } from './arrivalRoute.js';
-import { dialogues, overlay, replies, speech, bubble, expectSpeaker, doorway, talk, previewStorage, untilReplies, advanceUntil, goto, reload, tick, freeze, expectReplies, labels, expectLayout, expectHeld } from './dialogueHelpers.js';
+import { dialogues, overlay, replies, speech, bubble, expectSpeaker, doorway, talk, previewStorage, untilReplies, goto, reload, tick, freeze, expectReplies, labels, expectLayout, expectHeld } from './dialogueHelpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
 const { unnoticed, host, open } = dialogues.door.nodes;
-
-test('replies appear by themselves after each line, are used up, and the farewell always comes last', async ({ page }) => {
-  await page.clock.install();
-  await goto(page, '/?encounter=door&lang=en');
-  await page.evaluate(() => localStorage.clear());
-  await reload(page);
-  // The example starts in the corridor; Schwelle is addressed at her door.
-  await expect(overlay(page)).toHaveCount(0);
-  await talk(page).click();
-  await expect(speech(page)).toHaveText(unnoticed.line.en);
-  await expectSpeaker(page, 'schwelle');
-  await expect(bubble(page)).toContainText('Threshold');
-  await expect(replies(page)).toHaveCount(0);
-  await untilReplies(page);
-  await expectReplies(page, labels(unnoticed, 'en'), 'en', dialogues.door.farewell.en);
-  await expect(page.getByRole('button', { name: /continue|close/i })).toHaveCount(0);
-
-  // A joke is answered, then the remaining replies follow without another click or a repeated question.
-  await page.keyboard.press('2');
-  await expect(replies(page)).toHaveCount(0);
-  await expect(speech(page)).toHaveText(unnoticed.choices[1].response.en);
-  await expect(page.locator('.spoken-choice')).toContainText(unnoticed.choices[1].label.en);
-  await untilReplies(page);
-  await expect(speech(page)).toHaveText(unnoticed.choices[1].response.en);
-  await expectReplies(page, labels(unnoticed, 'en', [1]), 'en', dialogues.door.farewell.en);
-
-  // A helpful reply leads to the next question, which is spoken before its replies appear.
-  await replies(page).first().click();
-  await expect(speech(page)).toHaveText(unnoticed.choices[0].response.en);
-  await expect(doorway(page)).not.toHaveClass(/is-open/);
-  await advanceUntil(page, () => expect(speech(page)).toHaveText(host.line.en, { timeout: 100 }));
-  await untilReplies(page);
-  await expectReplies(page, labels(host, 'en'), 'en', dialogues.door.farewell.en);
-  await page.keyboard.press('3');
-  await untilReplies(page);
-  await expectReplies(page, labels(host, 'en', [2]), 'en', dialogues.door.farewell.en);
-
-  // Her voluntary opening ends the branch; only the farewell remains.
-  await page.keyboard.press('1');
-  await expect(doorway(page)).toHaveClass(/is-open/);
-  await untilReplies(page);
-  await expect(speech(page)).toHaveText(open.line.en);
-  await expectReplies(page, [], 'en', dialogues.door.farewell.en);
-  await page.keyboard.press('1');
-  await expect(overlay(page)).toHaveCount(0);
-  await expect(page.locator('.open-passage')).toHaveCSS('opacity', '1');
-
-  // Addressed again, she greets briefly and stays where the conversation ended; the doorway leads on.
-  await tick(page);
-  await talk(page).click();
-  await expect(speech(page)).toHaveText(dialogues.door.again.en);
-  await untilReplies(page);
-  await expect(speech(page)).toHaveText(dialogues.door.again.en);
-  await expectReplies(page, [], 'en', dialogues.door.farewell.en);
-  await replies(page).last().click();
-  await page.clock.resume();
-  await page.getByRole('button', { name: 'The Core', exact: true }).click();
-  await expect(page.locator('.glimmer-scene')).toBeVisible();
-  await expect(overlay(page)).toHaveCount(0);
-});
 
 test('held digits, key repeats and double clicks on replies take one action each', async ({ page }) => {
   await page.clock.install();
@@ -185,95 +122,6 @@ test('a click, tap or Enter skips one line at a time and never chooses a reply',
   await expectReplies(page, [], 'en', dialogues.core.farewell.en);
 });
 
-test('re-addressing greets briefly with the remaining replies, across room changes and reloads; a restart replays the opening', async ({ page }) => {
-  await page.clock.install();
-  const pip = dialogues['deck-pip'];
-  const telescope = pip.nodes.telescope;
-  await goto(page, '/?encounter=deck-pip&lang=en');
-  await page.evaluate(() => localStorage.clear());
-  await reload(page);
-  // The first time, Pip opens the conversation in full.
-  await page.getByRole('button', { name: dialogueUi.en.talkTo('Pip') }).click();
-  await expect(speech(page)).toHaveText(telescope.line.en);
-  await untilReplies(page);
-  await page.keyboard.press('1');
-  await untilReplies(page);
-  await expectReplies(page, labels(telescope, 'en', [0]), 'en', pip.farewell.en);
-  await page.keyboard.press('2');
-  await expect(overlay(page)).toHaveCount(0);
-
-  // Addressed again: a short greeting instead of the opening, then only what is left.
-  await tick(page);
-  await page.locator('.talk-companion').click();
-  await expect(speech(page)).toHaveText(pip.again.en);
-  await expectSpeaker(page, 'pip');
-  await untilReplies(page);
-  await expect(speech(page)).toHaveText(pip.again.en);
-  await expectReplies(page, labels(telescope, 'en', [0]), 'en', pip.farewell.en);
-  await replies(page).last().click();
-
-  // Out to the corridor and back: the same.
-  await page.clock.resume();
-  await page.locator('.location-control').click();
-  await expect(page.locator('.passage')).toBeVisible();
-  await page.locator('.door').filter({ hasText: 'Observation Deck' }).click();
-  await freeze(page);
-  await tick(page);
-  await page.locator('.talk-companion').click();
-  await expect(speech(page)).toHaveText(pip.again.en);
-  await untilReplies(page);
-  await expectReplies(page, labels(telescope, 'en', [0]), 'en', pip.farewell.en);
-  await replies(page).last().click();
-
-  // A reload resumes the same run and the same remaining replies, from the example's own key.
-  await reload(page);
-  await expect(overlay(page)).toHaveCount(0);
-  await tick(page);
-  await page.locator('.talk-companion').click();
-  await expect(speech(page)).toHaveText(pip.again.en);
-  await untilReplies(page);
-  await expectReplies(page, labels(telescope, 'en', [0]), 'en', pip.farewell.en);
-  await page.keyboard.press('1');
-  await untilReplies(page);
-  await expect(speech(page)).toHaveText(pip.nodes.done.line.en);
-  await expectReplies(page, [], 'en', pip.farewell.en);
-  const keys = Object.keys(await previewStorage(page));
-  expect(keys).toHaveLength(1);
-  expect(keys[0]).toMatch(/:encounter:deck-pip$/);
-
-  // Restarting gives a clean conversation with the full opening, open at once.
-  await page.getByRole('button', { name: dialogueUi.en.replay }).click();
-  await expect(speech(page)).toHaveText(telescope.line.en);
-  await untilReplies(page);
-  await expectReplies(page, labels(telescope, 'en'), 'en', pip.farewell.en);
-  expect(JSON.parse(Object.values(await previewStorage(page))[0]).conversations).toEqual({ 'deck-pip': { node: 'telescope', used: [] } });
-  // Having heard the opening once more, a reload greets briefly again with every reply still open.
-  await reload(page);
-  await tick(page);
-  await page.locator('.talk-companion').click();
-  await expect(speech(page)).toHaveText(pip.again.en);
-  await untilReplies(page);
-  await expectReplies(page, labels(telescope, 'en'), 'en', pip.farewell.en);
-
-  // The Ship's example keeps its own progress, addressed through the intercom.
-  const ship = dialogues['deck-ship'];
-  await goto(page, '/?encounter=deck-ship&lang=en');
-  await tick(page);
-  await page.locator('.talk-intercom').click();
-  await expect(speech(page)).toHaveText(ship.nodes.chairs.line.en);
-  await untilReplies(page);
-  await page.keyboard.press('2');
-  await untilReplies(page);
-  await replies(page).last().click();
-  await reload(page);
-  await tick(page);
-  await page.locator('.talk-intercom').click();
-  await expect(speech(page)).toHaveText(ship.again.en);
-  await untilReplies(page);
-  await expectReplies(page, labels(ship.nodes.chairs, 'en', [1]), 'en', ship.farewell.en);
-  expect(Object.keys(await previewStorage(page)).sort()).toEqual([keys[0], keys[0].replace('deck-pip', 'deck-ship')].sort());
-});
-
 test.describe('landscape touch', () => {
   test.use({ hasTouch: true, isMobile: true });
 
@@ -355,44 +203,4 @@ test.describe('landscape touch', () => {
     await page.getByRole('link', { name: dialogueUi.de.back }).tap();
     await expect(page.getByRole('button', { name: 'Neu starten' }).or(page.getByRole('button', { name: 'Start fresh' }))).toBeVisible();
   });
-});
-
-test('the preview save and resume ignore speaker examples, and production carries none of them', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await page.getByRole('button', { name: 'Start fresh' }).click();
-  await page.locator('dialog[open]').getByRole('button', { name: 'Start fresh' }).click();
-  await skipArrival(page);
-  await expect(page.locator('.passage')).toBeVisible();
-  await expect(overlay(page)).toHaveCount(0);
-  await expect(talk(page)).toHaveCount(0);
-  const saved = await previewStorage(page);
-  expect(Object.keys(saved)).toHaveLength(1);
-
-  await page.goto('/?encounter=deck-ship&lang=en');
-  await page.locator('.talk-intercom').click();
-  await expect(overlay(page)).toBeVisible();
-  const after = await previewStorage(page);
-  // The example adds its own key and leaves the playtest run as it was.
-  expect(Object.fromEntries(Object.entries(after).filter(([key]) => !key.includes(':encounter:')))).toEqual(saved);
-  await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
-
-  const files = [];
-  const walk = (dir) => {
-    for (const name of readdirSync(dir)) {
-      const path = join(dir, name);
-      if (statSync(path).isDirectory()) walk(path);
-      else if (/\.(html|js|css|json|webmanifest)$/.test(name)) files.push(path);
-    }
-  };
-  walk('dist');
-  expect(files.length).toBeGreaterThan(0);
-  // The site plays the adventure, but nothing of the examples written for the preview.
-  const markers = [dialogues.door.nodes.open.line.en, dialogues['deck-pip'].nodes.telescope.line.de, dialogues.door.farewell.de];
-  for (const file of files) {
-    const content = readFileSync(file, 'utf8');
-    for (const marker of markers) expect(content.includes(marker), `${file}: ${marker}`).toBe(false);
-  }
 });

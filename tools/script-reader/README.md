@@ -47,8 +47,8 @@ a line without an entry and says why.
   built from the same content. **To the script** always opens <http://localhost:4402/>. Use the
   browser's Back button to return to a reader hosted elsewhere.
 
-`npm run test:e2e -- tests/e2e/passages.spec.js` plays a sample of the entries in both languages. After
-changes to the run, the dialogue or the preview, set `GLIMMER_ALL_PASSAGES=1` to play every one
+The unit tests repeat every entry in the engine. No regular run plays them in the browser. After changes to the
+run or the entries, `GLIMMER_ALL_PASSAGES=1 npm run test:e2e -- tests/e2e/passages.spec.js` plays every one
 (about two minutes).
 
 ## Read and revise the planned draft (#35)

@@ -94,17 +94,8 @@ async function reach(page, number, lang = 'en') {
   else await expect.poll(() => hears(page, text), { timeout: 15_000 }).toBe(true);
 }
 
-const every = process.env.GLIMMER_ALL_PASSAGES === '1';
-// The situations a shortcut can get wrong: an action, the console clue, a line inside a scene, the lift,
-// a hint, other dialogue on both decks and conversations. GLIMMER_ALL_PASSAGES=1 plays every entry.
-const samples = [
-  'stillgrund.opening.ship-signal', refs.case.combineHint, fixture.rooms[goal.room].interactions[0].lineWithout,
-  'stillgrund.cabinet.echo-ship', refs.story.grille, refs.story.wrongPanel, refs.shown.register[goal.needs][0], refs.hint.item,
-  refs.case.retry[1], refs.shown.ship.lodestone[0],
-  'stillgrund.cabinet.register-curiosity', refs.mismatch['focusing-prism:lens-socket'],
-  'adventure.encounter.ranke-handover.bloom-1-reply', 'stillgrund.garden.ranke-bloom', 'epilogue.ship-answer',
-].map(numberOf);
-const selected = every ? plans.flatMap((plan, index) => plan.steps ? [index + 1] : []) : samples;
+// About two minutes. The unit tests repeat every entry in the engine; see tools/script-reader/README.md.
+const selected = process.env.GLIMMER_ALL_PASSAGES === '1' ? plans.flatMap((plan, index) => plan.steps ? [index + 1] : []) : [];
 for (const number of selected) {
   test(`passage ${number} (${plans[number - 1].lineId}) is heard after exactly the listed steps`, async ({ page }) => {
     const errors = [];
