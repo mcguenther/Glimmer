@@ -74,7 +74,7 @@ sealed diary; the ship reads it by choice and reconnects.
 | I-04 lift | `lodestone`; key behind grille | `lodestone` (kept) gets `lift-service-key`, used on panel; upper deck open | yes |
 | I-05 `core` | console covered | eight finds; `tuning-fork` on `song-console`; tuned | yes |
 | I-05 `cabinet` again | tuned; index cards on the floor | five newly visible finds, `music-box-key` anecdote; Register hands over `monocle` | yes, [#42](https://github.com/mcguenther/Glimmer/issues/42); artwork later |
-| I-06/07 `arboretum`, `observation-deck` | upper deck open | five finds; `watering-can` (kept) waters the pot, Ranke lends `lantern-bloom`; used on `dark-corner`; `focusing-prism` | yes; only the can is required |
+| I-06/07 `arboretum`, `observation-deck` | upper deck open | five finds; `watering-can` (kept) waters the bloom, Ranke lends `lantern-bloom`; used on `dark-corner`; `focusing-prism` | yes; only the can is required |
 | I-08 `workshop` | `monocle`, prism | seven finds; `resonance-lens` combined and fitted; circuit solved | yes |
 | I-09 send | both repairs | confession, consent, Send; shutters open; the answer is music only; epilogue ([#77](https://github.com/mcguenther/Glimmer/issues/77)) | yes |
 | **Act I ends with** | reply heard | greeting answered, story complete | yes; the reply can be heard again |
@@ -90,13 +90,9 @@ sealed diary; the ship reads it by choice and reconnects.
 
 ## Unclear
 
-- The lens now needs the calibrated sound. The drafted lines for a sender repaired before the sound cannot play
-  (`stillgrund.core.ship-tuned-sender-ready`, `stillgrund.workshop.ship-need-sound`). Random runs in
-  `tests/engine/upperDeck.test.js` confirm it. The owner decides in #29 whether to delete them.
 - Lens: the owner decided on five pieces (arc, crystal, coil, prism, ring). The keynote belongs with the lens but
   is not a piece of it. `epilogue.ship-keynote` still says "the last part". Change its text and both recordings
   together. German, chosen by the owner for now: "Dann nehmen wir die. Die Linse ist fertig, sie braucht nur noch
   einen Ton. Meinen Grundton. Ich hatte ihn ganz nah am Herzen. Im wörtlichen Sinn." English proposal: "Then it will
   do. The lens is finished, it only needs a note. My keynote. I kept it close to my heart. Quite literally."
-- Ranke speaks of a small pot by the glass. The picture shows the lantern bloom in a bush on the left (#29, #44).
 - `mission.json` calls the ship "she"; the character cards use "it".

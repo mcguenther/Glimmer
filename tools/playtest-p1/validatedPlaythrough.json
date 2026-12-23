@@ -1929,7 +1929,7 @@
     {
       "type": "dialogue",
       "room": "workshop",
-      "lineId": "workshop.minigame-start",
+      "lineId": "stillgrund.workshop.ship-conduits",
       "speaker": "ship",
       "parameters": {
         "en": {},

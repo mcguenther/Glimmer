@@ -106,9 +106,9 @@ Once the lift is unlocked, all three upper rooms are accessible. Workshop-first 
 
 ### I-07 — Ranke's light and the dark corner
 
-Ranke moved its pots to observe growth near the window. Find the watering can, copper trowel, sandal, fallen pear and goat bell among the existing painted targets. The watering can is granted on its own find and can be used immediately. The other four objects finish Ranke's tidying voluntarily and do not gate the transmitter. Preserve any unfinished list for later. Leave the gnome available for Act II.
+Ranke wants to know whether the lantern bloom grows better in the shade. Find the watering can, copper trowel, sandal, fallen pear and goat bell among the existing painted targets. The watering can is granted on its own find and can be used immediately. The other four objects finish Ranke's tidying voluntarily and do not gate the transmitter. Preserve any unfinished list for later. Leave the gnome available for Act II.
 
-Water the small pot at the window. It lights up and Ranke loans it after the line in the [German script](stillgrund-script/act-i.de.json). A preview without #20 can use one direct pickup after the same offer. Both paths describe the same physical item, so use one grant source. The can needs no refill and stays available. Keep the empty plant spot on reentry.
+Water the lantern bloom in the bush on the left. It lights up and Ranke loans it after the line in the [German script](stillgrund-script/act-i.de.json). A preview without #20 can use one direct pickup after the same offer. Both paths describe the same physical item, so use one grant source. The can needs no refill and stays available. Keep the empty plant spot on reentry.
 
 On first entry the ship asks to keep the shutters in the dark rear half closed; the big window with the planet is open from the start. Inspecting the glint gives a clue to Ranke. The player can also place the bloom in the corner directly. The pot leaves the case and remains in the scene. The light reveals the actual `focusing-prism`, which is a single targeted pickup and remains removed. Both changes are visible after reentry. Finding the prism starts Pip's list of suspects with the goat at the top. This deliberate single-clue action complements the longer searches elsewhere.
 

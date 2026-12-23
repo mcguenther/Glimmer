@@ -398,8 +398,7 @@
       "rows": 3,
       "cols": 5,
       "seed": 23
-    },
-    "lineStart": "workshop.minigame-start"
+    }
   },
   "recipe": {
     "inputs": [

@@ -31,7 +31,7 @@ describe('entries from script passages', () => {
       ...guidance.askFork, guidance.liftNoMagnet[2], line('cabinet.choice.lift'), line('cabinet.register-lift'),
       line('cabinet.register-magnet-loan'), line('cabinet.register-more'), line('cabinet.choice.borrow-fork'),
       line('cabinet.register-fork-found'), line('cabinet.register-fork-lent'), line('lift.pip-unlocked-sound-ready'),
-      line('core.ship-tuned-sender-ready'), line('core.pip-return'),
+      line('core.pip-return'),
       // The run leaves the garden with everything found.
       line('garden.ranke-return'),
       // Pairs and answers for items this run never brings together, or never carries to that figure.

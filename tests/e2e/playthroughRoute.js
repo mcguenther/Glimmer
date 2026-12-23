@@ -141,7 +141,7 @@ export const playthroughRoute = [
   story('workshop.install-lens'),
   spot('open-circuit', circuit.room, circuit.interaction, 'Install the resonance lens before opening the circuit.'),
   ...circuitTurns(),
-  story('workshop.sender-powered-sound-ready'),
+  story('workshop.sender-powered'),
   spot('inspect', circuit.room, circuit.interaction, 'Connect the circuit, then go to the ready transmitter.'),
   story('workshop.before-sending'),
   step('choose-reply', 'Hear the ship’s confession.', { conversation: 'workshop.ready-to-send-talk', choice: 'goat', number: 3 }),
@@ -350,7 +350,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     },
     async 'open-circuit'({ room }) {
       await spotButton(room).click();
-      await bubble(dialogue.refs.room.circuitStart);
+      await bubble(dialogue.refs.story.circuitStart);
     },
     async wire({ tile: { r, c } }) {
       await page.locator('.circuit-board button').nth(r * circuit.grid.cols + c).click();

@@ -172,7 +172,7 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
   await page.locator('.wire-assist').click();
   await expect(page.locator('.circuit-panel')).toContainText('has power again');
   await expect(page.locator('.circuit-panel')).toHaveCount(0);
-  await finishStory(page, 'workshop.sender-powered-sound-ready');
+  await finishStory(page, 'workshop.sender-powered');
   // Nothing is sent by itself.
   await expect(page.locator('.objective')).toHaveText('Talk to the ship at the transmitter.');
   await expect(page.locator('.send-greeting')).toHaveCount(0);

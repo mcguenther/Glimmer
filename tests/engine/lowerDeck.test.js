@@ -164,7 +164,7 @@ describe('the lower deck', () => {
     expect(player.store.useInteraction(circuit.room, { id: circuit.interaction }, circuit.needs)).toBe(true);
     player.hear('workshop.install-lens');
     expect(player.store.wire('assist')).toBe(true);
-    player.hear('workshop.sender-powered-sound-ready');
+    player.hear('workshop.sender-powered');
     expect(player.store.state.save.circuit.result).toBe('assisted');
   });
 

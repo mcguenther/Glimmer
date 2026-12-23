@@ -31,7 +31,7 @@ export default {
   computed: {
     ui() { return this.playtest.ui; },
     config() { return this.game.roomSession.circuit; },
-    lineStart() { return this.game.roomSession.dialogue.refs.room.circuitStart; },
+    lineStart() { return this.game.roomSession.dialogue.refs.story.circuitStart; },
     save() { return this.view.store.state.save; },
     result() { return this.save.circuit?.result; },
   },

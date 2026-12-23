@@ -91,8 +91,6 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
       lang => fixtureAt('ui', lang, ...path), event, source, details);
   }
 
-  refs.room.circuitStart = recorded(definition.circuit.lineStart, 'circuit-open', fixtureAt('circuit', 'lineStart'),
-    { room: definition.circuit.room });
   refs.room.mountReady = draft('adventure.room.mount-ready', ['mountReady'], 'inspect-mount-with-lens', roomView + 'interact');
   const spotIds = new Set([...interactions.map(({ spot }) => spot.id), definition.circuit.interaction]);
   for (const key of keys(lang => definition.ui[lang]?.mismatches)) {
