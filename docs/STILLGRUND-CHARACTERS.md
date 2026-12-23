@@ -6,6 +6,8 @@ Companion to [the story and puzzle flow](STILLGRUND-STORY-FLOW.md) and [Issue #1
 
 Existing characterization and speaker IDs are grounded in the earlier story discussions and the playable [mission manifest](../public/missions/small-misunderstanding/mission.json), [dialogue](../public/missions/small-misunderstanding/text/) and P5.2 reference at `50b7f49`. Older dialogue is evidence of voice and comedic rhythm, **not** of the revised plot: the old Hush/first-contact claims, five-piece lens and old ending must not be reintroduced. The existing ship name, Geflecht, age, companion, hobbies and sentient nature stay. New names and examples are working proposals unless already agreed in the story.
 
+**Since 2026-12-23** Act I ends with a musical reply and no mystery. Where these cards mention A6, the reply in words now belongs to the start of Act II; see the [parked transition](STILLGRUND-ACT-II-TRANSITION.md). In Act I the ship can name the cause of its stage fright.
+
 ## How to use the cards
 
 - **Write German only during the creative script phase.** Distinguish the voices through sentence rhythm, idiom, interests, attention and reactions; do not make all speakers dry or terse. Longer, ordinary exchanges are welcome. Reserve a very short line for a punchline, a vulnerable interruption or the cryptic A6 greeting. Translate intent naturally into EN later; both languages are required for playable content.

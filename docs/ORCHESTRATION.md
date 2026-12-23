@@ -1,7 +1,8 @@
 # Coordinating Glimmer work
 
 Read this guide when leading a phase or handing one over. Keep live assignments and
-decisions in the parent GitHub issue. [P1 starts at #1](https://github.com/mcguenther/Glimmer/issues/1).
+decisions in the parent GitHub issue. The milestones [Act I playable](https://github.com/mcguenther/Glimmer/milestone/1)
+and [Act I released](https://github.com/mcguenther/Glimmer/milestone/2) set the order of work; their descriptions and tickets are the plan.
 
 ## Resume with minimal context
 
@@ -12,7 +13,7 @@ decisions in the parent GitHub issue. [P1 starts at #1](https://github.com/mcgue
    target pull requests at `dev`. Resume existing feature branches only after checking their
    history and relationship to `dev`. Do not use `main` or the legacy P1 branch as the base
    for new work.
-3. Take the next step from the open GitHub tickets. The [roadmap](ADVENTURE-ROADMAP.md) is historical.
+3. Take the next step from the open tickets of the current milestone. The [roadmap](ADVENTURE-ROADMAP.md) is historical.
    A phase identifies the next playable result. A pillar identifies which work it involves.
    For GitHub triage use one phase label such as `phase:p1` and any applicable
    `pillar:game`, `pillar:engine` and `pillar:workbench` labels. Reserve `agent-ready` for
