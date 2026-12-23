@@ -1,7 +1,7 @@
 {
   "site.name": "Glimmer",
   "site.tagline": "Gemütliche Wimmelbild-Missionen im Browser",
-  "site.description": "Glimmer ist eine Sammlung gemütlicher Wimmelbild-Missionen: handgemalte Szenen, eine vollständig vertonte Geschichte, keine Werbung. Läuft im Browser auf Computer und Tablet.",
+  "site.description": "Glimmer ist eine Sammlung gemütlicher Wimmelbild-Missionen: handgemalte Szenen, eine Geschichte zum Miterleben, keine Werbung. Läuft im Browser auf Computer und Tablet.",
   "nav.howto": "So wird gespielt",
   "nav.collection": "Sammlung",
   "nav.language": "Sprache",
@@ -12,7 +12,7 @@
   "home.collection": "Die Sammlung",
   "home.playable": "{n} von {total} spielbar",
   "home.hero": "Wimmelbild-Spiele für deinen Browser",
-  "home.heroText": "Glimmer ist eine Sammlung gemütlicher Wimmelbild-Missionen: Finde Verstecktes in handgemalten Räumen und erlebe eine vertonte Geschichte, ohne Zeitdruck und ohne Werbung.",
+  "home.heroText": "Glimmer ist eine Sammlung gemütlicher Wimmelbild-Missionen: Finde Verstecktes in handgemalten Räumen und folge der Geschichte, ohne Zeitdruck und ohne Werbung.",
   "home.more": "Weitere Missionen",
   "home.welcomeBack": "Willkommen zurück",
   "home.foundOf": "{n} von {total} Dingen gefunden",
@@ -28,13 +28,13 @@
   "howto.title": "So wird gespielt",
   "howto.lead": "Finde, was versteckt ist. Lass dir Zeit: Es gibt keine Uhr und keine Strafe.",
   "howto.find.title": "Gegenstände finden",
-  "howto.find.text": "In jedem Raum sind zehn bis zwölf Gegenstände versteckt. Ihre Namen stehen in der Liste neben oder unter dem Bild. Klicke oder tippe im Bild auf einen Gegenstand, um ihn einzusammeln.",
+  "howto.find.text": "Die Namen der gesuchten Dinge stehen unter dem Bild. Klicke oder tippe im Bild auf ein Ding, um es einzusammeln. Mit jedem Fund kann ein neuer Name auf die Liste kommen.",
   "howto.hint.title": "Die Hilfe fragen",
-  "howto.hint.text": "Du kommst nicht weiter? Jede Mission hat eine Hilfe. Der erste Hinweis zeigt einen großen Bereich, der zweite einen kleineren, der dritte zeigt genau auf den Gegenstand. Danach lädt die Hilfe ein paar Sekunden auf.",
+  "howto.hint.text": "Du kommst nicht weiter? Frag Pip. Beim Suchen zeigt Pip dir eins der Dinge. Sonst bekommst du einen Tipp, was als Nächstes zu tun ist, und auf Wunsch die Lösung.",
   "howto.inventory.title": "Mitgenommenes benutzen",
-  "howto.inventory.text": "Manche Gegenstände bleiben in deinem Inventar. Du brauchst sie in einem späteren Raum: Wähle den Gegenstand aus und klicke dann dorthin, wo er hingehört.",
+  "howto.inventory.text": "Manche Dinge kommen in deinen Koffer. Nimm eins heraus und klicke dorthin, wo es hingehört. Du kannst auch zwei Dinge kombinieren oder sie den Figuren zeigen, die du triffst.",
   "howto.story.title": "Der Geschichte folgen",
-  "howto.story.text": "Zwischen den Räumen erzählt jede Mission eine Geschichte, vertont auf Deutsch und Englisch, mit Untertiteln. Minispiele lassen sich nach kurzer Zeit überspringen.",
+  "howto.story.text": "Du entscheidest, wohin du zuerst gehst und mit wem du sprichst. Alles Gesagte kannst du mitlesen, einige Zeilen sind auf Deutsch und Englisch vertont. Wenn du an einem Rätsel hängst, kannst du es lösen lassen.",
   "howto.save.title": "Dein Spielstand",
   "howto.save.text": "Der Fortschritt wird nur in diesem Browser gespeichert. Kein Konto, kein Tracking.",
   "play.loading": "Die Mission wird geladen …",
@@ -107,5 +107,6 @@
   "game.restartMissionYes": "Ja, neu beginnen",
   "game.cancel": "Abbrechen",
   "game.room.replay": "Nochmal spielen",
-  "game.room.restart": "Raum neu starten"
+  "game.room.restart": "Raum neu starten",
+  "adventure.retold": "Diese Mission erzählt jetzt eine neue Geschichte und beginnt deshalb von vorn. Deine früheren Funde bleiben in deiner Sammlung."
 }

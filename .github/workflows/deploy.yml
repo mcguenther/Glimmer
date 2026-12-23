@@ -35,11 +35,13 @@ jobs:
       - run: npm run test:e2e:game
       - uses: actions/configure-pages@v5
         id: pages
-      # The tests ran against a build at "/". The published build gets the address of this repository's page.
-      - run: npm run build
+      # The tests ran against a build at "/" with the test pages. The published build has none of them and
+      # gets the address of this repository's page.
+      - run: npm run build:site
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - run: test ! -e dist/linear
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

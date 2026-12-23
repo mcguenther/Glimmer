@@ -15,7 +15,7 @@ export const cabinet = readRoom('cabinet');
 export const coreTargets = ['prototype-wing', 'folded-map', 'origami-star', 'toy-rocket',
   'polishing-cloth', 'beach-pebble', 'childs-drawing', 'old-name-plate'];
 export const consoleBox = core.interactions.find((spot) => spot.id === 'song-console').bbox;
-/** The catalogue text of a line. New English lines are placeholders until the texts are final. */
+/** The catalogue text of a line. */
 export const spoken = (id, lang = 'en') => fixture.dialogue.lines[id].text[lang];
 export const { story } = fixture.dialogue.refs;
 export const light = (page) => page.locator('.glimmer-light');

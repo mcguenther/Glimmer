@@ -97,7 +97,7 @@ test('no cut-off text on the mission map', async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/de/');
     await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ version: 1, missionId: 'small-misunderstanding', room: 2, found: { cabinet: ['quill'] }, inventory: [], consumed: [], shards: [], seenScenes: ['intro'], used: {}, minigames: [] })), 'glimmer:save:small-misunderstanding');
-    await page.goto('/spielen/eigentlich-nur-ein-kleines-missverstaendnis/');
+    await page.goto('/linear/de/');
     await page.getByRole('button', { name: 'Weiterspielen' }).first().waitFor();
     expect(await clippedTexts(page, '.glimmer-stage')).toEqual([]);
   }

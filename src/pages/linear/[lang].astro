@@ -1,0 +1,12 @@
+---
+/**
+ * Test builds only: the room-by-room game with the pack of the first mission, for the tests of that engine.
+ * `npm run build:site`, which makes the published site, leaves it out.
+ */
+import PlayView from '../../views/PlayView.astro';
+import { LANGS } from '../../i18n/routes.js';
+export function getStaticPaths() {
+  return import.meta.env.MODE === 'site' ? [] : LANGS.map((lang) => ({ params: { lang } }));
+}
+---
+<PlayView lang={Astro.params.lang} id="small-misunderstanding" />

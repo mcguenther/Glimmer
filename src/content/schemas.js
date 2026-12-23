@@ -47,6 +47,8 @@ export const Mission = z.object({
   order: z.number().int().min(1),
   /** draft: in the works, not listed as playable; playable: complete and checked strictly. */
   status: z.enum(['draft', 'playable']),
+  /** rooms: one room after the other (Game.vue); adventure: free travel (tools/playtest-p1). */
+  play: z.enum(['rooms', 'adventure']).default('rooms'),
   title: Localized,
   tagline: Localized,
   description: Localized,

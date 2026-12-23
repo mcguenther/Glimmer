@@ -1,7 +1,7 @@
 <template>
   <!-- The painted bloom glows. Until it has been watered it stands in its bush without light. -->
   <div class="garden-light pointer-events-none absolute inset-0">
-    <img src="./garden/unlit.webp" alt="" class="unlit" :class="{ lit }" :style="view.boxStyle(box)" draggable="false" />
+    <img src="./garden/unlit.webp?url" alt="" class="unlit" :class="{ lit }" :style="view.boxStyle(box)" draggable="false" />
     <button v-if="!lit" type="button" class="scene-inspect plant" :style="view.boxStyle(spot.bbox)" :aria-label="view.sessionText.lookPot"
       @click.stop="view.interact(spot)"></button>
   </div>

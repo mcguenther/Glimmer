@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
+import { adventureModule } from './adventurePlugin.js';
 import { loadFixture } from './loadFixture.js';
 import { planPassages } from './passages.js';
 import { passageVersion } from './passageVersion.js';
@@ -13,10 +14,7 @@ import { readDialogueJson } from './readDialogueJson.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../..', import.meta.url));
-// Forward slashes: a Windows path is otherwise read as string escapes in the generated import.
-const repoUrl = repo.replaceAll('\\', '/');
 const tracePath = fileURLToPath(new URL('./validatedPlaythrough.json', import.meta.url));
-const moduleId = 'virtual:glimmer-playtest';
 const type = {
   '.json': 'application/json',
   '.mp3': 'audio/mpeg',
@@ -37,18 +35,8 @@ async function playtest() {
   const trace = readDialogueJson(tracePath);
   const passages = { version: passageVersion(fixture, trace), events: trace.events, plans: planPassages(fixture, trace).plans };
 
-  return {
+  return [adventureModule({ fixture, passages, revision }), {
     name: 'glimmer-playtest',
-    resolveId(id) { return id === moduleId ? '\0' + moduleId : null; },
-    load(id) {
-      if (id === '\0' + moduleId) {
-        return `import { freezeDialogue } from '/@fs/${repoUrl}src/engine/dialogue.js';
-          export const fixture = ${JSON.stringify(fixture)};
-          freezeDialogue(fixture.dialogue);
-          export const passages = ${JSON.stringify(passages)};
-          export const revision = ${JSON.stringify(revision)};`;
-      }
-    },
     configureServer(server) {
       server.watcher.add([...sources]);
       server.watcher.on('change', (path) => {
@@ -67,7 +55,7 @@ async function playtest() {
         this.emitFile({ type: 'asset', fileName, source: readFileSync(path) });
       }
     },
-  };
+  }];
 }
 
 export default defineConfig(async () => ({

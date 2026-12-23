@@ -5,10 +5,11 @@
     <div class="grid gap-3 p-5 sm:pl-0">
       <p class="text-xs font-bold uppercase tracking-[.14em] text-accent">{{ ui('home.welcomeBack') }}</p>
       <h2 class="font-display text-2xl leading-tight">{{ entry.title }}</h2>
-      <div class="flex gap-1.5" aria-hidden="true">
+      <div v-if="!entry.adventure" class="flex gap-1.5" aria-hidden="true">
         <svg v-for="i in entry.rooms" :key="i" class="spark h-5 w-5" :class="i <= entry.done + 1 ? 'text-accent' : 'text-line'"><use href="#spark" /></svg>
       </div>
-      <p class="text-sm text-muted">
+      <p v-if="entry.adventure" class="text-sm text-muted">{{ ui('home.findsCount', { n: entry.found }) }}</p>
+      <p v-else class="text-sm text-muted">
         {{ ui('mission.room', { n: Math.min(entry.done + 1, entry.rooms), total: entry.rooms }) }}
         · {{ ui('home.foundOf', { n: entry.found, total: entry.items }) }}
       </p>
@@ -20,7 +21,7 @@
 </template>
 
 <script>
-import { loadSave } from '../engine/save.js';
+import { missionProgress } from '../engine/missionProgress.js';
 import { t, withBase } from '../i18n/index.js';
 
 /**
@@ -32,18 +33,17 @@ import { t, withBase } from '../i18n/index.js';
 export default {
   name: 'ContinuePlaying',
   props: {
-    /** [{ id, title, rooms, items, href }] in collection order. */
+    /** [{ id, title, play, rooms, items, href }] in collection order. */
     missions: { type: Array, required: true },
     lang: { type: String, required: true },
   },
   data() {
     let entry = null;
     for (const m of this.missions) {
-      let save;
-      try { save = loadSave(window.localStorage, m.id); } catch { continue; }
-      const found = Object.values(save.found).reduce((n, ids) => n + ids.length, 0);
-      const started = save.room > 0 || found > 0 || save.seenScenes.length > 0;
-      if (started && save.room < m.rooms) { entry = { ...m, done: save.room, found }; break; }
+      let progress;
+      try { progress = missionProgress(window.localStorage, m); } catch { continue; }
+      const found = Object.values(progress.found).reduce((n, ids) => n + ids.length, 0);
+      if (progress.started && !progress.finished) { entry = { ...m, adventure: m.play === 'adventure', done: progress.done, found }; break; }
     }
     return { entry };
   },

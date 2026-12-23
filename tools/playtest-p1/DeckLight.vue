@@ -1,9 +1,9 @@
 <template>
   <!-- Light over the shipped scene. The wrapper must not form a stacking context, or the layers could not blend with the picture. -->
   <div class="deck-light pointer-events-none absolute inset-0" :class="{ lit }">
-    <img src="./deck/lamp-off.webp" alt="" class="shade" draggable="false" />
-    <img src="./deck/lit.webp" :alt="lit ? view.game.itemName(spot.needs) : ''" class="lantern" :style="view.boxStyle(boxes.lit)" draggable="false" />
-    <img src="./deck/prism-gone.webp" alt="" class="prism-gone" :class="{ on: lit && view.isFound(spot.unlocks) }"
+    <img src="./deck/lamp-off.webp?url" alt="" class="shade" draggable="false" />
+    <img src="./deck/lit.webp?url" :alt="lit ? view.game.itemName(spot.needs) : ''" class="lantern" :style="view.boxStyle(boxes.lit)" draggable="false" />
+    <img src="./deck/prism-gone.webp?url" alt="" class="prism-gone" :class="{ on: lit && view.isFound(spot.unlocks) }"
       :style="view.boxStyle(boxes.prismGone)" draggable="false" />
     <!-- The ship keeps the rear windows shut until its greeting. Telescopes in front of them stay visible. -->
     <svg class="shutters" :class="{ open }" viewBox="0 0 1376 768" preserveAspectRatio="none" aria-hidden="true">
@@ -12,7 +12,7 @@
         <g :clip-path="`url(#${uid}${i})`"><g class="blind"><path v-for="(slat, n) in pane.slats" :key="n" :d="slat" :fill="n % 2 ? '#3b3038' : '#473a40'" /></g></g>
       </template>
     </svg>
-    <img src="./deck/dark.webp" alt="" class="shade darkness" :style="torch && { maskImage: hole, WebkitMaskImage: hole }" draggable="false" />
+    <img src="./deck/dark.webp?url" alt="" class="shade darkness" :style="torch && { maskImage: hole, WebkitMaskImage: hole }" draggable="false" />
     <template v-if="!lit">
       <!-- Overlay at most doubles the light and never burns out, so two of them add up. -->
       <template v-if="torch"><div v-for="n in 2" :key="n" class="torch" :style="{ backgroundImage: glow }" aria-hidden="true"></div></template>
@@ -26,8 +26,8 @@
 
 <script>
 import { useId } from 'vue';
-import lampOff from './deck/lamp-off.webp';
-import darkness from './deck/dark.webp';
+import lampOff from './deck/lamp-off.webp?url';
+import darkness from './deck/dark.webp?url';
 
 // Pixels of the original scene. The layers and their boxes come from tools/images/light_layers.mjs.
 const boxes = { lit: [1769.6, 0, 2751, 1535], prismGone: [2128.8, 890.1, 2270.5, 1028.5] };

@@ -38,14 +38,14 @@
     "stillgrund.opening.pip-cell-ask": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Would you hand it to me, please? If you’re looking for me: I’m waiting down here on the left.",
         "de": "Gibst du sie mir bitte? Falls du mich suchst: Ich warte hier unten links auf dich."
       }
     },
     "stillgrund.opening.pip-cell-how": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Just open the case, pick the power cell and give it to me.",
         "de": "Öffne einfach den Koffer, wähl die Batteriezelle aus und gib sie mir."
       }
     },

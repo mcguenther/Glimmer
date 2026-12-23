@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro';
 import fs from 'node:fs';
+import { publishedAdventure } from './tools/playtest-p1/adventurePlugin.js';
 import { LANGS, localizedPath, routeOf, registerMissions } from './src/i18n/routes.js';
 
 // The config runs outside Vite: register the mission slugs for the sitemap by reading the manifests.
@@ -28,7 +29,7 @@ export default defineConfig({
     // German pages have German slugs (src/i18n/routes.js), so the alternates come from the route map.
     // Game pages are noindex and stay out of the sitemap.
     sitemap({
-      filter: (url) => !/^\/(play|spielen)\//.test(routePath(url)),
+      filter: (url) => !/^\/(play|spielen|linear)\//.test(routePath(url)),
       serialize(item) {
         const { key } = routeOf(routePath(item.url));
         return { ...item, links: LANGS.map((lang) => ({ lang, url: new URL(ROOT + localizedPath(lang, key), SITE).href })) };
@@ -71,5 +72,5 @@ export default defineConfig({
       },
     }),
   ],
-  vite: { plugins: [tailwindcss()] },
+  vite: { plugins: [tailwindcss(), publishedAdventure()] },
 });

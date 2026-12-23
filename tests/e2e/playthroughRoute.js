@@ -223,8 +223,11 @@ export class BrokenPlaythroughStep extends Error {
   }
 }
 
-/** Drive a single fresh browser run. Return events only after the complete route succeeds. */
-export async function runPlaythrough(page, route = playthroughRoute, lang = 'en') {
+/**
+ * Drive a single fresh browser run. Return events only after the complete route succeeds. `launch` starts it
+ * from the published page, which records no events: there every step only has to work on screen.
+ */
+export async function runPlaythrough(page, route = playthroughRoute, lang = 'en', launch = null) {
   const { ui, texts, dialogue, tuning } = fixture;
   const text = texts[lang];
   const labels = ui[lang];
@@ -243,9 +246,12 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
 
   const handlers = {
     async start() {
-      await page.locator('#playtest-language').selectOption(lang);
-      await button(labels.start).click();
-      await page.getByRole('dialog').getByRole('button', { name: labels.start, exact: true }).click();
+      if (launch) await launch();
+      else {
+        await page.locator('#playtest-language').selectOption(lang);
+        await button(labels.start).click();
+        await page.getByRole('dialog').getByRole('button', { name: labels.start, exact: true }).click();
+      }
       await expect(page.locator('.vestibule')).toBeVisible();
       await page.locator('.switches button').first().click();
       await page.getByRole('checkbox').first().check();
@@ -365,9 +371,9 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
   for (const [index, action] of route.entries()) {
     try {
       // The console opens by itself with the last click of the story beat before it.
-      const before = action.action === 'open-tuning' ? 0 : (await readPlaythroughEvents(page)).length;
+      const before = launch || action.action === 'open-tuning' ? 0 : (await readPlaythroughEvents(page)).length;
       await handlers[action.action](action);
-      if (!['arrival-line', 'story', 'step-back'].includes(action.action)) {
+      if (!launch && !['arrival-line', 'story', 'step-back'].includes(action.action)) {
         const events = (await readPlaythroughEvents(page)).slice(before);
         const accepted = events.some(event => event.type === 'cue' && event.action === action.action &&
           (action.room === undefined || event.room === action.room) &&
@@ -379,6 +385,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       throw new BrokenPlaythroughStep(index, action, error);
     }
   }
+  if (launch) return null;
   const events = await readPlaythroughEvents(page);
   if (events.at(-1)?.lineId !== lastLine) {
     throw new BrokenPlaythroughStep(route.length, playthroughRoute.at(-1), new Error('The route ended before the farewell.'));

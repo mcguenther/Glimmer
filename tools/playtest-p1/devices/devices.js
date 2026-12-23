@@ -1,7 +1,7 @@
-import consoleCover from './console-cover.webp';
-import consoleFork from './console-fork.webp';
-import transmitterLens from './transmitter-lens.webp';
-import transmitterOpen from './transmitter-open.webp';
+import consoleCover from './console-cover.webp?url';
+import consoleFork from './console-fork.webp?url';
+import transmitterLens from './transmitter-lens.webp?url';
+import transmitterOpen from './transmitter-open.webp?url';
 
 /**
  * Painted states of the devices, by interaction spot (assets-src/stillgrund/devices/devices.md). `closed` lies over the

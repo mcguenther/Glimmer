@@ -2,7 +2,10 @@
 
 Spoilers. An entry point only: **if anything differs, the data files win**.
 
-## A. Shipped mission: Merely A Small Misunderstanding
+## A. The first version of Merely A Small Misunderstanding
+
+Replaced on the site by Act I (B). It stays in the mission folder because Act I uses its rooms and some recordings,
+and the tests of the room-by-room game play it.
 
 Data: [mission.json](../public/missions/small-misunderstanding/mission.json),
 [rooms](../public/missions/small-misunderstanding/rooms/), [text](../public/missions/small-misunderstanding/text/).
@@ -35,7 +38,7 @@ it): someone with a moustache, the goat, the cleaning swarm, the player (crossed
 The other `*.clue-*` lines, `shard.*` and `*.minigame-*` exist in the text and audio, but the shipped game never
 plays them.
 
-## B. Stillgrund adventure (in development)
+## B. Stillgrund adventure (Act I is the published game)
 
 Sources, newest first: [Act I revision](STILLGRUND-ACT-I-REVISION.md#3-revised-quest-beats) (wins for Act I),
 [German script](stillgrund-script/act-i.de.json), [story flow](STILLGRUND-STORY-FLOW.md#4-beat-by-beat-playable-story),
@@ -43,7 +46,7 @@ Sources, newest first: [Act I revision](STILLGRUND-ACT-I-REVISION.md#3-revised-q
 [reactions to shown and combined items](ITEM-REACTIONS.md).
 Preview: [tools/playtest-p1](../tools/playtest-p1/fixture.json), `npm run dev:p1`.
 
-**Act I comes first and stands alone** (owner decision 2026-12-23). It will replace mission A. Acts II and III are postponed,
+**Act I comes first and stands alone** (owner decision 2026-12-23). It replaces mission A. Acts II and III are postponed,
 and Act I does not hint at them. The earlier cliffhanger is kept in the [parked transition](STILLGRUND-ACT-II-TRANSITION.md).
 
 **Plot of Act I.** The ship wants to answer a musical signal from the planet Stillgrund. The visitor repairs its sound
@@ -95,4 +98,3 @@ sealed diary; the ship reads it by choice and reconnects.
   together. German, chosen by the owner for now: "Dann nehmen wir die. Die Linse ist fertig, sie braucht nur noch
   einen Ton. Meinen Grundton. Ich hatte ihn ganz nah am Herzen. Im wörtlichen Sinn." English proposal: "Then it will
   do. The lens is finished, it only needs a note. My keynote. I kept it close to my heart. Quite literally."
-- `mission.json` calls the ship "she"; the character cards use "it".

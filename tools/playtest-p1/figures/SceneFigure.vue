@@ -97,20 +97,20 @@
 
 <script>
 import { useId } from 'vue';
-import horn from './horn.webp';
-import pipBody from './pip-body.webp';
-import pipRotorLeft from './pip-rotor-left.webp';
-import pipRotorRight from './pip-rotor-right.webp';
-import rankeArmLeft from './ranke-arm-left.webp';
-import rankeArmRight from './ranke-arm-right.webp';
-import rankeBody from './ranke-body.webp';
-import rankeHead from './ranke-head.webp';
-import registerArmLeft from './register-arm-left.webp';
-import registerArmRight from './register-arm-right.webp';
-import registerBody from './register-body.webp';
-import registerHead from './register-head.webp';
-import registerRodLower from './register-rod-lower.webp';
-import registerRodUpper from './register-rod-upper.webp';
+import horn from './horn.webp?url';
+import pipBody from './pip-body.webp?url';
+import pipRotorLeft from './pip-rotor-left.webp?url';
+import pipRotorRight from './pip-rotor-right.webp?url';
+import rankeArmLeft from './ranke-arm-left.webp?url';
+import rankeArmRight from './ranke-arm-right.webp?url';
+import rankeBody from './ranke-body.webp?url';
+import rankeHead from './ranke-head.webp?url';
+import registerArmLeft from './register-arm-left.webp?url';
+import registerArmRight from './register-arm-right.webp?url';
+import registerBody from './register-body.webp?url';
+import registerHead from './register-head.webp?url';
+import registerRodLower from './register-rod-lower.webp?url';
+import registerRodUpper from './register-rod-upper.webp?url';
 
 const art = { horn, pipBody, pipRotorLeft, pipRotorRight, rankeArmLeft, rankeArmRight, rankeBody, rankeHead, registerArmLeft, registerArmRight, registerBody, registerHead, registerRodLower, registerRodUpper };
 const tall = { width: 1024, height: 1536 };

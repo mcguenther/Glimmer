@@ -49,7 +49,7 @@ const RULES = [
   [/^tests\/(engine|content)\//, []],
   [/^tools\/(audio|check|images|lib|text)\//, []],
   [/^(tools\/script-reader\/|tests\/readerCheckout\.js$)/, ['reader']],
-  // The script reader shows the preview's dialogue.
+  // The site plays the preview's story, and the script reader shows its dialogue.
   [/^tools\/playtest-p1\//, ['preview', 'reader']],
   [/^(src\/(engine|i18n)|public\/missions)\//, ALL],
   [/^(src|public)\//, ['game', 'preview']],

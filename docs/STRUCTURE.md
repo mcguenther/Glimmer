@@ -17,7 +17,7 @@ Every page is static HTML; only the game and the progress widgets run in the bro
 | `docs/images/` | Pictures shown in the README |
 | `assets-src/missions/<mission-id>/` | Generation sources, not shipped |
 | `tools/images/`, `audio/`, `check/`, `lib/` | Offline asset pipeline (Python) |
-| `tools/playtest-p1/` | Isolated adventure preview (`npm run dev:p1`), never part of the site build |
+| `tools/playtest-p1/` | Act I. The site plays it through `Adventure.vue` and `adventurePlugin.js`; the preview (`npm run dev:p1`) adds test entries, which `releasedStory()` leaves out of the site |
 | `tools/script-reader/` | Dialogue reader and editor, with entries into the adventure preview (`npm run dev:reader` starts both) |
 | `tests/e2e/` | Playwright browser tests |
 | `docs/` | Design, requirements, story drafts; `archive/` is history, not guidance |
@@ -80,10 +80,22 @@ which scene, who joins as a guest, and where the camera goes; originals are in `
 | `/how-to-play/` | `/so-wird-gespielt/` | How to play |
 | `/missions/<slug>/` | `/missionen/<slug>/` | Mission page |
 | `/play/<slug>/` | `/spielen/<slug>/` | The game (noindex, not in the sitemap) |
+| `/linear/en/` | `/linear/de/` | Test builds only: the room-by-room game with the old story, for the tests of that engine |
 
 `<slug>` is set per language in `mission.json` and defaults to the id. A page's route key is its English
 path with the id; `src/i18n/routes.js` maps keys to paths. Only the English home redirects German visitors
 (stored choice `glimmer:lang`, else browser language) to `/de/`.
+
+## Two ways to play
+
+`play` in `mission.json` picks the game: `rooms` (default, `Game.vue`) or `adventure` (free travel). An adventure keeps
+its run under `glimmer:adventure:<mission-id>`; the old save under `glimmer:save:<mission-id>` stays untouched.
+Its saves carry `SAVE_REVISION` instead of a Git revision, so an update does not end a run. Raise it only
+when older runs can no longer be continued. The pages outside the game read progress through `src/engine/missionProgress.js`.
+
+Import pictures in the adventure with `?url`: without it Astro returns an object instead of an address.
+
+`npm run build` includes the test pages, `npm run build:site` makes the published site.
 
 ## What the checks enforce
 

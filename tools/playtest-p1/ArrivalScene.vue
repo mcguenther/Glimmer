@@ -43,9 +43,9 @@ import { flyToSlot } from '../../src/game/flyToSlot.js';
 import DoorShape from './DoorShape.vue';
 import { corridor, vestibule } from './arrival.js';
 import { hatch, parts, tools } from './arrival/places.js';
-import cell from './arrival/cell.webp';
-import hatchOpen from './arrival/hatch-open.webp';
-import painting from './arrival/room.webp';
+import cell from './arrival/cell.webp?url';
+import hatchOpen from './arrival/hatch-open.webp?url';
+import painting from './arrival/room.webp?url';
 
 const percent = style => ['left', 'top', 'width', 'height'].map(side => parseFloat(style[side]));
 

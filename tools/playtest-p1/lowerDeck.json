@@ -3,462 +3,462 @@
     "stillgrund.cabinet.ship-intro": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "My Cabinet of Curiosities. Four centuries of keepsakes. A few days ago, Register began to rearrange everything.",
         "de": "Mein Kuriositätenkabinett. Vier Jahrhunderte voller Andenken. Vor ein paar Tagen hat Register angefangen, alles neu zu sortieren."
       }
     },
     "stillgrund.cabinet.register-intro": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "By provenance instead of by size. So far I am very pleased with the result. Only now there are a few things I can no longer find.",
         "de": "Nach Herkunft statt nach Größe. Ich bin bisher sehr zufrieden mit dem Ergebnis. Nur finde ich jetzt ein paar Dinge nicht mehr wieder."
       }
     },
     "stillgrund.cabinet.pip-intro": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "We’ve had that happen today, too.",
         "de": "Das ist uns heute auch schon passiert."
       }
     },
     "stillgrund.cabinet.register-request": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Oh, you are here to help? Then we could go through my inventory list together right away.",
         "de": "Ach, du bist zum Helfen hier? Dann könnten wir gleich gemeinsam meine Bestandsliste durchgehen."
       }
     },
     "stillgrund.cabinet.register-questions": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Before we begin: do you have any questions?",
         "de": "Bevor wir anfangen: Hast du noch Fragen?"
       }
     },
     "stillgrund.cabinet.choice.fork": {
       "speaker": "visitor",
       "text": {
-        "en": "Placeholder",
+        "en": "I’m looking for a tuning fork.",
         "de": "Ich suche eine Stimmgabel."
       }
     },
     "stillgrund.cabinet.register-fork": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "There should be a silver tuning fork here somewhere. The ship gave it to me to catalogue. If we find it, you are welcome to take it with you.",
         "de": "Eine silberne Stimmgabel müsste hier irgendwo liegen. Das Schiff hat sie mir zum Katalogisieren gegeben. Wenn wir sie finden, kannst du sie gerne mitnehmen."
       }
     },
     "stillgrund.cabinet.choice.lift": {
       "speaker": "visitor",
       "text": {
-        "en": "Placeholder",
+        "en": "The lift isn’t working.",
         "de": "Der Aufzug funktioniert nicht."
       }
     },
     "stillgrund.cabinet.register-lift": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "The lift? That is really a matter for maintenance. But if you are looking for something in particular, I may be able to help.",
         "de": "Der Aufzug? Dafür ist eigentlich die Haustechnik zuständig. Aber wenn du etwas Bestimmtes suchst, kann ich dir vielleicht helfen."
       }
     },
     "stillgrund.cabinet.choice.curiosity": {
       "speaker": "visitor",
       "text": {
-        "en": "Placeholder",
+        "en": "Could I be added to the collection myself?",
         "de": "Kann ich mich selbst in die Sammlung aufnehmen lassen?"
       }
     },
     "stillgrund.cabinet.register-curiosity": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Certainly. Do you have an interesting provenance? Being at least three hundred years old would be an advantage.",
         "de": "Natürlich. Hast du denn eine interessante Herkunft? Mindestens dreihundert Jahre alt wäre von Vorteil."
       }
     },
     "stillgrund.cabinet.choice.search": {
       "speaker": "visitor",
       "text": {
-        "en": "Placeholder",
+        "en": "Show me your inventory list.",
         "de": "Zeig mir deine Bestandsliste."
       }
     },
     "stillgrund.cabinet.register-search": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Excellent. I have already prepared the list.",
         "de": "Ausgezeichnet. Ich habe die Liste schon vorbereitet."
       }
     },
     "stillgrund.cabinet.register-complete": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Wonderful, now the list is complete.",
         "de": "Wunderbar, jetzt ist die Liste vollständig."
       }
     },
     "stillgrund.cabinet.pip-fork-request": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "And there’s the tuning fork! We need it in the Core to tune the sound. May we take it with us?",
         "de": "Und da ist die Stimmgabel! Die brauchen wir im Kern, um den Klang einzustellen. Dürfen wir sie mitnehmen?"
       }
     },
     "stillgrund.cabinet.register-fork-loan": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Of course. It belongs in the Core anyway.",
         "de": "Natürlich, die gehört ohnehin in den Kern."
       }
     },
     "stillgrund.cabinet.pip-loans": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "And my monocle didn’t happen to turn up as well? I’ve looked everywhere for it.",
         "de": "Und mein Monokel war nicht zufällig auch dabei? Ich habe es schon überall gesucht."
       }
     },
     "stillgrund.cabinet.register-no-monocle": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "No. In all my sorting I have not come across a single monocle.",
         "de": "Nein. Beim Sortieren ist mir bisher kein einziges Monokel begegnet."
       }
     },
     "stillgrund.cabinet.pip-magnet-request": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Suspicious. Could we at least borrow the lodestone, then? A good investigator can never have too many tools.",
         "de": "Verdächtig. Könnten wir uns dann wenigstens den Magnetstein ausleihen? Ein guter Ermittler kann nie genug Werkzeug dabeihaben."
       }
     },
     "stillgrund.cabinet.register-loans": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Agreed. I shall record the tuning fork and the lodestone as on loan. Pip, please do not stick any homemade inventory numbers on them this time.",
         "de": "Einverstanden. Ich vermerke die Stimmgabel und den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebenen Inventarnummern darauf."
       }
     },
     "stillgrund.cabinet.register-magnet-loan": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Agreed. I shall record the lodestone as on loan. Pip, please do not stick a homemade inventory number on it this time.",
         "de": "Einverstanden. Ich vermerke den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebene Inventarnummer darauf."
       }
     },
     "stillgrund.cabinet.register-more": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Is there anything else I can help you with?",
         "de": "Kann ich dir noch mit etwas weiterhelfen?"
       }
     },
     "stillgrund.cabinet.choice.borrow-fork": {
       "speaker": "visitor",
       "text": {
-        "en": "Placeholder",
+        "en": "Could we borrow the tuning fork we found earlier?",
         "de": "Können wir uns die Stimmgabel ausleihen, die wir vorhin gefunden haben?"
       }
     },
     "stillgrund.cabinet.register-fork-found": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "The silver one? Of course, it belongs in the Core anyway. One moment, I have only just filed it.",
         "de": "Die silberne? Natürlich, die gehört ohnehin in den Kern. Einen Moment, ich habe sie gerade erst einsortiert."
       }
     },
     "stillgrund.cabinet.register-fork-lent": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "There, here you are. I shall record it as on loan.",
         "de": "So, hier bitte. Ich vermerke sie als ausgeliehen."
       }
     },
     "stillgrund.cabinet.register-return": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Everything in its proper place. Now I only need a category for objects whose purpose nobody knows.",
         "de": "Alles am richtigen Platz. Jetzt muss ich nur noch eine Rubrik für Gegenstände finden, deren Zweck niemand kennt."
       }
     },
     "stillgrund.cabinet.register-fork-shown": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "Yes, the silver tuning fork. It goes with the sound console in the Core. Hold it by the handle, please, or it will not ring as nicely.",
         "de": "Ja, die silberne Stimmgabel. Die gehört zur Klangkonsole im Kern. Bitte am Griff anfassen, sonst klingt sie nicht so schön."
       }
     },
     "stillgrund.cabinet.register-magnet-shown": {
       "speaker": "register",
       "text": {
-        "en": "Placeholder",
+        "en": "A lodestone. It clings to iron remarkably well. For a while I kept it stuck to the shelf to save space.",
         "de": "Ein Magnetstein. Hält erstaunlich gut an Eisen. Eine Zeit lang hatte ich ihn aus Platzgründen am Regal befestigt."
       }
     },
     "stillgrund.cabinet.pip-fork-shown": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "We can use that to tune the sound in the Core. There’s a tiny engraving on the handle. I bet I could read it with my monocle.",
         "de": "Damit können wir den Klang im Kern einstellen. Am Griff ist eine ganz kleine Gravur. Mit meinem Monokel könnte ich sie bestimmt lesen."
       }
     },
     "stillgrund.cabinet.pip-magnet-shown": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "A stone that sticks to iron all by itself. I wouldn’t mind a talent like that.",
         "de": "Ein Stein, der von ganz allein an Eisen hängen bleibt. So ein Talent hätte ich auch gern."
       }
     },
     "stillgrund.lift.ship-locked": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "The lift is still set to maintenance. It can only be switched back with the little key that is normally in the control panel.",
         "de": "Der Aufzug steht noch auf Wartung. Umschalten lässt er sich nur mit dem kleinen Schlüssel, der normalerweise im Bedienfeld steckt."
       }
     },
     "stillgrund.lift.pip-missing-key": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "That’s awkward. I can see it lying down there behind the grille. It must have slipped through the gap.",
         "de": "Das ist ungünstig. Ich sehe ihn da unten hinter dem Gitter liegen. Er ist wohl durch den Spalt gerutscht."
       }
     },
     "stillgrund.lift.inspect-grille": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "There it is. Made of metal, and too far away for my gripper.",
         "de": "Da ist er. Aus Metall, und zu weit weg für meine Greifzange."
       }
     },
     "stillgrund.lift.hint-one": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "We need something that can pull the key out through the grille.",
         "de": "Wir brauchen etwas, mit dem wir den Schlüssel durch das Gitter ziehen können."
       }
     },
     "stillgrund.lift.hint-two": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Maybe something that attracts metal? Register collects all sorts of things in the Cabinet.",
         "de": "Vielleicht etwas, das Metall anzieht? Im Kabinett sammelt Register wirklich alles Mögliche."
       }
     },
     "stillgrund.lift.hint-three": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Try holding the lodestone from the case up to the grille.",
         "de": "Versuch mal, den Magnetstein aus dem Koffer an das Gitter zu halten."
       }
     },
     "stillgrund.lift.hint-three-no-magnet": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Register should have a lodestone in the collection. Let’s have a look in the Cabinet.",
         "de": "Register müsste einen Magnetstein in der Sammlung haben. Lass uns mal im Kabinett nachsehen."
       }
     },
     "stillgrund.lift.pip-key-retrieved": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Here it comes! As if it had only been waiting for someone to ask.",
         "de": "Da kommt er! Als hätte er nur darauf gewartet, dass mal jemand fragt."
       }
     },
     "stillgrund.lift.ship-unlocked": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "Thank you. The upper deck can be reached again.",
         "de": "Danke. Das Oberdeck ist wieder erreichbar."
       }
     },
     "stillgrund.lift.pip-unlocked": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "That leaves us three more rooms to investigate. Or we see to the sound first. It’s up to you.",
         "de": "Dann hätten wir noch drei Räume zu untersuchen. Oder wir kümmern uns erst einmal um den Klang. Ganz wie du möchtest."
       }
     },
     "stillgrund.lift.pip-unlocked-sound-ready": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "That leaves us three more rooms to investigate. We’ve already sorted out the sound.",
         "de": "Dann hätten wir noch drei Räume zu untersuchen. Den Klang haben wir ja schon."
       }
     },
     "stillgrund.lift.wrong-item": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "I’m afraid I can’t reach the key with that.",
         "de": "Damit komme ich leider nicht an den Schlüssel heran."
       }
     },
     "stillgrund.lift.wrong-panel": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "Only the service key fits that lock.",
         "de": "In das Schloss passt nur der Wartungsschlüssel."
       }
     },
     "stillgrund.lift.pip-magnet-shown-after-inspection": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "A magnet! Maybe we could use it to pull out the key behind the grille.",
         "de": "Ein Magnet! Damit könnten wir vielleicht den Schlüssel hinter dem Gitter herausziehen."
       }
     },
     "stillgrund.core.ship-welcome": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "This is the Core. My heart, so to speak. It has become a little crowded over the years, as you can see.",
         "de": "Das ist der Kern. Sozusagen mein Herz. Ein bisschen voll geworden im Lauf der Jahre, wie du siehst."
       }
     },
     "stillgrund.core.pip-hum": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Tell me, Ship, are you humming to yourself? You sound different somehow.",
         "de": "Sag mal, Schiff, summst du da vor dich hin? Du klingst irgendwie anders als sonst."
       }
     },
     "stillgrund.core.ship-hum": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "I am practising. It usually sounds better. I would like to get the sound right first, before we send the greeting.",
         "de": "Ich übe. Normalerweise klingt es besser. Ich würde gerne erst einmal den Klang richtig einstellen, bevor wir den Gruß senden."
       }
     },
     "stillgrund.core.pip-cover": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Then we need to get to the sound console first. There are still a few things lying on the cover and around it. Will you help me clear them away?",
         "de": "Dann müssen wir erst mal an die Klangkonsole herankommen. Da liegen noch ein paar Sachen auf der Schutzklappe und drumherum. Hilfst du mir, sie wegzuräumen?"
       }
     },
     "stillgrund.core.ship-cleared": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "Ah, wonderful. Now the cover will open.",
         "de": "Ah, wunderbar. Jetzt lässt sich die Klappe öffnen."
       }
     },
     "stillgrund.core.ship-need-fork": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "The console needs a reference note. My silver tuning fork is in the Cabinet of Curiosities. Register wanted to catalogue it.",
         "de": "Die Konsole braucht einen Referenzton. Meine silberne Stimmgabel liegt im Kuriositätenkabinett. Register wollte sie katalogisieren."
       }
     },
     "stillgrund.core.ship-have-fork": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "The console needs a reference note. You already have the right tuning fork with you. It goes into the little holder here.",
         "de": "Die Konsole braucht einen Referenzton. Du hast die passende Stimmgabel ja schon dabei. Sie kommt in die kleine Halterung hier."
       }
     },
     "stillgrund.core.ship-fork-installed": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "There it is, the right note. Can you adjust the settings so that my sound wave matches it as closely as possible?",
         "de": "Da ist er, der richtige Ton. Kannst du die Einstellungen so verändern, dass meine Klangkurve möglichst gut dazu passt?"
       }
     },
     "stillgrund.core.pip-tune-overview": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Pitch, warmth, volume. Three sliders, that should be doable.",
         "de": "Tonhöhe, Klangwärme, Lautstärke. Drei Regler, das sollte doch machbar sein."
       }
     },
     "stillgrund.core.ship-tuned": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "Much better. I think I like the way I sound now. All we need now is a working transmitter.",
         "de": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt brauchen wir nur noch einen funktionierenden Sender."
       }
     },
     "stillgrund.core.small-voice-tuned": {
       "speaker": "small-voice",
       "text": {
-        "en": "Placeholder",
+        "en": "Yes. It still wobbles a little. But it sounds lovely like this.",
         "de": "Ja. Es wackelt noch ein bisschen. Aber so klingt es schön."
       }
     },
     "stillgrund.core.pip-echo": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Register just reported that something over in the Cabinet rattled along. If you drop by again, we can take a look.",
         "de": "Register hat gerade gemeldet, dass drüben im Kabinett irgendetwas mitgescheppert hat. Wenn du noch mal vorbeikommst, können wir nachsehen."
       }
     },
     "stillgrund.core.pip-return": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Hear that? No more sour note. Only the little wobble is still there. I measured it twice, just to be sure.",
         "de": "Hörst du das? Kein schiefer Ton mehr. Nur das kleine Wackeln ist noch da. Ich habe extra zweimal nachgemessen."
       }
     },
     "stillgrund.core.wrong-fork-slot": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "I am afraid that does not fit the tuning fork’s holder.",
         "de": "Das passt leider nicht in die Halterung für die Stimmgabel."
       }
     },
     "stillgrund.core.choice.hum": {
       "speaker": "visitor",
       "text": {
-        "en": "Placeholder",
+        "en": "What’s that you’re humming?",
         "de": "Was summst du da?"
       }
     },
     "stillgrund.core.ship-song": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "Part of my greeting. I do not want to send merely my name. Sometimes music already says something about who you are.",
         "de": "Einen Teil meines Grußes. Ich möchte nicht einfach nur meinen Namen übermitteln. Musik sagt manchmal schon etwas darüber aus, wer man ist."
       }
     },
     "stillgrund.core.choice.water": {
       "speaker": "visitor",
       "text": {
-        "en": "Placeholder",
+        "en": "Have you tried a glass of water?",
         "de": "Hast du es schon mit einem Glas Wasser versucht?"
       }
     },
     "stillgrund.core.ship-water": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "I have three cooling circuits. I do not think a lack of fluids is the problem.",
         "de": "Ich habe drei Kühlkreisläufe. Ich glaube nicht, dass es an Flüssigkeitsmangel liegt."
       }
     },
     "stillgrund.core.choice.collection": {
       "speaker": "visitor",
       "text": {
-        "en": "Placeholder",
+        "en": "Are these all your keepsakes?",
         "de": "Sind das alles deine Andenken?"
       }
     },
     "stillgrund.core.ship-keepsakes": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "Yes. Most of them are not worth much, but I still know who gave them to me. Well, for some of them I would actually have to ask Register.",
         "de": "Ja. Die meisten haben keinen großen Wert, aber ich weiß noch, von wem ich sie bekommen habe. Na ja, bei einigen müsste ich tatsächlich Register fragen."
       }
     },
     "stillgrund.core.choice.leave": {
       "speaker": "visitor",
       "text": {
-        "en": "Placeholder",
+        "en": "I’ll get to work, then.",
         "de": "Dann mache ich mich mal an die Arbeit."
       }
     },
     "stillgrund.core.ship-continue": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "Thank you very much. I look forward to hearing how it sounds in the end.",
         "de": "Vielen Dank. Ich bin gespannt, wie es am Ende klingt."
       }
     },
@@ -542,21 +542,21 @@
     "stillgrund.cabinet.echo-ship": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "Oh, I have had that key for quite some time. Two hundred years ago, I welcomed a delegation with my song. I had accidentally turned the volume all the way up. Their windows cracked, but they were still laughing about it a week later. The next morning, I renamed myself.",
         "de": "Oh, den Schlüssel habe ich schon eine ganze Weile. Vor zweihundert Jahren habe ich eine Delegation mit meinem Lied begrüßt. Ich hatte die Lautstärke versehentlich ganz hoch eingestellt. Ihre Fenster bekamen Risse, aber sie haben noch die ganze Woche darüber gelacht. Am nächsten Morgen habe ich mich umbenannt."
       }
     },
     "stillgrund.cabinet.echo-pip": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Merely a small misunderstanding. Suddenly that makes a lot more sense.",
         "de": "Eigentlich nur ein kleines Missverständnis. Jetzt ergibt das plötzlich viel mehr Sinn."
       }
     },
     "stillgrund.cabinet.echo-ship-end": {
       "speaker": "ship",
       "text": {
-        "en": "Placeholder",
+        "en": "I am still fond of the name. I have just been a little more careful with the volume ever since.",
         "de": "Den Namen mag ich immer noch. Nur die Lautstärke stelle ich seitdem etwas vorsichtiger ein."
       }
     },
@@ -584,14 +584,14 @@
     "stillgrund.upper.pip-arrival": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "Here we are, the upper deck. The workshop is over there, that way is the Arboretum, and the Observation Deck is right next door. Take your pick!",
         "de": "So, das Oberdeck. Da drüben ist die Werkstatt, dort geht es ins Arboretum, und das Aussichtsdeck ist gleich nebenan. Such dir was aus!"
       }
     },
     "stillgrund.lift.pip-key-inspect": {
       "speaker": "pip",
       "text": {
-        "en": "Placeholder",
+        "en": "The little service key. It goes into the control panel by the lift.",
         "de": "Der kleine Wartungsschlüssel. Der gehört ins Bedienfeld am Aufzug."
       }
     }

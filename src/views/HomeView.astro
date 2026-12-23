@@ -19,7 +19,7 @@ const rooms = await getCollection('rooms');
 const itemCount = (m) => rooms.filter((r) => r.id.startsWith(`${m.id}/`)).reduce((n, r) => n + r.data.items.length, 0);
 const [featured, ...others] = missions;
 const continueData = missions.map((m) => ({
-  id: m.id, title: pick(m.title, lang), rooms: m.rooms.length, items: itemCount(m), href: localizedPath(lang, `/play/${m.id}/`),
+  id: m.id, title: pick(m.title, lang), play: m.play, rooms: m.rooms.length, items: itemCount(m), href: localizedPath(lang, `/play/${m.id}/`),
 }));
 ---
 <PageLayout lang={lang} path="/" hideLogo langRedirect={lang === 'en'}>
@@ -47,7 +47,7 @@ const continueData = missions.map((m) => ({
               <a class="hover:underline underline-offset-4" href={localizedPath(lang, `/missions/${featured.id}/`)}>{pick(featured.title, lang)}</a>
             </h3>
             <p class="text-muted">{pick(featured.tagline, lang)}</p>
-            <MissionProgress client:only="vue" missionId={featured.id} rooms={featured.rooms.length} lang={lang} />
+            <MissionProgress client:only="vue" missionId={featured.id} play={featured.play} rooms={featured.rooms.length} lang={lang} />
             <div class="flex flex-wrap items-center gap-3">
               <a class="btn btn-primary" href={localizedPath(lang, `/play/${featured.id}/`)}>
                 <svg class="spark"><use href="#spark" /></svg>{t(lang, 'mission.play')}
@@ -70,7 +70,7 @@ const continueData = missions.map((m) => ({
 
     <section class="grid gap-3">
       <h2 class="font-display text-xl">{t(lang, 'home.finds')}</h2>
-      <FindsShelf client:only="vue" missions={missions.map((m) => ({ id: m.id, rooms: m.rooms }))}
+      <FindsShelf client:only="vue" missions={missions.map((m) => ({ id: m.id, play: m.play, rooms: m.rooms }))}
         emptyText={t(lang, 'home.findsEmpty')} countText={t(lang, 'home.findsCount')} />
     </section>
   </div>
