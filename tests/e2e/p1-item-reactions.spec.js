@@ -43,7 +43,7 @@ test('a failed combination gets its own remark, then a different one each time',
   await page.locator('.scene-dialogue .speech-bubble').click();
   await page.locator('.choices button').first().click();
   await page.locator('.scene-dialogue .speech-bubble').click();
-  await page.locator('.handover-continue').click();
+  await page.locator('.handover-flight[data-phase=waiting]').click();
   await expect(page.locator('.case-count')).toHaveText('2');
 
   await toolCase(page).click();
