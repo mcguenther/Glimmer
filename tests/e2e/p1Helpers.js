@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { MISSION } from './helpers.js';
-import { reachLowerCorridor } from './arrivalRoute.js';
-import { finishSearchRewards } from './playthroughRoute.js';
+import { finishStory, reachLowerCorridor } from './arrivalRoute.js';
+import { finishSearchRewards, fixture } from './playthroughRoute.js';
 
 /** Shared by the p1-*.spec.js files (the local playtest). */
 export const readRoom = (id) => JSON.parse(readFileSync(new URL(`../../public/missions/${MISSION}/rooms/${id}/room.json`, import.meta.url)));
@@ -15,6 +15,9 @@ export const cabinet = readRoom('cabinet');
 export const coreTargets = ['prototype-wing', 'folded-map', 'origami-star', 'toy-rocket',
   'polishing-cloth', 'beach-pebble', 'childs-drawing', 'old-name-plate'];
 export const consoleBox = core.interactions.find((spot) => spot.id === 'song-console').bbox;
+/** The catalogue text of a line. New English lines are placeholders until the texts are final. */
+export const spoken = (id, lang = 'en') => fixture.dialogue.lines[id].text[lang];
+export const { story } = fixture.dialogue.refs;
 export const light = (page) => page.locator('.glimmer-light');
 export const patch = (page, id) => page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`);
 export const forkButton = (page) => page.locator('.case-item').filter({ hasText: /tuning fork|Stimmgabel/i });
@@ -43,7 +46,7 @@ export async function assembleLens(page, reverse = false) {
   await (reverse ? monocle : prism).click();
   await (reverse ? prism : monocle).click();
   await expect(page.locator('.case-success')).toContainText('brass ring');
-  await expect(page.locator('.case-item')).toHaveCount(1);
+  await expect(page.locator('.case-item')).toHaveCount(2); // The lodestone stays in the case.
   const lens = page.locator('.case-item').filter({ hasText: /Resonance lens/i });
   await expect(lens.locator('img')).toBeVisible();
   await lens.click();
@@ -110,11 +113,81 @@ export async function start(page, label) {
   }
 }
 
-export async function enter(page, label) {
+/** Enter a room and hear the story beats that start there. */
+export async function enter(page, label, ...beats) {
   await page.getByRole('button', { name: label, exact: true }).click();
   await expect(page.locator('.glimmer-scene')).toBeVisible();
   await expect(page.locator('.door')).toHaveCount(0);
-  await expectRoomInsideViewport(page);
+  for (const beat of beats) await finishStory(page, beat);
+  // While someone speaks the camera is close and the picture larger than the window.
+  if (!await page.locator('.scene-dialogue').count()) await expectRoomInsideViewport(page);
+}
+
+export const cabinetFinds = cabinet.items.map(({ id }) => id)
+  .filter(id => fixture.rooms.cabinet.items.some(item => item.id === id));
+
+/** Finish the first Cabinet visit before the Core: Register lends the lodestone, and nobody mentions the fork. */
+export async function borrowLodestone(page, label = 'Cabinet of Curiosities') {
+  await enter(page, label, 'cabinet.first-visit');
+  await openList(page);
+  for (const id of cabinetFinds) await clickItem(page, id);
+  await finishStory(page, 'cabinet.catalogue-complete-early');
+  await expect(page.locator('.case-count')).toHaveText('1');
+}
+
+/** Uncover the console in the Core and learn that it needs the fork. The player stays in the room. */
+export async function learnAboutFork(page, label = 'The Core', lang = 'en') {
+  await enter(page, label, 'core.first-visit');
+  await startSearch(page);
+  for (const id of coreTargets) await clickItem(page, id);
+  await finishStory(page, 'core.console-cleared');
+  await clickSpot(page, consoleBox);
+  await expect(page.locator('.glimmer-subs')).toContainText(spoken(story.needFork, lang));
+}
+
+/** Ask Register for the fork that was filed before anyone knew what it is for. */
+export async function askForFork(page, input = 'click') {
+  await page.locator('.talk-place')[input]();
+  await page.locator('.choices button').first()[input]();
+  const found = page.locator('.scene-dialogue[data-line="stillgrund.cabinet.register-fork-found"] .speech-bubble');
+  await expect(found).toBeVisible();
+  // A tap close to the chosen reply right after it counts as a double tap and leaves the answer alone.
+  await page.waitForTimeout(600);
+  await found[input]();
+  await finishStory(page, 'cabinet.lend-fork', input);
+}
+
+/** Take an item out of the case and return to the scene. */
+export async function takeItem(page, id, lang = 'en', input = 'click') {
+  await toolCase(page)[input]();
+  await page.locator('.case-item').filter({ hasText: fixture.texts[lang].items[id] })[input]();
+  await page.getByRole('button', { name: fixture.ui[lang].toScene, exact: true })[input]();
+}
+
+/** Repair the lift from the lower corridor with the borrowed lodestone. */
+export async function repairLift(page, { lang = 'en', input = 'click', unlock = 'lift.unlock-lift' } = {}) {
+  await page.locator('.lift')[input]();
+  await finishStory(page, 'lift.first-inspection', input);
+  await takeItem(page, 'lodestone', lang, input);
+  await page.locator('[data-spot=lift-grille]')[input]();
+  await finishStory(page, 'lift.retrieve-key', input);
+  await takeItem(page, 'lift-service-key', lang, input);
+  await page.locator('[data-spot=lift-panel]')[input]();
+  await finishStory(page, unlock, input);
+}
+
+/** Open Register's list from the bar. */
+export async function openList(page) {
+  // The longest word of the label keeps a margin inside the button.
+  expect(await page.locator('.memory-replay').evaluate((button) => {
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    const text = range.getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    return Math.min(text.left - box.left, box.right - text.right);
+  })).toBeGreaterThan(5);
+  await page.locator('.memory-replay').click();
+  await expect(page.locator('.finds')).toBeVisible();
 }
 
 export async function leave(page) {

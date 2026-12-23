@@ -22,11 +22,23 @@ describe('entries from script passages', () => {
       else expect(() => openPassage(fixture, trace.events, plan)).toThrow();
     }
     // Lines which this run can never reach. A new one here needs a look.
-    expect(plans.filter(plan => plan.reason).map(plan => plan.lineId)).toEqual([
-      refs.room.wrongMount, refs.room.wrongSpot, refs.hint.spot,
-      'adventure.encounter.register-handover.farewell', 'adventure.encounter.register-handover.again',
-      fixture.arrival.reactions.unpowered,
-    ]);
+    const { guidance, story } = refs;
+    const line = id => `stillgrund.${id}`;
+    expect(plans.filter(plan => plan.reason).map(plan => plan.lineId).sort()).toEqual([
+      // The ring for the lens is not in the preview yet, so the run ends at the empty mount.
+      refs.entry.connect, refs.room.sent, refs.room.last, refs.room.answer, refs.room.circuitStart, refs.room.mountReady,
+      refs.case.assemblyResult, ...['monocle:dark-corner', 'monocle:lens-socket'].map(key => refs.mismatch[key]),
+      ...['monocle', 'resonance-lens'].map(id => refs.inspect[id]),
+      ...['assemble', 'socket', 'connect', 'wiring'].flatMap(key => guidance[key]),
+      // Register's list before the console, or the sound before the lift.
+      ...guidance.askFork, guidance.liftNoMagnet[2], line('cabinet.choice.lift'), line('cabinet.register-lift'),
+      line('cabinet.register-magnet-loan'), line('cabinet.register-more'), line('cabinet.choice.borrow-fork'),
+      line('cabinet.register-fork-found'), line('cabinet.register-fork-lent'), line('lift.pip-unlocked-sound-ready'),
+      line('core.ship-tuned-sender-ready'), line('core.pip-return'),
+      // Pip has a line of their own for everything found so far.
+      fixture.arrival.reactions.show, fixture.arrival.reactions.unpowered, refs.hint.spot,
+    ].sort());
+    expect(planOf(story.registerReturn).steps).toEqual([{ do: 'talk', speaker: 'register' }]);
   });
 
   it('stops right before the line with the state the player would have', () => {
@@ -36,34 +48,37 @@ describe('entries from script passages', () => {
     expect(atConsole.save).toMatchObject({ location: fixture.goal.room, inventory: [], searching: false });
     expect(atConsole.save.puzzle).toBeUndefined();
 
-    const memory = openPassage(fixture, trace.events, planOf(refs.room.memory)).state;
-    expect(memory.save.location).toBe(fixture.echo.room);
-    expect(memory.save.puzzle.result).toBe('solved');
-    expect(memory.save.found[fixture.echo.room]).not.toContain(fixture.echo.item);
-    const help = openPassage(fixture, trace.events, planOf(refs.guidance.returnCue[0])).state;
-    expect(help.save).toMatchObject({ location: fixture.goal.room, announced: true });
-    const after = openPassage(fixture, trace.events, planOf(refs.entry.ascend)).state;
-    expect(after.save.found[fixture.echo.room]).toContain(fixture.echo.item);
-    expect(after.entries).not.toContain('ascend');
+    // Every line of a scene can be entered on its own, with what the lines before it have handed over.
+    const loan = openPassage(fixture, trace.events, planOf('stillgrund.cabinet.pip-loans')).state;
+    expect(loan.save.story.playing).toMatchObject({ id: 'cabinet.catalogue-complete' });
+    expect(loan.save.inventory).toEqual([{ room: fixture.echo.room, id: fixture.goal.needs }]);
+    const echo = openPassage(fixture, trace.events, planOf('stillgrund.cabinet.echo-ship')).state;
+    expect(echo.save.location).toBe(fixture.echo.room);
+    expect(echo.save.puzzle.result).toBe('solved');
+    expect(echo.save.found[fixture.echo.room]).toContain(fixture.echo.item);
+    // The lift is an action of its own, in front of its close-up.
+    const grille = planOf(refs.story.grille);
+    expect(grille.steps).toEqual([{ do: 'open-lift' }, { do: 'inspect', interaction: 'lift-grille' }]);
+    expect(openPassage(fixture, trace.events, planOf('stillgrund.upper.pip-arrival')).state).toMatchObject({ upper: true, save: { location: null } });
+    const garden = openPassage(fixture, trace.events, planOf(refs.entry.garden)).state;
+    expect(garden.entries).not.toContain('garden');
   });
 
   it('refuses entries after the point where the recorded run no longer fits the game', () => {
     const broken = structuredClone(trace);
-    const index = broken.events.findIndex(event => event.item === fixture.goal.needs && event.action === 'find');
+    const loan = 'stillgrund.cabinet.register-fork-loan';
+    const index = broken.events.findIndex(event => event.lineId === loan);
     broken.events.splice(index, 1);
     const result = planPassages(fixture, broken);
-    expect(result.problem).toMatch(/take$/);
+    expect(result.problem).toMatch(/leave$/);
     expect(result.plans[0].steps).toEqual([]);
-    // Without the fork, the remark about it and everything from the rejected action on is not offered.
+    // Register never gets to the loan, so nothing after it is offered.
     const lines = broken.events.filter(event => event.type === 'dialogue');
-    const remark = lines.findIndex(event => event.lineId === refs.entry.returnWith);
-    const rejected = lines.findLastIndex((event, number) => event.lineId === refs.case.inspectHint
-      && result.plans[number].steps) + 1;
-    expect(rejected).toBeGreaterThan(remark);
-    expect(result.plans.slice(0, remark).every(plan => plan.steps)).toBe(true);
-    expect(result.plans[remark].reason).toBe('run');
+    const next = lines.findIndex(event => event.lineId === 'stillgrund.cabinet.pip-loans');
+    expect(result.plans.slice(0, next).every(plan => plan.steps)).toBe(true);
+    const rejected = lines.findIndex(event => event.lineId === refs.story.liftLocked);
     expect(result.plans.slice(rejected, lines.length).every(plan => plan.reason === 'run')).toBe(true);
-    expect(() => openPassage(fixture, broken.events, planOf(refs.room.memory))).toThrow('take');
+    expect(() => openPassage(fixture, broken.events, planOf('stillgrund.cabinet.echo-ship'))).toThrow('leave');
   });
 
   it('changes the version with the text and with the run', () => {

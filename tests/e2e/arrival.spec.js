@@ -39,17 +39,29 @@ test('a fresh German touch run keeps partial finds, the cell and visitor registr
     await finishArrivalLines(page, 'intro', 'tap');
     for (const [width, height] of [[1280, 720], [1280, 800], [1024, 768]]) {
       await page.setViewportSize({ width, height });
-      await expect.poll(() => page.locator('.arrival-tool, .location-control').evaluateAll(elements => elements.every(element =>
+      await expect.poll(() => page.locator('.inner-hatch, .list-tools li, .location-control').evaluateAll(elements => elements.every(element =>
         element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1))).toBe(true);
     }
     await page.screenshot({ path: '/tmp/glimmer-arrival-de.png' });
     await page.getByRole('button', { name: fixture.arrival.ui.de.searchHint }).tap();
     await expect(page.locator('.arrival-tool.hinted')).toHaveCount(1);
+    // The pointer must not give away what can be collected.
+    expect(await page.locator('.arrival-tool path').evaluateAll(paths => [...new Set(paths.map(path => getComputedStyle(path).cursor))])).toEqual(['default']);
+    // Six orders wait at a time. Things that are not on Pip's list stay where they are: umbrella, boot, jar, ball.
+    const orders = page.locator('.list-tools li');
+    await expect(orders).toHaveCount(6);
+    const { width, height } = await page.locator('.vestibule-view').boundingBox();
+    for (const [x, y] of [[1505, 470], [1120, 690], [650, 170], [680, 690]]) {
+      await page.locator('.vestibule-view').tap({ position: { x: x / 1671 * width, y: y / 941 * height } });
+    }
+    expect((await saved()).arrival.found).toEqual([]);
     await targets.first().tap();
+    await expect(orders).toHaveCount(6);
+    await expect(orders.first()).toHaveText(fixture.arrival.tools[6].name.de);
     expect((await saved()).inventory).toEqual([]);
     await resume();
     await expect(scene).toHaveCount(0);
-    await expect(targets).toHaveCount(3);
+    await expect(targets).toHaveCount(fixture.arrival.tools.length - 1);
     while (await targets.count()) await targets.first().tap();
     await finishArrivalLines(page, 'found', 'tap');
     expect((await saved()).inventory).toEqual([{ room: vestibule, id: cell }]);
@@ -110,7 +122,7 @@ test('restart during the vestibule search restores a clean welcome and case', as
   await start().click();
   await page.locator('dialog[open]').getByRole('button', { name: fixture.ui.en.start, exact: true }).click();
   await finishArrivalLines(page, 'intro');
-  await expect(page.locator('.arrival-tool')).toHaveCount(4);
+  await expect(page.locator('.arrival-tool')).toHaveCount(fixture.arrival.tools.length);
   await expect(page.locator('.inner-hatch')).toBeDisabled();
   await page.locator('.tool-case').click();
   await expect(page.locator('.case-empty')).toBeVisible();
