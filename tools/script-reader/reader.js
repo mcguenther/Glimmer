@@ -19,7 +19,7 @@ function lineRooms(line, fixture) {
   };
   const byTopic = { sliders: goal.room, wiring: circuit.room };
   const byReaction = {
-    registerReturn: echo.room, registerFork: echo.room, registerLodestone: echo.room,
+    registerReturn: echo.room,
     needFork: goal.room, haveFork: goal.room, wrongSlot: goal.room,
     grille: lift.place, liftLocked: lift.place, wrongGrille: lift.place, wrongPanel: lift.place,
   };

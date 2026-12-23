@@ -107,7 +107,7 @@
               <span><LockKeyhole aria-hidden="true" />{{ deckUi.inspectLift }}</span>
             </button>
             <div v-if="story && !upper && !conversing" class="ship-station">
-              <button type="button" class="ship-talk" @click="askShip"><span><MessageCircle aria-hidden="true" />{{ arrivalUi.talkShip }}</span></button>
+              <button type="button" class="ship-talk" @click="askShip"><span><MessageCircle aria-hidden="true" />{{ heldItem ? talkUi.showItem(heldItem.name) : arrivalUi.talkShip }}</span></button>
               <ul :aria-label="ui.objective" class="ship-objectives">
                 <li><span :class="{ complete: soundDone }" aria-hidden="true"></span>{{ arrivalUi.sound }}</li>
                 <li><span :class="{ complete: senderDone }" aria-hidden="true"></span>{{ arrivalUi.transmitter }}</li>
@@ -253,7 +253,9 @@ export default {
       session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
-      hintedTool: null, pipLine: null, closeup: false,
+      hintedTool: null, closeup: false, remarks: [],
+      // Pairs which got their own remark, and how often another failed attempt got a varied one.
+      mismatches: { tried: [], repeats: 0 },
       // Who has the word in the conversation on screen: `{ speaker, talking }`. The figures and the camera follow it.
       voice: null,
       // The same for a remark in a room, which the figures follow but not the camera.
@@ -321,7 +323,7 @@ export default {
       return playing ? { ...playing, lineId: fixture.lowerDeck.events[playing.id].lines[playing.line] } : null;
     },
     hallBeat() { return this.location ? null : this.beat; },
-    hallLine() { return this.hallFlight ? null : this.arrivalLine ?? this.hallBeat?.lineId ?? this.pipLine; },
+    hallLine() { return this.hallFlight ? null : this.arrivalLine ?? this.hallBeat?.lineId ?? this.remarks[0] ?? null; },
     hallKey() { return this.hallBeat && !this.arrivalLine ? this.hallBeat.id + this.hallBeat.line : this.hallLine; },
     deckUi() { return deckUi[this.lang]; },
     save() { return this.session.store.state.save; },
@@ -355,7 +357,7 @@ export default {
     /** The first handover shows the player round: where Pip is, where the case is. */
     spotlight() {
       if (!this.inVestibule || this.hallFlight) return null;
-      if (this.arrival.phase === 'carry' && !this.pipLine) return this.session.store.state.selected === cell ? 'pip' : 'case';
+      if (this.arrival.phase === 'carry' && !this.remarks.length) return this.session.store.state.selected === cell ? 'pip' : 'case';
       return fixture.arrival.spotlights[this.hallLine] ?? null;
     },
     showTools() { return this.inVestibule && this.arrival.phase === 'search'; },
@@ -405,6 +407,7 @@ export default {
         icon: this.session.icons[id] ?? this.asset('rooms/' + room + '/items/' + id + '/icon.webp'),
       }));
     },
+    heldItem() { return this.inventory.find(({ id }) => id === this.session.store.state.selected) ?? null; },
     location() { return this.session.store.state.save.location; },
     memoryHeard() { return this.save.story.heard.includes(fixture.lowerDeck.beats.echo); },
     /** The Cabinet has changed and still waits for help. */
@@ -492,25 +495,21 @@ export default {
       if (this.conversing) return;
       if (item && store.useFixture(spot, item)) return;
       const atGrille = spot === grille.id;
-      if (item && !this.liftUsed.includes(spot)) this.pipLine = reactions[atGrille ? 'wrongGrille' : 'wrongPanel'];
+      if (item && !this.liftUsed.includes(spot)) this.remarks = [reactions[atGrille ? 'wrongGrille' : 'wrongPanel']];
       else if (!this.liftUsed.includes(spot)) {
         store.inspect(lift.place, spot);
         // The very first look starts the ship's explanation instead.
-        if (!this.beat) this.pipLine = reactions[atGrille ? 'grille' : 'liftLocked'];
+        if (!this.beat) this.remarks = [reactions[atGrille ? 'grille' : 'liftLocked']];
       }
     },
-    /** Click on Register or the ship: show the item in hand, or talk. Returns a single line to say, if any. */
+    /** Talk to Register or the ship. Returns a single line to say, if any. */
     address() {
-      const { store } = this.session;
       const partner = this.talkPartner;
-      const item = store.state.selected;
-      store.select(null);
       if (!partner) return null;
       const talk = storyTalkOf(fixture, this.facts);
-      const shown = partner.speaker === 'register' ? { [fixture.goal.needs]: reactions.registerFork, [grille.needs]: reactions.registerLodestone }[item] : null;
-      if (!talk || shown) {
+      if (!talk) {
         this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
-        return shown ?? reactions.registerReturn;
+        return reactions.registerReturn;
       }
       const { id, dialogue } = talk;
       this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
@@ -551,7 +550,7 @@ export default {
     asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
     releaseOnMiss(event) {
       const { store } = this.session;
-      if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion, .lift-spot, .talk-target')) return;
+      if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion, .lift-spot, .ship-talk, .show-target')) return;
       store.select(null);
       // A missed combination must not collect the item underneath the pointer.
       if (event.target.closest('.glimmer-scene') && !event.target.closest('button')) event.stopPropagation();
@@ -591,31 +590,57 @@ export default {
           this.recordCue({ action: 'search', room: vestibule });
         }
       } else if (this.hallBeat) this.finishBeatLine();
-      else this.pipLine = null;
+      else this.remarks = this.remarks.slice(1);
+    },
+    /** What someone says about the item in the player's hand. It is kept and goes back to the case. */
+    show(speaker) {
+      const { store } = this.session;
+      const item = store.state.selected;
+      store.select(null);
+      this.recordCue({ action: 'show', room: this.storyRoom, item, speaker });
+      // At the lift Pip has an idea what the lodestone is good for.
+      if (speaker === 'pip' && item === grille.needs && this.facts.liftInspected && this.keyTrapped) return [reactions.pipLodestoneAfterInspection];
+      const answers = fixture.dialogue.refs.shown[speaker];
+      return answers[item] ?? answers.default;
+    },
+    /** Speak remarks one after the other in a room. */
+    remarkIn(view, [line, ...rest]) {
+      if (line) view.say(line, { onEnd: () => this.remarkIn(view, rest) });
+    },
+    /** Two items which do nothing together: their own remark first, then a different one for each further attempt. */
+    mismatch(first, second) {
+      const { pairs, retry } = fixture.dialogue.refs.case;
+      const line = pairs[`${first}:${second}`];
+      if (line && !this.mismatches.tried.includes(line)) {
+        this.mismatches.tried.push(line);
+        return line;
+      }
+      return retry[this.mismatches.repeats++ % retry.length];
     },
     pipReaction() {
       const { store } = this.session;
       const item = store.state.selected;
-      const { unpowered, registered, show, companion } = fixture.arrival.reactions;
+      const { unpowered, registered, companion } = fixture.arrival.reactions;
       if (!item) {
-        if (this.inVestibule && this.arrival.phase === 'carry') return fixture.arrival.sequences.found.at(-1);
-        if (this.inVestibule && this.registered) return registered;
-        return companion;
+        if (this.inVestibule && this.arrival.phase === 'carry') return [fixture.arrival.sequences.found.at(-1)];
+        if (this.inVestibule && this.registered) return [registered];
+        return [companion];
       }
       if (this.inVestibule && store.arrival({ type: 'install', item })) {
         this.recordCue({ action: 'use', room: vestibule, interaction: scanner, item });
-        return null;
+        return [];
       }
+      if (this.registered) return this.show('pip');
       store.select(null);
-      this.recordCue({ action: 'show', room: this.storyRoom, interaction: scanner, item });
-      if (item === fixture.goal.needs) return reactions.pipFork;
-      if (item === grille.needs) return reactions[this.facts.liftInspected && this.keyTrapped ? 'pipLodestoneAfterInspection' : 'pipLodestone'];
-      if (item === panel.needs) return fixture.dialogue.refs.inspect[item];
-      return this.registered ? show : unpowered;
+      return [unpowered];
     },
-    talkToPip() { this.pipLine = this.pipReaction(); },
+    talkToPip() { this.remarks = this.pipReaction(); },
     askShip() {
       if (!this.story || this.upper || this.inVestibule || this.conversing) return;
+      if (this.heldItem) {
+        this.remarks = this.show('ship');
+        return;
+      }
       this.recordCue({ action: 'talk-ship', room: corridor });
       this.conversation = {
         id: 'arrival-questions', key: ++this.conversationKey,
@@ -704,7 +729,8 @@ export default {
       this.runId++;
       this.session.store = store;
       this.session.rooms = store.rooms;
-      this.pipLine = null;
+      this.remarks = [];
+      this.mismatches = { tried: [], repeats: 0 };
       this.closeup = false;
       this.hintedTool = null;
       this.conversations = {};
@@ -732,7 +758,7 @@ export default {
     resume() {
       this.session.store = this.saved.store;
       this.session.rooms = this.saved.store.rooms;
-      this.pipLine = null;
+      this.remarks = [];
       // A lift scene that was interrupted goes on in front of the lift.
       this.closeup = Boolean(this.saved.store.state.save.story?.playing?.id.startsWith('lift.'));
       this.conversation = null;

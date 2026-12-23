@@ -1,5 +1,13 @@
 <template>
-  <Teleport v-if="scene" :to="scene"><SceneFigures :picture="view.alternate || view.sceneLarge" /></Teleport>
+  <Teleport v-if="scene" :to="scene">
+    <SceneFigures :picture="view.alternate || view.sceneLarge" />
+    <!-- With an item in hand, a figure can be shown it. -->
+    <button v-for="target in showTargets" :key="target.speaker" type="button" class="show-target" :style="target.style"
+      :aria-label="`${playtest.speakerName(target.speaker)}: ${ui.showItem(playtest.heldItem.name)}`"
+      @click.stop="playtest.remarkIn(view, playtest.show(target.speaker))">
+      <span>{{ ui.showItem(playtest.heldItem.name) }}</span>
+    </button>
+  </Teleport>
   <!-- Whoever has no figure in the room joins its remarks (Room.vue) like a conversation. -->
   <div class="remark" aria-hidden="true">
     <div class="remark-frame">
@@ -41,6 +49,7 @@ import HandoverFlight from './HandoverFlight.vue';
 import GuestFigure from './figures/GuestFigure.vue';
 import SceneFigures from './figures/SceneFigures.vue';
 import { anchors, dialogueUi } from './dialogues.js';
+import { places, styleOf } from './figures/stage.js';
 
 /** Hosts conversations, the figures of the room with their camera, and captioned case flights in the room scene. */
 export default {
@@ -76,6 +85,18 @@ export default {
       return this.flight.sourceSpeakerId ? this.ui.from(this.playtest.speakerName(this.flight.sourceSpeakerId)) : this.playtest.ui.reward;
     },
     reward() { return this.view.inventory.find(({ id }) => id === this.flight?.itemId); },
+    /** Figures of the room which have something to say about an item. */
+    showTargets() {
+      const { residents, heldItem, conversing } = this.playtest;
+      if (!heldItem || conversing || !this.view.ready) return [];
+      const { shown } = this.playtest.session.dialogue.refs;
+      return Object.entries(residents).filter(([speaker]) => shown[speaker]).map(([speaker, figure]) => {
+        // The crystal lights up the whole picture; its place in the room is marked separately.
+        const anchor = this.sceneAnchors[figure];
+        const box = anchor ? anchor.box.map(value => value / 100) : places[figure].box;
+        return { speaker, style: styleOf(box) };
+      });
+    },
     /** The story line to speak here. It waits while an item flies into the case. */
     beat() { return this.view.ready && !this.flight ? this.playtest.beat : null; },
     held() { return Boolean(this.shown || this.flight || this.beat); },
@@ -87,7 +108,8 @@ export default {
     /** The example's character can be addressed here while no conversation is open. */
     talk() {
       const { encounter, example, conversation } = this.playtest;
-      if (!encounter) return this.view.ready && !this.view.searching ? this.playtest.talkPartner : null;
+      // With an item in hand the figure is shown that item instead.
+      if (!encounter) return this.view.ready && !this.view.searching && !this.playtest.heldItem ? this.playtest.talkPartner : null;
       if (conversation || this.flight || !this.view.ready || example.scene !== this.view.room.id) return null;
       if (example.handoverId && !this.view.store.canOfferHandover(example.handoverId)) return null;
       return example.talk;
@@ -185,6 +207,16 @@ export default {
 .remark { position: absolute; inset: 0; z-index: 19; container-type: size; pointer-events: none; }
 .remark-frame { --card: min(42em, 95cqw); position: absolute; inset: 0; font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); }
 .remark-row { position: absolute; left: calc(50% - var(--card) / 2); bottom: clamp(.75rem, 2.2vh, 1.75rem); width: var(--card); }
+/* The whole figure is the button; its label sits in the middle. */
+.show-target {
+  position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 1em;
+}
+.show-target span {
+  padding: .3em .7em; font-size: clamp(.8rem, 1.2vw, 1rem); font-weight: 700; line-height: 1.15; text-align: center; text-wrap: balance;
+  color: #fff0c6; border: 1px solid #cba674; border-radius: 2em; background: #132d36e8;
+}
+.show-target:hover span, .show-target:focus-visible span { background: #2e5459; }
+.show-target:focus-visible { outline: 2px solid #ffdc97; }
 .talk-target {
   position: absolute; z-index: 20; display: flex; align-items: center; gap: .35em; min-width: 44px; min-height: 44px;
   padding: .25em .7em; font-size: clamp(.85rem, 1.3vw, 1.05rem); font-weight: 700; white-space: nowrap; cursor: pointer;
