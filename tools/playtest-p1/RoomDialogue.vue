@@ -118,8 +118,9 @@ export default {
     talk() {
       const { encounter, example, conversation } = this.playtest;
       const partner = this.playtest.talkPartner;
-      // With an item in hand the figure is shown that item instead.
-      if (!encounter) return this.view.ready && (!this.view.searching || partner?.searching) && !this.playtest.heldItem ? partner : null;
+      // A button would lie over the picture that is being searched. With an item in hand the figure is shown that item instead.
+      const searched = this.view.searching && this.view.listItems.some(({ found }) => !found);
+      if (!encounter) return this.view.ready && !searched && !this.playtest.heldItem ? partner : null;
       if (conversation || this.flight || !this.view.ready || example.scene !== this.view.room.id) return null;
       if (example.handoverId && !this.view.store.canOfferHandover(example.handoverId)) return null;
       return example.talk;

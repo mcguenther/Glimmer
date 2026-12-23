@@ -42,13 +42,6 @@
         "de": "Nein. Ich warte, bis er sich von selbst meldet."
       }
     },
-    "stillgrund.garden.choice-search": {
-      "speaker": "visitor",
-      "text": {
-        "en": "I’ll go and look for the can.",
-        "de": "Ich schau mal nach der Kanne."
-      }
-    },
     "stillgrund.garden.ranke-can-found": {
       "speaker": "ranke",
       "text": {
@@ -640,11 +633,6 @@
           "id": "sandal",
           "label": "stillgrund.garden.choice-sandal",
           "response": "stillgrund.garden.ranke-sandal"
-        },
-        {
-          "id": "search",
-          "label": "stillgrund.garden.choice-search",
-          "closes": true
         }
       ]
     },

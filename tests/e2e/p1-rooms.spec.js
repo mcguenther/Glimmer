@@ -85,6 +85,7 @@ test('the watering can alone brings the bloom, its light stays, and the prism is
   await expect(page.locator('.finds')).not.toContainText(/gnome/i);
   await clickSpot(page, garden.items.find(({ id }) => id === 'garden-gnome').bbox);
   await expect(page.locator('.guide')).toContainText('0/5');
+  await expect(page.locator('.talk-place')).toHaveCount(0);
   await page.locator('.plant').click();
   await says(page, story.dryPlant);
   await clickItem(page, 'watering-can');

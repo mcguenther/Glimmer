@@ -229,7 +229,7 @@ export const stages = {
   'arboretum.search-complete': ['Im Arboretum alles aufgeräumt', 'Everything tidied in the Arboretum'],
   'arboretum.water-plant': ['Laternenblüte gegossen', 'Lantern bloom watered'],
   'arboretum.return-after-loan': ['Zurück im Arboretum nach der Leihgabe', 'Back in the Arboretum after the loan'],
-  'arboretum.ranke-talk': ['Ranke, solange die Blüte trocken ist', 'Ranke, while the bloom is dry'],
+  'arboretum.ranke-talk': ['Ranke, nach der Suche, solange die Blüte trocken ist', 'Ranke, after the search while the bloom is dry'],
   'observation-deck.first-visit': ['Erster Besuch auf dem Aussichtsdeck', 'First visit to the Observation Deck'],
   'observation-deck.inspect-dark-corner': ['Dunkle Ecke zum ersten Mal untersucht', 'First look at the dark corner'],
   'observation-deck.place-bloom': ['Laternenblüte abgestellt', 'Lantern bloom put down'],
