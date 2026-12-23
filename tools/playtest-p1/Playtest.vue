@@ -463,7 +463,6 @@ export default {
     hallStage() { return this.stage(); },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
     text() { return fixture.texts[this.lang]; },
-    portrait() { return this.asset(fixture.mission.helper.image); },
     inventory() {
       return this.session.store.state.save.inventory.map(({ room, id }) => ({
         id, name: this.text.items[id],

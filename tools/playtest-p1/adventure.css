@@ -55,7 +55,7 @@
   border: 1px solid #54777b; border-radius: .7em; background: #10232e;
   align-self: center; width: 96px; height: 104px;
 }
-.instrument-panel .pip-help:not(.compact) img { width: 3.5rem; }
+.instrument-panel .pip-help:not(.compact) .pip-portrait { width: 3.5rem; }
 
 .instrument-panel .pip-help:disabled { opacity: .65; cursor: default; }
 .instrument-panel .pip-help:enabled:hover { background: #30595f; }

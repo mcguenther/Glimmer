@@ -11,14 +11,13 @@
     <div :class="playtest.story ? 'companion-controls' : 'bar-slot'" :inert="held">
       <button v-if="playtest.story" type="button" class="pip-companion"
         :aria-label="game.helper.name" :class="{ 'has-item': selected }" @click="$emit('companion')">
-        <img :src="game.helper.image" alt="" />
-        <span>{{ game.helper.name }}</span>
+        <PipPortrait blinks />
         <span v-if="playtest.inVestibule" class="scanner-light" :class="{ ready: playtest.registered }"
           role="img" :aria-label="playtest.registered ? playtest.arrivalUi.ready : playtest.arrivalUi.unpowered"></span>
       </button>
       <slot name="help">
         <PipHelp v-if="game.roomSession.dialogue.refs.guidance[playtest.helpTopic]" @ask="$emit('ask')" />
-        <button v-else type="button" disabled class="pip-help"><img :src="game.helper.image" alt="" />{{ ui.help }}</button>
+        <button v-else type="button" disabled class="pip-help"><PipPortrait />{{ ui.help }}</button>
       </slot>
     </div>
     <div class="guide" :class="{ listing, replay }">
@@ -41,10 +40,11 @@
 <script>
 import { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope } from 'lucide-vue-next';
 import PipHelp from './PipHelp.vue';
+import PipPortrait from './PipPortrait.vue';
 
 export default {
   name: 'PanelFrame',
-  components: { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope, PipHelp },
+  components: { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope, PipHelp, PipPortrait },
   inject: ['game', 'playtest'],
   props: { progress: { type: String, default: '' }, listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String,
     /** `pip` or `case`: the control that a line is about. */
@@ -74,12 +74,13 @@ export default {
   border: 1px solid #54777b; border-radius: .6em; background: #10232e;
   color: #b7eee2; font-size: .79em; font-weight: 700;
 }
-.pip-companion img { width: 1.8rem; }
-.companion-controls :deep(.pip-help:not(.compact) img) { display: none; }
+.pip-companion { position: relative; height: 58px; }
+.pip-companion .pip-portrait { width: 3.5rem; }
+.companion-controls :deep(.pip-help:not(.compact) .pip-portrait) { display: none; }
 .pip-companion:hover, .pip-companion.has-item, .companion-controls :deep(.arrival-hint:hover) {
   border-color: #9af4e1; background: #2b5155;
 }
-.scanner-light { width: .44rem; height: .44rem; border-radius: 50%; background: #e19668; }
+.scanner-light { position: absolute; right: .4rem; bottom: .4rem; width: .44rem; height: .44rem; border-radius: 50%; background: #e19668; }
 .scanner-light.ready { background: #a4ffb4; box-shadow: 0 0 .45rem #a4ffb4; }
 .switches { display: grid; align-content: center; gap: .25em; }
 .switches button {

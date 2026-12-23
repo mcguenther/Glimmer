@@ -1,6 +1,6 @@
 <template>
   <button type="button" class="pip-help" :class="{ compact, mascot: !compact }" :aria-label="ui.helpTitle" @click="open">
-    <img :src="playtest.portrait" alt="" />{{ ui.help }}
+    <PipPortrait />{{ ui.help }}
   </button>
   <dialog ref="dialog" class="pip-advice" :aria-label="ui.helpTitle" @close="shown = false">
     <SpeechCard v-if="shown" class="advice" inline speaker="pip" :text="tips[level]" />
@@ -15,11 +15,12 @@
 </template>
 
 <script>
+import PipPortrait from './PipPortrait.vue';
 import SpeechCard from '../../src/game/ui/SpeechCard.vue';
 
 export default {
   name: 'PipHelp',
-  components: { SpeechCard },
+  components: { PipPortrait, SpeechCard },
   inject: ['playtest', 'game'],
   props: { compact: Boolean, circuit: Boolean },
   emits: ['ask'],
@@ -46,8 +47,8 @@ export default {
 </script>
 
 <style scoped>
-.pip-help.compact { width: auto; height: auto; display: flex; padding: .5rem; gap: .4rem; }
-.compact img { width: 1.8rem; }
+.pip-help.compact { width: auto; height: auto; display: flex; align-items: center; padding: .5rem; gap: .4rem; }
+.compact .pip-portrait { width: 2.2rem; }
 .pip-advice {
   margin: auto; width: min(92vw, 29rem); padding: 1.4rem; border-radius: 1rem;
   color: #fff5df; background: linear-gradient(145deg,#21434b,#0c212d);

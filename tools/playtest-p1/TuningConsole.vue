@@ -27,7 +27,7 @@
     <footer class="console-actions">
       <PipHelp v-if="!puzzle.result" compact @ask="view.closeBubble()" />
       <button v-if="!puzzle.result" type="button" class="tuning-assist" @click="$emit('assist')">
-        <img :src="game.helper.image" alt="" />
+        <PipPortrait />
         {{ ui.assist }}
       </button>
       <button v-if="!puzzle.result" type="button" class="tuning-reset" @click="$emit('reset')">
@@ -45,6 +45,7 @@
 <script>
 import DebugSkip from './DebugSkip.vue';
 import PipHelp from './PipHelp.vue';
+import PipPortrait from './PipPortrait.vue';
 import SpeechCard from '../../src/game/ui/SpeechCard.vue';
 import { useId } from 'vue';
 import { ArrowRight, AudioLines, RotateCcw } from 'lucide-vue-next';
@@ -85,7 +86,7 @@ const text = {
 
 export default {
   name: 'TuningConsole',
-  components: { DebugSkip, PipHelp, SpeechCard, ArrowRight, AudioLines, RotateCcw, TuningGame },
+  components: { DebugSkip, PipHelp, PipPortrait, SpeechCard, ArrowRight, AudioLines, RotateCcw, TuningGame },
   inject: { game: 'game', view: 'roomView' },
   props: {
     config: { type: Object, required: true },
@@ -265,7 +266,7 @@ export default {
 .console-actions button:hover { background: #2a5055; }
 .console-actions svg { width: 1.05rem; height: 1.05rem; flex: none; }
 .console-actions .tuning-assist { color: #b8ffed; }
-.tuning-assist img { width: 1.85rem; height: 1.85rem; object-fit: contain; }
+.console-actions .tuning-assist .pip-portrait { width: 2.2rem; height: auto; }
 .tuning-close { margin-inline-start: auto; }
 .console-actions .is-continue { border-color: #ffda92; background: #ffda92; color: #302316; }
 .console-actions .is-continue:hover { background: #fff0bd; }

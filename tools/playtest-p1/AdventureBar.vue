@@ -1,6 +1,6 @@
 <template>
   <PanelFrame v-if="!view.ready" free class="glimmer-bar" :title="view.roomName" :back="view.searching && view.room.exitBox ? ui.backRoom : ui.back" @leave="leave">
-    <template #help><button type="button" class="pip-help" disabled><img :src="game.helper.image" alt="" />{{ ui.help }}</button></template>
+    <template #help><button type="button" class="pip-help" disabled><PipPortrait />{{ ui.help }}</button></template>
     <template #inventory>
       <ToolCase inert :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" />
     </template>
@@ -11,7 +11,7 @@
     <template v-if="canHint" #help>
       <button type="button" class="pip pip-help tap" :aria-label="game.ui('game.helper', { name: game.helper.name })"
         :disabled="view.charge < 1" @click="view.askHint()">
-        <img :src="game.helper.image" alt="" />{{ ui.help }}
+        <PipPortrait />{{ ui.help }}
       </button>
     </template>
     <button v-if="canOpenList" type="button" class="memory-replay" @click="view.beginSearch()">
@@ -36,6 +36,7 @@
 import DebugSkip from './DebugSkip.vue';
 import CircuitPanel from './CircuitPanel.vue';
 import PanelFrame from './PanelFrame.vue';
+import PipPortrait from './PipPortrait.vue';
 import TuningConsole from './TuningConsole.vue';
 import { ClipboardList, Music2 } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
@@ -45,7 +46,7 @@ import { OPEN_ORDERS } from './objective.js';
 
 export default {
   name: 'AdventureBar',
-  components: { DebugSkip, CircuitPanel, PanelFrame, ClipboardList, Music2, TuningConsole, ToolCase, ItemList },
+  components: { DebugSkip, CircuitPanel, PanelFrame, PipPortrait, ClipboardList, Music2, TuningConsole, ToolCase, ItemList },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
   data() { return { open: false, wiring: false, ending: false }; },
