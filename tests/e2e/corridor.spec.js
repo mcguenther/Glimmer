@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { doors } from '../../tools/playtest-p1/corridor/places.js';
-import { leave, start } from './p1Helpers.js';
+import { finishStory } from './arrivalRoute.js';
+import { leave, start, takeItem } from './p1Helpers.js';
 import { colour } from './pixels.js';
 
 /** The two painted corridors: click areas, states and labels match the picture at every window size. */
@@ -15,13 +16,14 @@ const room = (page, name) => page.locator('.glimmer-scene').getByRole('img', { n
 const garden = [57.4, 57.4], observatory = [72.7, 51], hatch = [87, 40], down = [40.4, 61.6];
 const scenery = [[15, 25], [32, 58], [66, 62], [80, 60], [93, 83], [65, 90]];
 
-/** Starts at a checkpoint and stands in the corridor; those on the upper deck begin there. */
+/** Starts at a checkpoint and stands in the corridor; `upper` and `workshop` begin on the upper deck. */
 async function openCheckpoint(page, step) {
   await page.goto('/');
   await page.locator('summary').click();
   await page.locator(`[data-checkpoint=${step}]`).click();
   await page.locator('dialog[open] .btn-primary').click();
-  if (!['upper', 'workshop'].includes(step)) await leave(page);
+  if (step === 'short') await page.locator('.lift').click();
+  else if (!['upper', 'workshop'].includes(step)) await leave(page);
   await expect(page.locator('.door')).toHaveCount(2);
 }
 
@@ -49,7 +51,7 @@ const controlAt = (page, x, y) => page.evaluate(([x, y]) => {
 async function expectTidy(page, touchTargets) {
   const problems = await passage(page).evaluate((root, touchTargets) => {
     const frame = root.getBoundingClientRect();
-    const labels = [...root.querySelectorAll('.door-sign, .lift span, .lift-locked, .ship-talk > span, .ship-objectives, .vestibule-return')]
+    const labels = [...root.querySelectorAll('.door-sign, .lift span, .ship-talk > span, .ship-objectives, .vestibule-return')]
       .map(el => ({ el, name: el.textContent.trim(), box: el.getBoundingClientRect() }));
     const found = [];
     for (const { el, name, box } of labels) {
@@ -69,18 +71,18 @@ async function expectTidy(page, touchTargets) {
   expect(problems).toEqual([]);
 }
 
-test('doors, ship and locked lift match the painting at all window sizes', async ({ page }, testInfo) => {
+test('doors, ship and stopped lift match the painting at all window sizes', async ({ page }, testInfo) => {
   await page.goto('/');
   await start(page, 'Start fresh');
   await expect(lift(page)).toHaveClass(/is-off/);
-  await expect(page.locator('.lift-locked')).toHaveText('Lift out of service');
-  await expect(page.locator('.lift')).toHaveCount(0);
+  await expect(page.locator('.lift.out-of-service')).toHaveText('Inspect the lift');
   for (const [width, height] of sizes) {
     await resize(page, width, height);
     await expectTidy(page, 'button');
     expect(await controlAt(page, 24, 60)).toBe('Cabinet of Curiosities');
     expect(await controlAt(page, 79, 45)).toBe('The Core');
     expect(await controlAt(page, 57, 34)).toBe('Talk to the ship');
+    expect(await controlAt(page, 46.2, 38)).toBe('Inspect the lift');
     // Coats, rug and the tool trolley in front of the Core are not doors.
     for (const [x, y] of [[36, 40], [66, 80], [91, 70]]) expect(await controlAt(page, x, y)).toBeNull();
     await page.screenshot({ path: testInfo.outputPath(`corridor-${width}x${height}.png`) });
@@ -99,6 +101,7 @@ test('the resonating Cabinet and the running lift are recognisable without colou
 
   await openCheckpoint(page, 'memory');
   await expect(page.locator('.gap-light')).toHaveCount(0);
+  await openCheckpoint(page, 'short');
   await expect(lift(page)).toHaveClass(/is-open/);
   for (const [width, height] of sizes) {
     await resize(page, width, height);
@@ -115,7 +118,7 @@ test('the resonating Cabinet and the running lift are recognisable without colou
   await expect(passage(page)).toHaveCSS('background-image', /lower.*webp/);
 });
 
-test('garden, observatory and lift match the upper painting while the workshop is dark', async ({ page }, testInfo) => {
+test('garden, observatory, workshop and lift match the upper painting', async ({ page }, testInfo) => {
   await openCheckpoint(page, 'upper');
   for (const [width, height] of sizes) {
     await resize(page, width, height);
@@ -123,19 +126,17 @@ test('garden, observatory and lift match the upper painting while the workshop i
     expect(await controlAt(page, ...garden)).toBe('Arboretum');
     expect(await controlAt(page, ...observatory)).toBe('Observation Deck');
     expect(await controlAt(page, ...down)).toBe('Main deck');
-    // Glass, ladder, walls, the lantern and the garland in front are not doors, nor is the closed hatch.
-    for (const [x, y] of [...scenery, hatch]) expect(await controlAt(page, x, y)).toBeNull();
+    expect(await controlAt(page, ...hatch)).toBe('Workshop and Fabricator');
+    // Glass, ladder, walls, the lantern and the garland in front are not doors.
+    for (const [x, y] of scenery) expect(await controlAt(page, x, y)).toBeNull();
     await page.screenshot({ path: testInfo.outputPath(`upper-${width}x${height}.png`) });
   }
-  await expect(page.locator('.hatch')).toHaveClass(/is-off/);
-  await expect(passage(page)).not.toContainText('Workshop');
   await page.locator('.door-sign').first().click();
   await expect(room(page, 'Arboretum')).toBeVisible();
 });
 
-test('the prism lights the workshop hatch, and every way out leads where its sign says', async ({ page }, testInfo) => {
+test('every way out of the upper corridor leads where its sign says', async ({ page }, testInfo) => {
   await openCheckpoint(page, 'workshop');
-  await expect(page.locator('.hatch')).not.toHaveClass(/is-off/);
   for (const [width, height] of sizes) {
     await resize(page, width, height);
     await expectTidy(page, 'button');
@@ -162,7 +163,7 @@ test('the prism lights the workshop hatch, and every way out leads where its sig
 });
 
 test('free space beside the pictures glows in their colours instead of a plain band', async ({ page }) => {
-  await openCheckpoint(page, 'memory');
+  await openCheckpoint(page, 'short');
   await resize(page, 2560, 1080);
   await expect(page.locator('.hall .ambient-glow')).toBeVisible();
   // Just left of the picture the light of its edge shows; at the window's edge it has faded.
@@ -195,12 +196,73 @@ test('the open Core door covers exactly the painted one and its outline leads on
   await page.screenshot({ path: testInfo.outputPath('door-closed.png') });
 });
 
+test('the lift close-up stays readable and reachable at all window sizes, before and after the repair', async ({ page }, testInfo) => {
+  const closeup = page.locator('.closeup-view');
+  const problems = () => closeup.evaluate((root) => {
+    const frame = root.getBoundingClientRect();
+    const labels = [...root.querySelectorAll('.lift-spot > span:not(.sr-only), .lift-status, .step-back')];
+    const boxes = labels.map(el => el.getBoundingClientRect());
+    return [
+      ...labels.filter((el, i) => boxes[i].left < frame.left || boxes[i].right > frame.right || boxes[i].top < frame.top || boxes[i].bottom > frame.bottom
+        || el.scrollWidth > el.clientWidth + 1 || parseFloat(getComputedStyle(el).fontSize) < 11.5).map(el => el.textContent),
+      ...labels.filter((a, i) => boxes.some((b, j) => j > i && boxes[i].left < b.right && b.left < boxes[i].right && boxes[i].top < b.bottom && b.top < boxes[i].bottom)).map(el => el.textContent + ' overlaps'),
+      ...[...root.querySelectorAll('button')].filter(el => el.getBoundingClientRect().width < 44 || el.getBoundingClientRect().height < 44).map(el => el.textContent + ' is too small'),
+    ];
+  });
+  const check = async (name) => {
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(async () => (await closeup.boundingBox()).width).toBeLessThanOrEqual(width);
+      expect(await problems()).toEqual([]);
+      await page.screenshot({ path: testInfo.outputPath(`${name}-${width}x${height}.png`) });
+    }
+  };
+  const parts = () => closeup.locator('[data-part]').evaluateAll(els => els.map(el => el.dataset.part));
+  /** Every painted state is loaded and shown without distortion. */
+  const undistorted = () => closeup.locator('img').evaluateAll(els => els.every((el) => {
+    const { width, height } = el.getBoundingClientRect();
+    return el.complete && el.naturalWidth > 0 && Math.abs(width / height / (el.naturalWidth / el.naturalHeight) - 1) < .01;
+  }));
+  const spot = (x, y) => closeup.evaluate((root, [x, y]) => {
+    const { left, top, width, height } = root.getBoundingClientRect();
+    return document.elementFromPoint(left + width * x / 1672, top + height * y / 941)?.closest('button')?.dataset.spot ?? null;
+  }, [x, y]);
+  await openCheckpoint(page, 'memory');
+  await page.locator('.lift').click();
+  await finishStory(page, 'lift.first-inspection');
+  await expect(closeup.locator('.lift-status')).toHaveText('Maintenance');
+  await expect(closeup.locator('.key-glint')).toHaveCount(1);
+  expect(await parts()).toEqual([]);
+  await check('lift');
+  // Lamp, keyhole and lever belong to the panel, the key to the grille; the closed gate, pipe and mug do nothing.
+  for (const [x, y] of [[1104, 254], [1103, 362], [1240, 170]]) expect(await spot(x, y)).toBe('lift-panel');
+  expect(await spot(1225, 665)).toBe('lift-grille');
+  for (const [x, y] of [[550, 500], [900, 300], [1600, 500]]) expect(await spot(x, y)).toBeNull();
+
+  await takeItem(page, 'lodestone');
+  await closeup.locator('[data-spot=lift-grille]').click();
+  await finishStory(page, 'lift.retrieve-key');
+  expect(await parts()).toEqual(['key-gone']);
+  await expect(closeup.locator('.key-glint')).toHaveCount(0);
+  await takeItem(page, 'lift-service-key');
+  await closeup.locator('[data-spot=lift-panel]').click();
+  await finishStory(page, 'lift.unlock-lift-sound-ready');
+  expect(await parts()).toEqual(['key-gone', 'key-in-panel', 'gate-open']);
+  await expect(closeup.locator('.lamp')).toHaveClass(/\bready\b/);
+  await check('lift-open');
+  expect(await undistorted()).toBe(true);
+  expect(await spot(550, 300)).toBe('lift-gate');
+  expect(await spot(1225, 665)).toBeNull();
+  await openCheckpoint(page, 'short');
+  await expect(page.locator('.lift.out-of-service')).toHaveCount(0);
+});
+
 test.describe('touch in German', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, locale: 'de-DE' });
   test('long German names fit and doors open with a tap on the painting', async ({ page }, testInfo) => {
     await page.goto('/');
     await start(page, 'Neu starten');
-    await expect(page.locator('.lift-locked')).toHaveText('Aufzug außer Betrieb');
+    await expect(page.locator('.lift.out-of-service')).toHaveText('Aufzug untersuchen');
     await expectTidy(page, 'button');
     await page.screenshot({ path: testInfo.outputPath('german-touch.png') });
     const box = await passage(page).boundingBox();

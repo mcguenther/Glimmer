@@ -1,3 +1,5 @@
+import { corridor } from '../playtest-p1/arrival.js';
+import { upperCorridor } from '../playtest-p1/lowerDeck.js';
 import { gameUrl } from '../playtest-p1/passages.js';
 import { passageUi } from '../playtest-p1/passageText.js';
 import { cues, helpLevels, hintTargets, labels, spots, stages, triggers } from './labels.js';
@@ -204,7 +206,7 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
       take: () => items[cue.item],
       combine: () => list.format(cue.items.map(item => items[item])),
     }[action]?.();
-    return `<p class="cue">${escape(interpolate(local(cues[action]), { target, item: items[cue.item], name: reader.cast[cue.speaker]?.name[lang] }))}</p>`;
+    return `<p class="cue">${escape(interpolate(local(cues[action]), { target, item: items[cue.item], speaker: reader.cast[cue.speaker]?.name[lang] }))}</p>`;
   }
 
   const run = [];
@@ -212,24 +214,29 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
   const sections = [];
   const visits = {};
   let room;
+  function startScene(id) {
+    const number = String(scenes.length + 1).padStart(2, '0');
+    room = id;
+    visits[room] = (visits[room] ?? 0) + 1;
+    const again = visits[room] > 1 ? ui.visit(visits[room]) : '';
+    const name = escape(rooms[room]);
+    sections.push({ id: `scene-${number}`, label: [number, rooms[room], again].filter(Boolean).join(' · ') });
+    scenes.push(`<a href="#scene-${number}"><span>${number}</span> ${name}</a>`);
+    run.push(`<h3 class="room" id="scene-${number}"><span>${ui.scene} ${number}${again && ` · ${again}`}</span>${name}</h3>`);
+  }
   for (let index = 0; index < reader.events.length; index += 1) {
     const event = reader.events[index];
+    // Something that happens elsewhere, such as at the lift after leaving a room, starts a scene of its own.
+    if (event.action !== 'enter' && event.room && room && event.room !== room) startScene(event.room);
     if (event.type === 'dialogue') {
       run.push(dialogue(event.line, event.text[lang], {
         repeated: event.repeated, parameters: event.parameters?.[lang], section: sections.at(-1).id, rooms: [room],
       }));
-    } else if (event.action === 'enter') {
-      const number = String(scenes.length + 1).padStart(2, '0');
-      room = event.room;
-      visits[room] = (visits[room] ?? 0) + 1;
-      const again = visits[room] > 1 ? ui.visit(visits[room]) : '';
-      const name = escape(rooms[room]);
-      sections.push({ id: `scene-${number}`, label: [number, rooms[room], again].filter(Boolean).join(' · ') });
-      scenes.push(`<a href="#scene-${number}"><span>${number}</span> ${name}</a>`);
-      run.push(`<h3 class="room" id="scene-${number}"><span>${ui.scene} ${number}${again && ` · ${again}`}</span>${name}</h3>`);
-    } else {
+    } else if (event.action === 'enter') startScene(event.room);
+    else {
       const group = adjacentCues(reader.events, index);
       run.push(stageCue(event, group));
+      if (event.action === 'lift') startScene(event.to === 'upper' ? upperCorridor : corridor);
       index += group.length - 1;
     }
   }

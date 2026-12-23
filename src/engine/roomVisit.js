@@ -7,13 +7,20 @@ export function emptyRoomVisit() {
 export function visitRoom(state, rooms, roomId) {
   if (!Object.hasOwn(rooms, roomId) || state.location === roomId) return state;
   const gate = rooms[roomId].requires;
-  if (gate && !state.found[gate.room]?.includes(gate.item)) return state;
-  return { ...state, location: roomId, searching: !rooms[roomId].exitBox };
+  if (gate && !(gate.interaction ? state.used[gate.room]?.includes(gate.interaction) : state.found[gate.room]?.includes(gate.item))) return state;
+  return { ...state, location: roomId, searching: startsSearching(roomForVisit(rooms[roomId], state), state) };
+}
+
+/** A room with a search on request opens quietly. A search that is under way continues on return. */
+function startsSearching(room, state) {
+  if (!room.searchOnRequest) return !room.exitBox;
+  const found = state.found[room.id] ?? [];
+  return found.length > 0 && !allItemsFound(room, found);
 }
 
 export function enterSearch(state, rooms) {
   const room = rooms[state.location];
-  if (!room?.exitBox || state.searching || allItemsFound(room, state.found[state.location])) return state;
+  if (!(room?.exitBox || room?.searchOnRequest) || state.searching || allItemsFound(room, state.found[state.location])) return state;
   return { ...state, searching: true };
 }
 
@@ -52,7 +59,7 @@ export function findRoomItem(state, rooms, roomId, itemId) {
     .map(entry => ({ room: roomId, id: entry.id }));
   return {
     ...state,
-    searching: !room.exitBox || !allItemsFound(room, nextFound),
+    searching: !(room.exitBox || room.searchOnRequest) || !allItemsFound(room, nextFound),
     found: { ...state.found, [roomId]: nextFound },
     inventory: grants.length ? [...state.inventory, ...grants] : state.inventory,
   };
@@ -96,6 +103,27 @@ export function useRoomItem(state, rooms, roomId, interactionId, selectedItemId)
     used: { ...state.used, [roomId]: [...used, interactionId] },
     inventory: state.inventory.filter((_, position) => position !== index),
     consumed: [...state.consumed, { ...state.inventory[index], by: roomId }],
+  };
+}
+
+/**
+ * Use a carried item on a fixture outside the rooms, once per fixture. A tool marked `keep` stays in the
+ * case; `grants` puts one new item into the case. `place` is `{ place, fixtures: [{ id, needs, keep, grants }] }`.
+ */
+export function useFixture(state, { place, fixtures }, fixtureId, selectedItemId) {
+  const fixture = fixtures.find(entry => entry.id === fixtureId);
+  const used = state.used[place] ?? [];
+  const item = state.inventory.find(entry => entry.id === selectedItemId);
+  if (state.location || !fixture || !item || used.includes(fixtureId) || fixture.needs !== item.id) return state;
+  const received = [...state.inventory, ...state.consumed].some(entry => entry.id === fixture.grants);
+  return {
+    ...state,
+    used: { ...state.used, [place]: [...used, fixtureId] },
+    inventory: [
+      ...state.inventory.filter(entry => fixture.keep || entry !== item),
+      ...(fixture.grants && !received ? [{ room: place, id: fixture.grants }] : []),
+    ],
+    consumed: fixture.keep ? state.consumed : [...state.consumed, { ...item, by: place }],
   };
 }
 

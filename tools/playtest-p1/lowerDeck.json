@@ -1,0 +1,961 @@
+{
+  "lines": {
+    "stillgrund.cabinet.ship-intro": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Mein Kuriositätenkabinett. Vier Jahrhunderte voller Andenken. Vor ein paar Tagen hat Register angefangen, alles neu zu sortieren."
+      }
+    },
+    "stillgrund.cabinet.register-intro": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Nach Herkunft statt nach Größe. Ich bin bisher sehr zufrieden mit dem Ergebnis. Nur finde ich jetzt ein paar Dinge nicht mehr wieder."
+      }
+    },
+    "stillgrund.cabinet.pip-intro": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Das ist uns heute auch schon passiert."
+      }
+    },
+    "stillgrund.cabinet.register-request": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ach, du bist zum Helfen hier? Dann könnten wir gleich gemeinsam meine Bestandsliste durchgehen."
+      }
+    },
+    "stillgrund.cabinet.register-questions": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Bevor wir anfangen: Hast du noch Fragen?"
+      }
+    },
+    "stillgrund.cabinet.choice.fork": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ich suche eine Stimmgabel."
+      }
+    },
+    "stillgrund.cabinet.register-fork": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Eine silberne Stimmgabel müsste hier irgendwo liegen. Das Schiff hat sie mir zum Katalogisieren gegeben. Wenn wir sie finden, kannst du sie gerne mitnehmen."
+      }
+    },
+    "stillgrund.cabinet.choice.lift": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Placeholder",
+        "de": "Der Aufzug funktioniert nicht."
+      }
+    },
+    "stillgrund.cabinet.register-lift": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Der Aufzug? Dafür ist eigentlich die Haustechnik zuständig. Aber wenn du etwas Bestimmtes suchst, kann ich dir vielleicht helfen."
+      }
+    },
+    "stillgrund.cabinet.choice.curiosity": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Placeholder",
+        "de": "Kann ich mich selbst in die Sammlung aufnehmen lassen?"
+      }
+    },
+    "stillgrund.cabinet.register-curiosity": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Natürlich. Hast du denn eine interessante Herkunft? Mindestens dreihundert Jahre alt wäre von Vorteil."
+      }
+    },
+    "stillgrund.cabinet.choice.search": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Placeholder",
+        "de": "Zeig mir deine Bestandsliste."
+      }
+    },
+    "stillgrund.cabinet.register-search": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ausgezeichnet. Ich habe die Liste schon vorbereitet."
+      }
+    },
+    "stillgrund.cabinet.register-complete": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Wunderbar, jetzt ist die Liste vollständig."
+      }
+    },
+    "stillgrund.cabinet.pip-fork-request": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Und da ist die Stimmgabel! Die brauchen wir im Kern, um den Klang einzustellen. Dürfen wir sie mitnehmen?"
+      }
+    },
+    "stillgrund.cabinet.register-fork-loan": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Natürlich, die gehört ohnehin in den Kern."
+      }
+    },
+    "stillgrund.cabinet.pip-loans": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Und mein Monokel war nicht zufällig auch dabei? Ich habe es schon überall gesucht."
+      }
+    },
+    "stillgrund.cabinet.register-no-monocle": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Nein. Beim Sortieren ist mir bisher kein einziges Monokel begegnet."
+      }
+    },
+    "stillgrund.cabinet.pip-magnet-request": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Verdächtig. Könnten wir uns dann wenigstens den Magnetstein ausleihen? Ein guter Ermittler kann nie genug Werkzeug dabeihaben."
+      }
+    },
+    "stillgrund.cabinet.register-loans": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Einverstanden. Ich vermerke die Stimmgabel und den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebenen Inventarnummern darauf."
+      }
+    },
+    "stillgrund.cabinet.register-magnet-loan": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Einverstanden. Ich vermerke den Magnetstein als ausgeliehen. Pip, bitte kleb diesmal keine selbst geschriebene Inventarnummer darauf."
+      }
+    },
+    "stillgrund.cabinet.register-more": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Kann ich dir noch mit etwas weiterhelfen?"
+      }
+    },
+    "stillgrund.cabinet.choice.borrow-fork": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Placeholder",
+        "de": "Können wir uns die Stimmgabel ausleihen, die wir vorhin gefunden haben?"
+      }
+    },
+    "stillgrund.cabinet.register-fork-found": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Die silberne? Natürlich, die gehört ohnehin in den Kern. Einen Moment, ich habe sie gerade erst einsortiert."
+      }
+    },
+    "stillgrund.cabinet.register-fork-lent": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "So, hier bitte. Ich vermerke sie als ausgeliehen."
+      }
+    },
+    "stillgrund.cabinet.register-return": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Alles am richtigen Platz. Jetzt muss ich nur noch eine Rubrik für Gegenstände finden, deren Zweck niemand kennt."
+      }
+    },
+    "stillgrund.cabinet.register-fork-shown": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ja, die silberne Stimmgabel. Die gehört zur Klangkonsole im Kern. Bitte am Griff anfassen, sonst klingt sie nicht so schön."
+      }
+    },
+    "stillgrund.cabinet.register-magnet-shown": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ein Magnetstein. Hält erstaunlich gut an Eisen. Eine Zeit lang hatte ich ihn aus Platzgründen am Regal befestigt."
+      }
+    },
+    "stillgrund.cabinet.pip-fork-shown": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Damit können wir den Klang im Kern einstellen. Am Griff ist eine ganz kleine Gravur. Mit meinem Monokel könnte ich sie bestimmt lesen."
+      }
+    },
+    "stillgrund.cabinet.pip-magnet-shown": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ein Stein, der von ganz allein an Eisen hängen bleibt. So ein Talent hätte ich auch gern."
+      }
+    },
+    "stillgrund.lift.ship-locked": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Der Aufzug steht noch auf Wartung. Umschalten lässt er sich nur mit dem kleinen Schlüssel, der normalerweise im Bedienfeld steckt."
+      }
+    },
+    "stillgrund.lift.pip-missing-key": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Das ist ungünstig. Ich sehe ihn da unten hinter dem Gitter liegen. Er ist wohl durch den Spalt gerutscht."
+      }
+    },
+    "stillgrund.lift.inspect-grille": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Da ist er. Aus Metall, und zu weit weg für meine Greifzange."
+      }
+    },
+    "stillgrund.lift.hint-one": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Wir brauchen etwas, mit dem wir den Schlüssel durch das Gitter ziehen können."
+      }
+    },
+    "stillgrund.lift.hint-two": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Vielleicht etwas, das Metall anzieht? Im Kabinett sammelt Register wirklich alles Mögliche."
+      }
+    },
+    "stillgrund.lift.hint-three": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Versuch mal, den Magnetstein aus dem Koffer an das Gitter zu halten."
+      }
+    },
+    "stillgrund.lift.hint-three-no-magnet": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Register müsste einen Magnetstein in der Sammlung haben. Lass uns mal im Kabinett nachsehen."
+      }
+    },
+    "stillgrund.lift.pip-key-retrieved": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Da kommt er! Als hätte er nur darauf gewartet, dass mal jemand fragt."
+      }
+    },
+    "stillgrund.lift.ship-unlocked": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Danke. Das Oberdeck ist wieder erreichbar."
+      }
+    },
+    "stillgrund.lift.pip-unlocked": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Dann hätten wir noch drei Räume zu untersuchen. Oder wir kümmern uns erst einmal um den Klang. Ganz wie du möchtest."
+      }
+    },
+    "stillgrund.lift.pip-unlocked-sound-ready": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Dann hätten wir noch drei Räume zu untersuchen. Den Klang haben wir ja schon."
+      }
+    },
+    "stillgrund.lift.wrong-item": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Damit komme ich leider nicht an den Schlüssel heran."
+      }
+    },
+    "stillgrund.lift.wrong-panel": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "In das Schloss passt nur der Wartungsschlüssel."
+      }
+    },
+    "stillgrund.lift.pip-magnet-shown-after-inspection": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ein Magnet! Damit könnten wir vielleicht den Schlüssel hinter dem Gitter herausziehen."
+      }
+    },
+    "stillgrund.core.ship-welcome": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Das ist der Kern. Sozusagen mein Herz. Ein bisschen voll geworden im Lauf der Jahre, wie du siehst."
+      }
+    },
+    "stillgrund.core.pip-hum": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Sag mal, Schiff, summst du da vor dich hin? Du klingst irgendwie anders als sonst."
+      }
+    },
+    "stillgrund.core.ship-hum": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ich übe. Normalerweise klingt es besser. Ich würde gerne erst einmal den Klang richtig einstellen, bevor wir den Gruß senden."
+      }
+    },
+    "stillgrund.core.pip-cover": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Dann müssen wir erst mal an die Klangkonsole herankommen. Da liegen noch ein paar Sachen auf der Schutzklappe und drumherum. Hilfst du mir, sie wegzuräumen?"
+      }
+    },
+    "stillgrund.core.ship-cleared": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ah, wunderbar. Jetzt lässt sich die Klappe öffnen."
+      }
+    },
+    "stillgrund.core.ship-need-fork": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Die Konsole braucht einen Referenzton. Meine silberne Stimmgabel liegt im Kuriositätenkabinett. Register wollte sie katalogisieren."
+      }
+    },
+    "stillgrund.core.ship-have-fork": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Die Konsole braucht einen Referenzton. Du hast die passende Stimmgabel ja schon dabei. Sie kommt in die kleine Halterung hier."
+      }
+    },
+    "stillgrund.core.ship-fork-installed": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Da ist er, der richtige Ton. Kannst du die Einstellungen so verändern, dass meine Klangkurve möglichst gut dazu passt?"
+      }
+    },
+    "stillgrund.core.pip-tune-overview": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Tonhöhe, Klangwärme, Lautstärke. Drei Regler, das sollte doch machbar sein."
+      }
+    },
+    "stillgrund.core.ship-tuned": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt brauchen wir nur noch einen funktionierenden Sender."
+      }
+    },
+    "stillgrund.core.ship-tuned-sender-ready": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Viel besser. Ich glaube, so gefällt mir mein Klang. Und der Sender ist auch wieder einsatzbereit."
+      }
+    },
+    "stillgrund.core.small-voice-tuned": {
+      "speaker": "small-voice",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ja. So klingt es schön."
+      }
+    },
+    "stillgrund.core.pip-echo": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Register hat gerade gemeldet, dass drüben im Kabinett irgendetwas mitgescheppert hat. Wenn du noch mal vorbeikommst, können wir nachsehen."
+      }
+    },
+    "stillgrund.core.pip-return": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Hörst du das? Kein schiefer Ton mehr. Ich habe extra zweimal nachgemessen."
+      }
+    },
+    "stillgrund.core.wrong-fork-slot": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Das passt leider nicht in die Halterung für die Stimmgabel."
+      }
+    },
+    "stillgrund.core.choice.hum": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Placeholder",
+        "de": "Was summst du da?"
+      }
+    },
+    "stillgrund.core.ship-song": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Einen Teil meines Grußes. Ich möchte nicht einfach nur meinen Namen übermitteln. Musik sagt manchmal schon etwas darüber aus, wer man ist."
+      }
+    },
+    "stillgrund.core.choice.water": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Placeholder",
+        "de": "Hast du es schon mit einem Glas Wasser versucht?"
+      }
+    },
+    "stillgrund.core.ship-water": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ich habe drei Kühlkreisläufe. Ich glaube nicht, dass es an Flüssigkeitsmangel liegt."
+      }
+    },
+    "stillgrund.core.choice.collection": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Placeholder",
+        "de": "Sind das alles deine Andenken?"
+      }
+    },
+    "stillgrund.core.ship-keepsakes": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ja. Die meisten haben keinen großen Wert, aber ich weiß noch, von wem ich sie bekommen habe. Na ja, bei einigen müsste ich tatsächlich Register fragen."
+      }
+    },
+    "stillgrund.core.choice.leave": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Placeholder",
+        "de": "Dann mache ich mich mal an die Arbeit."
+      }
+    },
+    "stillgrund.core.ship-continue": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Vielen Dank. Ich bin gespannt, wie es am Ende klingt."
+      }
+    },
+    "stillgrund.cabinet.echo-register": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Als der Ton aus dem Kern kam, hat hier etwas mitgeschwungen. Dem Klang nach ein alter Aufziehschlüssel. Ich kann ihn nur gerade nicht finden. Schau doch einmal nach, wenn du magst."
+      }
+    },
+    "stillgrund.cabinet.echo-register-found": {
+      "speaker": "register",
+      "text": {
+        "en": "Placeholder",
+        "de": "Ah, da ist er. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
+      }
+    },
+    "stillgrund.cabinet.echo-ship": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Oh, den Schlüssel habe ich schon eine ganze Weile. Vor zweihundert Jahren habe ich eine Delegation mit meinem Lied begrüßt. Ich hatte die Lautstärke versehentlich ganz hoch eingestellt. Ihre Fenster bekamen Risse, aber sie haben noch die ganze Woche darüber gelacht. Am nächsten Morgen habe ich mich umbenannt."
+      }
+    },
+    "stillgrund.cabinet.echo-pip": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Eigentlich nur ein kleines Missverständnis. Jetzt ergibt das plötzlich viel mehr Sinn."
+      }
+    },
+    "stillgrund.cabinet.echo-ship-end": {
+      "speaker": "ship",
+      "text": {
+        "en": "Placeholder",
+        "de": "Den Namen mag ich immer noch. Nur die Lautstärke stelle ich seitdem etwas vorsichtiger ein."
+      }
+    },
+    "stillgrund.upper.pip-arrival": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "So, das Oberdeck. Da drüben ist die Werkstatt, dort geht es ins Arboretum, und das Aussichtsdeck ist gleich nebenan. Such dir was aus!"
+      }
+    },
+    "stillgrund.lift.pip-key-inspect": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Der kleine Wartungsschlüssel. Der gehört ins Bedienfeld am Aufzug."
+      }
+    }
+  },
+  "events": {
+    "cabinet.first-visit": {
+      "room": "cabinet",
+      "lines": [
+        "stillgrund.cabinet.ship-intro",
+        "stillgrund.cabinet.register-intro",
+        "stillgrund.cabinet.pip-intro",
+        "stillgrund.cabinet.register-request"
+      ]
+    },
+    "cabinet.catalogue-complete": {
+      "room": "cabinet",
+      "after": {
+        "search": "cabinet",
+        "inspected": "song-console",
+        "unheard": "cabinet.catalogue-complete-early"
+      },
+      "lines": [
+        "stillgrund.cabinet.register-complete",
+        "stillgrund.cabinet.pip-fork-request",
+        "stillgrund.cabinet.register-fork-loan",
+        "stillgrund.cabinet.pip-loans",
+        "stillgrund.cabinet.register-no-monocle",
+        "stillgrund.cabinet.pip-magnet-request",
+        "stillgrund.cabinet.register-loans"
+      ],
+      "grants": [
+        {
+          "eventId": "cabinet.fork-loan",
+          "itemId": "tuning-fork",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.register-fork-loan"
+        },
+        {
+          "eventId": "cabinet.lodestone-loan",
+          "itemId": "lodestone",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.register-loans"
+        }
+      ]
+    },
+    "cabinet.catalogue-complete-early": {
+      "room": "cabinet",
+      "after": {
+        "search": "cabinet",
+        "uninspected": "song-console"
+      },
+      "lines": [
+        "stillgrund.cabinet.register-complete",
+        "stillgrund.cabinet.pip-loans",
+        "stillgrund.cabinet.register-no-monocle",
+        "stillgrund.cabinet.pip-magnet-request",
+        "stillgrund.cabinet.register-magnet-loan"
+      ],
+      "grants": [
+        {
+          "eventId": "cabinet.lodestone-loan-early",
+          "itemId": "lodestone",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.register-magnet-loan"
+        }
+      ]
+    },
+    "cabinet.lend-fork": {
+      "room": "cabinet",
+      "after": {
+        "inspected": "song-console",
+        "heard": "cabinet.catalogue-complete-early"
+      },
+      "lines": [
+        "stillgrund.cabinet.register-fork-lent"
+      ],
+      "grants": [
+        {
+          "eventId": "cabinet.fork-loan-later",
+          "itemId": "tuning-fork",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.register-fork-lent"
+        }
+      ]
+    },
+    "cabinet.return": {
+      "room": "cabinet",
+      "after": {
+        "search": "cabinet"
+      },
+      "lines": [
+        "stillgrund.cabinet.register-return"
+      ]
+    },
+    "cabinet.echo-visit": {
+      "room": "cabinet",
+      "after": {
+        "sound": true,
+        "unfound": [
+          "cabinet",
+          "music-box-key"
+        ]
+      },
+      "blocks": true,
+      "lines": [
+        "stillgrund.cabinet.echo-register"
+      ]
+    },
+    "cabinet.echo-key": {
+      "room": "cabinet",
+      "after": {
+        "found": [
+          "cabinet",
+          "music-box-key"
+        ]
+      },
+      "lines": [
+        "stillgrund.cabinet.echo-register-found",
+        "stillgrund.cabinet.echo-ship",
+        "stillgrund.cabinet.echo-pip",
+        "stillgrund.cabinet.echo-ship-end"
+      ]
+    },
+    "lift.first-inspection": {
+      "room": "lower-corridor",
+      "lines": [
+        "stillgrund.lift.ship-locked",
+        "stillgrund.lift.pip-missing-key"
+      ]
+    },
+    "lift.retrieve-key": {
+      "room": "lower-corridor",
+      "after": {
+        "used": [
+          "lower-corridor",
+          "lift-grille"
+        ]
+      },
+      "lines": [
+        "stillgrund.lift.pip-key-retrieved"
+      ]
+    },
+    "lift.unlock-lift": {
+      "room": "lower-corridor",
+      "after": {
+        "used": [
+          "lower-corridor",
+          "lift-panel"
+        ]
+      },
+      "lines": [
+        "stillgrund.lift.ship-unlocked",
+        "stillgrund.lift.pip-unlocked"
+      ]
+    },
+    "lift.unlock-lift-sound-ready": {
+      "room": "lower-corridor",
+      "after": {
+        "used": [
+          "lower-corridor",
+          "lift-panel"
+        ],
+        "sound": true
+      },
+      "lines": [
+        "stillgrund.lift.ship-unlocked",
+        "stillgrund.lift.pip-unlocked-sound-ready"
+      ]
+    },
+    "core.first-visit": {
+      "room": "core",
+      "lines": [
+        "stillgrund.core.ship-welcome",
+        "stillgrund.core.pip-hum",
+        "stillgrund.core.ship-hum",
+        "stillgrund.core.pip-cover"
+      ]
+    },
+    "core.console-cleared": {
+      "room": "core",
+      "after": {
+        "search": "core"
+      },
+      "lines": [
+        "stillgrund.core.ship-cleared"
+      ]
+    },
+    "core.insert-fork": {
+      "room": "core",
+      "after": {
+        "used": [
+          "core",
+          "song-console"
+        ]
+      },
+      "lines": [
+        "stillgrund.core.ship-fork-installed",
+        "stillgrund.core.pip-tune-overview"
+      ]
+    },
+    "core.sound-ready": {
+      "room": "core",
+      "after": {
+        "sound": true
+      },
+      "lines": [
+        "stillgrund.core.ship-tuned",
+        "stillgrund.core.small-voice-tuned",
+        "stillgrund.core.pip-echo"
+      ]
+    },
+    "core.sound-ready-sender-ready": {
+      "room": "core",
+      "after": {
+        "sound": true,
+        "sender": true
+      },
+      "lines": [
+        "stillgrund.core.ship-tuned-sender-ready",
+        "stillgrund.core.small-voice-tuned",
+        "stillgrund.core.pip-echo"
+      ]
+    },
+    "core.return-tuned": {
+      "room": "core",
+      "after": {
+        "sound": true
+      },
+      "lines": [
+        "stillgrund.core.pip-return"
+      ]
+    },
+    "upper.arrival": {
+      "room": "upper-corridor",
+      "after": {
+        "used": [
+          "lower-corridor",
+          "lift-panel"
+        ]
+      },
+      "lines": [
+        "stillgrund.upper.pip-arrival"
+      ]
+    }
+  },
+  "triggers": {
+    "enter": [
+      "cabinet.echo-visit",
+      "cabinet.first-visit",
+      "cabinet.return",
+      "core.first-visit",
+      "core.return-tuned"
+    ],
+    "find": [
+      "cabinet.echo-key",
+      "cabinet.catalogue-complete",
+      "cabinet.catalogue-complete-early",
+      "core.console-cleared"
+    ],
+    "use": [
+      "core.insert-fork",
+      "lift.retrieve-key",
+      "lift.unlock-lift-sound-ready",
+      "lift.unlock-lift"
+    ],
+    "tuned": [
+      "core.sound-ready-sender-ready",
+      "core.sound-ready"
+    ],
+    "lift": [
+      "upper.arrival"
+    ],
+    "inspect-lift": [
+      "lift.first-inspection"
+    ]
+  },
+  "reactions": {
+    "registerReturn": "stillgrund.cabinet.register-return",
+    "pipLodestoneAfterInspection": "stillgrund.lift.pip-magnet-shown-after-inspection",
+    "liftLocked": "stillgrund.lift.ship-locked",
+    "grille": "stillgrund.lift.inspect-grille",
+    "wrongGrille": "stillgrund.lift.wrong-item",
+    "wrongPanel": "stillgrund.lift.wrong-panel",
+    "needFork": "stillgrund.core.ship-need-fork",
+    "haveFork": "stillgrund.core.ship-have-fork",
+    "wrongSlot": "stillgrund.core.wrong-fork-slot"
+  },
+  "inspect": {
+    "lodestone": "stillgrund.cabinet.pip-magnet-shown",
+    "lift-service-key": "stillgrund.lift.pip-key-inspect"
+  },
+  "hints": {
+    "lift": [
+      "stillgrund.lift.hint-one",
+      "stillgrund.lift.hint-two",
+      "stillgrund.lift.hint-three"
+    ],
+    "liftNoMagnet": [
+      "stillgrund.lift.hint-one",
+      "stillgrund.lift.hint-two",
+      "stillgrund.lift.hint-three-no-magnet"
+    ]
+  },
+  "conversations": {
+    "cabinet.register-talk": {
+      "scene": "cabinet",
+      "speaker": "register",
+      "prompt": "stillgrund.cabinet.register-questions",
+      "choices": [
+        {
+          "id": "fork",
+          "label": "stillgrund.cabinet.choice.fork",
+          "response": "stillgrund.cabinet.register-fork",
+          "when": "forkNeeded"
+        },
+        {
+          "id": "lift",
+          "label": "stillgrund.cabinet.choice.lift",
+          "response": "stillgrund.cabinet.register-lift",
+          "when": "liftInspected"
+        },
+        {
+          "id": "curiosity",
+          "label": "stillgrund.cabinet.choice.curiosity",
+          "response": "stillgrund.cabinet.register-curiosity"
+        },
+        {
+          "id": "search",
+          "label": "stillgrund.cabinet.choice.search",
+          "response": "stillgrund.cabinet.register-search",
+          "when": "listClosed",
+          "closes": true,
+          "effect": "search"
+        }
+      ]
+    },
+    "cabinet.register-lend-talk": {
+      "scene": "cabinet",
+      "speaker": "register",
+      "prompt": "stillgrund.cabinet.register-more",
+      "choices": [
+        {
+          "id": "borrow-fork",
+          "label": "stillgrund.cabinet.choice.borrow-fork",
+          "response": "stillgrund.cabinet.register-fork-found",
+          "closes": true,
+          "effect": "lend"
+        },
+        {
+          "id": "curiosity",
+          "label": "stillgrund.cabinet.choice.curiosity",
+          "response": "stillgrund.cabinet.register-curiosity"
+        }
+      ]
+    },
+    "core.ship-talk": {
+      "scene": "core",
+      "speaker": "ship",
+      "prompt": "stillgrund.opening.ship-questions",
+      "choices": [
+        {
+          "id": "hum",
+          "label": "stillgrund.core.choice.hum",
+          "response": "stillgrund.core.ship-song"
+        },
+        {
+          "id": "water",
+          "label": "stillgrund.core.choice.water",
+          "response": "stillgrund.core.ship-water"
+        },
+        {
+          "id": "keepsakes",
+          "label": "stillgrund.core.choice.collection",
+          "response": "stillgrund.core.ship-keepsakes"
+        },
+        {
+          "id": "leave",
+          "label": "stillgrund.core.choice.leave",
+          "response": "stillgrund.core.ship-continue",
+          "closes": true
+        }
+      ]
+    }
+  },
+  "lift": {
+    "place": "lower-corridor",
+    "fixtures": [
+      {
+        "id": "lift-grille",
+        "needs": "lodestone",
+        "keep": true,
+        "grants": "lift-service-key"
+      },
+      {
+        "id": "lift-panel",
+        "needs": "lift-service-key"
+      }
+    ]
+  },
+  "itemNames": {
+    "lift-service-key": {
+      "en": "Service key",
+      "de": "Wartungsschlüssel"
+    }
+  },
+  "roomNames": {
+    "upper-corridor": {
+      "en": "Upper corridor",
+      "de": "Oberer Korridor"
+    }
+  },
+  "ui": {
+    "en": {
+      "openList": "Open the inventory list",
+      "inspectLift": "Inspect the lift",
+      "panel": "Control panel",
+      "grille": "Grille",
+      "stepBack": "Step back",
+      "endTalk": "End the conversation",
+      "maintenance": "Maintenance",
+      "ready": "Ready",
+      "keyVisible": "A small key lies behind the grille.",
+      "keyInstalled": "Service key in the panel"
+    },
+    "de": {
+      "openList": "Bestandsliste öffnen",
+      "inspectLift": "Aufzug untersuchen",
+      "panel": "Bedienfeld",
+      "grille": "Gitter",
+      "stepBack": "Zurücktreten",
+      "endTalk": "Gespräch beenden",
+      "maintenance": "Wartung",
+      "ready": "Bereit",
+      "keyVisible": "Hinter dem Gitter liegt ein kleiner Schlüssel.",
+      "keyInstalled": "Wartungsschlüssel im Bedienfeld"
+    }
+  },
+  "beats": {
+    "echo": "cabinet.echo-key",
+    "insert": "core.insert-fork",
+    "early": "cabinet.catalogue-complete-early",
+    "lend": "cabinet.lend-fork"
+  }
+}

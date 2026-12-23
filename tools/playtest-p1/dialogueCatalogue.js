@@ -5,12 +5,12 @@ import { residents } from './figures/stage.js';
 import { pointer } from './readDialogueJson.js';
 
 const langs = ['en', 'de'];
-const draftEntries = ['search', 'echoCue', 'use', 'cleared', 'returnWith', 'garden', 'bringLight', 'transferDone',
-  'dark', 'ascend', 'clearBench', 'socket', 'connect', 'sent'];
+const draftEntries = ['garden', 'bringLight', 'transferDone', 'dark', 'clearBench', 'socket', 'connect', 'sent'];
 const localized = (read) => Object.fromEntries(langs.map(lang => [lang, read(lang)]));
 const fixtureAt = (...parts) => 'tools/playtest-p1/fixture.json#' + pointer(parts);
 const guidanceAt = (...parts) => 'tools/playtest-p1/guidance.json#' + pointer(parts);
 const exampleAt = (...parts) => 'tools/playtest-p1/dialogues.json#' + pointer(parts);
+const deckAt = (...parts) => 'tools/playtest-p1/lowerDeck.json#' + pointer(parts);
 const arrivalAt = (...parts) => 'tools/playtest-p1/arrival.json#' + pointer(parts);
 const reactionAt = (...parts) => 'tools/playtest-p1/reactions.json#' + pointer(parts);
 const bar = 'tools/playtest-p1/AdventureBar.vue#';
@@ -23,14 +23,14 @@ const params = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, ke
 const keys = (read) => new Set(langs.flatMap(lang => Object.keys(read(lang) ?? {})));
 
 /** Walk effective content and playback bindings without simulating player actions. */
-export function createDialogueCatalogue({ definition, mission, roomIds, texts, uiTexts, interactions, inventory, guidance, examples, arrival, reactions, voiceWords }) {
+export function createDialogueCatalogue({ definition, mission, roomIds, texts, uiTexts, interactions, inventory, guidance, examples, arrival, lowerDeck, reactions, voiceWords }) {
   const issues = [];
   const recordedIds = new Set();
   const lines = Object.create(null);
   const handovers = Object.create(null);
   const pack = `public/missions/${mission.id}`;
   const refs = {
-    entry: {}, guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, shown: {},
+    entry: {}, guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, story: {}, shown: {},
   };
 
   function add(id, speaker, text, source, recording = {}) {
@@ -89,13 +89,12 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
       lang => fixtureAt('ui', lang, ...path), event, source, details);
   }
 
-  const entryOverrides = new Set(['explore', 'cabinet', ...Object.keys(definition.entryLines ?? {})]);
+  const entryOverrides = new Set(Object.keys(definition.entryLines ?? {}));
   for (const key of entryOverrides) {
     refs.entry[key] = recorded(definition.entryLines?.[key], 'entry', fixtureAt('entryLines', key), { key });
   }
   const direct = {
     dark: { event: 'inspect-dark-corner', source: roomView + 'interact', room: definition.transfer.room },
-    use: { event: 'inspect-console-with-fork', source: bar + 'openConsole', room: definition.goal.room },
     sent: { event: 'finale-start', source: bar + 'finale', room: definition.circuit.room },
   };
   for (const key of draftEntries) {
@@ -113,18 +112,17 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   }
   refs.room.last = draft('adventure.finale.pip-reply', ['lastNote'], 'finale-reply', bar + 'finale');
   for (const [key, section, field, event] of [
-    ['memory', 'echo', 'memory', 'memory'],
     ['answer', 'circuit', 'answer', 'finale-answer'],
     ['circuitStart', 'circuit', 'lineStart', 'circuit-open'],
-    ['tuningStart', 'tuning', 'lineStart', 'tuning-open'],
-    ['tuningDone', 'tuning', 'lineDone', 'tuning-result'],
   ]) {
     const config = definition[section];
     refs.room[key] = recorded(config[field], event, fixtureAt(section, field),
-      { room: config.room ?? definition.goal.room });
+      { room: config.room });
   }
 
   for (const { spot, room, index } of interactions) {
+    // The lower deck has its own lines for the console.
+    if (room === definition.goal.room && spot.id === definition.goal.interaction) continue;
     const details = { room, interaction: spot.id };
     const at = key => `${pack}/rooms/${room}/room.json#${pointer(['interactions', index, key])}`;
     if (room !== definition.transfer.room || spot.id !== definition.transfer.interaction) {
@@ -133,7 +131,7 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     recorded(spot.lineDone, 'use-item', at('lineDone'), details);
   }
   for (const [field, event] of Object.entries({
-    wrong: 'wrong-console-item', wrongMount: 'wrong-mount-item', wrongSpot: 'wrong-dark-corner-item',
+    wrongMount: 'wrong-mount-item', wrongSpot: 'wrong-dark-corner-item',
     mountReady: 'inspect-mount-with-lens', emptyMount: 'inspect-empty-mount',
   })) {
     refs.room[field] = draft(`adventure.room.${kebab(field)}`, [field], event, roomView + 'interact');
@@ -154,12 +152,12 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   for (const [field, event, method] of [
     ['combineHint', 'holding-case-item', 'feedback'],
     ['inspectHint', 'open-case-with-items', 'feedback'],
-    ['pairResult', 'inspect-item-pair', 'activate'],
     ['assemblyResult', 'assemble-item-pair', 'activate'],
   ]) {
     refs.case[field] = draft(`adventure.case.${kebab(field)}`, [field], event, toolCase + method);
   }
   for (const item of inventory) {
+    if (Object.hasOwn(lowerDeck.inspect, item)) continue;
     refs.inspect[item] = draft(`adventure.inspect.${item}`, ['descriptions', item], 'inspect-case-item',
       toolCase + 'inspect', { item });
   }
@@ -263,17 +261,66 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   }
   refs.inspect[cell] = bind('stillgrund.opening.pip-cell-inspect', 'inspect-case-item', toolCase + 'inspect', { item: cell });
 
+  for (const [id, { speaker, text }] of Object.entries(lowerDeck.lines)) {
+    add(id, speaker, text, localized(lang => deckAt('lines', id, 'text', lang)));
+  }
+  for (const [id, { room, lines: sequence, grants = [] }] of Object.entries(lowerDeck.events)) {
+    sequence.forEach((lineId, index) => bind(lineId, 'story-beat', deckAt('events', id, 'lines', index), { room, key: id }));
+    grants.forEach((grant, index) => {
+      const source = deckAt('events', id, 'grants', index);
+      const { eventId, itemId, sourceSpeakerId, afterLineId } = grant;
+      if (Object.hasOwn(handovers, eventId) || !inventory.includes(itemId) || !sequence.includes(afterLineId)
+          || lines[afterLineId]?.speaker !== sourceSpeakerId) {
+        issues.push(`${source}: invalid handover event, item, giver or line`);
+        return;
+      }
+      handovers[eventId] = { eventId, itemId, sourceSpeakerId, searchRequired: true, room, afterLineId, source };
+      bind(afterLineId, 'dialogue-handover', source, handovers[eventId]);
+    });
+  }
+  for (const [moment, ids] of Object.entries(lowerDeck.triggers)) {
+    for (const id of ids) if (!Object.hasOwn(lowerDeck.events, id)) issues.push(`${deckAt('triggers', moment)}: unknown event ${id}`);
+  }
+  for (const [reaction, id] of Object.entries(lowerDeck.reactions)) {
+    refs.story[reaction] = bind(id, 'story-reaction', deckAt('reactions', reaction), { key: reaction });
+  }
+  refs.room.wrong = refs.story.wrongSlot;
+  for (const [item, id] of Object.entries(lowerDeck.inspect)) {
+    refs.inspect[item] = bind(id, 'inspect-case-item', toolCase + 'inspect', { item });
+  }
+  for (const [topic, ids] of Object.entries(lowerDeck.hints)) {
+    refs.guidance[topic] = ids.map((id, level) => bind(id, 'ask-pip', help, { topic, level }));
+  }
+  refs.guidance.liftKey = [bind(lowerDeck.inspect[lowerDeck.lift.fixtures[1].needs], 'ask-pip', help, { topic: 'liftKey', level: 0 })];
+  refs.guidance.liftLocked = [bind(refs.guidance.ascend[0], 'ask-pip', help, { topic: 'liftLocked', level: 0 })];
+  const conversations = Object.fromEntries(Object.entries(lowerDeck.conversations).map(([id, { scene, speaker, prompt, choices }]) => {
+    const line = (lineId, ...path) => ({ lineId: bind(lineId, 'story-questions', deckAt('conversations', id, ...path), { room: scene, key: id }) });
+    return [id, {
+      scene, speaker, start: 'questions',
+      nodes: {
+        questions: {
+          line: line(prompt, 'prompt'),
+          choices: choices.map((choice, index) => {
+            const { label, response, closes = false, ...rest } = choice;
+            const labelId = line(label, 'choices', index, 'label').lineId;
+            if (lines[labelId]?.speaker !== 'visitor') issues.push(`${deckAt('conversations', id, 'choices', index)}: expected visitor reply`);
+            return { ...rest, labelId, response: line(response, 'choices', index, 'response'), next: closes ? null : 'questions', repeat: closes };
+          }),
+        },
+      },
+    }];
+  }));
   for (const [id, { speaker, text }] of Object.entries(reactions.lines)) {
     add(id, speaker, text, localized(lang => reactionAt('lines', id, 'text', lang)));
   }
-  // A pair which leads somewhere has its own line; the others get a remark first and a varied one afterwards.
-  const useful = [definition.pair, definition.recipe.inputs].map(ids => [...ids].sort().join(':'));
+  // The parts of the recipe have their own line; other pairs get a remark first and a varied one afterwards.
+  const recipe = [...definition.recipe.inputs].sort().join(':');
   refs.case.pairs = {};
   for (const [key, id] of Object.entries(reactions.pairs)) {
     const items = key.split(':');
     const source = reactionAt('pairs', key);
     if (items.length !== 2 || items[0] === items[1] || !items.every(item => inventory.includes(item))
-        || useful.includes([...items].sort().join(':')) || Object.hasOwn(refs.case.pairs, key)) {
+        || [...items].sort().join(':') === recipe || Object.hasOwn(refs.case.pairs, key)) {
       issues.push(`${source}: expected two different inventory items which do nothing together, once per pair`);
       continue;
     }
@@ -328,5 +375,5 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   };
 
   if (issues.length) throw new Error(issues.join('\n'));
-  return freezeDialogue({ lines, refs, examples: compiledExamples, questions, handovers });
+  return freezeDialogue({ lines, refs, examples: compiledExamples, questions, conversations, handovers });
 }

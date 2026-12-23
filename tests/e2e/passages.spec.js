@@ -36,17 +36,16 @@ async function followSteps(page, plan, lang = 'en') {
   const ui = fixture.ui[lang];
   const dialog = page.locator('.case-dialog[open]');
   const item = id => dialog.locator('.case-item').filter({ hasText: items[id] });
-  const spot = page.locator('.dark-area, .scene-inspect').first();
+  const spot = ({ interaction }) => page.locator(interaction.startsWith('lift-') ? `[data-spot="${interaction}"]` : '.dark-area, .scene-inspect').first();
+  const partner = { pip: '.pip-companion', register: '.talk-target', ship: '.ship-talk, .talk-target' };
+  const viewer = { pip: '.pip-companion', ship: '.ship-talk, .show-target' };
   const toScene = () => dialog.getByRole('button', { name: ui.toScene, exact: true }).click();
   const actions = {
     'open-case': () => page.locator('.tool-case').click(),
     take: step => item(step.item).click(),
-    async use() { await toScene(); await spot.click(); },
-    async show(step) {
-      await toScene();
-      const ship = await page.locator('.ship-talk').count() ? '.ship-talk' : '.show-target';
-      await page.locator({ pip: '.pip-companion', ship }[step.speaker] ?? '.show-target').click();
-    },
+    'open-lift': () => page.locator('.lift').click(),
+    async use(step) { await toScene(); await spot(step).click(); },
+    async show(step) { await toScene(); await page.locator(viewer[step.speaker] ?? '.show-target').click(); },
     examine: step => dialog.getByRole('button', { name: `${ui.inspect} · ${items[step.item]}`, exact: true }).click(),
     async combine(step) {
       for (let time = 0; time < (step.times ?? 1); time += 1) for (const id of step.items) await item(id).click();
@@ -55,10 +54,10 @@ async function followSteps(page, plan, lang = 'en') {
       const room = Object.values(fixture.rooms).find(({ items, echoItem }) => [...items, echoItem].some(entry => entry?.id === step.item));
       await clickItem(page, room.id, step.item);
     },
-    inspect: () => spot.click(),
+    inspect: step => spot(step).click(),
     hint: () => page.locator('.pip').click(),
     press: step => page.getByRole('button', { name: step.button === 'help' ? ui.helpTitle : ui[step.button], exact: true }).last().click(),
-    talk: () => page.locator(plan.example ? '.talk, .talk-target' : plan.steps.at(-1).speaker === 'pip' ? '.pip-companion' : '.ship-talk').click(),
+    talk: step => page.locator(plan.example ? '.talk, .talk-target' : partner[step.speaker]).click(),
     async choose(step) {
       const reply = page.locator('.choices button').filter({ hasText: lines[step.lineId].text[lang] });
       await skipUntil(page, () => reply.isVisible());
@@ -88,21 +87,24 @@ async function reach(page, number, lang = 'en') {
   await page.goto(url(number, lang));
   await expect(page.locator('.passage-bar')).toBeVisible();
   await expect(page.locator('.passage-bar h1')).toContainText(text);
-  await expect(page.locator('.glimmer-scene, .corridor, .vestibule, .passage').first()).toBeVisible();
+  await expect(page.locator('.glimmer-scene, .corridor, .closeup, .vestibule, .passage').first()).toBeVisible();
   await followSteps(page, plan, lang);
   // Lines in a room follow each other in reading time. Conversations are skipped by a click.
   if (await page.locator('.scene-dialogue').count()) await skipUntil(page, () => hears(page, text));
   else await expect.poll(() => hears(page, text), { timeout: 15_000 }).toBe(true);
 }
 
+/** Lines whose English is still a placeholder cannot be told apart, so they are played in German. */
+const unwritten = ({ lineId, steps }) => [{ lineId }, ...steps].some(step => lines[step.lineId]?.text.en === 'Placeholder');
 const every = process.env.GLIMMER_ALL_PASSAGES === '1';
-// The situations a shortcut can get wrong: an action, the console clue, the memory and the time after it,
-// a hint, other dialogue on the upper floor and a conversation. GLIMMER_ALL_PASSAGES=1 plays every entry.
+// The situations a shortcut can get wrong: an action, the console clue, a line inside a scene, the lift,
+// a hint, other dialogue on both decks and conversations. GLIMMER_ALL_PASSAGES=1 plays every entry.
 const samples = [
   'stillgrund.opening.ship-signal', refs.case.combineHint, fixture.rooms[goal.room].interactions[0].lineWithout,
-  refs.room.memory, refs.entry.ascend, refs.hint.item, refs.mismatch['monocle:dark-corner'],
-  refs.case.retry[1], refs.shown.register.monocle[0], refs.shown.ship['tuning-fork'][0],
-  'adventure.encounter.register-handover.loan',
+  'stillgrund.cabinet.echo-ship', refs.story.grille, refs.story.wrongPanel, refs.shown.register[goal.needs][0], refs.hint.item,
+  refs.case.retry[1], refs.shown.ship.lodestone[0],
+  'stillgrund.cabinet.register-curiosity', refs.mismatch['focusing-prism:lens-socket'],
+  'adventure.encounter.ranke-handover.bloom-1-reply',
 ].map(numberOf);
 const selected = every ? plans.flatMap((plan, index) => plan.steps ? [index + 1] : []) : samples;
 for (const number of selected) {
@@ -110,7 +112,7 @@ for (const number of selected) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await listen(page);
-    await reach(page, number, number % 2 ? 'de' : 'en');
+    await reach(page, number, number % 2 || unwritten(plans[number - 1]) ? 'de' : 'en');
     expect(errors).toEqual([]);
   });
 }
@@ -127,11 +129,11 @@ test('keeps every saved run and rejects entries which do not fit this script', a
   const storage = () => page.evaluate(() => [Object.fromEntries(Object.entries(localStorage)), sessionStorage.length]);
 
   // A find in the entry's run is forgotten on reload and on restart.
-  const memory = numberOf(refs.room.memory);
-  const patch = page.locator(`.glimmer-patch[src$="/${echo.item}/patch.webp"]`);
-  await page.goto(url(memory));
+  const cue = numberOf(refs.hint.item);
+  const patch = page.locator(`.glimmer-patch[src$="/${goal.needs}/patch.webp"]`);
+  await page.goto(url(cue));
   for (const again of [() => page.reload(), () => page.getByRole('button', { name: 'Restart here' }).click()]) {
-    await clickItem(page, echo.room, echo.item);
+    await clickItem(page, echo.room, goal.needs);
     await again();
     await expect(page.locator('.glimmer-scene')).toBeVisible();
     await expect(patch).not.toHaveClass(/\bon\b/);
@@ -144,8 +146,8 @@ test('keeps every saved run and rejects entries which do not fit this script', a
 
   const unsupported = plans.findIndex(plan => plan.reason) + 1;
   for (const [address, message] of [
-    [url(memory, 'en', '0000000000000000'), 'different version'],
-    [`${gameUrl}?passage=${memory}&lang=en`, 'different version'],
+    [url(cue, 'en', '0000000000000000'), 'different version'],
+    [`${gameUrl}?passage=${cue}&lang=en`, 'different version'],
     [url(plans.length + 1), 'no such passage'],
     [url('constructor'), 'no such passage'],
     [url(unsupported), 'no situation'],
@@ -156,6 +158,6 @@ test('keeps every saved run and rejects entries which do not fit this script', a
   }
   expect(await storage()).toEqual([saved, 0]);
 
-  await page.goto(url(memory));
-  await expect(page.getByRole('link', { name: 'To the script' })).toHaveAttribute('href', `${readerUrl}en.html#passage-${memory}`);
+  await page.goto(url(cue));
+  await expect(page.getByRole('link', { name: 'To the script' })).toHaveAttribute('href', `${readerUrl}en.html#passage-${cue}`);
 });

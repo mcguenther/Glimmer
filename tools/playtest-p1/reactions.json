@@ -1,5 +1,19 @@
 {
   "lines": {
+    "adventure.combine.tuning-fork.lodestone": {
+      "speaker": "pip",
+      "text": {
+        "en": "Silver. Nothing’s moving. I tried again anyway. Twice.",
+        "de": "Silber. Da rührt sich nichts. Ich hab’s trotzdem noch mal probiert. Zweimal."
+      }
+    },
+    "adventure.combine.tuning-fork.lift-service-key": {
+      "speaker": "pip",
+      "text": {
+        "en": "Together they make a lovely little pling. That hasn’t unlocked anything yet, though.",
+        "de": "Zusammen machen die beiden ein hübsches Pling. Aufgeschlossen ist davon noch nichts."
+      }
+    },
     "adventure.combine.tuning-fork.lantern-bloom": {
       "speaker": "pip",
       "text": {
@@ -14,11 +28,53 @@
         "de": "Wenn die Gabel klingt, zittert der kleine Regenbogen. Das hat überhaupt keinen Nutzen. Es ist nur schön."
       }
     },
+    "adventure.combine.monocle.lodestone": {
+      "speaker": "pip",
+      "text": {
+        "en": "I took a very close look at it. It’s a stone. Up close, it’s actually a very big stone.",
+        "de": "Ich habe ihn mir ganz genau angesehen. Es ist ein Stein. Aus der Nähe ist es sogar ein sehr großer Stein."
+      }
+    },
+    "adventure.combine.monocle.lift-service-key": {
+      "speaker": "pip",
+      "text": {
+        "en": "It looks so much more important with a monocle. I’m just the same.",
+        "de": "Mit Monokel sieht er gleich viel bedeutender aus. Das ist bei mir genauso."
+      }
+    },
     "adventure.combine.monocle.lantern-bloom": {
       "speaker": "pip",
       "text": {
         "en": "There’s a tiny greenfly in there, reading. All right, it’s just sitting. But it has the light for it.",
         "de": "Da sitzt eine winzige Blattlaus und liest. Na gut, sie sitzt nur da. Aber Licht zum Lesen hätte sie."
+      }
+    },
+    "adventure.combine.lodestone.lift-service-key": {
+      "speaker": "pip",
+      "text": {
+        "en": "Clack. Those two like each other. We still need the key for the lift, though, so go ahead and pull a bit harder.",
+        "de": "Klack. Die zwei mögen sich. Den Schlüssel brauchen wir aber noch am Aufzug, also zieh ruhig ein bisschen fester."
+      }
+    },
+    "adventure.combine.lodestone.lantern-bloom": {
+      "speaker": "pip",
+      "text": {
+        "en": "No attraction. A pity, they would have made a very unusual couple.",
+        "de": "Keine Anziehung. Schade, die beiden hätten ein sehr ungewöhnliches Paar abgegeben."
+      }
+    },
+    "adventure.combine.lodestone.focusing-prism": {
+      "speaker": "pip",
+      "text": {
+        "en": "The rainbow couldn’t care less about the magnet. I rather admire that.",
+        "de": "Dem Regenbogen ist der Magnet völlig egal. Ich bewundere das ein bisschen."
+      }
+    },
+    "adventure.combine.lodestone.resonance-lens": {
+      "speaker": "pip",
+      "text": {
+        "en": "Better not. The lens is holding together so nicely, and that stone can be very attached to things.",
+        "de": "Lieber nicht. Die Linse hält gerade so schön zusammen, und der Stein hat so eine einnehmende Art."
       }
     },
     "adventure.combine.retry-1": {
@@ -63,13 +119,6 @@
         "de": "Nein. Aber zusammen in der Hand sehen sie hübsch aus."
       }
     },
-    "stillgrund.cabinet.pip-fork-shown": {
-      "speaker": "pip",
-      "text": {
-        "en": "We can use that to tune the sound in the Core. There’s a tiny engraving on the handle, by the way.",
-        "de": "Damit können wir den Klang im Kern einstellen. Am Griff ist übrigens eine ganz kleine Gravur."
-      }
-    },
     "stillgrund.cabinet.pip-monocle-shown": {
       "speaker": "pip",
       "text": {
@@ -103,13 +152,6 @@
       "text": {
         "en": "And where does it come from? … Your tool case. Very well, I’ll accept that.",
         "de": "Und woher stammt es? … Aus deinem Koffer. Gut, das lasse ich gelten."
-      }
-    },
-    "stillgrund.cabinet.register-fork-shown": {
-      "speaker": "register",
-      "text": {
-        "en": "Yes, the silver tuning fork. It belongs with the sound console in the Core. Please hold it by the handle, or it won’t ring as nicely.",
-        "de": "Ja, die silberne Stimmgabel. Die gehört zur Klangkonsole im Kern. Bitte am Griff anfassen, sonst klingt sie nicht so schön."
       }
     },
     "stillgrund.cabinet.register-monocle-shown": {
@@ -230,12 +272,55 @@
         "en": "Yes. That is the lens. It looks whole again. Which is good news, of course.",
         "de": "Ja. Das ist sie. Sie sieht wieder ganz aus. Das ist natürlich eine gute Nachricht."
       }
+    },
+    "adventure.show.pip.lift-service-key": {
+      "speaker": "pip",
+      "text": {
+        "en": "That goes in the control panel by the lift. I’d put it in myself, but you have the better fingers.",
+        "de": "Der kommt ans Bedienfeld vom Aufzug. Ich würde ihn ja selbst reinstecken, aber du hast die besseren Finger."
+      }
+    },
+    "adventure.show.register.lift-service-key": {
+      "speaker": "register",
+      "text": {
+        "en": "A service key. Origin: the lift. Found: right beside it. I wish it were always this clear.",
+        "de": "Ein Wartungsschlüssel. Herkunft: Aufzug. Fundort: direkt daneben. So eindeutig hätte ich es gerne öfter."
+      }
+    },
+    "adventure.show.ranke.lodestone": {
+      "speaker": "ranke",
+      "text": {
+        "en": "Do put it in the flower bed for a moment. Three of Flick’s screws are still in there, and I only ever find them with my roots.",
+        "de": "Leg ihn gern kurz ins Beet. Da liegen noch drei Schrauben von Flick, und ich finde sie sonst immer erst mit den Wurzeln."
+      }
+    },
+    "adventure.show.ship.lodestone": {
+      "speaker": "ship",
+      "text": {
+        "en": "Could you keep that at a little distance, please? Otherwise I briefly forget where north is. In space, luckily, that seldom matters.",
+        "de": "Könntest du damit bitte etwas Abstand halten? Ich weiß sonst kurz nicht mehr, wo Norden ist. Im Weltall ist das zum Glück selten wichtig."
+      }
+    },
+    "adventure.show.ship.lift-service-key": {
+      "speaker": "ship",
+      "text": {
+        "en": "The service key! It belongs in the control panel by the lift. Until then, please keep it away from gaps of any kind.",
+        "de": "Der Wartungsschlüssel! Er gehört ans Bedienfeld vom Aufzug. Bitte halte ihn bis dahin von Spalten jeder Art fern."
+      }
     }
   },
   "pairs": {
+    "tuning-fork:lodestone": "adventure.combine.tuning-fork.lodestone",
+    "tuning-fork:lift-service-key": "adventure.combine.tuning-fork.lift-service-key",
     "tuning-fork:lantern-bloom": "adventure.combine.tuning-fork.lantern-bloom",
     "tuning-fork:focusing-prism": "adventure.combine.tuning-fork.focusing-prism",
-    "monocle:lantern-bloom": "adventure.combine.monocle.lantern-bloom"
+    "monocle:lodestone": "adventure.combine.monocle.lodestone",
+    "monocle:lift-service-key": "adventure.combine.monocle.lift-service-key",
+    "monocle:lantern-bloom": "adventure.combine.monocle.lantern-bloom",
+    "lodestone:lift-service-key": "adventure.combine.lodestone.lift-service-key",
+    "lodestone:lantern-bloom": "adventure.combine.lodestone.lantern-bloom",
+    "lodestone:focusing-prism": "adventure.combine.lodestone.focusing-prism",
+    "lodestone:resonance-lens": "adventure.combine.lodestone.resonance-lens"
   },
   "retry": [
     "adventure.combine.retry-1",
@@ -250,6 +335,8 @@
       "default": "stillgrund.opening.pip-show-item",
       "tuning-fork": "stillgrund.cabinet.pip-fork-shown",
       "monocle": "stillgrund.cabinet.pip-monocle-shown",
+      "lodestone": "stillgrund.cabinet.pip-magnet-shown",
+      "lift-service-key": "adventure.show.pip.lift-service-key",
       "lantern-bloom": "adventure.show.pip.lantern-bloom",
       "focusing-prism": "adventure.show.pip.focusing-prism",
       "resonance-lens": "adventure.show.pip.resonance-lens"
@@ -258,6 +345,8 @@
       "default": "adventure.show.register.default",
       "tuning-fork": "stillgrund.cabinet.register-fork-shown",
       "monocle": "stillgrund.cabinet.register-monocle-shown",
+      "lodestone": "stillgrund.cabinet.register-magnet-shown",
+      "lift-service-key": "adventure.show.register.lift-service-key",
       "lantern-bloom": "adventure.show.register.lantern-bloom",
       "focusing-prism": "adventure.show.register.focusing-prism",
       "resonance-lens": "adventure.show.register.resonance-lens"
@@ -266,6 +355,7 @@
       "default": "adventure.show.ranke.default",
       "tuning-fork": "adventure.show.ranke.tuning-fork",
       "monocle": "adventure.show.ranke.monocle",
+      "lodestone": "adventure.show.ranke.lodestone",
       "lantern-bloom": "adventure.show.ranke.lantern-bloom",
       "focusing-prism": "adventure.show.ranke.focusing-prism",
       "resonance-lens": "adventure.show.ranke.resonance-lens"
@@ -274,6 +364,8 @@
       "default": "adventure.show.ship.default",
       "tuning-fork": "adventure.show.ship.tuning-fork",
       "monocle": "adventure.show.ship.monocle",
+      "lodestone": "adventure.show.ship.lodestone",
+      "lift-service-key": "adventure.show.ship.lift-service-key",
       "lantern-bloom": [
         "adventure.show.ship.lantern-bloom",
         "adventure.show.small-voice.lantern-bloom"

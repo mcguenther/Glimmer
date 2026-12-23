@@ -19,31 +19,28 @@ or in the script reader. They are recorded with everything else in [#55](https:/
 An item must exist in the preview's inventory before it can have a line. Pip can be shown an item everywhere, Register
 in the Cabinet, Ranke in the Arboretum, the ship at its horn in the corridor and at the crystal in the Core.
 
-The pairs of the tuning fork with the bloom and the prism are ready, but cannot occur until the lift works
-independently of the sound ([#28](https://github.com/mcguenther/Glimmer/issues/28)).
+The answers of Pip and Register to the tuning fork and the lodestone are script lines, so their text is in
+[lowerDeck.json](../tools/playtest-p1/lowerDeck.json). While the service key still lies behind the grille, Pip answers to
+the lodestone with a clue instead.
+
+The remarks about the monocle and the resonance lens can only be tried from the labelled workshop entry until the
+monocle can be found ([#42](https://github.com/mcguenther/Glimmer/issues/42)). `tuning-fork` + `monocle` and
+`tuning-fork` + `resonance-lens` have no remark of their own yet and get a varied one.
 
 ## Waiting for items or figures
 
 Approved German lines that the preview cannot use yet. Move a line to `reactions.json`, with its English version, when
-its item or figure arrives. Then remove it here. `lodestone` and `lift-service-key` come with #28; `watering-can` as an
-inventory item and Flick with [#29](https://github.com/mcguenther/Glimmer/issues/29); Schwelle in the corridor with
+its item or figure arrives. Then remove it here. `watering-can` as an inventory item and Flick come with
+[#29](https://github.com/mcguenther/Glimmer/issues/29), Schwelle in the corridor with
 [#18](https://github.com/mcguenther/Glimmer/issues/18).
 
 ### Pip: pairs in the case
 
 | Pair | Line |
 | --- | --- |
-| `tuning-fork` + `lodestone` | Silber. Da rührt sich nichts. Ich hab’s trotzdem noch mal probiert. Zweimal. |
-| `tuning-fork` + `lift-service-key` | Zusammen machen die beiden ein hübsches Pling. Aufgeschlossen ist davon noch nichts. |
 | `tuning-fork` + `watering-can` | Halt sie mal ins Wasser! Schau, lauter kleine Kringel. Von mir aus können wir das den ganzen Tag machen. |
-| `monocle` + `lodestone` | Ich habe ihn mir ganz genau angesehen. Es ist ein Stein. Aus der Nähe ist es sogar ein sehr großer Stein. |
-| `monocle` + `lift-service-key` | Mit Monokel sieht er gleich viel bedeutender aus. Das ist bei mir genauso. |
 | `monocle` + `watering-can` | In der Kanne ist etwas! Es hat ein einziges, riesiges Auge und … ach so. Das bin ich. |
-| `lodestone` + `lift-service-key` | Klack. Die zwei mögen sich. Den Schlüssel brauchen wir aber noch am Aufzug, also zieh ruhig ein bisschen fester. |
 | `lodestone` + `watering-can` | Klonk. Hält nicht, die ist aus Kupfer. Aber das Klonk war wirklich sehr schön. |
-| `lodestone` + `lantern-bloom` | Keine Anziehung. Schade, die beiden hätten ein sehr ungewöhnliches Paar abgegeben. |
-| `lodestone` + `focusing-prism` | Dem Regenbogen ist der Magnet völlig egal. Ich bewundere das ein bisschen. |
-| `lodestone` + `resonance-lens` | Lieber nicht. Die Linse hält gerade so schön zusammen, und der Stein hat so eine einnehmende Art. |
 | `watering-can` + `lantern-bloom` | Die hat heute schon getrunken. Wenn sie noch heller wird, brauche ich eine Sonnenbrille. Mit nur einem Glas. |
 | `watering-can` + `focusing-prism` | Mit Wasser und Sonne gäbe das einen Regenbogen. Moment, wir haben ja schon einen. Dann sparen wir uns das Wasser. |
 | `watering-can` + `resonance-lens` | Die Linse ist frisch zusammengebaut, nicht frisch gepflanzt. Wachsen wird sie davon nicht. |
@@ -54,14 +51,9 @@ Other pairs cannot occur: an item is used up before its partner appears.
 
 | Figure | Item | Line |
 | --- | --- | --- |
-| Pip | `lift-service-key` | Der kommt ans Bedienfeld vom Aufzug. Ich würde ihn ja selbst reinstecken, aber du hast die besseren Finger. |
 | Pip | `watering-can` | Drohnen gießt man nicht. Außer am Geburtstag, sagt Flick. Ich glaube, Flick hat sich das ausgedacht. |
-| Register | `lift-service-key` | Ein Wartungsschlüssel. Herkunft: Aufzug. Fundort: direkt daneben. So eindeutig hätte ich es gerne öfter. |
 | Register | `watering-can` | Bitte nicht über den Karteikarten. Ich sage das ganz ruhig, aber ich meine es sehr ernst. |
-| Ranke | `lodestone` | Leg ihn gern kurz ins Beet. Da liegen noch drei Schrauben von Flick, und ich finde sie sonst immer erst mit den Wurzeln. |
 | Ranke | `watering-can` | Behalt sie ruhig. Bei dir weiß ich wenigstens, wo sie ist. |
-| Ship | `lodestone` | Könntest du damit bitte etwas Abstand halten? Ich weiß sonst kurz nicht mehr, wo Norden ist. Im Weltall ist das zum Glück selten wichtig. |
-| Ship | `lift-service-key` | Der Wartungsschlüssel! Er gehört ans Bedienfeld vom Aufzug. Bitte halte ihn bis dahin von Spalten jeder Art fern. |
 | Ship | `watering-can` | Das ist sehr aufmerksam. Aber ich bin an den meisten Stellen wasserdicht und an den übrigen empfindlich. |
 | Flick | `tuning-fork` | Zwei Zinken, ein Stiel. Das ist ein Hutständer! Für zwei sehr kleine Hüte, die sich gut verstehen. |
 | Flick | `lodestone` | Ein Hut, der von selbst auf dem Kopf bleibt! Man bräuchte nur einen Kopf aus Eisen. Halt, ich kenne hier doch mehrere. |
@@ -72,8 +64,7 @@ Other pairs cannot occur: an item is used up before its partner appears.
 | Schwelle | default | Sehr nett von dir. Ich kann leider nichts annehmen. Ich habe nur eine Klinke. |
 | Schwelle | second time | Zeig es mir ruhig trotzdem. Die meisten tragen ihre Sachen einfach an mir vorbei. |
 
-The [script draft](stillgrund-script/act-i.de.json) already holds the `lodestone` answers of Pip and Register and
-Flick's answers to `monocle` and `focusing-prism`. Schwelle's second line needs a small extension, because an answer
+The [script draft](stillgrund-script/act-i.de.json) already holds Flick's answers to `monocle` and `focusing-prism`. Schwelle's second line needs a small extension, because an answer
 does not depend on earlier ones today. Tamu is only heard by radio and is never shown anything.
 
 ## Small set (fallback)

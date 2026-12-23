@@ -129,8 +129,13 @@ def main(work):
     whole = whole.crop(box)
     print('flashlight-whole  ', '%d,%d - %d,%d' % box)
 
+    # the cell without the toolbox around it, for the tool case
+    icon = source('edit-6-cell', size).convert('RGBA')
+    icon.putalpha(mask(size, data['cell-icon'], .6))
+    icon = icon.crop(icon.getchannel('A').getbbox())
+
     files = {n: p[0] for n, p in everything.items()}
-    for name, image in dict(files, **{'room': original, 'flashlight-whole': whole}).items():
+    for name, image in dict(files, **{'room': original, 'flashlight-whole': whole, 'cell-icon': icon}).items():
         image.save(os.path.join(OUT, name + '.webp'), quality=92, method=6)
 
     lay(original, everything.values()).save(path('all-cleared-cell-hatch-open'))
