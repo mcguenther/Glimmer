@@ -201,7 +201,7 @@ import { markRaw } from 'vue';
 import lens from './resonance-lens.svg?url';
 import cellIcon from './arrival/cell-icon.webp?url';
 import serviceKey from './service-key.svg?url';
-import scatteredCards from './scattered-cards.svg?url';
+import cabinetResonance from './cabinet/resonance.webp?url';
 import AdventureBar from './AdventureBar.vue';
 import { devices } from './devices/devices.js';
 import ToolCase from './ToolCase.vue';
@@ -280,7 +280,7 @@ export default {
       // save, the code of a save from another device, and what a load has just replaced.
       shelf: false, interrupted: false, run: null, arrivingCode: null, loaded: null, slotsKey: `${storageKey}:slots`,
       lang: this.pageLang ?? (encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages)),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: cabinetResonance }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, steps, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, closeup: false, remarks: [],

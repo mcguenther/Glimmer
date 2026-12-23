@@ -1,0 +1,17 @@
+Edit the attached painting. It shows the lower part of a cosy cabinet of curiosities aboard a whimsical spaceship: on the left a carved wooden cabinet with drawers (its top drawer is already open), in the middle an arched wall niche with shelves and an empty lower compartment, on the right a chest of drawers below a red velvet shelf, and at the bottom right a small table with a red velvet tray holding a winding key. A strong humming tone has just shaken the room. Show what it shook loose, with exactly these changes and nothing else:
+
+1. Left cabinet: the open top drawer stays exactly as it is. The two drawers below it have sprung open: the middle one is pulled out about a third of its depth, the lowest one hangs open a little further and slightly crooked. Their carved fronts, brass handles and shapes stay the same, only moved forward. In the middle drawer a small wooden nesting doll, painted red and gold, stands upright and looks out over the front edge. In the lowest drawer lies a small carved wooden elephant, light brown, its trunk raised.
+
+2. Middle niche, lower compartment (the empty dark space below the shelf with the fossil stones): in its back wall a small square secret door has sprung open on its hinges and stands ajar to the left, showing a shallow hidden cubby. In the cubby stands a small hourglass with a brass frame and pale golden sand.
+
+3. Middle niche, the shelf above it: the shelf board has slipped down at its left end and now slopes slightly. The fossil stones and the spiral shell have slid towards the low left end, and the books at the right have toppled over onto their sides.
+
+4. Right chest of drawers: only its upper LEFT drawer has sprung open and is pulled out about a third. In it stands a small tin soldier with a red coat and a tall black hat. The drawer to its right, behind the brass orrery, and the big drawer below stay closed.
+
+5. Floor: one of the tall rolled papers that leaned in the niche has fallen over and lies on the floor to the left. A small wooden box for index cards lies tipped over on the floor in front of the niche, and about twenty index cards have spilled from it across the floor in front of the left cabinet and the niche: plain cream-coloured cards with a thin red line along the top edge and a few faint grey ruled lines, some overlapping, some lying askew, all lying flat on the floor in correct perspective, each about as long as a drawer handle. Among the cards lies a small child-size violin of warm reddish wood.
+
+Each of the five small objects (nesting doll, wooden elephant, hourglass, tin soldier, violin) is clearly recognisable, fully visible, not covered by anything, and at least as tall as a brass drawer handle is wide. They are painted in the same soft painterly brushwork and warm lamplight as the rest, with soft shadows.
+
+Do not change the right part of the picture: the small table at the bottom right with the red velvet tray and the winding key, the brass orrery at the right edge, the red velvet shelf with the glass bottle at the top right, and the closed drawers behind the orrery stay exactly as they are. The very left edge with the golden chain stays as it is too.
+
+The picture must stay exactly as it is everywhere else: same crop, same camera, same scale, same position of every edge, same brushwork, same colours, same warm light. Do not re-frame, do not zoom, do not add or remove anything else. Landscape format 16:9. No text, no letters, no readable writing on the cards, no labels, no numbers, no symbols, no light effects, no people.
