@@ -258,6 +258,7 @@ test.describe('touch in German', () => {
       };
       await tap(hatch);
       await expect(room(page, 'Werkstatt und Fabrikator')).toBeVisible();
+      if (width === 1024) await finishStory(page, 'workshop.first-visit', 'tap');
       await leave(page);
       await tap(down);
       await expect(passage(page)).toHaveCSS('background-image', /lower.*webp/);
