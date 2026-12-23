@@ -1,0 +1,46 @@
+Hand-painted digital illustration typical of premium hidden-object adventure games, soft painterly brushwork, warm cinematic lighting, high detail. No people, no text, no letters, no labels, no numbers anywhere. Wide 16:9.
+
+The attached picture shows another room of the same ship. Use it only for the way it is painted: brushwork, richness of detail, depth of shadow. Do not copy its layout, objects or colours.
+
+Scene: the small, homely visitor airlock of an old, living, whimsical spaceship. It doubles as a maintenance corner that somebody left in the middle of a job.
+
+View: standing inside the airlock at eye level, just past the outer door, looking diagonally through the room towards its far right corner. Not frontal, not symmetrical. One consistent perspective with real depth. Curved walls with ribs, pipes, seams and rivets.
+
+Colours: light sage green walls, ivory enamel, copper trim, a few muted accents in rust red and ochre. A bright, friendly room, clearly lighter than the attached picture. Cool pale morning light falls in from the left through the frosted pane of the outer door. Warm honey light seeps out around the rim of the inner hatch on the right. The two lights meet softly in the middle of the room.
+
+Fixed parts of the room:
+- Left edge, large and cropped by the picture edge: a slice of the curved outer door with a frosted, milky pane. Nothing can be seen through it.
+- Bottom left corner, large and cropped: the smooth rounded top of an ivory air tank with copper bands. Nothing lies on it or in front of it.
+- From the left to the middle: a sturdy workbench with a light wooden top, running diagonally into the room. Under it an open lower shelf.
+- On the wall above the left end of the bench: one short ledge.
+- On the back wall above the middle of the bench: a maintenance shelf with two long boards.
+- On the left part of the bench, in the upper half of the picture: one open sage green metal toolbox, seen slightly from above. It has exactly two wide compartments. The left one holds only the cogwheel. The right one is empty, with a plain, softly shaded bottom that is clearly visible.
+- Right, at the back, completely in the upper half of the picture and up two low, wide steps: the closed round inner hatch, about one fifth of the picture wide. A thick ivory disc in a broad copper ring, made to roll sideways into the wall, with one plain copper grip. No window and no handwheel. Nothing stands in front of it or touches its ring.
+- Directly above the hatch: one blank ivory sign plate, and beside the plate one small unlit round glass lamp.
+- To the right of the hatch, on the wall: a small ivory and copper visitor registration box with one blank, flat hand plate.
+- Bottom right corner, large and cropped: the ivory upholstered seat of a visitors' bench with copper trim.
+
+On these surfaces lie exactly 25 loose things, each exactly once:
+- On the short ledge, from left to right: a wooden spool of rust red thread; a flashlight in ivory and copper, lying at a slant; an ochre sponge.
+- In the left compartment of the toolbox: a brass cogwheel.
+- On the upper board of the shelf, from left to right: a screw-top jar full of buttons; a small copper oil can with a long thin spout; a wooden pulley block with an iron hook.
+- On the lower board of the shelf, from left to right: a roll of cream adhesive tape standing on its edge; a small terracotta flower pot with a green sprout; a round-bodied brass referee whistle; a small closed walnut box.
+- On the workbench top, from left to right: a wooden cooking spoon, lying at a slant; steel pincers with rust red grips, lying open at a slant; a large wooden clothes peg; a flat paintbrush with pale bristles, lying at a slant; a copper funnel lying on its side; a screwdriver with a wooden handle, lying at a slant; a wooden mallet, lying at a slant.
+- On the open shelf under the bench, right of its middle: a crumpled cream cleaning cloth with a sage stripe; to the right of it a stitched patchwork fabric ball.
+- On the floor between bench and steps: one single ochre rubber boot.
+- On the left end of the lower step: a steel bicycle bell with a domed top, thumb lever and handlebar clamp.
+- Against the wall under the registration box: a rolled-up rust red umbrella, leaning at a slant.
+- On the seat in the bottom right corner: a closed notebook with a plain rust brown cover, an elastic band and visible page edges; to the right of it an iron screw clamp.
+
+How the 25 things are painted:
+- All are equally important. Same brushwork, same light, same contrast and same care for every one. None glows, shines or stands out by colour, light or empty space around it.
+- Small things are painted a little larger than life. Each is about one twelfth of the picture wide, and none is smaller than one sixteenth of the picture wide and high. Only the boot and the umbrella are bigger.
+- Each is completely visible, stands or lies naturally with a small soft shadow directly beneath it, and is recognisable at first glance.
+- There is a clear gap between any two of them. Nothing overlaps them, nothing crosses them, and none is cut by the picture edge or by a board.
+- The surfaces behind and around them are calm and plain.
+
+There are no other loose things in the room: no further tools, books, papers, cloths, jars, bells, brushes or plants. The richness comes from the room itself: worn paint, mended panels, wood grain, copper pipes, closed drawers with round knobs, upholstery seams, rivets.
+
+Painting: broad soft visible brush strokes, matte surfaces, warm islands of light. Edges come from darker shades of the same colour.
+
+Avoid: batteries, power cells, monocles, magnifying glasses, keys, keyholes, figurines, lettering, digits, dials, planets, stars, view into space, lanterns, coat hooks, coats, cups, mugs, flat frontal view, symmetry, black ink lines, flat vector shapes, photorealism, 3D render look, interface elements, frames, borders, characters.
