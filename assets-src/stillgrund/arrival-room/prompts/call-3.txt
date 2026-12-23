@@ -1,0 +1,27 @@
+Hand-painted digital illustration typical of premium hidden-object adventure games, soft painterly brushwork, warm cinematic lighting, high detail. No people, no text, no letters, no labels, no numbers anywhere. Wide 16:9.
+
+Image 1: the base. The cluttered visitor airlock of an old, living, whimsical spaceship. Keep its camera, room layout, colours, light and its calm, smooth, cosy way of painting. Keep everything that is not mentioned below as it is. Make these corrections:
+
+PIPES
+- Remove the thin copper pipe with the small valve wheel to the left of the round hatch completely, together with its wheel. The curved sage green wall there is plain and calm.
+- Replace the pipes under the ceiling by one single thick copper pipe with believable plumbing: it comes out of the wall on the left through a round flange, runs along the ceiling in one continuous line held by two brackets, and disappears into the wall on the right, before the hatch, through another round flange. No branches, no open ends, no pipe ending in the air.
+
+TRUE PROPORTIONS
+All things have believable sizes compared with each other and with the furniture. A clothes peg is a tiny thing, about as long as the whistle and less than half as long as the paintbrush. The notebook is pocket size, smaller than the toolbox. The mallet, spoon, umbrella and boot are the long things. Small things look bigger only where they lie close to the viewer.
+
+CHANGED THINGS
+- Clothes peg: remove the huge one from the workbench. One small wooden clothes peg now lies on the upholstered bench at the bottom right.
+- Whistle and notebook change places. The brass whistle now lies on the upholstered bench close to the viewer, tilted, about as high as it is wide, resting against the green cushion. The small brown notebook with its elastic band now stands on the lower shelf board, leaning at a slant against the walnut box.
+- Bicycle bell: in the open chest, resting firmly on top of the bellows with real contact and a soft shadow, tilted towards the viewer. It shows its domed steel cap, thumb lever and the handlebar clamp below, and is almost as high as it is wide.
+- Screwdriver: lies at a steep diagonal on the workbench, partly on the mallet's handle, clearly slanting from upper left to lower right.
+- Funnel: stands upside down on the workbench on its wide round rim, with its one narrow tube pointing straight up. It has no other opening or tube.
+- Cleaning cloth: lies crumpled entirely on the board under the workbench. It ends well before the front edge and does not hang down.
+- Chest: a plain brass clasp without a keyhole.
+- Toolbox: about half as wide again as in image 1, still on its flat crate and still completely in the upper half of the picture. It leans slightly towards the viewer so that one looks well into it. The divider sits far to the left: the cogwheel lies in the narrow left compartment, and the right compartment is wide, empty and deep, its broad plain bottom clearly visible. The round tins beside it move aside to make room.
+
+THESE 30 THINGS are in the picture, each exactly once: spool of thread, sponge, flashlight, cogwheel, jar of buttons, oil can, pulley block, spinning top, flower pot with sprout, roll of cream tape, walnut box, notebook, wooden spoon, pincers with rust red grips, paintbrush, funnel, mallet, screwdriver, leather glove, wire whisk, patchwork ball, cleaning cloth, bellows, horseshoe, bicycle bell, rubber boot, umbrella, whistle, clothes peg, iron screw clamp.
+All are painted with the same care, light and contrast; none stands out. Flashlight, oil can, tape, notebook, pincers, paintbrush, screwdriver, cloth, bicycle bell and whistle are not covered by other things, and each of these is at least one eighteenth of the picture wide and high.
+
+The room stays full, lived-in and disorderly, never lined up in a row. Everything rests naturally on something, with a small soft shadow. Nothing floats. Nothing stands in front of the round hatch, the sign plate or the lamp. Nothing lies on the air tank.
+
+Avoid: batteries, power cells, monocles, magnifying glasses, keys, keyholes, figurines, lettering, digits, dials, planets, stars, view into space, lanterns, coat hooks, coats, cups, mugs, rugs, scratchy texture, hatching, pale outlines, black ink lines, flat vector shapes, photorealism, 3D render look, interface elements, frames, borders, characters.

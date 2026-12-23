@@ -50,6 +50,8 @@ Codex repaints the whole picture slightly on every edit. Never use an edited pic
    python tools/images/codex_patch.py <original.png> <edit.png> <output-folder> "1186,300 1206,225 ..."
    ```
 
+   `measure.py grid` shows pixel coordinates for tracing the outline, `measure.py changes` lists what an edit changed.
+
 4. Look at `compare.png`, then show it to the owner. Both corridor overlays had a mean seam difference of about 10 and
    showed no visible edge. `clearly changed` pixels outside the outline point to changes nobody asked for; the cut
    discards them, unless they touch the outline.
@@ -100,7 +102,8 @@ Still open:
 - **Size.** Small objects get about 37% of the pixels they have in the existing rooms.
 - **Clean removal.** The area around the mug was 221×181 px, larger than the mug, because Codex also changed the cloth
   next to it. Such a patch would alter the scene when the object is collected.
-- **Many objects at once.** Removing 10 to 12 in one edit has not been tried.
+- **Many objects at once** worked at the first try: the arrival airlock lost all ten search objects in one edit, with
+  no other clear change ([arrival-room.md](../../assets-src/stillgrund/arrival-room.md)). One room is not yet proof.
 - `paint_room.py` calls Gemini through OpenRouter. It cannot take Codex pictures yet.
 
 A sensible test before a whole room: paint one scene with a few small objects, remove them all in one edit, then check
