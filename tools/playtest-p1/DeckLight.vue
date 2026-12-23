@@ -41,7 +41,7 @@ const images = { lampOff, darkness, litLantern, prismGone, shutters, shuttersLit
 
 // Pixels of the original scene. The layers and their boxes come from tools/images/light_layers.mjs, the shutters from
 // assets-src/stillgrund/observation-deck/shutters.py.
-const boxes = { lit: [1769.6, 0, 2751, 1535], prismGone: [2128.8, 890.1, 2270.5, 1028.5], shutters: [1720, 214, 2751, 793] };
+const boxes = { lit: [1770, 0, 2752, 1536], prismGone: [2128, 890.4, 2272, 1030.3], shutters: [1720, 214, 2751, 793] };
 const darkBox = [1560, 0, 2751, 1535];
 /** Outline of what looks dark: past the big window and the armchair, down to the front table. */
 const darkShape = [[1560, 0], [2752, 0], [2752, 1536], [1760, 1536], [1860, 1180], [1780, 790], [1570, 790], [1570, 690], [1660, 640], [1650, 420], [1560, 250]];

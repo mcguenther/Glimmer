@@ -18,7 +18,10 @@ without API key or credits. The allowance went from 20% to 24% of the 5-hour win
 
 ## Layers
 
-From the repository root. [layers.json](observation-deck/layers.json) holds the settings.
+From the repository root. [layers.json](observation-deck/layers.json) holds the settings. The two pieces that brighten
+are cut from enlarged copies of their pictures ([#86](https://github.com/mcguenther/Glimmer/issues/86), 2026-12-23):
+`upscale.py` writes them into a work folder `W` outside the repository. `cover` prints each piece's box for
+`DeckLight.vue`.
 
 ```
 S=public/missions/small-misunderstanding/rooms/observation-deck/scene.webp
@@ -26,8 +29,10 @@ A=assets-src/stillgrund/observation-deck
 D=tools/playtest-p1/deck
 node tools/images/light_layers.mjs shade $S $A/lit.png $D/lamp-off.webp $A/layers.json
 node tools/images/light_layers.mjs shade $S $A/dark.png $D/dark.webp $A/layers.json $D/lamp-off.webp
-node tools/images/light_layers.mjs cover $S $A/lit.png $D/lit.webp $A/layers.json
-node tools/images/light_layers.mjs cover $S $A/taken.png $D/prism-gone.webp $A/layers.json
+uv run tools/images/upscale.py $A/lit.png --apply plksr --out $W
+uv run tools/images/upscale.py $A/taken.png --apply plksr --out $W
+node tools/images/light_layers.mjs cover $S $W/lit.webp $D/lit.webp $A/layers.json
+node tools/images/light_layers.mjs cover $S $W/taken.webp $D/prism-gone.webp $A/layers.json
 ```
 
 | Layer | Purpose | When |
@@ -39,7 +44,8 @@ node tools/images/light_layers.mjs cover $S $A/taken.png $D/prism-gone.webp $A/l
 
 ## Limits
 
-- `lit` has 61% of the original's resolution in each direction, so the lit half is slightly softer on large screens.
+- `lit.png` has 61% of the original's resolution in each direction. The enlargement sharpens it; it adds no detail that
+  the painting did not suggest.
 - The preview only hides the prism on the deck. `lit` also covers the marble and the glasses on the front table.
   Before they can be collected there, they need patches made from the lit picture.
 
