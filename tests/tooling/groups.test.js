@@ -7,9 +7,11 @@ const all = [
   { name: 'menu.spec.js', group: 'game' },
   { name: 'p1-case.spec.js', group: 'preview' },
   { name: 'playthrough.spec.js', group: 'preview' },
+  { name: 'scene-figures.spec.js', group: 'preview' },
   { name: 'script-reader.spec.js', group: 'reader' },
 ];
 const game = 'menu.spec.js', preview = 'p1-case.spec.js', walk = 'playthrough.spec.js', reader = 'script-reader.spec.js';
+const slow = 'scene-figures.spec.js';
 
 test.each([
   [[], [game]],
@@ -25,6 +27,7 @@ test.each([
   [['tools/playtest-p1/validatedPlaythrough.json'], [game, preview, walk, reader]],
   [['tests/e2e/playthroughRoute.js'], [game, preview, walk, reader]],
   [['tests/e2e/p1-case.spec.js'], [game, preview]],
+  [['tests/e2e/scene-figures.spec.js'], [game, slow]],
 ])('%j runs %j', (changed, expected) => {
   expect(affectedSpecs(changed, all)).toEqual(expected);
 });

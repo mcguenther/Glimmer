@@ -6,8 +6,10 @@
   `npm test -- tests/engine/progress.test.js` or `npm test -- tests/content/missions.test.js`.
 - `npm run check` compares the branch and the worktree with `origin/dev` and runs the browser
   tests of the affected groups (`npm run check -- --list` only names them). The published game is
-  always checked; the adventure preview and the script reader only when they can be affected. The
-  full walkthrough runs only with `npm run test:e2e`, or when it or its recorded trace changes.
+  always checked; the adventure preview and the script reader only when they can be affected.
+- The slow preview specs in `FULL_ONLY` ([groups.js](groups.js): walkthrough, figures, dialogue
+  look and voice, handover, deck light) run only with `npm run test:e2e`, or when the spec itself
+  changes. When you work on one of these features, run its spec yourself before pushing.
 - A spec's group follows from the server it uses: port 4401 is the preview, 4402 the script reader,
   otherwise it tests the published game. Keep one group per file. The Pages release runs only the
   published game (`test:game`, `test:e2e:game`); list new unit tests of the preview or the tools

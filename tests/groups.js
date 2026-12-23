@@ -6,9 +6,17 @@ import { readFileSync, readdirSync } from 'node:fs';
 export const PREVIEW_PORT = 4401;
 export const READER_PORT = 4402;
 
-/** Too slow for every push: only in the full run, or when the walkthrough itself changes. */
-export const FULL_ONLY = ['playthrough.spec.js'];
-const WALKTHROUGH = /^(tests\/e2e\/playthrough|tools\/playtest-p1\/validatedPlaythrough\.json$)/;
+/** Too slow for every push: only in the full run, or when the spec or the recorded walkthrough changes. */
+export const FULL_ONLY = [
+  'deck-light.spec.js',
+  'dialogue-handover.spec.js',
+  'playthrough.spec.js',
+  'scene-dialogue-look.spec.js',
+  'scene-dialogue-voice.spec.js',
+  'scene-figures.spec.js',
+];
+const WALKTHROUGH = 'playthrough.spec.js';
+const WALKTHROUGH_FILES = /^(tests\/e2e\/playthrough|tools\/playtest-p1\/validatedPlaythrough\.json$)/;
 
 /** Unit tests of the preview and the tools. Everything else also guards the published game. */
 export const TOOL_TESTS = [
@@ -49,7 +57,7 @@ export function affectedSpecs(changed, all = specs()) {
   const groups = new Set(['game']);
   const names = new Set();
   for (const file of changed) {
-    if (WALKTHROUGH.test(file)) FULL_ONLY.forEach(name => names.add(name));
+    if (WALKTHROUGH_FILES.test(file)) names.add(WALKTHROUGH);
     const spec = file.match(/^tests\/e2e\/([^/]+\.spec\.js)$/);
     if (spec) names.add(spec[1]);
     else (RULES.find(([pattern]) => pattern.test(file))?.[1] ?? ALL).forEach(group => groups.add(group));
