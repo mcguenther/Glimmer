@@ -54,12 +54,17 @@ Never replace one of these with a different idea; ask first.
   ([lines](ITEM-REACTIONS.md), p1-item-reactions.spec.js).
 - In conversations the card sits directly above the numbered replies (scene-dialogue-look.spec.js).
 
-- Published adventure: players see no skip arrow. It appears after `?debug` in the address of the play page or after
-  typing "debug" there, and lasts until the page is reloaded (published-adventure.spec.js).
-
 ## Menu (mission map)
 - Continue, start over (asks first), replay a finished room by clicking its card, restart the current room (menu.spec.js).
 - Nothing about restarting is hidden in the settings.
+
+## Saves (adventure)
+- Six tiles on one screen. The automatic save is always the first one, five slots belong to the player (saves.spec.js).
+- Every save has its actions on its own tile: continue or load, transfer, save over it, delete. Load starts the game at
+  once, without a second button (saves.spec.js).
+- Saving over an existing save always asks first, also for a save from another device (saves.spec.js).
+- A save which arrives from another device never picks a slot by itself. The player always chooses one, so full slots
+  are the player's decision (saves.spec.js).
 
 ## Site
 - English pages with English addresses, German pages with German addresses, including mission slugs (menu.spec.js).
@@ -67,6 +72,8 @@ Never replace one of these with a different idea; ask first.
 - Footer: source code, privacy, legal notice (rightmost); legal pages are external (wi-wissen.de).
 - Home page explains the collection to newcomers; returning players see Continue first; each mission once;
   the finds shelf shows only the latest finds, icons inside their tiles (site.spec.js).
+- Published adventure: players see no skip arrow. It appears after `?debug` in the address of the play page or after
+  typing "debug" there, and lasts until the page is reloaded (published-adventure.spec.js).
 
 ## Content
 - Rooms of a mission are different places with their own viewpoint, palette and light; items are painted into

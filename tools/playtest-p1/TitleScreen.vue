@@ -11,6 +11,7 @@
         <button v-if="resumable" type="button" class="btn btn-primary min-h-11" @click="$emit('resume')">{{ ui('game.continue') }}</button>
         <button type="button" class="btn min-h-11" :class="resumable ? 'btn-ghost' : 'btn-primary'" @click="$emit('start')">
           {{ ui(resumable ? 'game.restartMission' : 'game.start') }}</button>
+        <button type="button" class="btn btn-ghost min-h-11" @click="$emit('saves')">{{ ui('saves.title') }}</button>
         <a class="btn btn-ghost min-h-11" :href="home">{{ ui('game.back') }}</a>
       </div>
     </div>
@@ -31,7 +32,7 @@ export default {
     retold: Boolean,
     problem: { type: String, default: '' },
   },
-  emits: ['resume', 'start'],
+  emits: ['resume', 'start', 'saves'],
   computed: {
     home() { return localizedPath(this.lang, '/'); },
   },

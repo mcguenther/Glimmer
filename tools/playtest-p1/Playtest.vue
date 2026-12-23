@@ -1,6 +1,8 @@
 <template>
-  <TitleScreen v-if="!playing && released" :lang="lang" :mission-title="missionTitle" :goal="ui.goal" :resumable="Boolean(saved)" :retold="retold"
-    :problem="storageFailed ? ui.storage : invalid ? ui.invalid : ''" @resume="resume" @start="saved || invalid ? confirmStart() : start()" />
+  <SaveShelf v-if="shelf" :lang="lang" :run="run" :storage-key="slotsKey" :code="arrivingCode"
+    @play="resume" @load="loadRun" @adopt="adopt" @received="forgetArrival" @back="closeShelf" />
+  <TitleScreen v-else-if="!playing && released" :lang="lang" :mission-title="missionTitle" :goal="ui.goal" :resumable="Boolean(saved)" :retold="retold"
+    :problem="storageFailed ? ui.storage : invalid ? ui.invalid : ''" @resume="resume" @start="saved || invalid ? confirmStart() : start()" @saves="openShelf" />
   <main v-else-if="!playing" class="launch grid min-h-dvh place-items-center px-6 py-10">
     <div class="grid w-full max-w-xl gap-6 rounded-theme border border-line bg-surface p-8 shadow-xl">
       <header class="grid gap-2">
@@ -156,6 +158,7 @@
           <a class="btn btn-ghost min-h-11" href="./">{{ talkUi.back }}</a>
         </div>
         <div v-else class="flex flex-wrap gap-2">
+          <button v-if="!recording" type="button" class="btn btn-ghost min-h-11" @click="close(); openShelf()">{{ shelfUi('saves.title') }}</button>
           <button type="button" class="btn btn-ghost min-h-11" @click="close(); confirmStart()">{{ ui.start }}</button>
           <button type="button" class="btn btn-ghost min-h-11" @click="close(); exit()">{{ ui.exit }}</button>
         </div>
@@ -164,6 +167,7 @@
   </main>
 
   <p v-if="playing && storageFailed" role="alert" class="pointer-events-none fixed inset-x-0 top-0 z-30 bg-black/80 text-center text-sm text-white">{{ ui.storage }}</p>
+  <NoticeBar v-if="loaded" :key="loaded.at" :text="shelfUi('saves.done.load')" :undo="loaded.before ? shelfUi('saves.undo') : ''" @undo="undoLoad()" @gone="loaded = null" />
   <dialog ref="confirm" class="m-auto w-[min(90%,30rem)] rounded-theme border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/60"
     aria-labelledby="confirm-title">
     <form method="dialog" class="grid gap-4">
@@ -215,6 +219,11 @@ import { checkpoint, exampleRun, restore, snapshot, steps } from './runs.js';
 import { recordDialogue, recordSession } from './recordPlaythrough.js';
 import TitleScreen from './TitleScreen.vue';
 import DebugSkip from './DebugSkip.vue';
+import SaveShelf from './saves/SaveShelf.vue';
+import NoticeBar from './saves/NoticeBar.vue';
+import { changeSlots } from '../../src/engine/saveSlots.js';
+import { findCode } from '../../src/engine/saveCode.js';
+import { t } from '../../src/i18n/index.js';
 import { withBase } from '../../src/i18n/base.js';
 import { adventureKey } from '../../src/engine/missionProgress.js';
 import { loadSave } from '../../src/engine/save.js';
@@ -262,11 +271,14 @@ export default {
     pageLang: { type: String, default: null },
     missionTitle: { type: String, default: '' },
   },
-  components: { TitleScreen, DebugSkip, ArrowLeft, ArrivalScene, CorridorScene, DoorShape, HandoverFlight, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
+  components: { NoticeBar, SaveShelf, TitleScreen, DebugSkip, ArrowLeft, ArrivalScene, CorridorScene, DoorShape, HandoverFlight, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
   provide() { return { playtest: this, travel: (change) => this.travel(change) }; },
   data() {
     return {
-      released, retold: false, skippable: !released,
+      released, recording, retold: false, skippable: !released,
+      // The saves: whether they are on screen, whether a game waits behind them, the text of the automatic
+      // save, the code of a save from another device, and what a load has just replaced.
+      shelf: false, interrupted: false, run: null, arrivingCode: null, loaded: null, slotsKey: `${storageKey}:slots`,
       lang: this.pageLang ?? (encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages)),
       session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
@@ -303,17 +315,19 @@ export default {
     let raw;
     try { raw = window.localStorage.getItem(storageKey); }
     catch { this.storageFailed = true; }
-    if (!raw) {
-      this.retold = released && this.startedBefore();
-      return;
+    this.run = raw || null;
+    if (!raw) this.retold = released && this.startedBefore();
+    else {
+      try {
+        this.saved = restore(fixture, revision, raw);
+        this.lang = this.pageLang ?? this.saved.lang;
+      } catch { this.invalid = revision; }
     }
-    try {
-      this.saved = restore(fixture, revision, raw);
-      this.lang = this.pageLang ?? this.saved.lang;
-    } catch { this.invalid = revision; }
+    this.receive();
   },
   mounted() {
     this.preload();
+    window.addEventListener('hashchange', this.receive);
     if (this.skippable) return;
     if (new URLSearchParams(location.search).has(SKIP_WORD)) this.skippable = true;
     else {
@@ -322,6 +336,7 @@ export default {
     }
   },
   beforeUnmount() {
+    window.removeEventListener('hashchange', this.receive);
     window.removeEventListener('keydown', this.readSkipWord, { capture: true });
   },
   computed: {
@@ -840,13 +855,17 @@ export default {
       if (recording || passage || !this.playing) return;
       try {
         const run = snapshot(this.session.store, revision, this.lang, this.encounter ? undefined : this.conversations,
-          this.save.story.heard.includes(fixture.lowerDeck.beats.farewell));
+          this.save.story.heard.includes(fixture.lowerDeck.beats.farewell), Date.now());
         if (this.encounter) window.localStorage.setItem(encounterKey, JSON.stringify({ run, conversations: this.conversations }));
-        else window.localStorage.setItem(storageKey, run);
+        else {
+          this.run = run;
+          window.localStorage.setItem(storageKey, run);
+        }
         this.storageFailed = false;
       } catch { this.storageFailed = true; }
     },
     resume() {
+      this.shelf = false;
       this.session.store = this.saved.store;
       this.session.rooms = this.saved.store.rooms;
       this.remarks = [];
@@ -870,6 +889,55 @@ export default {
       } catch (error) {
         this.invalid = [revision, this.step, error.message].join(' · ');
       }
+    },
+    shelfUi(key) { return t(this.lang, key); },
+    /** The game stops as if it was left, and goes on from there afterwards. */
+    openShelf() {
+      this.interrupted = this.playing;
+      this.loaded = null;
+      if (this.playing) this.exit();
+      this.shelf = true;
+    },
+    closeShelf() {
+      this.forgetArrival();
+      if (this.interrupted) this.resume();
+      this.shelf = false;
+    },
+    /** A link from another device opens the saves. It stays in the address until the player has decided. */
+    receive() {
+      if (recording || passage || encounter) return;
+      this.arrivingCode = findCode(window.location.hash);
+      if (this.arrivingCode && !this.shelf) this.openShelf();
+    },
+    forgetArrival() {
+      this.arrivingCode = null;
+      if (findCode(window.location.hash)) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    },
+    /** Make another run the automatic save. The player's settings and the page's language stay. */
+    adopt(run) {
+      const { settings } = (this.saved?.store ?? this.session.store).state;
+      const saved = restore(fixture, revision, run);
+      saved.store.state.settings = settings;
+      this.saved = saved;
+      this.lang = this.pageLang ?? saved.lang;
+      this.run = run;
+      this.invalid = '';
+      this.mismatches = { tried: [], repeats: 0 };
+      try {
+        window.localStorage.setItem(storageKey, run);
+        this.storageFailed = false;
+      } catch { this.storageFailed = true; }
+    },
+    /** `before`: the run that was going on, and what was kept as the previous one until then. */
+    loadRun(run, before) {
+      this.adopt(run);
+      this.resume();
+      this.loaded = { at: Date.now(), before };
+    },
+    undoLoad({ run, previous } = this.loaded.before) {
+      this.openShelf();
+      this.adopt(run);
+      changeSlots(window.localStorage, this.slotsKey, () => ({ previous }));
     },
     exit() {
       this.caseFlights = [];
