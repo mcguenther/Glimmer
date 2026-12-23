@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { findArrivalTools, finishArrivalLines, finishStory, selectScannerCell } from './arrivalRoute.js';
+import { findArrivalTools, finishArrivalLines, finishStory, selectScannerCell, windBeetle } from './arrivalRoute.js';
 import { enter, startSearch } from './p1Helpers.js';
 
 // Owner requirement: the preview changes places calmly, out of a painted door and with a fade everywhere else.
@@ -96,7 +96,8 @@ test('the ending fades to the Observation Deck, which is already loaded, and bac
   await page.locator('.talk-target').click();
   await finishStory(page, 'workshop.before-sending');
   await page.locator('.choices button').first().click();
-  await line('stillgrund.workshop.ship-consent').click();
+  await line('stillgrund.workshop.ship-needs-beat').click();
+  await windBeetle(page);
   await page.waitForLoadState('networkidle');
   const before = asked.length;
   await page.locator('.send-greeting').click();

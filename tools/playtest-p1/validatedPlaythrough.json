@@ -1290,6 +1290,17 @@
     {
       "type": "dialogue",
       "room": "cabinet",
+      "lineId": "stillgrund.cabinet.echo-register-beetle",
+      "speaker": "register",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "cabinet",
       "lineId": "stillgrund.cabinet.pip-monocle-found",
       "speaker": "pip",
       "parameters": {
@@ -2222,7 +2233,7 @@
     {
       "type": "dialogue",
       "room": "workshop",
-      "lineId": "stillgrund.workshop.ship-consent",
+      "lineId": "stillgrund.workshop.ship-needs-beat",
       "speaker": "ship",
       "parameters": {
         "en": {},
@@ -2232,8 +2243,61 @@
     },
     {
       "type": "cue",
-      "action": "consent",
+      "action": "open-case",
       "room": "workshop"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "adventure.case.inspect-hint",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "cue",
+      "action": "take",
+      "room": "workshop",
+      "item": "music-box-key"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "adventure.case.combine-hint",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "text"
+    },
+    {
+      "type": "cue",
+      "action": "combine",
+      "room": "workshop",
+      "items": [
+        "music-box-key",
+        "clockwork-beetle"
+      ]
+    },
+    {
+      "type": "cue",
+      "action": "close-case",
+      "room": "workshop"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "stillgrund.workshop.ship-consent",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
     },
     {
       "type": "cue",

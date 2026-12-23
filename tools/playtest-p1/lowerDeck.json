@@ -535,15 +535,15 @@
     "stillgrund.cabinet.echo-register-found": {
       "speaker": "register",
       "text": {
-        "en": "There, that was everything. And here is the winding key as well. Curious. It is a perfectly ordinary key, really.",
-        "de": "So, das war alles. Und da ist ja auch der Aufziehschlüssel. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
+        "en": "There, that was everything. And here is the winding key as well. Curious. What is there to wind up in here?",
+        "de": "So, das war alles. Und da ist ja auch der Aufziehschlüssel. Merkwürdig. Was lässt sich denn hier aufziehen?"
       }
     },
     "stillgrund.cabinet.echo-ship": {
       "speaker": "ship",
       "text": {
-        "en": "Oh, I have had that key for quite some time. Two hundred years ago, I welcomed a delegation with my song. I had accidentally turned the volume all the way up. Their windows cracked, but they were still laughing about it a week later. The next morning, I renamed myself.",
-        "de": "Oh, den Schlüssel habe ich schon eine ganze Weile. Vor zweihundert Jahren habe ich eine Delegation mit meinem Lied begrüßt. Ich hatte die Lautstärke versehentlich ganz hoch eingestellt. Ihre Fenster bekamen Risse, aber sie haben noch die ganze Woche darüber gelacht. Am nächsten Morgen habe ich mich umbenannt."
+        "en": "The golden beetle. Two hundred years ago I was to sing at the ship’s party. I was so nervous that I started much too early, and much too loud. Every cup in the galley cracked. The next morning I renamed myself.",
+        "de": "Der Goldkäfer. Vor zweihundert Jahren sollte ich beim Bordfest singen. Vor lauter Aufregung habe ich viel zu früh angefangen, und viel zu laut. In der Kombüse sind alle Tassen gesprungen. Am nächsten Morgen habe ich mich umbenannt."
       }
     },
     "stillgrund.cabinet.echo-pip": {
@@ -556,8 +556,15 @@
     "stillgrund.cabinet.echo-ship-end": {
       "speaker": "ship",
       "text": {
-        "en": "I am still fond of the name. I have just been a little more careful with the volume ever since.",
-        "de": "Den Namen mag ich immer noch. Nur die Lautstärke stelle ich seitdem etwas vorsichtiger ein."
+        "en": "Since then the beetle ticks the beat for me. That calms me down. And when I am calm, I wait for my cue and do not sing so loud.",
+        "de": "Seitdem tickt mir der Käfer den Takt vor. Das beruhigt mich. Und wenn ich ruhig bin, warte ich auf meinen Einsatz und singe auch nicht so laut."
+      }
+    },
+    "stillgrund.cabinet.echo-register-beetle": {
+      "speaker": "register",
+      "text": {
+        "en": "Then the key and the beetle belong together. You had better take both. The ship still has something to do today, after all.",
+        "de": "Dann gehören Schlüssel und Käfer zusammen. Nehmt am besten beide mit. Heute hat das Schiff ja noch etwas vor."
       }
     },
     "stillgrund.cabinet.pip-monocle-found": {
@@ -719,9 +726,24 @@
         "stillgrund.cabinet.echo-register-found",
         "stillgrund.cabinet.echo-ship",
         "stillgrund.cabinet.echo-pip",
-        "stillgrund.cabinet.echo-ship-end"
+        "stillgrund.cabinet.echo-ship-end",
+        "stillgrund.cabinet.echo-register-beetle"
       ],
-      "then": "cabinet.monocle-return"
+      "then": "cabinet.monocle-return",
+      "grants": [
+        {
+          "eventId": "cabinet.winding-key",
+          "itemId": "music-box-key",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.echo-register-beetle"
+        },
+        {
+          "eventId": "cabinet.beetle",
+          "itemId": "clockwork-beetle",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.echo-register-beetle"
+        }
+      ]
     },
     "cabinet.monocle-return": {
       "room": "cabinet",

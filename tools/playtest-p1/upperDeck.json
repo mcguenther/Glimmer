@@ -357,11 +357,25 @@
         "de": "Möchtest du es jetzt versuchen?"
       }
     },
+    "stillgrund.workshop.ship-needs-beat": {
+      "speaker": "ship",
+      "text": {
+        "en": "Yes. But without my beat I will start too early again. Will you wind up the beetle for me?",
+        "de": "Ja. Aber ohne meinen Takt fange ich wieder zu früh an. Ziehst du mir den Käfer auf?"
+      }
+    },
     "stillgrund.workshop.ship-consent": {
       "speaker": "ship",
       "text": {
-        "en": "Yes. I think so. When you press Send, I will play my song.",
-        "de": "Ja. Ich glaube schon. Wenn du auf Senden drückst, spiele ich mein Lied."
+        "en": "There is my beat. Now I am ready. When you press Send, I will play my song.",
+        "de": "Da ist mein Takt. Jetzt bin ich so weit. Wenn du auf Senden drückst, spiele ich mein Lied."
+      }
+    },
+    "stillgrund.workshop.pip-beetle-early": {
+      "speaker": "pip",
+      "text": {
+        "en": "Tick, tick, tick. And it has stopped again. The ship needs the beat when it sings.",
+        "de": "Tick, tick, tick. Und schon ist er wieder still. Den Takt braucht das Schiff, wenn es singt."
       }
     },
     "stillgrund.workshop.choice-wait": {
@@ -684,10 +698,22 @@
         "stillgrund.workshop.pip-goat"
       ]
     },
+    "workshop.wind-beetle": {
+      "room": "workshop",
+      "after": {
+        "heard": "workshop.before-sending"
+      },
+      "interludes": {
+        "stillgrund.workshop.ship-consent": "ticking"
+      },
+      "lines": [
+        "stillgrund.workshop.ship-consent"
+      ]
+    },
     "workshop.send": {
       "room": "workshop",
       "after": {
-        "consent": true
+        "heard": "workshop.wind-beetle"
       },
       "lines": [
         "epilogue.voice-stay",
@@ -768,6 +794,7 @@
     "flickMountPrism": "stillgrund.workshop.flick-mount-prism",
     "flickPanel": "stillgrund.workshop.flick-installed",
     "flickDone": "stillgrund.act1.flick-thumb",
+    "beetleEarly": "stillgrund.workshop.pip-beetle-early",
     "circuitStart": "stillgrund.workshop.ship-conduits"
   },
   "mismatches": {
@@ -803,9 +830,8 @@
         {
           "id": "send",
           "label": "stillgrund.workshop.choice-send",
-          "response": "stillgrund.workshop.ship-consent",
-          "closes": true,
-          "effect": "consent"
+          "response": "stillgrund.workshop.ship-needs-beat",
+          "closes": true
         },
         {
           "id": "wait",
@@ -824,6 +850,7 @@
   "beats": {
     "water": "arboretum.water-plant",
     "confession": "workshop.before-sending",
+    "wind": "workshop.wind-beetle",
     "send": "workshop.send",
     "reply": "act1.ending.reply",
     "farewell": "act1.ending.farewell"

@@ -115,6 +115,11 @@
       "clue": "Maybe it wants to say something first.",
       "solution": "Talk to the ship at the transmitter in the workshop and ask whether it would like to send."
     },
+    "wind": {
+      "suggestion": "The ship would love to. It is just terribly nervous.",
+      "clue": "The ticking of the golden beetle calms it down.",
+      "solution": "Open the case in the workshop and wind up the golden beetle with the winding key."
+    },
     "send": {
       "suggestion": "Only the press of a button is missing now.",
       "clue": "The ship is waiting for you.",
@@ -236,6 +241,11 @@
       "suggestion": "Der Sender ist bereit. Nur das Schiff ist auffällig still.",
       "clue": "Vielleicht möchte es vorher noch etwas sagen.",
       "solution": "Sprich in der Werkstatt am Sender mit dem Schiff und frag, ob es senden möchte."
+    },
+    "wind": {
+      "suggestion": "Das Schiff würde ja gern. Es ist nur furchtbar aufgeregt.",
+      "clue": "Wenn der Goldkäfer tickt, wird es ruhiger.",
+      "solution": "Öffne in der Werkstatt den Koffer und zieh den Goldkäfer mit dem Aufziehschlüssel auf."
     },
     "send": {
       "suggestion": "Jetzt fehlt nur noch ein Knopfdruck.",

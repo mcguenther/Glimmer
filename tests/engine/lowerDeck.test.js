@@ -114,7 +114,7 @@ describe('the lower deck', () => {
     player.enter(goal.room, 'core.return-tuned');
     player.leave();
     player.enter(goal.room);
-    expect(carried(player.store)).toEqual([grille.needs, 'monocle']);
+    expect(carried(player.store)).toEqual([grille.needs, ...fixture.winding, 'monocle']);
   });
 
   it('has no dead end when the upper deck comes first, and needs the second search for the lens', () => {

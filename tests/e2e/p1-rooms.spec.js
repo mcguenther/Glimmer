@@ -1,5 +1,5 @@
 import { expect, test } from './previewTest.js';
-import { finishStory } from './arrivalRoute.js';
+import { finishStory, windBeetle } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
 import { assembleLens, clickItem, clickSpot, enter, garden, leave, patch, spoken, start, story, takeItem, toolCase } from './p1Helpers.js';
 
@@ -220,10 +220,13 @@ test.describe('sending with a finger while muted, in German', () => {
     await page.locator('.talk-target').tap();
     await expect(page.locator('.speech-card')).toHaveCount(0);
     await reply(1).tap();
-    const consent = page.locator('[data-line="stillgrund.workshop.ship-consent"] .speech-bubble');
-    await expect(consent).toBeVisible();
+    const wish = page.locator('[data-line="stillgrund.workshop.ship-needs-beat"] .speech-bubble');
+    await expect(wish).toBeVisible();
     await page.waitForTimeout(600);
-    await consent.tap();
+    await wish.tap();
+    await expect(page.locator('.objective')).toHaveText(ui.wind);
+    await expect(send).toHaveCount(0);
+    await windBeetle(page, 'tap', 'de');
     await expect(send).toHaveText(ui.sendButton);
     await back();
     await send.tap();

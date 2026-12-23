@@ -32,13 +32,18 @@ export async function finishStory(page, event, input = 'click') {
       await page.waitForTimeout(800);
       await signal[input]();
     }
+    if (interludes[id] === 'ticking') {
+      const beetle = page.locator('.beetle-ticks');
+      await expect(beetle).toHaveText(/./);
+      await expect(beetle).toHaveCount(0);
+    }
     const card = page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
     await expect(card).toBeVisible();
     await card[input]();
     await expect(card).toHaveCount(0);
-    if (!grants.some(({ afterLineId }) => afterLineId === id)) continue;
-    await confirmHandover(page.locator('.handover-flight[data-kind="dialogue"]'), input);
-    await expect(page.locator('.handover-flight')).toHaveCount(0);
+    const count = grants.filter(({ afterLineId }) => afterLineId === id).length;
+    for (let flight = 0; flight < count; flight++) await confirmHandover(page.locator('.handover-flight[data-kind="dialogue"]'), input);
+    if (count) await expect(page.locator('.handover-flight')).toHaveCount(0);
   }
 }
 
@@ -80,4 +85,12 @@ export async function skipArrival(page, lang = 'en', input = 'click') {
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [run[0], save]);
   await page.reload();
   await page.getByRole('button', { name: fixture.ui[lang].resume, exact: true })[input]();
+}
+
+/** Wind up the beetle with the key in the case and let it tick to the end. */
+export async function windBeetle(page, input = 'click', lang = 'en') {
+  await page.locator('.tool-case')[input]();
+  for (const id of fixture.winding) await page.locator('.case-dialog[open] .case-item').filter({ hasText: fixture.texts[lang].items[id] })[input]();
+  await expect(page.locator('.case-dialog[open]')).toHaveCount(0);
+  await finishStory(page, fixture.lowerDeck.beats.wind, input);
 }

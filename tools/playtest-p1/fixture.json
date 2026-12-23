@@ -125,6 +125,8 @@
       "descriptions": {
         "tuning-fork": "Listen to that clear tone! There’s a tiny engraving on the handle.",
         "monocle": "My monocle! The brass ring opens with a little catch.",
+        "music-box-key": "The handle looks like a butterfly. This is what you wind the beetle up with.",
+        "clockwork-beetle": "A tiny piece of clockwork! There are cogs under its wings, and a hole for a key.",
         "lantern-bloom": "Even the petals glow. A little lamp with no batteries!",
         "focusing-prism": "A tiny rainbow! There’s a groove along the edge, as if something used to hold it.",
         "resonance-lens": "My brass ring holds the prism steady.",
@@ -206,6 +208,8 @@
       "missingRingSound": "The lens still needs a brass ring. In the meantime, tune the sound in the Core.",
       "water": "Water the lantern bloom.",
       "askShip": "Talk to the ship at the transmitter.",
+      "wind": "Help the ship with its stage fright.",
+      "ticking": "The beetle is ticking.",
       "send": "Press “Send”.",
       "sendButton": "Send",
       "lookPot": "Inspect the lantern bloom",
@@ -246,6 +250,8 @@
       "descriptions": {
         "tuning-fork": "Hör mal, wie klar sie klingt! Am Griff ist eine winzige Gravur.",
         "monocle": "Mein Monokel! Mit dem kleinen Verschluss lässt sich der Messingring öffnen.",
+        "music-box-key": "Der Griff sieht aus wie ein Schmetterling. Damit zieht man den Käfer auf.",
+        "clockwork-beetle": "Ein winziges Uhrwerk! Unter den Flügeln sind Zahnräder. Und da ist ein Loch für einen Schlüssel.",
         "lantern-bloom": "Sogar die Blütenblätter leuchten. Eine Lampe ganz ohne Batterien!",
         "focusing-prism": "Ein winziger Regenbogen! Am Rand ist eine Rille. Da war wohl mal etwas drumherum.",
         "resonance-lens": "Mein Messingring hält das Prisma fest.",
@@ -327,6 +333,8 @@
       "missingRingSound": "Für die Linse fehlt noch ein Messingring. Stell solange im Kern den Klang ein.",
       "water": "Gieß die Laternenblüte.",
       "askShip": "Sprich am Sender mit dem Schiff.",
+      "wind": "Hilf dem Schiff gegen sein Lampenfieber.",
+      "ticking": "Der Käfer tickt.",
       "send": "Drück auf „Senden“.",
       "sendButton": "Senden",
       "lookPot": "Laternenblüte ansehen",
@@ -406,5 +414,9 @@
       "focusing-prism"
     ],
     "output": "resonance-lens"
-  }
+  },
+  "winding": [
+    "music-box-key",
+    "clockwork-beetle"
+  ]
 }

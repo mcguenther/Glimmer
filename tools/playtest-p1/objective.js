@@ -24,7 +24,8 @@ export function factsOf(fixture, { save, upper }) {
     senderDone: Boolean(save.circuit?.result),
     forkNeeded: story.inspected.includes(goal.interaction),
     confessed: story.heard.includes(beats.confession),
-    consent: Boolean(story.consent),
+    /** The beetle ticks, so the ship dares to begin. */
+    wound: story.heard.includes(beats.wind),
     /** Pressing Send cannot be undone. The mission is complete once the reply and the farewell are over. */
     sent: story.heard.includes(beats.send) || [beats.send, beats.reply].includes(story.playing?.id),
     complete: story.heard.includes(beats.farewell),
@@ -50,7 +51,7 @@ export function objectiveOf(fixture, state) {
   const { goal, echo } = fixture;
   if (facts.sent) return facts.complete ? 'finished' : 'sending';
   // The lens needs the tuned sound, so a sender with power has nothing left to repair.
-  if (facts.senderDone) return facts.consent ? 'send' : 'askShip';
+  if (facts.senderDone) return facts.wound ? 'send' : facts.confessed ? 'wind' : 'askShip';
   if (facts.upper) return upperObjective(fixture, facts);
   if (facts.location === echo.room) {
     if (facts.changed) return state.save.searching ? 'resonance' : 'resonanceTalk';
@@ -112,7 +113,7 @@ export function storyTalkOf({ goal, echo, garden, circuit, dialogue: { conversat
   else if (facts.location === echo.room && facts.listClosed) id = 'cabinet.register-talk';
   else if (facts.location === echo.room && facts.changed) id = 'cabinet.register-resonance-talk';
   else if (facts.location === garden.room && !facts.watered) id = 'arboretum.ranke-talk';
-  else if (facts.location === circuit.room && facts.confessed && !facts.consent) id = 'workshop.ready-to-send-talk';
+  else if (facts.location === circuit.room && facts.confessed && !facts.wound) id = 'workshop.ready-to-send-talk';
   if (!id) return null;
   const known = { ...facts, liftInspected: facts.liftInspected && !facts.liftReady };
   return { id, dialogue: conversations[id], open: choice => !choice.when || known[choice.when] };

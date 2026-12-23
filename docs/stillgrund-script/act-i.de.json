@@ -403,11 +403,11 @@
     },
     "stillgrund.cabinet.echo-register-found": {
       "speaker": "register",
-      "text": "So, das war alles. Und da ist ja auch der Aufziehschlüssel. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
+      "text": "So, das war alles. Und da ist ja auch der Aufziehschlüssel. Merkwürdig. Was lässt sich denn hier aufziehen?"
     },
     "stillgrund.cabinet.echo-ship": {
       "speaker": "ship",
-      "text": "Oh, den Schlüssel habe ich schon eine ganze Weile. Vor zweihundert Jahren habe ich eine Delegation mit meinem Lied begrüßt. Ich hatte die Lautstärke versehentlich ganz hoch eingestellt. Ihre Fenster bekamen Risse, aber sie haben noch die ganze Woche darüber gelacht. Am nächsten Morgen habe ich mich umbenannt."
+      "text": "Der Goldkäfer. Vor zweihundert Jahren sollte ich beim Bordfest singen. Vor lauter Aufregung habe ich viel zu früh angefangen, und viel zu laut. In der Kombüse sind alle Tassen gesprungen. Am nächsten Morgen habe ich mich umbenannt."
     },
     "stillgrund.cabinet.echo-pip": {
       "speaker": "pip",
@@ -415,7 +415,11 @@
     },
     "stillgrund.cabinet.echo-ship-end": {
       "speaker": "ship",
-      "text": "Den Namen mag ich immer noch. Nur die Lautstärke stelle ich seitdem etwas vorsichtiger ein."
+      "text": "Seitdem tickt mir der Käfer den Takt vor. Das beruhigt mich. Und wenn ich ruhig bin, warte ich auf meinen Einsatz und singe auch nicht so laut."
+    },
+    "stillgrund.cabinet.echo-register-beetle": {
+      "speaker": "register",
+      "text": "Dann gehören Schlüssel und Käfer zusammen. Nehmt am besten beide mit. Heute hat das Schiff ja noch etwas vor."
     },
     "stillgrund.cabinet.pip-monocle-found": {
       "speaker": "pip",
@@ -637,9 +641,17 @@
       "speaker": "player",
       "text": "Möchtest du es jetzt versuchen?"
     },
+    "stillgrund.workshop.ship-needs-beat": {
+      "speaker": "ship",
+      "text": "Ja. Aber ohne meinen Takt fange ich wieder zu früh an. Ziehst du mir den Käfer auf?"
+    },
     "stillgrund.workshop.ship-consent": {
       "speaker": "ship",
-      "text": "Ja. Ich glaube schon. Wenn du auf Senden drückst, spiele ich mein Lied."
+      "text": "Da ist mein Takt. Jetzt bin ich so weit. Wenn du auf Senden drückst, spiele ich mein Lied."
+    },
+    "stillgrund.workshop.pip-beetle-early": {
+      "speaker": "pip",
+      "text": "Tick, tick, tick. Und schon ist er wieder still. Den Takt braucht das Schiff, wenn es singt."
     },
     "stillgrund.workshop.choice-wait": {
       "speaker": "player",
@@ -1019,10 +1031,25 @@
             "stillgrund.cabinet.echo-register-found",
             "stillgrund.cabinet.echo-ship",
             "stillgrund.cabinet.echo-pip",
-            "stillgrund.cabinet.echo-ship-end"
+            "stillgrund.cabinet.echo-ship-end",
+            "stillgrund.cabinet.echo-register-beetle"
           ],
-          "effect": "Play unrelated old name anecdote once, Register retains key; persist resolved/replayable memory. Do not mix with Stillgrund evidence. Continue with monocle-return.",
-          "note": "After the whole search, not on finding the key, so no dialogue interrupts the search. The first line is changed (#42), approved by the owner on 2026-12-23."
+          "effect": "Play the origin of the ship's name once; it can be replayed. Register hands over the winding key and the beetle for the greeting. Continue with monocle-return.",
+          "note": "After the whole search, not on finding the key, so no dialogue interrupts the search. The party replaces the delegation: Act I knows of no earlier meeting (owner decision 2026-12-23).",
+          "itemGrants": [
+            {
+              "itemId": "music-box-key",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.echo-register-beetle",
+              "mode": "dialogue-handover"
+            },
+            {
+              "itemId": "clockwork-beetle",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.echo-register-beetle",
+              "mode": "dialogue-handover"
+            }
+          ]
         },
         {
           "id": "monocle-return",
@@ -1817,8 +1844,24 @@
           "effect": "Record confession and offer choice menu. The ship names stage fright as the plain and complete reason; nothing hints at another cause. If deferred, return to choices without repeating confession."
         },
         {
+          "id": "wind-beetle-early",
+          "trigger": "wind up the beetle before the confession, outside the Workshop or once more",
+          "lines": [
+            "stillgrund.workshop.pip-beetle-early"
+          ],
+          "effect": "Nothing changes. Retain both."
+        },
+        {
+          "id": "wind-beetle",
+          "trigger": "after the confession, wind up the beetle with the key in the case, in the Workshop",
+          "lines": [
+            "stillgrund.workshop.ship-consent"
+          ],
+          "effect": "The beetle ticks four times, then the ship is ready. Enable the explicit Send control only. Earlier or elsewhere the beetle stops again with pip-beetle-early."
+        },
+        {
           "id": "send",
-          "trigger": "explicitly activate Send after both repair flags and ship's consent",
+          "trigger": "explicitly activate Send after the beetle has been wound up",
           "lines": [
             "epilogue.voice-stay",
             "epilogue.pip-shutters"
@@ -1873,10 +1916,10 @@
                   "id": "send",
                   "line": "stillgrund.workshop.choice-send",
                   "response": [
-                    "stillgrund.workshop.ship-consent"
+                    "stillgrund.workshop.ship-needs-beat"
                   ],
                   "next": null,
-                  "effect": "Set consent; enable explicit Send control only."
+                  "effect": "No state change. The ship asks for the beetle."
                 },
                 {
                   "id": "wait",
@@ -1898,7 +1941,7 @@
               ]
             }
           },
-          "note": "Available when both repairs are ready, confession heard, and player has not sent. All paths allow consent later. No gameplay clock."
+          "note": "Available when both repairs are ready, confession heard, and player has not sent. All paths allow the beetle later. No gameplay clock."
         }
       ]
     },

@@ -132,24 +132,30 @@ describe('the garden', () => {
 
 describe('sending', () => {
   const look = store => store.inspect(circuit.room, circuit.interaction);
+  const wind = store => store.combine(...fixture.winding);
 
-  it('needs the confession, the ship\u2019s consent and a press of its own', () => {
+  it('needs the confession, the wound-up beetle and a press of its own', () => {
     let store = checkpoint(fixture, 'send');
     expect(objective(store)).toBe('askShip');
-    expect(store.consent()).toBe(false);
+    expect(wind(store)).toBe(false);
     expect(store.send()).toBe(false);
     look(store);
     store = hear(store, beats.confession);
+    expect(objective(store)).toBe('wind');
     expect(store.send()).toBe(false);
     // Waiting is fine: leave, come back, and nothing is repeated.
     store.leave();
     store = resume(store);
+    expect(wind(store)).toBe(false); // The ship is in the Workshop.
     store.visit(circuit.room);
     look(store);
     expect(store.state.save.story.playing).toBeNull();
-    expect(store.consent()).toBe(true);
-    store = resume(store);
-    expect(store.consent()).toBe(false);
+    const before = carried(store);
+    expect(store.combine(...[...fixture.winding].reverse())).toBe(true);
+    expect(store.send()).toBe(false);
+    store = hear(store, beats.wind);
+    expect(wind(store)).toBe(false);
+    expect(carried(store)).toEqual(before);
     expect(objective(store)).toBe('send');
     expect(heard(store, beats.send)).toBe(false);
     expect(store.send()).toBe(true);
@@ -159,7 +165,8 @@ describe('sending', () => {
     let store = checkpoint(fixture, 'send');
     look(store);
     finishBeat(store);
-    store.consent();
+    wind(store);
+    finishBeat(store);
     store.send();
     for (const id of [beats.send, beats.reply, beats.farewell]) store = hear(store, id);
     store = resume(store);
@@ -177,10 +184,11 @@ describe('sending', () => {
     expect(store.visit(transfer.room)).toBe(true);
   });
 
-  it('rejects a saved consent or reply that nobody gave', () => {
+  it('rejects a saved beetle, consent or reply that nobody gave', () => {
     const raw = JSON.parse(snapshot(checkpoint(fixture, 'send'), 'rev', 'de'));
     for (const change of [
       story => { story.consent = true; },
+      story => { story.heard.push(beats.wind); },
       story => { story.heard.push(beats.send); },
       story => { story.heard.push(beats.reply); },
       story => { story.playing = { id: beats.farewell, line: 0 }; },
@@ -189,6 +197,42 @@ describe('sending', () => {
       change(data.save.story);
       expect(() => restore(fixture, 'rev', JSON.stringify(data))).toThrow();
     }
+  });
+});
+
+describe('runs from before the beetle had a task', () => {
+  /** As they were saved then: Register kept key and beetle, and the ship simply agreed. */
+  function earlier(store, change = () => {}) {
+    const data = JSON.parse(snapshot(store, 'rev', 'de'));
+    data.save.inventory = data.save.inventory.filter(({ id }) => !fixture.winding.includes(id));
+    change(data.save.story);
+    return restore(fixture, 'rev', JSON.stringify(data)).store;
+  }
+  const confessed = () => {
+    const store = checkpoint(fixture, 'send');
+    store.inspect(circuit.room, circuit.interaction);
+    finishBeat(store);
+    return store;
+  };
+
+  it('gives both to everyone who knows the story of the name, once', () => {
+    for (const step of ['memory', 'workshop', 'send']) {
+      const store = resume(earlier(checkpoint(fixture, step)));
+      expect(carried(store).filter(id => fixture.winding.includes(id)).sort(), step).toEqual([...fixture.winding].sort());
+    }
+    expect(carried(earlier(checkpoint(fixture, 'echo')))).not.toContain(fixture.winding[0]);
+    const store = earlier(confessed());
+    expect(store.combine(...fixture.winding)).toBe(true);
+  });
+
+  it('keeps a given consent and a finished mission', () => {
+    const consent = (story) => { story.consent = true; story.heard = story.heard.filter(id => id !== beats.wind); };
+    let store = resume(earlier(confessed(), consent));
+    expect(objective(store)).toBe('send');
+    expect(store.send()).toBe(true);
+    finishBeat(store);
+    store = resume(earlier(store, consent));
+    expect(objective(store)).toBe('finished');
   });
 });
 
@@ -208,7 +252,7 @@ describe('any order', () => {
     const { save } = store.state;
     const { location } = save;
     if (save.story.playing) return [() => finishBeat(store)];
-    const list = [() => store.takeLift(), () => store.leave(), () => store.search(), () => store.combine(...recipe.inputs)];
+    const list = [() => store.takeLift(), () => store.leave(), () => store.search(), () => store.combine(...recipe.inputs), () => store.combine(...fixture.winding)];
     if (!location) {
       for (const id of Object.keys(fixture.rooms)) list.push(() => Boolean(fixture.rooms[id].requires) === store.state.upper && store.visit(id));
       if (!store.state.upper) for (const { id, needs } of lift.fixtures) list.push(() => store.useFixture(id, needs));
@@ -221,7 +265,7 @@ describe('any order', () => {
     }
     if (location === goal.room) list.push(() => store.tune('change', tuning.target) && store.acknowledgeTuning());
     if (location === echo.room) list.push(() => store.playBeat(beats.lend));
-    if (location === circuit.room) list.push(() => store.wire('assist'), () => store.consent(), () => store.send());
+    if (location === circuit.room) list.push(() => store.wire('assist'), () => store.send());
     return list;
   }
 

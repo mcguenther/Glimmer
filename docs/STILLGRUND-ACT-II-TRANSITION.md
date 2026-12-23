@@ -39,8 +39,8 @@ signed permission to open the sealed diary. Register finds it in B6. The full ba
 | The ship keeps the shutters closed: „Ich habe heute schon lange genug hinausgeschaut.“ | Unease at the sight of the planet | Stays; resolved when the ship opens them for the greeting |
 | `thank-you-letter` (Core), `garden-gnome` (Arboretum), `blueprint-roll` (Workshop) | Evidence for B2, B4 and B5 | Painted, never collected or mentioned |
 
-The winding key and the delegation of two hundred years ago are **not** foreshadowing. That story has nothing to do with
-Stillgrund.
+The winding key, the beetle and the ship's party of two hundred years ago are **not** foreshadowing. That story has nothing
+to do with Stillgrund. Act I assumes that the ship and Stillgrund have never met.
 
 ## Picking it up again
 

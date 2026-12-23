@@ -73,7 +73,7 @@ describe('entries from script passages', () => {
     expect(grille.steps).toEqual([{ do: 'open-lift' }, { do: 'inspect', interaction: 'lift-grille' }]);
     expect(openPassage(fixture, trace.events, planOf('stillgrund.upper.pip-arrival')).state).toMatchObject({ upper: true, save: { location: null } });
     // Consent is given only once its line is over. The reply is heard on the Observation Deck.
-    expect(openPassage(fixture, trace.events, planOf('stillgrund.workshop.ship-consent')).state.save.story.consent).toBeUndefined();
+    expect(openPassage(fixture, trace.events, planOf('stillgrund.workshop.ship-needs-beat')).state.save.story.heard).not.toContain(fixture.lowerDeck.beats.wind);
     expect(openPassage(fixture, trace.events, planOf('epilogue.ship-answer')).state.save.location).toBe(fixture.transfer.room);
   });
 

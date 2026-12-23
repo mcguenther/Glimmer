@@ -6,7 +6,7 @@ import { cell, corridor, scanner, vestibule } from '../../tools/playtest-p1/arri
 import { finishArrivalLines, finishStory } from './arrivalRoute.js';
 
 export const { fixture } = loadFixture();
-const { goal, echo, garden, transfer, circuit, recipe, rooms } = fixture;
+const { goal, echo, garden, transfer, circuit, recipe, winding, rooms } = fixture;
 /** The last words of the mission. */
 export const lastLine = fixture.lowerDeck.events[fixture.lowerDeck.beats.farewell].lines.at(-1);
 const [resonance] = rooms[echo.room].laterSearches;
@@ -146,7 +146,9 @@ export const playthroughRoute = [
   story('workshop.before-sending'),
   step('choose-reply', 'Hear the ship’s confession.', { conversation: 'workshop.ready-to-send-talk', choice: 'goat', number: 3 }),
   step('choose-reply', 'Ask the ship whether it wants to try.', { conversation: 'workshop.ready-to-send-talk', choice: 'send', number: 1 }),
-  step('send', 'Get the ship’s consent.', { room: circuit.room }),
+  step('combine', 'Hear the confession, then open the case in the Workshop.', { room: circuit.room, items: winding }),
+  story(fixture.lowerDeck.beats.wind),
+  step('send', 'Wind up the beetle for the ship.', { room: circuit.room }),
   story(fixture.lowerDeck.beats.send),
   story(fixture.lowerDeck.beats.reply),
   story(fixture.lowerDeck.beats.farewell),
@@ -351,6 +353,8 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     async combine({ items }) {
       await openCase();
       for (const item of items) await itemButton(item).click();
+      // The beetle ticks in the room.
+      if (items === winding) return expect(dialog).toHaveCount(0);
       await expect(dialog.locator('.case-success .sr-only')).toHaveText(lineText(dialogue.refs.case.assemblyResult));
       await expect(itemButton(recipe.output)).toBeVisible();
     },
