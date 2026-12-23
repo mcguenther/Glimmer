@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
-import { cell } from '../../tools/playtest-p1/arrival.js';
+import { cell, replayArrival } from '../../tools/playtest-p1/arrival.js';
+import { checkpoint, snapshot } from '../../tools/playtest-p1/runs.js';
 
 const { fixture } = loadFixture();
 
@@ -60,4 +61,23 @@ export async function reachLowerCorridor(page, lang = 'en', input = 'click') {
   await finishArrivalLines(page, 'registered', input);
   await page.locator('.inner-hatch')[input]();
   await finishArrivalLines(page, 'welcome', input);
+}
+
+/**
+ * Go on after the arrival without playing it: the engine plays it here and its save replaces the run that was
+ * just started. Without storage there is nothing to replace, and the page plays it as usual.
+ */
+export async function skipArrival(page, lang = 'en', input = 'click') {
+  const run = await page.evaluate(() => {
+    try { return Object.entries(localStorage).find(([key]) => /^glimmer:preview:(?!.*:encounter:)/.test(key)); }
+    catch { return null; }
+  });
+  if (!run) return reachLowerCorridor(page, lang, input);
+  const store = checkpoint(fixture, 'arrival');
+  replayArrival(store, { phase: 'settled', found: fixture.arrival.tools.map(({ id }) => id) });
+  store.state.settings = JSON.parse(run[1]).settings;
+  const save = snapshot(store, JSON.parse(run[1]).revision, lang);
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [run[0], save]);
+  await page.reload();
+  await page.getByRole('button', { name: fixture.ui[lang].resume, exact: true })[input]();
 }

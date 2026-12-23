@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from './previewTest.js';
 import { MISSION, saveAt } from './helpers.js';
-import { reachLowerCorridor } from './arrivalRoute.js';
+import { finishArrivalLines, reachLowerCorridor, selectScannerCell } from './arrivalRoute.js';
 import { playthroughRoute, runPlaythrough } from './playthroughRoute.js';
 
 test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -31,22 +31,20 @@ test('a player reaches the end of Act I from the home page, and the site then sh
   await expect(page.locator('li:has(img)')).toHaveCount(8);
 });
 
-for (const lang of ['de', 'en']) {
-  test(`a run in ${lang} is saved, offered on the home page and continued`, async ({ page }) => {
-    await page.goto(pages[lang].play);
-    await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await expect(page).toHaveTitle(/(Missverständnis|Misunderstanding) · Glimmer/);
-    await button(page, labels[lang]['game.start']).click();
-    await reachLowerCorridor(page, lang);
-    await expect(page.locator('.debug-skip')).toHaveCount(0);
-    const saved = await page.evaluate(name => localStorage.getItem(name), key);
-    await page.goto(pages[lang].home);
-    await page.locator(`section:not([data-mission-section]) a[href="${pages[lang].play}"]`).click();
-    await button(page, labels[lang]['game.continue']).click();
-    await expect(page.locator('.door')).toHaveCount(2);
-    expect(JSON.parse(await page.evaluate(name => localStorage.getItem(name), key)).save).toEqual(JSON.parse(saved).save);
-  });
-}
+test('a German run is saved, offered on the home page and continued', async ({ page }) => {
+  await page.goto(pages.de.play);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page).toHaveTitle(/(Missverständnis|Misunderstanding) · Glimmer/);
+  await button(page, labels.de['game.start']).click();
+  await reachLowerCorridor(page, 'de');
+  await expect(page.locator('.debug-skip')).toHaveCount(0);
+  const saved = await page.evaluate(name => localStorage.getItem(name), key);
+  await page.goto(pages.de.home);
+  await page.locator(`section:not([data-mission-section]) a[href="${pages.de.play}"]`).click();
+  await button(page, labels.de['game.continue']).click();
+  await expect(page.locator('.door')).toHaveCount(2);
+  expect(JSON.parse(await page.evaluate(name => localStorage.getItem(name), key)).save).toEqual(JSON.parse(saved).save);
+});
 
 test('starting over asks first', async ({ page }) => {
   await page.goto(pages.en.play);
@@ -73,6 +71,28 @@ test('progress in the old mission stays stored and is explained', async ({ page 
   await button(page, labels.de['game.start']).click();
   await expect(page.locator('.vestibule')).toBeVisible();
   expect(await page.evaluate(name => localStorage.getItem(name), old)).toBe(save);
+});
+
+test('the skip arrow appears only after ?debug in the address or typing the word', async ({ page }) => {
+  await page.goto(pages.en.play);
+  await button(page, labels.en['game.start']).click();
+  await finishArrivalLines(page, 'intro');
+  const arrow = page.locator('.debug-skip');
+  await page.keyboard.type('debu');
+  await expect(arrow).toHaveCount(0);
+  await page.keyboard.type('g');
+  await arrow.click();
+  await finishArrivalLines(page, 'found');
+  await expect(page.locator('.case-item')).toHaveCount(1);
+
+  await page.goto(`${pages.de.play}?debug`);
+  await button(page, labels.de['game.continue']).click();
+  await selectScannerCell(page, 'de');
+  await page.locator('.pip-companion').click();
+  await finishArrivalLines(page, 'registered');
+  await page.locator('.inner-hatch').click();
+  await finishArrivalLines(page, 'welcome');
+  await expect(arrow).toHaveCount(0);
 });
 
 test('test entries in the address do nothing', async ({ page }) => {

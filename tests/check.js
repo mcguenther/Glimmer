@@ -40,11 +40,11 @@ if (mode === 'game') {
   const changed = changedFiles();
   const names = changed ? affectedSpecs(changed) : specs().map(spec => spec.name);
   if (!changed) console.log('origin/dev is unknown, so every browser test runs.');
-  console.log(`Browser tests (${names.length} of ${specs().length} files): ${names.join(', ')}`);
+  console.log(names.length ? `Browser tests (${names.length} of ${specs().length} files): ${names.join(', ')}` : 'These changes need no browser tests.');
   if (!process.argv.includes('--list')) {
     run('npm test');
     run('npm run build');
-    browserTests(names);
+    if (names.length) browserTests(names);
   }
 } else {
   console.error(`Unknown mode: ${mode}`);
