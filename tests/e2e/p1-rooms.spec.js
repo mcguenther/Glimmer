@@ -1,6 +1,7 @@
 import { expect, test } from './previewTest.js';
 import { finishStory } from './arrivalRoute.js';
-import { garden, light, spoken, toolCase, carryOutside, assembleLens, clickItem, start, enter, leave } from './p1Helpers.js';
+import { fixture } from './playthroughRoute.js';
+import { assembleLens, clickItem, clickSpot, enter, garden, leave, patch, spoken, start, story, takeItem, toolCase } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -51,40 +52,73 @@ test('tuning resumes after travel and reload, including success before Continue'
   await expect(page.locator('.tuning-assist')).toHaveCount(0);
 });
 
-// The three-find variant is covered by the playthrough and tests/engine/visitTuning.test.js.
-test('upper deck with every find, persistent light and a prism for the workshop', async ({ page }) => {
-  const step = 'upper', count = 10;
-  await page.goto('/');
+const openStepIn = async (page, step) => {
   await page.locator('summary').click();
   await page.locator(`[data-checkpoint=${step}]`).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Start fresh' }).click();
+  await page.locator('dialog[open] .btn-primary').click();
+};
+const openStep = async (page, step) => {
+  await page.goto('/');
+  await openStepIn(page, step);
+};
+const resume = async (page) => {
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume' }).click();
+};
+const says = (page, id) => expect(page.locator('.glimmer-subs')).toContainText(spoken(id));
+
+test('the watering can alone brings the bloom, its light stays, and the prism is ready for the workshop', async ({ page }) => {
+  await openStep(page, 'upper');
   await page.locator('.lift').click();
   await expect(page.locator('.door')).toContainText(['Cabinet', 'Core']);
   await page.locator('.lift').click();
-  await enter(page, 'Observation Deck');
+  await enter(page, 'Observation Deck', 'observation-deck.first-visit');
   await expect(page.locator('.finds')).toHaveCount(0);
   await clickItem(page, 'focusing-prism');
+  await finishStory(page, 'observation-deck.inspect-dark-corner');
   await expect(page.locator('.dark-area')).toBeVisible();
   await leave(page);
   await page.setViewportSize({ width: 960, height: 720 });
-  await enter(page, 'Arboretum');
-  await expect(page.locator('.glimmer-subs')).toContainText('lantern bloom');
-  // Six of the ten orders are open at once.
-  await expect(page.locator('.finds button')).toHaveCount(6);
-  await expect(page.locator('.guide')).toContainText(`0/${count}`);
-  const targets = garden.items.filter(item => item.id !== 'seed-crystal').slice(0, count);
-  for (const { id } of targets) await clickItem(page, id);
-  await expect(page.locator('.case-count')).toHaveText('2');
-  await expect(page.locator('.glimmer-subs')).toContainText('Look how it glows');
-  await expect(page.locator('.glimmer-subs')).not.toContainText('Observation Deck');
+  await enter(page, 'Arboretum', 'arboretum.first-visit');
+  await expect(page.locator('.finds button')).toHaveCount(5);
+  // The gnome is painted, but nobody looks for it.
+  await expect(page.locator('.finds')).not.toContainText(/gnome/i);
+  await clickSpot(page, garden.items.find(({ id }) => id === 'garden-gnome').bbox);
+  await expect(page.locator('.guide')).toContainText('0/5');
+  await page.locator('.plant').click();
+  await says(page, story.dryPlant);
+  await clickItem(page, 'watering-can');
+  await finishStory(page, 'arboretum.can-found');
+  await expect(page.locator('.objective')).toHaveText('Water the lantern bloom.');
+  await takeItem(page, 'lodestone');
+  await page.locator('.plant').click();
+  await says(page, story.dryPlant);
+  await takeItem(page, 'watering-can');
+  await page.locator('.plant').click();
+  await finishStory(page, 'arboretum.water-plant');
+  await expect(patch(page, 'lantern-bloom')).toHaveClass(/\bon\b/);
+  await expect(page.locator('.case-count')).toHaveText('3');
   await expect(page.locator('.objective')).not.toContainText('Observation Deck');
   await leave(page);
+  // The rest of the list waits, and the empty spot stays empty.
+  await enter(page, 'Arboretum', 'arboretum.return-after-loan');
+  await expect(page.locator('.guide')).toContainText('1/5');
+  await expect(patch(page, 'lantern-bloom')).toHaveClass(/\bon\b/);
+  // The last find ends the search, on return too, and a click is no longer a wrong guess.
+  for (const id of ['trowel', 'lost-sandal', 'fallen-pear', 'goat-bell']) await clickItem(page, id);
+  await finishStory(page, 'arboretum.search-complete');
+  await expect(page.locator('.finds')).toHaveCount(0);
+  await expect(page.locator('.guide')).not.toContainText('5/5');
+  await clickSpot(page, garden.items.find(({ id }) => id === 'birds-nest').bbox);
+  await expect(page.locator('.glimmer-miss')).toHaveCount(0);
+  await leave(page);
+  await enter(page, 'Arboretum');
+  await expect(page.locator('.finds')).toHaveCount(0);
+  await leave(page);
   await enter(page, 'Observation Deck');
-  await toolCase(page).click();
-  await page.locator('.case-item').filter({ hasText: /Lodestone/i }).click();
-  await carryOutside(page);
+  await takeItem(page, 'watering-can');
   await page.locator('.dark-area').click();
-  await expect(page.locator('.glimmer-subs')).toContainText('won’t give us any light');
+  await says(page, story.wrongCorner);
   await page.locator('.pip-help').click();
   const advice = page.locator('.pip-advice[open]');
   await expect(advice).toContainText('Where would a little light help');
@@ -93,72 +127,136 @@ test('upper deck with every find, persistent light and a prism for the workshop'
   await advice.getByRole('button', { name: 'Show solution' }).click();
   await expect(advice).toContainText('Take the lantern bloom');
   await page.keyboard.press('Escape');
-  await toolCase(page).click();
-  await page.locator('.case-item').filter({ hasText: /Lantern bloom/i }).click();
+  await takeItem(page, 'lantern-bloom');
   await expect(page.locator('.glimmer-target')).toHaveCount(0);
-  await carryOutside(page);
   await page.locator('.dark-area').click();
   await expect(page.locator('.deck-light.lit .lantern')).toHaveCSS('opacity', '1');
-  await expect(page.locator('.glimmer-subs')).toBeVisible();
-  await page.reload();
-  await page.getByRole('button', { name: 'Resume' }).click();
+  await finishStory(page, 'observation-deck.place-bloom');
+  await resume(page);
   await expect(page.locator('.deck-light.lit .lantern')).toHaveAttribute('alt', 'Lantern bloom');
-  await expect(page.locator('.case-count')).toHaveText('1');
-  await clickItem(page, 'focusing-prism');
-  await expect(page.locator('.glimmer-subs')).toContainText('colours');
-  await expect(page.locator('.objective')).toContainText('workshop');
-  await expect(page.locator('.prototype-end')).toHaveCount(0);
   await expect(page.locator('.case-count')).toHaveText('2');
-  await toolCase(page).click();
-  await expect(page.locator('.case-item').filter({ hasText: /prism/i })).toBeVisible();
+  await clickItem(page, 'focusing-prism');
+  await finishStory(page, 'observation-deck.find-prism');
+  await expect(page.locator('.objective')).toContainText('workshop');
+  await expect(page.locator('.case-count')).toHaveText('3');
 });
 
 // Wiring by hand is played by the playthrough; here Pip finishes a partly turned, reloaded circuit.
-test('workshop circuit and ending with Pip from the test entry', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('summary').click();
-  await page.locator('[data-checkpoint=workshop]').click();
-  await page.locator('dialog[open] .btn-primary').click();
-  await enter(page, 'Workshop and Fabricator');
+test('Flick, the lens and the circuit: wrong parts are harmless and progress survives a reload', async ({ page }) => {
+  await openStep(page, 'workshop');
+  await enter(page, 'Workshop and Fabricator', 'workshop.first-visit');
   await expect(page.locator('.lens-socket')).toHaveCount(0);
-  for (const id of ['tiny-top-hat', 'oil-can', 'spanner']) await clickItem(page, id);
-  await expect(page.locator('.glimmer-subs')).toContainText('empty mount');
+  await expect(page.locator('.finds button')).toHaveCount(6);
+  await expect(page.locator('.guide')).toContainText('0/7');
+  await takeItem(page, 'monocle');
+  await page.getByRole('button', { name: 'Flick: Show Monocle' }).click();
+  await says(page, fixture.dialogue.refs.shown.flick.monocle[0]);
+  await expect(page.locator('.case-count')).toHaveText('4');
+  for (const { id } of fixture.rooms.workshop.items) await clickItem(page, id);
+  await finishStory(page, 'workshop.bench-cleared');
   await page.locator('.lens-socket').click();
-  await expect(page.locator('.glimmer-subs')).toContainText('Three claws');
-  await toolCase(page).click();
-  await page.locator('.case-item').filter({ hasText: /prism/i }).click();
-  await carryOutside(page);
+  await finishStory(page, 'workshop.inspect-empty-mount');
   await page.locator('.lens-socket').click();
-  await expect(page.locator('.glimmer-subs')).toContainText('slips right through');
-  await expect(page.locator('.case-count')).toHaveText('3');
+  await says(page, story.emptyMount);
+  for (const item of ['focusing-prism', 'monocle', 'watering-can']) {
+    await takeItem(page, item);
+    await page.locator('.lens-socket').click();
+    await says(page, fixture.dialogue.refs.mismatch[`${item}:lens-socket`] ?? story.wrongMount);
+  }
+  await expect(page.locator('.case-count')).toHaveText('4');
   await toolCase(page).click();
   await assembleLens(page, true); // Monocle first: the reverse of the recipe order.
   await page.locator('.lens-socket').click();
-  await expect(page.locator('.case-count')).toHaveText('1');
-  await expect(page.locator('.glimmer-subs')).toContainText('lens fits');
+  await expect(page.locator('.case-count')).toHaveText('2');
+  await finishStory(page, 'workshop.install-lens');
   await page.locator('.lens-socket').click();
   const tiles = page.locator('.circuit-board button');
   await expect(tiles).toHaveCount(15);
   await tiles.nth(2).click();
   await page.locator('.close-board').click();
   await leave(page);
-  await page.reload();
-  await page.getByRole('button', { name: 'Resume' }).click();
+  await resume(page);
   await enter(page, 'Workshop and Fabricator');
   await page.locator('.lens-socket').click();
   await expect(tiles.nth(2).locator('.glimmer-pipe')).toHaveClass(/on/);
   await page.locator('.wire-assist').click();
-  await expect(page.locator('.circuit-panel')).toContainText('Signal sent');
+  await expect(page.locator('.circuit-panel')).toContainText('has power again');
   await expect(page.locator('.circuit-panel')).toHaveCount(0);
-  await expect(page.locator('.prototype-end')).toContainText('Mission complete');
-  await expect(page.locator('.glimmer-subs')).toContainText('on its way');
-  await page.reload();
-  await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(page.locator('.lens-socket.powered')).toBeVisible();
-  await expect(page.locator('.objective')).toContainText('Mission complete');
-  await page.locator('.memory-replay').click();
-  await expect(page.locator('.glimmer-subs')).toContainText('on its way');
+  await finishStory(page, 'workshop.sender-powered');
+  // Nothing is sent by itself.
+  await expect(page.locator('.objective')).toHaveText('Talk to the ship at the transmitter.');
+  await expect(page.locator('.send-greeting')).toHaveCount(0);
 });
+
+for (const lang of ['en', 'de']) {
+  test.describe(`sending with a finger while muted (${lang})`, () => {
+    test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
+    test('the player may wait, sends once and can hear the reply again', async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      const ui = fixture.ui[lang];
+      const back = async () => {
+        await page.reload();
+        await page.getByRole('button', { name: ui.resume }).tap();
+      };
+      const reply = number => page.locator('.choices button').nth(number - 1);
+      const send = page.locator('.send-greeting');
+      await page.goto('/');
+      await page.locator('#playtest-language').selectOption(lang);
+      await openStepIn(page, 'send');
+      await page.locator('.switches button').first().tap();
+      await page.getByRole('checkbox').first().check();
+      await page.keyboard.press('Escape');
+      await page.locator('.talk-target').tap();
+      await finishStory(page, 'workshop.before-sending', 'tap');
+      await expect(page.locator('.choices button')).toHaveCount(3);
+      await reply(2).tap();
+      const wait = page.locator('[data-line="stillgrund.workshop.ship-wait"] .speech-bubble');
+      await expect(wait).toBeVisible();
+      await page.waitForTimeout(600);
+      await wait.tap();
+      await expect(send).toHaveCount(0);
+      await back();
+      // The confession is not repeated.
+      await page.locator('.talk-target').tap();
+      await expect(page.locator('.speech-card')).toHaveCount(0);
+      await reply(1).tap();
+      const consent = page.locator('[data-line="stillgrund.workshop.ship-consent"] .speech-bubble');
+      await expect(consent).toBeVisible();
+      await page.waitForTimeout(600);
+      await consent.tap();
+      await expect(send).toHaveText(ui.sendButton);
+      await back();
+      await send.tap();
+      await finishStory(page, 'workshop.send', 'tap');
+      await expect(page.locator('.deck-light.lit .shutters')).toHaveClass(/open/);
+      // A reload in the middle of the ending goes on where it was.
+      await back();
+      await page.locator('[data-line="stillgrund.workshop.pip-sending"] .speech-bubble').tap();
+      // Song and reply are visible and named without sound.
+      const signal = page.locator('.signal-exchange');
+      await expect(signal).toHaveAttribute('data-phase', 'song');
+      await expect(signal).toHaveText(ui.shipSong);
+      await expect(signal).toHaveAttribute('data-phase', 'reply', { timeout: 10_000 });
+      await expect(signal).toHaveText(ui.reply);
+      await expect(signal.locator('.ring')).toHaveCount(3);
+      await expect(signal).toHaveCount(0, { timeout: 6000 });
+      const { lines } = fixture.lowerDeck.events['act1.ending.reply'];
+      for (const id of lines.slice(1)) await page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`).tap();
+      await finishStory(page, 'act1.ending.farewell', 'tap');
+      await expect(page.locator('.mission-end')).toContainText(ui.end);
+      await expect(page.locator('.objective')).toHaveText(ui.finished);
+      await expect(send).toHaveCount(0);
+      const carried = await page.locator('.case-count').textContent();
+      await page.locator('.memory-replay').tap();
+      await finishStory(page, 'act1.ending.reply', 'tap');
+      await expect(page.locator('.lens-socket')).toBeVisible();
+      await expect(page.locator('.scene-dialogue')).toHaveCount(0);
+      await expect(page.locator('.case-count')).toHaveText(carried);
+      expect(errors).toEqual([]);
+    });
+  });
+}
 
 test('the real workshop image gates dialogue and input even when the blur is ready', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -178,7 +276,7 @@ test('the real workshop image gates dialogue and input even when the blur is rea
   await expect(page.locator('.glimmer-subs, .debug-skip')).toHaveCount(0);
   release();
   await expect(page.locator('.glimmer-scene')).toBeVisible();
-  await expect(page.locator('.glimmer-subs')).toContainText('transmitter');
+  await expect(page.locator('.glimmer-subs')).toContainText(spoken('stillgrund.workshop.flick-intro'));
   await expect(page.locator('.room-opening')).toHaveCount(0);
 });
 

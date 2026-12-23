@@ -80,3 +80,8 @@ Edit the attached picture. Change only one small thing: remove the small glass p
 
 Keep everything else exactly as it is: same framing, size, colours, brightness, brush strokes, objects and positions, including the brass-framed lens, the glowing flower and the table. Do not repaint, sharpen, recolour or improve any other part. No text, no new objects.
 ```
+
+## Shutters
+
+The rear windows are painted open. `DeckLight.vue` draws shutters over them until the ship opens them for its greeting
+([#29](https://github.com/mcguenther/Glimmer/issues/29)). They are a temporary drawing.

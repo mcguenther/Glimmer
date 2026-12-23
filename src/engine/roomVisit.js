@@ -83,18 +83,13 @@ export function findRoomItem(state, rooms, roomId, itemId) {
 
   const item = room.items.find((entry) => entry.id === itemId);
   const nextFound = [...found, itemId];
-  // A completed search can grant several keepsakes in one atomic transition.
-  const rewards = room.rewardOnComplete
-    ? (allItemsFound(room, nextFound) ? room.items : [])
-    : [item];
-  const known = new Set([...state.inventory, ...state.consumed].map(entry => entry.id));
-  const grants = rewards.filter(entry => entry.inventory && entry.inventorySource !== 'dialogue' && !known.has(entry.id))
-    .map(entry => ({ room: roomId, id: entry.id }));
+  const known = [...state.inventory, ...state.consumed].some(entry => entry.id === itemId);
+  const kept = item.inventory && item.inventorySource !== 'dialogue' && !known;
   return {
     ...state,
     searching: !(room.exitBox || room.searchOnRequest) || !allItemsFound(room, nextFound),
     found: { ...state.found, [roomId]: nextFound },
-    inventory: grants.length ? [...state.inventory, ...grants] : state.inventory,
+    inventory: kept ? [...state.inventory, { room: roomId, id: itemId }] : state.inventory,
   };
 }
 
@@ -132,9 +127,11 @@ export function useRoomItem(state, rooms, roomId, interactionId, selectedItemId)
   const index = state.inventory.findIndex((entry) => entry.id === selectedItemId);
   if (index === -1) return state;
 
+  const next = { ...state, used: { ...state.used, [roomId]: [...used, interactionId] } };
+  // A tool stays in the case, as with a fixture.
+  if (spot.keep) return next;
   return {
-    ...state,
-    used: { ...state.used, [roomId]: [...used, interactionId] },
+    ...next,
     inventory: state.inventory.filter((_, position) => position !== index),
     consumed: [...state.consumed, { ...state.inventory[index], by: roomId }],
   };

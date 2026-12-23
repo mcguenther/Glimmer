@@ -5,7 +5,7 @@ import { objectiveOf } from '../../tools/playtest-p1/objective.js';
 import { checkpoint, exampleRun, finishBeat, restore, snapshot } from '../../tools/playtest-p1/runs.js';
 
 const { fixture } = loadFixture();
-const { goal, echo, lowerDeck, recipe, transfer, circuit, tuning } = fixture;
+const { goal, echo, garden, lowerDeck, recipe, transfer, circuit, tuning } = fixture;
 const [grille, panel] = lowerDeck.lift.fixtures;
 const [resonance] = fixture.rooms[echo.room].laterSearches;
 const resume = store => restore(fixture, 'rev', snapshot(store, 'rev', 'de')).store;
@@ -123,15 +123,22 @@ describe('the lower deck', () => {
     parts.lift(player);
     expect(player.store.takeLift()).toBe(true);
     player.hear('upper.arrival');
-    player.enter(transfer.source);
-    player.search(transfer.source);
+    player.enter(garden.room, 'arboretum.first-visit');
+    expect(player.objective()).toBe('garden');
+    expect(player.store.markFound(garden.room, { id: garden.needs })).toBe(true);
+    player.hear('arboretum.can-found');
+    expect(player.objective()).toBe('water');
+    expect(player.store.useInteraction(garden.room, { id: garden.interaction }, garden.needs)).toBe(true);
+    player.hear('arboretum.water-plant');
     player.leave();
-    player.enter(transfer.room);
+    player.enter(transfer.room, 'observation-deck.first-visit');
     expect(player.store.useInteraction(transfer.room, { id: transfer.interaction }, transfer.needs)).toBe(true);
+    player.hear('observation-deck.place-bloom');
     expect(player.store.markFound(transfer.room, { id: transfer.target })).toBe(true);
+    player.hear('observation-deck.find-prism');
     player.leave();
-    player.enter(circuit.room);
-    player.search(circuit.room);
+    player.enter(circuit.room, 'workshop.first-visit');
+    player.search(circuit.room, 'workshop.bench-cleared');
     expect(player.store.combine(...recipe.inputs)).toBe(false);
     expect(player.objective()).toBe('missingRingSound');
     player.leave();
@@ -155,8 +162,10 @@ describe('the lower deck', () => {
     player.store = resume(player.store);
     player.enter(circuit.room);
     expect(player.store.useInteraction(circuit.room, { id: circuit.interaction }, circuit.needs)).toBe(true);
+    player.hear('workshop.install-lens');
     expect(player.store.wire('assist')).toBe(true);
-    expect(resume(player.store).state.save.circuit.result).toBe('assisted');
+    player.hear('workshop.sender-powered');
+    expect(player.store.state.save.circuit.result).toBe('assisted');
   });
 
   it('keeps the second search after leaving midway and never lists an earlier find', () => {
@@ -287,7 +296,7 @@ describe('the lower deck', () => {
   });
 
   it('hands over the monocle only for the second search', () => {
-    for (const step of ['carrying', 'lift', 'upper', 'short', 'echo']) expect(carried(checkpoint(fixture, step))).not.toContain('monocle');
+    for (const step of ['carrying', 'lift', 'upper', 'echo']) expect(carried(checkpoint(fixture, step))).not.toContain('monocle');
     for (const step of ['memory', 'workshop']) expect(carried(resume(checkpoint(fixture, step)))).toContain('monocle');
   });
 

@@ -7,7 +7,7 @@
       <GuestFigure ref="horn" id="horn" :shown="guest === 'horn'" :class="guestState" />
       <div class="speaker-row">
         <GuestFigure ref="pip" id="pip" :shown="guest === 'pip'" :class="guestState" />
-        <SpeechCard ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null" />
+        <SpeechCard v-if="line.lineId" ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null" />
       </div>
       <!-- One box for the chosen reply and the next replies: it stays and only changes its height. -->
       <div v-if="panel" ref="panel" class="reply-panel">
@@ -78,7 +78,9 @@ export default {
       return this.greeting ?? dialogueStep(this.dialogue, this.state);
     },
     /** The line on screen: the one last spoken, which can outlast the step that produced it. */
-    line() { return this.said ?? this.step.line; },
+    /** Without a first line the replies stand alone until someone answers. */
+    silent() { return !this.lineId && !this.step.line; },
+    line() { return this.said ?? this.step.line ?? { speaker: this.dialogue.speaker }; },
     name() { return this.game.speakerName(this.line.speaker); },
     spoken() { return this.game.line(this.step.line.lineId); },
     guest() { return this.playtest.guestOf(this.line.speaker); },
@@ -103,7 +105,7 @@ export default {
     paused(paused) {
       // A dialog on top stops the line; afterwards the line starts again from its beginning.
       if (paused) this.silence();
-      else if (!this.choosing) this.speak();
+      else if (!this.choosing) this.begin();
     },
   },
   mounted() {
@@ -113,7 +115,7 @@ export default {
     this.modals = new MutationObserver(this.checkModals);
     this.modals.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
     this.checkModals();
-    this.speak();
+    this.begin();
   },
   beforeUnmount() {
     window.removeEventListener('keydown', this.onKeydown);
@@ -122,6 +124,10 @@ export default {
     this.playtest.voice = null;
   },
   methods: {
+    begin() {
+      if (this.silent) this.showChoices();
+      else this.speak();
+    },
     checkModals() { this.paused = Boolean(document.querySelector('dialog[open]')); },
     /** Speak the current line: recorded voice for existing lines, word-by-word reading time otherwise. */
     async speak() {
@@ -286,8 +292,13 @@ export default {
         this.$emit('close');
         return;
       }
-      this.chosen = entry.choice;
       this.$emit('reply', entry.choice);
+      if (!entry.choice.response) {
+        this.silence();
+        this.$emit('close');
+        return;
+      }
+      this.chosen = entry.choice;
       this.recordedStep = false;
       this.setState(chooseReply(this.dialogue, this.state, entry.index));
       this.speak();

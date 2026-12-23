@@ -146,7 +146,7 @@ test('the tool case, navigation and hint wait greyed out during a conversation; 
 const sayTimed = (page, { id }) => page.evaluate((lineId) => {
   const bar = document.querySelector('.instrument-panel').__vueParentComponent.parent.proxy;
   window.__timed = window.__timed ?? [];
-  bar.say(lineId, { onEnd: () => window.__timed.push(lineId) });
+  bar.view.say(lineId, { onEnd: () => window.__timed.push(lineId) });
 }, id);
 const timedDone = (page) => page.evaluate(() => window.__timed ?? []);
 const look = (locator) => locator.evaluate((el) => {
@@ -155,49 +155,34 @@ const look = (locator) => locator.evaluate((el) => {
   return { border: card.borderTopColor, background: card.backgroundImage, name: [name.fontFamily, name.color, name.fontWeight] };
 });
 
-test('ordinary lines look like conversation lines, wait for a conversation and keep their follow-up', async ({ page }) => {
+test('ordinary lines look like conversation lines, and a conversation waits for them', async ({ page }) => {
   await page.goto('/?encounter=deck-pip&lang=en');
   const pip = dialogues['deck-pip'];
   const { lines, refs } = loadFixture().fixture.dialogue;
-  const [first, second, third, fourth] = [refs.room.wrong, refs.room.wrongMount, refs.room.wrongSpot, refs.room.mountReady]
-    .map(id => lines[id]);
+  const [first, second] = [refs.story.wrongCorner, refs.room.mountReady].map(id => lines[id]);
   await page.locator('.talk-companion').click();
   await expectSpeaker(page, 'pip');
   const conversationLook = await look(card(page));
-  await sayTimed(page, first);
-  await sayTimed(page, second);
-  // Nothing appears over the conversation, and no callback runs early.
   await bubble(page).click(); // Skip to the replies instead of waiting out the line.
-  await expect(replies(page)).toHaveCount(3, { timeout: 20000 });
-  await expect(page.locator('.room-line .speech-card')).toHaveCount(0);
-  expect(await timedDone(page)).toEqual([]);
-  await page.keyboard.press('2');
-  await bubble(page).click(); // Skip the answer, too.
-  await expect(replies(page)).toHaveCount(1, { timeout: 20000 });
-  await replies(page).click();
+  await expect(replies(page)).toHaveCount(3);
+  await replies(page).last().click();
   await expect(overlay(page)).toHaveCount(0);
-  // Both lines then play in order with their callbacks, in the same card as Pip's conversation lines.
+
+  // The same card as Pip's conversation lines. A newer line replaces the one on screen.
   const line = page.locator('.room-line .speech-card');
+  await sayTimed(page, first);
   await expect(line).toContainText(first.text.en);
   await expect(line).toHaveAttribute('data-speaker', 'pip');
   expect(await look(line)).toEqual(conversationLook);
-  await expect.poll(() => timedDone(page), { timeout: 10000 }).toEqual([first.id]);
+  await sayTimed(page, second);
   await expect(line).toContainText(second.text.en);
-  await expect.poll(() => timedDone(page), { timeout: 10000 }).toEqual([first.id, second.id]);
-  await expect(line).toHaveCount(0);
-
-  // Without a conversation a timed line shows at once and a newer one replaces it, as before.
-  await sayTimed(page, third);
-  await expect(line).toContainText(third.text.en);
-  await sayTimed(page, fourth);
-  await expect(line).toContainText(fourth.text.en);
-  await expect(line).not.toContainText(third.text.en);
+  await expect(line).not.toContainText(first.text.en);
 
   // A conversation started during a timed line appears once the line and its follow-up are done.
   await page.locator('.talk-companion').click();
-  await expect(line).toContainText(fourth.text.en);
+  await expect(line).toContainText(second.text.en);
   await expect(overlay(page)).toHaveCount(0);
-  await expect.poll(() => timedDone(page), { timeout: 10000 }).toContain(fourth.id);
+  await expect.poll(() => timedDone(page), { timeout: 10000 }).toContain(second.id);
   await expect(speech(page)).toHaveText(pip.again.en);
   await expect(line).toHaveCount(0);
 });

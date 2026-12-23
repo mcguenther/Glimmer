@@ -15,7 +15,8 @@
       <div class="remark-row"><GuestFigure id="pip" :shown="remarkGuest === 'pip'" :class="remarkState" /></div>
     </div>
   </div>
-  <SceneDialogue v-if="beat" :key="beat.id + beat.line" :line-id="beat.lineId" :tail="stage.tail" record @close="playtest.finishBeatLine" />
+  <SignalExchange v-if="interlude === 'signal'" @done="passed = interludeKey" />
+  <SceneDialogue v-else-if="beat && !interlude" :key="beat.id + beat.line" :line-id="beat.lineId" :tail="stage.tail" record @close="playtest.finishBeatLine" />
   <SceneDialogue v-else-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :tail="stage.tail" :saved="playtest.conversations[playtest.conversation.id]"
     :record="playtest.conversation.story"
     @progress="playtest.progress(playtest.conversation.id, $event)" @handover="playtest.completeHandover" @reply="playtest.recordReply"
@@ -35,6 +36,9 @@
       <MessageCircle aria-hidden="true" /><span>{{ label }}</span>
     </button>
   </template>
+  <button v-if="view.ready && playtest.canSend" type="button" class="talk-target talk-place send-greeting" :style="styleAt('sender')" @click="view.store.send()">
+    <Send aria-hidden="true" /><span>{{ playtest.ui.sendButton }}</span>
+  </button>
   <HandoverFlight v-if="view.ready && flight && reward" :key="flight.itemId" :entry="reward" :caption="flightCaption"
     :kind="flight.sourceSpeakerId ? 'dialogue' : 'search'" :source="flight.source" :delay="flight.delay"
     :shown="flight.shown" :measure-opening="measureOpening" :continue-label="ui.continueHandover"
@@ -42,10 +46,11 @@
 </template>
 
 <script>
-import { MessageCircle, Radio } from 'lucide-vue-next';
+import { MessageCircle, Radio, Send } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import SceneDialogue from './SceneDialogue.vue';
 import HandoverFlight from './HandoverFlight.vue';
+import SignalExchange from './SignalExchange.vue';
 import GuestFigure from './figures/GuestFigure.vue';
 import SceneFigures from './figures/SceneFigures.vue';
 import { anchors, dialogueUi } from './dialogues.js';
@@ -54,9 +59,9 @@ import { places, styleOf } from './figures/stage.js';
 /** Hosts conversations, the figures of the room with their camera, and captioned case flights in the room scene. */
 export default {
   name: 'RoomDialogue',
-  components: { GuestFigure, HandoverFlight, MessageCircle, Radio, SceneDialogue, SceneFigures },
+  components: { GuestFigure, HandoverFlight, MessageCircle, Radio, SceneDialogue, SceneFigures, Send, SignalExchange },
   inject: { view: 'roomView', playtest: 'playtest' },
-  data() { return { shown: false, scene: null }; },
+  data() { return { shown: false, scene: null, passed: null }; },
   computed: {
     /** The camera, for the part of the picture that this window shows. */
     stage() {
@@ -99,6 +104,12 @@ export default {
     },
     /** The story line to speak here. It waits while an item flies into the case. */
     beat() { return this.view.ready && !this.flight ? this.playtest.beat : null; },
+    interludeKey() { return this.beat && this.beat.id + this.beat.line; },
+    /** What happens before a line talks about it: `signal` (song and reply) or `watch`, a moment to see a change in the picture. */
+    interlude() {
+      if (!this.beat || this.passed === this.interludeKey) return null;
+      return this.view.game.roomSession.lowerDeck.events[this.beat.id].interludes?.[this.beat.lineId] ?? null;
+    },
     held() { return Boolean(this.shown || this.flight || this.beat); },
     /** The conversation belongs to this room. */
     active() {
@@ -108,18 +119,15 @@ export default {
     /** The example's character can be addressed here while no conversation is open. */
     talk() {
       const { encounter, example, conversation } = this.playtest;
+      const partner = this.playtest.talkPartner;
       // With an item in hand the figure is shown that item instead.
-      if (!encounter) return this.view.ready && !this.view.searching && !this.playtest.heldItem ? this.playtest.talkPartner : null;
+      if (!encounter) return this.view.ready && (!this.view.searching || partner?.searching) && !this.playtest.heldItem ? partner : null;
       if (conversation || this.flight || !this.view.ready || example.scene !== this.view.room.id) return null;
       if (example.handoverId && !this.view.store.canOfferHandover(example.handoverId)) return null;
       return example.talk;
     },
     label() { return this.ui.talkTo(this.playtest.speakerName(this.talk.speaker ?? this.playtest.example.speaker)); },
-    placeStyle() {
-      const place = this.sceneAnchors[this.talk.anchor];
-      const [left, top, width, height] = place.box;
-      return { left: left + width / 2 + '%', top: top + height * (place.aim ?? .35) + '%' };
-    },
+    placeStyle() { return this.styleAt(this.talk.anchor); },
     /** Room anchors use scene pixels like room.json; the marks are placed in percent of the scene. */
     sceneAnchors() {
       const { width, height } = this.view.room.scene;
@@ -134,7 +142,8 @@ export default {
     active: { immediate: true, handler: 'update' },
     'view.bubble': 'update',
     held: 'holdScene',
-    beat: { immediate: true, handler(beat) { if (beat) this.view.closeBubble(); } },
+    beat: { immediate: true, handler(beat) { if (beat) this.view.closeBubble(); else this.passed = null; } },
+    interlude: { immediate: true, handler(kind) { if (kind === 'watch') this.watching = setTimeout(() => { this.passed = this.interludeKey; }, 1900); } },
     remark: { immediate: true, handler(remark) { this.playtest.remark = remark; } },
     remarkPointer: 'pointRemark',
     stage: 'moveCamera',
@@ -146,12 +155,17 @@ export default {
     this.pointRemark(this.remarkPointer);
   },
   beforeUnmount() {
+    clearTimeout(this.watching);
     this.playtest.readyRoom = null;
     this.holdScene(false);
     this.playtest.remark = null;
     this.scene.style.transform = '';
   },
   methods: {
+    styleAt(anchor) {
+      const { box: [left, top, width, height], aim = .35 } = this.sceneAnchors[anchor];
+      return { left: left + width / 2 + '%', top: top + height * aim + '%' };
+    },
     address() {
       if (!this.talk.story) return this.playtest.converse();
       const line = this.playtest.address();
@@ -170,8 +184,7 @@ export default {
     openCase(arrival) { this.view.$refs.tools?.receiveFlight(arrival); },
     finishFlight(itemId) {
       if (this.flight?.itemId !== itemId) return;
-      const { sourceSpeakerId } = this.playtest.caseFlights.shift();
-      if (!sourceSpeakerId && !this.playtest.caseFlight) this.view.$refs.tools?.introduce();
+      this.playtest.caseFlights.shift();
     },
     /**
      * A timed line that is already playing finishes first (with its follow-up) before the conversation
@@ -225,6 +238,8 @@ export default {
 .talk-target:hover, .talk-target:focus-visible { background: #2e5459; outline: 2px solid #ffdc97; outline-offset: 2px; }
 .talk-target svg { width: 1.2em; height: 1.2em; flex: none; }
 .talk-place { transform: translate(-50%, -50%); }
+.send-greeting { padding: .5em 1.3em; font-size: clamp(1rem, 1.6vw, 1.35rem); color: #2d2113; background: linear-gradient(#ffe39a, #f2bd57); border: 2px solid #fff2b0; }
+.send-greeting:hover, .send-greeting:focus-visible { background: #ffeab4; }
 .talk-local { right: 2%; top: 3%; }
 .talk-intercom { top: 3%; right: 2%; color: #ffda9d; border-color: #b98d5f; background: #3a302de8; }
 .talk-companion {

@@ -132,7 +132,7 @@ test('guests take turns at the left of the card on the observation deck, without
 
 /** Lets the room say a line, as it does when the player enters or tries something. */
 const remark = (page, id) => page.evaluate((lineId) => {
-  document.querySelector('.instrument-panel').__vueParentComponent.parent.proxy.say(lineId);
+  document.querySelector('.instrument-panel').__vueParentComponent.parent.proxy.view.say(lineId);
 }, id);
 const lineOf = speaker => Object.values(fixture.dialogue.lines).find(line => line.speaker === speaker).id;
 

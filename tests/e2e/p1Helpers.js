@@ -45,8 +45,8 @@ export async function assembleLens(page, reverse = false) {
   const prism = page.locator('.case-item').filter({ hasText: /prism/i });
   await (reverse ? monocle : prism).click();
   await (reverse ? prism : monocle).click();
-  await expect(page.locator('.case-success')).toContainText('brass ring');
-  await expect(page.locator('.case-item')).toHaveCount(2); // The lodestone stays in the case.
+  await expect(page.locator('.case-success')).toContainText('My monocle has always been versatile');
+  await expect(page.locator('.case-item')).toHaveCount(3); // The lodestone and the watering can stay in the case.
   const lens = page.locator('.case-item').filter({ hasText: /Resonance lens/i });
   await expect(lens.locator('img')).toBeVisible();
   await lens.click();
@@ -179,6 +179,18 @@ export async function repairLift(page, { lang = 'en', input = 'click', unlock = 
   await takeItem(page, 'lift-service-key', lang, input);
   await page.locator('[data-spot=lift-panel]')[input]();
   await finishStory(page, unlock, input);
+}
+
+/** Find the can, water the bloom and receive it from Ranke. Starts in the upper corridor and stays in the garden. */
+export async function borrowBloom(page, lang = 'en', touch = false) {
+  const input = touch ? 'tap' : 'click';
+  await enter(page, fixture.texts[lang].rooms.arboretum);
+  await finishStory(page, 'arboretum.first-visit', input);
+  await clickItem(page, fixture.garden.needs, touch);
+  await finishStory(page, 'arboretum.can-found', input);
+  await takeItem(page, fixture.garden.needs, lang, input);
+  await page.locator('.plant')[input]();
+  await finishStory(page, 'arboretum.water-plant', input);
 }
 
 /** Open Register's list from the bar. */

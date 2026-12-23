@@ -152,7 +152,7 @@ test('validates and saves local changes from the browser in a disposable checkou
     const endpoint = local + localSavePath;
     await page.goto(local);
     await page.getByRole('button', { name: 'Dialoge bearbeiten' }).click();
-    const id = fixture.dialogue.refs.room.answer;
+    const id = 'epilogue.ship-answer';
     const line = fixture.dialogue.lines[id];
     const german = `${line.text.de} Lokaler Entwurf.`;
     const english = `${line.text.en} Local draft.`;

@@ -49,7 +49,7 @@ test('stays dark beside the unlit half of the Observation Deck', async ({ page }
   await page.locator('summary').click();
   await page.locator('[data-checkpoint=upper]').click();
   await page.locator('dialog[open] .btn-primary').click();
-  await enter(page, 'Observation Deck');
+  await enter(page, 'Observation Deck', 'observation-deck.first-visit');
   await expect(glow(page)).toBeVisible();
   await expect(async () => {
     const scene = await sceneBox(page);

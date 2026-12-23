@@ -88,6 +88,8 @@ export function dialogueStep(dialogue, state) {
   if (!node) return null;
   const reply = state.reply === null ? null : node.choices[state.reply];
   const said = reply ? reply.response : node.line;
+  // A node can offer its replies without saying anything first.
+  if (!said) return { reply, end: false, line: null };
   const speaker = said.speaker ?? node.speaker ?? dialogue.speaker;
   return {
     reply,

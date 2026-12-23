@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { findArrivalTools, finishArrivalLines, selectScannerCell } from './arrivalRoute.js';
+import { findArrivalTools, finishArrivalLines, finishStory, selectScannerCell } from './arrivalRoute.js';
 import { enter, startSearch } from './p1Helpers.js';
 
 // Owner requirement: the preview changes places calmly, out of a painted door and with a fade everywhere else.
@@ -95,6 +95,30 @@ test('putting a search aside stays in the room without a change of place', async
   await expect(page.locator('.scene-door')).toBeVisible();
   await expect(page.locator('html')).not.toHaveClass(/glimmer-travel/);
   expect(await page.evaluate(() => window.changes.length)).toBe(before);
+});
+
+test('the ending fades to the Observation Deck, which is already loaded, and back', async ({ page }) => {
+  const asked = [];
+  page.on('request', (request) => asked.push(new URL(request.url()).pathname));
+  const line = (id) => page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
+  await open(page, 'send');
+  await page.locator('.talk-target').click();
+  await finishStory(page, 'workshop.before-sending');
+  await page.locator('.choices button').first().click();
+  await line('stillgrund.workshop.ship-consent').click();
+  await page.waitForLoadState('networkidle');
+  const before = asked.length;
+  await page.locator('.send-greeting').click();
+  await line('epilogue.voice-stay').click();
+  expect(await change(page, line('epilogue.pip-shutters'))).toEqual(['new 500']);
+  await expect(line('stillgrund.workshop.pip-sending')).toBeVisible();
+  expect(asked.slice(before).filter((path) => path.includes('observation-deck/') || path.includes('/deck/'))).toEqual([]);
+  await line('stillgrund.workshop.pip-sending').click();
+  await page.waitForTimeout(800);
+  await page.locator('.signal-exchange').click();
+  for (const id of ['epilogue.ship-answer', 'epilogue.pip-scared', 'stillgrund.act1.ship-same', 'stillgrund.act1.voice-again']) await line(id).click();
+  expect(await change(page, line('stillgrund.act1.ship-again'))).toEqual(['new 500']);
+  await expect(line('stillgrund.act1.flick-thumb')).toBeVisible();
 });
 
 test('with reduced motion a door fades too', async ({ page }) => {

@@ -378,13 +378,6 @@
         "de": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt brauchen wir nur noch einen funktionierenden Sender."
       }
     },
-    "stillgrund.core.ship-tuned-sender-ready": {
-      "speaker": "ship",
-      "text": {
-        "en": "Placeholder",
-        "de": "Viel besser. Ich glaube, so gefällt mir mein Klang. Und der Sender ist auch wieder einsatzbereit."
-      }
-    },
     "stillgrund.core.small-voice-tuned": {
       "speaker": "small-voice",
       "text": {
@@ -840,18 +833,6 @@
         "stillgrund.core.pip-echo"
       ]
     },
-    "core.sound-ready-sender-ready": {
-      "room": "core",
-      "after": {
-        "sound": true,
-        "sender": true
-      },
-      "lines": [
-        "stillgrund.core.ship-tuned-sender-ready",
-        "stillgrund.core.small-voice-tuned",
-        "stillgrund.core.pip-echo"
-      ]
-    },
     "core.return-tuned": {
       "room": "core",
       "after": {
@@ -895,7 +876,6 @@
       "lift.unlock-lift"
     ],
     "tuned": [
-      "core.sound-ready-sender-ready",
       "core.sound-ready"
     ],
     "lift": [

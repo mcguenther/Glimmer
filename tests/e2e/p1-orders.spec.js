@@ -101,18 +101,6 @@ for (const lang of ['en', 'de']) {
   }
 }
 
-test('a search for three shows them side by side', async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto('/');
-  await page.locator('summary').click();
-  await page.locator('[data-checkpoint=short]').click();
-  await page.locator('dialog[open] .btn-primary').click();
-  await enter(page, 'Arboretum');
-  await expect(page.locator('.finds button')).toHaveCount(3);
-  const tops = await page.locator('.finds button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().top));
-  expect(new Set(tops).size).toBe(1);
-});
-
 test('a new order appears after the find has landed', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await reachCoreSearch(page);

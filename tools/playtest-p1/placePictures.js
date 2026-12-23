@@ -12,7 +12,7 @@ import { guests, residents } from './figures/stage.js';
 import { devices } from './devices/devices.js';
 import vestibuleSketch from './corridor.svg';
 
-const art = import.meta.glob(['./arrival/*.webp', './corridor/*.webp', './deck/*.webp', './figures/*.webp'], { eager: true, import: 'default' });
+const art = import.meta.glob(['./arrival/*.webp', './corridor/*.webp', './deck/*.webp', './figures/*.webp', './garden/*.webp'], { eager: true, import: 'default' });
 /** Every painting whose path begins with one of these. */
 const painted = (...starts) => Object.entries(art).filter(([path]) => starts.some((start) => path.startsWith(start))).map(([, url]) => url);
 
@@ -22,7 +22,10 @@ const figuresIn = (place) => Object.values(residents[place] ?? {});
 /** Speakers without a figure of their own can join anywhere. */
 const guestParts = () => Object.values(guests).flatMap(figureParts);
 
-function roomPictures(id, { asset, rooms, save, sizes, lights, signs }) {
+/** Rooms whose light is painted over the picture (`DeckLight.vue`, `GardenLight.vue`). */
+const lightArt = { 'observation-deck': ['./deck/'], arboretum: ['./garden/'] };
+
+function roomPictures(id, { asset, rooms, save, sizes, signs }) {
   const room = roomForVisit(rooms[id], save);
   const found = save.found[id] ?? [];
   const items = [...room.items, ...(room.handoverItem ? [room.handoverItem] : [])];
@@ -33,10 +36,10 @@ function roomPictures(id, { asset, rooms, save, sizes, lights, signs }) {
     // The same choice between both sizes as the room's own picture, and the small one for the light around it.
     { srcset: `${small} 1376w, ${large} 2752w`, sizes },
     small,
-    // The crystal lights up a copy of the large picture.
-    ...(figuresIn(id).includes('crystal') ? [large] : []),
+    // The camera comes close to whoever welcomes the player, and the crystal lights up a copy: both need the large picture.
+    ...(figuresIn(id).length ? [large] : []),
     ...figuresIn(id).flatMap(figureParts),
-    ...(lights[id] ? painted('./deck/') : []),
+    ...painted(...(lightArt[id] ?? [])),
     // Every painted state of the room's devices, and the sign that the room has changed.
     ...(room.interactions ?? []).flatMap((spot) => Object.values(devices[spot.id] ?? {}).map(({ src }) => src)),
     ...(signs[room.change] ? [signs[room.change]] : []),
@@ -50,7 +53,7 @@ function roomPictures(id, { asset, rooms, save, sizes, lights, signs }) {
 
 /**
  * @param {string} place a room ID, the vestibule, one of the corridors or the lift close-up
- * @param {object} view `asset(path)`, the run's `rooms`, `save`, `lights` and `signs`, `liftReady`, whether the
+ * @param {object} view `asset(path)`, the run's `rooms`, `save` and `signs`, `liftReady`, whether the
  *   `doorExample` is running, and `sizes`: how wide the room picture is on screen
  */
 export function placePictures(place, view) {

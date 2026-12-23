@@ -8,7 +8,7 @@ const liftSpots = fixture => Object.fromEntries(fixture.lowerDeck.lift.fixtures.
 
 /** What the preview knows about a run: the facts its next task, its helpers and its script entries depend on. */
 export function factsOf(fixture, { save, upper }) {
-  const { goal, echo, lowerDeck: { lift, beats } } = fixture;
+  const { goal, echo, garden, lowerDeck: { lift, beats } } = fixture;
   const { story } = save;
   const { 'lift-grille': grille, 'lift-panel': panel } = liftSpots(fixture);
   const owned = [...save.inventory, ...save.consumed].map(({ id }) => id);
@@ -23,6 +23,12 @@ export function factsOf(fixture, { save, upper }) {
     soundDone: Boolean(save.puzzle?.result),
     senderDone: Boolean(save.circuit?.result),
     forkNeeded: story.inspected.includes(goal.interaction),
+    confessed: story.heard.includes(beats.confession),
+    consent: Boolean(story.consent),
+    /** Pressing Send cannot be undone. The mission is complete once the reply and the farewell are over. */
+    sent: story.heard.includes(beats.send) || [beats.send, beats.reply].includes(story.playing?.id),
+    complete: story.heard.includes(beats.farewell),
+    watered: Boolean(save.used[garden.room]?.includes(garden.interaction)),
     liftInspected: lift.fixtures.some(({ id }) => story.inspected.includes(id)),
   };
   facts.liftReady = facts.used(lift.place).includes(panel.id);
@@ -40,7 +46,9 @@ export function factsOf(fixture, { save, upper }) {
 export function objectiveOf(fixture, state) {
   const facts = factsOf(fixture, state);
   const { goal, echo } = fixture;
-  if (facts.senderDone) return 'finished';
+  if (facts.sent) return facts.complete ? 'finished' : 'sending';
+  // The lens needs the tuned sound, so a sender with power has nothing left to repair.
+  if (facts.senderDone) return facts.consent ? 'send' : 'askShip';
   if (facts.upper) return upperObjective(fixture, facts);
   if (facts.location === echo.room) {
     if (facts.changed) return state.save.searching ? 'resonance' : 'resonanceTalk';
@@ -71,7 +79,7 @@ function soundObjective({ goal: { room, interaction, needs } }, facts, searching
 }
 
 function upperObjective(fixture, facts) {
-  const { transfer, circuit, recipe } = fixture;
+  const { garden, transfer, circuit, recipe } = fixture;
   const { location } = facts;
   if (location === circuit.room) {
     if (facts.used(circuit.room).includes(circuit.interaction)) return 'connect';
@@ -84,7 +92,7 @@ function upperObjective(fixture, facts) {
   }
   if (facts.used(transfer.room).includes(transfer.interaction)) return 'prism';
   if (facts.carries(transfer.needs)) return location === transfer.room ? 'light' : 'bringLight';
-  if (location === transfer.source) return 'garden';
+  if (location === garden.room) return facts.carries(garden.needs) ? 'water' : 'garden';
   return location === transfer.room ? 'dark' : 'seekLight';
 }
 
@@ -94,13 +102,15 @@ function missingRing({ transfer, circuit, recipe: { inputs } }, facts) {
   return missing ? (facts.soundDone ? 'missingRing' : 'missingRingSound') : null;
 }
 
-/** The conversation Register or the ship offers in this state, and which of its replies fit. */
-export function storyTalkOf({ goal, echo, dialogue: { conversations } }, facts) {
+/** The conversation someone offers in this state, and which of its replies fit. */
+export function storyTalkOf({ goal, echo, garden, circuit, dialogue: { conversations } }, facts) {
   let id = null;
   if (facts.location === goal.room && !facts.soundDone) id = 'core.ship-talk';
   else if (facts.location === echo.room && facts.forkToAsk) id = 'cabinet.register-lend-talk';
   else if (facts.location === echo.room && facts.listClosed) id = 'cabinet.register-talk';
   else if (facts.location === echo.room && facts.changed) id = 'cabinet.register-resonance-talk';
+  else if (facts.location === garden.room && !facts.watered) id = 'arboretum.ranke-talk';
+  else if (facts.location === circuit.room && facts.confessed && !facts.consent) id = 'workshop.ready-to-send-talk';
   if (!id) return null;
   const known = { ...facts, liftInspected: facts.liftInspected && !facts.liftReady };
   return { id, dialogue: conversations[id], open: choice => !choice.when || known[choice.when] };

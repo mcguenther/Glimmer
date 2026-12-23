@@ -28,7 +28,6 @@ The former compact echo (one winding key) remains the fallback if the playtest f
 
 | Question | When |
 | --- | --- |
-| The drafted lines for a sender repaired before the sound: the lens now needs calibration, so they cannot play | In [#29](https://github.com/mcguenther/Glimmer/issues/29) |
 | Changed Cabinet artwork and movable covers | #42 is played and stays; see #44 and #45 |
 
 ## Starting point, before #42

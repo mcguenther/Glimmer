@@ -19,38 +19,25 @@ function beatLine(fixture, { story }) {
 }
 
 /** The line the hall or a room speaks by itself when the game opens in this state. */
-function openingLine(fixture, state) {
-  const { save, entries } = state;
-  const { circuit, arrival: { sequences }, dialogue: { refs } } = fixture;
+function openingLine(fixture, { save }) {
+  const { sequences } = fixture.arrival;
   const beat = beatLine(fixture, save);
   if (beat) return beat;
-  if (!save.location) return sequences[save.arrival.phase]?.[save.arrival.line] ?? null;
-  if (save.location === circuit.room && save.circuit?.result && !entries.includes('sent')) return refs.room.sent;
-  const key = objectiveOf(fixture, state);
-  return entries.includes(key) ? null : refs.entry[key] ?? null;
+  return save.location ? null : sequences[save.arrival.phase]?.[save.arrival.line] ?? null;
 }
 
-/** A heard line moves the arrival or its story beat on, or counts as the entry line of its room. */
+/** A heard line moves the arrival or its story beat on. */
 function hear(fixture, store, lineId) {
   const { state } = store;
   const { arrival, location } = state.save;
-  const { refs } = fixture.dialogue;
   if (beatLine(fixture, state.save) === lineId) {
     const { id, line } = state.save.story.playing;
     store.advanceBeat(id, line);
     return;
   }
-  if (!location) {
-    if (fixture.arrival.sequences[arrival.phase]?.[arrival.line] === lineId) {
-      store.arrival({ type: 'advance', phase: arrival.phase, line: arrival.line });
-    }
-    return;
+  if (!location && fixture.arrival.sequences[arrival.phase]?.[arrival.line] === lineId) {
+    store.arrival({ type: 'advance', phase: arrival.phase, line: arrival.line });
   }
-  const objective = objectiveOf(fixture, state);
-  const key = lineId === refs.room.sent ? 'sent'
-    : refs.entry[objective] === lineId ? objective
-      : Object.keys(refs.entry).find(entry => refs.entry[entry] === lineId);
-  if (key && !state.entries.includes(key)) state.entries = [...state.entries, key];
 }
 
 /** Repeat one recorded action. False when the game no longer accepts it. */
@@ -76,6 +63,8 @@ function perform(fixture, store, cue) {
     case 'combine': return store.combine(...cue.items);
     case 'tune': return store.tune(cue.mode, cue.values);
     case 'acknowledge-tuning': return store.acknowledgeTuning();
+    case 'consent': return store.consent();
+    case 'send': return store.send();
     case 'wire': return store.wire(cue.mode, cue.tile);
     case 'lift': return store.takeLift() && state.upper === (cue.to === 'upper');
     case 'take': return state.save.inventory.some(entry => entry.id === item);
@@ -96,7 +85,7 @@ function replay(fixture, events, afterEach) {
   return store;
 }
 
-const snapshot = ({ save, entries, upper }) => ({ save, entries, upper: Boolean(upper) });
+const snapshot = ({ save, upper }) => ({ save, upper: Boolean(upper) });
 
 /** Every state of the recorded run as far as the current game accepts it. `states[n]` follows the first n events. */
 function runStates(fixture, events) {
@@ -126,6 +115,7 @@ function stepsFor(fixture, cue, lineId) {
       return null;
     }
     case 'talk': return [{ do: 'talk', speaker: cue.speaker }];
+    case 'send': return [{ do: 'press', button: 'sendButton' }];
     case 'talk-ship': return [{ do: 'talk', speaker: 'ship' }];
     case 'find': return [{ do: 'find', item }];
     case 'inspect': case 'open-tuning': case 'open-circuit': return [...atLift(fixture, interaction), { do: 'inspect', interaction }];
@@ -144,8 +134,8 @@ function planRun(fixture, events, states) {
     while (until > previous && !(states[until] && openingLine(fixture, states[until]) === lineId)) until -= 1;
     const trigger = events[index - 1];
     // The state after the trigger exists only if the game accepted it.
-    // What a find or a story beat says follows from the new state. Only the cleared bench speaks at the find itself.
-    const live = trigger.action !== 'find' || lineId === fixture.dialogue.refs.entry.socket;
+    // What a find makes someone say follows from the new state.
+    const live = trigger.action !== 'find';
     const steps = trigger.type === 'cue' && live && states[index] ? stepsFor(fixture, trigger, lineId) : null;
     if (until > previous) plans.push({ lineId, parameters, until, steps: [] });
     // Without an action in between, the line follows the one before it.
@@ -159,7 +149,7 @@ function planRun(fixture, events, states) {
 
 /** Situations of the run in which a line outside of it can be heard: a test for the state, and what is left to do. */
 function situations(fixture, trigger, line) {
-  const { goal, transfer, circuit, recipe, dialogue: { refs } } = fixture;
+  const { goal, garden, transfer, circuit, recipe, dialogue: { refs } } = fixture;
   const holds = (save, id) => save.inventory.some(entry => entry.id === id);
   const { lift } = fixture.lowerDeck;
   const [grille, panel] = lift.fixtures;
@@ -173,7 +163,7 @@ function situations(fixture, trigger, line) {
     when: state => unusedSpot(state, room, interaction),
     steps: ({ save }) => {
       const item = save.inventory.map(entry => entry.id).find(id => only ? id === only
-        : ![goal.needs, transfer.needs, recipe.output].includes(id) && !refs.mismatch[`${id}:${interaction}`]);
+        : !fixture.rooms[room].interactions.some(spot => spot.needs === id) && !refs.mismatch[`${id}:${interaction}`]);
       return item && [{ do: 'open-case' }, { do: 'take', item }, { do: 'use', item, interaction }];
     },
   });
@@ -208,6 +198,9 @@ function situations(fixture, trigger, line) {
       steps: () => [{ do: 'inspect', interaction: goal.interaction }],
     }),
     wrongSlot: () => wrongItem(goal.room, goal.interaction),
+    dryPlant: () => ({ when: state => unusedSpot(state, garden.room, garden.interaction), steps: () => [{ do: 'inspect', interaction: garden.interaction }] }),
+    wrongCorner: () => wrongItem(transfer.room, transfer.interaction),
+    wrongMount: () => wrongItem(circuit.room, circuit.interaction),
   };
   /** The help button is there while no list of targets is open. */
   const canAsk = (state) => {
@@ -216,7 +209,7 @@ function situations(fixture, trigger, line) {
     if (!save.location || !save.searching) return true;
     const room = roomForVisit(fixture.rooms[save.location], save);
     const locked = room.interactions.some(spot => spot.unlocks && !save.used[room.id]?.includes(spot.id));
-    const listed = room.id !== circuit.room || objectiveOf(fixture, state) === 'clearBench';
+    const listed = objectiveOf(fixture, state) !== 'water';
     return locked || !listed || (room.targets ?? room.items).every(item => save.found[room.id]?.includes(item.id));
   };
   const { event, item, topic, level } = trigger;
@@ -228,21 +221,16 @@ function situations(fixture, trigger, line) {
       steps(state) {
         const { dialogue: { speaker, nodes: { questions } }, open } = storyTalkOf(fixture, factsOf(fixture, state));
         const talk = { do: 'talk', speaker };
-        if (questions.line.lineId === line.id) return [talk];
-        const choice = questions.choices.find(entry => [entry.labelId, entry.response.lineId].includes(line.id));
+        if (questions.line?.lineId === line.id) return [talk];
+        const choice = questions.choices.find(entry => [entry.labelId, entry.response?.lineId].includes(line.id));
         return open(choice) && [talk, { do: 'choose', lineId: choice.labelId }];
       },
     };
-    case 'wrong-dark-corner-item': return wrongItem(transfer.room, transfer.interaction);
-    case 'wrong-mount-item': return wrongItem(circuit.room, circuit.interaction);
     case 'wrong-item-alternate': return wrongItem(
       trigger.interaction === circuit.interaction ? circuit.room : trigger.interaction === transfer.interaction ? transfer.room : goal.room,
       trigger.interaction, item);
     case 'inspect-mount-with-lens': return {
       when: state => unusedSpot(state, circuit.room, circuit.interaction) && holds(state.save, recipe.output), steps: () => inspectSpot,
-    };
-    case 'inspect-empty-mount': return {
-      when: state => unusedSpot(state, circuit.room, circuit.interaction) && !holds(state.save, recipe.output), steps: () => inspectSpot,
     };
     case 'inspect-case-item': return {
       when: state => holds(state.save, item) && (item === cell ? state.save.arrival.phase === 'carry' : settled(state)),

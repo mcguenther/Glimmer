@@ -9,19 +9,20 @@ const languages = ['de', 'en'];
 
 /** The rooms a line belongs to according to its triggers. Help and tool case lines can occur anywhere and have none. */
 function lineRooms(line, fixture) {
-  const { goal, echo, transfer, circuit, lowerDeck: { lift }, rooms } = fixture;
+  const { goal, echo, garden, transfer, circuit, lowerDeck: { lift }, rooms } = fixture;
   const spots = Object.values(rooms).flatMap(room => room.interactions.map(spot => [spot.id, room.id]));
   const byInteraction = Object.fromEntries(spots);
   const byEvent = {
-    'inspect-console-with-fork': goal.room, 'wrong-console-item': goal.room,
-    'wrong-dark-corner-item': transfer.room,
-    'wrong-mount-item': circuit.room, 'inspect-mount-with-lens': circuit.room, 'inspect-empty-mount': circuit.room,
+    'inspect-console-with-fork': goal.room, 'inspect-mount-with-lens': circuit.room,
   };
   const byTopic = { sliders: goal.room, wiring: circuit.room };
   const byReaction = {
     registerReturn: echo.room,
     needFork: goal.room, haveFork: goal.room, wrongSlot: goal.room,
     grille: lift.place, liftLocked: lift.place, wrongGrille: lift.place, wrongPanel: lift.place,
+    dryPlant: garden.room, cornerAgain: transfer.room, wrongCorner: transfer.room, emptyMount: circuit.room, wrongMount: circuit.room,
+    circuitStart: circuit.room, flickBench: circuit.room, flickMount: circuit.room,
+    flickPanel: circuit.room, flickDone: circuit.room,
   };
   const inVestibule = ({ event, key, item }) => item === cell
     || (event === 'arrival-reaction' && ['registered', 'unpowered'].includes(key));
@@ -58,8 +59,9 @@ export function createReader(fixture, trace) {
     spoken.add(line.id);
     return { ...event, line, text, repeated };
   });
-  // A complete run ends with the reply to the repaired sender.
-  const last = dialogue.refs.room.last;
+  // A complete run ends with the farewell after the reply.
+  const { events: beats, beats: { farewell } } = fixture.lowerDeck;
+  const last = beats[farewell].lines.at(-1);
   const first = events.find(event => event.type === 'dialogue');
   if (events[0]?.action !== 'start' || !first || events.at(-1)?.lineId !== last) {
     throw new Error(`${traceSource}: expected a fresh run ending with "${last}"`);

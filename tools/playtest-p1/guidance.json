@@ -1,7 +1,7 @@
 {
   "en": {
     "transferDone": {
-      "suggestion": "There’s a stamp on the glass.",
+      "suggestion": "That prism must belong in the transmitter.",
       "clue": "The workshop is beside the lift upstairs.",
       "solution": "On the upper deck click the workshop above the lift."
     },
@@ -73,7 +73,7 @@
     "seekLight": {
       "suggestion": "There’s a clue on the upper deck.",
       "clue": "Something unusual grows in the Arboretum.",
-      "solution": "Find everything in the Arboretum to get a lantern bloom for the dark corner on the Observation Deck."
+      "solution": "Find the watering can in the Arboretum and water the lantern bloom. Ranke will lend it to you for the dark corner on the Observation Deck."
     },
     "bringLight": {
       "suggestion": "Where would a little light help?",
@@ -104,11 +104,26 @@
       "suggestion": "We still need a ring to hold the prism.",
       "clue": "My monocle has a ring like that. If only I knew where it was.",
       "solution": "Tune the sound in the Core first. Then we’ll look in on Register in the Cabinet of Curiosities again."
+    },
+    "water": {
+      "suggestion": "The lantern bloom looks thirsty.",
+      "clue": "There’s still water in the can.",
+      "solution": "Take the watering can from the case and click the bloom in the bush on the left."
+    },
+    "askShip": {
+      "suggestion": "The transmitter is ready. Only the ship is remarkably quiet.",
+      "clue": "Maybe it wants to say something first.",
+      "solution": "Talk to the ship at the transmitter in the workshop and ask whether it would like to send."
+    },
+    "send": {
+      "suggestion": "Only the press of a button is missing now.",
+      "clue": "The ship is waiting for you.",
+      "solution": "Go to the workshop and press “Send” at the transmitter."
     }
   },
   "de": {
     "transferDone": {
-      "suggestion": "Auf dem Glas ist ein Stempel.",
+      "suggestion": "Das Prisma gehört bestimmt in den Sender.",
       "clue": "Die Werkstatt ist oben gleich beim Aufzug.",
       "solution": "Klicke auf dem Oberdeck über dem Aufzug auf die Werkstatt."
     },
@@ -180,7 +195,7 @@
     "seekLight": {
       "suggestion": "Auf dem Oberdeck gibt es eine Spur.",
       "clue": "Im Arboretum wächst etwas Besonderes.",
-      "solution": "Finde alle Dinge im Arboretum. Du erhältst eine Laternenblüte für die dunkle Ecke auf dem Aussichtsdeck."
+      "solution": "Finde im Arboretum die Gießkanne und gieß damit die Laternenblüte. Ranke leiht sie dir dann für die dunkle Ecke auf dem Aussichtsdeck."
     },
     "bringLight": {
       "suggestion": "Wo wäre ein wenig Licht willkommen?",
@@ -211,6 +226,21 @@
       "suggestion": "Uns fehlt noch ein Ring, der das Prisma festhält.",
       "clue": "Mein Monokel hätte so einen Ring. Wenn ich nur wüsste, wo es steckt.",
       "solution": "Stell erst einmal im Kern den Klang ein. Danach schauen wir noch mal bei Register im Kuriositätenkabinett vorbei."
+    },
+    "water": {
+      "suggestion": "Die Laternenblüte sieht durstig aus.",
+      "clue": "In der Kanne ist noch Wasser.",
+      "solution": "Nimm die Gießkanne aus dem Koffer und klicke links im Busch auf die Blüte."
+    },
+    "askShip": {
+      "suggestion": "Der Sender ist bereit. Nur das Schiff ist auffällig still.",
+      "clue": "Vielleicht möchte es vorher noch etwas sagen.",
+      "solution": "Sprich in der Werkstatt am Sender mit dem Schiff und frag, ob es senden möchte."
+    },
+    "send": {
+      "suggestion": "Jetzt fehlt nur noch ein Knopfdruck.",
+      "clue": "Das Schiff wartet auf dich.",
+      "solution": "Geh in die Werkstatt und drück am Sender auf „Senden“."
     }
   },
   "aliases": {
