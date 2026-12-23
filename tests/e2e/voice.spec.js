@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 import { MISSION, saveAt } from './helpers.js';
 
 for (const [lang, start, play] of [
-  ['de', '/de/', '/spielen/eigentlich-nur-ein-kleines-missverstaendnis/'],
-  ['en', '/', '/play/merely-a-small-misunderstanding/'],
+  ['de', '/de/', '/linear/de/'],
+  ['en', '/', '/linear/en/'],
 ]) {
   test(`the intro is spoken in ${lang} with word-by-word subtitles`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -34,7 +34,7 @@ test('Pip names one suspect per room outside the search', async ({ page }) => {
       Object.assign(save, { found: { [id]: room.items.map((i) => i.id) }, used: { [id]: room.interactions.map((i) => i.id) }, minigames: [id] });
     }
     await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [`glimmer:save:${MISSION}`, save]);
-    await page.goto('/spielen/eigentlich-nur-ein-kleines-missverstaendnis/');
+    await page.goto('/linear/de/');
     const voice = page.waitForResponse((r) => r.url().includes('.clue-suspects.mp3') && r.ok());
     await page.getByRole('button', { name: /Weiterspielen|Los geht/ }).first().click();
     const line = page.locator('.glimmer-stage').getByText('Verdächtigenliste');

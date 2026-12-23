@@ -388,11 +388,9 @@ test('the preview save and resume ignore speaker examples, and production carrie
     }
   };
   walk('dist');
-  // The painted figures belong to the preview alone.
-  expect(readdirSync('dist', { recursive: true }).filter(name => /(register|ranke|pip)-(body|head|arm|rotor)|horn/.test(name))).toEqual([]);
   expect(files.length).toBeGreaterThan(0);
-  const markers = ['scene-dialogue', 'scene-figure', 'crystal-light', 'voice-tint', 'reply-panel', 'talk-target', ':encounter:', 'stillgrund.opening.', 'arrival-vestibule', dialogues.door.nodes.open.line.en,
-    dialogues['deck-pip'].nodes.telescope.line.de, dialogues.door.farewell.de, 'encounter='];
+  // The site plays the adventure, but nothing of the examples written for the preview.
+  const markers = [dialogues.door.nodes.open.line.en, dialogues['deck-pip'].nodes.telescope.line.de, dialogues.door.farewell.de];
   for (const file of files) {
     const content = readFileSync(file, 'utf8');
     for (const marker of markers) expect(content.includes(marker), `${file}: ${marker}`).toBe(false);

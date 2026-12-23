@@ -22,6 +22,8 @@ describe('neighbouring places', () => {
   it('leads from a room back to its own corridor only', () => {
     expect(neighbours('core', map)).toEqual([corridor]);
     expect(neighbours('workshop', map)).toEqual([upperHall]);
+    // The ending goes to the deck and back without a door.
+    expect(neighbours('workshop', { ...map, ahead: 'deck' })).toEqual(['deck', upperHall]);
   });
 });
 
@@ -37,7 +39,7 @@ describe('the ship as it is now', () => {
   it('has every painting at some place', () => {
     const view = {
       asset: (path) => path, rooms: fixture.rooms, save: { found: {} }, sizes: '100px', liftReady: true, doorExample: true,
-      lights: { [fixture.transfer.room]: true }, signs: {},
+      signs: {},
     };
     const places = [vestibule, corridor, liftCloseup, upperHall, ...Object.keys(fixture.rooms)];
     const claimed = new Set(places.flatMap((place) => placePictures(place, view)));

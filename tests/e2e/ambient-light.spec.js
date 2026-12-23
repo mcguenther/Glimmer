@@ -20,7 +20,7 @@ test('lights the mission map in the colours of the cover', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/de/');
   await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [`glimmer:save:${MISSION}`, saveAt(1)]);
-  await page.goto('/spielen/eigentlich-nur-ein-kleines-missverstaendnis/');
+  await page.goto('/linear/de/');
   await expect(glow(page)).toBeVisible();
   await expect(async () => {
     // The empty band between the introduction and the room cards: warm light on the dark blue background.
@@ -39,7 +39,7 @@ for (const [name, save] of Object.entries(SCREENS)) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/de/');
     await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [`glimmer:save:${MISSION}`, save]);
-    await page.goto('/spielen/eigentlich-nur-ein-kleines-missverstaendnis/');
+    await page.goto('/linear/de/');
     await page.getByRole('button', { name: /Weiterspielen|Los geht/ }).first().click();
     await expect(page.getByRole('heading', { name: 'Räume' })).toHaveCount(0);
     await expect(glow(page)).toBeVisible();

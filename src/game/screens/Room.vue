@@ -414,7 +414,8 @@ export default {
       const locked = this.sceneItems().find((it) => !this.isFound(it.id) && !isCollectable(this.room, it.id, this.used) && maskHit(it.mask, fx, fy, 0));
       if (locked) { this.say(lockingInteraction(this.room, locked.id).lineWithout); return; }
 
-      this.miss(fx, fy);
+      // Once everything is found a click is no longer a wrong guess.
+      if (this.listItems.some(({ found }) => !found)) this.miss(fx, fy);
     },
 
     collect(id, rect) {
@@ -437,7 +438,7 @@ export default {
       if (this.game.roomSession && this.selectedInv && this.selectedInv !== spot.needs) {
         const refs = this.game.roomSession.dialogue.refs;
         const line = refs.mismatch[this.selectedInv + ':' + spot.id]
-          ?? (spot.circuit ? refs.room.wrongMount : spot.unlocks ? refs.room.wrongSpot : refs.room.wrong);
+          ?? spot.lineWrong;
         this.selectedInv = null;
         this.showToast('', 0);
         this.say(line);
@@ -455,16 +456,16 @@ export default {
         }
         this.game.audio?.sfx('use');
         if (this.hint?.key === `int:${spot.id}`) this.hint = null;
-        if (spot.circuit) this.$refs.tools.introduce('connect');
-        else if (spot.lineDone) this.say(spot.lineDone);
+        if (spot.lineDone) this.say(spot.lineDone);
         this.checkComplete();
       } else {
-        if (outcome === 'without') this.store.inspect?.(this.room.id, spot.id);
+        if (outcome === 'without' || spot.circuit) this.store.inspect?.(this.room.id, spot.id);
+        // The first look can start a story scene, which then speaks instead.
+        if (this.game.roomSession && this.store.state.save.story?.playing) return;
         if (this.game.roomSession && spot.circuit) {
           if (outcome === 'done') this.$refs.tools.openCircuit();
           else {
-            const { mountReady, emptyMount } = this.game.roomSession.dialogue.refs.room;
-            this.say(this.inventory.some(entry => entry.id === spot.needs) ? mountReady : emptyMount);
+            this.say(this.inventory.some(entry => entry.id === spot.needs) ? spot.lineReady : spot.lineWithout);
           }
           return;
         }

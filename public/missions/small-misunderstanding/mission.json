@@ -6,17 +6,18 @@
   },
   "order": 1,
   "status": "playable",
+  "play": "adventure",
   "title": {
     "en": "Merely A Small Misunderstanding",
     "de": "Eigentlich Nur Ein Kleines Missverständnis"
   },
   "tagline": {
-    "en": "A vast, friendly ship. A first contact in four hours. And a gift that has fallen to pieces.",
-    "de": "Ein riesiges, freundliches Schiff. In vier Stunden der erste Kontakt. Und ein Geschenk, das in Einzelteilen liegt."
+    "en": "A friendly ship. A signal from a distant planet. And a greeting that will not go out.",
+    "de": "Ein freundliches Raumschiff. Ein Signal von einem fernen Planeten. Und ein Gruß, der einfach nicht rausgeht."
   },
   "description": {
-    "en": "Come aboard a starship that named itself Merely A Small Misunderstanding. Her welcome gift for a young people, the Resonance Lens, has been taken apart and hidden across five rooms. The ship insists everything is fine. Pip, her boastful little scanner drone, suspects sabotage. Both are wrong.",
-    "de": "Komm an Bord eines Raumschiffs, das sich selbst Eigentlich Nur Ein Kleines Missverständnis nennt. Sein Willkommensgeschenk für ein junges Volk, die Resonanzlinse, liegt zerlegt und versteckt in fünf Räumen. Das Schiff behauptet, alles sei in Ordnung. Pip, seine großspurige kleine Scanner-Drohne, wittert Sabotage. Beide liegen falsch."
+    "en": "A starship has picked up music from a distant planet and would love to answer. But its sound is off, its transmitter is missing a lens, and everyone on board is busy with a hobby. Together with Pip, a boastful little scanner drone, you explore the ship, find what has gone missing and help it say hello.",
+    "de": "Ein Raumschiff hat Musik von einem fernen Planeten empfangen und würde gern antworten. Aber sein Klang ist verstimmt, dem Sender fehlt eine Linse, und alle an Bord sind mit ihren Hobbys beschäftigt. Zusammen mit Pip, einer großspurigen kleinen Scanner-Drohne, erkundest du das Schiff, findest Verschwundenes und hilfst ihm beim Grüßen."
   },
   "genre": {
     "en": "Science fiction",

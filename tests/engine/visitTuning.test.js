@@ -82,50 +82,57 @@ describe('the cabinet response', () => {
   });
 });
 
-it.each([['short', 3], ['upper', 10]])('requires the unlocked lift, complete %s search and light before the prism', (step, count) => {
+it('requires the unlocked lift, the watered plant and light before the prism', () => {
+  const { garden } = fixture;
   const { source, room, needs, interaction, target } = fixture.transfer;
   const locked = checkpoint(fixture, 'memory');
   locked.leave();
   expect(locked.visit(source)).toBe(false);
-  const store = checkpoint(fixture, step);
+  const store = checkpoint(fixture, 'upper');
   store.visit(room);
+  finishBeat(store);
   expect(store.markFound(room, { id: target })).toBe(false);
   store.leave();
   store.visit(source);
-  const items = store.rooms[source].items;
-  expect(items).toHaveLength(count);
-  for (const item of items.slice(0, -1)) expect(store.markFound(source, item)).toBe(true);
+  finishBeat(store);
+  const water = run => run.useInteraction(source, { id: garden.interaction }, garden.needs);
+  expect(water(store)).toBe(false);
+  // The can alone is enough. The rest of the list is optional.
+  expect(store.markFound(source, { id: garden.needs })).toBe(true);
   const next = resume(store);
+  finishBeat(next);
   expect(next.state.save.inventory.map(i => i.id)).not.toContain(needs);
-  expect(next.markFound(source, items.at(-1))).toBe(true);
+  expect(water(next)).toBe(true);
+  finishBeat(next);
+  expect(water(next)).toBe(false);
+  expect(next.state.save.inventory.map(i => i.id)).toEqual(expect.arrayContaining([garden.needs, needs]));
   next.leave();
   next.visit(room);
   expect(next.useInteraction(room, { id: interaction }, needs)).toBe(true);
+  finishBeat(next);
   const lit = resume(next);
   expect(lit.useInteraction(room, { id: interaction }, needs)).toBe(false);
   expect(lit.markFound(room, { id: target })).toBe(true);
   expect(resume(lit).found(room)).toEqual([target]);
 });
 
-it('defaults to three garden finds even on a fresh run and after resume', () => {
-  const store = checkpoint(fixture, 'start');
-  expect(resume(store).rooms[fixture.transfer.source].items).toHaveLength(3);
-});
-
 describe('the workshop transmitter', () => {
   const { room, needs, interaction } = fixture.circuit;
   const insert = store => store.useInteraction(room, { id: interaction }, needs);
   it('requires a clear bench and the lens, restores turns and rejects impossible pieces', () => {
-    expect(checkpoint(fixture, 'short').visit(room)).toBe(true);
+    expect(checkpoint(fixture, 'upper').visit(room)).toBe(true);
     const store = checkpoint(fixture, 'workshop');
     expect(store.visit(room)).toBe(true);
+    finishBeat(store);
     expect(insert(store)).toBe(false);
     for (const item of store.rooms[room].items) expect(store.markFound(room, item)).toBe(true);
+    finishBeat(store);
     expect(store.wire('assist')).toBe(false);
     expect(insert(store)).toBe(false);
     expect(store.useInteraction(room, { id: interaction }, fixture.transfer.target)).toBe(false);
     expect(store.combine(...fixture.recipe.inputs)).toBe(true);
     expect(insert(store)).toBe(true);
+    finishBeat(store);
     expect(insert(store)).toBe(false);
     expect(store.wire('turn', { r: 0, c: 2 })).toBe(true);
     expect(store.wire('turn', { r: 4, c: 0 })).toBe(false);
@@ -146,7 +153,7 @@ describe('the workshop transmitter', () => {
 it('assembles the lens once in either order and restores it before installation', () => {
   const { inputs, output } = fixture.recipe;
   const [a, b] = inputs;
-  expect(checkpoint(fixture, 'short').combine(a, b)).toBe(false);
+  expect(checkpoint(fixture, 'upper').combine(a, b)).toBe(false);
   for (const pair of [inputs, [b, a]]) {
     const store = checkpoint(fixture, 'workshop');
     const before = store.state.save;
@@ -155,7 +162,7 @@ it('assembles the lens once in either order and restores it before installation'
     expect(store.state.save).toBe(before);
     expect(store.combine(...pair)).toBe(true);
     const next = resume(store);
-    expect(next.state.save.inventory.map(e => e.id).sort()).toEqual(['lodestone', output]);
+    expect(next.state.save.inventory.map(e => e.id).sort()).toEqual(['lodestone', output, fixture.garden.needs].sort());
     expect(next.combine(...pair)).toBe(false);
     const forged = JSON.parse(snapshot(next, 'rev', 'de'));
     forged.save.consumed.pop();

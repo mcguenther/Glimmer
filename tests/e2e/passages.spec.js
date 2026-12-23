@@ -37,7 +37,7 @@ async function followSteps(page, plan, lang = 'en') {
   const dialog = page.locator('.case-dialog[open]');
   const item = id => dialog.locator('.case-item').filter({ hasText: items[id] });
   const spot = ({ interaction }) => page.locator(interaction.startsWith('lift-') ? `[data-spot="${interaction}"]` : '.dark-area, .scene-inspect').first();
-  const partner = { pip: '.pip-companion', register: '.talk-target', ship: '.ship-talk, .talk-target' };
+  const partner = { ranke: '.talk-target', flick: '.talk-target', pip: '.pip-companion', register: '.talk-target', ship: '.ship-talk, .talk-target' };
   const viewer = { pip: '.pip-companion', ship: '.ship-talk, .show-target' };
   const toScene = () => dialog.getByRole('button', { name: ui.toScene, exact: true }).click();
   const actions = {
@@ -94,8 +94,6 @@ async function reach(page, number, lang = 'en') {
   else await expect.poll(() => hears(page, text), { timeout: 15_000 }).toBe(true);
 }
 
-/** Lines whose English is still a placeholder cannot be told apart, so they are played in German. */
-const unwritten = ({ lineId, steps }) => [{ lineId }, ...steps].some(step => lines[step.lineId]?.text.en === 'Placeholder');
 const every = process.env.GLIMMER_ALL_PASSAGES === '1';
 // The situations a shortcut can get wrong: an action, the console clue, a line inside a scene, the lift,
 // a hint, other dialogue on both decks and conversations. GLIMMER_ALL_PASSAGES=1 plays every entry.
@@ -104,7 +102,7 @@ const samples = [
   'stillgrund.cabinet.echo-ship', refs.story.grille, refs.story.wrongPanel, refs.shown.register[goal.needs][0], refs.hint.item,
   refs.case.retry[1], refs.shown.ship.lodestone[0],
   'stillgrund.cabinet.register-curiosity', refs.mismatch['focusing-prism:lens-socket'],
-  'adventure.encounter.ranke-handover.bloom-1-reply',
+  'adventure.encounter.ranke-handover.bloom-1-reply', 'stillgrund.garden.ranke-bloom', 'epilogue.ship-answer',
 ].map(numberOf);
 const selected = every ? plans.flatMap((plan, index) => plan.steps ? [index + 1] : []) : samples;
 for (const number of selected) {
@@ -112,7 +110,7 @@ for (const number of selected) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await listen(page);
-    await reach(page, number, number % 2 || unwritten(plans[number - 1]) ? 'de' : 'en');
+    await reach(page, number, number % 2 ? 'de' : 'en');
     expect(errors).toEqual([]);
   });
 }

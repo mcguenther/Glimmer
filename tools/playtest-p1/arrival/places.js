@@ -1,15 +1,15 @@
 import { area, placed } from '../corridor/places.js';
-import screwdriverGone from './screwdriver-gone.webp';
-import paintbrushGone from './paintbrush-gone.webp';
-import clothGone from './cloth-gone.webp';
-import oilCanGone from './oil-can-gone.webp';
-import flashlightGone from './flashlight-gone.webp';
-import flashlightWhole from './flashlight-whole.webp';
-import tapeGone from './tape-gone.webp';
-import pincersGone from './pincers-gone.webp';
-import whistleGone from './whistle-gone.webp';
-import notebookGone from './notebook-gone.webp';
-import bellGone from './bell-gone.webp';
+import screwdriverGone from './screwdriver-gone.webp?url';
+import paintbrushGone from './paintbrush-gone.webp?url';
+import clothGone from './cloth-gone.webp?url';
+import oilCanGone from './oil-can-gone.webp?url';
+import flashlightGone from './flashlight-gone.webp?url';
+import flashlightWhole from './flashlight-whole.webp?url';
+import tapeGone from './tape-gone.webp?url';
+import pincersGone from './pincers-gone.webp?url';
+import whistleGone from './whistle-gone.webp?url';
+import notebookGone from './notebook-gone.webp?url';
+import bellGone from './bell-gone.webp?url';
 
 /**
  * Where things are in the painted arrival airlock (`room.webp`), in pixels of the picture. Outlines and patch

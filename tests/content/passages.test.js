@@ -31,13 +31,16 @@ describe('entries from script passages', () => {
       ...guidance.askFork, guidance.liftNoMagnet[2], line('cabinet.choice.lift'), line('cabinet.register-lift'),
       line('cabinet.register-magnet-loan'), line('cabinet.register-more'), line('cabinet.choice.borrow-fork'),
       line('cabinet.register-fork-found'), line('cabinet.register-fork-lent'), line('lift.pip-unlocked-sound-ready'),
-      line('core.ship-tuned-sender-ready'), line('core.pip-return'),
+      line('core.pip-return'),
+      // The run leaves the garden with everything found.
+      line('garden.ranke-return'),
       // Pairs and answers for items this run never brings together, or never carries to that figure.
-      ...['monocle:lift-service-key', 'tuning-fork:lantern-bloom', 'tuning-fork:focusing-prism'].map(key => refs.case.pairs[key]),
+      ...['monocle:lift-service-key', 'tuning-fork:lantern-bloom', 'tuning-fork:focusing-prism', 'tuning-fork:watering-can'].map(key => refs.case.pairs[key]),
       ...Object.values(shown).flatMap(answers => answers.default),
-      ...['lift-service-key', 'lantern-bloom', 'focusing-prism', 'resonance-lens'].flatMap(item => shown.register[item]),
+      ...['lift-service-key', 'watering-can', 'lantern-bloom', 'focusing-prism', 'resonance-lens'].flatMap(item => shown.register[item]),
       ...['tuning-fork', 'focusing-prism', 'resonance-lens'].flatMap(item => shown.ranke[item]),
-      ...['lantern-bloom', 'focusing-prism', 'resonance-lens'].flatMap(item => shown.ship[item]),
+      ...['watering-can', 'lantern-bloom', 'focusing-prism', 'resonance-lens'].flatMap(item => shown.ship[item]),
+      ...['tuning-fork', 'lantern-bloom'].flatMap(item => shown.flick[item]),
       fixture.arrival.reactions.unpowered, refs.hint.spot,
     ].sort());
     // Register offers a list twice. Each entry leads to its own reply.
@@ -65,8 +68,9 @@ describe('entries from script passages', () => {
     const grille = planOf(refs.story.grille);
     expect(grille.steps).toEqual([{ do: 'open-lift' }, { do: 'inspect', interaction: 'lift-grille' }]);
     expect(openPassage(fixture, trace.events, planOf('stillgrund.upper.pip-arrival')).state).toMatchObject({ upper: true, save: { location: null } });
-    const garden = openPassage(fixture, trace.events, planOf(refs.entry.garden)).state;
-    expect(garden.entries).not.toContain('garden');
+    // Consent is given only once its line is over. The reply is heard on the Observation Deck.
+    expect(openPassage(fixture, trace.events, planOf('stillgrund.workshop.ship-consent')).state.save.story.consent).toBeUndefined();
+    expect(openPassage(fixture, trace.events, planOf('epilogue.ship-answer')).state.save.location).toBe(fixture.transfer.room);
   });
 
   it('refuses entries after the point where the recorded run no longer fits the game', () => {
@@ -90,7 +94,7 @@ describe('entries from script passages', () => {
     const version = passageVersion(fixture, trace);
     expect(passageVersion(loadFixture().fixture, structuredClone(trace))).toBe(version);
     const edited = structuredClone(fixture);
-    edited.dialogue.lines[refs.room.last].text.de += ' Neu.';
+    edited.dialogue.lines['stillgrund.act1.pip-hobby'].text.de += ' Neu.';
     expect(passageVersion(edited, trace)).not.toBe(version);
     expect(passageVersion(fixture, { ...trace, events: trace.events.slice(1) })).not.toBe(version);
   });

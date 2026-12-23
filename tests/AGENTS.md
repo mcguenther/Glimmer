@@ -17,6 +17,8 @@
 - Preview specs import `test` from [previewTest.js](e2e/previewTest.js), which changes places without
   the short transition; a context that a spec opens itself needs `instantPlaces`. Only `p1-travel.spec.js`
   runs the transitions.
+- `published-adventure.spec.js` plays Act I on the built site. The specs of the room-by-room game use `/linear/<lang>/`,
+  which only `npm run build` contains.
 - Build before browser checks. Run `npm run test:e2e -- tests/e2e/room-play.spec.js`
   for a focused room check. The default [Playwright config](../playwright.config.js)
   reuses port 4400. Confirm it serves the candidate. Follow the root checks before pushing and merging.

@@ -25,6 +25,8 @@ export function recordSession(store, cue) {
   action('wire', (room, mode, tile) => ({
     action: 'wire', room, mode, ...(mode === 'turn' && { tile }), result: store.state.save.circuit.result,
   }));
+  action('consent', room => ({ action: 'consent', room }));
+  action('send', room => ({ action: 'send', room }));
   return store;
 }
 

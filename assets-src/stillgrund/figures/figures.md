@@ -44,7 +44,7 @@ python tools/images/codex_cutout.py assets-src/stillgrund/figures/horn.png magen
 - Joints, eyes, mouth lights and motion: `SceneFigure.vue`. Places in the rooms and the camera: `stage.js`.
 - Schwelle is the painted Core door. Only her eyes and her handle are drawn in code.
 - The crystal in the Core is part of the room picture. `CrystalLight.vue` lights up its painted facets.
-- Flick is already painted in the Workshop, but has no conversation in the preview yet.
+- Flick is the small fabricator painted on the bench in the Workshop. Only its eyes and the light in its tray are drawn in code.
 
 ## Prompts
 

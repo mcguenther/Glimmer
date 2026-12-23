@@ -348,7 +348,7 @@
       "en": "Ranke · Handover after a reply"
     },
     "scene": "arboretum",
-    "checkpoint": "short",
+    "checkpoint": "upper",
     "speaker": "ranke",
     "talk": {
       "kind": "local"

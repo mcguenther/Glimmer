@@ -1,5 +1,7 @@
 <template>
-  <main v-if="!playing" class="launch grid min-h-dvh place-items-center px-6 py-10">
+  <TitleScreen v-if="!playing && released" :lang="lang" :mission-title="missionTitle" :goal="ui.goal" :resumable="Boolean(saved)" :retold="retold"
+    :problem="storageFailed ? ui.storage : invalid ? ui.invalid : ''" @resume="resume" @start="saved || invalid ? confirmStart() : start()" />
+  <main v-else-if="!playing" class="launch grid min-h-dvh place-items-center px-6 py-10">
     <div class="grid w-full max-w-xl gap-6 rounded-theme border border-line bg-surface p-8 shadow-xl">
       <header class="grid gap-2">
         <h1 class="font-display text-4xl font-semibold">{{ ui.title }}</h1>
@@ -31,7 +33,7 @@
       <details>
         <summary class="cursor-pointer text-muted">{{ ui.checkpoints }}</summary>
         <div class="mt-2 grid grid-cols-2 gap-2">
-          <button v-for="step in ['empty', 'carrying', 'lift', 'inserted', 'partial', 'echo', 'memory', 'short', 'workshop', 'upper']" :key="step" class="btn btn-ghost min-h-11"
+          <button v-for="step in steps" :key="step" class="btn btn-ghost min-h-11"
             :data-checkpoint="step" @click="confirmStart(step)">{{ stepName(step) }}</button>
         </div>
       </details>
@@ -176,6 +178,7 @@
 <script>
 import CorridorScene from './CorridorScene.vue';
 import DeckLight from './DeckLight.vue';
+import GardenLight from './GardenLight.vue';
 import DoorShape from './DoorShape.vue';
 import { doors, hatch, upperDoors } from './corridor/places.js';
 import LiftCloseup from './LiftCloseup.vue';
@@ -190,10 +193,10 @@ import SceneFigures from './figures/SceneFigures.vue';
 import { guests, places, residents, shot, transformOf } from './figures/stage.js';
 import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw } from 'lucide-vue-next';
 import { markRaw } from 'vue';
-import lens from './resonance-lens.svg';
-import cellIcon from './arrival/cell-icon.webp';
-import serviceKey from './service-key.svg';
-import scatteredCards from './scattered-cards.svg';
+import lens from './resonance-lens.svg?url';
+import cellIcon from './arrival/cell-icon.webp?url';
+import serviceKey from './service-key.svg?url';
+import scatteredCards from './scattered-cards.svg?url';
 import AdventureBar from './AdventureBar.vue';
 import { devices } from './devices/devices.js';
 import ToolCase from './ToolCase.vue';
@@ -207,21 +210,26 @@ import { placePictures } from './placePictures.js';
 import { OPEN_ORDERS, factsOf, helpTopicOf, objectiveOf, storyTalkOf } from './objective.js';
 import { openPassage, readerUrl } from './passages.js';
 import { describeSteps, passageUi } from './passageText.js';
-import { checkpoint, exampleRun, restore, snapshot } from './runs.js';
+import { checkpoint, exampleRun, restore, snapshot, steps } from './runs.js';
 import { recordDialogue, recordSession } from './recordPlaythrough.js';
-import { fixture, passages, revision } from 'virtual:glimmer-playtest';
+import TitleScreen from './TitleScreen.vue';
+import { withBase } from '../../src/i18n/base.js';
+import { adventureKey } from '../../src/engine/missionProgress.js';
+import { loadSave } from '../../src/engine/save.js';
+import { fixture, passages, released, revision } from 'virtual:glimmer-playtest';
 
 // Capture is opt-in on the existing local preview origin and keeps all state in memory.
-const recording = new URLSearchParams(location.search).get('record-playthrough') === '1';
+// The published game knows no test entries, so nothing in its address changes a run.
+const params = new URLSearchParams(released ? '' : location.search);
+const recording = params.get('record-playthrough') === '1';
 const { reactions, lift, ui: deckUi } = { ...fixture.lowerDeck, reactions: fixture.dialogue.refs.story };
 const [grille, panel] = lift.fixtures;
 const ship = shipOf(fixture);
 const conversations = fixture.dialogue.conversations;
 const emit = detail => document.dispatchEvent(new CustomEvent('glimmer:playthrough', { detail }));
 
-const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:${revision}`;
+const storageKey = released ? adventureKey(fixture.mission.id) : `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:${revision}`;
 const dialogues = fixture.dialogue.examples;
-const params = new URLSearchParams(location.search);
 // An entry from the script names a passage and the script version it was planned from, nothing else.
 // Its run stays in memory: a reload starts at the entry again, and no saved run is read or changed.
 const passageNumber = params.get('passage');
@@ -245,14 +253,20 @@ function savedConversations(value) {
 
 export default {
   name: 'Playtest',
-  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, HandoverFlight, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
+  props: {
+    /** The published page has one language and shows the mission's title. */
+    pageLang: { type: String, default: null },
+    missionTitle: { type: String, default: '' },
+  },
+  components: { TitleScreen, ArrowLeft, ArrivalScene, CorridorScene, DoorShape, HandoverFlight, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
   provide() { return { playtest: this, travel: (change) => this.travel(change) }; },
   data() {
     return {
-      lang: encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      released, retold: false,
+      lang: this.pageLang ?? (encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages)),
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
-      revision, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
+      revision, steps, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, closeup: false, remarks: [],
       // Pairs which got their own remark, and how often another failed attempt got a varied one.
       mismatches: { tried: [], repeats: 0 },
@@ -285,10 +299,13 @@ export default {
     let raw;
     try { raw = window.localStorage.getItem(storageKey); }
     catch { this.storageFailed = true; }
-    if (!raw) return;
+    if (!raw) {
+      this.retold = released && this.startedBefore();
+      return;
+    }
     try {
       this.saved = restore(fixture, revision, raw);
-      this.lang = this.saved.lang;
+      this.lang = this.pageLang ?? this.saved.lang;
     } catch { this.invalid = revision; }
   },
   mounted() {
@@ -305,10 +322,16 @@ export default {
     place() {
       return this.location ?? (this.inVestibule ? vestibule : this.upper ? upperHall : this.liftClose ? liftCloseup : corridor);
     },
+    /** The room the ending goes to next without a door. */
+    ahead() {
+      const { transfer, circuit, lowerDeck: { beats } } = fixture;
+      if (this.location === circuit.room && this.senderDone) return transfer.room;
+      return this.beat?.id === beats.reply ? circuit.room : null;
+    },
     /** Changes when there is something new to load ahead; null while a room is still opening. */
     preloadKey() {
       if (!this.playing || (this.location && this.readyRoom !== this.location)) return null;
-      return [this.runId, this.place, this.story, this.liftReady].join(' ');
+      return [this.runId, this.place, this.story, this.liftReady, this.ahead].join(' ');
     },
     hallTitle() {
       if (this.inVestibule) return this.arrivalUi.vestibule;
@@ -333,13 +356,20 @@ export default {
     keyTrapped() { return this.facts.keyTrapped; },
     /** An interrupted line about the lift continues in its close-up. */
     liftClose() { return !this.location && !this.upper && (this.closeup || Boolean(this.hallBeat && this.hallBeat.id.startsWith('lift.'))); },
-    /** Who can be addressed in the current room, next to the timed story lines. */
+    /** Who can be addressed in the current room, next to the timed story lines. `searching`: during a search, too. */
     talkPartner() {
       if (this.encounter || this.conversing) return null;
+      if (this.location === fixture.garden.room && !this.facts.watered) return { story: true, searching: true, anchor: 'ranke', speaker: 'ranke' };
+      if (this.location === fixture.circuit.room) {
+        if (!this.senderDone || this.facts.sent) return { story: true, searching: true, anchor: 'flick', speaker: 'flick' };
+        return this.facts.consent ? null : { story: true, searching: true, anchor: 'sender', speaker: 'ship' };
+      }
       if (this.location === fixture.echo.room) return { story: true, anchor: 'register', speaker: 'register' };
       if (this.location === fixture.goal.room && !this.soundDone) return { story: true, anchor: 'crystal', speaker: 'ship' };
       return null;
     },
+    /** The ship has agreed. Sending is up to the player. */
+    canSend() { return this.facts.consent && !this.facts.sent && !this.conversing && this.location === fixture.circuit.room; },
     helpTopic() { return helpTopicOf(fixture, this.session.store.state); },
     /** The open orders for Pip's things. A find makes room for the next one. */
     toolOrders() {
@@ -394,8 +424,13 @@ export default {
     /** The figure a conversation is about. The camera stays with it while others join in. */
     cameraFigure() {
       if (!this.voice) return null;
-      const subject = this.conversation ? this.conversation.dialogue.speaker : this.arrivalLine ? 'ship' : this.beat ? Object.keys(this.residents)[0] : this.voice.speaker;
+      const subject = this.conversation ? this.conversation.dialogue.speaker : this.arrivalLine ? 'ship' : this.beat ? this.beatSubject : this.voice.speaker;
       return this.residents[subject ?? 'ship'] ?? null;
+    },
+    /** Whoever of the room has a word in the story line on screen, even while someone else speaks. */
+    beatSubject() {
+      const speakers = fixture.lowerDeck.events[this.beat.id].lines.map(id => fixture.dialogue.lines[id].speaker);
+      return Object.keys(this.residents).find(speaker => speakers.includes(speaker));
     },
     hallStage() { return this.stage(); },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
@@ -409,6 +444,8 @@ export default {
     },
     heldItem() { return this.inventory.find(({ id }) => id === this.session.store.state.selected) ?? null; },
     location() { return this.session.store.state.save.location; },
+    /** The ship opens the shutters of the deck for its greeting and leaves them open. */
+    shuttersOpen() { return this.facts.sent && this.beat?.id !== fixture.lowerDeck.beats.send; },
     memoryHeard() { return this.save.story.heard.includes(fixture.lowerDeck.beats.echo); },
     /** The Cabinet has changed and still waits for help. */
     echoPending() { return this.facts.changed; },
@@ -429,18 +466,25 @@ export default {
       this.closeup = false;
       if (this.conversation && (location ?? 'hall') !== this.conversation.dialogue.scene) this.endConversation();
     },
-    'session.store.state.entries': { flush: 'sync', handler() { this.persist(); } },
     'session.store.state.save': { flush: 'sync', handler() { this.persist(); } },
     'session.store.state.settings': { flush: 'sync', handler() { this.persist(); } },
     lang: {
       immediate: true,
       handler(lang) {
+        if (released) return;
         document.documentElement.lang = lang;
         document.title = passage ? passageUi[lang].title + ' · Glimmer' : encounter ? dialogues[encounter].title[lang] + ' · Glimmer' : fixture.ui[lang].title;
       },
     },
   },
   methods: {
+    /** Progress in the mission this story replaces. It stays stored, but cannot be continued. */
+    startedBefore() {
+      try {
+        const { room, found, seenScenes } = loadSave(window.localStorage, fixture.mission.id);
+        return room > 0 || seenScenes.length > 0 || Object.keys(found).length > 0;
+      } catch { return false; }
+    },
     /** First the current place's pictures, among them its figures, then one neighbour after the other. */
     async preload() {
       const key = this.preloadKey;
@@ -449,13 +493,13 @@ export default {
       // The game has measured its window after this, which decides the size of the room pictures.
       await this.$nextTick();
       if (key !== this.preloadKey) return;
-      const { rooms, store, lights, signs } = this.session;
+      const { rooms, store, signs } = this.session;
       const { imgW, sceneW } = this.$refs.game.layout;
       const view = {
-        asset: this.asset, rooms, lights, signs, save: store.state.save, liftReady: this.liftReady,
+        asset: this.asset, rooms, signs, save: store.state.save, liftReady: this.liftReady,
         doorExample: this.encounter === 'door', sizes: `${imgW ?? sceneW}px`,
       };
-      const next = neighbours(this.place, { ...ship, story: this.story, liftReady: this.liftReady });
+      const next = neighbours(this.place, { ...ship, story: this.story, liftReady: this.liftReady, ahead: this.ahead });
       this.preloader.start([this.place, ...next].map(place => placePictures(place, view)));
     },
     recordCue(cue) {
@@ -463,7 +507,7 @@ export default {
     },
     /** Outline and name plate of a door in the painting. */
     paintedDoor(id) { return (this.upper ? upperDoors : doors)[this.roomIds.indexOf(id)]; },
-    stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady' }[step] ?? step]; },
+    stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady', send: 'beforeSending' }[step] ?? step]; },
     travel(change, door) {
       travel(change, { element: this.$refs.game?.$el, settle: this.settle, door });
     },
@@ -502,14 +546,19 @@ export default {
         if (!this.beat) this.remarks = [reactions[atGrille ? 'grille' : 'liftLocked']];
       }
     },
-    /** Talk to Register or the ship. Returns a single line to say, if any. */
+    /** Talk to someone in a room. Returns a single line to say, if any. */
     address() {
       const partner = this.talkPartner;
       if (!partner) return null;
       const talk = storyTalkOf(fixture, this.facts);
+      // The first look at the ready transmitter brings the ship's confession.
+      if (partner.anchor === 'sender' && !this.facts.confessed) {
+        this.session.store.inspect(this.location, fixture.circuit.interaction);
+        return null;
+      }
       if (!talk) {
         this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
-        return reactions.registerReturn;
+        return partner.speaker === 'flick' ? this.flickLine() : reactions.registerReturn;
       }
       const { id, dialogue } = talk;
       this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
@@ -523,7 +572,24 @@ export default {
       };
       return null;
     },
+    /** Flick repeats what matters now. */
+    flickLine() {
+      const { circuit } = fixture;
+      if (this.facts.sent) return reactions.flickDone;
+      if (this.facts.used(circuit.room).includes(circuit.interaction)) return reactions.flickPanel;
+      return this.facts.searchDone(circuit.room) ? reactions.flickMount : reactions.flickBench;
+    },
+    /** The ending takes the player to the Observation Deck and back, which is a change of place like any other. */
     finishBeatLine(source) {
+      const { id, line } = this.beat;
+      const { events } = fixture.lowerDeck;
+      const { lines, then, returnTo } = events[id];
+      const next = then && !this.save.story.heard.includes(then) ? events[then].room : returnTo;
+      if (line + 1 === lines.length && next && next !== this.location) this.travel(() => this.advanceBeat(source));
+      else this.advanceBeat(source);
+    },
+    advanceBeat(source) {
+      if (!this.beat) return;
       const { id, line } = this.beat;
       const { store } = this.session;
       const before = this.save.inventory;
@@ -547,7 +613,7 @@ export default {
     },
     /** The figure that joins beside the card because the speaker has none in the scene. */
     guestOf(speaker) { return this.residents[speaker] ? null : guests[speaker] ?? null; },
-    asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
+    asset(path) { return withBase('/missions/' + fixture.mission.id + '/' + path); },
     releaseOnMiss(event) {
       const { store } = this.session;
       if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion, .lift-spot, .ship-talk, .show-target')) return;
@@ -689,6 +755,7 @@ export default {
       const { effect, dialogue } = this.conversation;
       this.conversation = null;
       if (dialogue.scene !== this.location) return;
+      if (effect === 'consent') this.session.store.consent();
       if (effect === 'search') this.session.store.search();
       if (effect === 'lend') this.session.store.playBeat(fixture.lowerDeck.beats.lend);
     },
@@ -749,7 +816,8 @@ export default {
     persist() {
       if (recording || passage || !this.playing) return;
       try {
-        const run = snapshot(this.session.store, revision, this.lang, this.encounter ? undefined : this.conversations);
+        const run = snapshot(this.session.store, revision, this.lang, this.encounter ? undefined : this.conversations,
+          this.save.story.heard.includes(fixture.lowerDeck.beats.farewell));
         if (this.encounter) window.localStorage.setItem(encounterKey, JSON.stringify({ run, conversations: this.conversations }));
         else window.localStorage.setItem(storageKey, run);
         this.storageFailed = false;
@@ -767,7 +835,7 @@ export default {
       this.persist();
     },
     start() {
-      this.$refs.confirm.close();
+      if (this.$refs.confirm.open) this.$refs.confirm.close();
       try {
         const store = checkpoint(fixture, this.step === 'start' ? 'arrival' : this.step);
         if (recording) recordSession(store, this.recordCue);

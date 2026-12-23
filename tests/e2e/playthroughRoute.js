@@ -6,7 +6,9 @@ import { cell, corridor, scanner, vestibule } from '../../tools/playtest-p1/arri
 import { finishArrivalLines, finishStory } from './arrivalRoute.js';
 
 export const { fixture } = loadFixture();
-const { goal, echo, transfer, circuit, recipe, rooms } = fixture;
+const { goal, echo, garden, transfer, circuit, recipe, rooms } = fixture;
+/** The last words of the mission. */
+export const lastLine = fixture.lowerDeck.events[fixture.lowerDeck.beats.farewell].lines.at(-1);
 const [resonance] = rooms[echo.room].laterSearches;
 const [grille, panel] = fixture.lowerDeck.lift.fixtures;
 const prerequisite = {
@@ -104,24 +106,50 @@ export const playthroughRoute = [
   leave(echo.room),
   step('lift', 'Unlock the lift and return to the corridor.', { to: 'upper' }),
   story('upper.arrival'),
-  enter(transfer.source),
-  // The actual Start fresh button uses the compact three-find Arboretum.
-  ...finds(transfer.source, rooms[transfer.source].items.slice(0, 3)),
-  leave(transfer.source),
+  enter(garden.room),
+  story('arboretum.first-visit'),
+  step('talk', 'Meet Ranke before addressing it.', { room: garden.room }),
+  step('choose-reply', 'Ask Ranke about the bloom.', { conversation: 'arboretum.ranke-talk', choice: 'bloom', number: 1 }),
+  step('choose-reply', 'Go and look for the can.', { conversation: 'arboretum.ranke-talk', choice: 'search', number: 2 }),
+  find(garden.room, garden.needs),
+  story('arboretum.can-found'),
+  ...finds(garden.room, rooms[garden.room].items.filter(({ id }) => id !== garden.needs)),
+  story('arboretum.search-complete'),
+  select(garden.needs),
+  spot('use', garden.room, garden.interaction, 'Find the watering can and take it from the case.', { item: garden.needs }),
+  story('arboretum.water-plant'),
+  leave(garden.room),
   enter(transfer.room),
+  story('observation-deck.first-visit'),
+  spot('inspect', transfer.room, transfer.interaction, 'Enter the dark Observation Deck.'),
+  story('observation-deck.inspect-dark-corner'),
   select(transfer.needs),
   spot('use', transfer.room, transfer.interaction, 'Bring the lantern bloom into the Observation Deck.', { item: transfer.needs }),
+  story('observation-deck.place-bloom'),
   find(transfer.room, transfer.target),
+  story('observation-deck.find-prism'),
   leave(transfer.room),
   enter(circuit.room),
+  story('workshop.first-visit'),
   ...finds(circuit.room),
+  story('workshop.bench-cleared'),
   spot('inspect', circuit.room, circuit.interaction, 'Clear the workbench to expose the empty lens mount.'),
+  story('workshop.inspect-empty-mount'),
   step('combine', 'Help Register for the monocle and recover the focusing prism before combining them.', { room: circuit.room, items: recipe.inputs }),
   select(recipe.output),
   spot('use', circuit.room, circuit.interaction, 'Clear the workbench, assemble the lens and take it from the case.', { item: recipe.output }),
+  story('workshop.install-lens'),
   spot('open-circuit', circuit.room, circuit.interaction, 'Install the resonance lens before opening the circuit.'),
   ...circuitTurns(),
-  step('wait-for-reply', 'Connect the circuit and let the automatic finale reach Pip’s final reply.'),
+  story('workshop.sender-powered'),
+  spot('inspect', circuit.room, circuit.interaction, 'Connect the circuit, then go to the ready transmitter.'),
+  story('workshop.before-sending'),
+  step('choose-reply', 'Hear the ship’s confession.', { conversation: 'workshop.ready-to-send-talk', choice: 'goat', number: 3 }),
+  step('choose-reply', 'Ask the ship whether it wants to try.', { conversation: 'workshop.ready-to-send-talk', choice: 'send', number: 1 }),
+  step('send', 'Get the ship’s consent.', { room: circuit.room }),
+  story(fixture.lowerDeck.beats.send),
+  story(fixture.lowerDeck.beats.reply),
+  story(fixture.lowerDeck.beats.farewell),
 ];
 
 export async function collectPlaythroughEvents(page) {
@@ -195,8 +223,11 @@ export class BrokenPlaythroughStep extends Error {
   }
 }
 
-/** Drive a single fresh browser run. Return events only after the complete route succeeds. */
-export async function runPlaythrough(page, route = playthroughRoute, lang = 'en') {
+/**
+ * Drive a single fresh browser run. Return events only after the complete route succeeds. `launch` starts it
+ * from the published page, which records no events: there every step only has to work on screen.
+ */
+export async function runPlaythrough(page, route = playthroughRoute, lang = 'en', launch = null) {
   const { ui, texts, dialogue, tuning } = fixture;
   const text = texts[lang];
   const labels = ui[lang];
@@ -204,7 +235,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
   const scene = page.locator('.glimmer-scene');
   const dialog = page.locator('.case-dialog[open]');
   const itemButton = id => dialog.locator('.case-item').filter({ hasText: text.items[id] });
-  const spotButton = room => scene.locator(room === transfer.room ? '.dark-area' : '.scene-inspect');
+  const spotButton = room => scene.locator({ [transfer.room]: '.dark-area', [garden.room]: '.plant' }[room] ?? '.scene-inspect');
   const lineText = id => dialogue.lines[id].text[lang];
   const bubble = (id, timeout = 5_000) => expect(page.locator('.glimmer-subs').filter({ hasText: lineText(id) }))
     .toBeVisible({ timeout });
@@ -215,9 +246,12 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
 
   const handlers = {
     async start() {
-      await page.locator('#playtest-language').selectOption(lang);
-      await button(labels.start).click();
-      await page.getByRole('dialog').getByRole('button', { name: labels.start, exact: true }).click();
+      if (launch) await launch();
+      else {
+        await page.locator('#playtest-language').selectOption(lang);
+        await button(labels.start).click();
+        await page.getByRole('dialog').getByRole('button', { name: labels.start, exact: true }).click();
+      }
       await expect(page.locator('.vestibule')).toBeVisible();
       await page.locator('.switches button').first().click();
       await page.getByRole('checkbox').first().check();
@@ -263,7 +297,8 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     },
     async 'choose-reply'({ number, choice, conversation = null }) {
       await page.locator('.choices button').nth(number - 1).click();
-      const { response, next } = (conversation ? dialogue.conversations[conversation] : dialogue.questions).nodes.questions.choices.find(entry => entry.id === choice);
+      const { labelId, response, next } = (conversation ? dialogue.conversations[conversation] : dialogue.questions).nodes.questions.choices.find(entry => entry.id === choice);
+      if (!response) return expect(page.locator('.choices button', { hasText: lineText(labelId) })).toHaveCount(0);
       const card = page.locator(`.scene-dialogue[data-line="${response.lineId}"] .speech-bubble`);
       await expect(card).toBeVisible();
       await card.click();
@@ -278,11 +313,9 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
         await card.click();
         return expect(card).toHaveCount(0);
       }
-      if (room === circuit.room) {
-        await spotButton(room).click();
-        return bubble(dialogue.refs.room.emptyMount);
-      }
       await spotButton(room).click();
+      // Upstairs the first look starts a story beat.
+      if (room !== goal.room) return;
       await bubble(rooms[room].interactions[0].lineWithout);
     },
     async hint() {
@@ -303,7 +336,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
         return;
       }
       await spotButton(room).click();
-      await expect(scene.locator('.installed-part, .glimmer-light, .deck-light.lit').first()).toBeVisible();
+      await expect(scene.locator('.installed-part, .glimmer-light, .deck-light.lit, .unlit.lit').first()).toBeVisible();
     },
     // The console opens by itself after the ship's request.
     async 'open-tuning'() { await expect(page.locator('.tuning-console')).toBeVisible(); },
@@ -323,14 +356,12 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     },
     async 'open-circuit'({ room }) {
       await spotButton(room).click();
-      await bubble(dialogue.refs.room.circuitStart);
+      await bubble(dialogue.refs.story.circuitStart);
     },
     async wire({ tile: { r, c } }) {
       await page.locator('.circuit-board button').nth(r * circuit.grid.cols + c).click();
     },
-    async 'wait-for-reply'() {
-      for (const key of ['sent', 'answer', 'last']) await bubble(dialogue.refs.room[key], 20_000);
-    },
+    async send() { await page.locator('.send-greeting').click(); },
     async lift() {
       await page.locator('.lift').click();
       await expect(page.locator('.passage')).toHaveClass(/\bupper\b/);
@@ -340,9 +371,9 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
   for (const [index, action] of route.entries()) {
     try {
       // The console opens by itself with the last click of the story beat before it.
-      const before = action.action === 'open-tuning' ? 0 : (await readPlaythroughEvents(page)).length;
+      const before = launch || action.action === 'open-tuning' ? 0 : (await readPlaythroughEvents(page)).length;
       await handlers[action.action](action);
-      if (!['arrival-line', 'story', 'step-back', 'wait-for-reply'].includes(action.action)) {
+      if (!launch && !['arrival-line', 'story', 'step-back'].includes(action.action)) {
         const events = (await readPlaythroughEvents(page)).slice(before);
         const accepted = events.some(event => event.type === 'cue' && event.action === action.action &&
           (action.room === undefined || event.room === action.room) &&
@@ -354,9 +385,10 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       throw new BrokenPlaythroughStep(index, action, error);
     }
   }
+  if (launch) return null;
   const events = await readPlaythroughEvents(page);
-  if (events.at(-1)?.lineId !== dialogue.refs.room.last) {
-    throw new BrokenPlaythroughStep(route.length, playthroughRoute.at(-1), new Error('The route ended before the final reply.'));
+  if (events.at(-1)?.lineId !== lastLine) {
+    throw new BrokenPlaythroughStep(route.length, playthroughRoute.at(-1), new Error('The route ended before the farewell.'));
   }
   return events;
 }

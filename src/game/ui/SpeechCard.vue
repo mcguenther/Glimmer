@@ -14,11 +14,11 @@
 </template>
 
 <script>
-import { AudioWaveform, BookOpen, DoorClosed, Leaf, MessageCircle, Radio } from 'lucide-vue-next';
+import { AudioWaveform, BookOpen, DoorClosed, Leaf, MessageCircle, Radio, Wrench } from 'lucide-vue-next';
 import { wordCues } from '../../engine/subtitles.js';
 
 /** Symbols a cast entry can name (see `SpeakerSymbol` in src/content/schemas.js); `helper` is the mission's helper picture. */
-const ICONS = { signal: Radio, whisper: AudioWaveform, door: DoorClosed, book: BookOpen, leaf: Leaf };
+const ICONS = { signal: Radio, whisper: AudioWaveform, door: DoorClosed, book: BookOpen, leaf: Leaf, tool: Wrench };
 
 /**
  * The one look for everyone who speaks: round symbol, name and words.

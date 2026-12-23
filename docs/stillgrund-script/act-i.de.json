@@ -313,10 +313,6 @@
       "speaker": "ship",
       "text": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt brauchen wir nur noch einen funktionierenden Sender."
     },
-    "stillgrund.core.ship-tuned-sender-ready": {
-      "speaker": "ship",
-      "text": "Viel besser. Ich glaube, so gefällt mir mein Klang. Und der Sender ist auch wieder einsatzbereit."
-    },
     "stillgrund.core.small-voice-tuned": {
       "speaker": "small-voice",
       "text": "Ja. Es wackelt noch ein bisschen. Aber so klingt es schön."
@@ -439,11 +435,11 @@
     },
     "stillgrund.garden.ranke-arrival": {
       "speaker": "ranke",
-      "text": "Ich wollte wissen, ob die Laternenblüte näher am Fenster besser wächst. Bisher weiß ich nur, dass ich jedes Mal über dieselbe Sandale stolpere, wenn ich die Gießkanne suche."
+      "text": "Ich wollte wissen, ob die Laternenblüte im Schatten besser wächst. Bisher weiß ich nur, dass ich jedes Mal über dieselbe Sandale stolpere, wenn ich die Gießkanne suche."
     },
     "stillgrund.garden.ranke-task": {
       "speaker": "ranke",
-      "text": "Falls du die Kanne findest, kannst du den kleinen Topf an der Scheibe gleich gießen. Die Sachen daneben wollte ich ohnehin noch wegräumen."
+      "text": "Falls du die Kanne findest, kannst du die Blüte drüben im Busch gleich gießen. Die Sachen, die hier herumliegen, wollte ich ohnehin noch wegräumen."
     },
     "stillgrund.garden.choice-bloom": {
       "speaker": "player",
@@ -475,11 +471,11 @@
     },
     "stillgrund.garden.ranke-gift": {
       "speaker": "ranke",
-      "text": "Ah, da ist das Licht. Den kleinen Topf kannst du dir ausleihen. Wenn du ihn irgendwo abstellst, wo er nützlich ist, hat sich mein Umräumen heute immerhin für einen von uns gelohnt."
+      "text": "Ah, da ist das Licht. Die Blüte kannst du dir ausleihen. Wenn du sie irgendwo hinstellst, wo sie nützlich ist, hat sich mein Versuch heute immerhin für einen von uns gelohnt."
     },
     "stillgrund.garden.ranke-return": {
       "speaker": "ranke",
-      "text": "Der Platz an der Scheibe ist wieder frei. Ich hab schon eine Pflanze im Auge, die ihn ausdrücklich nicht haben will."
+      "text": "Der Platz im Busch ist wieder frei. Ich hab schon eine Pflanze im Auge, die ihn ausdrücklich nicht haben will."
     },
     "stillgrund.garden.ranke-wrong": {
       "speaker": "ranke",
@@ -581,10 +577,6 @@
       "speaker": "flick",
       "text": "Der Sender hat wieder Strom."
     },
-    "stillgrund.workshop.ship-need-sound": {
-      "speaker": "ship",
-      "text": "Den Klang müssen wir noch unten im Kern einstellen. Den Sender kannst du so lassen, wie er jetzt ist."
-    },
     "stillgrund.workshop.pip-return-ready": {
       "speaker": "pip",
       "text": "Linse sitzt, Strom ist da, und den Klang haben wir auch eingestellt. Ist noch irgendetwas, Schiff?"
@@ -664,6 +656,10 @@
     "stillgrund.act1.pip-hobby": {
       "speaker": "pip",
       "text": "Zwei Probleme an einem Tag gelöst. Weißt du was? Ich glaube, du hast ein Hobby gefunden."
+    },
+    "stillgrund.workshop.ship-conduits": {
+      "speaker": "ship",
+      "text": "Die Leitungen versorgen den Sender. Dreh die Kacheln, bis das Licht durchfließt. Lass dir Zeit."
     }
   },
   "scenes": [
@@ -1320,24 +1316,13 @@
         },
         {
           "id": "sound-ready",
-          "trigger": "complete calibration, both manually and assisted, sender not ready",
+          "trigger": "complete calibration, both manually and assisted",
           "lines": [
             "stillgrund.core.ship-tuned",
             "stillgrund.core.small-voice-tuned",
             "stillgrund.core.pip-echo"
           ],
           "effect": "Set sound-ready once; the Cabinet is changed on the next entry and offers the required second search. Sender path unchanged."
-        },
-        {
-          "id": "sound-ready-sender-ready",
-          "trigger": "complete calibration when sender already repaired",
-          "lines": [
-            "stillgrund.core.ship-tuned-sender-ready",
-            "stillgrund.core.small-voice-tuned",
-            "stillgrund.core.pip-echo"
-          ],
-          "effect": "Set sound-ready once; the Cabinet is changed on the next entry. Do not send automatically; Workshop consent/explicit send remain.",
-          "note": "Out of reach since the lens needs the monocle from the second Cabinet search, which follows calibration. Kept until #29 decides."
         },
         {
           "id": "return-tuned",
@@ -1468,11 +1453,11 @@
         },
         {
           "id": "water-plant",
-          "trigger": "use watering-can on small lantern-bloom pot for the first time",
+          "trigger": "use watering-can on the lantern bloom for the first time",
           "lines": [
             "stillgrund.garden.ranke-gift"
           ],
-          "effect": "Set plant watered, show glow, hand the portable pot over during dialogue and persist departure from garden. No refill task; keep watering-can.",
+          "effect": "Set plant watered, show glow, hand the bloom over during dialogue and persist departure from garden. No refill task; keep watering-can.",
           "itemGrants": [
             {
               "itemId": "lantern-bloom",
@@ -1481,7 +1466,7 @@
               "mode": "dialogue-handover"
             }
           ],
-          "prototypeFallback": "If character-to-inventory transfer is unavailable, the line offers the now-glowing pot and the visitor takes it at the plant hotspot. Use either source and commit exactly once."
+          "prototypeFallback": "If character-to-inventory transfer is unavailable, the line offers the now-glowing bloom and the visitor takes it at the plant hotspot. Use either source and commit exactly once."
         },
         {
           "id": "wrong-use",
@@ -1493,11 +1478,11 @@
         },
         {
           "id": "return-after-loan",
-          "trigger": "first reentry after portable pot loan",
+          "trigger": "first reentry after the bloom was lent",
           "lines": [
             "stillgrund.garden.ranke-return"
           ],
-          "effect": "Keep emptied pot spot and old removals. Remaining search targets can still be found."
+          "effect": "Keep the emptied spot in the bush and old removals. Remaining search targets can still be found."
         }
       ],
       "searches": [
@@ -1716,18 +1701,16 @@
           "effect": "Remove lens from case, show it in the mount and enable existing conduit puzzle permanently."
         },
         {
-          "id": "sender-powered",
-          "trigger": "complete conduit puzzle after lens installed with sound unfinished",
+          "id": "open-circuit",
+          "trigger": "open the panel under the installed lens",
           "lines": [
-            "stillgrund.workshop.flick-power",
-            "stillgrund.workshop.ship-need-sound"
+            "stillgrund.workshop.ship-conduits"
           ],
-          "effect": "Set sender-ready; leave other progress intact and direct player back to Core.",
-          "note": "Out of reach since the lens needs the monocle from the second Cabinet search, which follows calibration. Kept until #29 decides."
+          "effect": "Explain the conduit puzzle. Repeats each time the panel opens."
         },
         {
-          "id": "sender-powered-sound-ready",
-          "trigger": "complete conduit puzzle with sound already ready",
+          "id": "sender-powered",
+          "trigger": "complete conduit puzzle; the sound is always ready, because the lens needs the monocle from the second Cabinet search",
           "lines": [
             "stillgrund.workshop.flick-power"
           ],

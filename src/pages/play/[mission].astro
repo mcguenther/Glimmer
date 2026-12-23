@@ -1,9 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
+import AdventureView from '../../views/AdventureView.astro';
 import PlayView from '../../views/PlayView.astro';
 import { missionSlug } from '../../i18n/routes.js';
 export async function getStaticPaths() {
-  return (await getCollection('missions')).map((m) => ({ params: { mission: missionSlug(m.id, 'en') }, props: { id: m.id } }));
+  return (await getCollection('missions')).map((m) => ({ params: { mission: missionSlug(m.id, 'en') }, props: { id: m.id, adventure: m.data.play === 'adventure' } }));
 }
+const View = Astro.props.adventure ? AdventureView : PlayView;
 ---
-<PlayView lang="en" id={Astro.props.id} />
+<View lang="en" id={Astro.props.id} />

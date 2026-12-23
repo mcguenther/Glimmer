@@ -5,15 +5,12 @@ import { residents } from './figures/stage.js';
 import { pointer } from './readDialogueJson.js';
 
 const langs = ['en', 'de'];
-const draftEntries = ['garden', 'bringLight', 'transferDone', 'dark', 'clearBench', 'socket', 'connect', 'sent'];
 const localized = (read) => Object.fromEntries(langs.map(lang => [lang, read(lang)]));
 const fixtureAt = (...parts) => 'tools/playtest-p1/fixture.json#' + pointer(parts);
 const guidanceAt = (...parts) => 'tools/playtest-p1/guidance.json#' + pointer(parts);
 const exampleAt = (...parts) => 'tools/playtest-p1/dialogues.json#' + pointer(parts);
-const deckAt = (...parts) => 'tools/playtest-p1/lowerDeck.json#' + pointer(parts);
 const arrivalAt = (...parts) => 'tools/playtest-p1/arrival.json#' + pointer(parts);
 const reactionAt = (...parts) => 'tools/playtest-p1/reactions.json#' + pointer(parts);
-const bar = 'tools/playtest-p1/AdventureBar.vue#';
 const roomView = 'src/game/screens/Room.vue#';
 const toolCase = 'tools/playtest-p1/ToolCase.vue#';
 const help = 'tools/playtest-p1/PipHelp.vue';
@@ -23,14 +20,19 @@ const params = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, ke
 const keys = (read) => new Set(langs.flatMap(lang => Object.keys(read(lang) ?? {})));
 
 /** Walk effective content and playback bindings without simulating player actions. */
-export function createDialogueCatalogue({ definition, mission, roomIds, texts, uiTexts, interactions, inventory, guidance, examples, arrival, lowerDeck, reactions, voiceWords }) {
+export function createDialogueCatalogue({ definition, mission, roomIds, texts, uiTexts, interactions, inventory, guidance, examples, arrival, lowerDeck, decks, reactions, voiceWords }) {
   const issues = [];
   const recordedIds = new Set();
   const lines = Object.create(null);
   const handovers = Object.create(null);
   const pack = `public/missions/${mission.id}`;
+  /** The deck file that holds an entry. Entries of both files are joined in `lowerDeck`. */
+  const deckAt = (section, id, ...parts) => {
+    const file = Object.keys(decks).find(name => Object.hasOwn(decks[name][section] ?? {}, id));
+    return `tools/playtest-p1/${file}#${pointer([section, id, ...parts])}`;
+  };
   const refs = {
-    entry: {}, guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, story: {}, shown: {},
+    guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, story: {}, shown: {},
   };
 
   function add(id, speaker, text, source, recording = {}) {
@@ -89,53 +91,7 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
       lang => fixtureAt('ui', lang, ...path), event, source, details);
   }
 
-  const entryOverrides = new Set(Object.keys(definition.entryLines ?? {}));
-  for (const key of entryOverrides) {
-    refs.entry[key] = recorded(definition.entryLines?.[key], 'entry', fixtureAt('entryLines', key), { key });
-  }
-  const direct = {
-    dark: { event: 'inspect-dark-corner', source: roomView + 'interact', room: definition.transfer.room },
-    sent: { event: 'finale-start', source: bar + 'finale', room: definition.circuit.room },
-  };
-  for (const key of draftEntries) {
-    const id = `adventure.entry.${kebab(key)}`;
-    const call = direct[key];
-    const aliases = { dark: 'light', socket: 'assemble' };
-    const alias = aliases[key];
-    const forEntry = !entryOverrides.has(key) || (alias && !entryOverrides.has(alias));
-    if (!call && !forEntry) continue;
-    add(id, 'pip', localized(lang => definition.ui[lang]?.entryText?.[key]),
-      localized(lang => fixtureAt('ui', lang, 'entryText', key)));
-    if (!entryOverrides.has(key) && key !== 'sent') refs.entry[key] = bind(id, 'entry', bar + 'introduce', { key });
-    if (alias && !entryOverrides.has(alias)) refs.entry[alias] = bind(id, 'entry', bar + 'introduce', { key: alias });
-    if (call) refs.room[key] = bind(id, call.event, call.source, { room: call.room });
-  }
-  refs.room.last = draft('adventure.finale.pip-reply', ['lastNote'], 'finale-reply', bar + 'finale');
-  for (const [key, section, field, event] of [
-    ['answer', 'circuit', 'answer', 'finale-answer'],
-    ['circuitStart', 'circuit', 'lineStart', 'circuit-open'],
-  ]) {
-    const config = definition[section];
-    refs.room[key] = recorded(config[field], event, fixtureAt(section, field),
-      { room: config.room });
-  }
-
-  for (const { spot, room, index } of interactions) {
-    // The lower deck has its own lines for the console.
-    if (room === definition.goal.room && spot.id === definition.goal.interaction) continue;
-    const details = { room, interaction: spot.id };
-    const at = key => `${pack}/rooms/${room}/room.json#${pointer(['interactions', index, key])}`;
-    if (room !== definition.transfer.room || spot.id !== definition.transfer.interaction) {
-      recorded(spot.lineWithout, 'inspect-empty-spot', at('lineWithout'), details);
-    }
-    recorded(spot.lineDone, 'use-item', at('lineDone'), details);
-  }
-  for (const [field, event] of Object.entries({
-    wrongMount: 'wrong-mount-item', wrongSpot: 'wrong-dark-corner-item',
-    mountReady: 'inspect-mount-with-lens', emptyMount: 'inspect-empty-mount',
-  })) {
-    refs.room[field] = draft(`adventure.room.${kebab(field)}`, [field], event, roomView + 'interact');
-  }
+  refs.room.mountReady = draft('adventure.room.mount-ready', ['mountReady'], 'inspect-mount-with-lens', roomView + 'interact');
   const spotIds = new Set([...interactions.map(({ spot }) => spot.id), definition.circuit.interaction]);
   for (const key of keys(lang => definition.ui[lang]?.mismatches)) {
     const [item, interaction] = key.split(':');
@@ -152,7 +108,6 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   for (const [field, event, method] of [
     ['combineHint', 'holding-case-item', 'feedback'],
     ['inspectHint', 'open-case-with-items', 'feedback'],
-    ['assemblyResult', 'assemble-item-pair', 'activate'],
   ]) {
     refs.case[field] = draft(`adventure.case.${kebab(field)}`, [field], event, toolCase + method);
   }
@@ -265,16 +220,20 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     add(id, speaker, text, localized(lang => deckAt('lines', id, 'text', lang)));
   }
   for (const [id, { room, lines: sequence, grants = [] }] of Object.entries(lowerDeck.events)) {
-    sequence.forEach((lineId, index) => bind(lineId, 'story-beat', deckAt('events', id, 'lines', index), { room, key: id }));
+    sequence.forEach((lineId, index) => {
+      // Lines of the published mission keep their text and their recording.
+      const say = Object.hasOwn(lowerDeck.lines, lineId) ? bind : recorded;
+      say(lineId, 'story-beat', deckAt('events', id, 'lines', index), { room, key: id });
+    });
     grants.forEach((grant, index) => {
       const source = deckAt('events', id, 'grants', index);
-      const { eventId, itemId, sourceSpeakerId, afterLineId } = grant;
+      const { eventId, itemId, sourceSpeakerId, afterLineId, searchRequired = true } = grant;
       if (Object.hasOwn(handovers, eventId) || !inventory.includes(itemId) || !sequence.includes(afterLineId)
           || lines[afterLineId]?.speaker !== sourceSpeakerId) {
         issues.push(`${source}: invalid handover event, item, giver or line`);
         return;
       }
-      handovers[eventId] = { eventId, itemId, sourceSpeakerId, searchRequired: true, room, afterLineId, source };
+      handovers[eventId] = { eventId, itemId, sourceSpeakerId, searchRequired, room, afterLineId, source };
       bind(afterLineId, 'dialogue-handover', source, handovers[eventId]);
     });
   }
@@ -284,7 +243,11 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   for (const [reaction, id] of Object.entries(lowerDeck.reactions)) {
     refs.story[reaction] = bind(id, 'story-reaction', deckAt('reactions', reaction), { key: reaction });
   }
-  refs.room.wrong = refs.story.wrongSlot;
+  refs.case.assemblyResult = refs.story.assembled;
+  for (const [key, id] of Object.entries(lowerDeck.mismatches)) {
+    const [item, interaction] = key.split(':');
+    refs.mismatch[key] = bind(id, 'wrong-item-alternate', deckAt('mismatches', key), { item, interaction });
+  }
   for (const [item, id] of Object.entries(lowerDeck.inspect)) {
     refs.inspect[item] = bind(id, 'inspect-case-item', toolCase + 'inspect', { item });
   }
@@ -294,17 +257,18 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   refs.guidance.liftKey = [bind(lowerDeck.inspect[lowerDeck.lift.fixtures[1].needs], 'ask-pip', help, { topic: 'liftKey', level: 0 })];
   refs.guidance.liftLocked = [bind(refs.guidance.ascend[0], 'ask-pip', help, { topic: 'liftLocked', level: 0 })];
   const conversations = Object.fromEntries(Object.entries(lowerDeck.conversations).map(([id, { scene, speaker, prompt, choices }]) => {
-    const line = (lineId, ...path) => ({ lineId: bind(lineId, 'story-questions', deckAt('conversations', id, ...path), { room: scene, key: id }) });
+    const line = (lineId, ...path) => ({ speaker: lines[lineId]?.speaker, lineId: bind(lineId, 'story-questions', deckAt('conversations', id, ...path), { room: scene, key: id }) });
     return [id, {
       scene, speaker, start: 'questions',
       nodes: {
         questions: {
-          line: line(prompt, 'prompt'),
+          // Without a prompt the replies appear at once.
+          line: prompt && line(prompt, 'prompt'),
           choices: choices.map((choice, index) => {
             const { label, response, closes = false, ...rest } = choice;
             const labelId = line(label, 'choices', index, 'label').lineId;
             if (lines[labelId]?.speaker !== 'visitor') issues.push(`${deckAt('conversations', id, 'choices', index)}: expected visitor reply`);
-            return { ...rest, labelId, response: line(response, 'choices', index, 'response'), next: closes ? null : 'questions', repeat: closes };
+            return { ...rest, labelId, response: response && line(response, 'choices', index, 'response'), next: closes ? null : 'questions', repeat: closes };
           }),
         },
       },

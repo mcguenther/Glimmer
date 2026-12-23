@@ -37,10 +37,10 @@ import { ArrowLeft, ChevronsUp } from 'lucide-vue-next';
 import AmbientLight from '../../src/game/ui/AmbientLight.vue';
 import DoorShape from './DoorShape.vue';
 import { liftParts, liftSpots } from './corridor/places.js';
-import painting from './corridor/lift-closeup.webp';
-import gateOpen from './corridor/lift-gate-open.webp';
-import keyGone from './corridor/lift-key-gone.webp';
-import keyInPanel from './corridor/lift-key-in-panel.webp';
+import painting from './corridor/lift-closeup.webp?url';
+import gateOpen from './corridor/lift-gate-open.webp?url';
+import keyGone from './corridor/lift-key-gone.webp?url';
+import keyInPanel from './corridor/lift-key-in-panel.webp?url';
 
 /** Painted close-up of the lift in the lower corridor: its control panel and the grille with the lost key. */
 export default {

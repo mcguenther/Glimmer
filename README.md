@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Cozy hidden-object adventures for the browser.</b><br>
-  Hand-painted rooms · voiced story · English and German · no ads · installable and offline-capable
+  Hand-painted rooms · free exploration · English and German · no ads · installable and offline-capable
 </p>
 
 ## 🚀 Quick start

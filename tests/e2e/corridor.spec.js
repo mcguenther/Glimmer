@@ -16,15 +16,15 @@ const room = (page, name) => page.locator('.glimmer-scene').getByRole('img', { n
 const garden = [57.4, 57.4], observatory = [72.7, 51], hatch = [87, 40], down = [40.4, 61.6];
 const scenery = [[15, 25], [32, 58], [66, 62], [80, 60], [93, 83], [65, 90]];
 
-/** Starts at a checkpoint and stands in the corridor; `upper` and `workshop` begin on the upper deck. */
-async function openCheckpoint(page, step) {
+/** Starts at a checkpoint and stands in the corridor; `upper` and `workshop` begin on the upper deck, `down` takes the lift. */
+async function openCheckpoint(page, step, down = false) {
   await page.goto('/');
   await page.locator('summary').click();
   await page.locator(`[data-checkpoint=${step}]`).click();
   await page.locator('dialog[open] .btn-primary').click();
   if (step === 'echo') await finishStory(page, 'cabinet.echo-visit');
-  if (step === 'short') await page.locator('.lift').click();
-  else if (!['upper', 'workshop'].includes(step)) await leave(page);
+  if (!['upper', 'workshop'].includes(step)) await leave(page);
+  if (down) await page.locator('.lift').click();
   await expect(page.locator('.door')).toHaveCount(2);
 }
 
@@ -102,7 +102,7 @@ test('the resonating Cabinet and the running lift are recognisable without colou
 
   await openCheckpoint(page, 'memory');
   await expect(page.locator('.gap-light')).toHaveCount(0);
-  await openCheckpoint(page, 'short');
+  await openCheckpoint(page, 'upper', true);
   await expect(lift(page)).toHaveClass(/is-open/);
   for (const [width, height] of sizes) {
     await resize(page, width, height);
@@ -156,15 +156,17 @@ test('every way out of the upper corridor leads where its sign says', async ({ p
     await expect(page.locator('.hatch .shape')).toHaveCSS('stroke', 'rgb(255, 220, 151)', { timeout: 300 });
   }).toPass({ timeout: 5000 });
   await page.screenshot({ path: testInfo.outputPath('workshop-hover.png') });
-  for (const [point, name] of [[observatory, 'Observation Deck'], [garden, 'Arboretum'], [hatch, 'Workshop and Fabricator']]) {
+  // The test entry has been to the garden and the deck already.
+  for (const [point, name, beat] of [[observatory, 'Observation Deck'], [garden, 'Arboretum', 'arboretum.return-after-loan'], [hatch, 'Workshop and Fabricator', 'workshop.first-visit']]) {
     await page.mouse.click(...await at(point));
     await expect(room(page, name)).toBeVisible();
+    if (beat) await finishStory(page, beat);
     await leave(page);
   }
 });
 
 test('free space beside the pictures glows in their colours instead of a plain band', async ({ page }) => {
-  await openCheckpoint(page, 'short');
+  await openCheckpoint(page, 'upper', true);
   await resize(page, 2560, 1080);
   await expect(page.locator('.hall .ambient-glow')).toBeVisible();
   // Just left of the picture the light of its edge shows; at the window's edge it has faded.
@@ -254,7 +256,7 @@ test('the lift close-up stays readable and reachable at all window sizes, before
   expect(await undistorted()).toBe(true);
   expect(await spot(550, 300)).toBe('lift-gate');
   expect(await spot(1225, 665)).toBeNull();
-  await openCheckpoint(page, 'short');
+  await openCheckpoint(page, 'upper', true);
   await expect(page.locator('.lift.out-of-service')).toHaveCount(0);
 });
 

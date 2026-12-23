@@ -22,8 +22,15 @@ export async function finishArrivalLines(page, stage, input = 'click') {
 
 /** Hear a story beat of the lower deck to its end, including the items it hands over. */
 export async function finishStory(page, event, input = 'click') {
-  const { lines, grants = [] } = fixture.lowerDeck.events[event];
+  const { lines, grants = [], interludes = {} } = fixture.lowerDeck.events[event];
   for (const id of lines) {
+    if (interludes[id] === 'signal') {
+      const signal = page.locator('.signal-exchange');
+      await expect(signal).toBeVisible();
+      // A click skips song and reply, but not one that still belongs to the line before.
+      await page.waitForTimeout(800);
+      await signal[input]();
+    }
     const card = page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
     await expect(card).toBeVisible();
     await card[input]();
