@@ -69,7 +69,7 @@ export async function reachLowerCorridor(page, lang = 'en', input = 'click') {
  */
 export async function skipArrival(page, lang = 'en', input = 'click') {
   const run = await page.evaluate(() => {
-    try { return Object.entries(localStorage).find(([key]) => /^glimmer:preview:(?!.*:encounter:)/.test(key)); }
+    try { return Object.entries(localStorage).find(([key]) => /^glimmer:preview:(?!.*:(encounter:|slots$))/.test(key)); }
     catch { return null; }
   });
   if (!run) return reachLowerCorridor(page, lang, input);
