@@ -84,7 +84,8 @@ test.describe('landscape touch with reduced motion', () => {
     await revisit(page, transfer.source, lang, press);
     await page.getByRole('button', { name: dialogueUi.de.replay, exact: true }).tap();
     await choose.tap();
-    await bubble(page).tap();
+    // Away from the reply just tapped: a second tap on that spot counts as a double tap and is ignored.
+    await bubble(page).tap({ position: { x: 24, y: 16 } });
     await expect(conversation(page)).toHaveCount(0);
     await expect(handover(page)).toHaveCount(0);
     // Completing the optional search afterwards does not recreate the transferred item.

@@ -48,9 +48,11 @@ test('Register’s loans wait in the scene and fly into the actual case only aft
       await page.setViewportSize({ width: 1024, height: 768 });
       await expect(flight(page)).toHaveAttribute('data-phase', 'waiting');
     }
-    const next = flight(page).locator('.handover-continue');
-    if (index) await next.click();
-    else await next.press('Space');
+    // No button to look at: the one for keyboard and screen reader takes no room.
+    const hidden = flight(page).locator('.handover-continue');
+    expect((await hidden.boundingBox()).width).toBeLessThanOrEqual(1);
+    if (index) await flight(page).click();
+    else await hidden.press('Space');
     await expect(flight(page)).toHaveAttribute('data-phase', 'landing');
     const distance = await flight(page).locator('.handover-item').evaluate(element => {
       const animation = element.getAnimations().at(-1);

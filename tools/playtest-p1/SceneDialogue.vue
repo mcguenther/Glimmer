@@ -7,9 +7,7 @@
       <GuestFigure ref="horn" id="horn" :shown="guest === 'horn'" :class="guestState" />
       <div class="speaker-row">
         <GuestFigure ref="pip" id="pip" :shown="guest === 'pip'" :class="guestState" />
-        <SpeechCard ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null">
-          <button v-if="lineId" type="button" class="speech-next" @click.stop="skip">{{ game.ui('game.next') }}</button>
-        </SpeechCard>
+        <SpeechCard ref="card" class="is-steady" :speaker="line.speaker" :cues="cues" :active="active" :data-voice="voiced || null" />
       </div>
       <!-- One box for the chosen reply and the next replies: it stays and only changes its height. -->
       <div v-if="panel" ref="panel" class="reply-panel">
@@ -332,7 +330,7 @@ export default {
 }
 .dialogue-frame { --card: min(42em, 95cqw); font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); }
 .reply-panel { width: var(--card); }
-.speaker-row { position: relative; display: flex; flex: 0 1 auto; width: var(--card); min-height: 5.5em; }
+.speaker-row { position: relative; display: flex; flex: 0 1 auto; width: var(--card); }
 .speech-card { flex: 1; }
 /* The figures show who speaks, so the card has no symbol. It points left to a guest or up to the figure in the scene. */
 .speech-card :deep(.speaker-symbol) { display: none; }
