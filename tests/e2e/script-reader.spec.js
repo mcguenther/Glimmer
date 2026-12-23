@@ -419,6 +419,34 @@ test('filters by speaker, room, section and text and returns from the context to
   expect(errors).toEqual([]);
 });
 
+test('keeps drafts and filters together across reloads and old link targets', async ({ page }) => {
+  await page.goto(`${origin}/#passage-1`);
+  const visible = page.locator('.line:visible');
+  const row = page.locator('#passage-1');
+  await row.locator('.words').click();
+  await row.locator('textarea').fill('Ein Zimtstern für dich.');
+  await page.getByRole('searchbox').fill('Zimtstern');
+  await expect(visible).toHaveCount(1);
+  await page.reload();
+  await expect(visible).toHaveCount(1);
+  await expect(row.locator('.words')).toHaveText('Ein Zimtstern für dich.');
+
+  // The passage in the address is filtered out now and stays so after a reload.
+  await page.goto(`${origin}/#passage-1`);
+  await page.getByRole('searchbox').fill('');
+  await page.getByLabel('Figur', { exact: true }).selectOption('ship');
+  const matches = await visible.count();
+  await page.reload();
+  await expect(visible).toHaveCount(matches);
+  await expect(page.locator('#context-bar')).toBeHidden();
+
+  // The next change opens in its context although the filter hides it.
+  await page.locator('#next-change').click();
+  await expect(row.locator('textarea')).toBeFocused();
+  await page.getByRole('button', { name: 'Zurück zu den Treffern' }).click();
+  await expect(visible).toHaveCount(matches);
+});
+
 test('switches between the game script and the planned draft and narrows it to the #28 scenes', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

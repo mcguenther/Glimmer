@@ -43,7 +43,7 @@
     <header v-if="passage" class="encounter-bar passage-bar">
       <a :href="scriptUrl" class="encounter-action"><ArrowLeft aria-hidden="true" />{{ passageUi.back }}</a>
       <div class="encounter-title">
-        <h1 :title="passageLine.text[lang]">{{ speakerName(passageLine.speaker) }}: {{ passageLine.text[lang] }}</h1>
+        <h1 :title="passageLine.text">{{ speakerName(passageLine.speaker) }}: {{ passageLine.text }}</h1>
         <p v-if="passageSteps.length">
           <template v-for="(step, index) in passageSteps" :key="index"><b>{{ index + 1 }}</b> {{ step }}&ensp;</template>
           <span v-if="passage.follows">{{ passageUi.follows }}</span>
@@ -186,6 +186,7 @@ import scannerCell from './scanner-cell.svg';
 import AdventureBar from './AdventureBar.vue';
 import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
+import { resolveDialogue } from '../../src/engine/dialogue.js';
 import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
 import { objectiveOf } from './objective.js';
 import { openPassage, readerUrl } from './passages.js';
@@ -288,7 +289,7 @@ export default {
     roomIds() { return this.upper ? [fixture.transfer.source, fixture.transfer.room] : [fixture.echo.room, fixture.goal.room]; },
     ui() { return fixture.ui[this.lang]; },
     passageUi() { return passageUi[this.lang]; },
-    passageLine() { return fixture.dialogue.lines[passage.lineId]; },
+    passageLine() { return resolveDialogue(fixture.dialogue.lines, passage.lineId, this.lang, passage.parameters?.[this.lang]); },
     passageSteps() { return describeSteps(fixture, passage, this.lang); },
     /** Back to the same passage. The reader restores its filters and position itself. */
     scriptUrl() { return readerUrl + (this.lang === 'de' ? '' : 'en.html') + (passages.plans[passageNumber - 1] ? '#passage-' + passageNumber : ''); },

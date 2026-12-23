@@ -68,8 +68,9 @@ function perform(fixture, store, cue) {
       if (!store.found(fixture.echo.room).includes(fixture.echo.item)) return false;
       state.upper = cue.to === 'upper';
       return true;
+    case 'take': return state.save.inventory.some(entry => entry.id === item);
     // Panels, the tool case, hints and conversations open again at the player's hand.
-    case 'start': case 'open-case': case 'take': case 'close-case': case 'hint': case 'talk-ship': case 'choose-reply':
+    case 'start': case 'open-case': case 'close-case': case 'hint': case 'talk-ship': case 'choose-reply':
     case 'open-tuning': case 'close-tuning': case 'open-circuit': case 'close-circuit': return true;
     default: return false;
   }
@@ -117,18 +118,22 @@ function stepsFor(fixture, cue) {
 
 function planRun(fixture, events, states) {
   const plans = [];
+  const { entry, room } = fixture.dialogue.refs;
   let previous = -1;
-  for (const [index, { type, lineId }] of events.entries()) {
+  for (const [index, { type, lineId, parameters }] of events.entries()) {
     if (type !== 'dialogue') continue;
     const last = plans.at(-1);
     let until = index;
     while (until > previous && !(states[until] && openingLine(fixture, states[until]) === lineId)) until -= 1;
     const trigger = events[index - 1];
-    const steps = trigger.type === 'cue' && states[index - 1] ? stepsFor(fixture, trigger) : null;
-    if (until > previous) plans.push({ lineId, until, steps: [] });
+    // The state after the trigger exists only if the game accepted it.
+    // A find speaks at once only when it frees the console or wakes the memory. Other lines depend on the new state.
+    const live = trigger.action !== 'find' || [entry.cleared, room.memory].includes(lineId);
+    const steps = trigger.type === 'cue' && live && states[index] ? stepsFor(fixture, trigger) : null;
+    if (until > previous) plans.push({ lineId, parameters, until, steps: [] });
     // Without an action in between, the line follows the one before it.
-    else if (trigger.type === 'dialogue' && last.steps) plans.push({ ...last, lineId, follows: true });
-    else if (steps) plans.push({ lineId, until: index - 1, steps });
+    else if (trigger.type === 'dialogue' && states[index] && last.steps) plans.push({ ...last, lineId, parameters, follows: true });
+    else if (steps) plans.push({ lineId, parameters, until: index - 1, steps });
     else plans.push({ lineId, reason: 'run' });
     previous = index;
   }
@@ -295,7 +300,8 @@ export function openPassage(fixture, events, plan) {
   }
   const opening = openingLine(fixture, store.state);
   if (!plan.steps.length && !plan.follows && opening !== plan.lineId) throw new Error(`expected ${plan.lineId}`);
-  // Only the selected passage should speak. An entry line which the player would hear first counts as heard.
-  if (plan.steps.length && opening) hear(fixture, store, opening);
+  // Only the selected passage should speak. A line which the room would speak first counts as heard.
+  if (plan.steps.length && opening === fixture.dialogue.refs.room.tuningDone) store.acknowledgeTuning();
+  else if (plan.steps.length && opening) hear(fixture, store, opening);
   return store;
 }

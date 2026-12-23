@@ -1,5 +1,5 @@
 import { resolveDialogue } from '../../src/engine/dialogue.js';
-import { corridor } from '../playtest-p1/arrival.js';
+import { cell, corridor, vestibule } from '../playtest-p1/arrival.js';
 import { planPassages } from '../playtest-p1/passages.js';
 import { describeSteps } from '../playtest-p1/passageText.js';
 import { passageVersion } from '../playtest-p1/passageVersion.js';
@@ -17,8 +17,12 @@ function lineRooms(line, fixture) {
     'wrong-dark-corner-item': transfer.room,
     'wrong-mount-item': circuit.room, 'inspect-mount-with-lens': circuit.room, 'inspect-empty-mount': circuit.room,
   };
+  const byTopic = { sliders: goal.room, wiring: circuit.room };
+  const inVestibule = ({ event, key, item }) => item === cell
+    || (event === 'arrival-reaction' && ['registered', 'unpowered'].includes(key));
   // The corridor is the scene of the examples outside a room.
   const roomOf = trigger => trigger.room ?? byInteraction[trigger.interaction] ?? byEvent[trigger.event]
+    ?? byTopic[trigger.topic] ?? (inVestibule(trigger) ? vestibule : null)
     ?? (trigger.event === 'speaker-example' ? corridor : null);
   return [...new Set(line.triggers.map(roomOf).filter(Boolean))];
 }

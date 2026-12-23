@@ -44,7 +44,8 @@ a line without an entry and says why.
 - The session stays in memory. A reload starts at the entry again. Normal saves, settings and the
   preview's own saved run are neither read nor changed.
 - Static builds contain the same links. They need the game preview on the reader's own computer,
-  built from the same content.
+  built from the same content. **To the script** always opens <http://localhost:4402/>. Use the
+  browser's Back button to return to a reader hosted elsewhere.
 
 `npm run test:e2e -- tests/e2e/passages.spec.js` plays a sample of the entries in both languages. After
 changes to the run, the dialogue or the preview, set `GLIMMER_ALL_PASSAGES=1` to play every one

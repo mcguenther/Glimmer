@@ -40,6 +40,8 @@ describe('entries from script passages', () => {
     expect(memory.save.location).toBe(fixture.echo.room);
     expect(memory.save.puzzle.result).toBe('solved');
     expect(memory.save.found[fixture.echo.room]).not.toContain(fixture.echo.item);
+    const help = openPassage(fixture, trace.events, planOf(refs.guidance.returnCue[0])).state;
+    expect(help.save).toMatchObject({ location: fixture.goal.room, announced: true });
     const after = openPassage(fixture, trace.events, planOf(refs.entry.ascend)).state;
     expect(after.save.found[fixture.echo.room]).toContain(fixture.echo.item);
     expect(after.entries).not.toContain('ascend');
@@ -50,10 +52,18 @@ describe('entries from script passages', () => {
     const index = broken.events.findIndex(event => event.item === fixture.goal.needs && event.action === 'find');
     broken.events.splice(index, 1);
     const result = planPassages(fixture, broken);
-    expect(result.problem).toMatch(/use$/);
+    expect(result.problem).toMatch(/take$/);
     expect(result.plans[0].steps).toEqual([]);
-    expect(result.plans.find(plan => plan.lineId === refs.room.last).reason).toBe('run');
-    expect(() => openPassage(fixture, broken.events, planOf(refs.room.memory))).toThrow('use');
+    // Without the fork, the remark about it and everything from the rejected action on is not offered.
+    const lines = broken.events.filter(event => event.type === 'dialogue');
+    const remark = lines.findIndex(event => event.lineId === refs.entry.returnWith);
+    const rejected = lines.findLastIndex((event, number) => event.lineId === refs.case.inspectHint
+      && result.plans[number].steps) + 1;
+    expect(rejected).toBeGreaterThan(remark);
+    expect(result.plans.slice(0, remark).every(plan => plan.steps)).toBe(true);
+    expect(result.plans[remark].reason).toBe('run');
+    expect(result.plans.slice(rejected, lines.length).every(plan => plan.reason === 'run')).toBe(true);
+    expect(() => openPassage(fixture, broken.events, planOf(refs.room.memory))).toThrow('take');
   });
 
   it('changes the version with the text and with the run', () => {

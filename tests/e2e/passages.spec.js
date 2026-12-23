@@ -81,6 +81,7 @@ async function reach(page, number, lang = 'en') {
   const text = clean(lines[plan.lineId].text[lang].replace(/\{(\w+)\}/g, (_, key) => parameters[key]));
   await page.goto(url(number, lang));
   await expect(page.locator('.passage-bar')).toBeVisible();
+  await expect(page.locator('.passage-bar h1')).toContainText(text);
   await expect(page.locator('.glimmer-scene, .corridor, .vestibule, .passage').first()).toBeVisible();
   await followSteps(page, plan, lang);
   // Lines in a room follow each other in reading time. Conversations are skipped by a click.
@@ -92,7 +93,7 @@ const every = process.env.GLIMMER_ALL_PASSAGES === '1';
 const samples = [
   'stillgrund.opening.ship-mission', 'stillgrund.opening.ship-signal', refs.case.combineHint,
   fixture.rooms[goal.room].interactions[0].lineWithout, refs.room.tuningDone, refs.room.memory, refs.entry.ascend,
-  refs.guidance.prism[1], refs.mismatch['monocle:dark-corner'], refs.room.answer,
+  refs.guidance.prism[1], refs.hint.item, refs.guidance.returnCue[0], refs.mismatch['monocle:dark-corner'], refs.room.answer,
   'adventure.encounter.deck-ship.window', 'adventure.encounter.register-handover.loan',
 ].map(numberOf);
 const selected = every ? plans.flatMap((plan, index) => plan.steps ? [index + 1] : []) : samples;

@@ -39,6 +39,9 @@ describe('integrated script reader', () => {
     expect(rooms[refs.room.wrongSpot]).toEqual([transfer.room]);
     expect(rooms[refs.room.emptyMount]).toEqual([circuit.room]);
     expect(rooms[refs.mismatch['monocle:lens-socket']]).toEqual([circuit.room]);
+    expect(rooms[refs.guidance.sliders[0]]).toEqual([goal.room]);
+    expect(rooms[refs.guidance.wiring[0]]).toEqual([circuit.room]);
+    expect(rooms[fixture.arrival.reactions.registered]).toEqual(['arrival-vestibule']);
     expect(rooms[refs.case.noMatch]).toEqual([]);
     const known = new Set(Object.keys(fixture.texts.de.rooms));
     expect(Object.values(rooms).flat().filter(room => !known.has(room))).toEqual([]);

@@ -86,10 +86,16 @@ function apply() {
   window.dispatchEvent(new Event('scroll'));
 }
 
+/** An old link target must not reopen its passage when the page loads again. */
+function forgetHash() {
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+
 function change() {
   const top = document.querySelector('.masthead').getBoundingClientRect().bottom;
   const reading = window.scrollY && articles.find(article => article.getBoundingClientRect().bottom > top);
   context = null;
+  forgetHash();
   apply();
   remember();
   // A new selection starts at its first match. Without filters the script stays where the writer was reading.
@@ -109,6 +115,7 @@ function openContext(article) {
 function showMatches() {
   const article = document.getElementById(context);
   context = null;
+  forgetHash();
   apply();
   remember();
   window.scrollTo({ top: position });
@@ -154,6 +161,8 @@ form.addEventListener('reset', () => {
 });
 contextBar.querySelector('button').addEventListener('click', showMatches);
 window.addEventListener('hashchange', followHash);
+// The editor fills in saved drafts after this script. The text filter reads what is on the page.
+document.addEventListener('drafts-restored', apply);
 
 try {
   const saved = JSON.parse(sessionStorage.getItem(storageKey));
