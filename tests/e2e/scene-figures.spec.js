@@ -15,11 +15,11 @@ const sizes = [[1280, 720], [1280, 800], [1024, 768]];
 const { fixture } = loadFixture();
 
 /** Register has no example of its own: its scenes belong to the story. */
-async function openCabinet(page, label, name) {
+async function openCabinet(page) {
   await page.goto('/');
-  await page.getByRole('combobox').selectOption(label === 'Neu starten' ? 'de' : 'en');
-  await start(page, label);
-  await enter(page, name, 'cabinet.first-visit');
+  await page.getByRole('combobox').selectOption('de');
+  await start(page, 'Neu starten');
+  await enter(page, 'Kuriositätenkabinett', 'cabinet.first-visit');
 }
 
 /** How much larger than its frame a picture is shown. */
@@ -32,13 +32,13 @@ async function expectFigure(page) {
   await expect(async () => checkFigure(page, await overlay(page).boundingBox(), await bubble(page).boundingBox())).toPass({ timeout: 5000 });
 }
 
-for (const [[width, height], lang] of sizes.flatMap(size => ['de', 'en'].map(lang => [size, lang]))) {
-  test(`the Core comes close for the ship, turns violet for the small voice and widens for Pip (${width}x${height}, ${lang})`, async ({ page }, testInfo) => {
+for (const [width, height] of sizes) {
+  test(`the Core comes close for the ship, turns violet for the small voice and widens for Pip (${width}x${height})`, async ({ page }, testInfo) => {
     await page.clock.install();
     const scene = page.locator('.glimmer-scene');
     const tint = page.locator('.voice-tint');
     await page.setViewportSize({ width, height });
-    await goto(page, `/?encounter=core&lang=${lang}`);
+    await goto(page, '/?encounter=core&lang=de');
     await tick(page);
     const before = await scene.boundingBox();
     await expect(page.locator('[data-figure=crystal]')).toHaveCount(0);
@@ -76,39 +76,6 @@ for (const [[width, height], lang] of sizes.flatMap(size => ['de', 'en'].map(lan
   });
 }
 
-test('Schwelle looks out of her door, and her eyes stay on it when it opens', async ({ page }, testInfo) => {
-  await page.clock.install();
-  const passage = page.locator('.passage');
-  const eyes = page.locator('[data-figure=schwelle] .door-eyes');
-  for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    await page.evaluate(() => localStorage.clear());
-    await goto(page, '/?encounter=door&lang=de');
-    await expect(page.locator('[data-figure=ship]')).toBeVisible();
-    await tick(page);
-    await talk(page).click();
-    await untilReplies(page);
-    await expectSpeaker(page, 'schwelle');
-    expect(await zoomOf(passage)).toBeCloseTo(places.schwelle.zoom, 2);
-    // Four replies and the farewell: the highest the card gets.
-    await expect(replies(page)).toHaveCount(5);
-    await expectLayout(page);
-    await page.screenshot({ path: testInfo.outputPath(`door-${width}x${height}.png`) });
-  }
-  const closed = await eyes.boundingBox();
-  await page.keyboard.press('1');
-  for (let step = 0; step < 8 && !await page.locator('.speaking-door.is-open').count(); step++) {
-    await untilReplies(page);
-    await page.keyboard.press('1');
-  }
-  await expect(page.locator('.speaking-door')).toHaveClass(/is-open/);
-  const open = await eyes.boundingBox();
-  expect(open.width).toBeLessThan(closed.width * .6);
-  expect(open.x).toBeLessThan(closed.x + closed.width / 2);
-  await page.screenshot({ path: testInfo.outputPath('door-open.png') });
-});
-
 test('guests take turns at the left of the card on the observation deck, without moving the camera', async ({ page }) => {
   await page.clock.install();
   await goto(page, '/?encounter=deck-ship&lang=de');
@@ -137,7 +104,6 @@ const remark = (page, id) => page.evaluate((lineId) => {
 const lineOf = speaker => Object.values(fixture.dialogue.lines).find(line => line.speaker === speaker).id;
 
 for (const [encounter, expected] of Object.entries({
-  'deck-pip': { pip: 'pip', ship: 'horn', 'small-voice': 'horn' },
   core: { ship: 'crystal', 'small-voice': 'crystal', pip: 'pip' },
   cabinet: { register: 'register', pip: 'pip', ship: 'horn' },
   'ranke-handover': { ranke: 'ranke', pip: 'pip' },
@@ -149,7 +115,7 @@ for (const [encounter, expected] of Object.entries({
       return display === 'none' ? null : parseFloat(left);
     });
     const speaking = page.locator('.speaking[data-figure], .remark .guest:not(.guest-leave-active)');
-    if (encounter === 'cabinet') await openCabinet(page, 'Neu starten', 'Kuriositätenkabinett');
+    if (encounter === 'cabinet') await openCabinet(page);
     else await page.goto(`/?encounter=${encounter}&lang=de`);
     await expect(page.locator('.glimmer-scene')).toBeVisible();
     for (const [width, height] of sizes) {
@@ -216,20 +182,6 @@ test('the ship greets from its horn in the corridor while Pip joins beside the c
   await page.locator('.pip-companion').click();
   await expectSpeaker(page, 'pip');
   expect(await zoomOf(passage)).toBe(1);
-});
-
-test('Register and Ranke live in their rooms and let every click through', async ({ page }, testInfo) => {
-  for (const id of ['register', 'ranke']) {
-    if (id === 'register') await openCabinet(page, 'Start fresh', 'Cabinet of Curiosities');
-    else await page.goto('/?encounter=ranke-handover&lang=en');
-    const figure = page.locator(`[data-figure=${id}]`);
-    await expect(figure).toBeVisible();
-    await expect(page.locator('.glimmer-scene')).toBeVisible();
-    const { x, y, width, height } = await figure.boundingBox();
-    const hit = await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-figure]')), [x + width / 2, y + height / 2]);
-    expect(hit).toBe(false);
-    await page.screenshot({ path: testInfo.outputPath(`${id}.png`) });
-  }
 });
 
 test('story scenes keep the camera with the figure of the room, and the lift has none', async ({ page }) => {

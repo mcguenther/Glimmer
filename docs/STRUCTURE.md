@@ -80,7 +80,7 @@ which scene, who joins as a guest, and where the camera goes; originals are in `
 | `/how-to-play/` | `/so-wird-gespielt/` | How to play |
 | `/missions/<slug>/` | `/missionen/<slug>/` | Mission page |
 | `/play/<slug>/` | `/spielen/<slug>/` | The game (noindex, not in the sitemap) |
-| `/linear/en/` | `/linear/de/` | Test builds only: the room-by-room game with the old story, for the tests of that engine |
+| `/linear/en/` | `/linear/de/` | Test builds only: the retired room-by-room game with the old story. No test uses it any more |
 
 `<slug>` is set per language in `mission.json` and defaults to the id. A page's route key is its English
 path with the id; `src/i18n/routes.js` maps keys to paths. Only the English home redirects German visitors
@@ -88,10 +88,13 @@ path with the id; `src/i18n/routes.js` maps keys to paths. Only the English home
 
 ## Two ways to play
 
-`play` in `mission.json` picks the game: `rooms` (default, `Game.vue`) or `adventure` (free travel). An adventure keeps
+`play` in `mission.json` picks the game: `rooms` (default, `Game.vue`, retired) or `adventure` (free travel). An adventure keeps
 its run under `glimmer:adventure:<mission-id>`; the old save under `glimmer:save:<mission-id>` stays untouched.
 Its saves carry `SAVE_REVISION` instead of a Git revision, so an update does not end a run. Raise it only
-when older runs can no longer be continued. The pages outside the game read progress through `src/engine/missionProgress.js`.
+when older runs can no longer be continued. The player's own saves lie next to it under `…:slots`
+(`src/engine/saveSlots.js`). A transferred save is a link to the game page with the whole run after `#save=`
+(`src/engine/saveCode.js`); QR code, link and file hold the same address, and no server is involved. The code refers to
+words by their position in `tools/playtest-p1/saveWords.json`: only ever add words at its end. The pages outside the game read progress through `src/engine/missionProgress.js`.
 
 Import pictures in the adventure with `?url`: without it Astro returns an object instead of an address.
 

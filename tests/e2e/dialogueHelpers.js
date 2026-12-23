@@ -22,6 +22,7 @@ export async function expectSpeaker(page, id) {
   const colour = await card(page).evaluate(el => el.style.getPropertyValue('--speaker'));
   expect(colour).toBe(cast[id].look.color);
   await expect(card(page).locator('.speaker-symbol')).toBeHidden();
+  await expect(card(page).getByRole('button')).toHaveCount(0);
   await expect(speakingFigure(page)).toHaveCount(1);
   await expect(speakingFigure(page)).toBeVisible();
   const own = Object.values(residents).map(scene => scene[id]);

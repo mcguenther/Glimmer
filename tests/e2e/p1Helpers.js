@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { MISSION } from './helpers.js';
-import { finishStory, reachLowerCorridor } from './arrivalRoute.js';
+import { finishStory, skipArrival } from './arrivalRoute.js';
 import { finishSearchRewards, fixture } from './playthroughRoute.js';
 
 /** Shared by the p1-*.spec.js files (the local playtest). */
@@ -99,11 +99,12 @@ export async function clickItem(page, id, touch = false, finishReward = true) {
   if (finishReward) await finishSearchRewards(page, touch);
 }
 
+/** Start a new run and go to the lower corridor, without playing the arrival. */
 export async function start(page, label) {
   if (await page.locator('.switches').isVisible()) await page.locator('.switches button').first().click();
   await page.getByRole('button', { name: label, exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: label, exact: true }).click();
-  await reachLowerCorridor(page, label === 'Neu starten' ? 'de' : 'en');
+  await skipArrival(page, label === 'Neu starten' ? 'de' : 'en');
   await expect(page.locator('.door')).toHaveCount(2);
   await expect(toolCase(page)).toHaveCSS('width', '96px');
   await expect(toolCase(page)).toHaveCSS('height', '104px');

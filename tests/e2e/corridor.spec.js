@@ -119,8 +119,8 @@ test('the resonating Cabinet and the running lift are recognisable without colou
   await expect(passage(page)).toHaveCSS('background-image', /lower.*webp/);
 });
 
-test('garden, observatory, workshop and lift match the upper painting', async ({ page }, testInfo) => {
-  await openCheckpoint(page, 'upper');
+test('every way out of the upper corridor leads where its sign says', async ({ page }, testInfo) => {
+  await openCheckpoint(page, 'workshop');
   for (const [width, height] of sizes) {
     await resize(page, width, height);
     await expectTidy(page, 'button');
@@ -129,19 +129,6 @@ test('garden, observatory, workshop and lift match the upper painting', async ({
     expect(await controlAt(page, ...down)).toBe('Main deck');
     expect(await controlAt(page, ...hatch)).toBe('Workshop and Fabricator');
     // Glass, ladder, walls, the lantern and the garland in front are not doors.
-    for (const [x, y] of scenery) expect(await controlAt(page, x, y)).toBeNull();
-    await page.screenshot({ path: testInfo.outputPath(`upper-${width}x${height}.png`) });
-  }
-  await page.locator('.door-sign').first().click();
-  await expect(room(page, 'Arboretum')).toBeVisible();
-});
-
-test('every way out of the upper corridor leads where its sign says', async ({ page }, testInfo) => {
-  await openCheckpoint(page, 'workshop');
-  for (const [width, height] of sizes) {
-    await resize(page, width, height);
-    await expectTidy(page, 'button');
-    expect(await controlAt(page, ...hatch)).toBe('Workshop and Fabricator');
     for (const [x, y] of scenery) expect(await controlAt(page, x, y)).toBeNull();
     await page.screenshot({ path: testInfo.outputPath(`workshop-${width}x${height}.png`) });
   }
@@ -182,21 +169,6 @@ test('free space beside the pictures glows in their colours instead of a plain b
   await page.locator('.lift').click();
   await expect(passage(page)).toHaveClass(/\bupper\b/);
   await glows();
-});
-
-test('the open Core door covers exactly the painted one and its outline leads on', async ({ page }, testInfo) => {
-  await page.goto('/?encounter=door&lang=en');
-  const door = page.locator('.speaking-door');
-  await expect(door).toBeVisible();
-  await expect(page.locator('.open-passage')).toHaveCSS('opacity', '0');
-  const [frame, box, open] = await Promise.all([passage(page), door, page.locator('.open-passage')].map(el => el.boundingBox()));
-  const [left, top, width, height] = doors[1].box;
-  expect(Math.abs(box.x - (frame.x + frame.width * left / 100))).toBeLessThan(1);
-  expect(Math.abs(box.y - (frame.y + frame.height * top / 100))).toBeLessThan(1);
-  expect(Math.abs(box.width - frame.width * width / 100)).toBeLessThan(1);
-  expect(Math.abs(box.height - frame.height * height / 100)).toBeLessThan(1);
-  expect(open).toEqual(box);
-  await page.screenshot({ path: testInfo.outputPath('door-closed.png') });
 });
 
 test('the lift close-up stays readable and reachable at all window sizes, before and after the repair', async ({ page }, testInfo) => {

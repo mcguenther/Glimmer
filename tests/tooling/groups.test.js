@@ -4,18 +4,19 @@ import { FULL_ONLY, TOOL_TESTS, affectedSpecs, specs } from '../groups.js';
 
 // A wrong rule would skip browser tests without anyone noticing.
 const all = [
-  { name: 'menu.spec.js', group: 'game' },
+  { name: 'site.spec.js', group: 'game' },
   { name: 'p1-case.spec.js', group: 'preview' },
   { name: 'playthrough.spec.js', group: 'preview' },
   { name: 'scene-figures.spec.js', group: 'preview' },
   { name: 'script-reader.spec.js', group: 'reader' },
 ];
-const game = 'menu.spec.js', preview = 'p1-case.spec.js', walk = 'playthrough.spec.js', reader = 'script-reader.spec.js';
+const game = 'site.spec.js', preview = 'p1-case.spec.js', walk = 'playthrough.spec.js', reader = 'script-reader.spec.js';
 const slow = 'scene-figures.spec.js';
 
 test.each([
-  [[], [game]],
-  [['docs/DESIGN.md', 'tests/engine/save.test.js', 'tools/images/export.py'], [game]],
+  [[], []],
+  [['README.md', 'docs/DESIGN.md', 'tests/engine/save.test.js', 'tools/images/export.py'], []],
+  [['docs/DESIGN.md', 'src/game/Game.vue'], [game, preview]],
   [['docs/stillgrund-script/act-i.de.json'], [game, reader]],
   [['tools/script-reader/reader.js'], [game, reader]],
   [['tools/playtest-p1/Playtest.vue'], [game, preview, reader]],
