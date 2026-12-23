@@ -120,7 +120,7 @@ Option B composites only the changed region onto the original scene. The pipelin
 This is built in the preview, except for the artwork ([`stillgrund.expansion.cabinet-resonance`](stillgrund-script/act-i.de.json)).
 
 - **Trigger.** The sound is calibrated, whether solved or assisted, **and** the first Cabinet search is complete. The second condition always holds on the drafted route because Register lends the tuning fork only after that search. State it anyway to protect rewards.
-- **Appearance.** The five targets are patched out of the picture until the change, so they really turn up. The temporary marker is Register's index cards on the floor until the search is done. The dialogue says that the rear compartments have sprung open; the artwork (#44) has to show it.
+- **Appearance.** The five targets are patched out of the picture until the change, so they really turn up. Until the search is done, a painted layer shows open drawers, a sprung secret door in the niche and Register's index cards on the floor ([#44](https://github.com/mcguenther/Glimmer/issues/44), [note](../assets-src/stillgrund/cabinet-resonance.md)). It replaced the drawn cards of #42.
 - **Targets.** `monocle`, `music-box-key`, `starflower`, `pocket-orrery` and `ship-in-bottle`. `chess-knight` belongs to the first catalogue. With art, some targets may be replaced by new ones in the drawers.
 - **Start.** Like the first search: talk to Register or open the inventory list.
 - **Reuse.** Any preview room can have `laterSearches: [{ id, after, items }]` in [fixture.json](../tools/playtest-p1/fixture.json), with `after` as `{ puzzle: true }`, `{ room, interaction }` or `{ room, item }`. Its gate has to open while the player is elsewhere. The rules are in [roomVisit.js](../src/engine/roomVisit.js); story beats refer to a search with `opened`, `unfinished` and `finished`.
@@ -232,10 +232,10 @@ GitHub holds the current scope, dependencies and acceptance criteria.
 | Room | `cabinet` | Implemented |
 | Trigger | `stillgrund.core`, event `sound-ready` | Implemented through the tuning result |
 | Second search | `stillgrund.cabinet.resonance` | Implemented in the preview. Replaces `stillgrund.cabinet.echo`. |
-| Painted room change | `stillgrund.expansion.cabinet-resonance` | Planned (#44) |
+| Painted room change | `stillgrund.expansion.cabinet-resonance` | Painted in the preview (#44) |
 | Longer Cabinet catalogue | `stillgrund.expansion.cabinet-catalogue` | Planned. Competes for the same spare targets. |
 | Larger Core search | `stillgrund.expansion.core-search` | Planned |
-| Picture layer | None yet | Planned. Show "no asset" until #44 delivers one. |
+| Picture layer | `tools/playtest-p1/cabinet/resonance.webp` | Painted in #44, preview only |
 
 A concept stays **planned** until its search exists in the game data. It becomes **implemented** then, and **verified** only when a recorded legal run has passed through it. The Workbench should derive the last two from game data and traces, not from a hand-set label.
 
