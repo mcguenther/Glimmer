@@ -6,22 +6,25 @@ Reference existing Glimmer artwork, not a new game style. The paint pipeline alr
 
 Also follow [DESIGN.md](DESIGN.md), [LEARNINGS.md](LEARNINGS.md), and [tools/AGENTS.md](../tools/AGENTS.md). Vary perspective, palette and lighting per room; use striking motifs only once. The existing five [mission rooms](../public/missions/small-misunderstanding/rooms/) are the visual benchmark. Proposed elaboration for the arrival scene, to check against actual images: cosy retro-futuristic interior, practical mechanical fittings, brass/copper and deep muted cool metals, wood or fabric sparingly if consistent with the ship, soft warm pools of light, painterly volume and atmosphere rather than strong ink outlines, flat vector shapes or photorealistic CGI. Objects should blend into their physical surroundings, cast plausible shadows and remain legible without obvious decorative outlines. Keep a clear route to the exit and unambiguous interaction targets. Leave the existing companion and UI as separately rendered components.
 
-## Codex trial (issue #43)
+## Painting with Codex
 
-Until the trial is judged, paint-in with Gemini ([paint_room.py](../tools/images/paint_room.py)) stays the only method for released artwork. Codex is an experiment limited to [#43](https://github.com/mcguenther/Glimmer/issues/43):
+On 2026-12-23 the owner made Codex a regular image method, after the trial in [#43](https://github.com/mcguenther/Glimmer/issues/43). Paint-in with Gemini ([paint_room.py](../tools/images/paint_room.py)) stays available; for whole hidden-object rooms it is still the proven way. Rules for Codex:
+
+- Only in a local session, using only the Codex allowance included in the ChatGPT plan.
+- Agree with the owner on a number of pictures before starting. Ask before using an API key, buying credits or exceeding that number.
+- The owner approves each picture. Codex delivers about 1672×941, the released rooms are 2752×1536. Whether that is enough for a release, or a local AI model enlarges the pictures, is decided in [#86](https://github.com/mcguenther/Glimmer/issues/86).
+
+How the corridors were made, step by step: [codex.md](../tools/images/codex.md).
+
+What was made during the trial:
 
 - The lower corridor comes first: at most three drafts plus one test edit, later extended by the owner ([note](../assets-src/stillgrund/lower-corridor.md)).
 - On 2026-12-22 the owner extended the trial to the upper corridor, with at most five pictures. Three were used ([note](../assets-src/stillgrund/upper-corridor.md)).
-- Only in a local session, using only the Codex allowance included in the ChatGPT plan.
-- Ask the owner before using an API key, buying credits or exceeding the limit.
 - On 2026-12-22 the owner also approved three pictures for the light of the Observation Deck. All three were used ([note](../assets-src/stillgrund/observation-deck.md)).
-- The chosen picture may go into the adventure preview. Whether it is good enough for a release is a separate owner decision.
 - The owner approved four more pictures for speaking figures in the adventure preview: Register, Ranke, Pip and the ship's
   horn. All four are used ([figures.md](../assets-src/stillgrund/figures/figures.md)).
 - On 2026-12-23 the owner approved five pictures for the devices of the adventure preview: the covered song console, the
   transmitter and the parts put into them. Four were used ([note](../assets-src/stillgrund/devices/devices.md)).
-
-The owner decides after the trial whether Codex becomes a regular method. How the corridors were made, step by step: [codex.md](../tools/images/codex.md).
 
 Use the actual original room scenes as visual evidence when preparing a prompt, and inspect the existing art alongside each draft with the owner. Prior generation experiments found style-reference images in the old model could pull results toward ink outlines; use the established style prompt and only test image references if the chosen method warrants it. This document does not assert that a direct visual comparison has already been completed.
 

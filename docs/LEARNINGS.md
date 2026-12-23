@@ -17,9 +17,9 @@ all in ONE edit. The diff gives the masks, the edited image is the clean backgro
 - Scrub duplicates of an item (`--scrub`). Ignore regions where a non-item was removed.
 - Reject runs with marker circles or round frames and repaint.
 
-Codex (ChatGPT image generation) is being tried in
-[issue #43](https://github.com/mcguenther/Glimmer/issues/43); nothing is decided. The working recipe and what is
-known about hidden-object rooms: [codex.md](../tools/images/codex.md).
+Codex (ChatGPT image generation) is the second regular method since 2026-12-23, so far used for backgrounds, states,
+figures and devices. The working recipe and what is known about hidden-object rooms:
+[codex.md](../tools/images/codex.md). Its pictures are smaller; enlarging them locally is [#86](https://github.com/mcguenther/Glimmer/issues/86).
 
 ## Masks and export
 

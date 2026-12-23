@@ -1,6 +1,6 @@
 # Observation Deck: light made with Codex
 
-2026-12-22, part of the [Codex trial](../../docs/STILLGRUND-ART-DIRECTION.md#codex-trial-issue-43). The dark corner was a
+2026-12-22, part of the [Codex trial](../../docs/STILLGRUND-ART-DIRECTION.md#painting-with-codex). The dark corner was a
 blurred dark box. Now the far half of the deck is dark with the rear lamp off, until the lantern bloom stands on the
 table and lights it. Only the adventure preview uses this ([DeckLight.vue](../../tools/playtest-p1/DeckLight.vue)). The
 released mission keeps its scene. Whether the pictures are good enough for a release is a separate owner decision.

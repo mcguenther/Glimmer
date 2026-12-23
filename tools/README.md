@@ -11,7 +11,7 @@ Requirements: Python 3, `requests`, `Pillow`, `numpy`, `scipy`, `ffmpeg`.
 | `images/cutout.py` | **After every export:** cut each object cleanly out of its room for the flight and the list icon; local models, no cost (see below) |
 | `images/or_image.py` | Generate or edit an image (OpenRouter, `google/gemini-nano-banana-2.1`, 2K via `--size 2K`) |
 | `images/place_items.py` | Old single-item experiment. Do not use for new rooms: its vision QA is no longer allowed |
-| `images/codex_image.sh`, `images/codex_patch.py` | **Trial (#43):** paint a background and its states with Codex on the ChatGPT plan; recipe in [images/codex.md](images/codex.md) |
+| `images/codex_image.sh`, `images/codex_patch.py` | Paint a background and its states with Codex on the ChatGPT plan; recipe in [images/codex.md](images/codex.md) |
 | `images/measure.py` | Read pixel coordinates off a grid, or list where an edit changed a picture and whether it slipped |
 | `images/diff_mask.py` | Changed region between two images: heatmap, mask, sprite |
 | `text/lines.js` | Print all mission lines of one character: `npm run lines -- --speaker pip [--room cabinet] [--lang de]` |
