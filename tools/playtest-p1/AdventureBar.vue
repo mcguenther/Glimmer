@@ -6,7 +6,7 @@
   </PanelFrame>
   <PanelFrame v-else class="glimmer-bar" :listing="showList && !replay" :replay="replay || canOpenList" :title="view.roomName" :progress="progress" :hint="view.hintTargetText"
     :back="view.searching && view.room.exitBox ? ui.backRoom : view.searching || !view.room.exitBox ? ui.back : ''" @leave="leave" @ask="view.closeBubble()"
-    :pip="canHint ? (view.charge < 1 ? 'wait' : 'search') : 'tips'" @hint="view.askHint()" @companion="playtest.remarkIn(view, playtest.pipReaction())">
+    :pip="canHint ? (view.charge < 1 ? 'wait' : 'search') : 'tips'" :charge="canHint ? view.charge : null" @hint="view.askHint()" @companion="playtest.remarkIn(view, playtest.pipReaction())">
     <button v-if="canOpenList" type="button" class="memory-replay" @click="view.beginSearch()">
       <ClipboardList aria-hidden="true" />{{ playtest.deckUi.openList }}</button>
     <button v-else-if="canReplayMemory" type="button" class="memory-replay"

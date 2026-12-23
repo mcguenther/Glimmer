@@ -5,7 +5,10 @@
       "id": "ZujkRCg6Guf4Gp4mWA7T",
       "filter": "highpass=f=90,aecho=0.8:0.6:23|37:0.25|0.18,aecho=0.8:0.5:90|160|260:0.18|0.12|0.07"
     },
-    "pip": { "id": "D7DbRPhxCvyBXQLXiRNs", "filter": null }
+    "pip": { "id": "D7DbRPhxCvyBXQLXiRNs", "filter": null },
+    "register": { "id": "dkoKONFBLg2J8DBba8eu", "filter": null },
+    "ranke": { "id": "SR9ZhTy3wPzZWJi6CrOB", "filter": null },
+    "flick": { "id": "qLo4JXXDxvtPUpyK620M", "filter": null }
   },
   "speakers": {
     "small-voice": { "voice": "ship", "prefix": "[softly]" }

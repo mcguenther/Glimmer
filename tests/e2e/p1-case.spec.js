@@ -112,11 +112,13 @@ test('case and bar stay compact and centered at any size', async ({ page }) => {
     await page.setViewportSize({ width, height });
     await enter(page, 'Cabinet of Curiosities');
     const bar = page.locator('.glimmer-bar');
-    expect((await bar.boundingBox()).height).toBeLessThanOrEqual(124);
+    const box = await bar.boundingBox();
+    if (box.height > box.width) expect(box.width).toBeLessThanOrEqual(300);
+    else expect(box.height).toBeLessThanOrEqual(124);
     for (const control of await bar.locator('.guide, .finds, .leave-area, .tool-case').all()) {
       expect(await control.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
     }
-    await expect(toolCase(page)).toHaveCSS('width', '96px');
+    if (box.height <= box.width) await expect(toolCase(page)).toHaveCSS('width', '96px');
     await expect(toolCase(page)).toHaveCSS('height', '104px');
     const gaps = await toolCase(page).evaluate((button) => {
       const bounds = button.getBoundingClientRect();

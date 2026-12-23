@@ -1,4 +1,4 @@
-// node tests/check.js            unit tests, build and the browser tests affected since origin/dev
+// node tests/check.js            unit tests, build and the browser tests affected since origin/main
 // node tests/check.js game       unit tests of the published game (release)
 // node tests/check.js game-e2e   browser tests of the published game (release, after a build)
 // --list                         print the affected browser tests without running anything
@@ -8,10 +8,10 @@ import { TOOL_TESTS, affectedSpecs, specs } from './groups.js';
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).split('\0').filter(Boolean);
 
-/** Committed, uncommitted and untracked changes of this branch, or null if origin/dev is unknown. */
+/** Committed, uncommitted and untracked changes of this branch, or null if origin/main is unknown. */
 function changedFiles() {
   try {
-    const base = execFileSync('git', ['merge-base', 'HEAD', 'origin/dev'], { encoding: 'utf8' }).trim();
+    const base = execFileSync('git', ['merge-base', 'HEAD', 'origin/main'], { encoding: 'utf8' }).trim();
     return [...git('diff', '--name-only', '--no-renames', '-z', base), ...git('ls-files', '--others', '--exclude-standard', '-z')];
   } catch {
     return null;
@@ -39,7 +39,7 @@ if (mode === 'game') {
 } else if (mode === 'affected') {
   const changed = changedFiles();
   const names = changed ? affectedSpecs(changed) : specs().map(spec => spec.name);
-  if (!changed) console.log('origin/dev is unknown, so every browser test runs.');
+  if (!changed) console.log('origin/main is unknown, so every browser test runs.');
   console.log(names.length ? `Browser tests (${names.length} of ${specs().length} files): ${names.join(', ')}` : 'These changes need no browser tests.');
   if (!process.argv.includes('--list')) {
     run('npm test');

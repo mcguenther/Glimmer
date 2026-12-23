@@ -19,7 +19,7 @@
 
       <!-- The outlines show neither a hand nor a glow, so the pointer does not give away what belongs to the search. -->
       <button v-for="tool in remaining" :key="tool.id" type="button" class="arrival-tool"
-        :class="{ hinted: hinted === tool.id }" :style="places[tool.id].style" :data-tool="tool.id"
+        :class="{ hinted: hint?.level === 2 && hint.id === tool.id }" :style="places[tool.id].style" :data-tool="tool.id"
         :aria-label="playtest.text.items[tool.id]" :disabled="phase !== 'search'" :inert="playtest.conversing || null"
         @click="collect(tool.id)">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -33,6 +33,8 @@
         <span v-else class="hatch-note"><LockKeyhole aria-hidden="true" /><span v-for="part in ui.lockedHatch.split(' · ')" :key="part">{{ part }}</span></span>
       </button>
 
+      <div v-if="hint" :key="hint.id + hint.level" class="glimmer-hint pointer-events-none absolute rounded-full" :class="'l' + hint.level" :style="hintStyle"></div>
+
       <slot />
     </div>
   </section>
@@ -43,6 +45,7 @@ import { LockKeyhole } from 'lucide-vue-next';
 import AmbientLight from '../../src/game/ui/AmbientLight.vue';
 import { flyToSlot } from '../../src/game/flyToSlot.js';
 import DoorShape from './DoorShape.vue';
+import { hintCircle } from '../../src/engine/hints.js';
 import { corridor, vestibule } from './arrival.js';
 import { hatch, parts, tools } from './arrival/places.js';
 import cell from './arrival/cell.webp?url';
@@ -58,7 +61,9 @@ export default {
   components: { AmbientLight, DoorShape, LockKeyhole },
   inject: ['game', 'playtest'],
   props: {
-    phase: String, found: Array, hinted: String,
+    phase: String, found: Array,
+    /** Pip's hint: `{ id, level }`, one step more precise each time (`src/engine/hints.js`). */
+    hint: Object,
     /** Pip opens his toolbox once all his things are together, and closes it when the cell is out. */
     toolboxOpen: Boolean,
     /** The recovered cell lies in the toolbox until it goes into the case. */
@@ -72,6 +77,14 @@ export default {
   computed: {
     ui() { return this.playtest.arrivalUi; },
     unlocked() { return this.playtest.registered; },
+    hintStyle() {
+      const [left, top, width, height] = percent(tools[this.hint.id].style);
+      const size = { w: 1600, h: 900 };
+      const box = [left * 16, top * 9, (left + width) * 16, (top + height) * 9];
+      const { x, y, r } = hintCircle(box, size, this.hint.level);
+      const high = r * size.w / size.h;
+      return { left: `${(x - r) * 100}%`, top: `${(y - high) * 100}%`, width: `${r * 200}%`, height: `${high * 200}%` };
+    },
     remaining() { return this.playtest.session.arrival.tools.filter(tool => !this.found.includes(tool.id)); },
   },
   created() { this.flyers = new Set(); },

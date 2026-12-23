@@ -47,6 +47,15 @@ figures and devices. The working recipe and what is known about hidden-object ro
 - Starter plan: at most 3 concurrent requests (else HTTP 429).
 - Voice design: "intimate, unhurried, raspy" gave slow narration (71–77 words/min); "clear, crisp, brisk,
   not breathy" gave 117–140. Check words/min before presenting drafts. Asking for a female alto gave male voices.
+- Register: design voice "HOG Stillgrund Register" `dkoKONFBLg2J8DBba8eu`, "cheerful, slightly fussy elderly museum
+  curator, light dry tenor, sprightly, hospitable". Chosen by the owner, 2026-12-23.
+- Flick: design voice "HOG Stillgrund Flick" `qLo4JXXDxvtPUpyK620M`, "young flamboyant hat maker, bright clear tenor,
+  quick, melodic, no rasp" (Pip has the rasp). Chosen by the owner, 2026-12-23.
+- Ranke: design voice "HOG Stillgrund Ranke" `SR9ZhTy3wPzZWJi6CrOB`, "quirky comic flower creature, female cartoon
+  voice, light, sweet, slightly nasal, intonation hops up and down". Chosen by the owner, 2026-12-23, who had turned down
+  a calm gardener ("mature woman around fifty, warm low alto").
+- A first Register described as "meticulous, deadpan, precise" came out slow and faintly menacing. Say what makes a
+  dry character likeable ("hospitable, delighted by details"), and rule out "stern" and "deep".
 
 ## Music
 

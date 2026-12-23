@@ -12,7 +12,7 @@
 Needs [Node.js](https://nodejs.org/) 22.23.4 or newer.
 
 ```bash
-git clone https://github.com/mcguenther/Glimmer.git
+git clone https://github.com/wi-wissen/Glimmer.git
 cd Glimmer
 npm ci
 npm run dev
@@ -43,12 +43,9 @@ Set up once:
 2. Only if the deploy job is rejected by protection rules: **Settings → Environments → github-pages →
    Deployment branches and tags**, then allow `main`.
 
-After that, every push to `main` is tested and published to <https://mcguenther.github.io/Glimmer/>.
-To publish again by hand: **Actions → Pages → Run workflow → `main`**. GitHub preselects `dev` there;
-a run on any branch but `main` is skipped.
-
-Work lands on `dev`, so a release means merging `dev` into `main`. For an own domain, enter it under
-**Settings → Pages → Custom domain** and publish again; the build picks up the address by itself.
+After that, every push to `main` is tested and published to <https://playglimmer.de/>.
+To publish again by hand: **Actions → Pages → Run workflow → `main`**. A run on any other branch is skipped.
+The domain is set under **Settings → Pages → Custom domain**; the build picks up the address by itself.
 
 ## 🛠 Development
 
