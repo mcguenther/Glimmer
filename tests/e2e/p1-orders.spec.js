@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 import { clickItem, clickSpot, core, coreTargets, leave, enter, patch, start, startSearch } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });

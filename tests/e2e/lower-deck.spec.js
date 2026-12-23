@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 import { finishStory } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
 import { askForFork, borrowLodestone, learnAboutFork, clickItem, coreTargets, enter, leave, repairLift, selectFork, spoken, start, story, takeItem, clickSpot, consoleBox, startSearch } from './p1Helpers.js';

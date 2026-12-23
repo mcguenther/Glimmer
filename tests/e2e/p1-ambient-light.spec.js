@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './previewTest.js';
 import { start, enter } from './p1Helpers.js';
 import { colour } from './pixels.js';
 

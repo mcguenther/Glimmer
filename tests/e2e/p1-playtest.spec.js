@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 import { MISSION } from './helpers.js';
 import { finishStory } from './arrivalRoute.js';
 import { askForFork, cabinet, cabinetFinds, coreTargets, openList, repairLift, spoken, story, consoleBox, light, patch, resonance, forkButton, toolCase, carryOutside, selectFork, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';

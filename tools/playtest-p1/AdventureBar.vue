@@ -210,10 +210,11 @@ export default {
       this.view.hint = null;
       this.view.selectedItem = null;
       this.view.showToast('', 0);
-      this.playtest.travel(() => {
-        if (this.view.ready) this.view.store.leave();
-        else this.view.store.turnBack();
-      });
+      const { ready, searching, room } = this.view;
+      const go = () => (ready ? this.view.store.leave() : this.view.store.turnBack());
+      // Out of a search inside a room the place stays the same, so nothing changes over.
+      if (ready && searching && room.exitBox) go();
+      else this.playtest.travel(go);
     },
   },
 };

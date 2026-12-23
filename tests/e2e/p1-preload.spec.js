@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 
 // Owner requirement: the preview loads neighbouring places ahead, but only once the current one is there.
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1180, height: 820 }, reducedMotion: 'reduce' });

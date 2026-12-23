@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 import { readDialogueJson } from '../../tools/playtest-p1/readDialogueJson.js';
 import { planPassages, readerUrl } from '../../tools/playtest-p1/passages.js';
 import { passageVersion } from '../../tools/playtest-p1/passageVersion.js';

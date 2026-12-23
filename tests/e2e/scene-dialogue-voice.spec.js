@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 import { readingTimeMs } from '../../src/engine/subtitles.js';
 import { dialogues, overlay, replies, speech, card, goto, reload, tick } from './dialogueHelpers.js';
 
