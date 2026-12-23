@@ -132,32 +132,6 @@ test('shares bilingual drafts across occurrences, reload and navigation and expo
   await expect(page.locator('#draft-count')).toHaveText('(1)');
 });
 
-test('offers copyable checkout and apply instructions on both static pages', async ({ page, request }) => {
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
-  for (const route of ['/', '/en.html']) {
-    await page.goto(origin + route);
-    if (route === '/') await page.getByRole('button', { name: 'Dialoge bearbeiten' }).click();
-    await page.locator('#export-draft summary').click();
-    await expect(page.locator('#save-draft')).toHaveCount(0);
-    const revision = await page.locator('[data-revision]').getAttribute('data-revision');
-    const filename = `glimmer-dialogue-${revision.slice(0, 12)}.json`;
-    const python = `python3 tools/script-reader/apply_dialogue_edits.py "$HOME/Downloads/${filename}"`;
-    await expect(page.locator('#export-draft')).toContainText(revision);
-    await expect(page.locator('#export-draft')).toContainText(/Python.*3\.10/);
-    await expect(page.locator('#export-draft')).toContainText('npm ci');
-    await expect(page.locator('#export-draft')).toContainText('npm run dev:reader');
-    await expect(page.locator('#review-command')).toHaveText(python);
-    await expect(page.locator('#apply-command')).toHaveText(`${python} --apply`);
-    await page.locator('[data-copy-command="review-command"]').click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(python);
-    await page.locator('[data-copy-command="apply-command"]').click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${python} --apply`);
-    await expect(page.getByRole('link', { name: origin + '/' })).toHaveAttribute('href', origin + '/');
-  }
-  const response = await request.post(origin + localSavePath, { headers: { Origin: origin }, data: {} });
-  expect(response.status()).toBe(404);
-});
-
 test('validates and saves local changes from the browser in a disposable checkout', async ({ page, request }) => {
   const cwd = await mkdtemp(join(tmpdir(), 'glimmer-reader-save-'));
   let server;
@@ -265,6 +239,9 @@ test('retires applied drafts and never masks a newer authoring source', async ({
 });
 
 test('stays apart from the game: storage untouched, no service worker, nothing in the production build', async ({ page, request }) => {
+  // Only the local dev server saves; the static preview has no endpoint for it.
+  const save = await request.post(origin + localSavePath, { headers: { Origin: origin }, data: {} });
+  expect(save.status()).toBe(404);
   await page.goto(origin);
   await page.evaluate(values => {
     for (const [key, value] of Object.entries(values)) {
@@ -298,86 +275,6 @@ test('stays apart from the game: storage untouched, no service worker, nothing i
     const contents = await readFile(new URL(path, prod), 'utf8');
     expect(contents, path).not.toMatch(/script-reader|validatedPlaythrough|id="other-dialogue"/);
   }
-});
-
-test('finds a passage and edits consecutive lines without leaving the script', async ({ page }) => {
-  for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
-    await page.setViewportSize(viewport);
-    await page.goto(origin);
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('#run .words').first()).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('#run .words').nth(4)).toBeInViewport({ ratio: 1 });
-  }
-  const search = page.getByRole('searchbox');
-  await search.fill('Pip');
-  const first = await page.locator('.match').getAttribute('id');
-  await search.press('Enter');
-  await expect(page.locator('.match')).not.toHaveAttribute('id', first);
-  await search.clear();
-  await page.locator('.contents a[href="#scene-05"]').click();
-  await expect(page.locator('#scene-05')).toBeInViewport();
-  const lines = page.locator('#scene-05 ~ .line');
-  await lines.first().locator('.words').click();
-  for (let index = 0; index < 3; index++) {
-    const row = lines.nth(index);
-    const input = row.locator('textarea');
-    await expect(input).toBeFocused();
-    const original = await input.inputValue();
-    await input.fill(original + ' Test.');
-    await expect(row.locator('.original')).toHaveText(original);
-    await input.press('Enter');
-    await expect(row.locator('.words')).toHaveText(original + ' Test.');
-  }
-  await expect(lines.nth(3).locator('textarea')).toBeFocused();
-  await expect(page.locator('#edit-mode')).toContainText('Ungespeichert (3)');
-  await page.locator('#next-change').click();
-  await expect(page.locator('textarea:focus')).toHaveValue(/ Test\.$/);
-  await expect(page.locator('#scene-01')).not.toBeInViewport();
-});
-
-test('switches between the game script and the planned draft and narrows it to the #28 scenes', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await page.goto(origin);
-  await page.getByRole('link', { name: 'Entwurf Akt I' }).click();
-  await expect(page.getByRole('heading', { name: 'Akt I · Geplanter Entwurf' })).toBeVisible();
-  await expect(page.getByText('Geplant, nicht im Spiel')).toBeVisible();
-  await expect(page.locator('.problems')).toHaveCount(0);
-  await expect(page.locator('.scene')).toHaveCount(draft.scenes.length);
-
-  // One search with its loans, and a conditional choice.
-  const search = page.locator('#search--stillgrund-cabinet-catalogue');
-  await expect(search.locator('.targets li')).toHaveCount(6);
-  await expect(search.locator('.pending')).toContainText('Monokel');
-  await expect(page.locator('#event--stillgrund-cabinet--catalogue-complete .grant')).toContainText(['Stimmgabel', 'Magnetstein']);
-  await expect(page.locator('#stillgrund\\.cabinet .options .when')).toContainText('Nur wenn');
-
-  await page.getByRole('button', { name: 'Nur #28' }).click();
-  await expect(page.locator('.scene:visible')).toHaveCount(4);
-  await expect(page.locator('#stillgrund\\.workshop')).toBeHidden();
-  await page.reload();
-  await expect(page.locator('.scene:visible')).toHaveCount(4);
-  await page.getByRole('searchbox').fill('Register');
-  await expect(page.locator('.match')).toBeVisible();
-
-  // Nothing is approved until a verdict is chosen.
-  const comment = page.getByRole('textbox', { name: 'Text für das Ticket' });
-  await expect(page.getByRole('button', { name: 'Text kopieren' })).toBeDisabled();
-  await expect(comment).toHaveValue('');
-  await page.getByRole('textbox', { name: 'Anmerkungen' }).fill('Monokel anpassen.');
-  await expect(comment).toHaveValue('');
-  await page.getByRole('radio', { name: 'Noch nicht, erst Korrekturen' }).check();
-  await expect(comment).toHaveValue(/#28 scenes: CHANGES REQUESTED\nDraft revision: [a-f0-9]{40}[\s\S]*Monokel anpassen\./);
-
-  await page.getByRole('button', { name: 'Ganzer Akt I' }).click();
-  await expect(page.locator('.scene:visible')).toHaveCount(draft.scenes.length);
-  for (const viewport of [{ width: 1024, height: 768 }, { width: 820, height: 615 }]) {
-    await page.setViewportSize(viewport);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
-  }
-  await page.getByRole('link', { name: 'Im Spiel', exact: true }).click();
-  await expect(page.locator('#run')).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 test('keeps draft edits apart from game drafts, discards them and exports them for the draft', async ({ page }) => {

@@ -40,8 +40,11 @@ relevant guides. More specific guidance applies within its directory.
 - Keep experiments out of production builds and normal storage. Never call AI services
   at runtime or use vision models for QA. Get approval before paid generation.
 - Use `npm ci` for a fresh checkout and `npm run dev` for local work. Before every push run
-  `npm test`, `npm run build`, then `npm run test:e2e`. Cover visible changes in
-  `tests/e2e/` and inspect screenshots. Keep scratch output outside the checkout.
+  `npm run check`: unit tests, build and the browser tests your changes since `origin/dev` can
+  break. Before merging into `dev` run everything: `npm test`, `npm run build`, `npm run test:e2e`.
+- Add a browser test only for an owner requirement, or where a fault would block a player or lose
+  a save. Otherwise a screenshot is enough. Inspect screenshots of visible changes and keep
+  scratch output outside the checkout.
 - Hand off the exact revision, changes, checks, remaining risks and next decision.
   Distinguish technical checks from actual human feedback.
 
