@@ -1,6 +1,7 @@
 import { checkDialogue, freezeDialogue } from '../../src/engine/dialogue.js';
 import { lineFile } from '../../src/engine/missionText.js';
 import { cell, corridor, vestibule } from './arrival.js';
+import { residents } from './figures/stage.js';
 import { pointer } from './readDialogueJson.js';
 
 const langs = ['en', 'de'];
@@ -11,6 +12,7 @@ const fixtureAt = (...parts) => 'tools/playtest-p1/fixture.json#' + pointer(part
 const guidanceAt = (...parts) => 'tools/playtest-p1/guidance.json#' + pointer(parts);
 const exampleAt = (...parts) => 'tools/playtest-p1/dialogues.json#' + pointer(parts);
 const arrivalAt = (...parts) => 'tools/playtest-p1/arrival.json#' + pointer(parts);
+const reactionAt = (...parts) => 'tools/playtest-p1/reactions.json#' + pointer(parts);
 const bar = 'tools/playtest-p1/AdventureBar.vue#';
 const roomView = 'src/game/screens/Room.vue#';
 const toolCase = 'tools/playtest-p1/ToolCase.vue#';
@@ -21,14 +23,14 @@ const params = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, ke
 const keys = (read) => new Set(langs.flatMap(lang => Object.keys(read(lang) ?? {})));
 
 /** Walk effective content and playback bindings without simulating player actions. */
-export function createDialogueCatalogue({ definition, mission, roomIds, texts, uiTexts, interactions, inventory, guidance, examples, arrival, voiceWords }) {
+export function createDialogueCatalogue({ definition, mission, roomIds, texts, uiTexts, interactions, inventory, guidance, examples, arrival, reactions, voiceWords }) {
   const issues = [];
   const recordedIds = new Set();
   const lines = Object.create(null);
   const handovers = Object.create(null);
   const pack = `public/missions/${mission.id}`;
   const refs = {
-    entry: {}, guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {},
+    entry: {}, guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, shown: {},
   };
 
   function add(id, speaker, text, source, recording = {}) {
@@ -154,7 +156,6 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     ['inspectHint', 'open-case-with-items', 'feedback'],
     ['pairResult', 'inspect-item-pair', 'activate'],
     ['assemblyResult', 'assemble-item-pair', 'activate'],
-    ['noMatch', 'failed-combination', 'activate'],
   ]) {
     refs.case[field] = draft(`adventure.case.${kebab(field)}`, [field], event, toolCase + method);
   }
@@ -261,6 +262,42 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     bind(id, 'arrival-reaction', arrivalAt('reactions', reaction), { key: reaction });
   }
   refs.inspect[cell] = bind('stillgrund.opening.pip-cell-inspect', 'inspect-case-item', toolCase + 'inspect', { item: cell });
+
+  for (const [id, { speaker, text }] of Object.entries(reactions.lines)) {
+    add(id, speaker, text, localized(lang => reactionAt('lines', id, 'text', lang)));
+  }
+  // A pair which leads somewhere has its own line; the others get a remark first and a varied one afterwards.
+  const useful = [definition.pair, definition.recipe.inputs].map(ids => [...ids].sort().join(':'));
+  refs.case.pairs = {};
+  for (const [key, id] of Object.entries(reactions.pairs)) {
+    const items = key.split(':');
+    const source = reactionAt('pairs', key);
+    if (items.length !== 2 || items[0] === items[1] || !items.every(item => inventory.includes(item))
+        || useful.includes([...items].sort().join(':')) || Object.hasOwn(refs.case.pairs, key)) {
+      issues.push(`${source}: expected two different inventory items which do nothing together, once per pair`);
+      continue;
+    }
+    bind(id, 'failed-combination', source, { items });
+    refs.case.pairs[key] = refs.case.pairs[[...items].reverse().join(':')] = id;
+  }
+  if (!reactions.retry.length) issues.push(`${reactionAt('retry')}: expected one or more lines`);
+  refs.case.retry = reactions.retry.map((id, index) => bind(id, 'repeated-combination', reactionAt('retry', index), { index }));
+  for (const [speaker, answers] of Object.entries(reactions.shown)) {
+    if (!answers.default) issues.push(`${reactionAt('shown', speaker)}: expected a default line`);
+    // Pip is at hand everywhere; everyone else reacts where they have a figure.
+    const rooms = Object.keys(residents).filter(scene => residents[scene][speaker]).map(scene => (scene === 'hall' ? corridor : scene));
+    refs.shown[speaker] = {};
+    for (const [item, answer] of Object.entries(answers)) {
+      const source = reactionAt('shown', speaker, item);
+      const ids = [answer].flat();
+      if (item !== 'default' && !inventory.includes(item)) issues.push(`${source}: unresolved item ${item}`);
+      if (lines[ids[0]]?.speaker !== speaker) issues.push(`${source}: expected a line of ${speaker}`);
+      const details = item === 'default' ? { speaker } : { speaker, item };
+      const event = item === 'default' ? 'show-other-item' : 'show-item';
+      for (const id of ids) for (const room of rooms.length ? rooms : [undefined]) bind(id, event, source, { ...details, room });
+      refs.shown[speaker][item] = ids;
+    }
+  }
 
   const { prompt, choices } = arrival.questions;
   const choiceIds = new Set(choices.map(choice => choice.id));

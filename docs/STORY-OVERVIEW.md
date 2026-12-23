@@ -39,7 +39,8 @@ plays them.
 
 Sources, newest first: [Act I revision](STILLGRUND-ACT-I-REVISION.md#3-revised-quest-beats) (wins for Act I),
 [German script](stillgrund-script/act-i.de.json), [story flow](STILLGRUND-STORY-FLOW.md#4-beat-by-beat-playable-story),
-[characters](STILLGRUND-CHARACTERS.md#knowledge-and-reveal-boundaries-at-a-glance).
+[characters](STILLGRUND-CHARACTERS.md#knowledge-and-reveal-boundaries-at-a-glance),
+[reactions to shown and combined items](ITEM-REACTIONS.md).
 Preview: [tools/playtest-p1](../tools/playtest-p1/fixture.json), `npm run dev:p1`.
 
 **Plot.** The ship wants to answer a musical signal from the planet Stillgrund. The visitor repairs its sound

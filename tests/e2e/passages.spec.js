@@ -42,9 +42,15 @@ async function followSteps(page, plan, lang = 'en') {
     'open-case': () => page.locator('.tool-case').click(),
     take: step => item(step.item).click(),
     async use() { await toScene(); await spot.click(); },
-    async show() { await toScene(); await page.locator('.pip-companion').click(); },
+    async show(step) {
+      await toScene();
+      const ship = await page.locator('.ship-talk').count() ? '.ship-talk' : '.show-target';
+      await page.locator({ pip: '.pip-companion', ship }[step.speaker] ?? '.show-target').click();
+    },
     examine: step => dialog.getByRole('button', { name: `${ui.inspect} · ${items[step.item]}`, exact: true }).click(),
-    async combine(step) { for (const id of step.items) await item(id).click(); },
+    async combine(step) {
+      for (let time = 0; time < (step.times ?? 1); time += 1) for (const id of step.items) await item(id).click();
+    },
     async find(step) {
       const room = Object.values(fixture.rooms).find(({ items, echoItem }) => [...items, echoItem].some(entry => entry?.id === step.item));
       await clickItem(page, room.id, step.item);
@@ -95,6 +101,7 @@ const every = process.env.GLIMMER_ALL_PASSAGES === '1';
 const samples = [
   'stillgrund.opening.ship-signal', refs.case.combineHint, fixture.rooms[goal.room].interactions[0].lineWithout,
   refs.room.memory, refs.entry.ascend, refs.hint.item, refs.mismatch['monocle:dark-corner'],
+  refs.case.retry[1], refs.shown.register.monocle[0], refs.shown.ship['tuning-fork'][0],
   'adventure.encounter.register-handover.loan',
 ].map(numberOf);
 const selected = every ? plans.flatMap((plan, index) => plan.steps ? [index + 1] : []) : samples;

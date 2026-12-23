@@ -178,7 +178,7 @@ export default {
       const inspection = pair.includes(this.selected) && pair.includes(entry.id);
       const assembled = this.playtest.session.store.combine(this.selected, entry.id);
       this.combinationSucceeded = inspection || assembled;
-      this.comment = assembled ? this.dialogue.case.assemblyResult : inspection ? this.dialogue.case.pairResult : this.dialogue.case.noMatch;
+      this.comment = assembled ? this.dialogue.case.assemblyResult : inspection ? this.dialogue.case.pairResult : this.playtest.mismatch(this.selected, entry.id);
       this.release();
       this.recordFeedback();
     },

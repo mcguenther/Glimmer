@@ -101,7 +101,7 @@
             </button>
             <div v-else-if="story" class="lift-locked"><LockKeyhole aria-hidden="true" />{{ arrivalUi.lockedLift }}</div>
             <div v-if="story && !upper && !conversing" class="ship-station">
-              <button type="button" class="ship-talk" @click="askShip"><span><MessageCircle aria-hidden="true" />{{ arrivalUi.talkShip }}</span></button>
+              <button type="button" class="ship-talk" @click="askShip"><span><MessageCircle aria-hidden="true" />{{ heldItem ? talkUi.showItem(heldItem.name) : arrivalUi.talkShip }}</span></button>
               <ul :aria-label="ui.objective" class="ship-objectives">
                 <li><span :class="{ complete: soundDone }" aria-hidden="true"></span>{{ arrivalUi.sound }}</li>
                 <li><span :class="{ complete: senderDone }" aria-hidden="true"></span>{{ arrivalUi.transmitter }}</li>
@@ -233,7 +233,9 @@ export default {
       session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: scannerCell }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
-      hintedTool: null, pipLine: null,
+      hintedTool: null, remarks: [],
+      // Pairs which got their own remark, and how often another failed attempt got a varied one.
+      mismatches: { tried: [], repeats: 0 },
       // Who has the word in the conversation on screen: `{ speaker, talking }`. The figures and the camera follow it.
       voice: null,
       // The same for a remark in a room, which the figures follow but not the camera.
@@ -280,7 +282,7 @@ export default {
     },
     registered() { return Boolean(this.arrival && !['intro', 'search', 'found', 'carry'].includes(this.arrival.phase)); },
     arrivalLine() { return fixture.arrival.sequences[this.arrival?.phase]?.[this.arrival.line] ?? null; },
-    hallLine() { return this.arrivalLine ?? this.pipLine; },
+    hallLine() { return this.arrivalLine ?? this.remarks[0] ?? null; },
     showTools() { return this.inVestibule && this.arrival.phase === 'search'; },
     soundDone() { return Boolean(this.session.store.state.save.puzzle?.result); },
     senderDone() { return Boolean(this.session.store.state.save.circuit?.result); },
@@ -328,6 +330,7 @@ export default {
         icon: this.session.icons[id] ?? this.asset('rooms/' + room + '/items/' + id + '/icon.webp'),
       }));
     },
+    heldItem() { return this.inventory.find(({ id }) => id === this.session.store.state.selected) ?? null; },
     location() { return this.session.store.state.save.location; },
     memoryFound() { return this.session.store.found(fixture.echo.room).includes(fixture.echo.item); },
     echoPending() { return Boolean(this.session.store.state.save.puzzle?.result) && !this.memoryFound; },
@@ -377,7 +380,7 @@ export default {
     asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
     releaseOnMiss(event) {
       const { store } = this.session;
-      if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion')) return;
+      if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion, .ship-talk, .show-target')) return;
       store.select(null);
       // A missed combination must not collect the item underneath the pointer.
       if (event.target.closest('.glimmer-scene') && !event.target.closest('button')) event.stopPropagation();
@@ -407,28 +410,55 @@ export default {
         if (this.session.store.arrival({ type: 'advance', phase, line }) && phase === 'intro' && this.showTools) {
           this.recordCue({ action: 'search', room: vestibule });
         }
-      } else this.pipLine = null;
+      } else this.remarks = this.remarks.slice(1);
+    },
+    /** What someone says about the item in the player's hand. It is kept and goes back to the case. */
+    show(speaker) {
+      const { store } = this.session;
+      const item = store.state.selected;
+      store.select(null);
+      this.recordCue({ action: 'show', room: this.storyRoom, item, speaker });
+      const answers = fixture.dialogue.refs.shown[speaker];
+      return answers[item] ?? answers.default;
+    },
+    /** Speak remarks one after the other in a room. */
+    remarkIn(view, [line, ...rest]) {
+      if (line) view.say(line, { onEnd: () => this.remarkIn(view, rest) });
+    },
+    /** Two items which do nothing together: their own remark first, then a different one for each further attempt. */
+    mismatch(first, second) {
+      const { pairs, retry } = fixture.dialogue.refs.case;
+      const line = pairs[`${first}:${second}`];
+      if (line && !this.mismatches.tried.includes(line)) {
+        this.mismatches.tried.push(line);
+        return line;
+      }
+      return retry[this.mismatches.repeats++ % retry.length];
     },
     pipReaction() {
       const { store } = this.session;
       const item = store.state.selected;
-      const { unpowered, registered, show, companion } = fixture.arrival.reactions;
+      const { unpowered, registered, companion } = fixture.arrival.reactions;
       if (!item) {
-        if (this.inVestibule && this.arrival.phase === 'carry') return fixture.arrival.sequences.found[0];
-        if (this.inVestibule && this.registered) return registered;
-        return companion;
+        if (this.inVestibule && this.arrival.phase === 'carry') return [fixture.arrival.sequences.found[0]];
+        if (this.inVestibule && this.registered) return [registered];
+        return [companion];
       }
       if (this.inVestibule && store.arrival({ type: 'install', item })) {
         this.recordCue({ action: 'use', room: vestibule, interaction: scanner, item });
-        return null;
+        return [];
       }
+      if (this.registered) return this.show('pip');
       store.select(null);
-      this.recordCue({ action: 'show', room: this.storyRoom, interaction: scanner, item });
-      return this.registered ? show : unpowered;
+      return [unpowered];
     },
-    talkToPip() { this.pipLine = this.pipReaction(); },
+    talkToPip() { this.remarks = this.pipReaction(); },
     askShip() {
       if (!this.story || this.upper || this.inVestibule || this.conversing) return;
+      if (this.heldItem) {
+        this.remarks = this.show('ship');
+        return;
+      }
       this.recordCue({ action: 'talk-ship', room: corridor });
       this.conversation = {
         id: 'arrival-questions', key: ++this.conversationKey,
@@ -509,7 +539,8 @@ export default {
       this.runId++;
       this.session.store = store;
       this.session.rooms = store.rooms;
-      this.pipLine = null;
+      this.remarks = [];
+      this.mismatches = { tried: [], repeats: 0 };
       this.hintedTool = null;
       this.conversations = {};
       this.conversation = null;
@@ -536,7 +567,7 @@ export default {
     resume() {
       this.session.store = this.saved.store;
       this.session.rooms = this.saved.store.rooms;
-      this.pipLine = null;
+      this.remarks = [];
       this.conversation = null;
       this.conversations = savedConversations(this.saved.conversations);
       this.playing = true;

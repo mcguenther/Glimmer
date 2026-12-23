@@ -85,7 +85,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await page.locator('.vestibule-return').click();
   await selectFork(page);
   await page.locator('.pip-companion').click();
-  const pip = page.locator('.scene-dialogue[data-line="stillgrund.opening.pip-show-item"]');
+  const pip = page.locator('.scene-dialogue[data-line="stillgrund.cabinet.pip-fork-shown"]');
   await expect(pip).toBeVisible();
   await pip.locator('.speech-bubble').click();
   await expect(page.locator('.case-count')).toHaveText('2');

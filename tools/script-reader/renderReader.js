@@ -114,6 +114,8 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
     const description = interpolate(local(template), {
       target: piece(spots, trigger.interaction),
       item: items[trigger.itemId ?? trigger.item],
+      items: trigger.items?.map(id => items[id]).join(' + '),
+      name: reader.cast[trigger.speaker]?.name[lang],
       giver: reader.cast[trigger.sourceSpeakerId]?.name[lang],
       stage: piece(stages, trigger.key ?? trigger.topic),
       level: helpLevels[trigger.level] && local(helpLevels[trigger.level]),
@@ -202,7 +204,7 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
       take: () => items[cue.item],
       combine: () => list.format(cue.items.map(item => items[item])),
     }[action]?.();
-    return `<p class="cue">${escape(interpolate(local(cues[action]), { target, item: items[cue.item] }))}</p>`;
+    return `<p class="cue">${escape(interpolate(local(cues[action]), { target, item: items[cue.item], name: reader.cast[cue.speaker]?.name[lang] }))}</p>`;
   }
 
   const run = [];

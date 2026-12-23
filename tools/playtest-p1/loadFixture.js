@@ -138,8 +138,9 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const inventory = [...items.values()].filter(item => item.inventory).map(item => item.id).concat(recipe.output);
   const guidance = readSource(fileURLToPath(new URL('./guidance.json', import.meta.url)));
   const examples = readSource(fileURLToPath(new URL('./dialogues.json', import.meta.url)));
+  const reactions = readSource(fileURLToPath(new URL('./reactions.json', import.meta.url)));
   const dialogue = createDialogueCatalogue({
-    definition, mission, roomIds, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples, arrival,
+    definition, mission, roomIds, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples, arrival, reactions,
     voiceWords(lang, lineId) {
       const base = source(`audio/voice/${lang}/${lineId}`);
       const timing = `${base}.words.json`;

@@ -191,25 +191,28 @@ function situations(fixture, trigger) {
       when: ({ save }) => pair.every(id => holds(save, id)), steps: () => [{ do: 'open-case' }, { do: 'combine', items: pair }],
     };
     case 'failed-combination': return {
+      when: state => settled(state) && trigger.items.every(id => holds(state.save, id)),
+      steps: () => [{ do: 'open-case' }, { do: 'combine', items: trigger.items }],
+    };
+    case 'repeated-combination': return {
       when: settled,
       steps({ save }) {
-        const ids = save.inventory.map(entry => entry.id);
-        const together = (set, first, second) => set.includes(first) && set.includes(second);
-        for (const first of ids) for (const second of ids) {
-          if (first !== second && !together(pair, first, second) && !together(recipe.inputs, first, second)) {
-            return [{ do: 'open-case' }, { do: 'combine', items: [first, second] }];
-          }
-        }
-        return null;
+        // The pair's own remark comes first, then the varied ones in order.
+        const items = Object.keys(refs.case.pairs).map(key => key.split(':')).find(ids => ids.every(id => holds(save, id)));
+        return items && [{ do: 'open-case' }, { do: 'combine', items, times: trigger.index + 2 }];
+      },
+    };
+    case 'show-item': case 'show-other-item': return {
+      when: state => settled(state) && (!trigger.room || (trigger.room === corridor ? inCorridor(state) : state.save.location === trigger.room)),
+      steps({ save }) {
+        const answers = refs.shown[trigger.speaker];
+        const shown = save.inventory.map(entry => entry.id).find(id => (item ? id === item : !answers[id]));
+        return shown && [{ do: 'open-case' }, { do: 'take', item: shown }, { do: 'show', item: shown, speaker: trigger.speaker }];
       },
     };
     case 'arrival-reaction': return {
       registered: { when: ({ save }) => save.arrival.phase === 'hatch', steps: () => [{ do: 'talk', speaker: 'pip' }] },
       companion: { when: inCorridor, steps: () => [{ do: 'talk', speaker: 'pip' }] },
-      show: {
-        when: state => inCorridor(state) && state.save.inventory.length,
-        steps: ({ save }) => [{ do: 'open-case' }, { do: 'take', item: save.inventory[0].id }, { do: 'show', item: save.inventory[0].id }],
-      },
     }[trigger.key] ?? null;
     case 'ask-pip':
       if (topic === 'sliders') return {

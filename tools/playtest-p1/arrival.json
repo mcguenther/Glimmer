@@ -184,7 +184,6 @@
   "reactions": {
     "unpowered": "stillgrund.opening.pip-wrong-item",
     "registered": "stillgrund.opening.pip-registered",
-    "show": "stillgrund.opening.pip-show-item",
     "companion": "stillgrund.opening.pip-around"
   },
   "questions": {

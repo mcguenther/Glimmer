@@ -26,6 +26,12 @@ describe('entries from script passages', () => {
       refs.room.wrongMount, refs.room.wrongSpot, refs.hint.spot,
       'adventure.encounter.register-handover.farewell', 'adventure.encounter.register-handover.again',
       fixture.arrival.reactions.unpowered,
+      // Reactions to items which this run never brings together, or never carries to that figure.
+      ...refs.shown.pip.default,
+      refs.case.pairs['tuning-fork:lantern-bloom'], refs.case.pairs['tuning-fork:focusing-prism'],
+      ...['default', 'lantern-bloom', 'focusing-prism', 'resonance-lens'].flatMap(item => refs.shown.register[item]),
+      ...['default', 'tuning-fork', 'focusing-prism', 'resonance-lens'].flatMap(item => refs.shown.ranke[item]),
+      ...['default', 'lantern-bloom', 'focusing-prism', 'resonance-lens'].flatMap(item => refs.shown.ship[item]),
     ]);
   });
 

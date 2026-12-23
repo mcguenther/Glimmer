@@ -1,0 +1,285 @@
+{
+  "lines": {
+    "adventure.combine.tuning-fork.lantern-bloom": {
+      "speaker": "pip",
+      "text": {
+        "en": "I think it’s glowing in time now. Or I’m blinking in time. This calls for a proper investigation.",
+        "de": "Ich glaube, sie leuchtet jetzt im Takt. Oder ich blinzle im Takt. Das muss ich in Ruhe untersuchen."
+      }
+    },
+    "adventure.combine.tuning-fork.focusing-prism": {
+      "speaker": "pip",
+      "text": {
+        "en": "When the fork rings, the little rainbow trembles. It’s no use whatsoever. It’s just lovely.",
+        "de": "Wenn die Gabel klingt, zittert der kleine Regenbogen. Das hat überhaupt keinen Nutzen. Es ist nur schön."
+      }
+    },
+    "adventure.combine.monocle.lantern-bloom": {
+      "speaker": "pip",
+      "text": {
+        "en": "There’s a tiny greenfly in there, reading. All right, it’s just sitting. But it has the light for it.",
+        "de": "Da sitzt eine winzige Blattlaus und liest. Na gut, sie sitzt nur da. Aber Licht zum Lesen hätte sie."
+      }
+    },
+    "adventure.combine.retry-1": {
+      "speaker": "pip",
+      "text": {
+        "en": "My scanner says that’s still two things.",
+        "de": "Mein Scanner sagt, das sind immer noch zwei Sachen."
+      }
+    },
+    "adventure.combine.retry-2": {
+      "speaker": "pip",
+      "text": {
+        "en": "Almost! Well, not really almost. But I wanted to say something nice.",
+        "de": "Fast! Also, nicht wirklich fast. Aber ich wollte etwas Nettes sagen."
+      }
+    },
+    "adventure.combine.retry-3": {
+      "speaker": "pip",
+      "text": {
+        "en": "It’ll hold for exactly as long as I hold it. And I have plans today.",
+        "de": "Das hält genau so lange, wie ich es festhalte. Und ich habe heute noch etwas vor."
+      }
+    },
+    "adventure.combine.retry-4": {
+      "speaker": "pip",
+      "text": {
+        "en": "Maybe these two prefer to travel alone.",
+        "de": "Vielleicht sind die beiden lieber einzeln unterwegs."
+      }
+    },
+    "adventure.combine.retry-5": {
+      "speaker": "pip",
+      "text": {
+        "en": "Noted: doesn’t fit. My list of things that don’t go together is getting really good.",
+        "de": "Ich notiere: passt nicht. Meine Liste mit Sachen, die nicht zusammenpassen, wird langsam richtig gut."
+      }
+    },
+    "adventure.combine.retry-6": {
+      "speaker": "pip",
+      "text": {
+        "en": "No. But they do look nice together in your hand.",
+        "de": "Nein. Aber zusammen in der Hand sehen sie hübsch aus."
+      }
+    },
+    "stillgrund.cabinet.pip-fork-shown": {
+      "speaker": "pip",
+      "text": {
+        "en": "We can use that to tune the sound in the Core. There’s a tiny engraving on the handle, by the way.",
+        "de": "Damit können wir den Klang im Kern einstellen. Am Griff ist übrigens eine ganz kleine Gravur."
+      }
+    },
+    "stillgrund.cabinet.pip-monocle-shown": {
+      "speaker": "pip",
+      "text": {
+        "en": "Yes, that’s mine! With this little catch I can even take the brass ring off. Handy, isn’t it?",
+        "de": "Ja, das ist meines! Mit dem kleinen Verschluss kann ich sogar den Messingring abnehmen. Praktisch, nicht wahr?"
+      }
+    },
+    "adventure.show.pip.lantern-bloom": {
+      "speaker": "pip",
+      "text": {
+        "en": "Hold it up behind me. See my shadow? Enormous. That’s exactly how I always feel.",
+        "de": "Halt sie mal hinter mich. Siehst du meinen Schatten? Riesig. Genau so fühle ich mich immer."
+      }
+    },
+    "adventure.show.pip.focusing-prism": {
+      "speaker": "pip",
+      "text": {
+        "en": "I counted myself in there. There are seven of us. Finally enough people for a proper investigation.",
+        "de": "Ich habe mich da drin gezählt. Wir sind sieben. Endlich genug Leute für eine richtige Ermittlung."
+      }
+    },
+    "adventure.show.pip.resonance-lens": {
+      "speaker": "pip",
+      "text": {
+        "en": "There’s a part of me in there! Well, of my monocle. But I’m taking it personally. In a good way.",
+        "de": "Da steckt ein Teil von mir drin! Also, von meinem Monokel. Aber ich nehme das persönlich. Im guten Sinne."
+      }
+    },
+    "adventure.show.register.default": {
+      "speaker": "register",
+      "text": {
+        "en": "And where does it come from? … Your tool case. Very well, I’ll accept that.",
+        "de": "Und woher stammt es? … Aus deinem Koffer. Gut, das lasse ich gelten."
+      }
+    },
+    "stillgrund.cabinet.register-fork-shown": {
+      "speaker": "register",
+      "text": {
+        "en": "Yes, the silver tuning fork. It belongs with the sound console in the Core. Please hold it by the handle, or it won’t ring as nicely.",
+        "de": "Ja, die silberne Stimmgabel. Die gehört zur Klangkonsole im Kern. Bitte am Griff anfassen, sonst klingt sie nicht so schön."
+      }
+    },
+    "stillgrund.cabinet.register-monocle-shown": {
+      "speaker": "register",
+      "text": {
+        "en": "Pip’s monocle. Remarkably, he has no nose to put it on.",
+        "de": "Pips Monokel. Bemerkenswerterweise besitzt er keine Nase, auf die er es setzen könnte."
+      }
+    },
+    "adventure.show.register.lantern-bloom": {
+      "speaker": "register",
+      "text": {
+        "en": "A bookmark that glows! Oh, it’s still alive. I do apologise. Then of course it belongs with Ranke.",
+        "de": "Ein Lesezeichen, das leuchtet! Ach, sie lebt noch. Verzeihung. Dann gehört sie natürlich zu Ranke."
+      }
+    },
+    "adventure.show.register.focusing-prism": {
+      "speaker": "register",
+      "text": {
+        "en": "It’s casting colours all over my labels. Red, orange, yellow. In the correct order, at least.",
+        "de": "Das wirft lauter Farben auf meine Etiketten. Rot, Orange, Gelb. Immerhin in der richtigen Reihenfolge."
+      }
+    },
+    "adventure.show.register.resonance-lens": {
+      "speaker": "register",
+      "text": {
+        "en": "Two numbers have become one. A very beautiful piece and a perfectly dreadful entry.",
+        "de": "Aus zwei Nummern ist eine geworden. Ein sehr schönes Stück und ein ganz furchtbarer Eintrag."
+      }
+    },
+    "adventure.show.ranke.default": {
+      "speaker": "ranke",
+      "text": {
+        "en": "Hm. You’d have to plant it and wait.",
+        "de": "Hm. Müsste man mal einpflanzen und abwarten."
+      }
+    },
+    "adventure.show.ranke.tuning-fork": {
+      "speaker": "ranke",
+      "text": {
+        "en": "Go on, give it a tap. The fern always pretends it can’t hear anything.",
+        "de": "Schlag sie ruhig mal an. Der Farn tut immer so, als würde er nichts hören."
+      }
+    },
+    "adventure.show.ranke.monocle": {
+      "speaker": "ranke",
+      "text": {
+        "en": "You could watch the snails think with that.",
+        "de": "Damit könnte man den Schnecken beim Überlegen zusehen."
+      }
+    },
+    "adventure.show.ranke.lantern-bloom": {
+      "speaker": "ranke",
+      "text": {
+        "en": "It’s doing well with you. Turn it a little now and then, and it won’t sulk.",
+        "de": "Sie macht sich gut bei dir. Dreh sie ab und zu ein bisschen, dann schmollt sie nicht."
+      }
+    },
+    "adventure.show.ranke.focusing-prism": {
+      "speaker": "ranke",
+      "text": {
+        "en": "Hold it up to the window. See, now the moss has a rainbow. It’ll be talking about that for weeks.",
+        "de": "Halt es mal ans Fenster. Siehst du, jetzt hat das Moos einen Regenbogen. Davon erzählt es noch wochenlang."
+      }
+    },
+    "adventure.show.ranke.resonance-lens": {
+      "speaker": "ranke",
+      "text": {
+        "en": "Pretty. And it’s stopped growing? Then I suppose it’s fully grown.",
+        "de": "Hübsch. Und die wächst nicht mehr? Dann ist sie wohl schon ausgewachsen."
+      }
+    },
+    "adventure.show.ship.default": {
+      "speaker": "ship",
+      "text": {
+        "en": "A lovely piece. I would reach for it, but we both know the problem.",
+        "de": "Ein schönes Stück. Ich würde ja danach greifen, aber wir kennen beide das Problem."
+      }
+    },
+    "adventure.show.ship.tuning-fork": {
+      "speaker": "ship",
+      "text": {
+        "en": "My tuning fork. It has never once lied to me. With tuning forks, that is not always pleasant.",
+        "de": "Meine Stimmgabel. Sie hat mich noch nie belogen. Das ist bei Stimmgabeln nicht immer angenehm."
+      }
+    },
+    "adventure.show.ship.monocle": {
+      "speaker": "ship",
+      "text": {
+        "en": "Pip once spent an hour examining me with that. The finding was “big”.",
+        "de": "Pip hat mich damit einmal eine Stunde lang untersucht. Das Ergebnis war „groß“."
+      }
+    },
+    "adventure.show.ship.lantern-bloom": {
+      "speaker": "ship",
+      "text": {
+        "en": "Oh, how pretty. If you leave it here for a moment, I shall pretend I planned the lighting this way.",
+        "de": "Ach, wie hübsch. Wenn du sie einen Moment hierlässt, tue ich so, als hätte ich die Beleuchtung so geplant."
+      }
+    },
+    "adventure.show.small-voice.lantern-bloom": {
+      "speaker": "small-voice",
+      "text": {
+        "en": "Can it stay a little longer?",
+        "de": "Kann sie noch kurz bleiben?"
+      }
+    },
+    "adventure.show.ship.focusing-prism": {
+      "speaker": "ship",
+      "text": {
+        "en": "That was on the Observation Deck? Well. The view up there really is very good.",
+        "de": "Das lag auf dem Aussichtsdeck? Nun ja. Da hat man auch wirklich eine sehr schöne Aussicht."
+      }
+    },
+    "adventure.show.ship.resonance-lens": {
+      "speaker": "ship",
+      "text": {
+        "en": "Yes. That is the lens. It looks whole again. Which is good news, of course.",
+        "de": "Ja. Das ist sie. Sie sieht wieder ganz aus. Das ist natürlich eine gute Nachricht."
+      }
+    }
+  },
+  "pairs": {
+    "tuning-fork:lantern-bloom": "adventure.combine.tuning-fork.lantern-bloom",
+    "tuning-fork:focusing-prism": "adventure.combine.tuning-fork.focusing-prism",
+    "monocle:lantern-bloom": "adventure.combine.monocle.lantern-bloom"
+  },
+  "retry": [
+    "adventure.combine.retry-1",
+    "adventure.combine.retry-2",
+    "adventure.combine.retry-3",
+    "adventure.combine.retry-4",
+    "adventure.combine.retry-5",
+    "adventure.combine.retry-6"
+  ],
+  "shown": {
+    "pip": {
+      "default": "stillgrund.opening.pip-show-item",
+      "tuning-fork": "stillgrund.cabinet.pip-fork-shown",
+      "monocle": "stillgrund.cabinet.pip-monocle-shown",
+      "lantern-bloom": "adventure.show.pip.lantern-bloom",
+      "focusing-prism": "adventure.show.pip.focusing-prism",
+      "resonance-lens": "adventure.show.pip.resonance-lens"
+    },
+    "register": {
+      "default": "adventure.show.register.default",
+      "tuning-fork": "stillgrund.cabinet.register-fork-shown",
+      "monocle": "stillgrund.cabinet.register-monocle-shown",
+      "lantern-bloom": "adventure.show.register.lantern-bloom",
+      "focusing-prism": "adventure.show.register.focusing-prism",
+      "resonance-lens": "adventure.show.register.resonance-lens"
+    },
+    "ranke": {
+      "default": "adventure.show.ranke.default",
+      "tuning-fork": "adventure.show.ranke.tuning-fork",
+      "monocle": "adventure.show.ranke.monocle",
+      "lantern-bloom": "adventure.show.ranke.lantern-bloom",
+      "focusing-prism": "adventure.show.ranke.focusing-prism",
+      "resonance-lens": "adventure.show.ranke.resonance-lens"
+    },
+    "ship": {
+      "default": "adventure.show.ship.default",
+      "tuning-fork": "adventure.show.ship.tuning-fork",
+      "monocle": "adventure.show.ship.monocle",
+      "lantern-bloom": [
+        "adventure.show.ship.lantern-bloom",
+        "adventure.show.small-voice.lantern-bloom"
+      ],
+      "focusing-prism": "adventure.show.ship.focusing-prism",
+      "resonance-lens": "adventure.show.ship.resonance-lens"
+    }
+  }
+}
