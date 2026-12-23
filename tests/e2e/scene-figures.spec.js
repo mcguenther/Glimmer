@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { places } from '../../tools/playtest-p1/figures/stage.js';
 import { finishArrivalLines, findArrivalTools, selectScannerCell } from './arrivalRoute.js';

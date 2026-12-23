@@ -14,6 +14,9 @@
   otherwise it tests the published game. Keep one group per file. The Pages release runs only the
   published game (`test:game`, `test:e2e:game`); list new unit tests of the preview or the tools
   in [groups.js](groups.js).
+- Preview specs import `test` from [previewTest.js](e2e/previewTest.js), which changes places without
+  the short transition; a context that a spec opens itself needs `instantPlaces`. Only `p1-travel.spec.js`
+  runs the transitions.
 - Build before browser checks. Run `npm run test:e2e -- tests/e2e/room-play.spec.js`
   for a focused room check. The default [Playwright config](../playwright.config.js)
   reuses port 4400. Confirm it serves the candidate. Follow the root checks before pushing and merging.

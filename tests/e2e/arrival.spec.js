@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, instantPlaces, test } from './previewTest.js';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { cell, scanner, vestibule } from '../../tools/playtest-p1/arrival.js';
 import { findArrivalTools, finishArrivalLines, selectScannerCell } from './arrivalRoute.js';
@@ -11,6 +11,7 @@ test('a fresh German touch run keeps partial finds, the cell and visitor registr
     baseURL: preview, viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true,
     reducedMotion: 'reduce', locale: 'de-DE',
   });
+  await instantPlaces(context);
   const page = await context.newPage();
   const ui = fixture.ui.de;
   const start = () => page.getByRole('button', { name: ui.start, exact: true });

@@ -25,6 +25,13 @@ Never replace one of these with a different idea; ask first.
 - Adventure preview only: a search need not list everything at once, so its size does not limit the choice of
   objects. Six orders are open; each find brings the next one. A target which is not listed yet can be
   found too. Each name sits in the middle of its slip, well clear of the edges (p1-orders.spec.js).
+- Adventure preview only: the neighbouring places load ahead, what they need when they open (such as the
+  background and a figure). Only neighbours, and only once the current room is fully loaded
+  (p1-preload.spec.js). This also holds for places and pictures added later
+  (preload.test.js).
+- Adventure preview only: a change of place is calm. Through a painted door the new room grows softly out
+  of the door while the old picture darkens (0.7 s). Without a door the new picture fades in over the old one
+  (0.5 s), never through black. With reduced motion every change is that fade (p1-travel.spec.js).
 
 ## Dialogue
 - Everyone who speaks uses the same card, always at the bottom centre of the picture: round symbol, name, words.

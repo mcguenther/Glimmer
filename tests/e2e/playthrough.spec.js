@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, instantPlaces, test } from './previewTest.js';
 import { collectPlaythroughEvents, fixture, playthroughRoute, runPlaythrough } from './playthroughRoute.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -12,6 +12,7 @@ async function isolatedRun(browser, route) {
   const context = await browser.newContext({
     baseURL: origin, viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce',
   });
+  await instantPlaces(context);
   const page = await context.newPage();
   const sentinels = {
     [`glimmer:save:${mission}`]: 'save sentinel',

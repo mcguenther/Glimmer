@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 import { finishStory } from './arrivalRoute.js';
 import { garden, light, spoken, toolCase, carryOutside, assembleLens, clickItem, start, enter, leave } from './p1Helpers.js';
 

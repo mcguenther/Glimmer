@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 import { dialogueUi } from '../../tools/playtest-p1/dialogues.js';
 import { clickItem, fixture } from './playthroughRoute.js';
 

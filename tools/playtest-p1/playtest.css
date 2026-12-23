@@ -107,3 +107,15 @@
   display: block; top: -.42em; transform: rotate(135deg);
   left: clamp(1.2em, calc(50% + var(--pointer) - .4em), calc(100% - 2em));
 }
+
+/* Changes of place (travel.js). The header switches at once; the picture and the bar below it change calmly. */
+.glimmer-travel::view-transition-group(*),
+.glimmer-travel::view-transition-new(root),
+.glimmer-travel::view-transition-old(glimmer-place),
+.glimmer-travel::view-transition-new(glimmer-place) { animation: none; mix-blend-mode: normal; }
+.glimmer-travel::view-transition-old(root) { display: none; }
+.glimmer-travel::view-transition-old(glimmer-panel),
+.glimmer-travel::view-transition-new(glimmer-panel) { animation-duration: var(--travel); }
+.glimmer-travel.by-door::view-transition-new(glimmer-place) {
+  mask-image: radial-gradient(closest-side, #000 40%, rgb(0 0 0 / .55) 68%, transparent); mask-repeat: no-repeat;
+}
