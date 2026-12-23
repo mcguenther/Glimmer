@@ -907,10 +907,6 @@
   },
   "reactions": {
     "registerReturn": "stillgrund.cabinet.register-return",
-    "registerFork": "stillgrund.cabinet.register-fork-shown",
-    "registerLodestone": "stillgrund.cabinet.register-magnet-shown",
-    "pipFork": "stillgrund.cabinet.pip-fork-shown",
-    "pipLodestone": "stillgrund.cabinet.pip-magnet-shown",
     "pipLodestoneAfterInspection": "stillgrund.lift.pip-magnet-shown-after-inspection",
     "liftLocked": "stillgrund.lift.ship-locked",
     "grille": "stillgrund.lift.inspect-grille",

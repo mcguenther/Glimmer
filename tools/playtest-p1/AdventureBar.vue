@@ -7,7 +7,7 @@
   </PanelFrame>
   <PanelFrame v-else class="glimmer-bar" :listing="showList && !replay" :replay="replay || canOpenList" :title="view.roomName" :progress="progress" :hint="view.hintTargetText"
     :back="view.searching && view.room.exitBox ? ui.backRoom : view.searching || !view.room.exitBox ? ui.back : ''" @leave="leave" @ask="view.closeBubble()"
-    @companion="view.say(playtest.pipReaction())">
+    @companion="playtest.remarkIn(view, playtest.pipReaction())">
     <template v-if="canHint" #help>
       <button type="button" class="pip pip-help tap" :aria-label="game.ui('game.helper', { name: game.helper.name })"
         :disabled="view.charge < 1" @click="view.askHint()">
