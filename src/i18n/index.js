@@ -2,9 +2,13 @@
 import en from './en.json';
 import de from './de.json';
 
-import { LANGS, DEFAULT_LANG, localizedPath, routeOf } from './routes.js';
+import { LANGS, DEFAULT_LANG, localizedPath as routePath, routeOf } from './routes.js';
+import { withBase } from './base.js';
 
-export { LANGS, DEFAULT_LANG, localizedPath, routeOf };
+export { LANGS, DEFAULT_LANG, routeOf, withBase };
+
+/** Link to a page: its localized route under the base path. */
+export const localizedPath = (lang, key) => withBase(routePath(lang, key));
 const DICTS = { en, de };
 
 /** Text for a key, with {placeholders} filled in. Missing keys fail loudly in development. */

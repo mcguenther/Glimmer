@@ -1,7 +1,7 @@
 <template>
   <section v-if="entry" class="grid items-center gap-5 overflow-hidden rounded-theme border border-accent/60 bg-surface shadow-[0_0_2rem_color-mix(in_srgb,var(--c-glow)_18%,transparent)] sm:grid-cols-[minmax(0,16rem)_1fr]"
     aria-live="polite">
-    <img :src="`/missions/${entry.id}/cover.webp`" alt="" class="h-full max-h-48 w-full object-cover sm:max-h-none" />
+    <img :src="withBase(`/missions/${entry.id}/cover.webp`)" alt="" class="h-full max-h-48 w-full object-cover sm:max-h-none" />
     <div class="grid gap-3 p-5 sm:pl-0">
       <p class="text-xs font-bold uppercase tracking-[.14em] text-accent">{{ ui('home.welcomeBack') }}</p>
       <h2 class="font-display text-2xl leading-tight">{{ entry.title }}</h2>
@@ -21,7 +21,7 @@
 
 <script>
 import { loadSave } from '../engine/save.js';
-import { t } from '../i18n/index.js';
+import { t, withBase } from '../i18n/index.js';
 
 /**
  * "Continue" card on the home page: the first started, unfinished mission from the save games in this
@@ -54,6 +54,6 @@ export default {
       if (!sec.querySelector('[data-mission-card]:not([hidden])')) sec.hidden = true;
     });
   },
-  methods: { ui(key, vars) { return t(this.lang, key, vars); } },
+  methods: { withBase, ui(key, vars) { return t(this.lang, key, vars); } },
 };
 </script>

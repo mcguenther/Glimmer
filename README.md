@@ -1,32 +1,66 @@
-# Glimmer
+<p align="center">
+  <img src="docs/images/banner.webp" alt="Glimmer: a lantern-lit corridor aboard a starship" width="100%">
+</p>
 
-A collection of cozy hidden-object missions for the browser: find things in hand-painted scenes,
-follow a fully voiced story, no ads. Plays on desktop and tablets, installable and offline-capable (PWA).
+<p align="center">
+  <b>Cozy hidden-object adventures for the browser.</b><br>
+  Hand-painted rooms · voiced story · English and German · no ads · installable and offline-capable
+</p>
 
-Live: https://playglimmer.de/
+## 🚀 Quick start
 
-Mission 1: **Merely A Small Misunderstanding** (German: *Eigentlich Nur Ein Kleines Missverständnis*), a
-light-hearted sci-fi story aboard a vast, slightly nervous ship.
-
-## Development
+Needs [Node.js](https://nodejs.org/) 22.23.4 or newer.
 
 ```bash
-npm install
-npm run dev      # local dev server
-npm test         # Vitest: engine and content checks
+git clone https://github.com/mcguenther/Glimmer.git
+cd Glimmer
+npm ci
+npm run dev
+```
+
+Open <http://localhost:4321> and play **Merely A Small Misunderstanding**.
+
+## 🔭 Adventure preview: Stillgrund
+
+The next adventure, still in development:
+
+```bash
+npm run dev:p1
+```
+
+Open <http://localhost:4401>, choose **English** or **Deutsch**, then **Start fresh** (**Neu starten**).
+
+- **Speaker examples** and **Test checkpoints** jump straight to single scenes.
+- `npm run dev:reader` adds the script reader at <http://localhost:4402>.
+
+The preview runs locally only. It is never part of the published site.
+
+## 🌍 Deploy to GitHub Pages
+
+Set up once:
+
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions** (not "Deploy from a branch").
+2. Only if the deploy job is rejected by protection rules: **Settings → Environments → github-pages →
+   Deployment branches and tags**, then allow `main`.
+
+After that, every push to `main` is tested and published to <https://mcguenther.github.io/Glimmer/>.
+To publish again by hand: **Actions → Pages → Run workflow → `main`**.
+
+Work lands on `dev`, so a release means merging `dev` into `main`. For an own domain, enter it under
+**Settings → Pages → Custom domain** and publish again; the build picks up the address by itself.
+
+## 🛠 Development
+
+```bash
+npm test         # engine and content checks
 npm run check    # before a push: tests, build and the affected browser tests
 npm run build    # static site in dist/
 ```
 
-Stack: Astro (static pages) with Vue 3 islands (Options API), Tailwind CSS 4, Vitest, PWA.
-Every push to `main` is tested and deployed to GitHub Pages (`.github/workflows/deploy.yml`).
+Astro, Vue 3, Tailwind CSS 4, Vitest, Playwright, PWA. All art and audio are generated offline and committed;
+the game never calls an AI service.
 
-## Documentation
+## 📚 Docs
 
-- [docs/DESIGN.md](docs/DESIGN.md): engine vs. mission content, hint helper, devices, theming, assets
-- [docs/STRUCTURE.md](docs/STRUCTURE.md): folder structure, naming rules, content checks
-- [docs/STORY-OVERVIEW.md](docs/STORY-OVERVIEW.md): plot, cast and room-by-room state of the mission and the adventure
-- [docs/LEARNINGS.md](docs/LEARNINGS.md): current findings on images, masks, voices and music
-- [tools/README.md](tools/README.md): asset generation scripts
-
-All assets are generated offline with AI models and committed as files. The game never calls an AI service.
+[Design](docs/DESIGN.md) · [Structure](docs/STRUCTURE.md) · [Story (spoilers)](docs/STORY-OVERVIEW.md) ·
+[Learnings](docs/LEARNINGS.md) · [Asset tools](tools/README.md)
