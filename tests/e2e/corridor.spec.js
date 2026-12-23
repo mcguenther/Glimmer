@@ -144,7 +144,7 @@ test('every way out of the upper corridor leads where its sign says', async ({ p
   }).toPass({ timeout: 5000 });
   await page.screenshot({ path: testInfo.outputPath('workshop-hover.png') });
   // The test entry has been to the garden and the deck already.
-  for (const [point, name, beat] of [[observatory, 'Observation Deck'], [garden, 'Arboretum', 'arboretum.return-after-loan'], [hatch, 'Workshop and Fabricator', 'workshop.first-visit']]) {
+  for (const [point, name, beat] of [[observatory, 'Observation Deck'], [garden, 'Arboretum', 'arboretum.return-after-loan'], [hatch, 'Workshop and Fabricator', 'workshop.first-visit-with-list']]) {
     await page.mouse.click(...await at(point));
     await expect(room(page, name)).toBeVisible();
     if (beat) await finishStory(page, beat);
@@ -258,7 +258,7 @@ test.describe('touch in German', () => {
       };
       await tap(hatch);
       await expect(room(page, 'Werkstatt und Fabrikator')).toBeVisible();
-      if (width === 1024) await finishStory(page, 'workshop.first-visit', 'tap');
+      if (width === 1024) await finishStory(page, 'workshop.first-visit-with-list', 'tap');
       await leave(page);
       await tap(down);
       await expect(passage(page)).toHaveCSS('background-image', /lower.*webp/);

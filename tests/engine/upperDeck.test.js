@@ -53,6 +53,40 @@ describe('what the player already carries', () => {
   });
 });
 
+describe('Pip’s list of suspects', () => {
+  const [visit, find] = ['workshop.first-visit', 'observation-deck.find-prism'];
+  const [flick, goat] = ['stillgrund.workshop.pip-list-start', 'stillgrund.deck.pip-suspect-goat'];
+  const workshop = (store) => { store.visit(circuit.room); store = hear(store, store.state.save.story.playing.id); store.leave(); return store; };
+  function prism(store) {
+    store.visit(garden.room);
+    finishBeat(store);
+    store.markFound(garden.room, { id: garden.needs });
+    finishBeat(store);
+    store.useInteraction(garden.room, { id: garden.interaction }, garden.needs);
+    finishBeat(store);
+    store.leave();
+    store.visit(transfer.room);
+    finishBeat(store);
+    store.useInteraction(transfer.room, { id: transfer.interaction }, transfer.needs);
+    finishBeat(store);
+    store.markFound(transfer.room, { id: transfer.target });
+    store = hear(store, store.state.save.story.playing.id);
+    store.leave();
+    return store;
+  }
+
+  it('begins in the workshop or with the prism, and counts on from there after a reload', () => {
+    let store = resume(prism(workshop(checkpoint(fixture, 'upper'))));
+    expect([visit, `${find}-with-list`].every(id => heard(store, id))).toBe(true);
+    expect(events[visit].lines).toContain(flick);
+    expect(events[`${find}-with-list`].lines).toContain(goat);
+
+    store = resume(workshop(prism(checkpoint(fixture, 'upper'))));
+    expect([find, `${visit}-with-list`].every(id => heard(store, id))).toBe(true);
+    expect([visit, `${find}-with-list`].some(id => heard(store, id))).toBe(false);
+  });
+});
+
 describe('the garden', () => {
   function enter() {
     const store = checkpoint(fixture, 'upper');

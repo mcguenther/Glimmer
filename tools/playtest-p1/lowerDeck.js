@@ -14,9 +14,12 @@ export const beginStory = save => ({ ...save, story: { heard: [], inspected: [],
 /** Where the player is: a room, or the corridor of the current deck. */
 export const placeOf = (save, upper) => save.location ?? (upper ? upperCorridor : corridor);
 
-/** Has the thing happened that a beat talks about? A beat without `after` is always possible. */
+/**
+ * Has the thing happened that a beat talks about? A beat without `after` is always possible. Of two versions of a beat
+ * only one is ever `unheard`; `before` names a beat which may still follow later.
+ */
 export function possible(save, rooms, { after = {} }) {
-  const { search, opened, unfinished, finished, used, sound, sender, inspected, uninspected, heard, unheard, found, owned, unowned, consent } = after;
+  const { search, opened, unfinished, finished, used, sound, sender, inspected, uninspected, heard, unheard, before, found, owned, unowned, consent } = after;
   const { story } = save;
   const has = item => [...save.inventory, ...save.consumed].some(({ id }) => id === item);
   const later = ([room, id]) => laterSearch(rooms[room], save, id);
@@ -28,7 +31,8 @@ export function possible(save, rooms, { after = {} }) {
     && (!used || Boolean(save.used[used[0]]?.includes(used[1])))
     && (!sound || Boolean(save.announced)) && (!sender || Boolean(save.circuit?.result))
     && (!inspected || story.inspected.includes(inspected)) && (!uninspected || !story.inspected.includes(uninspected))
-    && (!heard || story.heard.includes(heard)) && (!unheard || !story.heard.includes(unheard));
+    && (!heard || story.heard.includes(heard)) && (!unheard || !story.heard.includes(unheard))
+    && (!before || !story.heard.includes(before));
 }
 
 /** Some beats take the player along to another room and back. */
@@ -85,7 +89,7 @@ export function validStory(save, { events, beats }, rooms, spots, upper) {
   const known = (list, allowed) => Array.isArray(list) && new Set(list).size === list.length && list.every(id => allowed.includes(id));
   return known(heard, Object.keys(events)) && known(inspected, spots) && typeof quiet === 'boolean'
     && (consent === undefined || (consent === true && heard.includes(beats.confession)))
-    && (quiet || heard.every(id => possible(save, rooms, { after: { ...events[id].after, unfinished: undefined, uninspected: undefined, unowned: undefined } })))
+    && (quiet || heard.every(id => possible(save, rooms, { after: { ...events[id].after, unfinished: undefined, uninspected: undefined, unowned: undefined, before: undefined } })))
     && (playing === null || (Object.hasOwn(events, playing?.id) && possible(save, rooms, events[playing.id])
       && Number.isInteger(playing.line) && playing.line >= 0 && playing.line < events[playing.id].lines.length
       && events[playing.id].room === placeOf(save, upper)));

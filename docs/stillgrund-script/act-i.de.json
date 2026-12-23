@@ -513,6 +513,10 @@
       "speaker": "pip",
       "text": "Und jemand hat es im Dunkeln versteckt. Ich führe ab sofort eine Liste mit Verdächtigen. Ganz oben steht die Ziege."
     },
+    "stillgrund.deck.pip-suspect-goat": {
+      "speaker": "pip",
+      "text": "Und jemand hat es im Dunkeln versteckt. Eintrag zwei auf meiner Liste: die Ziege."
+    },
     "stillgrund.deck.ship-goat": {
       "speaker": "ship",
       "text": "Die Ziege war den ganzen Tag im Arboretum."
@@ -531,7 +535,19 @@
     },
     "stillgrund.workshop.flick-sender": {
       "speaker": "flick",
-      "text": "Du kommst bestimmt wegen des Senders. Dem fehlt die Linse. Da ist nur noch die leere Fassung."
+      "text": "Du kommst bestimmt wegen des Senders. Dem fehlt die Linse. Gestern war sie noch drin."
+    },
+    "stillgrund.workshop.pip-list-start": {
+      "speaker": "pip",
+      "text": "Linsen laufen nicht von allein weg. Das war jemand! Ich führe ab sofort eine Liste mit Verdächtigen. Eintrag eins: Flick. Hat Werkzeug."
+    },
+    "stillgrund.workshop.pip-suspect-flick": {
+      "speaker": "pip",
+      "text": "Gestern noch? Dann kommt Eintrag zwei auf meine Liste: Flick. Hat Werkzeug."
+    },
+    "stillgrund.workshop.flick-alibi": {
+      "speaker": "flick",
+      "text": "Ich hatte zu tun. Siebzehn Hüte."
     },
     "stillgrund.workshop.flick-mount": {
       "speaker": "flick",
@@ -583,7 +599,11 @@
     },
     "stillgrund.workshop.flick-installed": {
       "speaker": "flick",
-      "text": "Sitzt! Jetzt kannst du unten am Schaltfeld die Leitungen wieder verbinden."
+      "text": "Sitzt! Nur die Leitungen unten am Schaltfeld sind ganz verdreht. Gestern waren sie noch gerade. Kannst du sie wieder verbinden?"
+    },
+    "stillgrund.workshop.pip-suspect-you": {
+      "speaker": "pip",
+      "text": "Eintrag drei: du. Nein. Entschuldige. Durchgestrichen. Du hast sehr ehrliche Ellbogen."
     },
     "stillgrund.workshop.flick-power": {
       "speaker": "flick",
@@ -593,9 +613,17 @@
       "speaker": "pip",
       "text": "Linse sitzt, Strom ist da, und den Klang haben wir auch eingestellt. Ist noch irgendetwas, Schiff?"
     },
+    "stillgrund.workshop.ship-missing-suspect": {
+      "speaker": "ship",
+      "text": "Ja. Pip, auf deiner Liste fehlt jemand."
+    },
     "stillgrund.workshop.ship-confession": {
       "speaker": "ship",
       "text": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
+    },
+    "stillgrund.workshop.ship-lines-too": {
+      "speaker": "ship",
+      "text": "Und die Leitungen habe ich auch verdreht. Nur um ganz sicherzugehen."
     },
     "stillgrund.workshop.ship-stage-fright": {
       "speaker": "ship",
@@ -1614,6 +1642,17 @@
           "effect": "Grant prism once. Keep pot and glow, remove prism from room, keep other finds unchanged on revisit. Sets up the goat on every route, because the prism is required."
         },
         {
+          "id": "find-prism-with-list",
+          "trigger": "collect the prism after the first Workshop visit",
+          "lines": [
+            "stillgrund.deck.pip-prism",
+            "stillgrund.deck.pip-suspect-goat",
+            "stillgrund.deck.ship-goat",
+            "stillgrund.deck.pip-goat"
+          ],
+          "effect": "Same moment as find-prism; only one of the two plays. Pip opened the list of suspects in the Workshop, so the goat is entry two."
+        },
+        {
           "id": "wrong-light",
           "trigger": "use incompatible item on dark corner before light",
           "lines": [
@@ -1641,13 +1680,27 @@
       "events": [
         {
           "id": "first-visit",
-          "trigger": "first Workshop entry",
+          "trigger": "first Workshop entry, prism not found yet",
           "lines": [
             "stillgrund.workshop.flick-intro",
             "stillgrund.workshop.flick-sender",
+            "stillgrund.workshop.pip-list-start",
+            "stillgrund.workshop.flick-alibi",
             "stillgrund.workshop.flick-clear"
           ],
           "effect": "Offer an inspectable mount and the workshop search regardless of inventory or sound state. The visible Flick embodiment is separate from the sender."
+        },
+        {
+          "id": "first-visit-with-list",
+          "trigger": "first Workshop entry, prism already found",
+          "lines": [
+            "stillgrund.workshop.flick-intro",
+            "stillgrund.workshop.flick-sender",
+            "stillgrund.workshop.pip-suspect-flick",
+            "stillgrund.workshop.flick-alibi",
+            "stillgrund.workshop.flick-clear"
+          ],
+          "effect": "Same moment as first-visit; only one of the two plays. Pip opened the list of suspects on the Observation Deck, so Flick is entry two."
         },
         {
           "id": "inspect-empty-mount",
@@ -1729,7 +1782,8 @@
           "id": "install-lens",
           "trigger": "apply assembled lens to clear mount",
           "lines": [
-            "stillgrund.workshop.flick-installed"
+            "stillgrund.workshop.flick-installed",
+            "stillgrund.workshop.pip-suspect-you"
           ],
           "effect": "Remove lens from case, show it in the mount and enable existing conduit puzzle permanently."
         },
@@ -1754,7 +1808,9 @@
           "trigger": "first inspect/talk at ready sender while both repair flags present",
           "lines": [
             "stillgrund.workshop.pip-return-ready",
+            "stillgrund.workshop.ship-missing-suspect",
             "stillgrund.workshop.ship-confession",
+            "stillgrund.workshop.ship-lines-too",
             "stillgrund.workshop.ship-stage-fright",
             "stillgrund.workshop.pip-goat"
           ],

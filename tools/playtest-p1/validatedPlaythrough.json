@@ -1732,6 +1732,28 @@
     {
       "type": "dialogue",
       "room": "workshop",
+      "lineId": "stillgrund.workshop.pip-suspect-flick",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "stillgrund.workshop.flick-alibi",
+      "speaker": "flick",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
       "lineId": "stillgrund.workshop.flick-clear",
       "speaker": "flick",
       "parameters": {
@@ -1926,6 +1948,17 @@
       "delivery": "speech"
     },
     {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "stillgrund.workshop.pip-suspect-you",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
       "type": "cue",
       "action": "inspect",
       "room": "workshop",
@@ -2083,7 +2116,29 @@
     {
       "type": "dialogue",
       "room": "workshop",
+      "lineId": "stillgrund.workshop.ship-missing-suspect",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
       "lineId": "stillgrund.workshop.ship-confession",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "stillgrund.workshop.ship-lines-too",
       "speaker": "ship",
       "parameters": {
         "en": {},

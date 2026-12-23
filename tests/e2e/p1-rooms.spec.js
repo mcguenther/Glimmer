@@ -144,7 +144,7 @@ test('the watering can alone brings the bloom, its light stays, and the prism is
 // Wiring by hand is played by the playthrough; here Pip finishes a partly turned, reloaded circuit.
 test('Flick, the lens and the circuit: wrong parts are harmless and progress survives a reload', async ({ page }) => {
   await openStep(page, 'workshop');
-  await enter(page, 'Workshop and Fabricator', 'workshop.first-visit');
+  await enter(page, 'Workshop and Fabricator', 'workshop.first-visit-with-list');
   await expect(page.locator('.lens-socket')).toHaveCount(0);
   await expect(page.locator('.finds button')).toHaveCount(6);
   await expect(page.locator('.guide')).toContainText('0/7');

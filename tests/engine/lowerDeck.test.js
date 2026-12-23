@@ -137,7 +137,7 @@ describe('the lower deck', () => {
     expect(player.store.markFound(transfer.room, { id: transfer.target })).toBe(true);
     player.hear('observation-deck.find-prism');
     player.leave();
-    player.enter(circuit.room, 'workshop.first-visit');
+    player.enter(circuit.room, 'workshop.first-visit-with-list');
     player.search(circuit.room, 'workshop.bench-cleared');
     expect(player.store.combine(...recipe.inputs)).toBe(false);
     expect(player.objective()).toBe('missingRingSound');

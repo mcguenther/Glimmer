@@ -168,5 +168,7 @@
   "act1.ending.reply",
   "act1.ending.farewell",
   "observation-deck.inspect-dark-corner-with-bloom",
-  "workshop.inspect-empty-mount-with-prism"
+  "workshop.inspect-empty-mount-with-prism",
+  "workshop.first-visit-with-list",
+  "observation-deck.find-prism-with-list"
 ]

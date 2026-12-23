@@ -140,6 +140,13 @@
         "de": "Und jemand hat es im Dunkeln versteckt. Ich führe ab sofort eine Liste mit Verdächtigen. Ganz oben steht die Ziege."
       }
     },
+    "stillgrund.deck.pip-suspect-goat": {
+      "speaker": "pip",
+      "text": {
+        "en": "And somebody hid it in the dark. Entry two on my list: the goat.",
+        "de": "Und jemand hat es im Dunkeln versteckt. Eintrag zwei auf meiner Liste: die Ziege."
+      }
+    },
     "stillgrund.deck.ship-goat": {
       "speaker": "ship",
       "text": {
@@ -171,8 +178,29 @@
     "stillgrund.workshop.flick-sender": {
       "speaker": "flick",
       "text": {
-        "en": "You must be here about the transmitter. Its lens is missing. Only the empty mount is left.",
-        "de": "Du kommst bestimmt wegen des Senders. Dem fehlt die Linse. Da ist nur noch die leere Fassung."
+        "en": "You must be here about the transmitter. Its lens is missing. Yesterday it was still in there.",
+        "de": "Du kommst bestimmt wegen des Senders. Dem fehlt die Linse. Gestern war sie noch drin."
+      }
+    },
+    "stillgrund.workshop.pip-list-start": {
+      "speaker": "pip",
+      "text": {
+        "en": "Lenses do not walk off on their own. Somebody did this! I am starting a list of suspects. Entry one: Flick. Has tools.",
+        "de": "Linsen laufen nicht von allein weg. Das war jemand! Ich führe ab sofort eine Liste mit Verdächtigen. Eintrag eins: Flick. Hat Werkzeug."
+      }
+    },
+    "stillgrund.workshop.pip-suspect-flick": {
+      "speaker": "pip",
+      "text": {
+        "en": "Only yesterday? Then here is entry two on my list: Flick. Has tools.",
+        "de": "Gestern noch? Dann kommt Eintrag zwei auf meine Liste: Flick. Hat Werkzeug."
+      }
+    },
+    "stillgrund.workshop.flick-alibi": {
+      "speaker": "flick",
+      "text": {
+        "en": "I was busy. Seventeen hats.",
+        "de": "Ich hatte zu tun. Siebzehn Hüte."
       }
     },
     "stillgrund.workshop.flick-mount": {
@@ -262,8 +290,15 @@
     "stillgrund.workshop.flick-installed": {
       "speaker": "flick",
       "text": {
-        "en": "It fits! Now you can reconnect the conduits down at the panel.",
-        "de": "Sitzt! Jetzt kannst du unten am Schaltfeld die Leitungen wieder verbinden."
+        "en": "It fits! But the lines down at the panel are all twisted. Yesterday they were still straight. Can you connect them again?",
+        "de": "Sitzt! Nur die Leitungen unten am Schaltfeld sind ganz verdreht. Gestern waren sie noch gerade. Kannst du sie wieder verbinden?"
+      }
+    },
+    "stillgrund.workshop.pip-suspect-you": {
+      "speaker": "pip",
+      "text": {
+        "en": "Entry three: you. No. Sorry. Crossed out. You have very honest elbows.",
+        "de": "Eintrag drei: du. Nein. Entschuldige. Durchgestrichen. Du hast sehr ehrliche Ellbogen."
       }
     },
     "stillgrund.workshop.flick-power": {
@@ -280,11 +315,25 @@
         "de": "Linse sitzt, Strom ist da, und den Klang haben wir auch eingestellt. Ist noch irgendetwas, Schiff?"
       }
     },
+    "stillgrund.workshop.ship-missing-suspect": {
+      "speaker": "ship",
+      "text": {
+        "en": "Yes. Pip, somebody is missing from your list.",
+        "de": "Ja. Pip, auf deiner Liste fehlt jemand."
+      }
+    },
     "stillgrund.workshop.ship-confession": {
       "speaker": "ship",
       "text": {
         "en": "I took the lens apart myself. At first I only wanted to check that it was all right. And then I thought: as long as it is lying around in pieces, I don’t have to send the greeting yet.",
         "de": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
+      }
+    },
+    "stillgrund.workshop.ship-lines-too": {
+      "speaker": "ship",
+      "text": {
+        "en": "And I twisted the lines, too. Just to be on the safe side.",
+        "de": "Und die Leitungen habe ich auch verdreht. Nur um ganz sicherzugehen."
       }
     },
     "stillgrund.workshop.ship-stage-fright": {
@@ -505,7 +554,9 @@
         "found": [
           "observation-deck",
           "focusing-prism"
-        ]
+        ],
+        "before": "workshop.first-visit",
+        "unheard": "observation-deck.find-prism-with-list"
       },
       "lines": [
         "stillgrund.deck.pip-prism",
@@ -514,11 +565,48 @@
         "stillgrund.deck.pip-goat"
       ]
     },
+    "observation-deck.find-prism-with-list": {
+      "room": "observation-deck",
+      "after": {
+        "found": [
+          "observation-deck",
+          "focusing-prism"
+        ],
+        "heard": "workshop.first-visit",
+        "unheard": "observation-deck.find-prism"
+      },
+      "lines": [
+        "stillgrund.deck.pip-prism",
+        "stillgrund.deck.pip-suspect-goat",
+        "stillgrund.deck.ship-goat",
+        "stillgrund.deck.pip-goat"
+      ]
+    },
     "workshop.first-visit": {
       "room": "workshop",
+      "after": {
+        "before": "observation-deck.find-prism",
+        "unheard": "workshop.first-visit-with-list"
+      },
       "lines": [
         "stillgrund.workshop.flick-intro",
         "stillgrund.workshop.flick-sender",
+        "stillgrund.workshop.pip-list-start",
+        "stillgrund.workshop.flick-alibi",
+        "stillgrund.workshop.flick-clear"
+      ]
+    },
+    "workshop.first-visit-with-list": {
+      "room": "workshop",
+      "after": {
+        "heard": "observation-deck.find-prism",
+        "unheard": "workshop.first-visit"
+      },
+      "lines": [
+        "stillgrund.workshop.flick-intro",
+        "stillgrund.workshop.flick-sender",
+        "stillgrund.workshop.pip-suspect-flick",
+        "stillgrund.workshop.flick-alibi",
         "stillgrund.workshop.flick-clear"
       ]
     },
@@ -567,7 +655,8 @@
         ]
       },
       "lines": [
-        "stillgrund.workshop.flick-installed"
+        "stillgrund.workshop.flick-installed",
+        "stillgrund.workshop.pip-suspect-you"
       ]
     },
     "workshop.sender-powered": {
@@ -588,7 +677,9 @@
       },
       "lines": [
         "stillgrund.workshop.pip-return-ready",
+        "stillgrund.workshop.ship-missing-suspect",
         "stillgrund.workshop.ship-confession",
+        "stillgrund.workshop.ship-lines-too",
         "stillgrund.workshop.ship-stage-fright",
         "stillgrund.workshop.pip-goat"
       ]
@@ -639,12 +730,14 @@
       "arboretum.first-visit",
       "arboretum.return-after-loan",
       "observation-deck.first-visit",
-      "workshop.first-visit"
+      "workshop.first-visit",
+      "workshop.first-visit-with-list"
     ],
     "find": [
       "arboretum.can-found",
       "arboretum.search-complete",
       "observation-deck.find-prism",
+      "observation-deck.find-prism-with-list",
       "workshop.bench-cleared"
     ],
     "use": [

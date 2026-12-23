@@ -130,7 +130,7 @@ export const playthroughRoute = [
   story('observation-deck.find-prism'),
   leave(transfer.room),
   enter(circuit.room),
-  story('workshop.first-visit'),
+  story('workshop.first-visit-with-list'),
   ...finds(circuit.room),
   story('workshop.bench-cleared'),
   spot('inspect', circuit.room, circuit.interaction, 'Clear the workbench to expose the empty lens mount.'),
