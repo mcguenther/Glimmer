@@ -96,8 +96,8 @@ How large a picture must be depends on how large it is shown, including the came
 5. **Measure again.**
 
 The tool sees only what the walkthrough shows: optional conversations and their close-ups are not measured. On
-2026-12-23 it found the Codex backgrounds and patches and a few item icons too small, and every mission room large
-enough. The arrival room, upper corridor and lift close-up need 2528 px (2752 is fine), the lower corridor 3641 px
+2026-12-23 it found the Codex backgrounds and patches and a few item icons too small, and of the mission rooms only the
+workshop, a paint-in room (0.54 in its close-up, 3058 px wanted). The arrival room, upper corridor and lift close-up need 2528 px (2752 is fine), the lower corridor 3641 px
 because of the close-up on the ship (`--width 3650` makes 934 kB). The item icons are cut from small objects and shown
 large while they fly into the case; what to do with them is open.
 

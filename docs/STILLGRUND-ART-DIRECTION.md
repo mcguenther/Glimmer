@@ -34,7 +34,7 @@ Owner decision, 2026-12-23. Every painted picture is judged where it appears lar
 11″ iPad in landscape:
 
 - **Normal view:** at least one picture pixel for each screen pixel.
-- **Camera close-up** in a conversation: at least 0.6, about what the published rooms have today.
+- **Camera close-up** in a conversation: at least 0.6, about what most published rooms have today.
 
 Larger screens such as 4K are not a target. [picture_sizes.mjs](../tools/check/picture_sizes.mjs) measures this.
 
