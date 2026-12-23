@@ -114,7 +114,8 @@ for (const [screen, [width, height, deviceScaleFactor]] of Object.entries(SCREEN
     if (!natural[entry.url][0]) continue;
     const name = entry.url.replace(/^.*\/rooms\/|^\//, '');
     const picture = pictures[entry.url] ??= { name, has: 0, normal: 0, close: 0 };
-    picture.has = Math.max(picture.has, entry.largest || natural[entry.url][0]);
+    // The file itself can be wider than its srcset entry says, after it has been enlarged.
+    picture.has = Math.max(picture.has, entry.largest, natural[entry.url][0]);
     picture[entry.view] = Math.max(picture[entry.view], Math.round(drawn(entry, natural[entry.url])));
   }
   await context.close();

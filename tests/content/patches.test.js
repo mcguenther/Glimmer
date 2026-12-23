@@ -42,12 +42,19 @@ function maskPixels(mask, width, height) {
 
 describe.each(rooms)('removal patches in %s', (_, dir) => {
   it('hide their own item and leave the neighbours intact', async () => {
-    const { items } = JSON.parse(fs.readFileSync(path.join(dir, 'room.json'), 'utf8'));
-    const scene = await pixels(sharp(path.join(dir, 'scene.webp')).removeAlpha());
+    const { items, scene: size } = JSON.parse(fs.readFileSync(path.join(dir, 'room.json'), 'utf8'));
+    // A painting may be enlarged, while room.json keeps counting in the pixels it was painted at: compare in those.
+    const painting = sharp(path.join(dir, 'scene.webp'));
+    const scale = (await painting.metadata()).width / size.width;
+    const scene = await pixels(painting.resize(size.width, size.height, { fit: 'fill' }).removeAlpha());
     const loaded = await Promise.all(items.map(async ({ id, patch: box }) => {
       const file = (name) => path.join(dir, 'items', id, name);
-      const patch = await pixels(sharp(file('patch.webp')).ensureAlpha());
-      expect([patch.width, patch.height], `${id}: patch size matches its box`).toEqual([box[2] - box[0] + 1, box[3] - box[1] + 1]);
+      const [width, height] = [box[2] - box[0] + 1, box[3] - box[1] + 1];
+      const painted = sharp(file('patch.webp'));
+      const real = await painted.metadata();
+      expect(Math.max(Math.abs(real.width - width * scale), Math.abs(real.height - height * scale)),
+        `${id}: patch size matches its box`).toBeLessThanOrEqual(.5);
+      const patch = await pixels(painted.resize(width, height, { fit: 'fill' }).ensureAlpha());
       const mask = maskPixels(await pixels(sharp(file('mask.png'))), scene.width, scene.height);
       return { id, box, patch, mask };
     }));
