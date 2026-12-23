@@ -4,13 +4,19 @@ import { cell } from '../../tools/playtest-p1/arrival.js';
 
 const { fixture } = loadFixture();
 
+/** A click anywhere sends the item into the case, once it waits in the middle. */
+async function confirmHandover(flight, input) {
+  await expect(flight).toHaveAttribute('data-phase', 'waiting');
+  await flight[input]();
+}
+
 export async function finishArrivalLines(page, stage, input = 'click') {
   for (const id of fixture.arrival.sequences[stage]) {
     const bubble = page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
     await expect(bubble).toBeVisible();
     await bubble[input]();
     await expect(bubble).toHaveCount(0);
-    if (id === fixture.arrival.sequences.found[0]) await page.locator('.handover-continue')[input]();
+    if (id === fixture.arrival.sequences.found[0]) await confirmHandover(page.locator('.handover-flight'), input);
   }
 }
 
@@ -23,7 +29,7 @@ export async function finishStory(page, event, input = 'click') {
     await card[input]();
     await expect(card).toHaveCount(0);
     if (!grants.some(({ afterLineId }) => afterLineId === id)) continue;
-    await page.locator('.handover-flight[data-kind="dialogue"] .handover-continue')[input]();
+    await confirmHandover(page.locator('.handover-flight[data-kind="dialogue"]'), input);
     await expect(page.locator('.handover-flight')).toHaveCount(0);
   }
 }
