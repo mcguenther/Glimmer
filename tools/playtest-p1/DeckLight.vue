@@ -105,7 +105,6 @@ export default {
 }
 .lit .glint { opacity: .8; }
 .dark-area { pointer-events: auto; border-radius: 0; touch-action: none; }
-.dark-area:hover { box-shadow: none; }
 /* An outline would be cut off by the shape, so a ring marks the table. */
 .glimmer-scene .dark-area:focus-visible {
   outline: none;

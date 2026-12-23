@@ -57,6 +57,10 @@ Codex repaints the whole picture slightly on every edit. Never use an edited pic
    discards them, unless they touch the outline.
 5. Save the patch as WebP. The printed patch box is its position in the picture.
 
+For an object in a 2752×1536 room, attach an enlarged crop around it (16:9, about 1000 px wide) instead of the whole
+picture. The result is then sharper than the room instead of softer, and it stays aligned
+([devices.md](../../assets-src/stillgrund/devices/devices.md)).
+
 ## Light as layers
 
 When a room goes dark or gets a new lamp, the whole picture changes, so a cut-out object is not enough. The Observation

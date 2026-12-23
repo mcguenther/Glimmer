@@ -20,13 +20,16 @@ Workshop). For the horn: an enlarged detail of `lower-corridor.png`. The sketche
 ## Cutting
 
 From the repository root. `<out>` is a new folder; the results are the files in `tools/playtest-p1/figures/`
-(`horn-body.webp` is `horn.webp` there).
+(`horn-body.webp` is `horn.webp` there). Register's hanging arm was split on 2026-12-23 from the same picture: the ball
+turns with the lower rod and hides the end of the upper one.
 
 ```bash
 python tools/images/codex_cutout.py assets-src/stillgrund/figures/register.png green <out> register \
   "arm-left:40,760 180,760 262,930 285,935 303,952 303,975 262,1080 290,1260 200,1260 40,900|!c=295,948,25" \
   "arm-right:680,680 940,680 940,1030 740,1030 700,985 686,965 686,935 712,925 740,890 690,880|!c=694,951,25" \
-  "head:c=495,574,208|686,500 700,470 690,340 880,340 880,520 740,520 720,550 690,545|!430,745 560,745 560,785 430,785|!475,362 545,362 545,400 475,400"
+  "head:c=495,574,208|686,500 700,470 690,340 880,340 880,520 740,520 720,550 690,545|!430,745 560,745 560,785 430,785|!475,362 545,362 545,400 475,400" \
+  "rod-upper:400,0 700,0 700,110 640,158 584,184 560,190 400,60" \
+  "rod-lower:c=627,200,50|480,372 575,225 660,240 560,380"
 python tools/images/codex_cutout.py assets-src/stillgrund/figures/ranke.png magenta <out> ranke \
   "arm-left:215,770 380,775 470,830 512,882 490,890 400,925 215,850|!c=496,880,15" \
   "arm-right:524,856 523,822 550,745 590,690 800,700 800,760 660,870 545,862|!c=532,854,14" \

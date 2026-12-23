@@ -34,7 +34,7 @@ public/missions/<mission-id>/
 │   ├── <room-id>.json        Lines of one room
 │   └── story.json            Intro, epilogue, shards, helper barks
 ├── rooms/<room-id>/
-│   ├── room.json             Items with boxes, interactions, mini-game
+│   ├── room.json             Items with boxes, interactions (box and painted outline), mini-game
 │   ├── scene.webp            2752×1536
 │   ├── scene-1376.webp       1376×768
 │   ├── thumb.webp
