@@ -61,8 +61,9 @@ test('the lift before the sound: wrong items change nothing, every step survives
   // Up and down again, before any sound. The cleared bench alone does not finish the deck.
   await page.locator('.lift').click();
   await finishStory(page, 'upper.arrival');
-  await enter(page, 'Workshop and Fabricator');
-  for (const id of ['tiny-top-hat', 'oil-can', 'spanner']) await clickItem(page, id);
+  await enter(page, 'Workshop and Fabricator', 'workshop.first-visit');
+  for (const { id } of fixture.rooms.workshop.items) await clickItem(page, id);
+  await finishStory(page, 'workshop.bench-cleared');
   await expect(page.locator('.objective')).toHaveText(fixture.ui.en.seekLight);
   await leave(page);
   await page.locator('.lift').click();

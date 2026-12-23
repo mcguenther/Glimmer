@@ -17,6 +17,7 @@ export function createAudioPlayer({ base, tracks = [], getSettings }) {
   let musicLevel = 0;
   let fadeRaf = null;
   let ctx = null;
+  let toneLevel = null;
   // Reasons the music is paused for a story line ('cutscene', 'bubble', …); empty = music plays.
   const holds = new Set();
   let nextDue = false;
@@ -84,6 +85,39 @@ export function createAudioPlayer({ base, tracks = [], getSettings }) {
     refresh() {
       applyMusic();
       if (voice) voice.volume = Math.min(1, levels().voice);
+      if (toneLevel) toneLevel.gain.value = levels().sfx;
+    },
+    /**
+     * Play a synthesized phrase: `[{ freq, at, length, gain, wobble }]`, times in seconds, `wobble` in Hz around the
+     * pitch. Returns a function that stops it. Without sound nothing plays; the caller keeps its own time.
+     */
+    tones(notes) {
+      if (!unlocked) return () => {};
+      try {
+        ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+        const bus = toneLevel = ctx.createGain();
+        bus.gain.value = levels().sfx;
+        bus.connect(ctx.destination);
+        const t0 = ctx.currentTime + 0.05;
+        for (const { freq, at, length, gain: level = 0.16, wobble = 0 } of notes) {
+          const osc = ctx.createOscillator(), amp = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          lfo.frequency.value = 5.2;
+          depth.gain.value = wobble;
+          lfo.connect(depth).connect(osc.frequency);
+          const start = t0 + at;
+          amp.gain.setValueAtTime(0, start);
+          amp.gain.linearRampToValueAtTime(level, start + 0.06);
+          amp.gain.exponentialRampToValueAtTime(0.0001, start + length);
+          osc.connect(amp).connect(bus);
+          for (const node of [osc, lfo]) { node.start(start); node.stop(start + length + 0.05); }
+        }
+        return () => {
+          bus.disconnect();
+          if (toneLevel === bus) toneLevel = null;
+        };
+      } catch { return () => {}; }
     },
     /**
      * Play a voice line; resolves to the audio element when it started, else null. Music is ducked meanwhile.

@@ -1,0 +1,678 @@
+{
+  "lines": {
+    "stillgrund.garden.ranke-arrival": {
+      "speaker": "ranke",
+      "text": {
+        "en": "I wanted to know whether the lantern bloom grows better near the window. So far all I know is that I trip over the same sandal every time I go looking for the watering can.",
+        "de": "Ich wollte wissen, ob die Laternenblüte näher am Fenster besser wächst. Bisher weiß ich nur, dass ich jedes Mal über dieselbe Sandale stolpere, wenn ich die Gießkanne suche."
+      }
+    },
+    "stillgrund.garden.ranke-task": {
+      "speaker": "ranke",
+      "text": {
+        "en": "If you find the can, you can water the little pot by the glass right away. I was going to clear up the things around it anyway.",
+        "de": "Falls du die Kanne findest, kannst du den kleinen Topf an der Scheibe gleich gießen. Die Sachen daneben wollte ich ohnehin noch wegräumen."
+      }
+    },
+    "stillgrund.garden.choice-bloom": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Why would a plant need a built-in lamp?",
+        "de": "Wozu braucht eine Pflanze denn eine eingebaute Lampe?"
+      }
+    },
+    "stillgrund.garden.ranke-bloom": {
+      "speaker": "ranke",
+      "text": {
+        "en": "Maybe it just likes to see where it is growing. Mine usually only turns its light on once it has had enough water.",
+        "de": "Vielleicht will sie einfach sehen, wo sie hinwächst. Meine jedenfalls macht meist erst dann das Licht an, wenn sie genug Wasser hat."
+      }
+    },
+    "stillgrund.garden.choice-sandal": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Did you find the foot that goes with the sandal?",
+        "de": "Hast du auch den Fuß zur Sandale gefunden?"
+      }
+    },
+    "stillgrund.garden.ranke-sandal": {
+      "speaker": "ranke",
+      "text": {
+        "en": "No. I am waiting for it to get in touch.",
+        "de": "Nein. Ich warte, bis er sich von selbst meldet."
+      }
+    },
+    "stillgrund.garden.choice-search": {
+      "speaker": "visitor",
+      "text": {
+        "en": "I’ll go and look for the can.",
+        "de": "Ich schau mal nach der Kanne."
+      }
+    },
+    "stillgrund.garden.ranke-can-found": {
+      "speaker": "ranke",
+      "text": {
+        "en": "There it is. It should still have enough water in it.",
+        "de": "Da ist sie ja. Da müsste noch genug Wasser drin sein."
+      }
+    },
+    "stillgrund.garden.ranke-done": {
+      "speaker": "ranke",
+      "text": {
+        "en": "Thanks for tidying up. If anyone asks about the sandal, I’ll let you know.",
+        "de": "Danke fürs Aufräumen. Wenn sich jemand nach der Sandale erkundigt, sag ich Bescheid."
+      }
+    },
+    "stillgrund.garden.ranke-gift": {
+      "speaker": "ranke",
+      "text": {
+        "en": "Ah, there’s the light. You can borrow the little pot. If you put it somewhere useful, then my rearranging has paid off for one of us today, at least.",
+        "de": "Ah, da ist das Licht. Den kleinen Topf kannst du dir ausleihen. Wenn du ihn irgendwo abstellst, wo er nützlich ist, hat sich mein Umräumen heute immerhin für einen von uns gelohnt."
+      }
+    },
+    "stillgrund.garden.ranke-return": {
+      "speaker": "ranke",
+      "text": {
+        "en": "The spot by the glass is free again. I already have my eye on a plant that very clearly does not want it.",
+        "de": "Der Platz an der Scheibe ist wieder frei. Ich hab schon eine Pflanze im Auge, die ihn ausdrücklich nicht haben will."
+      }
+    },
+    "stillgrund.garden.ranke-wrong": {
+      "speaker": "ranke",
+      "text": {
+        "en": "Take a look at the soil. What it needs most is a little water.",
+        "de": "Schau dir mal die Erde an. Die bräuchte vor allem ein bisschen Wasser."
+      }
+    },
+    "stillgrund.deck.pip-glint": {
+      "speaker": "pip",
+      "text": {
+        "en": "Something just sparkled back there. I only see it when I move a little to the side.",
+        "de": "Da hinten hat doch gerade etwas gefunkelt. Ich seh's nur, wenn ich mich ein bisschen zur Seite bewege."
+      }
+    },
+    "stillgrund.deck.ship-shutters": {
+      "speaker": "ship",
+      "text": {
+        "en": "This is my Observation Deck. Could the shutters at the back please stay down? I have done quite enough looking out for one day.",
+        "de": "Das ist mein Aussichtsdeck. Könnten die Blenden da hinten bitte unten bleiben? Ich habe heute schon lange genug hinausgeschaut."
+      }
+    },
+    "stillgrund.deck.ship-lamp": {
+      "speaker": "ship",
+      "text": {
+        "en": "A small lamp in the corner would be all right.",
+        "de": "Eine kleine Lampe in der Ecke wäre in Ordnung."
+      }
+    },
+    "stillgrund.deck.pip-garden": {
+      "speaker": "pip",
+      "text": {
+        "en": "Maybe Ranke has something we could put here. In the Arboretum even the greenery glows.",
+        "de": "Vielleicht hat Ranke etwas, das wir hier abstellen können. Im Arboretum leuchtet ja sogar das Grünzeug."
+      }
+    },
+    "stillgrund.deck.pip-light": {
+      "speaker": "pip",
+      "text": {
+        "en": "Ah, so that’s what was sparkling. There’s something on the little table.",
+        "de": "Ah, daher kam das Funkeln. Da liegt etwas auf dem kleinen Tisch."
+      }
+    },
+    "stillgrund.deck.pip-prism": {
+      "speaker": "pip",
+      "text": {
+        "en": "A prism! There’s a groove around the edge. It must have had a frame once.",
+        "de": "Ein Prisma! Der Rand hat eine Rille. Da war wohl mal ein Rahmen drumherum."
+      }
+    },
+    "stillgrund.deck.pip-suspects": {
+      "speaker": "pip",
+      "text": {
+        "en": "And somebody hid it in the dark. From now on I’m keeping a list of suspects. Right at the top: the goat.",
+        "de": "Und jemand hat es im Dunkeln versteckt. Ich führe ab sofort eine Liste mit Verdächtigen. Ganz oben steht die Ziege."
+      }
+    },
+    "stillgrund.deck.ship-goat": {
+      "speaker": "ship",
+      "text": {
+        "en": "The goat has been in the Arboretum all day.",
+        "de": "Die Ziege war den ganzen Tag im Arboretum."
+      }
+    },
+    "stillgrund.deck.pip-goat": {
+      "speaker": "pip",
+      "text": {
+        "en": "Exactly. Far too inconspicuous.",
+        "de": "Genau. Viel zu unauffällig."
+      }
+    },
+    "stillgrund.deck.pip-wrong": {
+      "speaker": "pip",
+      "text": {
+        "en": "That won’t light up the corner.",
+        "de": "Damit bekomme ich die Ecke noch nicht hell."
+      }
+    },
+    "stillgrund.workshop.flick-intro": {
+      "speaker": "flick",
+      "text": {
+        "en": "Oh, welcome! If you hold your hand still for a moment, I can fit you with a hat for your thumb.",
+        "de": "Ach, willkommen! Wenn du deine Hand ein bisschen stillhältst, kann ich dir einen Hut für den Daumen anpassen."
+      }
+    },
+    "stillgrund.workshop.flick-mount": {
+      "speaker": "flick",
+      "text": {
+        "en": "The lens is missing. The prism was last seen on the Observation Deck, and the old ring is so bent that it would sit better on a potato.",
+        "de": "Die Linse fehlt. Das Prisma lag zuletzt auf dem Aussichtsdeck, und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
+      }
+    },
+    "stillgrund.workshop.pip-potato": {
+      "speaker": "pip",
+      "text": {
+        "en": "Do you already have a hat for a potato?",
+        "de": "Hast du schon einen Hut für eine Kartoffel?"
+      }
+    },
+    "stillgrund.workshop.flick-potato": {
+      "speaker": "flick",
+      "text": {
+        "en": "Not yet. Is it urgent?",
+        "de": "Noch nicht. Ist das dringend?"
+      }
+    },
+    "stillgrund.workshop.flick-clear": {
+      "speaker": "flick",
+      "text": {
+        "en": "We’ll need to get at the panel under the mount later. Show me the things on the workbench and I’ll put them away. Careful with the little top hat, please. That one is finished.",
+        "de": "Wir müssen nachher an das Schaltfeld unter der Fassung. Wenn du mir die Sachen auf der Werkbank zeigst, räume ich sie weg. Den kleinen Zylinder bitte vorsichtig. Der ist fertig."
+      }
+    },
+    "stillgrund.workshop.flick-cleared": {
+      "speaker": "flick",
+      "text": {
+        "en": "There. Now everything is within reach. And I’ve taken the top hat to safety.",
+        "de": "So. Jetzt kommt man an alles ran. Und den Zylinder hab ich in Sicherheit gebracht."
+      }
+    },
+    "stillgrund.workshop.flick-prism": {
+      "speaker": "flick",
+      "text": {
+        "en": "The glass is in one piece. It only needs something to hold it around the edge. The new ring doesn’t have to look like the old one. It just has to fit.",
+        "de": "Das Glas ist heil. Es braucht nur etwas, das es am Rand festhält. Der neue Ring muss nicht aussehen wie der alte. Er muss bloß passen."
+      }
+    },
+    "stillgrund.workshop.flick-monocle": {
+      "speaker": "flick",
+      "text": {
+        "en": "The ring comes off. If Pip doesn’t mind, I’m sure you could use it for something else.",
+        "de": "Der Ring lässt sich abnehmen. Falls Pip einverstanden ist, kannst du ihn bestimmt für etwas anderes verwenden."
+      }
+    },
+    "stillgrund.workshop.pip-assemble": {
+      "speaker": "pip",
+      "text": {
+        "en": "Click! My monocle has always been versatile. I’ll keep the glass until we need the ring back some day.",
+        "de": "Klack! Mein Monokel war schon immer vielseitig. Das Glas leg ich weg, bis wir den Ring irgendwann wieder brauchen."
+      }
+    },
+    "stillgrund.workshop.pip-missing-prism": {
+      "speaker": "pip",
+      "text": {
+        "en": "The ring fits, but that’s not a lens yet. The prism is missing.",
+        "de": "Der Ring passt, aber das ist noch keine Linse. Da fehlt das Prisma."
+      }
+    },
+    "stillgrund.workshop.pip-missing-ring": {
+      "speaker": "pip",
+      "text": {
+        "en": "The glass slips right through. We need something to hold the edge.",
+        "de": "Das Glas rutscht durch. Uns fehlt etwas, das den Rand festhält."
+      }
+    },
+    "stillgrund.workshop.flick-other": {
+      "speaker": "flick",
+      "text": {
+        "en": "That doesn’t fit the mount. As a hat, though, I could see it.",
+        "de": "Das passt nicht in die Fassung. Für einen Hut könnte ich es mir allerdings vorstellen."
+      }
+    },
+    "stillgrund.workshop.flick-installed": {
+      "speaker": "flick",
+      "text": {
+        "en": "It fits! Now you can reconnect the conduits down at the panel.",
+        "de": "Sitzt! Jetzt kannst du unten am Schaltfeld die Leitungen wieder verbinden."
+      }
+    },
+    "stillgrund.workshop.flick-power": {
+      "speaker": "flick",
+      "text": {
+        "en": "The transmitter has power again.",
+        "de": "Der Sender hat wieder Strom."
+      }
+    },
+    "stillgrund.workshop.pip-return-ready": {
+      "speaker": "pip",
+      "text": {
+        "en": "The lens is in, the power is on, and the sound is tuned as well. Is there anything else, Ship?",
+        "de": "Linse sitzt, Strom ist da, und den Klang haben wir auch eingestellt. Ist noch irgendetwas, Schiff?"
+      }
+    },
+    "stillgrund.workshop.ship-confession": {
+      "speaker": "ship",
+      "text": {
+        "en": "I took the lens apart myself. At first I only wanted to check that it was all right. And then I thought: as long as it is lying around in pieces, I don’t have to send the greeting yet.",
+        "de": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
+      }
+    },
+    "stillgrund.workshop.ship-stage-fright": {
+      "speaker": "ship",
+      "text": {
+        "en": "You cannot take a greeting back. What if they don’t like it? I am four hundred years old, and I have stage fright.",
+        "de": "Einen Gruß kann man nicht zurückholen. Was, wenn er ihnen nicht gefällt? Ich bin vierhundert Jahre alt, und ich habe Lampenfieber."
+      }
+    },
+    "stillgrund.workshop.pip-goat": {
+      "speaker": "pip",
+      "text": {
+        "en": "So it wasn’t the goat at all? Hm. I’ll leave it on the list for now, just to be safe.",
+        "de": "Dann war es gar nicht die Ziege? Hm. Ich lasse sie vorsichtshalber noch auf der Liste."
+      }
+    },
+    "stillgrund.workshop.choice-send": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Would you like to try it now?",
+        "de": "Möchtest du es jetzt versuchen?"
+      }
+    },
+    "stillgrund.workshop.ship-consent": {
+      "speaker": "ship",
+      "text": {
+        "en": "Yes. I think so. When you press Send, I will play my song.",
+        "de": "Ja. Ich glaube schon. Wenn du auf Senden drückst, spiele ich mein Lied."
+      }
+    },
+    "stillgrund.workshop.choice-wait": {
+      "speaker": "visitor",
+      "text": {
+        "en": "We can take a little more time.",
+        "de": "Wir können uns noch einen Moment Zeit lassen."
+      }
+    },
+    "stillgrund.workshop.ship-wait": {
+      "speaker": "ship",
+      "text": {
+        "en": "Thank you. Just call me when you are back.",
+        "de": "Danke. Ruf mich einfach, wenn du wieder hier bist."
+      }
+    },
+    "stillgrund.workshop.choice-goat": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Shall we ask the goat first?",
+        "de": "Wollen wir vorher noch die Ziege fragen?"
+      }
+    },
+    "stillgrund.workshop.pip-goat-answer": {
+      "speaker": "pip",
+      "text": {
+        "en": "It’ll claim it ate the lens. It always denies the wrong thing.",
+        "de": "Die wird behaupten, sie hätte die Linse gefressen. Sie streitet immer das Falsche ab."
+      }
+    },
+    "stillgrund.workshop.pip-sending": {
+      "speaker": "pip",
+      "text": {
+        "en": "Our greeting is on its way.",
+        "de": "Unser Gruß ist unterwegs."
+      }
+    },
+    "stillgrund.act1.ship-same": {
+      "speaker": "ship",
+      "text": {
+        "en": "Then we have something in common. And I thought it was only me.",
+        "de": "Dann haben wir ja etwas gemeinsam. Und ich dachte, nur mir geht es so."
+      }
+    },
+    "stillgrund.act1.voice-again": {
+      "speaker": "small-voice",
+      "text": {
+        "en": "Shall we play it again?",
+        "de": "Spielen wir es noch mal?"
+      }
+    },
+    "stillgrund.act1.ship-again": {
+      "speaker": "ship",
+      "text": {
+        "en": "Gladly. Thank you for staying. And from now on I am leaving the shutters open.",
+        "de": "Gern. Danke, dass ihr dageblieben seid. Und die Blenden lasse ich jetzt offen."
+      }
+    },
+    "stillgrund.act1.flick-thumb": {
+      "speaker": "flick",
+      "text": {
+        "en": "Finished! Your thumb hat. Though you won’t need it for pressing buttons any more.",
+        "de": "Fertig! Dein Hut für den Daumen. Zum Knöpfedrücken brauchst du ihn jetzt ja nicht mehr."
+      }
+    },
+    "stillgrund.act1.pip-hobby": {
+      "speaker": "pip",
+      "text": {
+        "en": "Two problems solved in one day. You know what? I think you’ve found a hobby.",
+        "de": "Zwei Probleme an einem Tag gelöst. Weißt du was? Ich glaube, du hast ein Hobby gefunden."
+      }
+    }
+  },
+  "events": {
+    "arboretum.first-visit": {
+      "room": "arboretum",
+      "lines": [
+        "stillgrund.garden.ranke-arrival",
+        "stillgrund.garden.ranke-task"
+      ]
+    },
+    "arboretum.can-found": {
+      "room": "arboretum",
+      "after": {
+        "found": [
+          "arboretum",
+          "watering-can"
+        ]
+      },
+      "lines": [
+        "stillgrund.garden.ranke-can-found"
+      ],
+      "then": "arboretum.search-complete"
+    },
+    "arboretum.search-complete": {
+      "room": "arboretum",
+      "after": {
+        "search": "arboretum"
+      },
+      "lines": [
+        "stillgrund.garden.ranke-done"
+      ]
+    },
+    "arboretum.water-plant": {
+      "room": "arboretum",
+      "after": {
+        "used": [
+          "arboretum",
+          "lantern-pot"
+        ]
+      },
+      "lines": [
+        "stillgrund.garden.ranke-gift"
+      ],
+      "interludes": {
+        "stillgrund.garden.ranke-gift": "watch"
+      },
+      "grants": [
+        {
+          "eventId": "arboretum.water-plant",
+          "itemId": "lantern-bloom",
+          "sourceSpeakerId": "ranke",
+          "afterLineId": "stillgrund.garden.ranke-gift",
+          "searchRequired": false
+        }
+      ]
+    },
+    "arboretum.return-after-loan": {
+      "room": "arboretum",
+      "after": {
+        "heard": "arboretum.water-plant"
+      },
+      "lines": [
+        "stillgrund.garden.ranke-return"
+      ]
+    },
+    "observation-deck.first-visit": {
+      "room": "observation-deck",
+      "lines": [
+        "stillgrund.deck.ship-shutters"
+      ]
+    },
+    "observation-deck.inspect-dark-corner": {
+      "room": "observation-deck",
+      "after": {
+        "inspected": "dark-corner"
+      },
+      "lines": [
+        "stillgrund.deck.pip-glint",
+        "stillgrund.deck.ship-lamp",
+        "stillgrund.deck.pip-garden"
+      ]
+    },
+    "observation-deck.place-bloom": {
+      "room": "observation-deck",
+      "after": {
+        "used": [
+          "observation-deck",
+          "dark-corner"
+        ]
+      },
+      "lines": [
+        "stillgrund.deck.pip-light"
+      ]
+    },
+    "observation-deck.find-prism": {
+      "room": "observation-deck",
+      "after": {
+        "found": [
+          "observation-deck",
+          "focusing-prism"
+        ]
+      },
+      "lines": [
+        "stillgrund.deck.pip-prism",
+        "stillgrund.deck.pip-suspects",
+        "stillgrund.deck.ship-goat",
+        "stillgrund.deck.pip-goat"
+      ]
+    },
+    "workshop.first-visit": {
+      "room": "workshop",
+      "lines": [
+        "stillgrund.workshop.flick-intro",
+        "stillgrund.workshop.flick-clear"
+      ]
+    },
+    "workshop.bench-cleared": {
+      "room": "workshop",
+      "after": {
+        "search": "workshop"
+      },
+      "lines": [
+        "stillgrund.workshop.flick-cleared"
+      ]
+    },
+    "workshop.inspect-empty-mount": {
+      "room": "workshop",
+      "after": {
+        "inspected": "lens-socket",
+        "unowned": "resonance-lens"
+      },
+      "lines": [
+        "stillgrund.workshop.flick-mount",
+        "stillgrund.workshop.pip-potato",
+        "stillgrund.workshop.flick-potato"
+      ]
+    },
+    "workshop.install-lens": {
+      "room": "workshop",
+      "after": {
+        "used": [
+          "workshop",
+          "lens-socket"
+        ]
+      },
+      "lines": [
+        "stillgrund.workshop.flick-installed"
+      ]
+    },
+    "workshop.sender-powered-sound-ready": {
+      "room": "workshop",
+      "after": {
+        "sound": true,
+        "sender": true
+      },
+      "lines": [
+        "stillgrund.workshop.flick-power"
+      ]
+    },
+    "workshop.before-sending": {
+      "room": "workshop",
+      "after": {
+        "sound": true,
+        "sender": true
+      },
+      "lines": [
+        "stillgrund.workshop.pip-return-ready",
+        "stillgrund.workshop.ship-confession",
+        "stillgrund.workshop.ship-stage-fright",
+        "stillgrund.workshop.pip-goat"
+      ]
+    },
+    "workshop.send": {
+      "room": "workshop",
+      "after": {
+        "consent": true
+      },
+      "lines": [
+        "epilogue.voice-stay",
+        "epilogue.pip-shutters"
+      ],
+      "then": "act1.ending.reply"
+    },
+    "act1.ending.reply": {
+      "room": "observation-deck",
+      "after": {
+        "heard": "workshop.send"
+      },
+      "lines": [
+        "stillgrund.workshop.pip-sending",
+        "epilogue.ship-answer",
+        "epilogue.pip-scared",
+        "stillgrund.act1.ship-same",
+        "stillgrund.act1.voice-again",
+        "stillgrund.act1.ship-again"
+      ],
+      "interludes": {
+        "epilogue.ship-answer": "signal"
+      },
+      "then": "act1.ending.farewell",
+      "returnTo": "workshop"
+    },
+    "act1.ending.farewell": {
+      "room": "workshop",
+      "after": {
+        "heard": "act1.ending.reply"
+      },
+      "lines": [
+        "stillgrund.act1.flick-thumb",
+        "stillgrund.act1.pip-hobby"
+      ]
+    }
+  },
+  "triggers": {
+    "enter": [
+      "arboretum.first-visit",
+      "arboretum.return-after-loan",
+      "observation-deck.first-visit",
+      "workshop.first-visit"
+    ],
+    "find": [
+      "arboretum.can-found",
+      "arboretum.search-complete",
+      "observation-deck.find-prism",
+      "workshop.bench-cleared"
+    ],
+    "use": [
+      "arboretum.water-plant",
+      "observation-deck.place-bloom",
+      "workshop.install-lens"
+    ],
+    "inspect": [
+      "observation-deck.inspect-dark-corner",
+      "workshop.inspect-empty-mount",
+      "workshop.before-sending"
+    ],
+    "wired": [
+      "workshop.sender-powered-sound-ready"
+    ]
+  },
+  "reactions": {
+    "dryPlant": "stillgrund.garden.ranke-wrong",
+    "cornerAgain": "stillgrund.deck.pip-glint",
+    "wrongCorner": "stillgrund.deck.pip-wrong",
+    "emptyMount": "stillgrund.workshop.flick-mount",
+    "wrongMount": "stillgrund.workshop.flick-other",
+    "assembled": "stillgrund.workshop.pip-assemble",
+    "flickPrism": "stillgrund.workshop.flick-prism",
+    "flickMonocle": "stillgrund.workshop.flick-monocle",
+    "flickBench": "stillgrund.workshop.flick-clear",
+    "flickMount": "stillgrund.workshop.flick-mount",
+    "flickPanel": "stillgrund.workshop.flick-installed",
+    "flickDone": "stillgrund.act1.flick-thumb"
+  },
+  "mismatches": {
+    "focusing-prism:lens-socket": "stillgrund.workshop.pip-missing-ring",
+    "monocle:lens-socket": "stillgrund.workshop.pip-missing-prism"
+  },
+  "conversations": {
+    "arboretum.ranke-talk": {
+      "scene": "arboretum",
+      "speaker": "ranke",
+      "choices": [
+        {
+          "id": "bloom",
+          "label": "stillgrund.garden.choice-bloom",
+          "response": "stillgrund.garden.ranke-bloom"
+        },
+        {
+          "id": "sandal",
+          "label": "stillgrund.garden.choice-sandal",
+          "response": "stillgrund.garden.ranke-sandal"
+        },
+        {
+          "id": "search",
+          "label": "stillgrund.garden.choice-search",
+          "closes": true
+        }
+      ]
+    },
+    "workshop.ready-to-send-talk": {
+      "scene": "workshop",
+      "speaker": "ship",
+      "choices": [
+        {
+          "id": "send",
+          "label": "stillgrund.workshop.choice-send",
+          "response": "stillgrund.workshop.ship-consent",
+          "closes": true,
+          "effect": "consent"
+        },
+        {
+          "id": "wait",
+          "label": "stillgrund.workshop.choice-wait",
+          "response": "stillgrund.workshop.ship-wait",
+          "closes": true
+        },
+        {
+          "id": "goat",
+          "label": "stillgrund.workshop.choice-goat",
+          "response": "stillgrund.workshop.pip-goat-answer"
+        }
+      ]
+    }
+  },
+  "beats": {
+    "water": "arboretum.water-plant",
+    "confession": "workshop.before-sending",
+    "send": "workshop.send",
+    "reply": "act1.ending.reply",
+    "farewell": "act1.ending.farewell"
+  }
+}

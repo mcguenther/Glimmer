@@ -98,7 +98,7 @@ test.describe('landscape touch with reduced motion', () => {
     expect((await saved(page)).consumed.filter(entry => entry.id === transfer.needs)).toEqual([
       { room: transfer.source, id: transfer.needs, by: transfer.room },
     ]);
-    expect((await saved(page)).inventory.map(entry => entry.id)).toEqual(['lodestone', transfer.target]);
+    expect((await saved(page)).inventory.map(entry => entry.id)).toEqual(['lodestone', transfer.target, fixture.garden.needs]);
   });
 });
 

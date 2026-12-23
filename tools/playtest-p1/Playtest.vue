@@ -31,7 +31,7 @@
       <details>
         <summary class="cursor-pointer text-muted">{{ ui.checkpoints }}</summary>
         <div class="mt-2 grid grid-cols-2 gap-2">
-          <button v-for="step in ['empty', 'carrying', 'lift', 'inserted', 'partial', 'echo', 'memory', 'short', 'workshop', 'upper']" :key="step" class="btn btn-ghost min-h-11"
+          <button v-for="step in steps" :key="step" class="btn btn-ghost min-h-11"
             :data-checkpoint="step" @click="confirmStart(step)">{{ stepName(step) }}</button>
         </div>
       </details>
@@ -176,6 +176,7 @@
 <script>
 import CorridorScene from './CorridorScene.vue';
 import DeckLight from './DeckLight.vue';
+import GardenLight from './GardenLight.vue';
 import DoorShape from './DoorShape.vue';
 import { doors, hatch, upperDoors } from './corridor/places.js';
 import LiftCloseup from './LiftCloseup.vue';
@@ -204,7 +205,7 @@ import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
 import { OPEN_ORDERS, factsOf, helpTopicOf, objectiveOf, storyTalkOf } from './objective.js';
 import { openPassage, readerUrl } from './passages.js';
 import { describeSteps, passageUi } from './passageText.js';
-import { checkpoint, exampleRun, restore, snapshot } from './runs.js';
+import { checkpoint, exampleRun, restore, snapshot, steps } from './runs.js';
 import { recordDialogue, recordSession } from './recordPlaythrough.js';
 import { fixture, passages, revision } from 'virtual:glimmer-playtest';
 
@@ -246,9 +247,9 @@ export default {
   data() {
     return {
       lang: encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
-      revision, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
+      revision, steps, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, pipLine: null, closeup: false,
       // Who has the word in the conversation on screen: `{ speaker, talking }`. The figures and the camera follow it.
       voice: null,
@@ -312,13 +313,20 @@ export default {
     keyTrapped() { return this.facts.keyTrapped; },
     /** An interrupted line about the lift continues in its close-up. */
     liftClose() { return !this.location && !this.upper && (this.closeup || Boolean(this.hallBeat && this.hallBeat.id.startsWith('lift.'))); },
-    /** Who can be addressed in the current room, next to the timed story lines. */
+    /** Who can be addressed in the current room, next to the timed story lines. `searching`: during a search, too. */
     talkPartner() {
       if (this.encounter || this.conversing) return null;
+      if (this.location === fixture.garden.room && !this.facts.watered) return { story: true, searching: true, anchor: 'ranke', speaker: 'ranke' };
+      if (this.location === fixture.circuit.room) {
+        if (!this.senderDone || this.facts.sent) return { story: true, searching: true, anchor: 'flick', speaker: 'flick' };
+        return this.facts.consent ? null : { story: true, searching: true, anchor: 'sender', speaker: 'ship' };
+      }
       if (this.location === fixture.echo.room) return { story: true, anchor: 'register', speaker: 'register' };
       if (this.location === fixture.goal.room && !this.soundDone) return { story: true, anchor: 'crystal', speaker: 'ship' };
       return null;
     },
+    /** The ship has agreed. Sending is up to the player. */
+    canSend() { return this.facts.consent && !this.facts.sent && !this.conversing && this.location === fixture.circuit.room; },
     helpTopic() { return helpTopicOf(fixture, this.session.store.state); },
     /** The open orders for Pip's things. A find makes room for the next one. */
     toolOrders() {
@@ -373,8 +381,13 @@ export default {
     /** The figure a conversation is about. The camera stays with it while others join in. */
     cameraFigure() {
       if (!this.voice) return null;
-      const subject = this.conversation ? this.conversation.dialogue.speaker : this.arrivalLine ? 'ship' : this.beat ? Object.keys(this.residents)[0] : this.voice.speaker;
+      const subject = this.conversation ? this.conversation.dialogue.speaker : this.arrivalLine ? 'ship' : this.beat ? this.beatSubject : this.voice.speaker;
       return this.residents[subject ?? 'ship'] ?? null;
+    },
+    /** Whoever of the room has a word in the story line on screen, even while someone else speaks. */
+    beatSubject() {
+      const speakers = fixture.lowerDeck.events[this.beat.id].lines.map(id => fixture.dialogue.lines[id].speaker);
+      return Object.keys(this.residents).find(speaker => speakers.includes(speaker));
     },
     hallStage() { return this.stage(); },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
@@ -387,6 +400,8 @@ export default {
       }));
     },
     location() { return this.session.store.state.save.location; },
+    /** The ship opens the shutters of the deck for its greeting and leaves them open. */
+    shuttersOpen() { return this.facts.sent && this.beat?.id !== fixture.lowerDeck.beats.send; },
     memoryHeard() { return this.save.story.heard.includes(fixture.lowerDeck.beats.echo); },
     /** The Cabinet has changed and still waits for help. */
     echoPending() { return this.facts.changed; },
@@ -406,7 +421,6 @@ export default {
       this.closeup = false;
       if (this.conversation && (location ?? 'hall') !== this.conversation.dialogue.scene) this.endConversation();
     },
-    'session.store.state.entries': { flush: 'sync', handler() { this.persist(); } },
     'session.store.state.save': { flush: 'sync', handler() { this.persist(); } },
     'session.store.state.settings': { flush: 'sync', handler() { this.persist(); } },
     lang: {
@@ -423,7 +437,7 @@ export default {
     },
     /** Outline and name plate of a door in the painting. */
     paintedDoor(id) { return (this.upper ? upperDoors : doors)[this.roomIds.indexOf(id)]; },
-    stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady' }[step] ?? step]; },
+    stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady', send: 'beforeSending' }[step] ?? step]; },
     inspectLift() {
       this.closeup = true;
       this.session.store.inspect(lift.place, panel.id);
@@ -443,7 +457,7 @@ export default {
         if (!this.beat) this.pipLine = reactions[atGrille ? 'grille' : 'liftLocked'];
       }
     },
-    /** Click on Register or the ship: show the item in hand, or talk. Returns a single line to say, if any. */
+    /** Click on someone in a room: show the item in hand, or talk. Returns a single line to say, if any. */
     address() {
       const { store } = this.session;
       const partner = this.talkPartner;
@@ -451,10 +465,18 @@ export default {
       store.select(null);
       if (!partner) return null;
       const talk = storyTalkOf(fixture, this.facts);
-      const shown = partner.speaker === 'register' ? { [fixture.goal.needs]: reactions.registerFork, [grille.needs]: reactions.registerLodestone }[item] : null;
+      const shown = {
+        register: { [fixture.goal.needs]: reactions.registerFork, [grille.needs]: reactions.registerLodestone },
+        flick: { [fixture.transfer.target]: reactions.flickPrism, monocle: reactions.flickMonocle },
+      }[partner.speaker]?.[item];
+      // The first look at the ready transmitter brings the ship's confession.
+      if (partner.anchor === 'sender' && !this.facts.confessed) {
+        store.inspect(this.location, fixture.circuit.interaction);
+        return null;
+      }
       if (!talk || shown) {
         this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
-        return shown ?? reactions.registerReturn;
+        return shown ?? (partner.speaker === 'flick' ? this.flickLine() : reactions.registerReturn);
       }
       const { id, dialogue } = talk;
       this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
@@ -467,6 +489,13 @@ export default {
           nodes: { questions: { ...questions, choices } } },
       };
       return null;
+    },
+    /** Flick repeats what matters now. */
+    flickLine() {
+      const { circuit } = fixture;
+      if (this.facts.sent) return reactions.flickDone;
+      if (this.facts.used(circuit.room).includes(circuit.interaction)) return reactions.flickPanel;
+      return this.facts.searchDone(circuit.room) ? reactions.flickMount : reactions.flickBench;
     },
     finishBeatLine(source) {
       const { id, line } = this.beat;
@@ -602,6 +631,7 @@ export default {
       const { effect, dialogue } = this.conversation;
       this.conversation = null;
       if (dialogue.scene !== this.location) return;
+      if (effect === 'consent') this.session.store.consent();
       if (effect === 'search') this.session.store.search();
       if (effect === 'lend') this.session.store.playBeat(fixture.lowerDeck.beats.lend);
     },

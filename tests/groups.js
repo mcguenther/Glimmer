@@ -27,6 +27,7 @@ export const TOOL_TESTS = [
   'tests/content/scriptDraft.test.js',
   'tests/content/scriptReader.test.js',
   'tests/engine/arrival.test.js',
+  'tests/engine/upperDeck.test.js',
 ];
 
 const e2e = new URL('./e2e/', import.meta.url);

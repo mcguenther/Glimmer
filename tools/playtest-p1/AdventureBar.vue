@@ -18,15 +18,15 @@
       <ClipboardList aria-hidden="true" />{{ playtest.deckUi.openList }}</button>
     <button v-else-if="canReplayMemory" type="button" class="memory-replay"
       @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
-    <button v-else-if="inWorkshop && circuit?.result" class="memory-replay" @click="finale"><Music2 />{{ ui.replayEnd }}</button>
-    <ItemList v-else-if="showList" :class="{ dense: orders.length > 4, trio: orders.length === 3 }" ref="list" class="finds" :items="orders" :selected="view.selectedItem"
+    <button v-else-if="canReplayReply" type="button" class="memory-replay" @click="view.store.playBeat(beats.reply, true)"><Music2 />{{ ui.replayEnd }}</button>
+    <ItemList v-else-if="showList" :class="{ dense: orders.length > 4,}" ref="list" class="finds" :items="orders" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <template #inventory>
       <ToolCase ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     </template>
   </PanelFrame>
   <DebugSkip v-if="view.ready && canHint" search :inert="playtest.conversing || null" @skip="skipSearch" />
-  <strong v-if="ending" role="status" class="prototype-end">{{ ui.end }}</strong>
+  <p v-if="ending" role="status" class="mission-end"><strong>{{ ui.end }}</strong>{{ ui.finished }}</p>
   <CircuitPanel v-if="wiring" @close="closeCircuit" />
   <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
     @change="tune('change', $event)" @assist="tune('assist')" @reset="tune('reset')" @close="closeConsole" />
@@ -48,40 +48,30 @@ export default {
   components: { DebugSkip, CircuitPanel, PanelFrame, ClipboardList, Music2, TuningConsole, ToolCase, ItemList },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
-  data() { return { open: false, wiring: false, ending: false, deferred: [] }; },
+  data() { return { open: false, wiring: false, ending: false }; },
   mounted() {
     this.game.unlockAudio();
-    if (this.view.ready) this.arrive();
+    if (this.view.ready) this.announceResult();
   },
   watch: {
-    'view.ready'(ready) { if (ready) this.arrive(); },
-    conversing: 'pump',
-    'view.bubble': 'pump',
-    'view.found.length'() {
-      // The cleared bench shows the empty mount, with or without the parts for the lens.
-      if (this.inWorkshop && !this.circuit && !this.view.room.covered?.length && !this.view.store.state.entries.includes('assemble')) this.introduce('socket');
-    },
-    /** The console opens by itself once the fork is in place and the ship has asked for help. */
+    'view.ready'(ready) { if (ready) this.announceResult(); },
+    /** What a story beat leads to: the console opens, the ship waits for an answer, the mission is over. */
     'playtest.beat'(now, before) {
-      const { lowerDeck, goal } = this.game.roomSession;
-      if (!now && before?.id === lowerDeck.beats.insert && this.view.room.id === goal.room && this.view.ready && this.puzzle && !this.puzzle.result) {
+      if (now || !before || !this.view.ready) return;
+      const { lowerDeck: { beats }, goal } = this.game.roomSession;
+      if (before.id === beats.insert && this.view.room.id === goal.room && this.puzzle && !this.puzzle.result) {
         this.openConsole(this.view.room.interactions.find(spot => spot.id === goal.interaction));
+      } else if (before.id === beats.confession) this.playtest.address();
+      else if (before.id === beats.farewell) {
+        this.ending = true;
+        this.endTimer = setTimeout(() => { this.ending = false; }, 9000);
       }
-    },
-    'view.searching'(active) {
-      if (!this.view.ready) return;
-      if (active) this.introduce();
     },
   },
   beforeUnmount() {
     clearTimeout(this.endTimer);
   },
   computed: {
-    /** Timed lines wait until the conversation and the case flights are over. */
-    conversing() {
-      const room = this.view.room.id;
-      return this.playtest.beat || this.playtest.conversation?.dialogue.scene === room || this.playtest.caseFlight?.room === room;
-    },
     visibleEntries() {
       return this.view.inventory.filter(entry =>
         !this.playtest.caseFlights.some(flight => flight.itemId === entry.id && !flight.landed));
@@ -89,7 +79,9 @@ export default {
     puzzle() { return this.view.store.state.save.puzzle; },
     ui() { return this.playtest.ui; },
     dialogue() { return this.game.roomSession.dialogue.refs; },
-    replay() { return Boolean(this.canReplayMemory || (this.inWorkshop && this.circuit?.result)); },
+    beats() { return this.game.roomSession.lowerDeck.beats; },
+    replay() { return Boolean(this.canReplayMemory || this.canReplayReply); },
+    canReplayReply() { return this.inWorkshop && this.playtest.facts.complete; },
     canReplayMemory() { return this.view.room.id === this.game.roomSession.echo.room && this.playtest.memoryHeard && !this.view.searching; },
     progress() {
       return (this.showList ? ' · ' + this.foundCount + '/' + this.view.listItems.length : '');
@@ -104,28 +96,14 @@ export default {
     inWorkshop() { return this.view.room.id === this.game.roomSession.circuit.room; },
     circuit() { return this.view.store.state.save.circuit; },
     showList() {
-      return this.view.searching && !this.view.lockedAreas.length &&
+      return this.view.searching && !this.view.lockedAreas.length && this.playtest.beat?.id !== this.beats.reply &&
         (!this.inWorkshop || this.playtest.objective === 'clearBench');
     },
-    canHint() { return this.showList && this.foundCount < this.view.listItems.length; },
+    unfinished() { return this.showList && this.foundCount < this.view.listItems.length; },
+    /** With the can in hand Pip helps with the plant; the rest of the list is optional. */
+    canHint() { return this.unfinished && this.playtest.objective !== 'water'; },
   },
   methods: {
-    /** Ordinary timed speech. Outside a conversation it behaves exactly like the room's own `say`. */
-    say(...line) {
-      if (!this.conversing && !this.deferred.length) return this.view.say(...line);
-      this.deferred.push(line);
-      this.pump();
-    },
-    /** Play waiting lines in order once the conversation has ended and the previous line is over. */
-    pump() {
-      if (this.conversing || this.view.bubble || !this.deferred.length) return;
-      this.view.say(...this.deferred.shift());
-      this.$nextTick(this.pump);
-    },
-    arrive() {
-      if (this.inWorkshop && this.circuit?.result && !this.view.store.state.entries.includes('sent')) this.finale();
-      else if (!this.announceResult()) this.introduce();
-    },
     skipSearch() {
       if (!this.canHint) return;
       const view = this.view;
@@ -133,28 +111,18 @@ export default {
       view.showToast('', 0);
       view.hint = null;
       view.selectedItem = null;
-      // Use the ordinary find guard and atomic rewards. Leave locked targets and later visits alone.
-      const before = view.inventory.length;
-      for (const item of view.listItems) {
-        if (!item.found && !view.store.markFound(view.room.id, item)) return;
+      // Use the ordinary find guard and rewards. Someone comments on a find for the case, so that one comes last.
+      const kept = view.room.items.filter(item => item.inventory && !item.inventorySource).map(({ id }) => id);
+      const open = view.listItems.filter(item => !item.found);
+      for (const item of [...open.filter(({ id }) => !kept.includes(id)), ...open.filter(({ id }) => kept.includes(id))]) {
+        if (!view.store.markFound(view.room.id, item)) return;
       }
-      if (view.inventory.length > before) this.introduce();
     },
     /** The ship's story about the winding key ends the second search; later it can be heard again. */
     playMemory() { this.view.store.playBeat(this.game.roomSession.lowerDeck.beats.echo, true); },
-    introduce(key = this.playtest.objective) {
-      const { example } = this.playtest;
-      if (example?.handoverId && example.scene === this.view.room.id) return;
-      const state = this.view.store.state;
-      const line = this.dialogue.entry[key];
-      if (!line || state.entries.includes(key)) return;
-      this.view.showToast('', 0);
-      state.entries = [...state.entries, key];
-      this.say(line);
-    },
     openCircuit() {
       this.view.closeBubble();
-      if (this.circuit?.result) this.finale();
+      if (this.circuit?.result) this.playtest.address();
       else {
         this.playtest.recordCue({ action: 'open-circuit', room: this.view.room.id, interaction: this.game.roomSession.circuit.interaction });
         this.wiring = true;
@@ -163,18 +131,6 @@ export default {
     closeCircuit() {
       this.wiring = false;
       this.playtest.recordCue({ action: 'close-circuit', room: this.view.room.id });
-      if (this.circuit?.result) this.$nextTick(this.finale);
-    },
-    finale() {
-      const state = this.view.store.state;
-      if (!state.entries.includes('sent')) state.entries = [...state.entries, 'sent'];
-      this.ending = true;
-      clearTimeout(this.endTimer);
-      this.endTimer = setTimeout(() => { this.ending = false; }, 4800);
-      const { sent, answer, last } = this.dialogue.room;
-      this.say(sent, { onEnd: () => {
-        this.say(answer, { onEnd: () => this.say(last) });
-      } });
     },
     openConsole(spot) {
       this.view.showToast('', 0);
@@ -183,8 +139,8 @@ export default {
         this.open = true;
       }
       else if (this.view.inventory.some(item => item.id === spot.needs)) {
-        this.say(this.dialogue.story.haveFork);
-      } else this.say(spot.lineWithout);
+        this.view.say(this.dialogue.story.haveFork);
+      } else this.view.say(spot.lineWithout);
     },
     tune(action, values) {
       if (this.open) this.view.store.tune(action, values);
@@ -219,12 +175,13 @@ export default {
 
 <style scoped>
 
-.prototype-end {
-  position: fixed; top: 6%; left: 50%; transform: translateX(-50%); z-index: 25;
+.mission-end {
+  position: fixed; top: 6%; left: 50%; transform: translateX(-50%); z-index: 25; display: grid; gap: .1em;
   border: 2px solid #e8ba74; border-radius: .65em; color: #ffdf9a;
-  background: #10232ef5; padding: .8em 1.5em; font-size: 1.35em;
+  background: #10232ef5; padding: .8em 1.8em; font-size: 1.1em;
   box-shadow: 0 .4em 2em #04111baa; pointer-events: none; text-align: center;
 }
+.mission-end strong { font-size: 1.35em; }
 .memory-replay {
   position: absolute; right: 0; width: 10rem; font-size: .9em; line-height: 1.2;
   display: flex; align-items: center; gap: .6em; align-self: center; padding: 1em;
@@ -256,9 +213,6 @@ export default {
 }
 .memory-replay svg { flex: none; }
 .dense :deep(button) { height: 100%; }
-/* Three orders share one line; the third would otherwise sit alone below. */
-.finds.trio { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-.trio :deep(button) { min-height: 3.6em; }
 /* A new order appears once the found object has landed in its slot. */
 .finds :deep(.next-order) { animation: next-order .35s .85s ease-out both; }
 @keyframes next-order { from { opacity: 0; transform: translateY(.4em); } }

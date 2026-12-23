@@ -20,6 +20,20 @@ function select(entries, ids, path) {
 const fixturePath = fileURLToPath(new URL('./fixture.json', import.meta.url));
 const defaultPublic = fileURLToPath(new URL('../../public', import.meta.url));
 
+/** Both decks write their story into one: entries of the same name are put together. */
+function joinDecks(lower, upper) {
+  const joined = { ...lower };
+  for (const [key, value] of Object.entries(upper)) {
+    joined[key] = { ...lower[key] };
+    for (const [id, entry] of Object.entries(value)) {
+      if (Array.isArray(entry)) joined[key][id] = [...lower[key]?.[id] ?? [], ...entry];
+      else if (Object.hasOwn(joined[key], id)) throw new Error(`upperDeck.json: duplicate ${key}.${id}`);
+      else joined[key][id] = entry;
+    }
+  }
+  return joined;
+}
+
 /** Check fixture selections against the shipped pack and collect only their media. */
 export function loadFixture(publicDir = defaultPublic, definition = readJson(fixturePath)) {
   const base = `missions/${definition.mission}`;
@@ -45,7 +59,8 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   if (arrival.tools.length === 0 || new Set(arrival.tools.map(tool => tool.id)).size !== arrival.tools.length) {
     throw new Error('arrival.json: expected distinct search targets');
   }
-  const lowerDeck = readSource(fileURLToPath(new URL('./lowerDeck.json', import.meta.url)));
+  const decks = Object.fromEntries(['lowerDeck.json', 'upperDeck.json'].map(file => [file, readSource(fileURLToPath(new URL(`./${file}`, import.meta.url)))]));
+  const lowerDeck = joinDecks(...Object.values(decks));
   const loans = Object.values(lowerDeck.events).flatMap(({ room, grants = [] }) => grants.map(({ itemId }) => `${room}/${itemId}`));
   if (!definition.rooms[echo?.room]?.laterSearches?.some(({ id }) => id === echo.search)) throw new Error('fixture.json: invalid echo');
   if (!validTuning(tuning)) throw new Error('fixture.json: invalid tuning configuration');
@@ -66,18 +81,21 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       return { ...item, ...((loan || keep.includes(item)) && { inventory: true }), ...(loan && { inventorySource: 'dialogue' }) };
     };
     const activeItems = selected.map(activate);
+    // Handed over in a conversation: painted in the room, but never part of a search.
+    const [handoverItem] = select(room.items, selection.handover ? [selection.handover] : [], path).map(activate);
+    if (handoverItem && !handoverItem.inventorySource) throw new Error(`${path}: nobody hands over ${handoverItem.id}`);
     // Painted objects of a later chapter: patched over, never listed or collectable.
     const hidden = select(room.items, selection.hidden ?? [], path).map(({ id, patch }) => ({ id, patch }));
     const exit = selection.exit ? select(room.interactions, [selection.exit], path)[0] : null;
     const activeSpots = select(room.interactions ?? [], selection.interactions, path);
-    rooms[roomId] = { id: room.id, scene: room.scene, exitBox: exit?.bbox ?? null, exitShape: exit?.shape, rewardOnComplete: Boolean(selection.rewardOnComplete), searchOnRequest: Boolean(selection.searchOnRequest), hidden, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
+    rooms[roomId] = { id: room.id, scene: room.scene, exitBox: exit?.bbox ?? null, exitShape: exit?.shape, searchOnRequest: Boolean(selection.searchOnRequest), hidden, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst), ...(handoverItem && { handoverItem }) };
     if (room.id !== roomId) throw new Error(`${path}: expected room ${roomId}`);
 
     include(`${roomFolder}/scene.webp`);
     include(`${roomFolder}/scene-1376.webp`);
     const laterSearches = selection.laterSearches?.map(({ id, after, items }) => ({ id, after, items: select(room.items, items, path).map(activate) }));
     if (laterSearches) rooms[roomId].laterSearches = laterSearches;
-    const mediaItems = [...activeItems, ...(laterSearches ?? []).flatMap(({ items }) => items)];
+    const mediaItems = [...activeItems, ...(handoverItem ? [handoverItem] : []), ...(laterSearches ?? []).flatMap(({ items }) => items)];
     for (const { id } of hidden) include(`${roomFolder}/items/${id}/patch.webp`);
     for (const item of mediaItems) {
       if (items.has(item.id)) throw new Error(`${path}: duplicate item ${item.id}`);
@@ -96,6 +114,10 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     }
   }
 
+  const plant = definition.garden;
+  if (!items.get(plant.needs)?.inventory || !rooms[plant.room]?.handoverItem) throw new Error('fixture.json: invalid garden');
+  rooms[plant.room].interactions.push({ id: plant.interaction, bbox: plant.bbox, needs: plant.needs, keep: true });
+
   const { lift } = lowerDeck;
   const [grille, panel] = lift.fixtures;
   if (lift.place !== corridor || !items.get(grille.needs)?.inventory || !grille.keep || panel.needs !== grille.grants || items.has(panel.needs)) {
@@ -110,7 +132,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
 
   const { source: garden, room: deck, interaction } = definition.transfer;
   const lock = rooms[deck]?.interactions.find(spot => spot.id === interaction);
-  if (!lock?.unlocks || !rooms[garden]?.items.some(item => item.id === lock.needs)) {
+  if (!lock?.unlocks || rooms[garden]?.handoverItem?.id !== lock.needs) {
     throw new Error('fixture.json: invalid transfer');
   }
   const transfer = { ...definition.transfer, needs: lock.needs, target: lock.unlocks };
@@ -144,7 +166,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const guidance = readSource(fileURLToPath(new URL('./guidance.json', import.meta.url)));
   const examples = readSource(fileURLToPath(new URL('./dialogues.json', import.meta.url)));
   const dialogue = createDialogueCatalogue({
-    definition, mission, roomIds, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples, arrival, lowerDeck,
+    definition, mission, roomIds, texts: sourceTexts, uiTexts, interactions, inventory, guidance, examples, arrival, lowerDeck, decks,
     voiceWords(lang, lineId) {
       const base = source(`audio/voice/${lang}/${lineId}`);
       const timing = `${base}.words.json`;
@@ -154,18 +176,24 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     },
   });
   for (const grant of Object.values(dialogue.handovers)) {
-    const { items, laterSearches = [] } = rooms[grant.room] ?? { items: [] };
-    if (![...items, ...laterSearches.flatMap(search => search.items)].some(item => item.id === grant.itemId && item.inventory)) {
+    const { items, laterSearches = [], handoverItem } = rooms[grant.room] ?? { items: [] };
+    if (![...items, ...(handoverItem ? [handoverItem] : []), ...laterSearches.flatMap(search => search.items)].some(item => item.id === grant.itemId && item.inventory)) {
       throw new Error(`${grant.source}: expected ${grant.itemId} in ${grant.room}'s inventory items`);
     }
   }
   const events = Object.fromEntries(Object.entries(lowerDeck.events).map(([id, event]) =>
     [id, { ...event, ...(event.grants && { grants: event.grants.map(({ eventId }) => dialogue.handovers[eventId]) }) }]));
-  const { needFork } = dialogue.refs.story;
-  rooms[goal.room].interactions = rooms[goal.room].interactions.map(spot =>
-    spot.id === goal.interaction ? { ...spot, lineWithout: needFork, lineDone: null } : spot);
-  rooms[deck].interactions = rooms[deck].interactions.map(spot =>
-    spot.id === transfer.interaction ? { ...spot, lineWithout: dialogue.refs.room.dark } : spot);
+  // What a spot answers without its item and to a wrong one. A story beat speaks when the right one is used.
+  const { story, room: { mountReady } } = dialogue.refs;
+  const spotLines = {
+    [goal.interaction]: { lineWithout: story.needFork, lineWrong: story.wrongSlot },
+    [plant.interaction]: { lineWithout: story.dryPlant, lineWrong: story.dryPlant },
+    [transfer.interaction]: { lineWithout: story.cornerAgain, lineWrong: story.wrongCorner },
+    [circuit.interaction]: { lineWithout: story.emptyMount, lineWrong: story.wrongMount, lineReady: mountReady },
+  };
+  for (const room of Object.values(rooms)) {
+    room.interactions = room.interactions.map(spot => ({ ...spot, ...spotLines[spot.id], lineDone: null }));
+  }
   const texts = {};
   for (const lang of languages) {
     const path = source('text/names.json');
@@ -200,7 +228,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     assets, sources,
     fixture: {
       mission,
-      rooms, recipe, tuning, echo, transfer, circuit, dialogue,
+      rooms, recipe, tuning, echo, garden: plant, transfer, circuit, dialogue,
       arrival: { tools: arrival.tools, ui: arrival.ui, sequences: arrival.sequences, spotlights: arrival.spotlights, reactions: arrival.reactions },
       lowerDeck: { events, triggers: lowerDeck.triggers, beats: lowerDeck.beats, lift, ui: lowerDeck.ui },
       goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,

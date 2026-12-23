@@ -83,14 +83,13 @@ test('Register’s loans wait in the scene and fly into the actual case only aft
 test('a find from the search waits for its confirmation, and a reload puts it into the case', async ({ page }) => {
   await page.goto('/');
   await page.locator('summary').click();
-  await page.locator('[data-checkpoint=short]').click();
+  await page.locator('[data-checkpoint=upper]').click();
   await page.locator('dialog[open] .btn-primary').click();
-  await enter(page, 'Arboretum');
+  await enter(page, 'Arboretum', 'arboretum.first-visit');
   const reward = searchReward(page);
-  const [last, ...others] = fixture.rooms.arboretum.items.slice(0, 3).map(({ id }) => id).reverse();
-  for (const id of others) await clickItem(page, id);
+  await clickItem(page, 'trowel');
   await expect(reward).toHaveCount(0);
-  await clickItem(page, last, false, false);
+  await clickItem(page, fixture.garden.needs, false, false);
   await expect(reward).toHaveAttribute('data-phase', 'waiting');
   await expect(reward.locator('.handover-caption span')).toHaveText('For the tool case');
   await expect(page.locator('.case-count')).toHaveText('1');

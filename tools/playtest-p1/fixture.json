@@ -47,19 +47,17 @@
     },
     "arboretum": {
       "items": [
-        "lantern-bloom",
-        "painted-snail",
         "watering-can",
-        "birds-nest",
-        "lost-sandal",
-        "garden-gnome",
-        "fallen-pear",
         "trowel",
-        "dragonfly",
+        "lost-sandal",
+        "fallen-pear",
         "goat-bell"
       ],
       "interactions": [],
-      "rewardOnComplete": true
+      "keep": [
+        "watering-can"
+      ],
+      "handover": "lantern-bloom"
     },
     "observation-deck": {
       "items": [
@@ -75,8 +73,12 @@
     "workshop": {
       "items": [
         "tiny-top-hat",
+        "coil-spring",
+        "magnifying-visor",
         "oil-can",
-        "spanner"
+        "spanner",
+        "measuring-tape",
+        "soldering-iron"
       ],
       "interactions": [],
       "searchFirst": true
@@ -125,7 +127,8 @@
         "monocle": "My monocle! The brass ring opens with a little catch.",
         "lantern-bloom": "Even the petals glow. A little lamp with no batteries!",
         "focusing-prism": "A tiny rainbow! There’s a groove along the edge, as if something used to hold it.",
-        "resonance-lens": "My brass ring holds the prism steady. Now the song can travel all the way to Hush."
+        "resonance-lens": "My brass ring holds the prism steady.",
+        "watering-can": "There’s still water in it. I can hear it sloshing."
       },
       "backRoom": "To Core",
       "openSearch": "Clear the console",
@@ -155,18 +158,7 @@
       "resonanceTalk": "Help Register pick things up. Open the inventory list.",
       "resonance": "Find the things that fell out of the compartments.",
       "replay": "Replay memory",
-      "entryText": {
-        "garden": "The lantern bloom is tangled in all this clutter. Help me clear it out!",
-        "bringLight": "Look how it glows! Even my shadow has a shadow.",
-        "transferDone": "Look at those colours! There’s a workshop stamp on the prism.",
-        "dark": "I could swear I saw something sparkle in that corner. Now it’s gone.",
-        "clearBench": "There’s our transmitter! We need the resonance lens to send the song. Can you clear a space for me?",
-        "socket": "A tiny top hat? Very fetching. Now we can see the empty mount on the transmitter.",
-        "connect": "The lens fits! Open the panel so we can get power to the transmitter.",
-        "sent": "The song is on its way to Hush. Listen …"
-      },
-      "upper": "Extra · 10 finds",
-      "short": "Upper deck · 3 finds",
+      "upper": "Upper deck, before the first room",
       "up": "Upper deck",
       "down": "Main deck",
       "lookDark": "Inspect the dark corner",
@@ -178,15 +170,12 @@
       "light": "Investigate the dark corner.",
       "prism": "Find the focusing prism on the Observation Deck.",
       "transferDone": "Visit the workshop on the upper deck.",
-      "wrongSpot": "That won’t give us any light.",
-      "end": "Mission complete · End of the prototype",
+      "end": "Mission complete",
       "nextHint": "Another hint",
       "solution": "Show solution",
       "helpTitle": "Ask Pip",
       "mismatches": {
-        "monocle:dark-corner": "Ah, yes. Now I can see the darkness in exquisite detail.",
-        "focusing-prism:lens-socket": "It slips right through! We need a rim to hold it in place.",
-        "monocle:lens-socket": "The ring fits, but now the transmitter can only read very small print."
+        "monocle:dark-corner": "Ah, yes. Now I can see the darkness in exquisite detail."
       },
       "workshop": "Test only · Workshop with prism and monocle",
       "clearBench": "Clear the workbench.",
@@ -194,13 +183,11 @@
       "connect": "Open the circuit at the workbench.",
       "circuitTitle": "Resonance lens",
       "circuitHelp": "Let Pip connect it",
-      "powered": "Signal sent!",
-      "finished": "Signal sent to Hush. Mission complete.",
+      "powered": "The transmitter has power again.",
+      "sending": "Our greeting is on its way.",
+      "finished": "Greeting sent, reply received.",
       "replayEnd": "Replay ending",
       "mount": "Lens mount",
-      "emptyMount": "Three claws inside a brass ring. Where have I seen a ring like that before?",
-      "wrongMount": "That won’t fit the mount.",
-      "lastNote": "They’re nervous too! Shall we send them another song? Maybe a little quieter this time.",
       "upperHall": "Upper deck",
       "skipSearch": "Test · Skip search",
       "skipPuzzle": "Test · Skip puzzle",
@@ -209,7 +196,6 @@
       "opening": "Pip is opening the hatch …",
       "loadError": "Pip lost the signal. The room could not be loaded.",
       "retry": "Try again",
-      "assemblyResult": "Click! The prism fits perfectly inside the brass ring of my monocle. Our resonance lens is ready!",
       "mountReady": "That socket looks just like our new lens.",
       "assemble": "Complete the resonance lens.",
       "cabinetTalk": "Talk to Register or open the inventory list.",
@@ -218,7 +204,15 @@
       "liftLocked": "Get the lift running again.",
       "liftReady": "Lift · lodestone in the case",
       "missingRing": "The lens still needs a brass ring. Look in on Register in the Cabinet.",
-      "missingRingSound": "The lens still needs a brass ring. In the meantime, tune the sound in the Core."
+      "missingRingSound": "The lens still needs a brass ring. In the meantime, tune the sound in the Core.",
+      "water": "Water the lantern bloom.",
+      "askShip": "Talk to the ship at the transmitter.",
+      "send": "Press “Send”.",
+      "sendButton": "Send",
+      "lookPot": "Inspect the lantern bloom",
+      "shipSong": "The ship’s song",
+      "reply": "A reply from Stillgrund",
+      "beforeSending": "Transmitter ready, before the last talk"
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -255,7 +249,8 @@
         "monocle": "Mein Monokel! Mit dem kleinen Verschluss lässt sich der Messingring öffnen.",
         "lantern-bloom": "Sogar die Blütenblätter leuchten. Eine Lampe ganz ohne Batterien!",
         "focusing-prism": "Ein winziger Regenbogen! Am Rand ist eine Rille. Da war wohl mal etwas drumherum.",
-        "resonance-lens": "Mein Messingring hält das Prisma fest. Jetzt kann das Lied bis nach Hush reisen."
+        "resonance-lens": "Mein Messingring hält das Prisma fest.",
+        "watering-can": "Da ist noch Wasser drin. Ich höre es schwappen."
       },
       "backRoom": "Zum Kern",
       "openSearch": "Konsole freiräumen",
@@ -285,18 +280,7 @@
       "resonanceTalk": "Hilf Register beim Einsammeln. Öffne die Bestandsliste.",
       "resonance": "Finde die Dinge, die aus den Fächern gefallen sind.",
       "replay": "Erinnerung anhören",
-      "entryText": {
-        "garden": "Die Laternenblüte steckt mitten in dem Durcheinander. Hilfst du mir, sie zu befreien?",
-        "bringLight": "Schau, wie sie leuchtet! Sogar mein Schatten hat jetzt einen Schatten.",
-        "transferDone": "Schau dir die Farben an! Auf dem Prisma ist der Stempel der Werkstatt.",
-        "dark": "Da hinten hat doch gerade etwas gefunkelt. Jetzt sehe ich gar nichts mehr.",
-        "clearBench": "Da ist der Sender! Damit die Stillsänger unser Lied hören, brauchen wir die Resonanzlinse. Machst du mir etwas Platz?",
-        "socket": "Ein Zylinder in meiner Größe! Jetzt sehe ich auch die leere Fassung am Sender.",
-        "connect": "Die Linse sitzt! Öffne das Schaltfeld, damit wir den Sender mit Strom versorgen können.",
-        "sent": "Unser Lied ist unterwegs nach Hush. Hör mal …"
-      },
-      "upper": "Extra · 10 Funde",
-      "short": "Oberdeck · 3 Funde",
+      "upper": "Oberdeck, vor dem ersten Raum",
       "up": "Zum Oberdeck",
       "down": "Zum Hauptdeck",
       "lookDark": "Dunkle Ecke untersuchen",
@@ -308,15 +292,12 @@
       "light": "Untersuche die dunkle Ecke.",
       "prism": "Finde das Prisma auf dem Aussichtsdeck.",
       "transferDone": "Besuche die Werkstatt auf dem Oberdeck.",
-      "wrongSpot": "Damit wird es hier nicht heller.",
-      "end": "Mission erfüllt · Ende des Prototyps",
+      "end": "Mission erfüllt",
       "nextHint": "Noch ein Tipp",
       "solution": "Lösung zeigen",
       "helpTitle": "Pip fragen",
       "mismatches": {
-        "monocle:dark-corner": "Ah, ja. Jetzt erkenne ich die Dunkelheit in allen Einzelheiten.",
-        "focusing-prism:lens-socket": "Huch, es rutscht durch! Da fehlt ein Ring, der es festhält.",
-        "monocle:lens-socket": "Der Ring passt! Jetzt kann der Sender immerhin das Kleingedruckte lesen."
+        "monocle:dark-corner": "Ah, ja. Jetzt erkenne ich die Dunkelheit in allen Einzelheiten."
       },
       "workshop": "Nur Test · Werkstatt mit Prisma und Monokel",
       "clearBench": "Räume die Werkbank frei.",
@@ -324,13 +305,11 @@
       "connect": "Öffne die Leitungen an der Werkbank.",
       "circuitTitle": "Resonanzlinse",
       "circuitHelp": "Pip verbinden lassen",
-      "powered": "Signal gesendet!",
-      "finished": "Signal nach Hush gesendet. Mission erfüllt.",
+      "powered": "Der Sender hat wieder Strom.",
+      "sending": "Unser Gruß ist unterwegs.",
+      "finished": "Gruß gesendet, Antwort erhalten.",
       "replayEnd": "Schluss anhören",
       "mount": "Linsenfassung",
-      "emptyMount": "Drei Klammern in einem Messingring. Wo habe ich so einen Ring schon mal gesehen?",
-      "wrongMount": "Das passt nicht in die Fassung.",
-      "lastNote": "Die sind ja genauso nervös wie wir! Sollen wir ihnen noch ein Lied schicken? Diesmal vielleicht ein bisschen leiser.",
       "upperHall": "Oberdeck",
       "skipSearch": "Test · Wimmelbild überspringen",
       "skipPuzzle": "Test · Rätsel überspringen",
@@ -339,7 +318,6 @@
       "opening": "Pip öffnet die Luke …",
       "loadError": "Pip hat das Signal verloren. Der Raum konnte nicht geladen werden.",
       "retry": "Erneut versuchen",
-      "assemblyResult": "Klick! Das Prisma sitzt genau im Messingring meines Monokels. Unsere Resonanzlinse ist fertig!",
       "mountReady": "Die Fassung sieht genau wie unsere neue Linse aus.",
       "assemble": "Vervollständige die Resonanzlinse.",
       "cabinetTalk": "Sprich mit Register oder öffne die Bestandsliste.",
@@ -348,7 +326,15 @@
       "liftLocked": "Bring den Aufzug wieder in Gang.",
       "liftReady": "Aufzug · Magnetstein im Koffer",
       "missingRing": "Für die Linse fehlt noch ein Messingring. Schau bei Register im Kabinett vorbei.",
-      "missingRingSound": "Für die Linse fehlt noch ein Messingring. Stell solange im Kern den Klang ein."
+      "missingRingSound": "Für die Linse fehlt noch ein Messingring. Stell solange im Kern den Klang ein.",
+      "water": "Gieß die Laternenblüte.",
+      "askShip": "Sprich am Sender mit dem Schiff.",
+      "send": "Drück auf „Senden“.",
+      "sendButton": "Senden",
+      "lookPot": "Laternenblüte ansehen",
+      "shipSong": "Das Lied des Schiffs",
+      "reply": "Antwort aus Stillgrund",
+      "beforeSending": "Sender bereit, vor dem letzten Gespräch"
     }
   },
   "tuning": {
@@ -369,6 +355,17 @@
   "echo": {
     "room": "cabinet",
     "search": "stillgrund.cabinet.resonance"
+  },
+  "garden": {
+    "room": "arboretum",
+    "interaction": "lantern-pot",
+    "needs": "watering-can",
+    "bbox": [
+      449,
+      765,
+      735,
+      986
+    ]
   },
   "transfer": {
     "source": "arboretum",
@@ -404,8 +401,7 @@
       "cols": 5,
       "seed": 23
     },
-    "lineStart": "workshop.minigame-start",
-    "answer": "epilogue.ship-answer"
+    "lineStart": "workshop.minigame-start"
   },
   "recipe": {
     "inputs": [

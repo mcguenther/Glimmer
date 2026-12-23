@@ -17,6 +17,8 @@ export const places = {
   register: { box: room.box([415.9, -19.4, 247.3, 370.9]), focus: room.point([535, 140]), zoom: 1.75 },
   // Stands clear of the watering can; the arm leaves need a few pixels to sway.
   ranke: { box: room.box([587, 307.7, 280.2, 420.3]), focus: room.point([724, 430]), zoom: 1.75 },
+  // The small fabricator painted on the bench; only its eyes and the light in its tray are drawn.
+  flick: { box: room.box([926, 322.5, 95, 83.5]), focus: room.point([972, 349]), zoom: 2 },
   crystal: { box: [0, 0, 1, 1], focus: [.5, .36], zoom: 1.35, at: [.5, .34] },
   schwelle: { box: corridor.box([1160, 170, 300, 570]), focus: corridor.point([1330, 325]), zoom: 1.6, at: [.66, .3] },
   // Exactly over the small horn in the corridor picture, so the close-up stays sharp.
@@ -27,6 +29,7 @@ export const places = {
 export const residents = {
   cabinet: { register: 'register' },
   arboretum: { ranke: 'ranke' },
+  workshop: { flick: 'flick' },
   core: { ship: 'crystal', 'small-voice': 'crystal' },
   hall: { ship: 'ship', schwelle: 'schwelle' },
 };

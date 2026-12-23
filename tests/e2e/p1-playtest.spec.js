@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { MISSION } from './helpers.js';
 import { finishStory } from './arrivalRoute.js';
-import { askForFork, cabinet, cabinetFinds, coreTargets, openList, repairLift, spoken, story, consoleBox, light, patch, resonance, forkButton, toolCase, carryOutside, selectFork, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';
+import { finishSearchRewards } from './playthroughRoute.js';
+import { takeItem, askForFork, cabinet, cabinetFinds, coreTargets, openList, repairLift, spoken, story, consoleBox, light, patch, resonance, forkButton, toolCase, carryOutside, selectFork, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -432,20 +433,31 @@ test('fixed controls and preview skips follow the whole mission without bypassin
   await expect(location).toContainText('You are here');
   await expect(location).toContainText('Upper deck');
   await expect(page.locator('.guide strong')).toHaveText('Current objective');
-  await enter(page, 'Arboretum');
+  await enter(page, 'Arboretum', 'arboretum.first-visit');
   await skip();
+  await finishSearchRewards(page);
+  await finishStory(page, 'arboretum.can-found');
+  await finishStory(page, 'arboretum.search-complete');
+  await takeItem(page, 'watering-can');
+  await page.locator('.plant').click();
+  await finishStory(page, 'arboretum.water-plant');
   await leave(page);
-  await enter(page, 'Observation Deck');
+  await enter(page, 'Observation Deck', 'observation-deck.first-visit');
   await expect(button).toHaveCount(0);
   await toolCase(page).click();
   await page.locator('.case-item').filter({ hasText: /Lantern bloom/i }).click();
   await carryOutside(page);
   await page.locator('.dark-area').click();
+  await finishStory(page, 'observation-deck.place-bloom');
   await skip();
+  await finishSearchRewards(page);
+  await finishStory(page, 'observation-deck.find-prism');
   await leave(page);
-  await enter(page, 'Workshop and Fabricator');
+  await enter(page, 'Workshop and Fabricator', 'workshop.first-visit');
   await samePanel();
   await skip();
+  await finishStory(page, 'workshop.bench-cleared');
+  await page.locator('.talk-target').click();
   await expect(page.locator('.room-line .speech-card')).toBeVisible();
   for (const width of [960, 1920]) {
     await page.setViewportSize({ width, height: 800 });

@@ -14,7 +14,7 @@ describe('integrated script reader', () => {
     const run = reader.events.filter(event => event.type === 'dialogue');
     const ids = run.map(event => event.lineId);
     expect(ids).toEqual(trace.events.filter(event => event.type === 'dialogue').map(event => event.lineId));
-    expect(ids.at(-1)).toBe(fixture.dialogue.refs.room.last);
+    expect(ids.at(-1)).toBe('stillgrund.act1.pip-hobby');
 
     const clue = fixture.rooms[fixture.goal.room].interactions[0].lineWithout;
     expect(run.filter(event => event.lineId === clue).map(event => event.repeated)).toEqual([false, true]);
@@ -35,8 +35,8 @@ describe('integrated script reader', () => {
     const { rooms, other } = createReader(fixture, trace);
     expect(Object.keys(rooms)).toEqual(other.map(line => line.id));
     const { goal, circuit, transfer, dialogue: { refs } } = fixture;
-    expect(rooms[refs.room.wrong]).toEqual([goal.room]);
-    expect(rooms[refs.room.wrongSpot]).toEqual([transfer.room]);
+    expect(rooms[refs.story.wrongSlot]).toEqual([goal.room]);
+    expect(rooms[refs.story.wrongCorner]).toEqual([transfer.room]);
     expect(rooms[refs.room.mountReady]).toEqual([circuit.room]);
     expect(rooms[refs.story.wrongGrille]).toEqual(['lower-corridor']);
     expect(rooms[refs.story.registerFork]).toEqual([fixture.echo.room]);

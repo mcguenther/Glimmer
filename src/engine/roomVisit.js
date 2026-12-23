@@ -132,9 +132,11 @@ export function useRoomItem(state, rooms, roomId, interactionId, selectedItemId)
   const index = state.inventory.findIndex((entry) => entry.id === selectedItemId);
   if (index === -1) return state;
 
+  const next = { ...state, used: { ...state.used, [roomId]: [...used, interactionId] } };
+  // A tool stays in the case, as with a fixture.
+  if (spot.keep) return next;
   return {
-    ...state,
-    used: { ...state.used, [roomId]: [...used, interactionId] },
+    ...next,
     inventory: state.inventory.filter((_, position) => position !== index),
     consumed: [...state.consumed, { ...state.inventory[index], by: roomId }],
   };

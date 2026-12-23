@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { collectPlaythroughEvents, fixture, playthroughRoute, runPlaythrough } from './playthroughRoute.js';
+import { collectPlaythroughEvents, fixture, lastLine, playthroughRoute, runPlaythrough } from './playthroughRoute.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -67,16 +67,15 @@ test('plays the whole adventure in both languages and matches the Workbench trac
     expect.objectContaining({ parameters: { name: fixture.mission.helper.name.en, item: fixture.texts.en.items[fixture.goal.needs] } }),
   ]);
   const { inspectHint, combineHint, assemblyResult } = fixture.dialogue.refs.case;
-  // Five items are taken from the case, each on its own. The sixth time two of them become the lens.
+  // Six items are taken from the case, each on its own. The seventh time two of them become the lens.
   expect(dialogue.filter(event => [inspectHint, combineHint, assemblyResult].includes(event.lineId)).map(event => event.lineId))
-    .toEqual([...Array(6).fill([inspectHint, combineHint]).flat(), assemblyResult, combineHint]);
+    .toEqual([...Array(7).fill([inspectHint, combineHint]).flat(), assemblyResult, combineHint]);
   const ids = dialogue.map(event => event.lineId);
   // The wish for the fork comes before Register hands it over.
   expect(ids.indexOf('stillgrund.cabinet.pip-fork-request')).toBeGreaterThan(-1);
   expect(ids.indexOf('stillgrund.cabinet.pip-fork-request')).toBeLessThan(ids.indexOf('stillgrund.cabinet.register-fork-loan'));
   expect(ids).toEqual(expect.arrayContaining(['stillgrund.core.ship-tuned', 'stillgrund.cabinet.echo-ship']));
-  const { sent, answer, last } = fixture.dialogue.refs.room;
-  expect(ids.slice(-3)).toEqual([sent, answer, last]);
+  expect(ids.at(-1)).toBe(lastLine);
   expect(first.filter(event => ['tune', 'wire'].includes(event.action) && event.result).map(event => event.result)).toEqual(['solved', 'solved']);
 
   const withoutParameters = events => events.map(({ parameters, ...event }) => event);

@@ -2,8 +2,7 @@ import { createRoomSession } from '../../src/game/roomSession.js';
 import { roomForVisit } from '../../src/engine/roomVisit.js';
 import { normalizeSettings } from '../../src/engine/save.js';
 import { arrivalAction, beginArrival, replayArrival } from './arrival.js';
-import { advanceBeat, beginStory, placeOf, playBeat, triggerBeat, validStory } from './lowerDeck.js';
-import { objectiveOf } from './objective.js';
+import { advanceBeat, beginStory, giveConsent, placeOf, playBeat, triggerBeat, validStory } from './lowerDeck.js';
 
 const [grille, panel] = ['lift-grille', 'lift-panel'];
 
@@ -20,11 +19,11 @@ export function finishBeat(store, until = null) {
   }
 }
 
-function install(store, { room, interaction, needs }) {
+function install(store, { room, interaction, needs }, until = null) {
   store.select(needs);
   requireStep(store.useInteraction(room, { id: interaction }, store.state.selected), 'insert');
   store.select(null);
-  finishBeat(store);
+  finishBeat(store, until);
 }
 
 function enter(store, room) {
@@ -40,8 +39,10 @@ function openTargets(store, room) {
 
 function findAll(store, room) {
   if (!store.state.save.searching) requireStep(store.search(), 'search');
-  for (const item of openTargets(store, room)) requireStep(store.markFound(room, item), item.id);
-  finishBeat(store);
+  for (const item of openTargets(store, room)) {
+    requireStep(store.markFound(room, item), item.id);
+    finishBeat(store);
+  }
 }
 
 function repair(store, spot) {
@@ -51,13 +52,9 @@ function repair(store, spot) {
 }
 
 /** The session of one run. Story beats start inside the guarded actions, so every way to play triggers them. */
-function openRun(fixture, { compact, handoverId, quiet = false }) {
-  const { transfer, lowerDeck: deck } = fixture;
+function openRun(fixture, { handoverId, quiet = false }) {
+  const { lowerDeck: deck } = fixture;
   const rooms = { ...fixture.rooms };
-  if (compact) {
-    const source = rooms[transfer.source];
-    rooms[source.id] = { ...source, items: source.items.slice(0, 3) };
-  }
   if (quiet) {
     // A speaker example has no story beats, so nobody could announce a later search or hand over its reward.
     for (const room of Object.values(rooms).filter(room => room.laterSearches)) {
@@ -68,7 +65,7 @@ function openRun(fixture, { compact, handoverId, quiet = false }) {
   const handover = handoverId ? fixture.dialogue.handovers[handoverId] : null;
   if (handover) {
     const room = rooms[handover.room];
-    const item = room.items.find(item => item.id === handover.itemId);
+    const item = [...room.items, room.handoverItem].find(item => item?.id === handover.itemId);
     requireStep(item, 'handover item');
     const handoverItem = { ...item, inventorySource: 'dialogue' };
     rooms[room.id] = handover.searchRequired
@@ -105,8 +102,9 @@ function openRun(fixture, { compact, handoverId, quiet = false }) {
   guard('useInteraction', 'use');
   guard('useFixture', 'use', () => settled() && !state.upper);
   guard('acknowledgeTuning', 'tuned');
+  guard('wire', 'wired');
   Object.assign(store, {
-    rooms, compact, lift: deck.lift,
+    rooms, lift: deck.lift,
     arrival(action) {
       const next = arrivalAction(state.save, fixture.arrival, action);
       if (next !== state.save && action.type === 'install') store.select(null);
@@ -117,7 +115,7 @@ function openRun(fixture, { compact, handoverId, quiet = false }) {
       inspect(room, spot);
       const { story } = state.save;
       if (!story.inspected.includes(spot)) state.save = { ...state.save, story: { ...story, inspected: [...story.inspected, spot] } };
-      if (room === deck.lift.place) trigger('inspect-lift');
+      trigger(room === deck.lift.place ? 'inspect-lift' : 'inspect');
     },
     /** Leave a room whose pictures never came. Its welcome was not heard, so the next visit starts it again. */
     turnBack() {
@@ -127,6 +125,9 @@ function openRun(fixture, { compact, handoverId, quiet = false }) {
     },
     playBeat(id, replay) { return apply(playBeat(state.save, deck, rooms, id, replay)); },
     advanceBeat(id, line) { return apply(advanceBeat(state.save, deck, rooms, id, line)); },
+    consent() { return apply(giveConsent(state.save, deck)); },
+    /** Sends once. Afterwards only the reply can be heard again. */
+    send() { return apply(playBeat(state.save, deck, rooms, deck.beats.send)); },
     takeLift() {
       if (state.save.story.playing || state.save.location || !store.used(deck.lift.place).includes(panel)) return false;
       state.upper = !state.upper;
@@ -139,15 +140,15 @@ function openRun(fixture, { compact, handoverId, quiet = false }) {
   return store;
 }
 
-const steps = ['empty', 'carrying', 'lift', 'inserted', 'partial', 'echo', 'memory', 'upper', 'short', 'workshop'];
+export const steps = ['empty', 'carrying', 'lift', 'inserted', 'partial', 'echo', 'memory', 'upper', 'workshop', 'send'];
 
 /**
  * Prepare in a detached session. A failed action never replaces the current run. `quiet` is for the speaker
  * examples: their story beats count as over, so only the example's own conversation is heard.
  */
-export function checkpoint(fixture, step, compact = step !== 'upper', handoverId = null, quiet = false) {
-  const { goal, tuning, transfer, echo } = fixture;
-  const store = openRun(fixture, { compact, handoverId, quiet });
+export function checkpoint(fixture, step, handoverId = null, quiet = false) {
+  const { goal, tuning, garden, transfer, echo, circuit, recipe } = fixture;
+  const store = openRun(fixture, { handoverId, quiet });
   const { state } = store;
   if (step === 'arrival') state.save = beginArrival(state.save);
   else if (step !== 'start') {
@@ -158,7 +159,8 @@ export function checkpoint(fixture, step, compact = step !== 'upper', handoverId
   return store;
 
   function prepare() {
-    const upstairs = ['upper', 'short', 'workshop'].includes(step);
+    const lens = ['workshop', 'send'].includes(step);
+    const upstairs = step === 'upper' || lens;
     // Register only lends the fork once the uncovered console has shown that it is needed.
     enter(store, goal.room);
     findAll(store, goal.room);
@@ -190,7 +192,7 @@ export function checkpoint(fixture, step, compact = step !== 'upper', handoverId
     requireStep(store.tune('change', tuning.target) && store.acknowledgeTuning(), 'tuning');
     finishBeat(store);
     store.leave();
-    if (['echo', 'memory', 'workshop'].includes(step)) {
+    if (['echo', 'memory'].includes(step) || lens) {
       requireStep(store.visit(echo.room), 'changed room');
       // The changed room is entered at the moment its scene begins, so the test entry plays it.
       if (step === 'echo') return;
@@ -201,46 +203,51 @@ export function checkpoint(fixture, step, compact = step !== 'upper', handoverId
     }
     requireStep(store.takeLift(), 'lift');
     finishBeat(store);
-    if (step !== 'workshop') return;
-    enter(store, transfer.source);
-    findAll(store, transfer.source);
+    if (!lens) return;
+    enter(store, garden.room);
+    findAll(store, garden.room);
+    install(store, garden);
     store.leave();
     enter(store, transfer.room);
     install(store, transfer);
     requireStep(store.markFound(transfer.room, { id: transfer.target }), 'prism');
+    finishBeat(store);
     store.leave();
+    if (step === 'workshop') return;
+    enter(store, circuit.room);
+    findAll(store, circuit.room);
+    requireStep(store.combine(...recipe.inputs), 'assembly');
+    install(store, circuit);
+    requireStep(store.wire('assist'), 'circuit');
+    finishBeat(store);
   }
 }
 
 /** A speaker example at its legal checkpoint, in the scene where the character can be addressed. */
 export function exampleRun(fixture, id, searched = false) {
   const { checkpoint: step, scene, handoverId } = fixture.dialogue.examples[id];
-  const store = checkpoint(fixture, step, undefined, handoverId, true);
+  const store = checkpoint(fixture, step, handoverId, true);
   if (scene === 'hall') return store;
   requireStep(store.state.save.location === scene || store.visit(scene), `${id}: ${scene}`);
   if (searched && fixture.dialogue.handovers[handoverId]?.searchRequired) {
     for (const item of store.rooms[scene].items) requireStep(store.markFound(scene, item), item.id);
   }
-  // The example starts with its conversation, so the room's arrival line is treated as heard.
-  const entry = objectiveOf(fixture, store.state);
-  store.state.entries = Object.hasOwn(fixture.dialogue.refs.entry, entry) ? [entry] : [];
   return store;
 }
 
 export function snapshot(store, revision, lang, conversations = {}) {
-  const { save, settings, entries, upper } = store.state;
-  const { compact } = store;
-  return JSON.stringify({ version: 2, revision, lang, save, settings, entries, compact, upper, conversations });
+  const { save, settings, upper } = store.state;
+  return JSON.stringify({ version: 3, revision, lang, save, settings, upper, conversations });
 }
 
 /** Rebuild via legal finds and use. Reject contradictory inventories, locks or outcomes. */
 export function restore(fixture, revision, raw, handoverId = null) {
   const data = JSON.parse(raw);
-  requireStep(data.version === 2 && data.revision === revision && ['en', 'de'].includes(data.lang), 'version');
+  requireStep(data.version === 3 && data.revision === revision && ['en', 'de'].includes(data.lang), 'version');
   const { save } = data;
-  requireStep([data.compact, data.upper].every(value => typeof value === 'boolean') && save.story, 'variant');
-  const { goal, echo, transfer, circuit, lowerDeck: deck } = fixture;
-  const store = openRun(fixture, { compact: data.compact, handoverId, quiet: save.story.quiet });
+  requireStep(typeof data.upper === 'boolean' && save.story, 'variant');
+  const { goal, echo, garden, transfer, circuit, lowerDeck: deck } = fixture;
+  const store = openRun(fixture, { handoverId, quiet: save.story.quiet });
   const { state } = store;
   if (save.arrival) {
     state.save = beginArrival(state.save);
@@ -258,10 +265,12 @@ export function restore(fixture, revision, raw, handoverId = null) {
   const leave = () => { while (state.save.location) requireStep(store.leave(), 'leave'); };
   function replayFinds(room, ids, until) {
     requireStep(Array.isArray(ids), 'finds');
-    enter(store, room);
+    if (state.save.location !== room) enter(store, room);
     if (ids.length && !state.save.searching) requireStep(store.search(), 'search');
-    for (const id of ids) requireStep(store.markFound(room, { id }), 'find');
-    finishBeat(store, until);
+    for (const id of ids) {
+      requireStep(store.markFound(room, { id }), 'find');
+      finishBeat(store, until);
+    }
   }
 
   if (save.found[goal.room]) {
@@ -300,13 +309,19 @@ export function restore(fixture, revision, raw, handoverId = null) {
     requireStep(store.takeLift(), 'locked deck');
     finishBeat(store);
   }
-  for (const id of [transfer.source, transfer.room]) {
-    const used = id === transfer.room && save.used[id]?.includes(transfer.interaction);
-    if (!used && !save.found[id] && !hasHandover(id)) continue;
-    enter(store, id);
-    if (used) install(store, transfer);
-    for (const found of save.found[id] ?? []) requireStep(store.markFound(id, { id: found }), 'upper find');
-    replayHandover(id);
+  // While Ranke still hands over the bloom the player has to stay, so an interrupted gift comes last.
+  const watered = save.used[garden.room]?.includes(garden.interaction);
+  const giving = playing?.id === deck.beats.water && interrupted;
+  if (save.found[garden.room] || hasHandover(garden.room)) {
+    replayFinds(garden.room, save.found[garden.room] ?? []);
+    if (watered && !giving) install(store, garden);
+    replayHandover(garden.room);
+    leave();
+  }
+  if (save.used[transfer.room]?.includes(transfer.interaction)) {
+    enter(store, transfer.room);
+    install(store, transfer);
+    replayFinds(transfer.room, save.found[transfer.room] ?? []);
     leave();
   }
   if (save.found[circuit.room]) {
@@ -326,7 +341,12 @@ export function restore(fixture, revision, raw, handoverId = null) {
     enter(store, circuit.room);
     if (save.used[circuit.room]?.includes(circuit.interaction)) install(store, circuit);
     if (save.circuit) requireStep(store.wire(save.circuit.result === 'assisted' ? 'assist' : 'restore', save.circuit.tiles), 'circuit');
+    finishBeat(store);
     leave();
+  }
+  if (giving) {
+    enter(store, garden.room);
+    install(store, garden, interrupted);
   }
   if (save.location !== null && state.save.location !== save.location) {
     requireStep(Boolean(store.rooms[save.location]?.requires) === data.upper, 'floor');
@@ -346,11 +366,8 @@ export function restore(fixture, revision, raw, handoverId = null) {
   });
   requireStep(comparable(state.save) === comparable(save), 'inconsistent save');
   requireStep(validStory(save, deck, store.rooms, [...deck.lift.fixtures.map(spot => spot.id), goal.interaction,
-    transfer.interaction, circuit.interaction], data.upper), 'story');
-  const known = new Set([...Object.keys(fixture.dialogue.refs.entry), 'sent']);
-  requireStep(Array.isArray(data.entries) && data.entries.every(key => known.has(key)), 'entries');
+    garden.interaction, transfer.interaction, circuit.interaction], data.upper), 'story');
   state.save = structuredClone(save);
-  state.entries = [...new Set(data.entries)];
   state.settings = normalizeSettings(data.settings);
   return { store, lang: data.lang, conversations: data.conversations };
 }
