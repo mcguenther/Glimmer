@@ -1,9 +1,9 @@
 # Stillgrund — Act I adventure revision
 
 > **Status:** the current plan for Act I, continued in [#28](https://github.com/mcguenther/Glimmer/issues/28) and
-> [#29](https://github.com/mcguenther/Glimmer/issues/29). The arrival (#27) and item handovers (#20) are built.
-> Owner decisions in [EXPANDED-SEARCHES.md](EXPANDED-SEARCHES.md) override it, for example the second Cabinet
-> search with the monocle as its reward.
+> [#29](https://github.com/mcguenther/Glimmer/issues/29). The arrival (#27), item handovers (#20), the lower
+> deck (#28) and the second Cabinet search (#42) are built in the isolated preview.
+> Owner decisions in [EXPANDED-SEARCHES.md](EXPANDED-SEARCHES.md) override it.
 >
 > **Owner decision 2026-12-23:** Act I is a complete story without a cliffhanger. Stillgrund answers with music only. The new
 > ending is written in [#77](https://github.com/mcguenther/Glimmer/issues/77) and replaces the reply below. The previous
@@ -15,7 +15,7 @@ References: [#17](https://github.com/mcguenther/Glimmer/issues/17), [story flow 
 
 ## 1. Owner feedback and design principles
 
-- Keep two independently pursueable repair paths: prepare the greeting's sound and repair the transmitter. Start in a small arrival vestibule adjoining the lower corridor; the upper deck may initially be inaccessible, provided a comprehensible adventure puzzle opens the lift. **Do not require completion of the sound path before opening the lift.**
+- Keep two independently pursueable repair paths: prepare the greeting's sound and repair the transmitter. Start in a small arrival vestibule adjoining the lower corridor; the upper deck may initially be inaccessible, provided a comprehensible adventure puzzle opens the lift. **Do not require completion of the sound path before opening the lift.** One later exception: the lens waits for the monocle, which follows calibration (#42).
 - Hidden-object searches are a core Glimmer mechanic, not just individual pickups of quest inventory. Several objects per search should matter. A character can reasonably request help tidying, sorting, locating scattered supplies or clearing access before offering an important clue. A complete search may be a meaningful prerequisite. Do not impose identical full-list gates on all rooms.
 - Combine searches with point-and-click inspection, conversations, applying objects to physical targets, showing objects to characters without consumption, inventory combinations and compact puzzles. Some knowledge comes through choices, but a player who understands an action may legitimately perform it directly. Search completion may reveal a separate reward that was not itself a listed target. Explain the discovery in dialogue and physically reveal it (e.g. the cell beneath sorted tools), instead of an unexplained reward. A character can also grant an inventory item during dialogue, without any search preceding it. Reuse acquisition animation with the giver as origin where possible; see #20. Treat the dialogue event as the single grant source, not a simultaneous separate search reward.
 - German terminology: avoid player-facing **„Lied stimmen“** and prefer **„Klangkonsole“** rather than „Liedkonsole“. The overall goal is „Die Begrüßung vorbereiten“; the technical task is „Klang einstellen“ / „Klangkonsole kalibrieren“. The tuning fork supplies a reference tone. Internal existing IDs (e.g. `song-console`, `tuning`) need not change.
@@ -96,9 +96,9 @@ The ship's greeting needs a clean reference tone. Core is a cluttered personal s
 
 > **Schiff:** „Irgendetwas stimmt heute mit dem Klang meiner Begrüßung nicht. Ich würde gern mit einem sauberen Referenzton anfangen. Im Kabinett müsste die passende Stimmgabel liegen.“
 
-Use the fork on the cleared console. It stays installed. Keep the existing wave/three-slider calibration puzzle (pitch, warmth, loudness), partial progression and optional assistance. Use the German objective „Klang einstellen“ rather than „Lied stimmen“. This solves only the sound path; use the conditional completed dialogue if the sender has already been repaired. An optional short conversation includes questions about the ship's humming and keepsakes plus a joke about drinking water; the questions return to the menu. The small voice comments quietly on the finished sound, without explaining its significance.
+Use the fork on the cleared console. It stays installed. Keep the existing wave/three-slider calibration puzzle (pitch, warmth, loudness), partial progression and optional assistance. Use the German objective „Klang einstellen“ rather than „Lied stimmen“. This solves only the sound path; the sender cannot be ready yet, because its lens needs the monocle from the second Cabinet search. An optional short conversation includes questions about the ship's humming and keepsakes plus a joke about drinking water; the questions return to the menu. The small voice comments quietly on the finished sound, without explaining its significance.
 
-An optional existing pairing with Pip's monocle can reveal the fork's engraving; not mandatory if the player already knows where it belongs. After calibration, Pip reports that Register noticed a rattling object in the Cabinet. On a voluntary return, the optional vibrating `music-box-key` is available as a single contextual find (not a repeat of the catalogue list). It cues the unrelated `shard.name` anecdote about the overly loud greeting two hundred years ago and origin of the ship's name. Register retains the key; no new inventory dependency. Prior finds remain removed and the moment can be replayed. The lift, sender and Act II do not depend on the detour. **Optional richer revisit:** resonance unlatches a movable sorting shelf, drawers open and remaining curiosities slide into a collecting tray. Register asks for help with a fresh themed Wimmelbild including the winding key. A second artwork/target layout could show the shifted shelf, newly visible objects and changed positions. Keep the same logical room and prior removals/loans; no new gates or repeated rewards. The current compact echo is the fallback. See the `stillgrund.expansion.cabinet-resonance` opportunity in the [script draft](stillgrund-script/act-i.de.json) and #21. Not authorized for asset generation.
+After calibration, solved or assisted, Pip reports that something rattled in the Cabinet. On the next entry the room is changed: the rear compartments have sprung open and Register's index cards lie on the floor. Register asks for help with a **required** second search ([#42](https://github.com/mcguenther/Glimmer/issues/42)): `monocle`, `music-box-key`, `starflower`, `pocket-orrery` and `ship-in-bottle`. They are not in the picture before. The search starts like the first one, through Register or the inventory list. When it is complete, the winding key cues the unrelated `shard.name` anecdote about the overly loud greeting two hundred years ago and the origin of the ship's name. It plays once and can be replayed. Register keeps the key and then hands over Pip's monocle. Prior finds stay removed and loans are not repeated. Lift repair, calibration and exploring the upper deck stay independent; only the lens waits for this search. The preview uses existing art. New artwork is [#44](https://github.com/mcguenther/Glimmer/issues/44) and not authorized for generation yet.
 
 ### I-06 — Explore the upper deck
 
@@ -116,7 +116,7 @@ The ship has lowered the shutters and prefers them closed for now. Inspecting th
 
 Flick's taken over the bench for miniature hats. Take stock of the tiny top hat, coil spring, magnifying visor, oil can, spanner, measuring tape and soldering iron to help clear the workbench. The search can be completed independently of the prism and tone calibration. Reserve the blueprint roll for Act II. Seven is a first draft based on existing painted assets. Check masks, visibility and proximity to the workbench.
 
-Show the prism to Flick for the detachable-rim clue, or combine it directly with Pip's monocle in the case. Showing retains the item. The existing lens recipe consumes both parts into the assembled lens. Fit it to the cleared sender, then solve the existing conduit puzzle. Keep all previously cleared props, the mounted lens and circuit progress on reentry. If calibration is pending, Flick and the ship direct the visitor back to Core. If calibration is done, the ready sender can be inspected immediately.
+Show the prism to Flick for the detachable-rim clue, or combine it directly with Pip's monocle in the case. Showing retains the item. The existing lens recipe consumes both parts into the assembled lens. Fit it to the cleared sender, then solve the existing conduit puzzle. Keep all previously cleared props, the mounted lens and circuit progress on reentry. Since the monocle comes after calibration, the sound is always ready here and the powered sender can be inspected immediately.
 
 ### I-09 — The ship chooses to send
 
@@ -162,6 +162,7 @@ flowchart TD
 | Arrival vestibule | Ten targets: Pip's scattered kit, mini tutorial | Cell revealed and installed on Pip; scanner ready; hatch opens |
 | Lower corridor | No mandatory search | Ship welcomes and establishes both goals |
 | Cabinet | Six missing objects in Register's catalogue | Fork and magnet loaned through dialogue |
+| Cabinet after calibration | Five things from the rear compartments | Winding key anecdote, then Register hands over the monocle |
 | Core | Short meaningful clearing of the console area | Access to reference slot and calibration |
 | Lift | Direct targeted action, no obligatory Wimmelbild here | Magnet retrieves key, key unlocks passage |
 | Arboretum | Five targets, four optional after the can becomes available | Water plant, borrow portable bloom from Ranke |
@@ -170,7 +171,7 @@ flowchart TD
 
 Numbers are experimental active-list sizes, not a lowering of the 10–12 painted-item production requirement (for a release it applies to every room state, see [requirements](REQUIREMENTS.md#content)). Production artwork needs coherent grouping at both scales, meaningful search variety, and preserved finds; do not count inactive painted clutter as the sole answer to the Wimmelbild pacing question. Aim for more than merely finding one key per room. Exact target lists and whether some rewards appear on individual find vs. upon a completed motivated search are review topics.
 
-**Legal path examples:** after tutorial, Cabinet-first or Core-first. Obtain the magnet through the Cabinet search, and the fork with it (Core-first) or later by asking Register (Cabinet-first). (a) Clear Core and calibrate → unlock lift → garden/deck/workshop → send. (b) Unlock lift first → garden/deck/workshop → return to Core and calibrate → return to Workshop and send. (c) Explore upper rooms in any order; make an additional lower-deck trip for the monocle/fork only if necessary. No story/room gate depends on the unrelated winding key or arbitrary failure to inspect the prism. Previously solved minigames and installations persist.
+**Legal path examples:** after tutorial, Cabinet-first or Core-first. Obtain the magnet through the Cabinet search, and the fork with it (Core-first) or later by asking Register (Cabinet-first). (a) Clear Core and calibrate → second Cabinet search → unlock lift → garden/deck/workshop → send. (b) Unlock lift first → garden/deck, clear the workbench → return to calibrate and do the second Cabinet search → return to Workshop, fit the lens and send. (c) Explore upper rooms in any order; make an additional lower-deck trip for the monocle/fork only if necessary. No room gate depends on the second Cabinet search or arbitrary failure to inspect the prism. Previously solved minigames and installations persist.
 
 ## 5. A6 — reply
 
@@ -184,13 +185,13 @@ The German editorial draft now covers all beats from Pip's entrance through the 
 
 | Route to exercise | Expected outcome |
 | --- | --- |
-| Cabinet → tune Core → lift → start upstairs at the Arboretum | Direct flower use on the deck, direct lens assembly allowed, consent available once sender has power. |
-| Core-first → Cabinet → lift → start upstairs in Workshop → complete sender before tuning | Early clearing stays complete. Sender remains powered and lens remains installed while the player goes back downstairs. Return to Workshop to ask the ship and send. |
+| Cabinet → tune Core → Cabinet again → lift → start upstairs at the Arboretum | Direct flower use on the deck, direct lens assembly allowed, consent available once sender has power. |
+| Core-first → Cabinet → lift → start upstairs in Workshop before tuning | Early clearing stays complete. The mount stays empty until the player has tuned and finished the second Cabinet search. Return to Workshop to fit the lens, ask the ship and send. |
 | Upper deck starts at Observation Deck | Glint and closed shutters point to Ranke. Lamp can also be placed without the initial inspection. |
 | Leave a search or revisit after an item pickup | Found items and room state persist. The four remaining Arboretum targets do not block watering or transmit readiness. Item handovers occur once. |
 | Wait at consent and come back, or choose the goat joke | The player may leave and return with the same repairs complete. Only consent followed by Send gives the reply. |
 
-For a narrow first implementation review, use an isolated upper-deck slice with the lift already active and the monocle available from an explicitly identified test entry. Ask whether players discover the light-to-prism-to-lens chain, understand what they can do independently, and feel that the story is complete after the reply. The prepared state is only for that slice. Use a fresh start for overall clarity tests when the tutorial and lower deck are also playable. Existing case UI, fixture assets and panels are the economical first choice. For the bloom, one pickup after Ranke's line is enough until #20 is available. If art placement or a local cue is unclear, record it for human review rather than commissioning a full second room.
+Review from a fresh start, which now reaches the lens and the circuit without a prepared state. Ask whether players discover the light-to-prism-to-lens chain, understand what they can do independently, and feel that the story is complete after the reply. Existing case UI, fixture assets and panels are the economical first choice. For the bloom, one pickup after Ranke's line is enough until #20 is available. If art placement or a local cue is unclear, record it for human review rather than commissioning a full second room.
 
 Future room variants (#21), bigger searches, both corridor illustrations, final voicing and localization stay subject to review. Stop the Act I trial after the epilogue. #18 remains separately gated and does not become an Act I implementation ticket.
 

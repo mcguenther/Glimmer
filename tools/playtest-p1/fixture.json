@@ -12,8 +12,20 @@
       ],
       "interactions": [],
       "searchOnRequest": true,
-      "hidden": [
-        "monocle"
+      "laterSearches": [
+        {
+          "id": "stillgrund.cabinet.resonance",
+          "after": {
+            "puzzle": true
+          },
+          "items": [
+            "monocle",
+            "music-box-key",
+            "starflower",
+            "pocket-orrery",
+            "ship-in-bottle"
+          ]
+        }
       ]
     },
     "core": {
@@ -137,9 +149,11 @@
       "replace": "Replace the saved preview in this browser?",
       "openConsole": "Tune the sound",
       "reward": "For the tool case",
-      "echo": "Echo in the cabinet",
-      "memory": "Echo solved",
-      "echoCue": "Find the winding key.",
+      "echo": "Changed cabinet",
+      "memory": "Cabinet tidied, monocle in the case",
+      "cabinetChanged": "Look in on Register in the Cabinet.",
+      "resonanceTalk": "Help Register pick things up. Open the inventory list.",
+      "resonance": "Find the things that fell out of the compartments.",
       "replay": "Replay memory",
       "entryText": {
         "garden": "The lantern bloom is tangled in all this clutter. Help me clear it out!",
@@ -203,8 +217,8 @@
       "liftKey": "Put the service key into the control panel.",
       "liftLocked": "Get the lift running again.",
       "liftReady": "Lift · lodestone in the case",
-      "missingRing": "The lens still needs Pip’s monocle. This preview ends here.",
-      "missingRingSound": "The lens still needs Pip’s monocle. You can still tune the sound in the Core."
+      "missingRing": "The lens still needs a brass ring. Look in on Register in the Cabinet.",
+      "missingRingSound": "The lens still needs a brass ring. In the meantime, tune the sound in the Core."
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -265,9 +279,11 @@
       "replace": "Gespeicherten Spielstand dieser Vorschau ersetzen?",
       "openConsole": "Klang einstellen",
       "reward": "Für den Koffer",
-      "echo": "Das Echo im Kabinett",
-      "memory": "Echo gelöst",
-      "echoCue": "Finde den Aufziehschlüssel.",
+      "echo": "Verändertes Kabinett",
+      "memory": "Kabinett aufgeräumt, Monokel im Koffer",
+      "cabinetChanged": "Schau im Kabinett bei Register vorbei.",
+      "resonanceTalk": "Hilf Register beim Einsammeln. Öffne die Bestandsliste.",
+      "resonance": "Finde die Dinge, die aus den Fächern gefallen sind.",
       "replay": "Erinnerung anhören",
       "entryText": {
         "garden": "Die Laternenblüte steckt mitten in dem Durcheinander. Hilfst du mir, sie zu befreien?",
@@ -331,8 +347,8 @@
       "liftKey": "Setze den Wartungsschlüssel ins Bedienfeld ein.",
       "liftLocked": "Bring den Aufzug wieder in Gang.",
       "liftReady": "Aufzug · Magnetstein im Koffer",
-      "missingRing": "Für die Linse fehlt noch Pips Monokel. Hier endet diese Vorschau.",
-      "missingRingSound": "Für die Linse fehlt noch Pips Monokel. Im Kern kannst du noch den Klang einstellen."
+      "missingRing": "Für die Linse fehlt noch ein Messingring. Schau bei Register im Kabinett vorbei.",
+      "missingRingSound": "Für die Linse fehlt noch ein Messingring. Stell solange im Kern den Klang ein."
     }
   },
   "tuning": {
@@ -352,7 +368,7 @@
   },
   "echo": {
     "room": "cabinet",
-    "item": "music-box-key"
+    "search": "stillgrund.cabinet.resonance"
   },
   "transfer": {
     "source": "arboretum",
@@ -397,11 +413,5 @@
       "focusing-prism"
     ],
     "output": "resonance-lens"
-  },
-  "prepared": {
-    "room": "cabinet",
-    "items": [
-      "monocle"
-    ]
   }
 }

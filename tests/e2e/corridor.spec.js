@@ -22,6 +22,7 @@ async function openCheckpoint(page, step) {
   await page.locator('summary').click();
   await page.locator(`[data-checkpoint=${step}]`).click();
   await page.locator('dialog[open] .btn-primary').click();
+  if (step === 'echo') await finishStory(page, 'cabinet.echo-visit');
   if (step === 'short') await page.locator('.lift').click();
   else if (!['upper', 'workshop'].includes(step)) await leave(page);
   await expect(page.locator('.door')).toHaveCount(2);
