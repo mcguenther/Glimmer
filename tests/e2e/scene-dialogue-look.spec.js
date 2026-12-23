@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 import { dialogueUi } from '../../tools/playtest-p1/dialogues.js';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { dialogues, overlay, replies, speech, bubble, card, expectSpeaker, talk, barControls, heldControls, rects, untilReplies, advanceUntil, goto, reload, tick, expectReplies, labels, expectLayout, expectHeld } from './dialogueHelpers.js';

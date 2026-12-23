@@ -39,7 +39,7 @@
         class="glimmer-uncovered spot-mark pointer-events-none absolute" :style="boxStyle(spot.bbox)" aria-hidden="true"><SpotShape :spot="spot" /></div>
       <template v-if="game.roomSession && !searching">
         <button v-if="room.exitBox" type="button" class="scene-door" :style="boxStyle(room.exitBox)"
-          :aria-label="sessionText.back" @click.stop="store.leave()">
+          :aria-label="sessionText.back" @click.stop="travel(() => store.leave())">
           <SpotShape :spot="{ bbox: room.exitBox, shape: room.exitShape }" />
           <span><DoorOpen aria-hidden="true" />{{ sessionText.back }}</span>
         </button>
@@ -170,7 +170,8 @@ function boxMask(bbox, scene, scale = 8) {
 export default {
   name: 'Room',
   components: { AmbientLight, GameButton, HintHelper, ItemList, Inventory, SpeechCard, SpotShape, StoryLines, Toast, Search, DoorOpen, Menu, Settings, Maximize, Minimize },
-  inject: ['game'],
+  // An isolated session can show a change of place as a transition; on its own the place simply changes.
+  inject: { game: 'game', travel: { default: () => (change) => change() } },
   provide() { return { roomView: this }; },
   props: {
     room: { type: Object, required: true },

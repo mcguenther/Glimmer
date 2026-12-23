@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
 import { finishStory } from './arrivalRoute.js';
 import { borrowBloom, carryOutside, clickItem, clickScene, deck, enter, leave, toolCase } from './p1Helpers.js';
+import { expect, test } from './previewTest.js';
 import { fixture } from './playthroughRoute.js';
 
 /** The deck is dark until the lantern bloom stands on its table (tools/playtest-p1/DeckLight.vue). */

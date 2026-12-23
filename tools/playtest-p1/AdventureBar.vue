@@ -18,7 +18,7 @@
       <ClipboardList aria-hidden="true" />{{ playtest.deckUi.openList }}</button>
     <button v-else-if="canReplayMemory" type="button" class="memory-replay"
       @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
-    <button v-else-if="canReplayReply" type="button" class="memory-replay" @click="view.store.playBeat(beats.reply, true)"><Music2 />{{ ui.replayEnd }}</button>
+    <button v-else-if="canReplayReply" type="button" class="memory-replay" @click="playtest.travel(() => view.store.playBeat(beats.reply, true))"><Music2 />{{ ui.replayEnd }}</button>
     <ItemList v-else-if="showList" :class="{ dense: orders.length > 4,}" ref="list" class="finds" :items="orders" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <template #inventory>
@@ -166,8 +166,11 @@ export default {
       this.view.hint = null;
       this.view.selectedItem = null;
       this.view.showToast('', 0);
-      if (this.view.ready) this.view.store.leave();
-      else this.view.store.turnBack();
+      const { ready, searching, room } = this.view;
+      const go = () => (ready ? this.view.store.leave() : this.view.store.turnBack());
+      // Out of a search inside a room the place stays the same, so nothing changes over.
+      if (ready && searching && room.exitBox) go();
+      else this.playtest.travel(go);
     },
   },
 };

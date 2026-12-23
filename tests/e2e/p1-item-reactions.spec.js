@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './previewTest.js';
 import { borrowLodestone, enter, leave, spoken as said, start, takeItem, toolCase } from './p1Helpers.js';
 import { fixture } from './playthroughRoute.js';
 

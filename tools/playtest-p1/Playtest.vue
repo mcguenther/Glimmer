@@ -62,7 +62,7 @@
         <RotateCcw aria-hidden="true" />{{ talkUi.replay }}
       </button>
     </header>
-    <Game :key="runId" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session">
+    <Game ref="game" :key="runId" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session">
       <template #hall>
         <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
           <ArrivalScene v-if="inVestibule" ref="airlock" :phase="arrival.phase" :found="arrival.found" :hinted="hintedTool"
@@ -71,7 +71,7 @@
             <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </ArrivalScene>
           <LiftCloseup v-else-if="liftClose" :ready="liftReady" :key-visible="keyTrapped"
-            @inspect="useLift" @ride="takeLift" @back="closeup = false">
+            @inspect="useLift" @ride="takeLift" @back="leaveCloseup">
             <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </LiftCloseup>
           <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper" :lift-open="liftReady" :camera="hallStage.transform">
@@ -81,21 +81,21 @@
                 <DoorShape :place="paintedDoor(id)" />
                 <span class="door-sign" :style="paintedDoor(id).sign">{{ text.rooms[id] }}</span>
                 <template v-if="!hallConversation">
-                  <button v-if="doorOpen" type="button" class="door-target" :aria-label="text.rooms[id]" @click="session.store.visit(id)"></button>
+                  <button v-if="doorOpen" type="button" class="door-target" :aria-label="text.rooms[id]" @click="enter(id, $event.currentTarget.closest('.door'))"></button>
                   <button type="button" class="talk" :aria-label="talkUi.talkTo(speakerName(example.speaker))" @click="converse()">
                     <MessageCircle aria-hidden="true" />{{ talkUi.talk }}
                   </button>
                 </template>
               </div>
               <button v-else class="door" :aria-label="text.rooms[id]" :class="{ resonating: echoPending && id === session.echo.room }" type="button"
-                :style="paintedDoor(id).style" :inert="conversing || null" @click="session.store.visit(id)">
+                :style="paintedDoor(id).style" :inert="conversing || null" @click="enter(id, $event.currentTarget)">
                 <DoorShape :place="paintedDoor(id)" :resonating="echoPending && id === session.echo.room" />
                 <span class="door-sign" :style="paintedDoor(id).sign">{{ text.rooms[id] }}</span>
               </button>
             </template>
             <SceneFigures />
             <button v-if="upper" type="button" class="hatch" :aria-label="text.rooms[session.circuit.room]" :style="hatch.style"
-              :inert="conversing || null" @click="session.store.visit(session.circuit.room)">
+              :inert="conversing || null" @click="enter(session.circuit.room, $event.currentTarget)">
               <DoorShape :place="hatch" />
               <span class="door-sign" :style="hatch.sign">{{ text.rooms[session.circuit.room] }}</span>
             </button>
@@ -202,6 +202,9 @@ import Game from '../../src/game/Game.vue';
 import { resolveDialogue } from '../../src/engine/dialogue.js';
 import { openOrders } from '../../src/engine/progress.js';
 import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
+import { createPreloader, liftCloseup, neighbours, shipOf, upperHall } from './preload.js';
+import { travel } from './travel.js';
+import { placePictures } from './placePictures.js';
 import { OPEN_ORDERS, factsOf, helpTopicOf, objectiveOf, storyTalkOf } from './objective.js';
 import { openPassage, readerUrl } from './passages.js';
 import { describeSteps, passageUi } from './passageText.js';
@@ -213,6 +216,7 @@ import { fixture, passages, revision } from 'virtual:glimmer-playtest';
 const recording = new URLSearchParams(location.search).get('record-playthrough') === '1';
 const { reactions, lift, ui: deckUi } = { ...fixture.lowerDeck, reactions: fixture.dialogue.refs.story };
 const [grille, panel] = lift.fixtures;
+const ship = shipOf(fixture);
 const conversations = fixture.dialogue.conversations;
 const emit = detail => document.dispatchEvent(new CustomEvent('glimmer:playthrough', { detail }));
 
@@ -243,7 +247,7 @@ function savedConversations(value) {
 export default {
   name: 'Playtest',
   components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, HandoverFlight, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
-  provide() { return { playtest: this }; },
+  provide() { return { playtest: this, travel: (change) => this.travel(change) }; },
   data() {
     return {
       lang: encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
@@ -257,9 +261,12 @@ export default {
       voice: null,
       // The same for a remark in a room, which the figures follow but not the camera.
       remark: null,
+      // The room on screen once its own pictures are there.
+      readyRoom: null,
     };
   },
   created() {
+    this.preloader = createPreloader();
     if (passage) {
       this.startPassage();
       return;
@@ -285,6 +292,9 @@ export default {
       this.lang = this.saved.lang;
     } catch { this.invalid = revision; }
   },
+  mounted() {
+    this.preload();
+  },
   computed: {
     hatch: () => hatch,
     arrival() { return this.session.store.state.save.arrival; },
@@ -292,6 +302,21 @@ export default {
     story() { return Boolean(this.arrival); },
     inVestibule() { return Boolean(this.arrival?.inside); },
     storyRoom() { return this.location ?? (this.story && !this.upper ? (this.inVestibule ? vestibule : corridor) : null); },
+    /** Where the player is, with a name for each of the two corridors. */
+    place() {
+      return this.location ?? (this.inVestibule ? vestibule : this.upper ? upperHall : this.liftClose ? liftCloseup : corridor);
+    },
+    /** The room the ending goes to next without a door. */
+    ahead() {
+      const { transfer, circuit, lowerDeck: { beats } } = fixture;
+      if (this.location === circuit.room && this.senderDone) return transfer.room;
+      return this.beat?.id === beats.reply ? circuit.room : null;
+    },
+    /** Changes when there is something new to load ahead; null while a room is still opening. */
+    preloadKey() {
+      if (!this.playing || (this.location && this.readyRoom !== this.location)) return null;
+      return [this.runId, this.place, this.story, this.liftReady, this.ahead].join(' ');
+    },
     hallTitle() {
       if (this.inVestibule) return this.arrivalUi.vestibule;
       if (this.upper) return this.ui.upperHall;
@@ -354,7 +379,7 @@ export default {
     senderDone() { return Boolean(this.session.store.state.save.circuit?.result); },
     upper() { return this.session.store.state.upper; },
     hasPrism() { return this.session.store.found(fixture.transfer.room).includes(fixture.transfer.target); },
-    roomIds() { return this.upper ? [fixture.transfer.source, fixture.transfer.room] : [fixture.echo.room, fixture.goal.room]; },
+    roomIds() { return this.upper ? ship.upper : ship.lower; },
     ui() { return fixture.ui[this.lang]; },
     passageUi() { return passageUi[this.lang]; },
     passageLine() { return resolveDialogue(fixture.dialogue.lines, passage.lineId, this.lang, passage.parameters?.[this.lang]); },
@@ -418,6 +443,7 @@ export default {
     objective() { return objectiveOf(fixture, this.session.store.state); },
   },
   watch: {
+    preloadKey: 'preload',
     'session.store.state.upper'() { this.persist(); },
     // Leaving the scene ends its conversation; nothing stays behind for the next room.
     location(location) {
@@ -435,15 +461,51 @@ export default {
     },
   },
   methods: {
+    /** First the current place's pictures, among them its figures, then one neighbour after the other. */
+    async preload() {
+      const key = this.preloadKey;
+      this.preloader.stop();
+      if (!key) return;
+      // The game has measured its window after this, which decides the size of the room pictures.
+      await this.$nextTick();
+      if (key !== this.preloadKey) return;
+      const { rooms, store, signs } = this.session;
+      const { imgW, sceneW } = this.$refs.game.layout;
+      const view = {
+        asset: this.asset, rooms, signs, save: store.state.save, liftReady: this.liftReady,
+        doorExample: this.encounter === 'door', sizes: `${imgW ?? sceneW}px`,
+      };
+      const next = neighbours(this.place, { ...ship, story: this.story, liftReady: this.liftReady, ahead: this.ahead });
+      this.preloader.start([this.place, ...next].map(place => placePictures(place, view)));
+    },
     recordCue(cue) {
       if (recording) emit({ type: 'cue', ...cue });
     },
     /** Outline and name plate of a door in the painting. */
     paintedDoor(id) { return (this.upper ? upperDoors : doors)[this.roomIds.indexOf(id)]; },
     stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady', send: 'beforeSending' }[step] ?? step]; },
+    travel(change, door) {
+      travel(change, { element: this.$refs.game?.$el, settle: this.settle, door });
+    },
+    /** The new place is on screen: a room first has to load what it shows. */
+    async settle() {
+      await this.$nextTick();
+      const until = performance.now() + 400;
+      while (this.location && this.readyRoom !== this.location && performance.now() < until) {
+        await new Promise((resolve) => { setTimeout(resolve, 20); });
+      }
+    },
+    enter(roomId, door) {
+      this.travel(() => this.session.store.visit(roomId), door);
+    },
     inspectLift() {
-      this.closeup = true;
-      this.session.store.inspect(lift.place, panel.id);
+      this.travel(() => {
+        this.closeup = true;
+        this.session.store.inspect(lift.place, panel.id);
+      });
+    },
+    leaveCloseup() {
+      this.travel(() => { this.closeup = false; });
     },
     /** Panel or grille in the close-up, with or without an item in hand. */
     useLift(spot) {
@@ -493,7 +555,17 @@ export default {
       if (this.facts.used(circuit.room).includes(circuit.interaction)) return reactions.flickPanel;
       return this.facts.searchDone(circuit.room) ? reactions.flickMount : reactions.flickBench;
     },
+    /** The ending takes the player to the Observation Deck and back, which is a change of place like any other. */
     finishBeatLine(source) {
+      const { id, line } = this.beat;
+      const { events } = fixture.lowerDeck;
+      const { lines, then, returnTo } = events[id];
+      const next = then && !this.save.story.heard.includes(then) ? events[then].room : returnTo;
+      if (line + 1 === lines.length && next && next !== this.location) this.travel(() => this.advanceBeat(source));
+      else this.advanceBeat(source);
+    },
+    advanceBeat(source) {
+      if (!this.beat) return;
       const { id, line } = this.beat;
       const { store } = this.session;
       const before = this.save.inventory;
@@ -504,9 +576,11 @@ export default {
       }
     },
     takeLift() {
-      if (!this.session.store.takeLift()) return;
-      this.closeup = false;
-      this.recordCue({ action: 'lift', room: null, to: this.upper ? 'upper' : 'lower' });
+      this.travel(() => {
+        if (!this.session.store.takeLift()) return;
+        this.closeup = false;
+        this.recordCue({ action: 'lift', room: null, to: this.upper ? 'upper' : 'lower' });
+      });
     },
     /** The camera of a scene and where its speaker is, for the part of the picture that is visible. */
     stage(view = { left: 0, top: 0, width: 1, height: 1 }) {
@@ -537,13 +611,17 @@ export default {
       this.hintedTool = this.toolOrders.find(({ sorted }) => !sorted)?.id ?? null;
       this.recordCue({ action: 'hint', room: vestibule });
     },
-    enterCorridor() {
-      if (!this.session.store.arrival({ type: 'enter' })) return;
-      this.recordCue({ action: 'enter', room: corridor });
+    enterCorridor(hatchway) {
+      this.travel(() => {
+        if (!this.session.store.arrival({ type: 'enter' })) return;
+        this.recordCue({ action: 'enter', room: corridor });
+      }, hatchway);
     },
     returnToVestibule() {
-      if (this.upper || !this.session.store.arrival({ type: 'return' })) return;
-      this.recordCue({ action: 'enter', room: vestibule });
+      this.travel(() => {
+        if (this.upper || !this.session.store.arrival({ type: 'return' })) return;
+        this.recordCue({ action: 'enter', room: vestibule });
+      });
     },
     finishHallLine() {
       if (this.arrivalLine) {
