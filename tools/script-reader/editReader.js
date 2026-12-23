@@ -1,4 +1,5 @@
 import { resolveDialogue } from '../../src/engine/dialogue.js';
+import { containsText } from './containsText.js';
 import { labels } from './labels.js';
 
 const language = document.documentElement.lang;
@@ -260,16 +261,18 @@ save?.addEventListener('click', async () => {
   render();
 });
 
-restoreDraft();
-render();
+function showDrafts() {
+  restoreDraft();
+  render();
+  document.dispatchEvent(new Event('drafts-restored'));
+}
+
+showDrafts();
 mode.hidden = false;
 window.addEventListener('pageshow', event => {
   if (event.persisted) {
     if (save) window.location.reload();
-    else {
-      restoreDraft();
-      render();
-    }
+    else showDrafts();
   }
 });
 
@@ -284,9 +287,7 @@ let currentMatch;
 
 function findPassage(next) {
   const term = query.value.trim().toLocaleLowerCase(language);
-  const matches = term ? articles.filter(shown).filter(article =>
-    ['.speaker', '.words', ':scope > .triggers'].some(selector =>
-      article.querySelector(selector)?.textContent.toLocaleLowerCase(language).includes(term))) : [];
+  const matches = term ? articles.filter(shown).filter(article => containsText(article, term)) : [];
   const index = next && matches.length ? (matches.indexOf(currentMatch) + 1) % matches.length : 0;
   currentMatch?.classList.remove('match');
   currentMatch = matches[index];
@@ -330,8 +331,12 @@ for (const [index, article] of articles.entries()) {
 
 let reviewed;
 nextChange.addEventListener('click', () => {
-  const edited = articles.filter(shown).filter(article => changes.has(changeKey(article.dataset.lineId, language)));
+  // A line hidden by the filters opens in its context. A review scope keeps its lines hidden.
+  const context = article => article.querySelector('.in-context');
+  const edited = articles.filter(article => (shown(article) || context(article))
+    && changes.has(changeKey(article.dataset.lineId, language)));
   reviewed = edited[(edited.indexOf(reviewed) + 1) % edited.length];
+  if (reviewed && !shown(reviewed)) context(reviewed).click();
   openLine(reviewed);
 });
 

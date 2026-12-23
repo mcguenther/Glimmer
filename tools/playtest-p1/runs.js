@@ -1,6 +1,7 @@
 import { createRoomSession } from '../../src/game/roomSession.js';
 import { normalizeSettings } from '../../src/engine/save.js';
 import { arrivalAction, beginArrival, replayArrival } from './arrival.js';
+import { objectiveOf } from './objective.js';
 
 function requireStep(ok, step) {
   if (!ok) throw new Error(step);
@@ -84,6 +85,20 @@ export function checkpoint(fixture, step, compact = step !== 'upper', handoverId
     requireStep(store.markFound(transfer.room, { id: transfer.target }), 'prism');
     store.leave();
   }
+  return store;
+}
+
+/** A speaker example at its legal checkpoint, in the scene where the character can be addressed. */
+export function exampleRun(fixture, id, searched = false) {
+  const { checkpoint: step, scene, handoverId } = fixture.dialogue.examples[id];
+  const store = checkpoint(fixture, step, undefined, handoverId);
+  if (scene === 'hall') return store;
+  requireStep(store.state.save.location === scene || store.visit(scene), `${id}: ${scene}`);
+  if (searched && fixture.dialogue.handovers[handoverId]?.searchRequired) {
+    for (const item of store.rooms[scene].items) requireStep(store.markFound(scene, item), item.id);
+  }
+  // The example starts with its conversation, so the room's arrival line is treated as heard.
+  store.state.entries = [objectiveOf(fixture, store.state)];
   return store;
 }
 

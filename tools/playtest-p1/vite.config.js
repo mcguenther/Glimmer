@@ -7,11 +7,15 @@ import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { loadFixture } from './loadFixture.js';
+import { planPassages } from './passages.js';
+import { passageVersion } from './passageVersion.js';
+import { readDialogueJson } from './readDialogueJson.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 // Forward slashes: a Windows path is otherwise read as string escapes in the generated import.
 const repoUrl = repo.replaceAll('\\', '/');
+const tracePath = fileURLToPath(new URL('./validatedPlaythrough.json', import.meta.url));
 const moduleId = 'virtual:glimmer-playtest';
 const type = {
   '.json': 'application/json',
@@ -29,6 +33,9 @@ async function playtest() {
   ]);
   const revision = head.stdout.trim() + (status.stdout.trim() ? ' + worktree' : '');
   const { fixture, assets, sources } = loadFixture();
+  sources.add(tracePath);
+  const trace = readDialogueJson(tracePath);
+  const passages = { version: passageVersion(fixture, trace), events: trace.events, plans: planPassages(fixture, trace).plans };
 
   return {
     name: 'glimmer-playtest',
@@ -38,6 +45,7 @@ async function playtest() {
         return `import { freezeDialogue } from '/@fs/${repoUrl}src/engine/dialogue.js';
           export const fixture = ${JSON.stringify(fixture)};
           freezeDialogue(fixture.dialogue);
+          export const passages = ${JSON.stringify(passages)};
           export const revision = ${JSON.stringify(revision)};`;
       }
     },
