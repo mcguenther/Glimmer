@@ -94,7 +94,6 @@ async function reach(page, number, lang = 'en') {
   else await expect.poll(() => hears(page, text), { timeout: 15_000 }).toBe(true);
 }
 
-/** Lines whose English is still a placeholder cannot be told apart, so they are played in German. */
 const every = process.env.GLIMMER_ALL_PASSAGES === '1';
 // The situations a shortcut can get wrong: an action, the console clue, a line inside a scene, the lift,
 // a hint, other dialogue on both decks and conversations. GLIMMER_ALL_PASSAGES=1 plays every entry.

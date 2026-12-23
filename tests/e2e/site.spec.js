@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { saveAt, MISSION, inside } from './helpers.js';
+import { MISSION, inside } from './helpers.js';
+
+const RUN = `glimmer:adventure:${MISSION}`;
 
 test('a German browser on / lands on /de/', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'de-DE' });
@@ -40,7 +42,7 @@ test('home page: explains the collection, then puts Continue first and shows onl
   await expect(card).toBeVisible();
   await expect(resume).toHaveCount(0);
   const found = { cabinet: ['quill', 'monocle', 'lodestone', 'chess-knight'], arboretum: ['garden-gnome', 'goat-bell', 'watering-can'] };
-  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [`glimmer:save:${MISSION}`, saveAt(2, { found })]);
+  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [RUN, { finished: false, save: { found } }]);
   await page.reload();
   // Returning players: the mission moves into the Continue card above the collection, so it shows once.
   await expect(resume).toBeVisible();
@@ -57,7 +59,7 @@ test('home page: explains the collection, then puts Continue first and shows onl
   expect(doc).toBeLessThanOrEqual(0);
 
   found.arboretum.push('gardening-glove', 'seed-crystal');
-  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [`glimmer:save:${MISSION}`, saveAt(2, { found })]);
+  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [RUN, { finished: false, save: { found } }]);
   await page.reload();
   await expect(tiles).toHaveCount(8);
   await expect(tiles.first().locator('img')).toHaveAttribute('src', /seed-crystal/);
