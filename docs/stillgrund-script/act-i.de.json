@@ -1,11 +1,12 @@
 {
   "status": "editorial-draft-not-runtime",
   "language": "de",
-  "source": "Complete German Act I editorial pass, from arrival through the approved Stillgrund reply; pending owner read-through and playtest",
+  "source": "Complete German Act I editorial pass, from arrival through the musical reply and epilogue; ending pending owner read-through",
   "objectives": {
     "stillgrund.sound": "Klang einstellen",
     "stillgrund.sender": "Sender reparieren",
-    "stillgrund.lift": "Aufzug wieder in Betrieb nehmen"
+    "stillgrund.lift": "Aufzug wieder in Betrieb nehmen",
+    "stillgrund.complete": "Gruß gesendet, Antwort erhalten"
   },
   "lines": {
     "stillgrund.opening.pip-welcome": {
@@ -87,18 +88,6 @@
     "stillgrund.opening.pip-start": {
       "speaker": "pip",
       "text": "Ich bin dabei!"
-    },
-    "stillgrund.act1.reply": {
-      "speaker": "tamu",
-      "text": "Schön, dass du wieder da bist. Jetzt sind wir so weit."
-    },
-    "stillgrund.act1.pip-surprise": {
-      "speaker": "pip",
-      "text": "Wieder?"
-    },
-    "stillgrund.act1.ship-surprise": {
-      "speaker": "ship",
-      "text": "Das ... dürfte eigentlich nicht möglich sein."
     },
     "stillgrund.cabinet.ship-intro": {
       "speaker": "ship",
@@ -330,7 +319,7 @@
     },
     "stillgrund.core.small-voice-tuned": {
       "speaker": "small-voice",
-      "text": "Ja. So klingt es schön."
+      "text": "Ja. Es wackelt noch ein bisschen. Aber so klingt es schön."
     },
     "stillgrund.core.pip-echo": {
       "speaker": "pip",
@@ -338,7 +327,7 @@
     },
     "stillgrund.core.pip-return": {
       "speaker": "pip",
-      "text": "Hörst du das? Kein schiefer Ton mehr. Ich habe extra zweimal nachgemessen."
+      "text": "Hörst du das? Kein schiefer Ton mehr. Nur das kleine Wackeln ist noch da. Ich habe extra zweimal nachgemessen."
     },
     "stillgrund.core.wrong-fork-slot": {
       "speaker": "ship",
@@ -454,7 +443,11 @@
     },
     "stillgrund.deck.ship-shutters": {
       "speaker": "ship",
-      "text": "Könnten die Blenden noch unten bleiben? Ich habe heute schon lange genug hinausgeschaut. Eine kleine Lampe in der Ecke wäre in Ordnung."
+      "text": "Das ist mein Aussichtsdeck. Könnten die Blenden da hinten bitte unten bleiben? Ich habe heute schon lange genug hinausgeschaut."
+    },
+    "stillgrund.deck.ship-lamp": {
+      "speaker": "ship",
+      "text": "Eine kleine Lampe in der Ecke wäre in Ordnung."
     },
     "stillgrund.deck.pip-garden": {
       "speaker": "pip",
@@ -467,6 +460,18 @@
     "stillgrund.deck.pip-prism": {
       "speaker": "pip",
       "text": "Ein Prisma! Der Rand hat eine Rille. Da war wohl mal ein Rahmen drumherum."
+    },
+    "stillgrund.deck.pip-suspects": {
+      "speaker": "pip",
+      "text": "Und jemand hat es im Dunkeln versteckt. Ich führe ab sofort eine Liste mit Verdächtigen. Ganz oben steht die Ziege."
+    },
+    "stillgrund.deck.ship-goat": {
+      "speaker": "ship",
+      "text": "Die Ziege war den ganzen Tag im Arboretum."
+    },
+    "stillgrund.deck.pip-goat": {
+      "speaker": "pip",
+      "text": "Genau. Viel zu unauffällig."
     },
     "stillgrund.deck.pip-wrong": {
       "speaker": "pip",
@@ -538,11 +543,15 @@
     },
     "stillgrund.workshop.ship-confession": {
       "speaker": "ship",
-      "text": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden. Ich weiß nicht, warum mir das ausgerechnet heute so schwerfällt."
+      "text": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
+    },
+    "stillgrund.workshop.ship-stage-fright": {
+      "speaker": "ship",
+      "text": "Einen Gruß kann man nicht zurückholen. Was, wenn er ihnen nicht gefällt? Ich bin vierhundert Jahre alt, und ich habe Lampenfieber."
     },
     "stillgrund.workshop.pip-goat": {
       "speaker": "pip",
-      "text": "Dann kann ich die Ziege von meiner Liste streichen. Gut. Ich hatte ohnehin nur einen sehr vagen Verdacht."
+      "text": "Dann war es gar nicht die Ziege? Hm. Ich lasse sie vorsichtshalber noch auf der Liste."
     },
     "stillgrund.workshop.choice-send": {
       "speaker": "player",
@@ -550,7 +559,7 @@
     },
     "stillgrund.workshop.ship-consent": {
       "speaker": "ship",
-      "text": "Ja. Ich glaube schon. Drück auf Senden, wenn du so weit bist."
+      "text": "Ja. Ich glaube schon. Wenn du auf Senden drückst, spiele ich mein Lied."
     },
     "stillgrund.workshop.choice-wait": {
       "speaker": "player",
@@ -571,6 +580,42 @@
     "stillgrund.workshop.pip-sending": {
       "speaker": "pip",
       "text": "Unser Gruß ist unterwegs."
+    },
+    "epilogue.voice-stay": {
+      "speaker": "small-voice",
+      "text": "Bleibt ihr da? Während wir es spielen?"
+    },
+    "epilogue.pip-shutters": {
+      "speaker": "pip",
+      "text": "Na klar. Mach die Blenden auf, Schiff. Lass sie dich hören. Mit Wackeln und allem."
+    },
+    "epilogue.ship-answer": {
+      "speaker": "ship",
+      "text": "Sie antworten. Ein Akkord. Ein wenig schief, und sehr nervös."
+    },
+    "epilogue.pip-scared": {
+      "speaker": "pip",
+      "text": "Die haben auch Angst! Schiff, die sind genau wie du. Na gut. Ich streiche die Ziege von meiner Liste."
+    },
+    "stillgrund.act1.ship-same": {
+      "speaker": "ship",
+      "text": "Dann haben wir ja etwas gemeinsam. Und ich dachte, nur mir geht es so."
+    },
+    "stillgrund.act1.voice-again": {
+      "speaker": "small-voice",
+      "text": "Spielen wir es noch mal?"
+    },
+    "stillgrund.act1.ship-again": {
+      "speaker": "ship",
+      "text": "Gern. Danke, dass ihr dageblieben seid. Und die Blenden lasse ich jetzt offen."
+    },
+    "stillgrund.act1.flick-thumb": {
+      "speaker": "flick",
+      "text": "Fertig! Dein Hut für den Daumen. Zum Knöpfedrücken brauchst du ihn jetzt ja nicht mehr."
+    },
+    "stillgrund.act1.pip-hobby": {
+      "speaker": "pip",
+      "text": "Zwei Probleme an einem Tag gelöst. Weißt du was? Ich glaube, du hast ein Hobby gefunden."
     }
   },
   "scenes": [
@@ -1405,11 +1450,19 @@
       "location": "observation-deck",
       "events": [
         {
+          "id": "first-visit",
+          "trigger": "first entry",
+          "lines": [
+            "stillgrund.deck.ship-shutters"
+          ],
+          "effect": "Set up the closed shutters on every route. The big window with the planet is open from the start; the line means the dark rear half."
+        },
+        {
           "id": "inspect-dark-corner",
           "trigger": "inspect dark corner before light",
           "lines": [
             "stillgrund.deck.pip-glint",
-            "stillgrund.deck.ship-shutters",
+            "stillgrund.deck.ship-lamp",
             "stillgrund.deck.pip-garden"
           ],
           "effect": "Give location-specific hint. Blinds remain closed. No gate on accepting a light."
@@ -1426,9 +1479,12 @@
           "id": "find-prism",
           "trigger": "take focusing-prism in lit corner",
           "lines": [
-            "stillgrund.deck.pip-prism"
+            "stillgrund.deck.pip-prism",
+            "stillgrund.deck.pip-suspects",
+            "stillgrund.deck.ship-goat",
+            "stillgrund.deck.pip-goat"
           ],
-          "effect": "Grant prism once. Keep pot and glow, remove prism from room, keep other finds unchanged on revisit."
+          "effect": "Grant prism once. Keep pot and glow, remove prism from room, keep other finds unchanged on revisit. Sets up the goat on every route, because the prism is required."
         },
         {
           "id": "wrong-light",
@@ -1562,17 +1618,19 @@
           "lines": [
             "stillgrund.workshop.pip-return-ready",
             "stillgrund.workshop.ship-confession",
+            "stillgrund.workshop.ship-stage-fright",
             "stillgrund.workshop.pip-goat"
           ],
-          "effect": "Record confession and offer choice menu. Never rewrite historical memories here. If deferred, return to choices without repeating confession."
+          "effect": "Record confession and offer choice menu. The ship names stage fright as the plain and complete reason; nothing hints at another cause. If deferred, return to choices without repeating confession."
         },
         {
           "id": "send",
           "trigger": "explicitly activate Send after both repair flags and ship's consent",
           "lines": [
-            "stillgrund.workshop.pip-sending"
+            "epilogue.voice-stay",
+            "epilogue.pip-shutters"
           ],
-          "effect": "Transmit player's greeting only once and start reply event. If revisiting after send, allow reading recorded reply rather than sending or granting progress again."
+          "effect": "A last hesitation after the press, then the ending starts by itself. Send only once. If revisiting after send, allow replaying the ending rather than sending or granting progress again."
         }
       ],
       "searches": [
@@ -1652,21 +1710,32 @@
       ]
     },
     {
-      "id": "stillgrund.act1.cliffhanger",
-      "location": "workshop",
+      "id": "stillgrund.act1.ending",
+      "location": "observation-deck",
       "events": [
         {
           "id": "reply",
           "trigger": "after stillgrund.workshop event send",
           "lines": [
-            "stillgrund.act1.reply",
-            "stillgrund.act1.pip-surprise",
-            "stillgrund.act1.ship-surprise"
+            "stillgrund.workshop.pip-sending",
+            "epilogue.ship-answer",
+            "epilogue.pip-scared",
+            "stillgrund.act1.ship-same",
+            "stillgrund.act1.voice-again",
+            "stillgrund.act1.ship-again"
           ],
-          "speakerDisplayOverrides": {
-            "tamu": "Stimme aus Stillgrund"
-          },
-          "effect": "Persist reply and reactions. For isolated Act I playtest end here with the reply available to reread; full adventure can activate the Act II investigation later. Keep Tamu unidentified."
+          "stageDirection": "The picture changes to the lit Observation Deck with the planet in the big window; the shutters in the rear are open. The ship's song plays after Pip's line, then a pause, then the reply: one chord, slightly crooked. Show song and chord visibly too, for muted play. No words come from Stillgrund.",
+          "effect": "Persist the reply once. It can be replayed later."
+        },
+        {
+          "id": "farewell",
+          "trigger": "after reply",
+          "lines": [
+            "stillgrund.act1.flick-thumb",
+            "stillgrund.act1.pip-hobby"
+          ],
+          "stageDirection": "Back in the Workshop, where the visitor pressed Send.",
+          "effect": "Complete Act I and show a clear completion. No new objective and no open question. All rooms stay open to visit."
         }
       ]
     }
