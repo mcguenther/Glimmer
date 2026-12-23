@@ -6,6 +6,7 @@
 4. assign  – write the item → region mapping by hand after looking at the overlays:
              assign brass-bezel=1:3 quill=1:23 ... ; `--scrub 1:52` removes a duplicate from the scene
 5. export  – scene, masks, sprites, patches, icons and room.json into public/missions/<mission>/rooms/<room>/
+             (then run cutout.py, which replaces the sprites and icons with clean cut-outs)
 
 Usage: python3 tools/images/paint_room.py <mission> <room> <step> [args]
 State, prompts and costs: assets-src/missions/<mission>/rooms/<room>.paint.json; raw images: raw/<room>/ (git-ignored).
@@ -216,6 +217,7 @@ def step_export(room, args):
     json.dump(out, open(os.path.join(room.out, 'room.json'), 'w'), indent=2)
     room.save()
     print('exported', len(items), 'items; interactions kept:', len(out['interactions']), '(check their bboxes against the new scene)')
+    print(f'now cut the objects cleanly: python3 tools/images/cutout.py {room.mission} {room.room}')
 
 
 STEPS = {'paint': step_paint, 'remove': step_remove, 'regions': step_regions, 'assign': step_assign, 'export': step_export}
