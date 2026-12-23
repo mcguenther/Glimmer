@@ -31,22 +31,20 @@ test('a player reaches the end of Act I from the home page, and the site then sh
   await expect(page.locator('li:has(img)')).toHaveCount(8);
 });
 
-for (const lang of ['de', 'en']) {
-  test(`a run in ${lang} is saved, offered on the home page and continued`, async ({ page }) => {
-    await page.goto(pages[lang].play);
-    await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await expect(page).toHaveTitle(/(Missverständnis|Misunderstanding) · Glimmer/);
-    await button(page, labels[lang]['game.start']).click();
-    await reachLowerCorridor(page, lang);
-    await expect(page.locator('.debug-skip')).toHaveCount(0);
-    const saved = await page.evaluate(name => localStorage.getItem(name), key);
-    await page.goto(pages[lang].home);
-    await page.locator(`section:not([data-mission-section]) a[href="${pages[lang].play}"]`).click();
-    await button(page, labels[lang]['game.continue']).click();
-    await expect(page.locator('.door')).toHaveCount(2);
-    expect(JSON.parse(await page.evaluate(name => localStorage.getItem(name), key)).save).toEqual(JSON.parse(saved).save);
-  });
-}
+test('a German run is saved, offered on the home page and continued', async ({ page }) => {
+  await page.goto(pages.de.play);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page).toHaveTitle(/(Missverständnis|Misunderstanding) · Glimmer/);
+  await button(page, labels.de['game.start']).click();
+  await reachLowerCorridor(page, 'de');
+  await expect(page.locator('.debug-skip')).toHaveCount(0);
+  const saved = await page.evaluate(name => localStorage.getItem(name), key);
+  await page.goto(pages.de.home);
+  await page.locator(`section:not([data-mission-section]) a[href="${pages.de.play}"]`).click();
+  await button(page, labels.de['game.continue']).click();
+  await expect(page.locator('.door')).toHaveCount(2);
+  expect(JSON.parse(await page.evaluate(name => localStorage.getItem(name), key)).save).toEqual(JSON.parse(saved).save);
+});
 
 test('starting over asks first', async ({ page }) => {
   await page.goto(pages.en.play);

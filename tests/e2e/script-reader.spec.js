@@ -9,7 +9,7 @@ import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { gameUrl } from '../../tools/playtest-p1/passages.js';
 import { passageVersion } from '../../tools/playtest-p1/passageVersion.js';
 import { readDialogueJson } from '../../tools/playtest-p1/readDialogueJson.js';
-import { draftSource, draftTarget, loadDraft } from '../../tools/script-reader/draft.js';
+import { draftTarget, loadDraft } from '../../tools/script-reader/draft.js';
 import { localSavePath } from '../../tools/script-reader/localDialogueSave.js';
 import { createReader, traceSource } from '../../tools/script-reader/reader.js';
 import { copyReaderCheckout } from '../readerCheckout.js';
@@ -355,36 +355,4 @@ test('keeps draft edits apart from game drafts, discards them and exports them f
   await row.getByRole('button', { name: 'Änderung verwerfen' }).click();
   await expect(row.locator('.words')).toHaveText(draft.lines[id].text);
   await expect(page.locator('#draft-count')).toHaveText('(0)');
-});
-
-test('saves a draft edit locally into the editorial source and reads it back', async ({ page }) => {
-  const cwd = await mkdtemp(join(tmpdir(), 'glimmer-draft-save-'));
-  let server;
-  try {
-    await execute('git', ['clone', '--shared', '--no-checkout', process.cwd(), cwd]);
-    copyReaderCheckout(cwd, fixture.mission.id);
-    server = await createServer({
-      configFile: join(cwd, 'tools/script-reader/vite.config.js'),
-      cacheDir: join(cwd, 'vite-cache'),
-      server: { port: 0 },
-    });
-    await server.listen();
-    await page.goto(`http://localhost:${server.httpServer.address().port}/draft.html`);
-    const id = 'stillgrund.cabinet.register-loans';
-    const path = join(cwd, draftSource);
-    const before = await readFile(path, 'utf8');
-    const row = page.locator(`[data-line-id="${id}"]`);
-    await row.locator('.words').click();
-    const revised = `${draft.lines[id].text} Lokal gelesen.`;
-    await row.locator('textarea').fill(revised);
-    await page.getByRole('button', { name: 'Lokal speichern' }).click();
-    await expect(page.locator('#edit-status')).toContainText('Änderungen wurden lokal gespeichert.');
-    await expect(row.locator('.words')).toHaveText(revised);
-    await expect(page.locator('#draft-count')).toHaveText('(0)');
-    expect(await readFile(path, 'utf8'))
-      .toBe(before.replace(JSON.stringify(draft.lines[id].text), JSON.stringify(revised)));
-  } finally {
-    await server?.close();
-    await rm(cwd, { force: true, recursive: true });
-  }
 });

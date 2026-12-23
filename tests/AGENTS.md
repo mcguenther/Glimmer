@@ -6,7 +6,8 @@
   `npm test -- tests/engine/progress.test.js` or `npm test -- tests/content/missions.test.js`.
 - `npm run check` compares the branch and the worktree with `origin/dev` and runs the browser
   tests of the affected groups (`npm run check -- --list` only names them). The published game is
-  always checked; the adventure preview and the script reader only when they can be affected.
+  checked with every change that can reach the browser; the adventure preview and the script reader
+  only when they can be affected. Documentation and unit tests alone start no browser test.
 - The slow preview specs in `FULL_ONLY` ([groups.js](groups.js): walkthrough, figures, dialogue
   look and voice, handover, deck light) run only with `npm run test:e2e`, or when the spec itself
   changes. When you work on one of these features, run its spec yourself before pushing.
@@ -17,9 +18,10 @@
 - Preview specs import `test` from [previewTest.js](e2e/previewTest.js), which changes places without
   the short transition; a context that a spec opens itself needs `instantPlaces`. Only `p1-travel.spec.js`
   runs the transitions.
-- `published-adventure.spec.js` plays Act I on the built site. The specs of the room-by-room game use `/linear/<lang>/`,
-  which only `npm run build` contains.
-- Build before browser checks. Run `npm run test:e2e -- tests/e2e/room-play.spec.js`
+- `published-adventure.spec.js` plays Act I on the built site.
+- Do not repeat a check per language or window size in a test of its own: resize within one test, and use
+  German, whose texts are longer, unless the language itself matters.
+- Build before browser checks. Run `npm run test:e2e -- tests/e2e/p1-orders.spec.js`
   for a focused room check. The default [Playwright config](../playwright.config.js)
   reuses port 4400. Confirm it serves the candidate. Follow the root checks before pushing and merging.
 - Verify DE and EN, mouse and landscape touch, muted play, 16:9, 16:10 and 4:3 where

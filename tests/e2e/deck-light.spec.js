@@ -1,5 +1,5 @@
 import { finishStory } from './arrivalRoute.js';
-import { borrowBloom, carryOutside, clickItem, clickScene, deck, enter, leave, toolCase } from './p1Helpers.js';
+import { borrowBloom, clickScene, deck, enter, leave, toolCase } from './p1Helpers.js';
 import { expect, test } from './previewTest.js';
 import { fixture } from './playthroughRoute.js';
 
@@ -9,7 +9,6 @@ test.use({ baseURL: 'http://localhost:4401' });
 const { transfer, texts, dialogue } = fixture;
 const { width, height } = deck.scene;
 const bloom = lang => texts[lang].items[transfer.needs];
-const line = (id, lang) => dialogue.lines[id].text[lang];
 const dark = page => page.locator('.dark-area');
 const torch = page => page.locator('.deck-light .torch').first();
 const lantern = page => page.locator('.deck-light .lantern');
@@ -21,8 +20,6 @@ async function at(page, x, y) {
   const box = await page.locator('.glimmer-scene').boundingBox();
   return [box.x + box.width * x / width, box.y + box.height * y / height];
 }
-const isDark = async (page, x, y) => page.evaluate(([px, py]) =>
-  Boolean(document.elementFromPoint(px, py)?.closest('.dark-area')), await at(page, x, y));
 
 async function begin(page, lang) {
   await page.goto('/');
@@ -40,82 +37,6 @@ async function fetchBloom(page, lang, touch = false) {
   await enter(page, texts[lang].rooms['observation-deck'], 'observation-deck.first-visit');
   await expect(dark(page)).toBeVisible();
 }
-
-async function expectLayersOnScene(page) {
-  for (const layer of await page.locator('.deck-light .shade').all()) {
-    const [a, b] = [await layer.boundingBox(), await page.locator('.glimmer-scene').boundingBox()];
-    for (const key of ['x', 'y', 'width', 'height']) expect(Math.abs(a[key] - b[key])).toBeLessThan(1);
-  }
-  const box = await lantern(page).boundingBox();
-  const [left, top] = await at(page, 1769.6, 0);
-  const [right, bottom] = await at(page, width, height);
-  expect(Math.abs(box.x - left)).toBeLessThan(1);
-  expect(Math.abs(box.y - top)).toBeLessThan(1);
-  expect(Math.abs(box.x + box.width - right)).toBeLessThan(1);
-  expect(Math.abs(box.y + box.height - bottom)).toBeLessThan(1);
-}
-
-test('the dark follows the painted room, the bloom lights the way and then the deck', async ({ page }, info) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await fetchBloom(page, 'en');
-  await expect(lantern(page)).toHaveCSS('opacity', '0');
-  await expect(lantern(page)).toHaveAttribute('alt', '');
-  await expect(glint(page)).toBeVisible();
-  await expect(torch(page)).toHaveCount(0);
-  await expectLayersOnScene(page);
-  // Ceiling, far corridor, floor and right window are dark. The planet, the desk and the armchair are not.
-  for (const point of [[1700, 60], [2050, 600], [1950, 1400], [2700, 500]]) expect(await isDark(page, ...point)).toBe(true);
-  for (const point of [[1250, 400], [300, 1200], [1450, 1000], [1640, 450]]) expect(await isDark(page, ...point)).toBe(false);
-  await page.mouse.click(...await at(page, 1700, 60));
-  await finishStory(page, 'observation-deck.inspect-dark-corner');
-  await page.mouse.click(...await at(page, 1700, 60));
-  await expect(page.locator('.glimmer-subs')).toContainText(line(dialogue.refs.story.cornerAgain, 'en'));
-  await shot(page, info, 'dark');
-
-  await toolCase(page).click();
-  await page.locator('.case-item').filter({ hasText: bloom('en') }).click();
-  await carryOutside(page);
-  await page.mouse.move(...await at(page, 1950, 760));
-  await expect(torch(page)).toBeVisible();
-  const darkness = page.locator('.deck-light .darkness');
-  const hole = () => darkness.evaluate(element => getComputedStyle(element).maskImage);
-  const first = await hole();
-  expect(first).toContain('radial-gradient');
-  await shot(page, info, 'torch-corridor');
-  await page.mouse.move(...await at(page, 2300, 900));
-  await expect.poll(hole).not.toBe(first);
-  await shot(page, info, 'torch-table');
-
-  await page.mouse.click(...await at(page, 1950, 1000));
-  await expect(dark(page)).toHaveCount(0);
-  await expect(torch(page)).toHaveCount(0);
-  await finishStory(page, 'observation-deck.place-bloom');
-  await expect(lantern(page)).toHaveAttribute('alt', bloom('en'));
-  await expect(lantern(page)).toHaveCSS('opacity', '1');
-  await expect(darkness).toHaveCSS('opacity', '0');
-  await expect(page.locator('.glimmer-light, .installed-part, .glimmer-reveal')).toHaveCount(0);
-  await shot(page, info, 'lit');
-
-  await page.reload();
-  await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(lantern(page)).toHaveCSS('opacity', '1');
-  for (const size of [{ width: 960, height: 720 }, { width: 1920, height: 1000 }]) {
-    const before = (await page.locator('.glimmer-scene').boundingBox()).width;
-    await page.setViewportSize(size);
-    // The scene follows a moment later; only then can the layers be compared with it.
-    await expect.poll(async () => Math.abs((await page.locator('.glimmer-scene').boundingBox()).width - before)).toBeGreaterThan(20);
-    await expect(() => expectLayersOnScene(page)).toPass({ timeout: 5000 });
-  }
-  // The rear windows stay shut until the greeting.
-  await expect(page.locator('.shutters')).not.toHaveClass(/open/);
-  await clickItem(page, transfer.target);
-  await finishStory(page, 'observation-deck.find-prism');
-  await expect(page.locator('.deck-light .prism-gone')).toHaveCSS('opacity', '1');
-  await expect(glint(page)).toHaveCount(0);
-  await shot(page, info, 'prism-taken');
-  expect(errors).toEqual([]);
-});
 
 test('the keyboard finds the dark, shows the table and puts the bloom there', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

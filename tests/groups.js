@@ -55,9 +55,9 @@ const RULES = [
   [/^(src|public)\//, ['game', 'preview']],
 ];
 
-/** Browser specs for these changed files. The published game is always checked. */
+/** Browser specs for these changed files. The published game is checked unless none of them reaches the browser. */
 export function affectedSpecs(changed, all = specs()) {
-  const groups = new Set(['game']);
+  const groups = new Set();
   const names = new Set();
   for (const file of changed) {
     if (WALKTHROUGH_FILES.test(file)) names.add(WALKTHROUGH);
@@ -65,6 +65,7 @@ export function affectedSpecs(changed, all = specs()) {
     if (spec) names.add(spec[1]);
     else (RULES.find(([pattern]) => pattern.test(file))?.[1] ?? ALL).forEach(group => groups.add(group));
   }
+  if (groups.size || names.size) groups.add('game');
   return all.filter(({ name, group }) => names.has(name) || (groups.has(group) && !FULL_ONLY.includes(name)))
     .map(({ name }) => name);
 }

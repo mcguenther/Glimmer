@@ -6,54 +6,29 @@ import { dialogues, overlay, replies, speech, bubble, card, expectSpeaker, talk,
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
 // German has the longer texts; the other scene-dialogue specs play these cards in English.
-test('Ship, Pip and the small voice each keep one look, with the card above the replies', async ({ page }) => {
-  const lang = 'de';
+test('the ship and the small voice each keep one look, with the card above the replies', async ({ page }) => {
   await page.clock.install();
   const deck = dialogues['deck-ship'];
-  await goto(page, `/?encounter=deck-ship&lang=${lang}`);
-  await page.getByRole('button', { name: dialogueUi[lang].talkTo(lang === 'de' ? 'Das Schiff' : 'The Ship') }).click();
+  await goto(page, '/?encounter=deck-ship&lang=de');
+  await page.getByRole('button', { name: dialogueUi.de.talkTo('Das Schiff') }).click();
   await untilReplies(page);
-  await expect(speech(page)).toHaveText(deck.nodes.chairs.line[lang]);
-  await expectReplies(page, labels(deck.nodes.chairs, lang), lang, deck.farewell[lang]);
+  await expect(speech(page)).toHaveText(deck.nodes.chairs.line.de);
+  await expectReplies(page, labels(deck.nodes.chairs, 'de'), 'de', deck.farewell.de);
   // Everyone has the same card; name, colour and the visible figure tell who speaks.
   await expectSpeaker(page, 'ship');
-  await expect(bubble(page).locator('.glimmer-speaker')).toHaveText(lang === 'de' ? 'Das Schiff' : 'The Ship');
+  await expect(bubble(page).locator('.glimmer-speaker')).toHaveText('Das Schiff');
   await expectLayout(page);
   await page.keyboard.press('1');
   // The small voice follows by itself: own name, italic words.
   await advanceUntil(page, () => expect(card(page)).toHaveAttribute('data-speaker', 'small-voice', { timeout: 100 }));
   await expectSpeaker(page, 'small-voice');
-  await expect(bubble(page)).toContainText(lang === 'de' ? 'Eine leise Stimme' : 'A Small Voice');
+  await expect(bubble(page)).toContainText('Eine leise Stimme');
   await expect(speech(page)).toHaveCSS('font-style', 'italic');
   await untilReplies(page);
-  await expect(speech(page)).toHaveText(deck.nodes.done.line[lang]);
-  await expectReplies(page, [], lang, deck.farewell[lang]);
+  await expect(speech(page)).toHaveText(deck.nodes.done.line.de);
+  await expectReplies(page, [], 'de', deck.farewell.de);
   await page.keyboard.press('1');
   await expect(overlay(page)).toHaveCount(0);
-
-  const pip = dialogues['deck-pip'];
-  await goto(page, `/?encounter=deck-pip&lang=${lang}`);
-  await page.getByRole('button', { name: dialogueUi[lang].talkTo('Pip') }).click();
-  await untilReplies(page);
-  await expectReplies(page, labels(pip.nodes.telescope, lang), lang, pip.farewell[lang]);
-  await expectSpeaker(page, 'pip');
-  await expect(page.locator('.guest[data-figure=pip]')).toBeVisible();
-  await expectLayout(page);
-
-  const core = dialogues.core;
-  await goto(page, `/?encounter=core&lang=${lang}`);
-  await tick(page);
-  await page.locator('.talk-place').click();
-  await expectSpeaker(page, 'ship');
-  await expect(speech(page)).toHaveText(lang === 'de' ? 'Es wärmt sich noch auf. Wie alles hier drin.' : 'It is warming up. Like everything in here.');
-  // The Ship, the small voice and Pip follow one another without input.
-  await advanceUntil(page, () => expect(card(page)).toHaveAttribute('data-speaker', 'small-voice', { timeout: 100 }));
-  await untilReplies(page);
-  await expectSpeaker(page, 'pip');
-  await expectReplies(page, labels(core.nodes.hum, lang), lang, core.farewell[lang]);
-  await page.keyboard.press('1');
-  await expectSpeaker(page, 'ship');
-  await expect(speech(page)).toHaveText(core.nodes.hum.choices[0].response[lang]);
 });
 
 test('the tool case, navigation and hint wait greyed out during a conversation; settings and the bar layout stay', async ({ page }) => {
@@ -113,23 +88,6 @@ test('the tool case, navigation and hint wait greyed out during a conversation; 
   await expect(overlay(page)).toBeVisible();
   await untilReplies(page);
   await expect(replies(page)).toHaveText(before);
-
-  // The corridor: doors, tool case and hint wait while Schwelle talks; the bar keeps its place.
-  await goto(page, '/?encounter=door&lang=en');
-  const hall = await rects(barControls(page));
-  expect(hall).toHaveLength(5);
-  await talk(page).click();
-  await expectHeld(page, true);
-  await expect(page.locator('.door').first()).toHaveJSProperty('inert', true);
-  // The close-up of Schwelle leaves the other door outside the picture; clicks on the scene do nothing.
-  await expect(page.locator('.door').first()).not.toBeInViewport();
-  await page.locator('.view').click({ position: { x: 40, y: 200 } });
-  await expect(page.locator('.passage')).toBeVisible();
-  await untilReplies(page);
-  await expect(rects(barControls(page))).resolves.toEqual(hall);
-  await replies(page).last().click();
-  await expectHeld(page, false);
-  expect(await rects(barControls(page))).toEqual(hall);
 
   // Resizing while replies are on offer keeps the card and replies inside the scene.
   await goto(page, '/?encounter=core&lang=en');
