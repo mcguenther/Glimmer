@@ -59,6 +59,7 @@ test('the hatch upstairs is a door too, and the lift leads down with a fade', as
   await expect(page.locator('.hall.upstairs')).toBeVisible();
   expect(await change(page, page.locator('button.hatch'))).toEqual(['new 700', 'old 700']);
   await expect(page.locator('.glimmer-scene')).toBeVisible();
+  await finishStory(page, 'workshop.first-visit');
   expect(await change(page, toCorridor(page))).toEqual(['new 500']);
   expect(await change(page, page.locator('button.lift'))).toEqual(['new 500']);
   await expect(page.locator('.hall:not(.upstairs)')).toBeVisible();
