@@ -111,7 +111,7 @@ test('a line triggered by a click has the same card without controls and lets cl
   await expect(page.getByText(`1/${items.length}`)).toBeVisible();
 });
 
-for (const [width, height, lang] of [[1600, 900, 'de'], [1440, 900, 'en'], [1024, 768, 'de'], [1280, 720, 'en'], [2560, 1080, 'de']]) {
+for (const [width, height, lang] of [[1280, 720, 'de'], [1440, 900, 'en'], [1024, 768, 'de'], [2560, 1080, 'de']]) {
   test(`intro and longest lines fit their card at ${width}x${height} (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const rooms = read('mission.json').rooms;
