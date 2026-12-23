@@ -1,8 +1,8 @@
 # Stillgrund — narrative and puzzle flow
 
 > **Status:** authoritative for the backstory, Acts II and III and the dialogue and item rules. The Act I material
-> (section 2, the Act I beat table and the Act I part of the diagram in section 8) is historical and roughly describes
-> the current preview; for Act I use the [Act I revision](STILLGRUND-ACT-I-REVISION.md). In section 10, step 10a is
+> (section 2, the Act I beat table and the Act I part of the diagram in section 8) is historical and describes
+> the original P5.2 preview; for Act I use the [Act I revision](STILLGRUND-ACT-I-REVISION.md). In section 10, step 10a is
 > done and 10b continues in [#18](https://github.com/mcguenther/Glimmer/issues/18). Owner decisions in
 > [EXPANDED-SEARCHES.md](EXPANDED-SEARCHES.md) override both documents.
 
@@ -182,11 +182,11 @@ These passages may vary in length but should not become a history lecture. The a
 
 ## 7. Rooms as changing places (not new levels)
 
-New active targets must have a story reason, a matching mask, correctly aligned removal patch and visible state cue. An item already found or spent never reappears. A previously inactive painted object can become a relevant search target; do not claim it was newly created. For tests use existing painted targets; temporary card overlays are separate from base-scene items. Do not shift masks to imitate objects physically moving. The proposed full-room variant is one background plus small additive local overlays; if an overlay crosses a target or patch, move the overlay, not the hit area. If visual quality is poor, defer the art variant and keep a meaningful local change.
+New active targets must have a story reason, a matching mask, correctly aligned removal patch and visible state cue. An item already found or spent never reappears. A previously inactive painted object can become a relevant search target; do not claim it was newly created, unless a patch kept it out of the picture until then. For tests use existing painted targets; temporary card overlays are separate from base-scene items. Do not shift masks to imitate objects physically moving. The proposed full-room variant is one background plus small additive local overlays; if an overlay crosses a target or patch, move the overlay, not the hit area. If visual quality is poor, defer the art variant and keep a meaningful local change.
 
 | Room | Early state → after meaningful event | Active additions / visual evidence | Low-cost option |
 | --- | --- | --- | --- |
-| Cabinet | Initial three finds → echo/revisit → archive request after letter | Winding key removed; later Register turns shelf light on, exposes two marked slots and diary; deposits remain visible. | Existing key/room and one small archive-reader overlay. No extra full-room search. |
+| Cabinet | First search → required second search after calibration → archive request after letter | Index cards on the floor and five newly visible finds during the second search; later Register turns shelf light on, exposes two marked slots and diary; deposits remain visible. | Existing room with patches and a temporary marker ([#42](https://github.com/mcguenther/Glimmer/issues/42)), one small archive-reader overlay. |
 | Core | Cover blocked → console lit and tuned → keepsake drawer opened after reply | Three early finds and fork removal stay; `thank-you-letter` becomes active, optional inspect of keepsakes; drawer/marker shows new activity. | Existing letter, marker and inspect card. No new background. |
 | Main corridor | Open passage in Act I → Schwelle suspends entry after greeting → chooses to open | Speaker/light with changed expression and open/closed labels; subsequent friendly reaction. | Existing SVG, persistent overlay. Lift, Cabinet and exit always usable; this is the sole new mandatory gate, affecting only entry into Core after A6. |
 | Arboretum | Existing search for bloom → Ranke tends new bed after B3 | Garden rearranges care station via small planter/label overlay; gnome now relevant. Removed bloom and early targets stay removed. | Existing gnome + token inspection overlay. **Long-search exception:** debug ten-find entry might have already removed gnome. If supporting that variant in the full draft, the *same* token is separately revealed by Ranke at its care station after B3; no resurrected gnome, duplicate reward or additional prerequisite. For the next slice retain only approved short route. |

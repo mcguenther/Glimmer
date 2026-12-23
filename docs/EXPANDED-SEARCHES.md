@@ -1,6 +1,6 @@
 # Longer searches, changing rooms and layered finds
 
-**Decision proposal for [#21](https://github.com/mcguenther/Glimmer/issues/21).** Reviewed against `dev` at `0adb7ca` on 2026-12-22. Nothing described as proposed here is built, approved or dispatched. No artwork was generated and no runtime file was changed.
+**Decision proposal for [#21](https://github.com/mcguenther/Glimmer/issues/21).** Reviewed against `dev` at `0adb7ca` on 2026-12-22. Updated 2026-12-23: the second Cabinet search ([#42](https://github.com/mcguenther/Glimmer/issues/42)) is built in the isolated preview with existing art. Its dialogue is not approved yet. Other proposals here are not built unless GitHub says so.
 
 ## Recommendation
 
@@ -9,7 +9,7 @@
 3. **Allow static partial occlusion now** as an art rule. It needs no engine change.
 4. **Defer movable covers** until the room change has been played. They are feasible with a small engine extension, but no shipped picture contains a hidden object to reveal.
 
-The compact echo that exists today (one winding key) remains the fallback at every step.
+The former compact echo (one winding key) remains the fallback if the playtest fails.
 
 ### Owner decisions, 2026-12-22
 
@@ -28,10 +28,11 @@ The compact echo that exists today (one winding key) remains the fallback at eve
 
 | Question | When |
 | --- | --- |
-| Editorial approval of the scenes in [#28](https://github.com/mcguenther/Glimmer/issues/28), including the moved monocle | After [#35](https://github.com/mcguenther/Glimmer/issues/35) makes them readable, before #28 starts |
+| Approval of the second search's [German dialogue](stillgrund-script/act-i.de.json) | Before recording or translation |
+| The drafted lines for a sender repaired before the sound: the lens now needs calibration, so they cannot play | In [#29](https://github.com/mcguenther/Glimmer/issues/29) |
 | Changed Cabinet artwork and movable covers | After playing #42 |
 
-## What exists today
+## Starting point, before #42
 
 | Area | Finding | Source |
 | --- | --- | --- |
@@ -118,16 +119,18 @@ Option B composites only the changed region onto the original scene. The pipelin
 
 ### Concept: Cabinet after the resonance
 
-This assesses the shelf example from [`stillgrund.expansion.cabinet-resonance`](stillgrund-script/act-i.de.json). It is a good first case: the cause is established, and the player already has a reason to return.
+This is built in the preview, except for the artwork ([`stillgrund.expansion.cabinet-resonance`](stillgrund-script/act-i.de.json)).
 
 - **Trigger.** The sound is calibrated, whether solved or assisted, **and** the first Cabinet search is complete. The second condition always holds on the drafted route because Register lends the tuning fork only after that search. State it anyway to protect rewards.
-- **Appearance.** With art: the sorting shelf has rolled a little, drawers stand open and small objects lie in the tray. In the first experiment: a temporary marker only. Existing objects have not moved, so the preview must not claim they have.
+- **Appearance.** The five targets are patched out of the picture until the change, so they really turn up. The temporary marker is Register's index cards on the floor until the search is done. The dialogue says that the rear compartments have sprung open; the artwork (#44) has to show it.
 - **Targets.** `monocle`, `music-box-key`, `starflower`, `pocket-orrery` and `ship-in-bottle`. `chess-knight` belongs to the first catalogue. With art, some targets may be replaced by new ones in the drawers.
+- **Start.** Like the first search: talk to Register or open the inventory list.
+- **Reuse.** Any preview room can have `laterSearches: [{ id, after, items }]` in [fixture.json](../tools/playtest-p1/fixture.json), with `after` as `{ puzzle: true }`, `{ room, interaction }` or `{ room, item }`. Its gate has to open while the player is elsewhere. The rules are in [roomVisit.js](../src/engine/roomVisit.js); story beats refer to a search with `opened`, `unfinished` and `finished`.
 - **Story need.** The monocle is no longer lent after the first search. Pip already says he has looked for it everywhere. It turns up in the disorder, and Register hands it over once the player has helped. Combined with the prism it makes the lens, without which the greeting cannot be sent.
-- **Anecdote.** The winding key still triggers the existing name anecdote.
+- **Anecdote.** The winding key still brings the existing name anecdote. It plays when the search is complete, not on the find, so no dialogue interrupts the search. The monocle handover follows directly. Register keeps the key.
 - **Order.** Lift repair and calibration stay independent. The upper deck can be explored first, but the lens now needs calibration. There is no dead end, because calibration only needs the fork and the Core search.
 
-This replaces the "optional echo" in the current draft and changes the monocle loan planned in #28 and #29. Pip's optional use of the monocle on the fork before calibration is lost.
+This replaces the former optional echo and the monocle loan after the first search. Pip's optional use of the monocle on the fork before calibration is lost.
 
 **State rules**
 
@@ -140,7 +143,7 @@ This replaces the "optional echo" in the current draft and changes the monocle l
 | First search | Its completion counts only its own targets. The second search cannot reopen it or hold back its reward. |
 | Loans and inventory | The fork and lodestone are granted once after the first search, the monocle once after the second. |
 | Installed and used items | Unchanged. A used loan still counts as received. |
-| Quest flags | Announcement and anecdote play once on their own. The anecdote stays replayable. |
+| Quest flags | Announcement, anecdote and handover play once on their own. The anecdote stays replayable. |
 | Leaving midway | Partial finds persist. The room reopens in the same state with the remaining targets. |
 | Reload and checkpoints | The loader replays the first search, then calibration, then the second search. It rejects second-search finds without calibration. |
 
@@ -187,7 +190,7 @@ This replaces the "optional echo" in the current draft and changes the monocle l
 | Changed Cabinet artwork | A 2K image cost about $0.055. The five shipped rooms recorded $0.17, $0.26, $0.29, $0.33 and $0.45 in total. | A local layer probably lands in the same range, about $0.11–0.45. Current prices were not checked. Manual mask work and review are the larger cost, and nobody recorded that time. |
 | Working from shipped images | The published 2752×1536 scene is available. | It is a compressed WebP, not the original. Quality after another edit is untested. |
 | Movable cover | Small extension of existing rules. | Needs new art and an export change. Discoverability is untested. |
-| New spoken lines | None needed for the experiment. | Register's lines in the draft are concept text and need approval, both languages and later recording. |
+| New spoken lines | Twelve new and two changed German lines with English proposals, written for the experiment. | They need approval in both languages and later recording. |
 
 ## Smallest experiment
 
@@ -220,8 +223,8 @@ GitHub holds the current scope, dependencies and acceptance criteria.
 | Ticket | Relationship |
 | --- | --- |
 | [#13](https://github.com/mcguenther/Glimmer/issues/13), [#14](https://github.com/mcguenther/Glimmer/issues/14) | They own the Workbench views. No extra Workbench ticket is proposed. |
-| [#28](https://github.com/mcguenther/Glimmer/issues/28) | Delivers the first Cabinet search, loans and compact echo. #42 builds on it and later moves the monocle to the second search. |
-| [#29](https://github.com/mcguenther/Glimmer/issues/29), [#18](https://github.com/mcguenther/Glimmer/issues/18) | In #29, the lens would require calibration. The Core letter and other Act II evidence stay reserved. |
+| [#28](https://github.com/mcguenther/Glimmer/issues/28) | Delivered the first Cabinet search and loans. #42 builds on it and replaces the compact echo. |
+| [#29](https://github.com/mcguenther/Glimmer/issues/29), [#18](https://github.com/mcguenther/Glimmer/issues/18) | The lens requires calibration. The Core letter and other Act II evidence stay reserved. |
 | [#35](https://github.com/mcguenther/Glimmer/issues/35) | The right place to approve any new Register lines. |
 
 **Authoring IDs for #13 and #14**
@@ -229,13 +232,13 @@ GitHub holds the current scope, dependencies and acceptance criteria.
 | Concept | Existing ID | Status today |
 | --- | --- | --- |
 | Room | `cabinet` | Implemented |
-| Trigger | `stillgrund.core`, event `sound-ready` | Drafted. The preview uses the tuning result. |
-| Compact echo | `stillgrund.cabinet.echo` | Drafted ID. The equivalent P5.2 find is implemented and part of the validated run. |
-| Room change and second search | `stillgrund.expansion.cabinet-resonance` | Planned. `stillgrund.cabinet.resonance` is a proposed new search ID. |
+| Trigger | `stillgrund.core`, event `sound-ready` | Implemented through the tuning result |
+| Second search | `stillgrund.cabinet.resonance` | Implemented in the preview. Replaces `stillgrund.cabinet.echo`. |
+| Painted room change | `stillgrund.expansion.cabinet-resonance` | Planned (#44) |
 | Longer Cabinet catalogue | `stillgrund.expansion.cabinet-catalogue` | Planned. Competes for the same spare targets. |
 | Larger Core search | `stillgrund.expansion.core-search` | Planned |
 | Picture layer | None yet | Planned. Show "no asset" until #44 delivers one. |
 
 A concept stays **planned** until its search exists in the game data. It becomes **implemented** then, and **verified** only when a recorded legal run has passed through it. The Workbench should derive the last two from game data and traces, not from a hand-set label.
 
-**Conflict to resolve:** the [story flow](STILLGRUND-STORY-FLOW.md#7-rooms-as-changing-places-not-new-levels) currently plans "no extra full-room search" for the Cabinet. The owner chose a required second search, so the story documents need updating before #42 starts. The requirements document carries the clarified wording from decision 3.
+The story documents now describe the required second search. The requirements document carries the clarified wording from decision 3.

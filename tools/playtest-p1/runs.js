@@ -1,4 +1,5 @@
 import { createRoomSession } from '../../src/game/roomSession.js';
+import { roomForVisit } from '../../src/engine/roomVisit.js';
 import { normalizeSettings } from '../../src/engine/save.js';
 import { arrivalAction, beginArrival, replayArrival } from './arrival.js';
 import { advanceBeat, beginStory, placeOf, playBeat, triggerBeat, validStory } from './lowerDeck.js';
@@ -31,9 +32,15 @@ function enter(store, room) {
   finishBeat(store);
 }
 
+/** The targets of the search that is on in this room now. */
+function openTargets(store, room) {
+  const { targets, items } = roomForVisit(store.rooms[room], store.state.save);
+  return targets ?? items;
+}
+
 function findAll(store, room) {
   if (!store.state.save.searching) requireStep(store.search(), 'search');
-  for (const item of store.rooms[room].items) requireStep(store.markFound(room, item), item.id);
+  for (const item of openTargets(store, room)) requireStep(store.markFound(room, item), item.id);
   finishBeat(store);
 }
 
@@ -44,12 +51,19 @@ function repair(store, spot) {
 }
 
 /** The session of one run. Story beats start inside the guarded actions, so every way to play triggers them. */
-function openRun(fixture, { compact, handoverId, prepared }) {
+function openRun(fixture, { compact, handoverId, quiet = false }) {
   const { transfer, lowerDeck: deck } = fixture;
   const rooms = { ...fixture.rooms };
   if (compact) {
     const source = rooms[transfer.source];
     rooms[source.id] = { ...source, items: source.items.slice(0, 3) };
+  }
+  if (quiet) {
+    // A speaker example has no story beats, so nobody could announce a later search or hand over its reward.
+    for (const room of Object.values(rooms).filter(room => room.laterSearches)) {
+      const { laterSearches, ...rest } = room;
+      rooms[room.id] = { ...rest, hidden: [...(room.hidden ?? []), ...laterSearches.flatMap(search => search.items)] };
+    }
   }
   const handover = handoverId ? fixture.dialogue.handovers[handoverId] : null;
   if (handover) {
@@ -92,7 +106,7 @@ function openRun(fixture, { compact, handoverId, prepared }) {
   guard('useFixture', 'use', () => settled() && !state.upper);
   guard('acknowledgeTuning', 'tuned');
   Object.assign(store, {
-    rooms, compact, prepared, lift: deck.lift,
+    rooms, compact, lift: deck.lift,
     arrival(action) {
       const next = arrivalAction(state.save, fixture.arrival, action);
       if (next !== state.save && action.type === 'install') store.select(null);
@@ -122,8 +136,6 @@ function openRun(fixture, { compact, handoverId, prepared }) {
   });
   state.upper = false;
   state.save = beginStory(state.save);
-  // Only an explicit test entry starts with these. No action in the preview grants them.
-  if (prepared) state.save = { ...state.save, inventory: fixture.prepared.items.map(id => ({ room: fixture.prepared.room, id })) };
   return store;
 }
 
@@ -135,7 +147,7 @@ const steps = ['empty', 'carrying', 'lift', 'inserted', 'partial', 'echo', 'memo
  */
 export function checkpoint(fixture, step, compact = step !== 'upper', handoverId = null, quiet = false) {
   const { goal, tuning, transfer, echo } = fixture;
-  const store = openRun(fixture, { compact, handoverId, prepared: step === 'workshop' });
+  const store = openRun(fixture, { compact, handoverId, quiet });
   const { state } = store;
   if (step === 'arrival') state.save = beginArrival(state.save);
   else if (step !== 'start') {
@@ -178,11 +190,14 @@ export function checkpoint(fixture, step, compact = step !== 'upper', handoverId
     requireStep(store.tune('change', tuning.target) && store.acknowledgeTuning(), 'tuning');
     finishBeat(store);
     store.leave();
-    if (!upstairs) {
-      enter(store, echo.room);
-      if (step === 'memory') requireStep(store.markFound(echo.room, { id: echo.item }), 'memory');
+    if (['echo', 'memory', 'workshop'].includes(step)) {
+      requireStep(store.visit(echo.room), 'changed room');
+      // The changed room is entered at the moment its scene begins, so the test entry plays it.
+      if (step === 'echo') return;
       finishBeat(store);
-      return;
+      findAll(store, echo.room);
+      if (step === 'memory') return;
+      store.leave();
     }
     requireStep(store.takeLift(), 'lift');
     finishBeat(store);
@@ -214,8 +229,8 @@ export function exampleRun(fixture, id, searched = false) {
 
 export function snapshot(store, revision, lang, conversations = {}) {
   const { save, settings, entries, upper } = store.state;
-  const { compact, prepared } = store;
-  return JSON.stringify({ version: 2, revision, lang, save, settings, entries, compact, prepared, upper, conversations });
+  const { compact } = store;
+  return JSON.stringify({ version: 2, revision, lang, save, settings, entries, compact, upper, conversations });
 }
 
 /** Rebuild via legal finds and use. Reject contradictory inventories, locks or outcomes. */
@@ -223,9 +238,9 @@ export function restore(fixture, revision, raw, handoverId = null) {
   const data = JSON.parse(raw);
   requireStep(data.version === 2 && data.revision === revision && ['en', 'de'].includes(data.lang), 'version');
   const { save } = data;
-  requireStep([data.compact, data.prepared, data.upper].every(value => typeof value === 'boolean') && save.story, 'variant');
+  requireStep([data.compact, data.upper].every(value => typeof value === 'boolean') && save.story, 'variant');
   const { goal, echo, transfer, circuit, lowerDeck: deck } = fixture;
-  const store = openRun(fixture, { compact: data.compact, handoverId, prepared: data.prepared });
+  const store = openRun(fixture, { compact: data.compact, handoverId, quiet: save.story.quiet });
   const { state } = store;
   if (save.arrival) {
     state.save = beginArrival(state.save);
@@ -238,7 +253,8 @@ export function restore(fixture, revision, raw, handoverId = null) {
     if (hasHandover(room)) requireStep(store.completeHandover(handover.eventId, handover.afterLineId), 'handover');
   }
   const { playing } = save.story;
-  const interrupted = playing && deck.events[playing.id]?.grants ? playing : null;
+  // Hearing a beat again hands over nothing, so only a first playing can still owe an item.
+  const interrupted = playing && !save.story.heard.includes(playing.id) && (deck.events[playing.id]?.grants || deck.events[playing.id]?.then) ? playing : null;
   const leave = () => { while (state.save.location) requireStep(store.leave(), 'leave'); };
   function replayFinds(room, ids, until) {
     requireStep(Array.isArray(ids), 'finds');
@@ -257,9 +273,10 @@ export function restore(fixture, revision, raw, handoverId = null) {
   const learnedLater = save.story.heard.includes(early) || playing?.id === early;
   const learn = () => { if (save.story.inspected.includes(goal.interaction)) store.inspect(goal.room, goal.interaction); };
   if (!learnedLater) learn();
+  const listed = id => store.rooms[echo.room].items.some(item => item.id === id);
   if (save.found[echo.room]) {
-    // The response can only be collected after the installed console has been tuned.
-    replayFinds(echo.room, save.found[echo.room].filter(id => id !== echo.item), interrupted);
+    // The second search only opens after the installed console has been tuned.
+    replayFinds(echo.room, save.found[echo.room].filter(listed), interrupted);
     if (!state.save.story.playing) leave();
   }
   if (learnedLater) learn();
@@ -279,10 +296,6 @@ export function restore(fixture, revision, raw, handoverId = null) {
     finishBeat(store);
     leave();
   }
-  if (save.found[echo.room]?.includes(echo.item)) {
-    replayFinds(echo.room, [echo.item]);
-    leave();
-  }
   if (data.upper) {
     requireStep(store.takeLift(), 'locked deck');
     finishBeat(store);
@@ -296,12 +309,21 @@ export function restore(fixture, revision, raw, handoverId = null) {
     replayHandover(id);
     leave();
   }
+  if (save.found[circuit.room]) {
+    replayFinds(circuit.room, save.found[circuit.room]);
+    leave();
+  }
+  // Last of all searches: an interrupted handover keeps the player in the Cabinet, and the lens needs its item.
+  const later = save.found[echo.room]?.filter(id => !listed(id)) ?? [];
+  if (later.length) {
+    replayFinds(echo.room, later, interrupted);
+    if (!state.save.story.playing) leave();
+  }
   if (save.consumed.some(part => part.by === fixture.recipe.output)) {
     requireStep(store.combine(...fixture.recipe.inputs), 'assembly');
   }
-  if (save.found[circuit.room]) {
+  if (save.used[circuit.room] || save.circuit) {
     enter(store, circuit.room);
-    for (const id of save.found[circuit.room]) requireStep(store.markFound(circuit.room, { id }), 'bench');
     if (save.used[circuit.room]?.includes(circuit.interaction)) install(store, circuit);
     if (save.circuit) requireStep(store.wire(save.circuit.result === 'assisted' ? 'assist' : 'restore', save.circuit.tiles), 'circuit');
     leave();

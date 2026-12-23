@@ -65,10 +65,11 @@ sealed diary; the ship reads it by choice and reconnects.
 | I-01/02 arrival | Pip's `scanner-cell` missing | ten `tutorial-*` things in the painted airlock; cell found and used on Pip; `lower-corridor` opens; both repair goals; `cabinet`, `core` open | yes |
 | I-03 `cabinet` | nothing carried | six finds; Register lends `lodestone`, and `tuning-fork` once the console in `core` has been inspected; `monocle` stays missing | yes |
 | I-04 lift | `lodestone`; key behind grille | `lodestone` (kept) gets `lift-service-key`, used on panel; upper deck open | yes |
-| I-05 `core` | console covered | eight finds; `tuning-fork` on `song-console`; tuned; optional `music-box-key` echo | yes |
+| I-05 `core` | console covered | eight finds; `tuning-fork` on `song-console`; tuned | yes |
+| I-05 `cabinet` again | tuned; index cards on the floor | five newly visible finds, `music-box-key` anecdote; Register hands over `monocle` | yes, [#42](https://github.com/mcguenther/Glimmer/issues/42); artwork later |
 | I-06/07 `arboretum`, `observation-deck` | upper deck open | five finds; `watering-can` (kept) waters the pot, Ranke lends `lantern-bloom`; used on `dark-corner`; `focusing-prism` | three finds give the bloom; no watering |
-| I-08 `workshop` | `monocle`, prism | seven finds; `resonance-lens` combined and fitted; circuit solved | three finds; stops at the empty mount until [#42](https://github.com/mcguenther/Glimmer/issues/42) adds the `monocle`; the rest only from the prepared test entry |
-| I-09 send | both repairs | confession, consent, Send; reply "Schön, dass du wieder da bist. Jetzt sind wir so weit." | no: old Hush reply, only from the prepared test entry |
+| I-08 `workshop` | `monocle`, prism | seven finds; `resonance-lens` combined and fitted; circuit solved | three finds, then as planned |
+| I-09 send | both repairs | confession, consent, Send; reply "Schön, dass du wieder da bist. Jetzt sind wir so weit." | no: old Hush reply until [#29](https://github.com/mcguenther/Glimmer/issues/29) |
 | [B1](STILLGRUND-STORY-FLOW.md#act-ii--the-forgotten-past) door | reply heard | Schwelle opens `core` again | only the isolated `?encounter=door` talk |
 | B2 `core` | door open | `thank-you-letter` found, shown to Schwelle: visitors were here | no |
 | B3 `cabinet` | letter | shown to Register: sealed record, two token holders | no |
@@ -81,13 +82,14 @@ sealed diary; the ship reads it by choice and reconnects.
 
 ## Unclear
 
-- The owner has since moved Pip's `monocle` from Register's first loan to a second, required `cabinet` search after
-  the sound calibration ([decisions](EXPANDED-SEARCHES.md)). That search is not in the preview yet (#42).
+- The dialogue of the second `cabinet` search ([decisions](EXPANDED-SEARCHES.md), #42) is not approved yet.
+- The lens now needs the calibrated sound. The drafted lines for a sender repaired before the sound cannot play
+  (`stillgrund.core.ship-tuned-sender-ready`, `stillgrund.workshop.ship-need-sound`). #29 has to decide on them.
 - Lens: the owner decided on five pieces (arc, crystal, coil, prism, ring). The keynote belongs with the lens but
   is not a piece of it. `epilogue.ship-keynote` still says "the last part". Change its text and both recordings
   together. German, chosen by the owner for now: "Dann nehmen wir die. Die Linse ist fertig, sie braucht nur noch
   einen Ton. Meinen Grundton. Ich hatte ihn ganz nah am Herzen. Im wörtlichen Sinn." English proposal: "Then it will
   do. The lens is finished, it only needs a note. My keynote. I kept it close to my heart. Quite literally."
 - Act I draft: `stillgrund.workshop.pip-goat` crosses the goat off a list that the draft never sets up.
-- The preview opens with Stillgrund. Its prepared Workshop entry still ends with the shipped Hush finale.
+- The preview opens with Stillgrund but still ends with the shipped Hush finale (#29).
 - `mission.json` calls the ship "she"; the character cards use "it".

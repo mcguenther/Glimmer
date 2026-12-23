@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enterSearch, leaveArea, emptyRoomVisit, findRoomItem, giveDialogueItem, useFixture, useRoomItem, visitRoom } from '../../src/engine/roomVisit.js';
+import { enterSearch, laterSearch, leaveArea, emptyRoomVisit, findRoomItem, giveDialogueItem, roomForVisit, useFixture, useRoomItem, visitRoom } from '../../src/engine/roomVisit.js';
 
 const rooms = {
   source: { items: [{ id: 'tool', inventory: true }, { id: 'extra' }] },
@@ -161,4 +161,53 @@ it('uses a kept tool and a spent key once each on fixtures outside the rooms', (
   expect(s.consumed).toEqual([{ room: 'passage', id: 'key', by: 'passage' }]);
   expect(s.used).toEqual({ passage: ['slot', 'lock'] });
   expect(use(s, 'lock', 'key')).toBe(s);
+});
+
+describe('a later search in the same room', () => {
+  const attic = {
+    id: 'attic', searchOnRequest: true, items: [{ id: 'a' }, { id: 'b' }],
+    laterSearches: [
+      { id: 'storm', after: { puzzle: true }, items: [{ id: 'c' }, { id: 'gift', inventory: true, inventorySource: 'dialogue' }] },
+      { id: 'calm', after: { room: 'attic', item: 'c' }, items: [{ id: 'd' }] },
+    ],
+  };
+  const all = { attic, hall: { id: 'hall', items: [] } };
+  const ids = items => items.map(({ id }) => id);
+  const shown = state => {
+    const { targets, hidden, change } = roomForVisit(attic, state);
+    return { targets: ids(targets), hidden: ids(hidden), change };
+  };
+  const enter = state => visitRoom(state, all, 'attic');
+  const collect = (state, ...items) => items.reduce((next, id) => findRoomItem(next, all, 'attic', id), state);
+  const solved = state => ({ ...state, puzzle: { result: 'assisted' } });
+
+  it('opens only when the search before it is complete and its gate is open', () => {
+    let state = collect(enterSearch(enter(emptyRoomVisit()), all), 'a');
+    expect(shown(solved(state))).toEqual({ targets: ['a', 'b'], hidden: ['c', 'gift', 'd'], change: null });
+    expect(collect(solved(state), 'c')).toEqual(solved(state));
+    state = collect(state, 'b');
+    expect(shown(state)).toEqual({ targets: ['a', 'b'], hidden: ['c', 'gift', 'd'], change: null });
+    expect(enterSearch(state, all)).toBe(state);
+    expect(shown(solved(state))).toEqual({ targets: ['c', 'gift'], hidden: ['d'], change: 'storm' });
+  });
+
+  it('waits for a request, continues after leaving midway and hands over its item once', () => {
+    const loan = { room: 'attic', itemId: 'gift', searchRequired: true, afterLineId: 'line' };
+    let state = solved(collect(enterSearch(enter(emptyRoomVisit()), all), 'a', 'b'));
+    state = enter(leaveArea(state, all));
+    expect(state.searching).toBe(false);
+    state = collect(enterSearch(state, all), 'c');
+    expect(giveDialogueItem(state, all, loan, 'line')).toBe(state);
+    state = enter(leaveArea(state, all));
+    expect(state.searching).toBe(true);
+    expect(collect(state, 'a')).toBe(state);
+    state = collect(state, 'gift');
+    expect(state.inventory).toEqual([]);
+    expect(laterSearch(attic, state, 'storm')).toEqual({ open: true, finished: true });
+    // The gate of the third search is open already, so it follows at once.
+    expect(shown(state)).toEqual({ targets: ['d'], hidden: [], change: 'calm' });
+    state = giveDialogueItem(state, all, loan, 'line');
+    expect(state.inventory).toEqual([{ room: 'attic', id: 'gift' }]);
+    expect(giveDialogueItem(state, all, loan, 'line')).toBe(state);
+  });
 });

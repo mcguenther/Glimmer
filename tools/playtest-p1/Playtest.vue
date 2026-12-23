@@ -194,6 +194,7 @@ import lens from './resonance-lens.svg';
 import installedFork from './installed-fork.svg';
 import cellIcon from './arrival/cell-icon.webp';
 import serviceKey from './service-key.svg';
+import scatteredCards from './scattered-cards.svg';
 import AdventureBar from './AdventureBar.vue';
 import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
@@ -245,7 +246,7 @@ export default {
   data() {
     return {
       lang: encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, pipLine: null, closeup: false,
@@ -386,8 +387,9 @@ export default {
       }));
     },
     location() { return this.session.store.state.save.location; },
-    memoryFound() { return this.session.store.found(fixture.echo.room).includes(fixture.echo.item); },
-    echoPending() { return Boolean(this.session.store.state.save.puzzle?.result) && !this.memoryFound; },
+    memoryHeard() { return this.save.story.heard.includes(fixture.lowerDeck.beats.echo); },
+    /** The Cabinet has changed and still waits for help. */
+    echoPending() { return this.facts.changed; },
     cue() {
       if (this.inVestibule) return this.arrivalUi[this.registered ? 'enter' : ['intro', 'search'].includes(this.arrival.phase) || this.cellInPicture ? 'search' : 'carry'];
       if (this.arrival?.phase === 'welcome') return this.arrivalUi.sound + ' · ' + this.arrivalUi.transmitter;
@@ -449,9 +451,10 @@ export default {
       store.select(null);
       if (!partner) return null;
       const talk = storyTalkOf(fixture, this.facts);
-      if (!talk || (partner.speaker === 'register' && item)) {
+      const shown = partner.speaker === 'register' ? { [fixture.goal.needs]: reactions.registerFork, [grille.needs]: reactions.registerLodestone }[item] : null;
+      if (!talk || shown) {
         this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
-        return { [fixture.goal.needs]: reactions.registerFork, [grille.needs]: reactions.registerLodestone }[item] ?? reactions.registerReturn;
+        return shown ?? reactions.registerReturn;
       }
       const { id, dialogue } = talk;
       this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });

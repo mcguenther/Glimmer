@@ -1,11 +1,13 @@
 import { expect } from '@playwright/test';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
+import { generate, isSolved, rotateTile } from '../../src/engine/minigames/conduits.js';
 import { PARAMS } from '../../src/engine/minigames/tuning.js';
 import { cell, corridor, scanner, vestibule } from '../../tools/playtest-p1/arrival.js';
 import { finishArrivalLines, finishStory } from './arrivalRoute.js';
 
 export const { fixture } = loadFixture();
-const { goal, echo, transfer, circuit, rooms } = fixture;
+const { goal, echo, transfer, circuit, recipe, rooms } = fixture;
+const [resonance] = rooms[echo.room].laterSearches;
 const [grille, panel] = fixture.lowerDeck.lift.fixtures;
 const prerequisite = {
   [goal.room]: 'Reach the lower corridor.',
@@ -24,6 +26,21 @@ const spot = (action, room, interaction, requires, details) => step(action, requ
 const select = item => step('take', 'Earn the item and open the tool case before taking it.', { item });
 
 const story = event => step('story', 'Reach the story beat ' + event + '.', { event });
+
+function circuitTurns() {
+  let board = generate(circuit.grid);
+  const steps = [];
+  for (const [r, row] of board.solution.entries()) {
+    for (const [c, target] of row.entries()) {
+      while (board.tiles[r][c] !== target) {
+        board = rotateTile(board, r, c);
+        steps.push(step('wire', 'Install the lens and open the unsolved circuit.', { room: circuit.room, tile: { r, c } }));
+        if (isSolved(board)) return steps;
+      }
+    }
+  }
+  throw new Error('The configured circuit has no unsolved route to replay.');
+}
 
 const clue = spot('inspect', goal.room, goal.interaction, 'Clear all three cover objects to expose the sound console.');
 
@@ -78,8 +95,12 @@ export const playthroughRoute = [
   leave(goal.room),
   enter(echo.room),
   story('cabinet.echo-visit'),
-  find(echo.room, echo.item),
+  step('talk', 'Hear why Register needs help.', { room: echo.room }),
+  step('choose-reply', 'Ask what was in the back compartments.', { conversation: 'cabinet.register-resonance-talk', choice: 'compartments', number: 1 }),
+  step('choose-reply', 'Ask Register for the new list.', { conversation: 'cabinet.register-resonance-talk', choice: 'search', number: 1 }),
+  ...finds(echo.room, resonance.items),
   story(fixture.lowerDeck.beats.echo),
+  story('cabinet.monocle-return'),
   leave(echo.room),
   step('lift', 'Unlock the lift and return to the corridor.', { to: 'upper' }),
   story('upper.arrival'),
@@ -94,8 +115,13 @@ export const playthroughRoute = [
   leave(transfer.room),
   enter(circuit.room),
   ...finds(circuit.room),
-  // The ring for the lens comes with a later search, so the run ends where the player learns that it is missing.
   spot('inspect', circuit.room, circuit.interaction, 'Clear the workbench to expose the empty lens mount.'),
+  step('combine', 'Help Register for the monocle and recover the focusing prism before combining them.', { room: circuit.room, items: recipe.inputs }),
+  select(recipe.output),
+  spot('use', circuit.room, circuit.interaction, 'Clear the workbench, assemble the lens and take it from the case.', { item: recipe.output }),
+  spot('open-circuit', circuit.room, circuit.interaction, 'Install the resonance lens before opening the circuit.'),
+  ...circuitTurns(),
+  step('wait-for-reply', 'Connect the circuit and let the automatic finale reach Pip’s final reply.'),
 ];
 
 export async function collectPlaythroughEvents(page) {
@@ -129,7 +155,7 @@ export async function finishSearchRewards(page, touch = false) {
 }
 
 export async function clickItem(page, room, id, touch = false) {
-  const { bbox } = [...rooms[room].items, rooms[room].echoItem].find(item => item?.id === id);
+  const { bbox } = [rooms[room], ...(rooms[room].laterSearches ?? [])].flatMap(({ items }) => items).find(item => item.id === id);
   const path = `/missions/${fixture.mission.id}/rooms/${room}/items/${id}/mask.png`;
   const position = await page.evaluate(async ({ path, bbox }) => {
     const image = new Image();
@@ -143,8 +169,10 @@ export async function clickItem(page, room, id, touch = false) {
     const [x0, y0, x1, y1] = bbox.map(value => Math.floor(value / 2));
     const width = x1 - x0 + 1;
     const { data } = context.getImageData(x0, y0, width, y1 - y0 + 1);
-    const pixel = data.findIndex((value, index) => index % 4 === 0 && value === 255) / 4;
-    if (pixel < 0) throw new Error(`No painted pixel in ${path}`);
+    const painted = Array.from({ length: data.length / 4 }, (_, index) => index).filter(index => data[index * 4] === 255);
+    // The middle one, as a player would: the outer edges of neighbouring masks can overlap.
+    const pixel = painted[painted.length >> 1];
+    if (pixel === undefined) throw new Error(`No painted pixel in ${path}`);
     return [(x0 + pixel % width + 0.5) / canvas.width, (y0 + Math.floor(pixel / width) + 0.5) / canvas.height];
   }, { path, bbox });
 
@@ -236,10 +264,12 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     },
     async 'choose-reply'({ number, choice, conversation = null }) {
       await page.locator('.choices button').nth(number - 1).click();
-      const { response } = (conversation ? dialogue.conversations[conversation] : dialogue.questions).nodes.questions.choices.find(entry => entry.id === choice);
+      const { response, next } = (conversation ? dialogue.conversations[conversation] : dialogue.questions).nodes.questions.choices.find(entry => entry.id === choice);
       const card = page.locator(`.scene-dialogue[data-line="${response.lineId}"] .speech-bubble`);
       await expect(card).toBeVisible();
       await card.click();
+      // A closing reply first ends the conversation, then the search it asked for begins.
+      if (next === null) await expect(card).toHaveCount(0);
     },
     async inspect({ room, interaction }) {
       if (interaction === panel.id) return page.locator('.lift').click();
@@ -286,6 +316,22 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       // The browser reports a closed dialog only with the next frame, and the game records it then.
       await expect(page.locator('.tuning-console')).toHaveCount(0);
     },
+    async combine({ items }) {
+      await openCase();
+      for (const item of items) await itemButton(item).click();
+      await expect(dialog.locator('.case-success .sr-only')).toHaveText(lineText(dialogue.refs.case.assemblyResult));
+      await expect(itemButton(recipe.output)).toBeVisible();
+    },
+    async 'open-circuit'({ room }) {
+      await spotButton(room).click();
+      await bubble(dialogue.refs.room.circuitStart);
+    },
+    async wire({ tile: { r, c } }) {
+      await page.locator('.circuit-board button').nth(r * circuit.grid.cols + c).click();
+    },
+    async 'wait-for-reply'() {
+      for (const key of ['sent', 'answer', 'last']) await bubble(dialogue.refs.room[key], 20_000);
+    },
     async lift() {
       await page.locator('.lift').click();
       await expect(page.locator('.passage')).toHaveClass(/\bupper\b/);
@@ -297,7 +343,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       // The console opens by itself with the last click of the story beat before it.
       const before = action.action === 'open-tuning' ? 0 : (await readPlaythroughEvents(page)).length;
       await handlers[action.action](action);
-      if (!['arrival-line', 'story', 'step-back'].includes(action.action)) {
+      if (!['arrival-line', 'story', 'step-back', 'wait-for-reply'].includes(action.action)) {
         const events = (await readPlaythroughEvents(page)).slice(before);
         const accepted = events.some(event => event.type === 'cue' && event.action === action.action &&
           (action.room === undefined || event.room === action.room) &&
@@ -310,8 +356,8 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     }
   }
   const events = await readPlaythroughEvents(page);
-  if (events.at(-1)?.lineId !== dialogue.refs.room.emptyMount) {
-    throw new BrokenPlaythroughStep(route.length, playthroughRoute.at(-1), new Error('The route ended before the empty lens mount.'));
+  if (events.at(-1)?.lineId !== dialogue.refs.room.last) {
+    throw new BrokenPlaythroughStep(route.length, playthroughRoute.at(-1), new Error('The route ended before the final reply.'));
   }
   return events;
 }

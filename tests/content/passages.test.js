@@ -25,18 +25,15 @@ describe('entries from script passages', () => {
     const { guidance, story } = refs;
     const line = id => `stillgrund.${id}`;
     expect(plans.filter(plan => plan.reason).map(plan => plan.lineId).sort()).toEqual([
-      // The ring for the lens is not in the preview yet, so the run ends at the empty mount.
-      refs.entry.connect, refs.room.sent, refs.room.last, refs.room.answer, refs.room.circuitStart, refs.room.mountReady,
-      refs.case.assemblyResult, ...['monocle:dark-corner', 'monocle:lens-socket'].map(key => refs.mismatch[key]),
-      ...['monocle', 'resonance-lens'].map(id => refs.inspect[id]),
-      ...['assemble', 'socket', 'connect', 'wiring'].flatMap(key => guidance[key]),
+      // Reaching the upper deck without the monocle.
+      ...guidance.missingRing, ...guidance.missingRingSound,
       // Register's list before the console, or the sound before the lift.
       ...guidance.askFork, guidance.liftNoMagnet[2], line('cabinet.choice.lift'), line('cabinet.register-lift'),
       line('cabinet.register-magnet-loan'), line('cabinet.register-more'), line('cabinet.choice.borrow-fork'),
       line('cabinet.register-fork-found'), line('cabinet.register-fork-lent'), line('lift.pip-unlocked-sound-ready'),
       line('core.ship-tuned-sender-ready'), line('core.pip-return'),
       // Pip has a line of their own for everything found so far.
-      fixture.arrival.reactions.show, fixture.arrival.reactions.unpowered, refs.hint.spot,
+      fixture.arrival.reactions.unpowered, refs.hint.spot,
     ].sort());
     expect(planOf(story.registerReturn).steps).toEqual([{ do: 'talk', speaker: 'register' }]);
   });
@@ -55,7 +52,8 @@ describe('entries from script passages', () => {
     const echo = openPassage(fixture, trace.events, planOf('stillgrund.cabinet.echo-ship')).state;
     expect(echo.save.location).toBe(fixture.echo.room);
     expect(echo.save.puzzle.result).toBe('solved');
-    expect(echo.save.found[fixture.echo.room]).toContain(fixture.echo.item);
+    expect(echo.save.found[fixture.echo.room]).toEqual(
+      expect.arrayContaining(fixture.rooms[fixture.echo.room].laterSearches[0].items.map(({ id }) => id)));
     // The lift is an action of its own, in front of its close-up.
     const grille = planOf(refs.story.grille);
     expect(grille.steps).toEqual([{ do: 'open-lift' }, { do: 'inspect', interaction: 'lift-grille' }]);
