@@ -138,8 +138,8 @@ print('extras (scene pixels):')
 taken = np.zeros(soft.shape, bool)
 for name, points in spec['extras'].items():
     area = np.asarray(polygon(size, points, 0)) > 0
-    hit = Image.fromarray(((soft > 40) & area).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.MinFilter(5))
-    edge = np.asarray(hit.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(3)), float) * area
+    hit = Image.fromarray(((soft > 20) & area).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(5))
+    edge = np.asarray(hit.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(3)), float) * area
     left, top, right, bottom = Image.fromarray(edge.astype(np.uint8)).getbbox()
     folder = os.path.join(work, 'extras', name)
     os.makedirs(folder, exist_ok=True)

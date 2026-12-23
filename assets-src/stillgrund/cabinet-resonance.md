@@ -50,17 +50,21 @@ Cabinet. No engine or room data changed.
 Not search targets yet (see below). They stay painted in the layer as part of the disorder. `build.py` also cuts their
 removal patches and masks from call 2 into the work folder, so they can become targets without another Codex call.
 
-| Extra | Object in scene px | Patch box (scene) | Seam mean |
+| Extra | Mask in scene px | Patch box (scene) | Seam mean |
 | --- | --- | --- | --- |
-| nesting doll, middle drawer | 63×67 | 1173,1131 – 1250,1208 | 9.3 |
-| carved elephant, lowest drawer | 124×85 | 1058,1284 – 1192,1382 | 9.6 |
-| hourglass, secret cubby | 55×97 | 1452,1106 – 1519,1219 | 10.2 |
-| tin soldier, chest drawer | 44×78 | 1747,984 – 1803,1072 | 7.0 |
-| violin, floor among the cards | 187×120 | 1316,1389 – 1514,1523 | 14.6 |
+| nesting doll, middle drawer | 75×77 | 1173,1131 – 1250,1208 | 6.4 |
+| carved elephant, lowest drawer | 135×95 | 1058,1284 – 1192,1382 | 5.2 |
+| hourglass, secret cubby | 63×107 | 1452,1105 – 1519,1219 | 3.6 |
+| tin soldier, chest drawer | 52×83 | 1747,984 – 1803,1072 | 6.2 |
+| violin, floor among the cards | 194×129 | 1316,1389 – 1514,1524 | 6.4 |
+
+Masks: difference above 20 after a blur of 2, closed and grown by 7 px; patches grown by another 7 px and blurred by 3.
+A first try with the threshold of `paint_room.py` (40) left ghosts of the hourglass and the violin.
 
 The removal changed nothing else: 0 clearly changed pixels away from the five objects. This is the second room where
 removing many objects in one Codex edit worked at the first try ([codex.md](../../tools/images/codex.md#hidden-object-rooms-promising-not-proven)).
-Doll, hourglass and soldier are below the 69 px rule for the short side ([EXPANDED-SEARCHES.md](../../docs/EXPANDED-SEARCHES.md#layered-finds)) and need a human check.
+The painted doll, hourglass and soldier are smaller than their masks and below 69 px on their short side, so the
+[size rule](../../docs/EXPANDED-SEARCHES.md#layered-finds) asks for a human check.
 
 To make them targets: names in both languages, item entries the preview can select (today items come from the mission's
 `room.json`), and their patches above the layer, because they lie inside it.
