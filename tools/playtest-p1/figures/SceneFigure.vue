@@ -81,20 +81,8 @@
 
 <script>
 import { useId } from 'vue';
-import horn from './horn.webp';
-import pipBody from './pip-body.webp';
-import pipRotorLeft from './pip-rotor-left.webp';
-import pipRotorRight from './pip-rotor-right.webp';
-import rankeArmLeft from './ranke-arm-left.webp';
-import rankeArmRight from './ranke-arm-right.webp';
-import rankeBody from './ranke-body.webp';
-import rankeHead from './ranke-head.webp';
-import registerArmLeft from './register-arm-left.webp';
-import registerArmRight from './register-arm-right.webp';
-import registerBody from './register-body.webp';
-import registerHead from './register-head.webp';
+import { art } from './art.js';
 
-const art = { horn, pipBody, pipRotorLeft, pipRotorRight, rankeArmLeft, rankeArmRight, rankeBody, rankeHead, registerArmLeft, registerArmRight, registerBody, registerHead };
 const tall = { width: 1024, height: 1536 };
 const broad = { width: 1536, height: 1024 };
 /** Size of the drawing in a scene, and the part a guest shows beside the card. */

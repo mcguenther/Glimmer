@@ -102,6 +102,8 @@ export default {
     },
   },
   watch: {
+    // Neighbouring places load ahead only once this room has everything it shows.
+    'view.ready': { immediate: true, handler(ready) { this.playtest.readyRoom = ready ? this.view.room.id : null; } },
     active: { immediate: true, handler: 'update' },
     'view.bubble': 'update',
     held: 'holdScene',
@@ -116,6 +118,7 @@ export default {
     this.pointRemark(this.remarkPointer);
   },
   beforeUnmount() {
+    this.playtest.readyRoom = null;
     this.holdScene(false);
     this.playtest.remark = null;
     this.scene.style.transform = '';

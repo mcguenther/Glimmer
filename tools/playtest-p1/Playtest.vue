@@ -62,7 +62,7 @@
         <RotateCcw aria-hidden="true" />{{ talkUi.replay }}
       </button>
     </header>
-    <Game :key="runId" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session">
+    <Game ref="game" :key="runId" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session">
       <template #hall>
         <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
           <ArrivalScene v-if="inVestibule" :phase="arrival.phase" :found="arrival.found" :hinted="hintedTool"
@@ -188,6 +188,8 @@ import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
 import { resolveDialogue } from '../../src/engine/dialogue.js';
 import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
+import { createPreloader, neighbours, upperHall } from './preload.js';
+import { placePictures } from './placePictures.js';
 import { objectiveOf } from './objective.js';
 import { openPassage, readerUrl } from './passages.js';
 import { describeSteps, passageUi } from './passageText.js';
@@ -238,9 +240,12 @@ export default {
       voice: null,
       // The same for a remark in a room, which the figures follow but not the camera.
       remark: null,
+      // The room on screen once its own pictures are there.
+      readyRoom: null,
     };
   },
   created() {
+    this.preloader = createPreloader();
     if (passage) {
       this.startPassage();
       return;
@@ -266,6 +271,9 @@ export default {
       this.lang = this.saved.lang;
     } catch { this.invalid = revision; }
   },
+  mounted() {
+    this.preload();
+  },
   computed: {
     hatch: () => hatch,
     arrival() { return this.session.store.state.save.arrival; },
@@ -273,6 +281,13 @@ export default {
     story() { return Boolean(this.arrival); },
     inVestibule() { return Boolean(this.arrival?.inside); },
     storyRoom() { return this.location ?? (this.story && !this.upper ? (this.inVestibule ? vestibule : corridor) : null); },
+    /** Where the player is, with a name for each of the two corridors. */
+    place() { return this.location ?? (this.inVestibule ? vestibule : this.upper ? upperHall : corridor); },
+    /** Changes when there is something new to load ahead; null while a room is still opening. */
+    preloadKey() {
+      if (!this.playing || (this.location && this.readyRoom !== this.location)) return null;
+      return [this.runId, this.place, this.story, this.memoryFound, this.hasPrism].join(' ');
+    },
     hallTitle() {
       if (this.inVestibule) return this.arrivalUi.vestibule;
       if (this.upper) return this.ui.upperHall;
@@ -341,6 +356,7 @@ export default {
     objective() { return objectiveOf(fixture, this.session.store.state); },
   },
   watch: {
+    preloadKey: 'preload',
     'session.store.state.upper'() { this.persist(); },
     // Leaving the scene ends its conversation; nothing stays behind for the next room.
     location(location) {
@@ -358,6 +374,26 @@ export default {
     },
   },
   methods: {
+    /** First the current place's pictures, among them its figures, then one neighbour after the other. */
+    async preload() {
+      const key = this.preloadKey;
+      this.preloader.stop();
+      if (!key) return;
+      // The game has measured its window after this, which decides the size of the room pictures.
+      await this.$nextTick();
+      if (key !== this.preloadKey) return;
+      const { rooms, store, lights } = this.session;
+      const { imgW, sceneW } = this.$refs.game.layout;
+      const view = {
+        asset: this.asset, rooms, lights, save: store.state.save, tools: this.session.arrival.tools,
+        liftOpen: this.memoryFound, sizes: `${imgW ?? sceneW}px`,
+      };
+      const next = neighbours(this.place, {
+        lower: [fixture.echo.room, fixture.goal.room], upper: [fixture.transfer.source, fixture.transfer.room],
+        hatch: fixture.circuit.room, story: this.story, liftOpen: this.memoryFound, hatchOpen: this.hasPrism,
+      });
+      this.preloader.start([this.place, ...next].map(place => placePictures(place, view)));
+    },
     recordCue(cue) {
       if (recording) emit({ type: 'cue', ...cue });
     },
