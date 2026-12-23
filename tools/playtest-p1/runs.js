@@ -105,6 +105,12 @@ function openRun(fixture, { compact, handoverId, prepared }) {
       if (!story.inspected.includes(spot)) state.save = { ...state.save, story: { ...story, inspected: [...story.inspected, spot] } };
       if (room === deck.lift.place) trigger('inspect-lift');
     },
+    /** Leave a room whose pictures never came. Its welcome was not heard, so the next visit starts it again. */
+    turnBack() {
+      const { story } = state.save;
+      if (deck.triggers.enter.includes(story.playing?.id)) state.save = { ...state.save, story: { ...story, playing: null } };
+      return store.leave();
+    },
     playBeat(id, replay) { return apply(playBeat(state.save, deck, rooms, id, replay)); },
     advanceBeat(id, line) { return apply(advanceBeat(state.save, deck, rooms, id, line)); },
     takeLift() {
@@ -201,7 +207,8 @@ export function exampleRun(fixture, id, searched = false) {
     for (const item of store.rooms[scene].items) requireStep(store.markFound(scene, item), item.id);
   }
   // The example starts with its conversation, so the room's arrival line is treated as heard.
-  store.state.entries = [objectiveOf(fixture, store.state)];
+  const entry = objectiveOf(fixture, store.state);
+  store.state.entries = Object.hasOwn(fixture.dialogue.refs.entry, entry) ? [entry] : [];
   return store;
 }
 

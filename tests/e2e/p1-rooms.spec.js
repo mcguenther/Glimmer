@@ -198,6 +198,10 @@ test('failed backgrounds fall back in resolution and allow a fresh attempt witho
   await page.locator('.door').first().click();
   await expect(page.locator('.room-opening[role=alert]')).toBeVisible();
   await expect(page.locator('.glimmer-subs')).toHaveCount(0);
+  // Without pictures the player can turn back, and is welcomed on the next visit.
+  await leave(page);
+  await page.locator('.door').first().click();
+  await expect(page.locator('.room-opening[role=alert]')).toBeVisible();
   await page.unroute('**/rooms/cabinet/scene*.webp');
   await page.getByRole('button', { name: 'Try again' }).click();
   await finishStory(page, 'cabinet.first-visit');

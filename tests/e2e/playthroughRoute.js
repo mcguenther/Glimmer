@@ -283,6 +283,8 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     },
     async 'close-tuning'() {
       await page.locator('.tuning-close.is-continue').click();
+      // The browser reports a closed dialog only with the next frame, and the game records it then.
+      await expect(page.locator('.tuning-console')).toHaveCount(0);
     },
     async lift() {
       await page.locator('.lift').click();

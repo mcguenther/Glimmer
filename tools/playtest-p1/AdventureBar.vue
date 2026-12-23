@@ -1,5 +1,5 @@
 <template>
-  <PanelFrame v-if="!view.ready" class="glimmer-bar" :title="view.roomName" :back="view.searching && view.room.exitBox ? ui.backRoom : ui.back" @leave="leave">
+  <PanelFrame v-if="!view.ready" free class="glimmer-bar" :title="view.roomName" :back="view.searching && view.room.exitBox ? ui.backRoom : ui.back" @leave="leave">
     <template #help><button type="button" class="pip-help" disabled><img :src="game.helper.image" alt="" />{{ ui.help }}</button></template>
     <template #inventory>
       <ToolCase inert :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" />
@@ -210,7 +210,8 @@ export default {
       this.view.hint = null;
       this.view.selectedItem = null;
       this.view.showToast('', 0);
-      this.view.store.leave();
+      if (this.view.ready) this.view.store.leave();
+      else this.view.store.turnBack();
     },
   },
 };

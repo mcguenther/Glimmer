@@ -30,7 +30,7 @@
       <div class="bar-slot" :inert="held"><slot /></div>
     </div>
     <div class="bar-slot" :inert="held"><slot name="inventory" /></div>
-    <button type="button" class="location-control" :inert="held" :class="{ 'leave-area': back }" :disabled="!back" @click="$emit('leave')">
+    <button type="button" class="location-control" :inert="free ? null : held" :class="{ 'leave-area': back }" :disabled="!back" @click="$emit('leave')">
       <small v-if="!back">{{ ui.here }}</small>
       <component :is="back ? 'DoorOpen' : playtest.location ? 'Orbit' : playtest.upper ? 'Telescope' : 'Rocket'" aria-hidden="true" />
       <span>{{ back || title }}</span>
@@ -48,7 +48,9 @@ export default {
   inject: ['game', 'playtest'],
   props: { progress: { type: String, default: '' }, listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String,
     /** `pip` or `case`: the control that a line is about. */
-    spotlight: String },
+    spotlight: String,
+    /** The way out stays open although a line waits: the room cannot be shown yet. */
+    free: Boolean },
   emits: ['leave', 'ask', 'companion'],
   computed: {
     ui() { return this.playtest.ui; },

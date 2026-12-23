@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
-import { checkpoint, finishBeat, restore, snapshot } from '../../tools/playtest-p1/runs.js';
+import { checkpoint, exampleRun, finishBeat, restore, snapshot } from '../../tools/playtest-p1/runs.js';
 
 const { fixture } = loadFixture();
 const { goal, echo, lowerDeck, tuning } = fixture;
@@ -178,5 +178,22 @@ describe('the lower deck', () => {
     const prepared = checkpoint(fixture, 'workshop');
     expect(prepared.prepared).toBe(true);
     expect(carried(resume(prepared))).toContain('monocle');
+  });
+
+  it('welcomes the player again after turning back from a room without pictures', () => {
+    const store = checkpoint(fixture, 'start');
+    expect(store.visit(echo.room)).toBe(true);
+    expect(store.leave()).toBe(false);
+    expect(store.turnBack()).toBe(true);
+    expect(beat(resume(store))).toBeNull();
+    expect(store.visit(echo.room)).toBe(true);
+    expect(beat(store)).toBe('cabinet.first-visit');
+  });
+
+  it('keeps every speaker example across a reload', () => {
+    for (const [id, { handoverId }] of Object.entries(fixture.dialogue.examples)) {
+      const raw = snapshot(exampleRun(fixture, id), 'rev', 'de');
+      expect(() => restore(fixture, 'rev', raw, handoverId), id).not.toThrow();
+    }
   });
 });
