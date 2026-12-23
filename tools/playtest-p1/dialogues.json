@@ -351,7 +351,7 @@
     "checkpoint": "upper",
     "speaker": "ranke",
     "talk": {
-      "kind": "local"
+      "anchor": "ranke"
     },
     "farewell": {
       "de": "Ich schaue mich noch ein bisschen um.",

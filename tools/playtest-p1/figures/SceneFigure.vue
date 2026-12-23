@@ -71,15 +71,6 @@
       </g>
     </g>
 
-    <!-- Flick is the painted fabricator on the bench: eyes on its front, light in its tray while it talks. -->
-    <g v-else-if="id === 'flick'">
-      <g class="mouth tray" fill="#ffd98a" :filter="url('soft')"><rect v-for="x in [440, 505, 570]" :key="x" :x="x" y="520" width="38" height="17" rx="8" /></g>
-      <g v-for="x in [350, 560]" :key="x">
-        <circle :cx="x" cy="215" r="74" fill="#1d2a33" stroke="#0f181e" stroke-width="12" /><circle :cx="x" cy="215" r="74" fill="none" stroke="#a9834a" stroke-width="7" />
-        <g class="eye"><g class="gaze"><circle :cx="x" cy="219" r="46" :fill="url('eye')" :filter="url('soft')" /><circle :cx="x" cy="221" r="19" fill="#2a1a06" /><circle :cx="x - 16" cy="203" r="11" fill="#fff" opacity=".9" /></g></g>
-      </g>
-    </g>
-
     <template v-else>
       <!-- The horn never ends in the air. As a guest it grows out of the lower edge of the picture and fades there. In the
            corridor its foot fades into the painted horn below it, which stands behind the armrest of the bench. -->
@@ -115,9 +106,9 @@ const art = { horn, pipBody, pipRotorLeft, pipRotorRight, rankeArmLeft, rankeArm
 const tall = { width: 1024, height: 1536 };
 const broad = { width: 1536, height: 1024 };
 /** Size of the drawing in a scene, and the part a guest shows beside the card. */
-const canvas = { schwelle: '0 0 600 1140', flick: '0 0 950 835', pip: '0 0 1536 1024' };
+const canvas = { schwelle: '0 0 600 1140', pip: '0 0 1536 1024' };
 const cutout = { horn: '50 100 905 1420', pip: '285 155 960 730' };
-const eyes = { register: ['#e6f4ff', '#8fbdee', '#33639c'], pip: ['#d8fff8', '#5fd4c8', '#1b7d79'], flick: ['#fff3cf', '#f7bd4e', '#a5610f'] };
+const eyes = { register: ['#e6f4ff', '#8fbdee', '#33639c'], pip: ['#d8fff8', '#5fd4c8', '#1b7d79'] };
 
 /**
  * A figure that speaks: painted parts that turn on their joints, with eyes and mouth lights in code.
@@ -149,8 +140,6 @@ export default {
 .bars { stroke: #9ffff0; }
 .whisper .bars { stroke: #d5c4ff; }
 .gaze { transition: transform .5s; }
-.tray { visibility: hidden; }
-.talking .tray { visibility: visible; }
 .listening .gaze { transform: translate(-30px, 16px); }
 .listening .door-eyes .gaze { transform: translate(-10px, 4px); }
 /* The open door shows its leaf much narrower; its own handle is painted there. */

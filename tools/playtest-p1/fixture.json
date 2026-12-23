@@ -80,6 +80,9 @@
         "measuring-tape",
         "soldering-iron"
       ],
+      "hidden": [
+        "sorry-card"
+      ],
       "interactions": [],
       "searchFirst": true
     }
