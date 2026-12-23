@@ -20,7 +20,7 @@ Never replace one of these with a different idea; ask first.
   the mini-games and the epilogue: the picture's edge colours, blurred, glow into the mission's background
   colour and breathe very slightly (still with reduced motion). Map and epilogue take their colours from the
   cover, a mini-game from its room. Blur 70 % and dimming 65 % of the
-  reviewed mockup (owner choice 2026-12-22, ambient-light.spec.js, corridor.spec.js).
+  reviewed mockup (owner choice 2026-12-22, ambient-light.spec.js, p1-ambient-light.spec.js, corridor.spec.js).
 - Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
 - Adventure preview only: a search need not list everything at once, so its size does not limit the choice of
   objects. Six orders are open; each find brings the next one. A target which is not listed yet can be
@@ -52,4 +52,7 @@ Never replace one of these with a different idea; ask first.
 
 ## Content
 - Rooms of a mission are different places with their own viewpoint, palette and light; items are painted into
-  the scene (same style, size and light), names match what the picture shows; 10–12 items per room.
+  the scene (same style, size and light), names match what the picture shows.
+- Each room state of a released mission offers 10–12 items to find; a room that visibly changes and starts a new
+  search is a new state. Preview tests may use fewer. Exceptions such as a tutorial or a single targeted find need
+  the owner's approval (missions.test.js; no shipped room has a second state yet).

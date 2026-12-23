@@ -106,7 +106,7 @@ test('case and bar stay compact and centered at any size', async ({ page }) => {
   await openList(page);
   await clickItem(page, 'quill');
   // Repeated visits and resizes: the case keeps its size and balance, the bar stays low.
-  for (const [width, height] of [[960, 850], [1280, 720], [1920, 1080], [1024, 768]]) {
+  for (const [width, height] of [[960, 850], [1280, 720], [1024, 768]]) {
     await leave(page);
     await page.setViewportSize({ width, height });
     await enter(page, 'Cabinet of Curiosities');

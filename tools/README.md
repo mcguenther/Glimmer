@@ -8,9 +8,11 @@ Requirements: Python 3, `requests`, `Pillow`, `numpy`, `scipy`, `ffmpeg`.
 |---|---|
 | `images/paint_room.py` | **Standard:** build one hidden-object room from `plan.json` with paint-in (see below) |
 | `images/build_room.py` | Old grid method; still the only script with `spots` and `cover` steps (see below) |
+| `images/cutout.py` | **After every export:** cut each object cleanly out of its room for the flight and the list icon; local models, no cost (see below) |
 | `images/or_image.py` | Generate or edit an image (OpenRouter, `google/gemini-nano-banana-2.1`, 2K via `--size 2K`) |
 | `images/place_items.py` | Old single-item experiment. Do not use for new rooms: its vision QA is no longer allowed |
 | `images/codex_image.sh`, `images/codex_patch.py` | **Trial (#43):** paint a background and its states with Codex on the ChatGPT plan; recipe in [images/codex.md](images/codex.md) |
+| `images/measure.py` | Read pixel coordinates off a grid, or list where an edit changed a picture and whether it slipped |
 | `images/diff_mask.py` | Changed region between two images: heatmap, mask, sprite |
 | `text/lines.js` | Print all mission lines of one character: `npm run lines -- --speaker pip [--room cabinet] [--lang de]` |
 | `audio/el_design.py` | ElevenLabs voice design (v3): description → 3 preview voices |
@@ -29,8 +31,18 @@ Output goes straight into `public/missions/<mission-id>/` in the layout of `docs
 
 `python3 tools/images/paint_room.py <mission> <room> <step>`: paint the room WITH all items, remove them all in one
 edit (follow-up `remove --only a,b` for missed ones), look at `raw/<room>/passN-regions.jpg`, `assign item=pass:region …`
-(`--scrub pass:region` takes duplicates out of the scene), then `export`. About $0.11–0.17 per room. Items share style,
+(`--scrub pass:region` takes duplicates out of the scene), then `export`. $0.17–0.45 per shipped room, $0.30 on average. Items share style,
 size and light with the scene, which `build_room.py` (separately painted sheets) could not achieve.
+
+## Clean cut-outs: `images/cutout.py`
+
+`export` cuts `sprite.webp` and `icon.webp` with the generous interaction mask, so they carry shelf, wall and shadow. Run
+`python3 tools/images/cutout.py <mission> [<room> [<item> ...]]` after every export. It replaces only those two files,
+using BiRefNet and, where a recipe asks for it, Segment Anything 2.1. Both run locally on the CPU (`pip install numpy
+pillow scipy onnxruntime torch transformers`; about 10 GB of memory, a few minutes per room). Corrections per object
+(prompt points, outlines, hidden parts) live in `assets-src/missions/<mission>/cutouts.json`; the script's header explains
+the fields. A new painting needs new corrections, so delete the old entries of a repainted room. Compare the old and new
+pictures on a plain background and let the owner approve them.
 
 ## Old grid method: `images/build_room.py`
 

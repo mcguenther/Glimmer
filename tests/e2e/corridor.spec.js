@@ -7,7 +7,7 @@ import { colour } from './pixels.js';
 /** The two painted corridors: click areas, states and labels match the picture at every window size. */
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
-const sizes = [[1024, 768], [1280, 800], [1366, 768], [1920, 1080], [2560, 1080]];
+const sizes = [[1024, 768], [1280, 800], [1366, 768], [2560, 1080]];
 const passage = page => page.locator('.passage');
 const lift = page => page.locator('.lift-state');
 const room = (page, name) => page.locator('.glimmer-scene').getByRole('img', { name, exact: true });

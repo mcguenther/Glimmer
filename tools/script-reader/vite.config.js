@@ -61,6 +61,8 @@ async function scriptReader() {
 export default defineConfig(async () => ({
   root,
   base: './',
+  // The game preview runs beside the reader and keeps its own optimized dependencies.
+  cacheDir: fileURLToPath(new URL('../../node_modules/.vite/script-reader', import.meta.url)),
   publicDir: false,
   plugins: [await scriptReader()],
   server: { host: 'localhost', port: 4402, strictPort: true },

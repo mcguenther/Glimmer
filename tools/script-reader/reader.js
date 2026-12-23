@@ -1,7 +1,36 @@
 import { resolveDialogue } from '../../src/engine/dialogue.js';
+import { cell, corridor, vestibule } from '../playtest-p1/arrival.js';
+import { planPassages } from '../playtest-p1/passages.js';
+import { describeSteps } from '../playtest-p1/passageText.js';
+import { passageVersion } from '../playtest-p1/passageVersion.js';
 
 export const traceSource = 'tools/playtest-p1/validatedPlaythrough.json';
 const languages = ['de', 'en'];
+
+/** The rooms a line belongs to according to its triggers. Help and tool case lines can occur anywhere and have none. */
+function lineRooms(line, fixture) {
+  const { goal, echo, transfer, circuit, lowerDeck: { lift }, rooms } = fixture;
+  const spots = Object.values(rooms).flatMap(room => room.interactions.map(spot => [spot.id, room.id]));
+  const byInteraction = Object.fromEntries(spots);
+  const byEvent = {
+    'inspect-console-with-fork': goal.room, 'wrong-console-item': goal.room,
+    'wrong-dark-corner-item': transfer.room,
+    'wrong-mount-item': circuit.room, 'inspect-mount-with-lens': circuit.room, 'inspect-empty-mount': circuit.room,
+  };
+  const byTopic = { sliders: goal.room, wiring: circuit.room };
+  const byReaction = {
+    registerReturn: echo.room, registerFork: echo.room, registerLodestone: echo.room,
+    needFork: goal.room, haveFork: goal.room, wrongSlot: goal.room,
+    grille: lift.place, liftLocked: lift.place, wrongGrille: lift.place, wrongPanel: lift.place,
+  };
+  const inVestibule = ({ event, key, item }) => item === cell
+    || (event === 'arrival-reaction' && ['registered', 'unpowered'].includes(key));
+  // The corridor is the scene of the examples outside a room.
+  const roomOf = trigger => trigger.room ?? byInteraction[trigger.interaction] ?? byEvent[trigger.event]
+    ?? (trigger.event === 'story-reaction' ? byReaction[trigger.key] : null) ?? byTopic[trigger.topic] ?? (inVestibule(trigger) ? vestibule : null)
+    ?? (trigger.event === 'speaker-example' ? corridor : null);
+  return [...new Set(line.triggers.map(roomOf).filter(Boolean))];
+}
 
 /** Project the recorded events and catalogue onto a read-only document. */
 export function createReader(fixture, trace) {
@@ -36,5 +65,12 @@ export function createReader(fixture, trace) {
     throw new Error(`${traceSource}: expected a fresh run ending with "${last}"`);
   }
   const other = Object.values(lines).filter(line => !spoken.has(line.id));
-  return { events, other, inRun: spoken.size, total: spoken.size + other.length, cast: mission.cast, names: texts };
+  const rooms = Object.fromEntries(other.map(line => [line.id, lineRooms(line, fixture)]));
+  // Entries into the game, in the order in which the passages are numbered on the page.
+  const { plans } = planPassages(fixture, trace);
+  const entries = plans.map(({ lineId, reason, steps, follows }, index) => ({
+    lineId, reason, follows, number: index + 1,
+    steps: steps && Object.fromEntries(languages.map(lang => [lang, describeSteps(fixture, plans[index], lang)])),
+  }));
+  return { events, rooms, entries, version: passageVersion(fixture, trace), other, inRun: spoken.size, total: spoken.size + other.length, cast: mission.cast, names: texts };
 }

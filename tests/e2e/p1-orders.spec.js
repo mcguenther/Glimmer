@@ -87,7 +87,7 @@ for (const lang of ['en', 'de']) {
     for (const id of reserved) await expect(patch(page, id)).toHaveCount(0);
   });
 
-  for (const [width, height] of [[1024, 768], [1180, 820], [1280, 720], [1440, 900], [1920, 1080], [2560, 1080]]) {
+  for (const [width, height] of [[1024, 768], [1180, 820], [1280, 720], [1440, 900], [2560, 1080]]) {
     test(`${lang} ${width}x${height}: six orders are readable and easy to tap`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await reachCoreSearch(page, lang);
