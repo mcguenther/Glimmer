@@ -93,7 +93,6 @@ it.each([true, false])('awards a dialogue-only item once, including after consum
     ...rooms,
     source: {
       items: [{ id: 'tool', inventory: true, inventorySource: 'dialogue' }, { id: 'extra', inventory: true }],
-      rewardOnComplete: true,
     },
   };
   const handover = { room: 'source', itemId: 'tool', afterLineId: 'give', searchRequired };
@@ -210,4 +209,13 @@ describe('a later search in the same room', () => {
     expect(state.inventory).toEqual([{ room: 'attic', id: 'gift' }]);
     expect(giveDialogueItem(state, all, loan, 'line')).toBe(state);
   });
+});
+
+it('keeps a tool that a spot does not use up', () => {
+  const areas = { garden: { id: 'garden', items: [{ id: 'can', inventory: true }], interactions: [{ id: 'pot', needs: 'can', keep: true }] } };
+  let state = findRoomItem(visitRoom(emptyRoomVisit(), areas, 'garden'), areas, 'garden', 'can');
+  expect(useRoomItem(state, areas, 'garden', 'pot', null)).toBe(state);
+  state = useRoomItem(state, areas, 'garden', 'pot', 'can');
+  expect(state).toMatchObject({ used: { garden: ['pot'] }, inventory: [{ room: 'garden', id: 'can' }], consumed: [] });
+  expect(useRoomItem(state, areas, 'garden', 'pot', 'can')).toBe(state);
 });

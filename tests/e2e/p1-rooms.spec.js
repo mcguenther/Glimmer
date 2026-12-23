@@ -139,8 +139,8 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
   await expect(page.locator('.finds button')).toHaveCount(6);
   await expect(page.locator('.guide')).toContainText('0/7');
   await takeItem(page, 'monocle');
-  await page.locator('.talk-target').click();
-  await says(page, story.flickMonocle);
+  await page.getByRole('button', { name: 'Flick: Show Monocle' }).click();
+  await says(page, fixture.dialogue.refs.shown.flick.monocle[0]);
   await expect(page.locator('.case-count')).toHaveText('4');
   for (const { id } of fixture.rooms.workshop.items) await clickItem(page, id);
   await finishStory(page, 'workshop.bench-cleared');
