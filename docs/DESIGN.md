@@ -9,7 +9,8 @@ content pack (scenes, items, story, voices, music, theme). Mission 1 is sci-fi
 - The engine knows only generic concepts: mission, scene, item, hint helper, story beat, mini-game, inventory.
 - A mission pack is data: JSON manifest + assets. No mission-specific code in the engine.
 - Language: English default; German if any browser language starts with `de`; manual switch, persisted.
-- Saves: `localStorage`, versioned schema, one slot per mission.
+- Saves: `localStorage`, versioned schema, one automatic save per mission. The adventure adds five slots of the
+  player's own and takes a save to another device ([requirements](REQUIREMENTS.md#saves-adventure)).
 
 ## Hint helper (generic, themed)
 
