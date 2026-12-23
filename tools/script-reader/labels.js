@@ -252,7 +252,6 @@ export const stages = {
   wrongMount: ['Falscher Gegenstand an der Fassung', 'Wrong item at the mount'],
   assembled: ['Prisma und Monokel zusammengesetzt', 'Prism and monocle put together'],
   circuitStart: ['Schaltfeld öffnen', 'Open the circuit panel'],
-  flickBench: ['Flick ansprechen, Werkbank noch voll', 'Address Flick, bench still cluttered'],
   flickMount: ['Flick ansprechen, Fassung leer', 'Address Flick, mount empty'],
   flickPanel: ['Flick ansprechen, Sender ohne Strom', 'Address Flick, transmitter without power'],
   flickDone: ['Flick nach dem Senden ansprechen', 'Address Flick after sending'],

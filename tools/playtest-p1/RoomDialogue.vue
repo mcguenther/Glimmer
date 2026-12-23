@@ -7,6 +7,13 @@
       @click.stop="playtest.remarkIn(view, playtest.show(target.speaker))">
       <span>{{ ui.showItem(playtest.heldItem.name) }}</span>
     </button>
+    <!-- Buttons with a place in the picture are part of it: they stay there when the camera moves or the view crops the picture. -->
+    <button v-if="talk?.anchor" type="button" class="talk-target talk-place" :style="placeStyle" :aria-label="label" :title="label" @click.stop="address">
+      <MessageCircle aria-hidden="true" /><span>{{ talk.story ? label : ui.talk }}</span>
+    </button>
+    <button v-if="view.ready && playtest.canSend" type="button" class="talk-target talk-place send-greeting" :style="styleAt('sender')" @click.stop="view.store.send()">
+      <Send aria-hidden="true" /><span>{{ playtest.ui.sendButton }}</span>
+    </button>
   </Teleport>
   <!-- Whoever has no figure in the room joins its remarks (Room.vue) like a conversation. -->
   <div class="remark" aria-hidden="true">
@@ -21,24 +28,15 @@
     :record="playtest.conversation.story"
     @progress="playtest.progress(playtest.conversation.id, $event)" @handover="playtest.completeHandover" @reply="playtest.recordReply"
     @close="playtest.endConversation()" />
-  <template v-else-if="talk">
-    <!-- How the player addresses the character again: at its place, through the intercom or via Pip's symbol. -->
-    <button v-if="talk.anchor" type="button" class="talk-target talk-place" :style="placeStyle" :aria-label="label" :title="label" @click="address">
-      <MessageCircle aria-hidden="true" /><span>{{ talk.story ? label : ui.talk }}</span>
-    </button>
-    <button v-else-if="talk.kind === 'intercom'" type="button" class="talk-target talk-intercom" :aria-label="label" :title="label" @click="playtest.converse()">
+  <template v-else-if="talk && !talk.anchor">
+    <!-- Whoever has no place in the picture is addressed through the intercom or via Pip's symbol. -->
+    <button v-if="talk.kind === 'intercom'" type="button" class="talk-target talk-intercom" :aria-label="label" :title="label" @click="playtest.converse()">
       <Radio aria-hidden="true" /><span>{{ ui.intercom }}</span>
     </button>
     <button v-else-if="talk.kind === 'companion'" type="button" class="talk-target talk-companion" :aria-label="label" :title="label" @click="playtest.converse()">
       <img :src="playtest.portrait" alt="" />
     </button>
-    <button v-else-if="talk.kind === 'local'" type="button" class="talk-target talk-local" @click="playtest.converse()">
-      <MessageCircle aria-hidden="true" /><span>{{ label }}</span>
-    </button>
   </template>
-  <button v-if="view.ready && playtest.canSend" type="button" class="talk-target talk-place send-greeting" :style="styleAt('sender')" @click="view.store.send()">
-    <Send aria-hidden="true" /><span>{{ playtest.ui.sendButton }}</span>
-  </button>
   <HandoverFlight v-if="view.ready && flight && reward" :key="flight.itemId" :entry="reward" :caption="flightCaption"
     :kind="flight.sourceSpeakerId ? 'dialogue' : 'search'" :source="flight.source" :delay="flight.delay"
     :shown="flight.shown" :measure-opening="measureOpening" :continue-label="ui.continueHandover"
@@ -237,10 +235,9 @@ export default {
 }
 .talk-target:hover, .talk-target:focus-visible { background: #2e5459; outline: 2px solid #ffdc97; outline-offset: 2px; }
 .talk-target svg { width: 1.2em; height: 1.2em; flex: none; }
-.talk-place { transform: translate(-50%, -50%); }
+.talk-place { z-index: 2; transform: translate(-50%, -50%); }
 .send-greeting { padding: .5em 1.3em; font-size: clamp(1rem, 1.6vw, 1.35rem); color: #2d2113; background: linear-gradient(#ffe39a, #f2bd57); border: 2px solid #fff2b0; }
 .send-greeting:hover, .send-greeting:focus-visible { background: #ffeab4; }
-.talk-local { right: 2%; top: 3%; }
 .talk-intercom { top: 3%; right: 2%; color: #ffda9d; border-color: #b98d5f; background: #3a302de8; }
 .talk-companion {
   right: 2%; bottom: 4%; justify-content: center; width: 3.6em; height: 3.6em; padding: 0; border-radius: 50%;

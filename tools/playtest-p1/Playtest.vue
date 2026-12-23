@@ -389,6 +389,8 @@ export default {
       if (this.encounter || this.conversing) return null;
       if (this.location === fixture.garden.room && !this.facts.watered) return { story: true, searching: true, anchor: 'ranke', speaker: 'ranke' };
       if (this.location === fixture.circuit.room) {
+        // Flick's button would lie over the picture that is being searched.
+        if (!this.facts.searchDone(fixture.circuit.room)) return null;
         if (!this.senderDone || this.facts.sent) return { story: true, searching: true, anchor: 'flick', speaker: 'flick' };
         return this.facts.consent ? null : { story: true, searching: true, anchor: 'sender', speaker: 'ship' };
       }
@@ -611,7 +613,7 @@ export default {
       const { circuit } = fixture;
       if (this.facts.sent) return reactions.flickDone;
       if (this.facts.used(circuit.room).includes(circuit.interaction)) return reactions.flickPanel;
-      return this.facts.searchDone(circuit.room) ? reactions.flickMount : reactions.flickBench;
+      return reactions.flickMount;
     },
     /** The ending takes the player to the Observation Deck and back, which is a change of place like any other. */
     finishBeatLine(source) {

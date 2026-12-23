@@ -5,7 +5,7 @@ test.use({ baseURL: 'http://localhost:4401' });
 
 const conversation = page => page.locator('.scene-dialogue');
 const bubble = page => conversation(page).locator('.speech-bubble');
-const talk = page => page.locator('.talk-local');
+const talk = page => page.locator('.talk-place');
 const handover = page => page.locator('.handover-flight');
 const caseCount = page => page.locator('.case-count');
 

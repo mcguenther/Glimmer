@@ -617,7 +617,6 @@
     "emptyMount": "stillgrund.workshop.flick-mount",
     "wrongMount": "stillgrund.workshop.flick-other",
     "assembled": "stillgrund.workshop.pip-assemble",
-    "flickBench": "stillgrund.workshop.flick-clear",
     "flickMount": "stillgrund.workshop.flick-mount",
     "flickPanel": "stillgrund.workshop.flick-installed",
     "flickDone": "stillgrund.act1.flick-thumb",
