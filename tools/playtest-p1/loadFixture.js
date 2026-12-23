@@ -45,7 +45,6 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   if (arrival.tools.length === 0 || new Set(arrival.tools.map(tool => tool.id)).size !== arrival.tools.length) {
     throw new Error('arrival.json: expected distinct search targets');
   }
-  for (const { sprite } of arrival.tools) if (sprite) include(`rooms/${sprite}`);
   const lowerDeck = readSource(fileURLToPath(new URL('./lowerDeck.json', import.meta.url)));
   const loans = Object.values(lowerDeck.events).flatMap(({ room, grants = [] }) => grants.map(({ itemId }) => `${room}/${itemId}`));
   if (!definition.rooms[echo?.room] || !echo.item) throw new Error('fixture.json: invalid echo');

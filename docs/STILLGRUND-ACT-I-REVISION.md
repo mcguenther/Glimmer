@@ -41,7 +41,7 @@ flowchart BT
   E --- UH
 ```
 
-The prototype shows both corridors as painted trial backgrounds (`tools/playtest-p1/corridor/`); the arrival vestibule still uses `tools/playtest-p1/corridor.svg`. Final design proposal: two separate hand-painted backgrounds with consistent materials/proportions, light, palette and recognisable door/lift language matching Glimmer's existing art.
+The prototype shows both corridors (`tools/playtest-p1/corridor/`) and the arrival vestibule (`tools/playtest-p1/arrival/`) as painted trial backgrounds. Final design proposal: two separate hand-painted backgrounds with consistent materials/proportions, light, palette and recognisable door/lift language matching Glimmer's existing art.
 
 - **Arrival vestibule:** small maintenance/visitor shelf area, closed hatch to the lower corridor; several naturally painted search items. Pip remains in the companion slot. Keep scope small; one concept for review.
 - **Lower corridor:** entry/transfer area, door to Cabinet, Core entrance (Schwelle), lift and accessible maintenance grille/panel. No clutter obscuring navigation.
@@ -58,7 +58,7 @@ The actual German draft, including dialogue, stable IDs, event order and an opti
 
 ### I-02 — Mini tutorial: find tools, install Pip's cell, enter
 
-- Four provisional search targets: screwdriver, brush, cloth, oil can. On completion the visibly cleared clutter reveals the missing cell; Pip explains why it was underneath the tools. Tools are sorted, not placed in the inventory; the cell enters the case once.
+- Ten search targets: screwdriver, paintbrush, cloth, oil can, torch, roll of tape, pincers, whistle, notebook, bicycle bell. Twenty other painted things are never collected, so clicking everything in sight does not solve the search (owner decision 2026-12-23). On completion the visibly cleared clutter reveals the missing cell; Pip explains why it was underneath the tools. Tools are sorted, not placed in the inventory; the cell enters the case once.
 - Pip should be a persistent identifiable companion in the bottom-left control area across rooms (not overlapping scene targets). The existing preview has a Pip hint button in the instrument panel; at present clicking opens a hint modal, not a character/item target. Desired convention: normally click Pip to talk/ask for help; with a carried item selected, click Pip to apply or show it. Keep explicit optional hints accessible, separate from the carried-item action. Mouse/touch follow the established case conventions.
 - Install the cell by using it on Pip, consume it once and light his scanner. It enables visitor registration and opens the inner hatch. Incorrect item use is harmless and retains the item. Most later item-show interactions simply retain the item and produce a contextual reaction; explicit installation is the exception.
 - Enter the lower corridor; ship welcomes visitor, names Stillgrund and sets sound and sender goals. The optional preliminary conversation can include a silly cake question and return to choices. The visitor is silent outside explicit chosen replies. Cabinet and Core are immediately available; lift is visibly out of service. Preserve tutorial and hatch state on revisit.
@@ -155,7 +155,7 @@ flowchart TD
 
 | Scene | Wimmelbild task / purpose | Inventory/action outcome |
 | --- | --- | --- |
-| Arrival vestibule | Four targets: Pip's scattered kit, mini tutorial | Cell revealed and installed on Pip; scanner ready; hatch opens |
+| Arrival vestibule | Ten targets: Pip's scattered kit, mini tutorial | Cell revealed and installed on Pip; scanner ready; hatch opens |
 | Lower corridor | No mandatory search | Ship welcomes and establishes both goals |
 | Cabinet | Six missing objects in Register's catalogue | Fork and magnet loaned through dialogue |
 | Core | Short meaningful clearing of the console area | Access to reference slot and calibration |

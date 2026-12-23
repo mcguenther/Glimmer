@@ -87,6 +87,42 @@
       "item": "tutorial-oil-can"
     },
     {
+      "type": "cue",
+      "action": "find",
+      "room": "arrival-vestibule",
+      "item": "tutorial-torch"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arrival-vestibule",
+      "item": "tutorial-tape"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arrival-vestibule",
+      "item": "tutorial-pincers"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arrival-vestibule",
+      "item": "tutorial-whistle"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arrival-vestibule",
+      "item": "tutorial-notebook"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arrival-vestibule",
+      "item": "tutorial-bell"
+    },
+    {
       "type": "dialogue",
       "room": "arrival-vestibule",
       "lineId": "stillgrund.opening.pip-cell-found",

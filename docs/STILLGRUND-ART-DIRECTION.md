@@ -23,9 +23,10 @@ The owner decides after the trial whether Codex becomes a regular method. How th
 
 Use the actual original room scenes as visual evidence when preparing a prompt, and inspect the existing art alongside each draft with the owner. Prior generation experiments found style-reference images in the old model could pull results toward ink outlines; use the established style prompt and only test image references if the chosen method warrants it. This document does not assert that a direct visual comparison has already been completed.
 
-## Arrival vestibule concept (postponed)
+## Arrival vestibule concept
 
-If the trial finds a workable way to generate rooms with Codex, plan the arrival vestibule next. It still needs its own dispatch.
+Done as part of the Codex trial: the owner accepted the painted airlock on 2026-12-23, and the adventure preview uses it
+([arrival-room.md](../assets-src/stillgrund/arrival-room.md)). The brief below is the original suggestion.
 
 Suggested image brief: "A small welcoming visitor airlock aboard a whimsical, lived-in sentient spaceship. Wide interior scene, eye-level three-quarter view. A closed rounded inner hatch leading to the lower corridor, small visitor-registration control, softly glowing mechanical fittings and a cluttered maintenance shelf. A screwdriver, brush, cloth and oil can are scattered naturally among the other supplies; an energy cell is concealed beneath the clutter, to be revealed after the search. No character portraits, no interface, no lettering. Warm cinematic light, detailed hand-painted materials and soft brushwork. Match the visual language of the actual existing Glimmer room art rather than redesigning the ship. Wide 16:9."
 

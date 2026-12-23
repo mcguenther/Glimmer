@@ -62,7 +62,7 @@ sealed diary; the ship reads it by choice and reconnects.
 | Beat | Starts | Ends | Preview today |
 | --- | --- | --- | --- |
 | **Mission starts with** | `arrival-vestibule` only, nothing carried, a call for help | — | yes |
-| I-01/02 arrival | Pip's `scanner-cell` missing | four `tutorial-*` tools; cell found and used on Pip; `lower-corridor` opens; both repair goals; `cabinet`, `core` open | yes |
+| I-01/02 arrival | Pip's `scanner-cell` missing | ten `tutorial-*` things in the painted airlock; cell found and used on Pip; `lower-corridor` opens; both repair goals; `cabinet`, `core` open | yes |
 | I-03 `cabinet` | nothing carried | six finds; Register lends `lodestone`, and `tuning-fork` once the console in `core` has been inspected; `monocle` stays missing | yes |
 | I-04 lift | `lodestone`; key behind grille | `lodestone` (kept) gets `lift-service-key`, used on panel; upper deck open | yes |
 | I-05 `core` | console covered | eight finds; `tuning-fork` on `song-console`; tuned; optional `music-box-key` echo | yes |

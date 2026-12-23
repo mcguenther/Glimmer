@@ -218,54 +218,70 @@
       "name": {
         "en": "Screwdriver",
         "de": "Schraubendreher"
-      },
-      "box": [
-        29,
-        63,
-        12,
-        17
-      ]
+      }
     },
     {
       "id": "tutorial-brush",
       "name": {
-        "en": "Brush",
+        "en": "Paintbrush",
         "de": "Pinsel"
-      },
-      "box": [
-        47,
-        50,
-        10,
-        19
-      ]
+      }
     },
     {
       "id": "tutorial-cloth",
       "name": {
         "en": "Cleaning cloth",
         "de": "Reinigungstuch"
-      },
-      "box": [
-        50,
-        70,
-        14,
-        20
-      ],
-      "sprite": "core/items/polishing-cloth/sprite.webp"
+      }
     },
     {
       "id": "tutorial-oil-can",
       "name": {
         "en": "Oil can",
         "de": "Ölkännchen"
-      },
-      "box": [
-        67,
-        55,
-        12,
-        24
-      ],
-      "sprite": "workshop/items/oil-can/sprite.webp"
+      }
+    },
+    {
+      "id": "tutorial-torch",
+      "name": {
+        "en": "Torch",
+        "de": "Taschenlampe"
+      }
+    },
+    {
+      "id": "tutorial-tape",
+      "name": {
+        "en": "Roll of tape",
+        "de": "Klebebandrolle"
+      }
+    },
+    {
+      "id": "tutorial-pincers",
+      "name": {
+        "en": "Pincers",
+        "de": "Kneifzange"
+      }
+    },
+    {
+      "id": "tutorial-whistle",
+      "name": {
+        "en": "Whistle",
+        "de": "Trillerpfeife"
+      }
+    },
+    {
+      "id": "tutorial-notebook",
+      "name": {
+        "en": "Notebook",
+        "de": "Notizbuch"
+      }
+    },
+    {
+      "id": "tutorial-bell",
+      "name": {
+        "en": "Bicycle bell",
+        "de": "Fahrradklingel"
+      }
     }
   ],
   "roomNames": {

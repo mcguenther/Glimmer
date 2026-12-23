@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { arrivalAction, cell, scanner, vestibule } from '../../tools/playtest-p1/arrival.js';
+import { tools } from '../../tools/playtest-p1/arrival/places.js';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { checkpoint, restore, snapshot } from '../../tools/playtest-p1/runs.js';
 
@@ -11,6 +12,10 @@ function advance(store) {
 }
 
 describe('preview arrival', () => {
+  it('knows the painted place of every tool', () => {
+    expect(Object.keys(tools).sort()).toEqual(fixture.arrival.tools.map(({ id }) => id).sort());
+  });
+
   it('only accepts active tools and installs a carried cell once', () => {
     const store = checkpoint(fixture, 'arrival');
     const find = item => store.arrival({ type: 'find', item });

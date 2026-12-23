@@ -3,7 +3,8 @@
 Start room of the Stillgrund adventure, where Pip greets the player, 2026-12-23. It continues the Codex trial
 ([#43](https://github.com/mcguenther/Glimmer/issues/43)), which the owner released for this room.
 [arrival-room.png](arrival-room.png) is draft 3, chosen by the owner, with one repaired spot (see below).
-No game code uses these files yet. Steps and tools: [codex.md](../../tools/images/codex.md).
+The adventure preview uses these files (`tools/playtest-p1/ArrivalScene.vue`, positions in `arrival/places.js`;
+`flashlight-whole.webp` is still unused). Steps and tools: [codex.md](../../tools/images/codex.md).
 The owner accepted the pictures on 2026-12-23.
 
 ## Continue editing

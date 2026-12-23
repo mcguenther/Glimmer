@@ -7,7 +7,7 @@ const height = 941;
 const round = (value) => Math.round(value * 1000) / 1000;
 
 /** `[x0, y0, x1, y1]` in pixels as `[left, top, width, height]` in percent of the picture. */
-export const percentBox = ([x0, y0, x1, y1]) => [x0 / width, y0 / height, (x1 - x0) / width, (y1 - y0) / height]
+export const percentBox = ([x0, y0, x1, y1], pictureWidth = width) => [x0 / pictureWidth, y0 / height, (x1 - x0) / pictureWidth, (y1 - y0) / height]
   .map(value => round(value * 100));
 
 /**
@@ -94,11 +94,12 @@ export const hatch = door({
 });
 
 /** `[x0, y0, x1, y1]` in pixels as CSS position and size. */
-function placed(box) {
-  const [left, top, w, h] = percentBox(box);
+export function placed(box, pictureWidth) {
+  const [left, top, w, h] = percentBox(box, pictureWidth);
   return { left: left + '%', top: top + '%', width: w + '%', height: h + '%' };
 }
-const area = (box, shape) => ({ style: placed(box), shape: outline(box, shape) });
+/** A painted object that can be clicked: its position and its outline. */
+export const area = (box, shape, pictureWidth) => ({ style: placed(box, pictureWidth), shape: outline(box, shape) });
 
 /** The lift close-up (`lift-closeup.webp`): what can be clicked, by the fixture's ID. */
 export const liftSpots = {

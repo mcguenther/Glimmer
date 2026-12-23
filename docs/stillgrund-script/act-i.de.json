@@ -632,10 +632,34 @@
             {
               "id": "tutorial-oil-can",
               "label": "Ölkännchen"
+            },
+            {
+              "id": "tutorial-torch",
+              "label": "Taschenlampe"
+            },
+            {
+              "id": "tutorial-tape",
+              "label": "Klebebandrolle"
+            },
+            {
+              "id": "tutorial-pincers",
+              "label": "Kneifzange"
+            },
+            {
+              "id": "tutorial-whistle",
+              "label": "Trillerpfeife"
+            },
+            {
+              "id": "tutorial-notebook",
+              "label": "Notizbuch"
+            },
+            {
+              "id": "tutorial-bell",
+              "label": "Fahrradklingel"
             }
           ],
           "completionReward": "scanner-cell",
-          "note": "Provisional art-dependent target IDs; the cell is beneath the clutter, not a fifth required target. Tools are sorted, not retained."
+          "note": "The cell is beneath the clutter, not a required target. Tools are sorted, not retained."
         }
       ]
     },

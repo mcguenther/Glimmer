@@ -130,9 +130,7 @@
                 @click="hintTool">{{ ui.help }}</button>
             </template>
             <ul v-if="showTools" class="list-tools" :aria-label="arrivalUi.search">
-              <li v-for="tool in session.arrival.tools" :key="tool.id" :class="{ sorted: arrival.found.includes(tool.id) }">
-                {{ text.items[tool.id] }}
-              </li>
+              <li v-for="{ id, sorted, next } in toolOrders" :key="id" :class="{ sorted, 'next-order': next }">{{ text.items[id] }}</li>
             </ul>
             <template #inventory>
               <ToolCase :ui="ui" :entries="inventory" :selected="session.store.state.selected" @select="session.store.select($event)" />
@@ -194,8 +192,9 @@ import AdventureBar from './AdventureBar.vue';
 import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
 import { resolveDialogue } from '../../src/engine/dialogue.js';
+import { openOrders } from '../../src/engine/progress.js';
 import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
-import { factsOf, helpTopicOf, objectiveOf, storyTalkOf } from './objective.js';
+import { OPEN_ORDERS, factsOf, helpTopicOf, objectiveOf, storyTalkOf } from './objective.js';
 import { openPassage, readerUrl } from './passages.js';
 import { describeSteps, passageUi } from './passageText.js';
 import { checkpoint, exampleRun, restore, snapshot } from './runs.js';
@@ -314,6 +313,12 @@ export default {
       return null;
     },
     helpTopic() { return helpTopicOf(fixture, this.session.store.state); },
+    /** The open orders for Pip's things. A find makes room for the next one. */
+    toolOrders() {
+      const ids = fixture.arrival.tools.map(({ id }) => id);
+      const { found } = this.arrival;
+      return openOrders(ids, found, OPEN_ORDERS).map(id => ({ id, sorted: found.includes(id), next: ids.indexOf(id) >= OPEN_ORDERS }));
+    },
     showTools() { return this.inVestibule && this.arrival.phase === 'search'; },
     soundDone() { return Boolean(this.session.store.state.save.puzzle?.result); },
     senderDone() { return Boolean(this.session.store.state.save.circuit?.result); },
@@ -477,9 +482,7 @@ export default {
       this.recordCue({ action: 'find', room: vestibule, item });
     },
     hintTool() {
-      const { found } = this.arrival;
-      const tool = fixture.arrival.tools.find(tool => !found.includes(tool.id));
-      this.hintedTool = tool?.id ?? null;
+      this.hintedTool = this.toolOrders.find(({ sorted }) => !sorted)?.id ?? null;
       this.recordCue({ action: 'hint', room: vestibule });
     },
     enterCorridor() {
@@ -718,7 +721,7 @@ export default {
 .ship-objectives li > span { width: .43em; height: .43em; flex: none; border: 1px solid #dfb375; border-radius: 50%; }
 .ship-objectives .complete { background: #a2edc8; border-color: #a2edc8; }
 .list-tools {
-  flex: 1; align-self: center; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 1; align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .3em; font-size: .9em; line-height: 1.18;
 }
 .list-tools li {
@@ -727,6 +730,10 @@ export default {
   border: 1px solid var(--slip-edge); border-radius: .65em; overflow-wrap: anywhere;
 }
 .list-tools .sorted { color: #a9c5be; background: #0c2129; box-shadow: none; font-weight: 500; text-decoration: line-through; border-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .list-tools .next-order { animation: next-tool .35s ease-out both; }
+}
+@keyframes next-tool { from { opacity: 0; transform: translateY(.4em); } }
 
 .encounter-bar {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .4rem;

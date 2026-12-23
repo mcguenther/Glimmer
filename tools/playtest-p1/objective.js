@@ -1,5 +1,8 @@
 import { allItemsFound } from '../../src/engine/progress.js';
 
+/** Search orders shown at once; the rest of a longer search waits its turn. */
+export const OPEN_ORDERS = 6;
+
 const liftSpots = fixture => Object.fromEntries(fixture.lowerDeck.lift.fixtures.map(spot => [spot.id, spot]));
 
 /** What the preview knows about a run: the facts its next task, its helpers and its script entries depend on. */

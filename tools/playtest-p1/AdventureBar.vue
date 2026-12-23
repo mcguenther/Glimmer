@@ -41,9 +41,7 @@ import { ClipboardList, Music2 } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
 import ToolCase from './ToolCase.vue';
 import { openOrders } from '../../src/engine/progress.js';
-
-/** Search orders shown at once; the rest of a longer search waits its turn. */
-const OPEN_ORDERS = 6;
+import { OPEN_ORDERS } from './objective.js';
 
 export default {
   name: 'AdventureBar',
