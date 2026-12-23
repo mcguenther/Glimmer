@@ -9,7 +9,6 @@
       <p class="glimmer-subs" :class="{ quiet: look.quiet }" aria-live="polite">
         <template v-for="(cue, i) in words" :key="i"><span :class="{ on: i <= active }">{{ cue.text }}</span>{{ i < words.length - 1 ? ' ' : '' }}</template>
       </p>
-      <div v-if="$slots.default" class="speech-actions"><slot /></div>
     </div>
   </div>
 </template>
@@ -22,7 +21,7 @@ import { wordCues } from '../../engine/subtitles.js';
 const ICONS = { signal: Radio, whisper: AudioWaveform, door: DoorClosed, book: BookOpen, leaf: Leaf };
 
 /**
- * The one look for everyone who speaks: round symbol, name, words and an optional footer (default slot).
+ * The one look for everyone who speaks: round symbol, name and words.
  * Colour and symbol come from the mission's cast. Words up to `active` are lit (Infinity lights all).
  */
 export default {
@@ -83,8 +82,6 @@ export default {
 .glimmer-subs.quiet { font-style: italic; }
 .glimmer-subs span { opacity: .32; transition: opacity .12s; }
 .glimmer-subs span.on { opacity: 1; }
-.speech-actions { display: flex; margin-top: .6em; font-size: .86em; }
-.speech-count { margin-left: auto; opacity: .7; font-variant-numeric: tabular-nums; }
 .speech-card.is-inline { max-width: none; font-size: 1rem; gap: .7em; }
 .is-inline .speech-bubble { flex: 1; padding: .5em .9em .6em; box-shadow: none; }
 .is-inline .speaker-symbol { width: 2.8em; height: 2.8em; box-shadow: none; }

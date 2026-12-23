@@ -2,9 +2,7 @@
   <!-- Covers the picture while the lines run: a click anywhere, also on the card, moves on. -->
   <div class="absolute inset-0 z-20" @click="next">
     <div class="speech-place">
-      <SpeechCard v-if="current" class="is-steady" :speaker="current.speaker" :cues="cues" :active="active">
-        <span class="speech-count" aria-hidden="true">{{ idx + 1 }} / {{ lines.length }}</span>
-      </SpeechCard>
+      <SpeechCard v-if="current" class="is-steady" :speaker="current.speaker" :cues="cues" :active="active" />
     </div>
   </div>
 </template>
