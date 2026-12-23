@@ -49,7 +49,7 @@ export function masthead(ui, view, language = '') {
     </header>`;
 }
 
-export function reviewTools({ ui, revision, filename, localSavePath, saveHelp = ui.saveHelp }) {
+export function reviewTools({ ui, revision, filename, localSavePath, saveHelp = ui.saveHelp, filters = '' }) {
   const command = `python3 tools/script-reader/apply_dialogue_edits.py "$HOME/Downloads/${filename}"`;
 
   function commandBlock(id, instructions, command, copyLabel) {
@@ -64,7 +64,7 @@ export function reviewTools({ ui, revision, filename, localSavePath, saveHelp = 
         <input type="search" aria-label="${ui.search}" placeholder="${ui.search}">
         <output></output>
         <button aria-label="${ui.next}">↓</button>
-      </form>
+      </form>${filters}
       <div id="edit-tools" hidden>
         <p class="note">${ui.editHelp}</p>
         <button type="button" id="next-change" hidden></button>
@@ -124,7 +124,7 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
   let occurrence = 0;
   let previousContext;
   function dialogue(line, text, options = {}) {
-    const { repeated, extra, parameters = {} } = options;
+    const { repeated, extra, parameters = {}, section, rooms: lineRooms } = options;
     const speaker = reader.cast[line.speaker].name[lang];
     const triggerList = [...new Set(line.triggers.map(triggerText))].map(description => `<li>${escape(description)}</li>`).join('');
     const sharedContext = extra && triggerList === previousContext;
@@ -136,13 +136,15 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
     const recording = line.recording[lang];
     return `
       <article id="passage-${++occurrence}" class="line" data-line-id="${escape(line.id)}"
+        data-speaker="${escape(line.speaker)}" data-rooms="${escape(lineRooms.join(' '))}" data-section="${section}"
         data-templates="${escape(JSON.stringify(line.text))}"
         data-parameters="${escape(JSON.stringify(parameters))}" data-recording="${recording ?? ''}">
-        ${extra && !sharedContext ? `<ul class="triggers">${triggerList}</ul>` : ''}
+        ${extra ? `<ul class="triggers${sharedContext ? ' shared' : ''}">${triggerList}</ul>` : ''}
         <div class="line-meta">
           <p class="speaker speaker-${escape(line.speaker)}">${escape(speaker)}</p>
           ${repeated ? `<span class="repetition">${ui.repeated}</span>` : ''}
           <span class="draft-label" hidden>${ui.draft} · ${lang.toUpperCase()}</span>
+          <button type="button" class="in-context" title="${ui.readInContext}" hidden>${ui.inContext}</button>
         </div>
         <p class="words">${escape(text)}</p>
         <details class="source">
@@ -180,21 +182,53 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
 
   const run = [];
   const scenes = [];
+  const sections = [];
+  const visits = {};
+  let room;
   for (let index = 0; index < reader.events.length; index += 1) {
     const event = reader.events[index];
     if (event.type === 'dialogue') {
-      run.push(dialogue(event.line, event.text[lang], { repeated: event.repeated, parameters: event.parameters?.[lang] }));
+      run.push(dialogue(event.line, event.text[lang], {
+        repeated: event.repeated, parameters: event.parameters?.[lang], section: sections.at(-1).id, rooms: [room],
+      }));
     } else if (event.action === 'enter') {
       const number = String(scenes.length + 1).padStart(2, '0');
-      const name = escape(rooms[event.room]);
+      room = event.room;
+      visits[room] = (visits[room] ?? 0) + 1;
+      const again = visits[room] > 1 ? ui.visit(visits[room]) : '';
+      const name = escape(rooms[room]);
+      sections.push({ id: `scene-${number}`, label: [number, rooms[room], again].filter(Boolean).join(' · ') });
       scenes.push(`<a href="#scene-${number}"><span>${number}</span> ${name}</a>`);
-      run.push(`<h3 class="room" id="scene-${number}"><span>${ui.scene} ${number}</span>${name}</h3>`);
+      run.push(`<h3 class="room" id="scene-${number}"><span>${ui.scene} ${number}${again && ` · ${again}`}</span>${name}</h3>`);
     } else {
       const group = adjacentCues(reader.events, index);
       run.push(stageCue(event, group));
       index += group.length - 1;
     }
   }
+
+  const other = reader.other.map(line => dialogue(line, line.text[lang], {
+    extra: true, section: 'other-dialogue', rooms: reader.rooms[line.id],
+  }));
+
+  // Only speakers and rooms with at least one line can be chosen.
+  const spoken = new Set([...reader.events.filter(event => event.type === 'dialogue').map(event => event.line), ...reader.other]
+    .map(line => line.speaker));
+  const placed = new Set([...Object.keys(visits), ...Object.values(reader.rooms).flat()]);
+  const option = (value, label) => `<option value="${escape(value)}">${escape(label)}</option>`;
+  const choice = (name, options) => `
+        <label>${ui[name]} <select name="${name}" aria-label="${ui[name]}">${option('', ui.all)}${options}</select></label>`;
+  const filters = `
+      <form id="script-filters" aria-label="${ui.filters}" hidden>
+        ${choice('speaker', [...spoken].map(id => option(id, reader.cast[id].name[lang])).join(''))}
+        ${choice('room', [...placed].map(id => option(id, rooms[id])).join('') + option('none', ui.noRoom))}
+        ${choice('section', `${option('run', ui.wholeRun)}${sections.map(({ id, label }) => option(id, label)).join('')}
+          ${option('other-dialogue', ui.other)}`)}
+        <div id="filter-result" hidden>
+          <output></output>
+          <button type="reset">${ui.clearFilters}</button>
+        </div>
+      </form>`;
 
   return `
     <a class="skip" href="#run">${ui.skip}</a>
@@ -205,7 +239,7 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
           </a>
         </nav>`)}
     <aside class="rail">
-      ${reviewTools({ ui, revision, filename, localSavePath })}
+      ${reviewTools({ ui, revision, filename, localSavePath, filters })}
       <nav class="contents" aria-label="${ui.nav}">
         <a href="#run">${ui.run}</a>
         ${scenes.join('')}
@@ -231,8 +265,17 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
       <section id="other-dialogue" aria-labelledby="other-title">
         <h2 id="other-title">${ui.other}</h2>
         <p class="lede">${ui.otherDescription}</p>
-        ${reader.other.map(line => dialogue(line, line.text[lang], { extra: true })).join('')}
+        ${other.join('')}
       </section>
+      <section id="no-matches" hidden>
+        <h2>${ui.noMatches}</h2>
+        <p class="lede">${ui.noMatchesHelp}</p>
+        <button type="reset" form="script-filters">${ui.clearFilters}</button>
+      </section>
+      <div id="context-bar" hidden>
+        <p>${ui.contextNote}</p>
+        <button type="button">← ${ui.backToMatches}</button>
+      </div>
     </main>
     <footer class="frame footer" data-revision="${escape(revision)}">
       ${ui.revision} <code>${escape(revision)}</code>${worktree ? ` (${ui.worktree})` : ''}

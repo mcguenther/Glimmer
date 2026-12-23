@@ -335,6 +335,90 @@ test('finds a passage and edits consecutive lines without leaving the script', a
   await expect(page.locator('#scene-01')).not.toBeInViewport();
 });
 
+test('filters by speaker, room, section and text and returns from the context to the same matches', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(origin);
+  const visible = page.locator('.line:visible');
+  const ids = () => visible.evaluateAll(rows => rows.map(row => row.dataset.lineId));
+  const speaker = page.getByLabel('Figur', { exact: true });
+  const room = page.getByLabel('Raum', { exact: true });
+  const section = page.getByLabel('Abschnitt', { exact: true });
+  const result = page.locator('#filter-result output');
+  const others = check => reader.other.filter(check).map(line => line.id);
+  const spoken = check => run.filter(check).map(event => event.lineId);
+  await expect(result).toBeHidden();
+
+  // One speaker across every room and both parts of the script.
+  await speaker.selectOption('ship');
+  const ship = [...spoken(event => event.speaker === 'ship'), ...others(line => line.speaker === 'ship')];
+  expect(await ids()).toEqual(ship);
+  await expect(result).toContainText(`${ship.length} Stellen`);
+  await expect(page.locator('.cue:visible')).toHaveCount(0);
+  // A match whose neighbour is hidden still says what triggers it.
+  const contexts = await page.locator('#other-dialogue .line:visible').evaluateAll(rows => rows.map(row => {
+    const list = row.querySelector(':scope > .triggers');
+    return [list.textContent, getComputedStyle(list).display !== 'none'];
+  }));
+  contexts.forEach(([text, shown], index) => expect(shown).toBe(text !== contexts[index - 1]?.[0]));
+
+  // One room keeps both visits apart, in their order and with their stage directions.
+  await speaker.selectOption('');
+  await room.selectOption('cabinet');
+  const cabinet = spoken(event => event.room === 'cabinet');
+  expect(await ids()).toEqual([...cabinet, ...others(line => reader.rooms[line.id].includes('cabinet'))]);
+  await expect(page.locator('.room:visible')).toHaveText([/^Szene 04Kuriositätenkabinett$/, /^Szene 06 · 2\. BesuchKuriositätenkabinett$/]);
+  await expect(page.locator('.cue:visible').first()).toBeVisible();
+  await section.selectOption('scene-06');
+  const second = await ids();
+  expect(second.length).toBeGreaterThan(1);
+  expect(cabinet.slice(-second.length)).toEqual(second);
+  await speaker.selectOption('ship');
+  expect(await ids()).toEqual([fixture.dialogue.refs.room.memory]);
+  await expect(result).toContainText('1 Stelle ·');
+  await page.getByRole('searchbox').fill('Delegation');
+  await expect(visible).toHaveCount(1);
+
+  // Nothing matches, then everything is back.
+  await page.getByRole('searchbox').fill('Zzz');
+  await expect(visible).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Keine Zeile passt zu allen Filtern.' })).toBeVisible();
+  await page.locator('#no-matches').getByRole('button', { name: 'Filter zurücksetzen' }).click();
+  await expect(visible).toHaveCount(run.length + reader.other.length);
+  await expect(page.getByRole('searchbox')).toHaveValue('');
+  await expect(result).toBeHidden();
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+
+  // Only other dialogue, opened in context and back, also after a reload in between.
+  await speaker.selectOption('pip');
+  await section.selectOption('other-dialogue');
+  const pip = await ids();
+  expect(pip).toEqual(others(line => line.speaker === 'pip'));
+  const target = visible.nth(30);
+  const id = await target.getAttribute('id');
+  await target.scrollIntoViewIfNeeded();
+  const place = () => page.locator(`#${id}`).evaluate(row => Math.round(row.getBoundingClientRect().top));
+  const top = await place();
+  await target.getByRole('button', { name: 'Im Kontext' }).click();
+  await expect(visible).toHaveCount(run.length + reader.other.length);
+  await expect(page.locator(`#${id}`)).toBeInViewport();
+  await page.reload();
+  await expect(visible).toHaveCount(run.length + reader.other.length);
+  await page.getByRole('button', { name: 'Zurück zu den Treffern' }).click();
+  expect(await ids()).toEqual(pip);
+  await expect(speaker).toHaveValue('pip');
+  expect(Math.abs(await place() - top)).toBeLessThanOrEqual(2);
+
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page.getByLabel('Speaker', { exact: true })).toHaveValue('pip');
+  expect(await ids()).toEqual(pip);
+  for (const viewport of [{ width: 1024, height: 768 }, { width: 820, height: 615 }]) {
+    await page.setViewportSize(viewport);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('switches between the game script and the planned draft and narrows it to the #28 scenes', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

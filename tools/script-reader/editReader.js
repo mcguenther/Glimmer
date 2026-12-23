@@ -1,4 +1,5 @@
 import { resolveDialogue } from '../../src/engine/dialogue.js';
+import { containsText } from './containsText.js';
 import { labels } from './labels.js';
 
 const language = document.documentElement.lang;
@@ -284,9 +285,7 @@ let currentMatch;
 
 function findPassage(next) {
   const term = query.value.trim().toLocaleLowerCase(language);
-  const matches = term ? articles.filter(shown).filter(article =>
-    ['.speaker', '.words', ':scope > .triggers'].some(selector =>
-      article.querySelector(selector)?.textContent.toLocaleLowerCase(language).includes(term))) : [];
+  const matches = term ? articles.filter(shown).filter(article => containsText(article, term)) : [];
   const index = next && matches.length ? (matches.indexOf(currentMatch) + 1) % matches.length : 0;
   currentMatch?.classList.remove('match');
   currentMatch = matches[index];

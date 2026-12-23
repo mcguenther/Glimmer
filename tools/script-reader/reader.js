@@ -1,7 +1,24 @@
 import { resolveDialogue } from '../../src/engine/dialogue.js';
+import { corridor } from '../playtest-p1/arrival.js';
 
 export const traceSource = 'tools/playtest-p1/validatedPlaythrough.json';
 const languages = ['de', 'en'];
+
+/** The rooms a line belongs to according to its triggers. Help and tool case lines can occur anywhere and have none. */
+function lineRooms(line, fixture) {
+  const { goal, transfer, circuit, rooms } = fixture;
+  const spots = Object.values(rooms).flatMap(room => room.interactions.map(spot => [spot.id, room.id]));
+  const byInteraction = Object.fromEntries(spots);
+  const byEvent = {
+    'inspect-console-with-fork': goal.room, 'wrong-console-item': goal.room,
+    'wrong-dark-corner-item': transfer.room,
+    'wrong-mount-item': circuit.room, 'inspect-mount-with-lens': circuit.room, 'inspect-empty-mount': circuit.room,
+  };
+  // The corridor is the scene of the examples outside a room.
+  const roomOf = trigger => trigger.room ?? byInteraction[trigger.interaction] ?? byEvent[trigger.event]
+    ?? (trigger.event === 'speaker-example' ? corridor : null);
+  return [...new Set(line.triggers.map(roomOf).filter(Boolean))];
+}
 
 /** Project the recorded events and catalogue onto a read-only document. */
 export function createReader(fixture, trace) {
@@ -34,5 +51,6 @@ export function createReader(fixture, trace) {
     throw new Error(`${traceSource}: expected a fresh run ending with "${dialogue.refs.room.last}"`);
   }
   const other = Object.values(lines).filter(line => !spoken.has(line.id));
-  return { events, other, inRun: spoken.size, total: spoken.size + other.length, cast: mission.cast, names: texts };
+  const rooms = Object.fromEntries(other.map(line => [line.id, lineRooms(line, fixture)]));
+  return { events, rooms, other, inRun: spoken.size, total: spoken.size + other.length, cast: mission.cast, names: texts };
 }

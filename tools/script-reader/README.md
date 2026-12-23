@@ -15,6 +15,19 @@ condensed into stage directions. Other dialogue shows the remaining catalogue ID
 with their triggers, including isolated speaker examples and player replies. Missing line IDs
 or translations produce a diagnostic with the source location.
 
+## Filter the script (#11)
+
+The search field, **Speaker**, **Room** and **Section** narrow the script to matching passages.
+They combine, so Pip in the Cabinet during the run is three choices. Matches keep their order
+and stay under the heading of their visit. Later visits to a room are numbered. The run and
+**Other dialogue** are counted separately. Lines which can occur anywhere, such as
+help and tool case remarks, are listed under **No fixed room**. A room or section alone also keeps
+the stage directions of its visits.
+
+**In context** opens a match in the whole script. **Back to the matches** restores the filtered
+list at the same place. Filters last in the tab, also across a language change or a reload.
+The draft page keeps its plain search.
+
 ## Read and revise the planned draft (#35)
 
 The header switches between **Im Spiel** (the implemented game, described above) and
