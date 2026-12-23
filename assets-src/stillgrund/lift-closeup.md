@@ -45,6 +45,15 @@ include other use of the account).
 Positions are pixels of the picture, as `x0, y0 – x1, y1` with the right and bottom edge excluded. All WebP files
 use quality 92, like the corridor.
 
+**The preview ships an enlarged copy** ([#86](https://github.com/mcguenther/Glimmer/issues/86), 2026-12-23): the picture
+is 2752×1549 and the patches are larger by the same factor, WebP quality 86. Positions and sizes here stay in pixels of
+the original. The patches at their original size are in git history (commit `8a51657`); enlarge from those or from a
+new cut, never from the shipped files:
+
+```
+uv run tools/images/upscale.py assets-src/stillgrund/lift-closeup.png --apply plksr --out <folder> --patch <original-size>/lift-gate-open.webp@275,113 --patch <original-size>/lift-key-gone.webp@1140,625 --patch <original-size>/lift-key-in-panel.webp@1010,313
+```
+
 | File in `tools/playtest-p1/corridor/` | Position | Size | Seam difference (mean / 95th percentile) |
 | --- | --- | --- | --- |
 | `lift-closeup.webp` | whole picture | 1672×941 | — |

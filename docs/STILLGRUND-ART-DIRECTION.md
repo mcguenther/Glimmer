@@ -12,7 +12,7 @@ On 2026-12-23 the owner made Codex a regular image method, after the trial in [#
 
 - Only in a local session, using only the Codex allowance included in the ChatGPT plan.
 - Agree with the owner on a number of pictures before starting. Ask before using an API key, buying credits or exceeding that number.
-- The owner approves each picture. Codex delivers about 1672×941, the released rooms are 2752×1536. Whether that is enough for a release, or a local AI model enlarges the pictures, is decided in [#86](https://github.com/mcguenther/Glimmer/issues/86).
+- The owner approves each picture. Codex delivers about 1672×941, the released rooms are 2752×1536. Where a picture is too small for the targets below, the local model the owner picked on 2026-12-23 enlarges it ([recipe](../tools/images/codex.md#size-measure-then-enlarge), [#86](https://github.com/mcguenther/Glimmer/issues/86)).
 
 How the corridors were made, step by step: [codex.md](../tools/images/codex.md).
 
@@ -25,8 +25,20 @@ What was made during the trial:
   horn. All four are used ([figures.md](../assets-src/stillgrund/figures/figures.md)).
 - On 2026-12-23 the owner approved five pictures for the devices of the adventure preview: the covered song console, the
   transmitter and the parts put into them. Four were used ([note](../assets-src/stillgrund/devices/devices.md)).
+- On 2026-12-23 the owner approved two pictures for painted shutters on the rear windows of the Observation Deck, in the
+  dim and in the lit deck. Both were used ([note](../assets-src/stillgrund/observation-deck.md#shutters)).
 
 Use the actual original room scenes as visual evidence when preparing a prompt, and inspect the existing art alongside each draft with the owner. Prior generation experiments found style-reference images in the old model could pull results toward ink outlines; use the established style prompt and only test image references if the chosen method warrants it. This document does not assert that a direct visual comparison has already been completed.
+
+## Sharpness targets
+
+Owner decision, 2026-12-23. Every painted picture is judged where it appears largest, on a MacBook Air 13″ and an
+11″ iPad in landscape:
+
+- **Normal view:** at least one picture pixel for each screen pixel.
+- **Camera close-up** in a conversation: at least 0.6, about what most published rooms have today.
+
+Larger screens such as 4K are not a target. [picture_sizes.mjs](../tools/check/picture_sizes.mjs) measures this.
 
 ## Arrival vestibule concept
 

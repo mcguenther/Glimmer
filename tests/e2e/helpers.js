@@ -9,15 +9,5 @@ export function saveAt(room, extra = {}) {
   };
 }
 
-/** Open the game at a save and enter the current room. */
-export async function openRoom(page, save, lang = 'de') {
-  await page.goto(lang === 'de' ? '/de/' : '/');
-  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [`glimmer:save:${MISSION}`, save]);
-  await page.goto(lang === 'de' ? '/linear/de/' : '/linear/en/');
-  await page.getByRole('button', { name: lang === 'de' ? /Weiterspielen|Los geht/ : /Continue|^Start$/ }).first().click();
-  await page.locator('.glimmer-scene').waitFor();
-  await page.waitForTimeout(400);
-}
-
 /** Rectangle b lies inside rectangle a (1 px tolerance). */
 export const inside = (a, b) => b.x >= a.x - 1 && b.y >= a.y - 1 && b.x + b.width <= a.x + a.width + 1 && b.y + b.height <= a.y + a.height + 1;

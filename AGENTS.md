@@ -47,6 +47,10 @@ relevant guides. More specific guidance applies within its directory.
 - Use `npm ci` for a fresh checkout and `npm run dev` for local work. Before every push run
   `npm run check`: unit tests, build and the browser tests your changes since `origin/dev` can
   break. Before merging into `dev` run everything: `npm test`, `npm run build`, `npm run test:e2e`.
+  A change to documentation alone needs only `npm run check`, which then skips the browser tests.
+- Run these checks in the background and never sit waiting for them. Meanwhile inspect screenshots,
+  write the pull request text and the briefing, or read ahead. Leave `src`, `public`, `tools` and
+  `tests` alone until the run has ended, because it reads them live. Push or merge only once it passed.
 - Add a browser test only for an owner requirement, or where a fault would block a player or lose
   a save. Otherwise a screenshot is enough. Inspect screenshots of visible changes and keep
   scratch output outside the checkout.

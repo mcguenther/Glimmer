@@ -81,12 +81,11 @@
     </g>
 
     <template v-else>
-      <!-- As a guest the horn grows out of the lower edge of the picture and fades there, so it never hangs in the air. -->
-      <template v-if="guest">
-        <linearGradient :id="ref('fade')" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="980" y2="1477"><stop stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
-        <mask :id="ref('rooted')" maskUnits="userSpaceOnUse" x="-900" y="-1300" width="2800" height="4200"><rect x="-900" y="-1300" width="2800" height="4200" :fill="url('fade')" /></mask>
-      </template>
-      <g :mask="guest ? url('rooted') : null"><g class="joint horn" style="transform-origin: 30% 100%">
+      <!-- The horn never ends in the air. As a guest it grows out of the lower edge of the picture and fades there. In the
+           corridor its foot fades into the painted horn below it, which stands behind the armrest of the bench. -->
+      <linearGradient :id="ref('fade')" gradientUnits="userSpaceOnUse" x1="0" x2="0" :y1="guest ? 980 : 1330" :y2="guest ? 1477 : 1435"><stop stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+      <mask :id="ref('rooted')" maskUnits="userSpaceOnUse" x="-900" y="-1300" width="2800" height="4200"><rect x="-900" y="-1300" width="2800" height="4200" :fill="url('fade')" /></mask>
+      <g :mask="url('rooted')"><g class="joint horn" style="transform-origin: 30% 100%">
         <image :href="art.horn" v-bind="tall" />
         <ellipse class="glow" cx="728" cy="490" rx="150" ry="280" transform="rotate(-4 728 490)" :fill="url('voice')" />
         <g class="bars" stroke-width="24" stroke-linecap="round" :filter="url('soft')"><path d="M604 484L800 516" /><path d="M600 545L786 604" /><path d="M604 602L752 676" /></g>

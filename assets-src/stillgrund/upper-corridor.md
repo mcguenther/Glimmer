@@ -2,6 +2,8 @@
 
 [upper-corridor.png](upper-corridor.png) is the draft the owner chose on 2026-12-22, view B along the outer hull. It is
 the unmodified tool output. The adventure preview uses a WebP copy of it (`tools/playtest-p1/corridor/upper.webp`).
+That copy is enlarged to 2752×1549 with `tools/images/upscale.py --apply plksr`
+([#86](https://github.com/mcguenther/Glimmer/issues/86), 2026-12-23).
 Whether it is good enough for a release is a separate owner decision, as for the [lower corridor](lower-corridor.md).
 Recipe and tools: [codex.md](../../tools/images/codex.md).
 
