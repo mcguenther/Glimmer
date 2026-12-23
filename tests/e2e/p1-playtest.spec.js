@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { MISSION } from './helpers.js';
 import { finishStory } from './arrivalRoute.js';
-import { finishSearchRewards } from './playthroughRoute.js';
+import { finishSearchRewards, fixture } from './playthroughRoute.js';
 import { takeItem, askForFork, cabinet, cabinetFinds, coreTargets, openList, repairLift, spoken, story, consoleBox, light, patch, resonance, forkButton, toolCase, carryOutside, selectFork, startSearch, clickScene, clickSpot, clickItem, start, enter, leave, expectCenteredGuide, expectRoomInsideViewport } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -89,7 +89,7 @@ test('Core first: inspect, leave early, keep both removal patches, use once and 
   await page.locator('.vestibule-return').click();
   await selectFork(page);
   await page.locator('.pip-companion').click();
-  const pip = page.locator(`.scene-dialogue[data-line="${story.pipFork}"]`);
+  const pip = page.locator(`.scene-dialogue[data-line="${fixture.dialogue.refs.shown.pip['tuning-fork'][0]}"]`);
   await expect(pip).toBeVisible();
   await pip.locator('.speech-bubble').click();
   await expect(page.locator('.case-count')).toHaveText('2');

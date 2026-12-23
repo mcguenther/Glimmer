@@ -99,8 +99,8 @@ function runStates(fixture, events) {
 /** Panel and grille are only within reach in front of the lift. */
 const atLift = (fixture, interaction) => fixture.lowerDeck.lift.fixtures.some(({ id }) => id === interaction) ? [{ do: 'open-lift' }] : [];
 
-/** Steps for a cue which has to happen before the player's eyes. */
-function stepsFor(fixture, cue) {
+/** Steps for a cue which has to happen before the player's eyes, right before the line is heard. */
+function stepsFor(fixture, cue, lineId) {
   const { item, interaction } = cue;
   switch (cue.action) {
     case 'take': return [{ do: 'open-case' }, { do: 'take', item }];
@@ -109,7 +109,7 @@ function stepsFor(fixture, cue) {
     case 'choose-reply': {
       const { questions, conversations } = fixture.dialogue;
       for (const { scene, speaker, nodes } of [...Object.values(conversations), { ...questions, scene: corridor, speaker: 'ship' }]) {
-        const choice = scene === cue.room && nodes.questions.choices.find(({ id }) => id === cue.choice);
+        const choice = scene === cue.room && nodes.questions.choices.find(({ id, labelId }) => id === cue.choice && labelId === lineId);
         if (choice) return [{ do: 'talk', speaker }, { do: 'choose', lineId: choice.labelId }];
       }
       return null;
@@ -136,7 +136,7 @@ function planRun(fixture, events, states) {
     // The state after the trigger exists only if the game accepted it.
     // What a find makes someone say follows from the new state.
     const live = trigger.action !== 'find';
-    const steps = trigger.type === 'cue' && live && states[index] ? stepsFor(fixture, trigger) : null;
+    const steps = trigger.type === 'cue' && live && states[index] ? stepsFor(fixture, trigger, lineId) : null;
     if (until > previous) plans.push({ lineId, parameters, until, steps: [] });
     // Without an action in between, the line follows the one before it.
     else if (trigger.type === 'dialogue' && states[index] && last.steps) plans.push({ ...last, lineId, parameters, follows: true });
@@ -190,10 +190,6 @@ function situations(fixture, trigger, line) {
     registerReturn: () => ({
       when: state => inCabinet(state) && !storyTalkOf(fixture, factsOf(fixture, state)), steps: () => [{ do: 'talk', speaker: 'register' }],
     }),
-    registerFork: () => showing('register', inCabinet, carried(goal.needs)),
-    registerLodestone: () => showing('register', inCabinet, carried(grille.needs)),
-    pipFork: () => showing('pip', inCorridor, carried(goal.needs)),
-    pipLodestone: () => showing('pip', state => inCorridor(state) && !magnetExplained(state), carried(grille.needs)),
     pipLodestoneAfterInspection: () => showing('pip', state => inCorridor(state) && magnetExplained(state), carried(grille.needs)),
     wrongGrille: () => wrongAtLift(grille),
     wrongPanel: () => wrongAtLift(panel),
@@ -205,8 +201,6 @@ function situations(fixture, trigger, line) {
     dryPlant: () => ({ when: state => unusedSpot(state, garden.room, garden.interaction), steps: () => [{ do: 'inspect', interaction: garden.interaction }] }),
     wrongCorner: () => wrongItem(transfer.room, transfer.interaction),
     wrongMount: () => wrongItem(circuit.room, circuit.interaction),
-    flickPrism: () => showing('flick', state => state.save.location === circuit.room, carried(transfer.target)),
-    flickMonocle: () => showing('flick', state => state.save.location === circuit.room, carried(recipe.inputs.find(id => id !== transfer.target))),
   };
   /** The help button is there while no list of targets is open. */
   const canAsk = (state) => {
@@ -243,24 +237,24 @@ function situations(fixture, trigger, line) {
       steps: () => [{ do: 'open-case' }, { do: 'examine', item }],
     };
     case 'failed-combination': return {
+      when: state => settled(state) && trigger.items.every(id => holds(state.save, id)),
+      steps: () => [{ do: 'open-case' }, { do: 'combine', items: trigger.items }],
+    };
+    case 'repeated-combination': return {
       when: settled,
       steps({ save }) {
-        const ids = save.inventory.map(entry => entry.id);
-        const together = (first, second) => recipe.inputs.includes(first) && recipe.inputs.includes(second);
-        for (const first of ids) for (const second of ids) {
-          if (first !== second && !together(first, second)) {
-            return [{ do: 'open-case' }, { do: 'combine', items: [first, second] }];
-          }
-        }
-        return null;
+        // The pair's own remark comes first, then the varied ones in order.
+        const items = Object.keys(refs.case.pairs).map(key => key.split(':')).find(ids => ids.every(id => holds(save, id)));
+        return items && [{ do: 'open-case' }, { do: 'combine', items, times: trigger.index + 2 }];
       },
     };
+    case 'show-item': case 'show-other-item': return showing(trigger.speaker,
+      state => settled(state) && (!trigger.room || (trigger.room === corridor ? inCorridor(state) : state.save.location === trigger.room))
+        && (item !== grille.needs || trigger.speaker !== 'pip' || !magnetExplained(state)),
+      ({ save }) => save.inventory.map(entry => entry.id).find(id => (item ? id === item : !refs.shown[trigger.speaker][id])));
     case 'arrival-reaction': return {
       registered: { when: ({ save }) => save.arrival.phase === 'hatch', steps: () => [{ do: 'talk', speaker: 'pip' }] },
       companion: { when: inCorridor, steps: () => [{ do: 'talk', speaker: 'pip' }] },
-      // Pip has a line of their own for every item they know.
-      show: showing('pip', inCorridor, ({ save }) => save.inventory.map(entry => entry.id)
-        .find(id => ![goal.needs, grille.needs, panel.needs].includes(id))),
     }[trigger.key] ?? null;
     case 'ask-pip':
       if (topic === 'sliders') return {

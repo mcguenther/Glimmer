@@ -38,15 +38,18 @@ async function followSteps(page, plan, lang = 'en') {
   const item = id => dialog.locator('.case-item').filter({ hasText: items[id] });
   const spot = ({ interaction }) => page.locator(interaction.startsWith('lift-') ? `[data-spot="${interaction}"]` : '.dark-area, .scene-inspect').first();
   const partner = { pip: '.pip-companion', register: '.talk-target', ship: '.ship-talk, .talk-target' };
+  const viewer = { pip: '.pip-companion', ship: '.ship-talk, .show-target' };
   const toScene = () => dialog.getByRole('button', { name: ui.toScene, exact: true }).click();
   const actions = {
     'open-case': () => page.locator('.tool-case').click(),
     take: step => item(step.item).click(),
     'open-lift': () => page.locator('.lift').click(),
     async use(step) { await toScene(); await spot(step).click(); },
-    async show(step) { await toScene(); await page.locator(partner[step.speaker]).click(); },
+    async show(step) { await toScene(); await page.locator(viewer[step.speaker] ?? '.show-target').click(); },
     examine: step => dialog.getByRole('button', { name: `${ui.inspect} · ${items[step.item]}`, exact: true }).click(),
-    async combine(step) { for (const id of step.items) await item(id).click(); },
+    async combine(step) {
+      for (let time = 0; time < (step.times ?? 1); time += 1) for (const id of step.items) await item(id).click();
+    },
     async find(step) {
       const room = Object.values(fixture.rooms).find(({ items, laterSearches = [] }) => [{ items }, ...laterSearches].some(search => search.items.some(({ id }) => id === step.item)));
       await clickItem(page, room.id, step.item);
@@ -98,7 +101,8 @@ const every = process.env.GLIMMER_ALL_PASSAGES === '1';
 // a hint, other dialogue on both decks and conversations. GLIMMER_ALL_PASSAGES=1 plays every entry.
 const samples = [
   'stillgrund.opening.ship-signal', refs.case.combineHint, fixture.rooms[goal.room].interactions[0].lineWithout,
-  'stillgrund.cabinet.echo-ship', refs.story.grille, refs.story.wrongPanel, refs.story.registerFork, refs.hint.item,
+  'stillgrund.cabinet.echo-ship', refs.story.grille, refs.story.wrongPanel, refs.shown.register[goal.needs][0], refs.hint.item,
+  refs.case.retry[1], refs.shown.ship.lodestone[0],
   'stillgrund.cabinet.register-curiosity', refs.mismatch['focusing-prism:lens-socket'],
   'adventure.encounter.ranke-handover.bloom-1-reply',
 ].map(numberOf);

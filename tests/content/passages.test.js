@@ -22,7 +22,7 @@ describe('entries from script passages', () => {
       else expect(() => openPassage(fixture, trace.events, plan)).toThrow();
     }
     // Lines which this run can never reach. A new one here needs a look.
-    const { guidance, story } = refs;
+    const { guidance, story, shown } = refs;
     const line = id => `stillgrund.${id}`;
     expect(plans.filter(plan => plan.reason).map(plan => plan.lineId).sort()).toEqual([
       // Reaching the upper deck without the monocle.
@@ -34,9 +34,17 @@ describe('entries from script passages', () => {
       line('core.ship-tuned-sender-ready'), line('core.pip-return'),
       // The run leaves the garden with everything found.
       line('garden.ranke-return'),
-      // Pip has a line of their own for everything found so far.
+      // Pairs and answers for items this run never brings together, or never carries to that figure.
+      ...['monocle:lift-service-key', 'tuning-fork:lantern-bloom', 'tuning-fork:focusing-prism', 'tuning-fork:watering-can'].map(key => refs.case.pairs[key]),
+      ...Object.values(shown).flatMap(answers => answers.default),
+      ...['lift-service-key', 'watering-can', 'lantern-bloom', 'focusing-prism', 'resonance-lens'].flatMap(item => shown.register[item]),
+      ...['tuning-fork', 'focusing-prism', 'resonance-lens'].flatMap(item => shown.ranke[item]),
+      ...['watering-can', 'lantern-bloom', 'focusing-prism', 'resonance-lens'].flatMap(item => shown.ship[item]),
+      ...['tuning-fork', 'lantern-bloom'].flatMap(item => shown.flick[item]),
       fixture.arrival.reactions.unpowered, refs.hint.spot,
     ].sort());
+    // Register offers a list twice. Each entry leads to its own reply.
+    expect(planOf(line('cabinet.choice.help-collect')).steps.at(-1)).toEqual({ do: 'choose', lineId: line('cabinet.choice.help-collect') });
     expect(planOf(story.registerReturn).steps).toEqual([{ do: 'talk', speaker: 'register' }]);
   });
 

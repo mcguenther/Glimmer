@@ -1,6 +1,6 @@
 # Stillgrund script drafts
 
-The German-first editorial draft is held in [act-i.de.json](act-i.de.json). It is planning content outside public/. The isolated preview plays the Cabinet, lift, Core and upper-corridor lines from [lowerDeck.json](../../tools/playtest-p1/lowerDeck.json). A test keeps their German text identical to this draft. English is a one-word placeholder there until the texts are final. The Act I map, dependencies and puzzle descriptions live in [the revision](../STILLGRUND-ACT-I-REVISION.md); [character cards](../STILLGRUND-CHARACTERS.md) contain writing guidance, not an independent dialogue catalogue.
+The German-first editorial draft is held in [act-i.de.json](act-i.de.json). It is planning content outside public/. The isolated preview plays it from [lowerDeck.json](../../tools/playtest-p1/lowerDeck.json) and [upperDeck.json](../../tools/playtest-p1/upperDeck.json). A test keeps their German text identical to this draft. English is a placeholder or a proposal there until the texts are final. The Act I map, dependencies and puzzle descriptions live in [the revision](../STILLGRUND-ACT-I-REVISION.md); [character cards](../STILLGRUND-CHARACTERS.md) contain writing guidance, not an independent dialogue catalogue.
 
 Read and revise the draft in the [script reader](../../tools/script-reader/README.md#read-and-revise-the-planned-draft-35).
 

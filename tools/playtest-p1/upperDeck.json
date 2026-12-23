@@ -610,8 +610,6 @@
     "emptyMount": "stillgrund.workshop.flick-mount",
     "wrongMount": "stillgrund.workshop.flick-other",
     "assembled": "stillgrund.workshop.pip-assemble",
-    "flickPrism": "stillgrund.workshop.flick-prism",
-    "flickMonocle": "stillgrund.workshop.flick-monocle",
     "flickBench": "stillgrund.workshop.flick-clear",
     "flickMount": "stillgrund.workshop.flick-mount",
     "flickPanel": "stillgrund.workshop.flick-installed",

@@ -2,7 +2,7 @@
 
 > **Status:** the current plan for Act I, continued in [#28](https://github.com/mcguenther/Glimmer/issues/28) and
 > [#29](https://github.com/mcguenther/Glimmer/issues/29). The arrival (#27), item handovers (#20), the lower
-> deck (#28) and the second Cabinet search (#42) are built in the isolated preview.
+> deck (#28), the second Cabinet search (#42) and the upper deck with the ending (#29) are built in the isolated preview.
 > Owner decisions in [EXPANDED-SEARCHES.md](EXPANDED-SEARCHES.md) override it.
 >
 > **Owner decision 2026-12-23:** Act I is a complete story without a cliffhanger. Stillgrund answers with music only. The new

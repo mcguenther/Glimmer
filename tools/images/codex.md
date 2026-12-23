@@ -4,7 +4,7 @@ How the two corridors were made in [#43](https://github.com/mcguenther/Glimmer/i
 picture. Prompts, measurements and the lists of drafts: [lower-corridor.md](../../assets-src/stillgrund/lower-corridor.md)
 and [upper-corridor.md](../../assets-src/stillgrund/upper-corridor.md).
 
-**Codex is still a trial.** The [rules](../../docs/STILLGRUND-ART-DIRECTION.md#codex-trial-issue-43) apply: no API key,
+Codex is a regular image method. The [rules](../../docs/STILLGRUND-ART-DIRECTION.md#painting-with-codex) apply: no API key,
 no credits, and the owner sets a number of pictures before the first call. Failed calls count too.
 
 ## Needs
@@ -35,6 +35,7 @@ one edit moved the weekly window by about one percentage point.
 6. Show the drafts beside existing rooms. The owner judges the style, not the agent.
 
 The result is about 1672×941. The tool has no size setting, and the existing rooms are 2752×1536.
+Whether to enlarge it with a local model is open: [#86](https://github.com/mcguenther/Glimmer/issues/86).
 
 ## 2. States as overlays
 

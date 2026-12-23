@@ -1,6 +1,6 @@
 # Painted devices: Codex trial
 
-2026-12-23, part of the [Codex trial](../../../docs/STILLGRUND-ART-DIRECTION.md#codex-trial-issue-43). The song console in
+2026-12-23, part of the [Codex trial](../../../docs/STILLGRUND-ART-DIRECTION.md#painting-with-codex). The song console in
 the Core and the transmitter in the Workshop had covers, a mount and parts drawn in code. Now their states are painted
 into the picture. Only the adventure preview uses them ([devices.js](../../../tools/playtest-p1/devices/devices.js)).
 Whether they are good enough for a release is a separate owner decision.

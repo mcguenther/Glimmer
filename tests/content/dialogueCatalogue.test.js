@@ -40,7 +40,7 @@ function atJsonPointer(location) {
 
 describe('P5.2 shared dialogue catalogue', () => {
   it('covers the effective spoken and character-attributed lines in both languages', () => {
-    expect(Object.keys(lines)).toHaveLength(308);
+    expect(Object.keys(lines)).toHaveLength(367);
     expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(55);
     for (const line of Object.values(lines)) {
       expect(lines[line.id]).toBe(line);
@@ -152,9 +152,24 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(Object.keys(refs.inspect).sort()).toEqual(
       ['focusing-prism', 'lantern-bloom', 'lift-service-key', 'lodestone', 'monocle', 'resonance-lens', 'scanner-cell', 'tuning-fork', 'watering-can']);
     expect(Object.keys(refs.mismatch)).toHaveLength(3);
-    expect(lines[refs.case.noMatch].triggers[0].event).toBe('failed-combination');
     expect(lines[refs.hint.item].parameters).toEqual(['item', 'name']);
     expect(resolveDialogue(lines, refs.hint.item, 'de', { name: 'Pip', item: 'Monokel' }).text).toBe('Pip sucht: Monokel');
+  });
+
+  it('answers every failed combination and every shown item', () => {
+    const { pairs, retry } = refs.case;
+    const inventory = Object.keys(refs.inspect).filter(id => id !== 'scanner-cell');
+    expect(pairs['monocle:lantern-bloom']).toBe(pairs['lantern-bloom:monocle']);
+    expect(Object.keys(pairs).flatMap(key => key.split(':')).filter(id => !inventory.includes(id))).toEqual([]);
+    expect(pairs[fixture.recipe.inputs.join(':')]).toBeUndefined();
+    expect(retry).toHaveLength(6);
+    expect(Object.keys(refs.shown)).toEqual(['pip', 'register', 'ranke', 'ship', 'flick']);
+    for (const [speaker, answers] of Object.entries(refs.shown)) {
+      // The service key is used up at the lift, before anyone can go upstairs with it.
+      const known = inventory.filter(id => !['ranke', 'flick'].includes(speaker) || id !== 'lift-service-key');
+      expect(Object.keys(answers).sort(), speaker).toEqual(['default', ...known].sort());
+      for (const ids of Object.values(answers)) expect(lines[ids[0]].speaker).toBe(speaker);
+    }
   });
 
   it('reflects one changed source in the reader entry and in the game resolver, with current recordings only', () => {
