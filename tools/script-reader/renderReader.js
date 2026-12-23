@@ -1,3 +1,5 @@
+import { gameUrl } from '../playtest-p1/passages.js';
+import { passageUi } from '../playtest-p1/passageText.js';
 import { cues, helpLevels, hintTargets, labels, spots, stages, triggers } from './labels.js';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -121,6 +123,26 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
     return trigger.room ? `${description} · ${rooms[trigger.room]}` : description;
   }
 
+  const entryUi = passageUi[lang];
+  /** The link into the game at the end of a line, and what it leads to under ID and source. */
+  function gameEntry({ number, lineId, reason, steps, follows }, id) {
+    if (lineId !== id) throw new Error(`Passage ${number}: expected ${id}, planned ${lineId}`);
+    if (reason) {
+      const text = `${entryUi.unsupported}. ${entryUi.problems[reason]}`;
+      return {
+        link: `<span class="play unsupported" role="img" title="${escape(text)}" aria-label="${escape(text)}">▷</span>`,
+        details: `<p>${escape(text)}</p>`,
+      };
+    }
+    const query = new URLSearchParams({ passage: number, v: reader.version, lang });
+    const left = [...steps[lang], ...(follows && steps[lang].length ? [entryUi.follows] : [])];
+    const title = [entryUi.play, ...(left.length ? left : [entryUi.now])].join(' · ');
+    return {
+      link: `<a class="play" href="${escape(`${gameUrl}?${query}`)}" title="${escape(title)}" aria-label="${entryUi.play}">▶</a>`,
+      details: left.length ? `<ol>${left.map(step => `<li>${escape(step)}</li>`).join('')}</ol>` : `<p>${entryUi.now}</p>`,
+    };
+  }
+
   let occurrence = 0;
   let previousContext;
   function dialogue(line, text, options = {}) {
@@ -134,6 +156,7 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
     const changed = changedLanguages.get(line.id) ?? [];
     const edited = changed.map(language => language.toUpperCase()).join(', ');
     const recording = line.recording[lang];
+    const entry = gameEntry(reader.entries[occurrence], line.id);
     return `
       <article id="passage-${++occurrence}" class="line" data-line-id="${escape(line.id)}"
         data-speaker="${escape(line.speaker)}" data-rooms="${escape(lineRooms.join(' '))}" data-section="${section}"
@@ -147,12 +170,14 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
           <button type="button" class="in-context" title="${ui.readInContext}" hidden>${ui.inContext}</button>
         </div>
         <p class="words">${escape(text)}</p>
+        ${entry.link}
         <details class="source">
           <summary title="${ui.details}" aria-label="${ui.details}">ⓘ</summary>
           ${edited ? `<p class="line-review">${escape(ui.sourceReview(edited, changed.length === 1 ? (changed[0] === 'de' ? 'EN' : 'DE') : null))}</p>` : ''}
           ${recording === 'missing' || recording === 'stale' ? `<p class="line-review">${ui[recording]}</p>` : ''}
           ${extra && !sharedContext ? '' : `<ul class="triggers">${triggerList}</ul>`}
           <dl>
+            <dt>${entryUi.play}</dt><dd>${entry.details}</dd>
             <dt>${ui.lineId}</dt><dd><code>${escape(line.id)}</code></dd>
             <dt>${ui.source}</dt><dd><code>${escape(line.source[lang])}</code></dd>
             <dt>${ui.triggerSource}</dt>
@@ -255,6 +280,7 @@ export function renderReader(reader, lang, revision, worktree, changedLanguages 
         </dl>
         <p class="note">${ui.distinct}</p>
         <p class="note">${ui.find}</p>
+        <p class="note">${ui.playHelp} <code>npm run dev:reader</code>.</p>
       </details>
     </aside>
     <main>

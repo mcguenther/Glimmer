@@ -6,6 +6,8 @@
         <p>{{ ui.goal }}</p>
         <p class="text-sm text-muted">{{ storageFailed ? ui.storage : ui.temporary }}</p>
         <p v-if="invalid" role="alert">{{ ui.invalid }} {{ invalid }}</p>
+        <p v-if="passageProblem" role="alert" class="passage-problem">{{ passageUi.problems[passageProblem] }}
+          <a :href="scriptUrl">{{ passageUi.back }}</a></p>
       </header>
       <div class="flex items-center gap-3">
         <label for="playtest-language">{{ ui.language }}</label>
@@ -37,8 +39,20 @@
   </main>
 
   <main v-else @click.capture="releaseOnMiss" class="grid h-dvh grid-cols-[minmax(0,1fr)] overflow-hidden bg-bg"
-    :class="encounter ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)_auto]'">
-    <header v-if="encounter" class="encounter-bar">
+    :class="encounter || passage ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)_auto]'">
+    <header v-if="passage" class="encounter-bar passage-bar">
+      <a :href="scriptUrl" class="encounter-action"><ArrowLeft aria-hidden="true" />{{ passageUi.back }}</a>
+      <div class="encounter-title">
+        <h1 :title="passageLine.text[lang]">{{ speakerName(passageLine.speaker) }}: {{ passageLine.text[lang] }}</h1>
+        <p v-if="passageSteps.length">
+          <template v-for="(step, index) in passageSteps" :key="index"><b>{{ index + 1 }}</b> {{ step }}&ensp;</template>
+          <span v-if="passage.follows">{{ passageUi.follows }}</span>
+        </p>
+        <p v-else>{{ passageUi.now }}</p>
+      </div>
+      <button type="button" class="encounter-action" @click="startPassage"><RotateCcw aria-hidden="true" />{{ passageUi.restart }}</button>
+    </header>
+    <header v-else-if="encounter" class="encounter-bar">
       <a href="./" class="encounter-action"><ArrowLeft aria-hidden="true" />{{ talkUi.back }}</a>
       <div class="encounter-title">
         <h1>{{ example.title[lang] }}</h1>
@@ -122,7 +136,11 @@
         </div>
       </template>
       <template #settings="{ close }">
-        <div v-if="encounter" class="flex flex-wrap gap-2">
+        <div v-if="passage" class="flex flex-wrap gap-2">
+          <button type="button" class="btn btn-ghost min-h-11" @click="close(); startPassage()">{{ passageUi.restart }}</button>
+          <a class="btn btn-ghost min-h-11" :href="scriptUrl">{{ passageUi.back }}</a>
+        </div>
+        <div v-else-if="encounter" class="flex flex-wrap gap-2">
           <button type="button" class="btn btn-ghost min-h-11" :disabled="Boolean(caseFlight)" @click="close(); restart()">{{ talkUi.replay }}</button>
           <a class="btn btn-ghost min-h-11" href="./">{{ talkUi.back }}</a>
         </div>
@@ -169,10 +187,12 @@ import AdventureBar from './AdventureBar.vue';
 import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
 import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
-import { interactionsAvailable } from '../../src/engine/roomVisit.js';
-import { checkpoint, restore, snapshot } from './runs.js';
+import { objectiveOf } from './objective.js';
+import { openPassage, readerUrl } from './passages.js';
+import { describeSteps, passageUi } from './passageText.js';
+import { checkpoint, exampleRun, restore, snapshot } from './runs.js';
 import { recordDialogue, recordSession } from './recordPlaythrough.js';
-import { fixture, revision } from 'virtual:glimmer-playtest';
+import { fixture, passages, revision } from 'virtual:glimmer-playtest';
 
 // Capture is opt-in on the existing local preview origin and keeps all state in memory.
 const recording = new URLSearchParams(location.search).get('record-playthrough') === '1';
@@ -181,9 +201,19 @@ const emit = detail => document.dispatchEvent(new CustomEvent('glimmer:playthrou
 const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:${revision}`;
 const dialogues = fixture.dialogue.examples;
 const params = new URLSearchParams(location.search);
+// An entry from the script names a passage and the script version it was planned from, nothing else.
+// Its run stays in memory: a reload starts at the entry again, and no saved run is read or changed.
+const passageNumber = params.get('passage');
+const passageProblem = passageNumber === null ? null
+  : params.get('v') !== passages.version ? 'stale'
+    : !/^[1-9]\d*$/.test(passageNumber) || !passages.plans[passageNumber - 1] ? 'unknown'
+      : passages.plans[passageNumber - 1].reason ?? null;
+const passage = passageNumber === null || passageProblem ? null : passages.plans[passageNumber - 1];
+
 // A speaker example starts at a legal checkpoint. Its run and conversation progress live under its
 // own preview key, apart from the playtest run and from every normal save.
-const encounter = Object.hasOwn(dialogues, params.get('encounter') ?? '') ? params.get('encounter') : null;
+const requested = passage ? passage.example : params.get('encounter');
+const encounter = Object.hasOwn(dialogues, requested ?? '') ? requested : null;
 const encounterKey = encounter && `${storageKey}:encounter:${encounter}`;
 
 /** Only well-formed `{ node, used }` entries for known conversations survive a reload. */
@@ -198,10 +228,10 @@ export default {
   provide() { return { playtest: this }; },
   data() {
     return {
-      lang: encounter ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
+      lang: encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
       session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: scannerCell }, attachments: { [fixture.goal.interaction]: installedFork, [fixture.circuit.interaction]: lens }, lights: { [fixture.transfer.room]: markRaw(DeckLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
-      revision, dialogues, encounter, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
+      revision, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, pipLine: null,
       // Who has the word in the conversation on screen: `{ speaker, talking }`. The figures and the camera follow it.
       voice: null,
@@ -210,6 +240,10 @@ export default {
     };
   },
   created() {
+    if (passage) {
+      this.startPassage();
+      return;
+    }
     if (encounter) {
       // The player opens the first conversation: the click also unlocks the recorded voices.
       if (!this.resumeEncounter()) this.startEncounter(false);
@@ -253,6 +287,11 @@ export default {
     hasPrism() { return this.session.store.found(fixture.transfer.room).includes(fixture.transfer.target); },
     roomIds() { return this.upper ? [fixture.transfer.source, fixture.transfer.room] : [fixture.echo.room, fixture.goal.room]; },
     ui() { return fixture.ui[this.lang]; },
+    passageUi() { return passageUi[this.lang]; },
+    passageLine() { return fixture.dialogue.lines[passage.lineId]; },
+    passageSteps() { return describeSteps(fixture, passage, this.lang); },
+    /** Back to the same passage. The reader restores its filters and position itself. */
+    scriptUrl() { return readerUrl + (this.lang === 'de' ? '' : 'en.html') + (passages.plans[passageNumber - 1] ? '#passage-' + passageNumber : ''); },
     talkUi() { return dialogueUi[this.lang]; },
     example() { return dialogues[this.encounter]; },
     canReplayHandover() { return this.session.store.canOfferHandover(this.example?.handoverId); },
@@ -298,38 +337,7 @@ export default {
       if (this.waitingForHandover) return this.talkUi.talkTo(this.speakerName(this.example.speaker));
       return this.ui[this.objective];
     },
-    objective() {
-      const { room, interaction, needs } = fixture.goal;
-      const { store } = this.session;
-      const carrying = store.state.save.inventory.some((entry) => entry.id === needs);
-      const ready = interactionsAvailable(fixture.rooms[room], store.found(room));
-      if (this.memoryFound) {
-        const { source, room: deck, needs: bloom, interaction: corner } = fixture.transfer;
-        if (store.state.save.circuit?.result) return 'finished';
-        if (!this.upper) return 'ascend';
-        if (this.hasPrism) {
-          const bench = fixture.circuit.room;
-          if (this.location !== bench) return 'transferDone';
-          if (store.used(bench).includes(fixture.circuit.interaction)) return 'connect';
-          if (!interactionsAvailable(fixture.rooms[bench], store.found(bench))) return 'clearBench';
-          return store.state.save.inventory.some(entry => entry.id === fixture.recipe.output) ? 'socket' : 'assemble';
-        }
-        if (store.used(deck).includes(corner)) return 'prism';
-        if (store.state.save.inventory.some(entry => entry.id === bloom)) {
-          return this.location === deck ? 'light' : 'bringLight';
-        }
-        if (this.location === source) return 'garden';
-        return this.location === deck ? 'dark' : 'seekLight';
-      }
-      if (this.echoPending) return this.location === fixture.echo.room ? 'echoCue' : 'returnCue';
-      if (store.used(room).includes(interaction)) return 'tune';
-      if (!this.location) return carrying ? 'carry' : ready ? 'need' : 'intro';
-      if (this.location !== room) return carrying ? 'returnWith' : 'cabinet';
-      if (!ready) return store.state.save.searching ? 'search' : 'explore';
-      if (carrying) return 'use';
-      const seen = store.state.inspected;
-      return seen?.roomId === room && seen.spotId === interaction ? 'need' : 'uncovered';
-    },
+    objective() { return objectiveOf(fixture, this.session.store.state); },
   },
   watch: {
     'session.store.state.upper'() { this.persist(); },
@@ -344,7 +352,7 @@ export default {
       immediate: true,
       handler(lang) {
         document.documentElement.lang = lang;
-        document.title = encounter ? dialogues[encounter].title[lang] + ' · Glimmer' : fixture.ui[lang].title;
+        document.title = passage ? passageUi[lang].title + ' · Glimmer' : encounter ? dialogues[encounter].title[lang] + ' · Glimmer' : fixture.ui[lang].title;
       },
     },
   },
@@ -481,21 +489,31 @@ export default {
     },
     /** Build the example's run through legal game actions, in memory only. */
     startEncounter(talk) {
-      const { checkpoint: step, scene, handoverId } = this.example;
-      const store = checkpoint(fixture, step, undefined, handoverId);
-      if (scene !== 'hall' && store.state.save.location !== scene && !store.visit(scene)) throw new Error(`${this.encounter}: ${scene}`);
+      this.begin(exampleRun(fixture, this.encounter));
+      this.persist();
+      if (talk) this.converse();
+    },
+    /** Repeat the recorded run up to the passage. A failure leaves the launcher and every saved run as they are. */
+    startPassage() {
+      try { this.begin(openPassage(fixture, passages.events, passage)); }
+      catch (error) {
+        console.error(error);
+        this.playing = false;
+        this.passageProblem = 'failed';
+      }
+    },
+    /** Put a prepared run on screen. Settings of the current one carry over. */
+    begin(store) {
       store.state.settings = this.session.store.state.settings;
       this.runId++;
       this.session.store = store;
       this.session.rooms = store.rooms;
-      // The example starts with its conversation, so the room's arrival line is treated as heard.
-      if (scene !== 'hall') store.state.entries = [this.objective];
+      this.pipLine = null;
+      this.hintedTool = null;
       this.conversations = {};
       this.conversation = null;
       this.caseFlights = [];
       this.playing = true;
-      this.persist();
-      if (talk) this.converse();
     },
     restart() {
       if (!this.example.handoverId) return this.startEncounter(true);
@@ -506,7 +524,7 @@ export default {
       this.converse();
     },
     persist() {
-      if (recording || !this.playing) return;
+      if (recording || passage || !this.playing) return;
       try {
         const run = snapshot(this.session.store, revision, this.lang, this.encounter ? undefined : this.conversations);
         if (this.encounter) window.localStorage.setItem(encounterKey, JSON.stringify({ run, conversations: this.conversations }));
@@ -530,17 +548,8 @@ export default {
         if (recording) recordSession(store, this.recordCue);
         this.recordCue({ action: 'start', room: null, checkpoint: this.step });
         if (this.step === 'start') this.recordCue({ action: 'enter', room: vestibule });
-        store.state.settings = this.session.store.state.settings;
-        this.runId++;
-        this.session.store = store;
-        this.session.rooms = store.rooms;
-        this.pipLine = null;
-        this.hintedTool = null;
-        this.conversation = null;
-        this.caseFlights = [];
-        this.conversations = {};
         this.invalid = '';
-        this.playing = true;
+        this.begin(store);
         this.persist();
       } catch (error) {
         this.invalid = [revision, this.step, error.message].join(' · ');
@@ -556,6 +565,7 @@ export default {
 </script>
 
 <style scoped>
+.passage-problem a { text-decoration: underline; text-underline-offset: .2em; }
 .launch { background: linear-gradient(#071a24a8, #071a24d9), url('./corridor.svg') center / cover; }
 /* The painted lift itself is the button; its label hangs below it. */
 .lift {
@@ -629,6 +639,11 @@ export default {
 .encounter-action:disabled { opacity: .5; cursor: default; }
 .encounter-action svg { width: 1.15em; height: 1.15em; flex: none; }
 .encounter-action:focus-visible { outline: 2px solid #ffe2a0; outline-offset: -2px; }
+/* The test skip button keeps the right corner. */
+.passage-bar { grid-template-columns: auto minmax(0, 1fr) auto; padding-right: 3.2rem; }
+.passage-bar h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(.9rem, 1.6vw, 1.1rem); }
+.passage-bar .encounter-title p { font-size: .85rem; color: #d4e8e4; }
+.passage-bar b { color: #ffdf9f; }
 .speaking-door { cursor: default; }
 .speaking-door:has(.door-target:hover) :deep(.shape), .speaking-door:has(.door-target:focus-visible) :deep(.shape) { fill: #ffe2a024; stroke: #ffdc97; filter: drop-shadow(0 0 .5cqw #ffbe62); }
 .door-target { position: absolute; inset: 0; min-width: 44px; min-height: 44px; outline: none; cursor: pointer; pointer-events: auto; }

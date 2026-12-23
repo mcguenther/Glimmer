@@ -1,5 +1,8 @@
 import { resolveDialogue } from '../../src/engine/dialogue.js';
 import { corridor } from '../playtest-p1/arrival.js';
+import { planPassages } from '../playtest-p1/passages.js';
+import { describeSteps } from '../playtest-p1/passageText.js';
+import { passageVersion } from '../playtest-p1/passageVersion.js';
 
 export const traceSource = 'tools/playtest-p1/validatedPlaythrough.json';
 const languages = ['de', 'en'];
@@ -52,5 +55,11 @@ export function createReader(fixture, trace) {
   }
   const other = Object.values(lines).filter(line => !spoken.has(line.id));
   const rooms = Object.fromEntries(other.map(line => [line.id, lineRooms(line, fixture)]));
-  return { events, rooms, other, inRun: spoken.size, total: spoken.size + other.length, cast: mission.cast, names: texts };
+  // Entries into the game, in the order in which the passages are numbered on the page.
+  const { plans } = planPassages(fixture, trace);
+  const entries = plans.map(({ lineId, reason, steps, follows }, index) => ({
+    lineId, reason, follows, number: index + 1,
+    steps: steps && Object.fromEntries(languages.map(lang => [lang, describeSteps(fixture, plans[index], lang)])),
+  }));
+  return { events, rooms, entries, version: passageVersion(fixture, trace), other, inRun: spoken.size, total: spoken.size + other.length, cast: mission.cast, names: texts };
 }

@@ -6,6 +6,7 @@ import { labels } from './labels.js';
 const language = document.documentElement.lang;
 const ui = labels[language];
 const storageKey = 'glimmer:script-reader:filter';
+const returnKey = 'glimmer:script-reader:return';
 const names = ['speaker', 'room', 'section'];
 const search = document.querySelector('form[role="search"]');
 const query = search.querySelector('input');
@@ -124,6 +125,25 @@ function followHash() {
 for (const article of articles) {
   article.querySelector('.in-context').addEventListener('click', () => openContext(article));
 }
+// Leaving for the game keeps the place on screen. Its link back names the passage.
+for (const article of articles) {
+  article.querySelector('a.play')?.addEventListener('click', () => {
+    try { sessionStorage.setItem(returnKey, JSON.stringify({ id: article.id, top: article.getBoundingClientRect().top })); }
+    catch { /* The link back then shows the passage at the top. */ }
+  });
+}
+window.addEventListener('load', async () => {
+  let place;
+  try {
+    place = JSON.parse(sessionStorage.getItem(returnKey));
+    sessionStorage.removeItem(returnKey);
+  } catch { return; }
+  if (!place || location.hash !== `#${place.id}`) return;
+  await document.fonts.ready;
+  const article = document.getElementById(place.id);
+  window.scrollBy({ top: article.getBoundingClientRect().top - place.top });
+  article.querySelector('a.play').focus({ preventScroll: true });
+});
 query.addEventListener('input', change);
 form.addEventListener('change', change);
 form.addEventListener('submit', event => event.preventDefault());
