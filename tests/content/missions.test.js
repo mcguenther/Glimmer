@@ -108,6 +108,12 @@ describe.each(missionIds)('mission %s', (id) => {
     }
   });
 
+  it('keeps the outline of an interaction spot inside its box', () => {
+    for (const { interactions } of Object.values(rooms)) for (const { id, bbox: [x0, y0, x1, y1], shape = [] } of interactions) {
+      for (const [x, y] of shape) expect(x >= x0 && x <= x1 && y >= y0 && y <= y1, `${id}: ${x},${y}`).toBe(true);
+    }
+  });
+
   it('needs inventory items only after they can be found', () => {
     const owned = new Set();
     for (const r of mission.rooms) {

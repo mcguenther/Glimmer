@@ -114,7 +114,7 @@ test('workshop circuit and ending with Pip', async ({ page }) => {
   for (const id of ['tiny-top-hat', 'oil-can', 'spanner']) await clickItem(page, id);
   await expect(page.locator('.glimmer-subs')).toContainText('empty mount');
   await page.locator('.lens-socket').click();
-  await expect(page.locator('.glimmer-subs')).toContainText('Three sides');
+  await expect(page.locator('.glimmer-subs')).toContainText('Three claws');
   await toolCase(page).click();
   await page.locator('.case-item').filter({ hasText: /prism/i }).click();
   await carryOutside(page);

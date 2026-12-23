@@ -18,6 +18,8 @@ Until the trial is judged, paint-in with Gemini ([paint_room.py](../tools/images
 - The chosen picture may go into the adventure preview. Whether it is good enough for a release is a separate owner decision.
 - The owner approved four more pictures for speaking figures in the adventure preview: Register, Ranke, Pip and the ship's
   horn. All four are used ([figures.md](../assets-src/stillgrund/figures/figures.md)).
+- On 2026-12-23 the owner approved five pictures for the devices of the adventure preview: the covered song console, the
+  transmitter and the parts put into them. Four were used ([note](../assets-src/stillgrund/devices/devices.md)).
 
 The owner decides after the trial whether Codex becomes a regular method. How the corridors were made, step by step: [codex.md](../tools/images/codex.md).
 

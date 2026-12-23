@@ -24,7 +24,7 @@
   place-items: center;
   border-radius: .75em;
 }
-.scene-door span, .scene-search svg {
+.scene-door span, .scene-search span {
   color: #ffde98;
   background: #0f2730e8;
   border: 1px solid #deb477;
@@ -35,24 +35,15 @@
   gap: .42em;
   font-weight: 700;
 }
-.scene-search svg { width: 2.8em; height: 2.8em; padding: .55em; }
-.scene-door:hover span, .scene-search:hover svg { box-shadow: 0 0 1.2em #ffdd8f; }
-.scene-inspect:hover { box-shadow: inset 0 0 1.3em #82efd8; }
+.scene-search span { position: relative; padding: .4em; pointer-events: none; }
+.scene-search .lucide { width: 1.15em; height: 1.15em; }
+.scene-door span { position: relative; pointer-events: auto; }
+.scene-door:hover span, .scene-search:hover span { box-shadow: 0 0 1.2em #ffdd8f; }
 
-/* One local attachment per socket. Keep the underlying scene and its hit mask. */
-.installed-part {
-  display: grid;
-  place-items: center;
-  z-index: 1;
-}
-.installed-part img {
-  position: absolute;
-  left: 25%;
-  width: 50%;
-  height: 100%;
-  bottom: 8%;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 2px #351713aa);
+/* The part a player has put into a device. */
+@media (prefers-reduced-motion: no-preference) {
+  .installed-part { animation: part-in .5s ease-out; }
+  @keyframes part-in { from { opacity: 0; } }
 }
 
 .echo-light {
@@ -69,16 +60,10 @@
   }
 }
 
-.lens-socket {
-  border: .22em double #deb477;
-  box-shadow: 0 .4em .8em #100c14b0, inset 0 0 1em #020d16;
-  background: repeating-linear-gradient(175deg, #19313b 0 8%, #24434a 9% 12%);
-  color: #ffdc97;
-}
-.lens-socket span { font-size: clamp(2rem,4vw,5rem); line-height: 1; }
+/* The running transmitter: its lens shines into the hatch. */
 .lens-socket.powered {
-  box-shadow: 0 0 2em #ffdf97, inset 0 0 2em #9affea;
-  background: linear-gradient(120deg,#ff9164,#fff7aa,#70e4d3,#8e98ff);
+  z-index: 1; mix-blend-mode: screen;
+  background: radial-gradient(circle at 55% 53%, #fff7d899, #ffe39a77 14%, #70e4d366 32%, transparent 62%);
 }
 
 .instrument-panel .pip-help:not(.compact) {
@@ -92,7 +77,7 @@
 .instrument-panel .pip-help:disabled { opacity: .65; cursor: default; }
 .instrument-panel .pip-help:enabled:hover { background: #30595f; }
 /* While a conversation is open only settings and fullscreen stay in reach. */
-.glimmer-scene.in-conversation :is(.scene-door span, .scene-search svg),
+.glimmer-scene.in-conversation :is(.scene-door span, .scene-search span),
 .instrument-panel .bar-slot[inert] > *, .instrument-panel > [inert] { opacity: .42 !important; filter: grayscale(.85); cursor: not-allowed; }
 
 .room-opening {
