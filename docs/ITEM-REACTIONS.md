@@ -45,7 +45,7 @@ its item or figure arrives. Then remove it here. `watering-can` as an inventory 
 | `watering-can` + `focusing-prism` | Mit Wasser und Sonne gäbe das einen Regenbogen. Moment, wir haben ja schon einen. Dann sparen wir uns das Wasser. |
 | `watering-can` + `resonance-lens` | Die Linse ist frisch zusammengebaut, nicht frisch gepflanzt. Wachsen wird sie davon nicht. |
 
-Other pairs cannot occur: an item is used up before its partner appears.
+`lift-service-key` never meets the items of the upper deck, because it is used up at the lift.
 
 ### Figures
 
@@ -64,8 +64,9 @@ Other pairs cannot occur: an item is used up before its partner appears.
 | Schwelle | default | Sehr nett von dir. Ich kann leider nichts annehmen. Ich habe nur eine Klinke. |
 | Schwelle | second time | Zeig es mir ruhig trotzdem. Die meisten tragen ihre Sachen einfach an mir vorbei. |
 
-The [script draft](stillgrund-script/act-i.de.json) already holds Flick's answers to `monocle` and `focusing-prism`. Schwelle's second line needs a small extension, because an answer
-does not depend on earlier ones today. Tamu is only heard by radio and is never shown anything.
+The [script draft](stillgrund-script/act-i.de.json) already holds Flick's answers to `monocle` and `focusing-prism`.
+Schwelle's second line needs a small extension, because an answer does not depend on earlier ones today. Tamu is only
+heard by radio and is never shown anything.
 
 ## Small set (fallback)
 
