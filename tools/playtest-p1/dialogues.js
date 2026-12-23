@@ -56,6 +56,6 @@ export const anchors = {
   core: { crystal: { bbox: [1230, 140, 1530, 1100], aim: .3 } },
   // On Ranke's skirt of leaves, clear of the watering can.
   arboretum: { ranke: { bbox: [1174, 615, 1734, 1456], aim: .7 } },
-  // Above Flick on the bench, and below the lens of the transmitter.
-  workshop: { flick: { bbox: [1852, 645, 2042, 812], aim: -.28 }, sender: { bbox: [1187, 675, 1571, 878], aim: 1.3 } },
+  // Above Flick's hood, and below the lens of the transmitter.
+  workshop: { flick: { bbox: [1876, 470, 2052, 830], aim: -.3 }, sender: { bbox: [1187, 675, 1571, 878], aim: 1.3 } },
 };

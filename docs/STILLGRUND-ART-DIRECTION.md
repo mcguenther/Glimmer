@@ -25,6 +25,8 @@ What was made during the trial:
   horn. All four are used ([figures.md](../assets-src/stillgrund/figures/figures.md)).
 - On 2026-12-23 the owner approved five pictures for the devices of the adventure preview: the covered song console, the
   transmitter and the parts put into them. Four were used ([note](../assets-src/stillgrund/devices/devices.md)).
+- On 2026-12-23 the owner approved four pictures for Flick: three styles and one for the base. Parts of two are used
+  ([figures.md](../assets-src/stillgrund/figures/figures.md)).
 
 Use the actual original room scenes as visual evidence when preparing a prompt, and inspect the existing art alongside each draft with the owner. Prior generation experiments found style-reference images in the old model could pull results toward ink outlines; use the established style prompt and only test image references if the chosen method warrants it. This document does not assert that a direct visual comparison has already been completed.
 

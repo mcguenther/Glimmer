@@ -286,7 +286,7 @@ export default {
       hintedTool: null, closeup: false, remarks: [],
       // Pairs which got their own remark, and how often another failed attempt got a varied one.
       mismatches: { tried: [], repeats: 0 },
-      // Who has the word in the conversation on screen: `{ speaker, talking }`. The figures and the camera follow it.
+      // Who has the word in the conversation on screen: `{ speaker, talking, lineId }`. The figures and the camera follow it.
       voice: null,
       // The same for a remark in a room, which the figures follow but not the camera.
       remark: null,

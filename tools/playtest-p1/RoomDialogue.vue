@@ -68,10 +68,10 @@ export default {
       const { sceneW, sceneH, imgW = sceneW, imgH = sceneH, offsetX = 0, offsetY = 0 } = this.view.layout;
       return this.playtest.stage({ left: offsetX / imgW, top: offsetY / imgH, width: sceneW / imgW, height: sceneH / imgH });
     },
-    /** Who makes a remark in the room: `{ speaker, talking }`. Remarks inside a panel stay there. */
+    /** Who makes a remark in the room: `{ speaker, talking, lineId }`. Remarks inside a panel stay there. */
     remark() {
       const { bubble } = this.view;
-      return bubble && !bubble.inline && !this.shown ? { speaker: bubble.speaker, talking: bubble.active < bubble.cues.length - 1 } : null;
+      return bubble && !bubble.inline && !this.shown ? { speaker: bubble.speaker, talking: bubble.active < bubble.cues.length - 1, lineId: bubble.lineId } : null;
     },
     remarkGuest() { return this.remark && this.playtest.guestOf(this.remark.speaker); },
     remarkState() { return { talking: this.remark?.talking, whisper: this.playtest.quietVoice }; },
