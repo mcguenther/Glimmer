@@ -367,11 +367,47 @@
     },
     "stillgrund.cabinet.echo-register": {
       "speaker": "register",
-      "text": "Als der Ton aus dem Kern kam, hat hier etwas mitgeschwungen. Dem Klang nach ein alter Aufziehschlüssel. Ich kann ihn nur gerade nicht finden. Schau doch einmal nach, wenn du magst."
+      "text": "Als der Ton aus dem Kern kam, hat hier alles mitgeschwungen. Die hinteren Fächer sind aufgesprungen, und jetzt liegt meine halbe Kartei auf dem Boden."
+    },
+    "stillgrund.cabinet.echo-pip-order": {
+      "speaker": "pip",
+      "text": "Dann hast du jetzt ein drittes Ordnungssystem."
+    },
+    "stillgrund.cabinet.echo-register-order": {
+      "speaker": "register",
+      "text": "Ja. Nach dem Ort, an dem die Dinge gelandet sind. Darunter ist einiges, was ich noch nie erfasst habe."
+    },
+    "stillgrund.cabinet.echo-pip-monocle": {
+      "speaker": "pip",
+      "text": "Moment, hintere Fächer? Da habe ich mein Monokel noch gar nicht gesucht!"
+    },
+    "stillgrund.cabinet.echo-register-request": {
+      "speaker": "register",
+      "text": "Dann helft mir doch beim Einsammeln. Irgendwo summt auch noch etwas. Dem Klang nach ein alter Aufziehschlüssel."
+    },
+    "stillgrund.cabinet.register-resonance-questions": {
+      "speaker": "register",
+      "text": "Hilfst du mir, die Sachen wieder einzusammeln?"
+    },
+    "stillgrund.cabinet.choice.compartments": {
+      "speaker": "player",
+      "text": "Was war denn in den hinteren Fächern?"
+    },
+    "stillgrund.cabinet.register-compartments": {
+      "speaker": "register",
+      "text": "Auf dem Schild steht nur: „Später einordnen“. Es ist meine Handschrift."
+    },
+    "stillgrund.cabinet.choice.help-collect": {
+      "speaker": "player",
+      "text": "Klar. Was fehlt dir denn noch?"
+    },
+    "stillgrund.cabinet.register-help-collect": {
+      "speaker": "register",
+      "text": "Ich habe schon einmal angefangen, eine Liste zu schreiben."
     },
     "stillgrund.cabinet.echo-register-found": {
       "speaker": "register",
-      "text": "Ah, da ist er. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
+      "text": "So, das war alles. Und da ist ja auch der Aufziehschlüssel. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
     },
     "stillgrund.cabinet.echo-ship": {
       "speaker": "ship",
@@ -384,6 +420,18 @@
     "stillgrund.cabinet.echo-ship-end": {
       "speaker": "ship",
       "text": "Den Namen mag ich immer noch. Nur die Lautstärke stelle ich seitdem etwas vorsichtiger ein."
+    },
+    "stillgrund.cabinet.pip-monocle-found": {
+      "speaker": "pip",
+      "text": "Mein Monokel! Ich habe es doch wirklich überall gesucht. Überall, nur nicht in den hinteren Fächern."
+    },
+    "stillgrund.cabinet.register-monocle-handover": {
+      "speaker": "register",
+      "text": "Herkunft: Pip. Dann gehört es nicht in meine Sammlung. Hier, bitte."
+    },
+    "stillgrund.cabinet.pip-monocle-thanks": {
+      "speaker": "pip",
+      "text": "Danke! Der Messingring geht sogar noch auf. So eine Fassung kann man immer gebrauchen."
     },
     "stillgrund.upper.pip-arrival": {
       "speaker": "pip",
@@ -861,7 +909,7 @@
         },
         {
           "id": "return",
-          "trigger": "subsequent entry after catalogue, except when echo event is available",
+          "trigger": "subsequent entry after catalogue, except while the second search is due or unfinished",
           "lines": [
             "stillgrund.cabinet.register-return"
           ],
@@ -917,22 +965,47 @@
         },
         {
           "id": "echo-visit",
-          "trigger": "first Cabinet entry after sound calibrated and echo not resolved",
+          "trigger": "first Cabinet entry after sound calibrated, solved or assisted",
           "lines": [
-            "stillgrund.cabinet.echo-register"
+            "stillgrund.cabinet.echo-register",
+            "stillgrund.cabinet.echo-pip-order",
+            "stillgrund.cabinet.echo-register-order",
+            "stillgrund.cabinet.echo-pip-monocle",
+            "stillgrund.cabinet.echo-register-request"
           ],
-          "effect": "Optional direct search for vibrating music-box-key; preserve Cabinet's prior removals; no gate on lift, sender or Act II."
+          "effect": "The room has changed. Offer register-resonance-talk or inspect inventory list to start the second search. It is required, because it returns the monocle for the lens. Preserve the Cabinet's prior removals; no gate on lift or upper deck.",
+          "note": "New dialogue (#42), approved by the owner on 2026-12-23. Temporary sign of the change until #44: Register's index cards lie scattered on the floor until the search is done."
         },
         {
           "id": "echo-key",
-          "trigger": "find music-box-key during optional echo",
+          "trigger": "search stillgrund.cabinet.resonance completed",
           "lines": [
             "stillgrund.cabinet.echo-register-found",
             "stillgrund.cabinet.echo-ship",
             "stillgrund.cabinet.echo-pip",
             "stillgrund.cabinet.echo-ship-end"
           ],
-          "effect": "Play unrelated old name anecdote, Register retains key; persist resolved/replayable memory. Do not mix with Stillgrund evidence."
+          "effect": "Play unrelated old name anecdote once, Register retains key; persist resolved/replayable memory. Do not mix with Stillgrund evidence. Continue with monocle-return.",
+          "note": "After the whole search, not on finding the key, so no dialogue interrupts the search. The first line is changed (#42), approved by the owner on 2026-12-23."
+        },
+        {
+          "id": "monocle-return",
+          "trigger": "directly after echo-key",
+          "lines": [
+            "stillgrund.cabinet.pip-monocle-found",
+            "stillgrund.cabinet.register-monocle-handover",
+            "stillgrund.cabinet.pip-monocle-thanks"
+          ],
+          "effect": "Register hands over Pip's monocle once. Together with the prism it makes the lens.",
+          "itemGrants": [
+            {
+              "itemId": "monocle",
+              "sourceSpeakerId": "register",
+              "afterLineId": "stillgrund.cabinet.register-monocle-handover",
+              "mode": "dialogue-handover"
+            }
+          ],
+          "note": "New dialogue (#42), approved by the owner on 2026-12-23."
         }
       ],
       "searches": [
@@ -968,14 +1041,31 @@
           "onCompleteEventId": "catalogue-complete"
         },
         {
-          "id": "stillgrund.cabinet.echo",
+          "id": "stillgrund.cabinet.resonance",
           "targets": [
+            {
+              "id": "monocle",
+              "label": "Monokel"
+            },
             {
               "id": "music-box-key",
               "label": "Aufziehschlüssel"
+            },
+            {
+              "id": "starflower",
+              "label": "Gepresste Blume"
+            },
+            {
+              "id": "pocket-orrery",
+              "label": "Kleines Planetenmodell"
+            },
+            {
+              "id": "ship-in-bottle",
+              "label": "Buddelschiff"
             }
           ],
-          "note": "Optional contextual single find once sound ready; not a new full Wimmelbild; key rattles/glints on return, no new inventory item."
+          "note": "Required second search once the sound is ready. The five targets stay out of the picture until then; finds of the first search stay removed. No target enters the case when found: the monocle comes from monocle-return, Register keeps the rest.",
+          "onCompleteEventId": "echo-key"
         }
       ],
       "conversations": [
@@ -1024,7 +1114,7 @@
               ]
             }
           },
-          "note": "Before search completion only. Leave via ordinary scene navigation/cancel. Questions and joke are optional loops; direct list inspection can start search without dialogue. Once complete use return/item-show lines instead of offering search again."
+          "note": "Before catalogue completion only. Leave via ordinary scene navigation/cancel. Questions and joke are optional loops; direct list inspection can start search without dialogue. Once complete use return/item-show lines instead of offering search again; the second search has register-resonance-talk."
         },
         {
           "id": "stillgrund.cabinet.register-lend-talk",
@@ -1054,6 +1144,35 @@
             }
           },
           "note": "Only after catalogue-complete-early, once the console in the Core has been inspected and until the fork is lent. Leave via the end button."
+        },
+        {
+          "id": "stillgrund.cabinet.register-resonance-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "line": "stillgrund.cabinet.register-resonance-questions",
+              "choices": [
+                {
+                  "id": "compartments",
+                  "line": "stillgrund.cabinet.choice.compartments",
+                  "response": [
+                    "stillgrund.cabinet.register-compartments"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "search",
+                  "line": "stillgrund.cabinet.choice.help-collect",
+                  "response": [
+                    "stillgrund.cabinet.register-help-collect"
+                  ],
+                  "next": null,
+                  "effect": "Open second search"
+                }
+              ]
+            }
+          },
+          "note": "From echo-visit until the second search is complete. Direct list inspection can start the search without dialogue. New dialogue (#42), approved by the owner on 2026-12-23."
         }
       ]
     },
@@ -1207,7 +1326,7 @@
             "stillgrund.core.small-voice-tuned",
             "stillgrund.core.pip-echo"
           ],
-          "effect": "Set sound-ready once, enable optional Cabinet echo; sender path unchanged."
+          "effect": "Set sound-ready once; the Cabinet is changed on the next entry and offers the required second search. Sender path unchanged."
         },
         {
           "id": "sound-ready-sender-ready",
@@ -1217,7 +1336,8 @@
             "stillgrund.core.small-voice-tuned",
             "stillgrund.core.pip-echo"
           ],
-          "effect": "Set sound-ready once, enable optional Cabinet echo; do not send automatically; Workshop consent/explicit send remain."
+          "effect": "Set sound-ready once; the Cabinet is changed on the next entry. Do not send automatically; Workshop consent/explicit send remain.",
+          "note": "Out of reach since the lens needs the monocle from the second Cabinet search, which follows calibration. Kept until #29 decides."
         },
         {
           "id": "return-tuned",
@@ -1602,7 +1722,8 @@
             "stillgrund.workshop.flick-power",
             "stillgrund.workshop.ship-need-sound"
           ],
-          "effect": "Set sender-ready; leave other progress intact and direct player back to Core."
+          "effect": "Set sender-ready; leave other progress intact and direct player back to Core.",
+          "note": "Out of reach since the lens needs the monocle from the second Cabinet search, which follows calibration. Kept until #29 decides."
         },
         {
           "id": "sender-powered-sound-ready",
@@ -1750,7 +1871,7 @@
       },
       "title": "Bestandsaufnahme ausbauen",
       "reason": "Register hat eine umfangreiche Sammlung, deshalb kann seine Inventur glaubwürdig mehr als sechs Stücke umfassen.",
-      "design": "Aktuelle sechs Funde als spielbaren Ausschnitt behandeln. Für reguläre Wimmelbilder auf etwa 8–12 aktive Funde zielen; bei guter Bildkomposition auch 12–16 oder mehr. Weitere unkritische Stücke bzw. neu gemalte Alltagskuriositäten ergänzen. Überlappungen und schrittweise freigelegte Dinge nur nach Prüfung der Masken und der Erkennbarkeit. Den Aufziehschlüssel und die späteren Beweise nicht vorzeitig einsammeln.",
+      "design": "Aktuelle sechs Funde als spielbaren Ausschnitt behandeln. Für reguläre Wimmelbilder auf etwa 8–12 aktive Funde zielen; bei guter Bildkomposition auch 12–16 oder mehr. Weitere unkritische Stücke bzw. neu gemalte Alltagskuriositäten ergänzen. Überlappungen und schrittweise freigelegte Dinge nur nach Prüfung der Masken und der Erkennbarkeit. Die Ziele der zweiten Suche und die späteren Beweise nicht vorzeitig einsammeln.",
       "workbench": "An der Inventur eine Ausbau-Notiz mit aktueller Suchliste, weiteren möglichen Funden und Zielumfang anzeigen.",
       "issues": [
         21
@@ -1773,39 +1894,33 @@
     },
     {
       "id": "stillgrund.expansion.cabinet-resonance",
-      "status": "optional-not-implemented",
+      "status": "preview-implemented-artwork-open",
       "anchor": {
         "sceneId": "stillgrund.cabinet",
         "eventId": "echo-visit",
-        "searchId": "stillgrund.cabinet.echo",
+        "searchId": "stillgrund.cabinet.resonance",
         "triggerSceneId": "stillgrund.core",
         "triggerEventId": "sound-ready"
       },
-      "title": "Kabinett nach der Resonanz — zweite Raumfassung",
-      "reason": "Das Einstellen des Klangs hat die Arretierung eines beweglichen Sortierregals zum Vibrieren gebracht. Das Regal ist ein kleines Stück gerollt, einige Schubladen sind aufgegangen, lose Kuriositäten sind in eine Auffangschale gerutscht. Nichts ist kaputt.",
-      "design": "Bei freiwilliger Rückkehr erscheint eine erkennbare zweite Bildfassung desselben Kabinetts: verschobene Regalelemente, offene Fächer, neue sichtbare Gegenstände. Mögliches zweites Wimmelbild mit mehreren bisher nicht gefundenen bzw. neu freigelegten Dingen; darunter der Aufziehschlüssel. Nach der Suche kann er die bekannte optionale Namensgeschichte auslösen. Keine Wiederholung der zuvor gefundenen sechs Objekte oder doppelten Leihgaben; keine Veränderung der Beweiszugänge zu Akt II. Der kompakte Einzelfund bleibt die günstige Alternative. Die Abweichung ist rein optional und blockiert die zwei Reparaturpfade nicht.",
+      "title": "Kabinett nach der Resonanz — gemalte zweite Raumfassung",
+      "reason": "Der Klang aus dem Kern hat die hinteren Fächer aufspringen lassen. Dinge, die dort lagen, sind zum Vorschein gekommen, und Registers Kartei liegt auf dem Boden. Nichts ist kaputt.",
+      "design": "Die verpflichtende zweite Suche mit fünf Zielen, Namensgeschichte und Monokel ist in der isolierten Vorschau mit den vorhandenen Bildern gebaut (#42). Offen ist das neue Bild (#44): dasselbe Kabinett mit offenen Fächern, verstreuten Karteikarten, verschobenen Regalelementen und weiteren Gegenständen. Keine Wiederholung der sechs Funde der ersten Suche oder doppelte Leihgaben; keine Veränderung der Beweiszugänge zu Akt II. Die beiden Ideensätze passen nur, wenn das Bild das gerollte Regal und die Auffangschalen zeigt.",
       "conceptDialogue": [
         {
           "speaker": "register",
           "text": "Seit du im Kern den Klang eingestellt hast, ist mein Sortierregal ein Stück weitergerollt. Ein paar Schubladen sind aufgegangen. Zum Glück lagen darunter meine Auffangschalen."
         },
         {
-          "speaker": "pip",
-          "text": "Dann hast du jetzt ein drittes Ordnungssystem."
-        },
-        {
-          "speaker": "register",
-          "text": "Ja. Nach dem Ort, an dem die Dinge gelandet sind."
-        },
-        {
           "speaker": "register",
           "text": "Wenn du mir beim Einsortieren hilfst, können wir mal sehen, was da alles zum Vorschein gekommen ist."
         }
       ],
-      "workbench": "An der Rückkehr zur selben room ID zwei Zustände mit Auslöser, Vorher/Nachher-Bildplatzhalter und jeweiliger Suchliste zeigen; die erweiterte zweite Fassung als ungebaut markieren. Verzweigung für beide sound-ready Ereignisse; kein zweites physisches Kabinett.",
+      "workbench": "An der Rückkehr zur selben room ID zwei Zustände mit Auslöser, Vorher/Nachher-Bildplatzhalter und jeweiliger Suchliste zeigen; nur das neue Bild als offen markieren. Verzweigung für beide sound-ready Ereignisse; kein zweites physisches Kabinett.",
       "issues": [
         21,
-        14
+        14,
+        42,
+        44
       ]
     },
     {

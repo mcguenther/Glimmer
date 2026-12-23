@@ -114,7 +114,7 @@ test('upper deck with every find, persistent light and a prism for the workshop'
 });
 
 // Wiring by hand is played by the playthrough; here Pip finishes a partly turned, reloaded circuit.
-test('workshop circuit and ending with Pip from the prepared test entry', async ({ page }) => {
+test('workshop circuit and ending with Pip from the test entry', async ({ page }) => {
   await page.goto('/');
   await page.locator('summary').click();
   await page.locator('[data-checkpoint=workshop]').click();

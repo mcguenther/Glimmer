@@ -7,19 +7,25 @@ export function emptyRoomVisit() {
 export function visitRoom(state, rooms, roomId) {
   if (!Object.hasOwn(rooms, roomId) || state.location === roomId) return state;
   const gate = rooms[roomId].requires;
-  if (gate && !(gate.interaction ? state.used[gate.room]?.includes(gate.interaction) : state.found[gate.room]?.includes(gate.item))) return state;
+  if (gate && !gateOpen(gate, state)) return state;
   return { ...state, location: roomId, searching: startsSearching(roomForVisit(rooms[roomId], state), state) };
+}
+
+/** What has to happen first: `{ puzzle: true }`, `{ room, interaction }` or `{ room, item }`. None of it can be undone. */
+function gateOpen(gate, state) {
+  if (gate.puzzle) return Boolean(state.puzzle?.result);
+  return Boolean(gate.interaction ? state.used[gate.room]?.includes(gate.interaction) : state.found[gate.room]?.includes(gate.item));
 }
 
 /** A room with a search on request opens quietly. A search that is under way continues on return. */
 function startsSearching(room, state) {
   if (!room.searchOnRequest) return !room.exitBox;
   const found = state.found[room.id] ?? [];
-  return found.length > 0 && !allItemsFound(room, found);
+  return (room.targets ?? room.items).some(({ id }) => found.includes(id)) && !allItemsFound(room, found);
 }
 
 export function enterSearch(state, rooms) {
-  const room = rooms[state.location];
+  const room = roomForVisit(rooms[state.location], state);
   if (!(room?.exitBox || room?.searchOnRequest) || state.searching || allItemsFound(room, state.found[state.location])) return state;
   return { ...state, searching: true };
 }
@@ -29,15 +35,42 @@ export function leaveArea(state, rooms) {
   return { ...state, searching: false, location: nested ? state.location : null };
 }
 
-/** The second visit keeps earlier patches and exposes just the new search plus unfinished targets. */
+/**
+ * How far a room's searches are. A room can have `laterSearches`: `[{ id, after, items }]`. Each opens once
+ * the search before it is complete and its gate `after` is open, so no reward ever waits for a later search.
+ * Everything is derived from saved facts; there is no flag that could disagree with them.
+ */
+function searchProgress(room, state) {
+  const searches = [{ id: null, items: room.items }, ...(room.laterSearches ?? [])];
+  const complete = ({ items }) => allItemsFound({ items }, state.found[room.id]);
+  let current = 0;
+  while (searches[current + 1] && complete(searches[current]) && gateOpen(searches[current + 1].after, state)) current++;
+  return { searches, current, finished: complete(searches[current]) };
+}
+
+/** Is a later search `open` (its room has changed) and is it `finished`? */
+export function laterSearch(room, state, searchId) {
+  const { searches, current, finished } = searchProgress(room, state);
+  const index = searches.findIndex(({ id }) => id === searchId);
+  if (index < 0) return { open: false, finished: false };
+  return { open: index <= current, finished: index < current || (index === current && finished) };
+}
+
+/**
+ * The room as this visit shows it. Only the current search is listed (`targets`); earlier finds stay removed
+ * and the things of a search that is still to come are patched over (`hidden`). `change` names the search
+ * whose sign of change belongs in the picture.
+ */
 export function roomForVisit(room, state) {
-  if (!room?.echoItem || !state.puzzle?.result) return room;
-  const found = state.found[room.id] ?? [];
+  if (!room?.laterSearches) return room;
+  const { searches, current, finished } = searchProgress(room, state);
+  const { id, items } = searches[current];
   return {
     ...room,
-    items: [...room.items, room.echoItem],
-    targets: [...room.items.filter(item => !found.includes(item.id)), room.echoItem],
-    resonance: room.echoItem,
+    items: searches.slice(0, current + 1).flatMap(search => search.items),
+    targets: items,
+    hidden: [...(room.hidden ?? []), ...searches.slice(current + 1).flatMap(search => search.items)],
+    change: finished ? null : id,
   };
 }
 
@@ -65,13 +98,14 @@ export function findRoomItem(state, rooms, roomId, itemId) {
   };
 }
 
-/** An authored handover belongs to one room and may require its base search to be complete. */
+/** An authored handover belongs to one room and may require the search with its item to be complete. */
 export function handoverAvailable(state, rooms, handover) {
   if (!handover || state.location !== handover.room) return false;
   const room = rooms[handover.room];
-  const item = room?.items.find(entry => entry.id === handover.itemId) ?? room?.handoverItem;
+  const search = [room, ...(room?.laterSearches ?? [])].find(entry => entry?.items.some(({ id }) => id === handover.itemId)) ?? room;
+  const item = search?.items.find(entry => entry.id === handover.itemId) ?? room?.handoverItem;
   return Boolean(item?.inventory && item.id === handover.itemId && item.inventorySource === 'dialogue')
-    && (!handover.searchRequired || allItemsFound(room, state.found[handover.room]));
+    && (!handover.searchRequired || allItemsFound(search, state.found[handover.room]));
 }
 
 /** Commit the handover when its line finishes. A spent physical item also counts as received. */

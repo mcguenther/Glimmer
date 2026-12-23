@@ -18,11 +18,15 @@
     {
       "id": "monocle-from-second-search",
       "decided": "2026-12-22",
-      "issues": [28, 42],
-      "text": "Das Monokel kommt erst aus der zweiten, verpflichtenden Kabinettsuche (#42). Nach der ersten Suche leiht Register nur Stimmgabel und Magnetstein. Suchliste, Übergaben und Dialoge des Unterdecks sind angepasst und freigegeben. Offen ist die zweite Suche selbst mit ihren Dialogen.",
+      "issues": [42],
+      "text": "Das Monokel kommt erst aus der zweiten, verpflichtenden Kabinettsuche (#42). Nach der ersten Suche leiht Register nur Stimmgabel und Magnetstein. Die zweite Suche ist in der Vorschau mit den vorhandenen Bildern gebaut. Ihre neuen und geänderten Dialoge sind noch nicht freigegeben.",
       "anchors": [
         { "sceneId": "stillgrund.cabinet", "searchId": "stillgrund.cabinet.catalogue" },
         { "sceneId": "stillgrund.cabinet", "eventId": "catalogue-complete" },
+        { "sceneId": "stillgrund.cabinet", "searchId": "stillgrund.cabinet.resonance" },
+        { "sceneId": "stillgrund.cabinet", "eventId": "echo-visit" },
+        { "sceneId": "stillgrund.cabinet", "eventId": "echo-key" },
+        { "sceneId": "stillgrund.cabinet", "eventId": "monocle-return" },
         { "sceneId": "stillgrund.cabinet", "eventId": "show-monocle" },
         { "sceneId": "stillgrund.cabinet", "eventId": "show-pip-monocle" },
         { "sceneId": "stillgrund.workshop", "eventId": "show-monocle" },
