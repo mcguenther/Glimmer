@@ -35,6 +35,20 @@
         "de": "Ah, da ist ja die Batteriezelle! Unter dem ganzen Werkzeug. Dabei hatte ich sie extra an einen Ort gelegt, an dem ich sie nicht verlieren kann."
       }
     },
+    "stillgrund.opening.pip-cell-ask": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Gibst du sie mir bitte? Falls du mich suchst: Ich warte hier unten links auf dich."
+      }
+    },
+    "stillgrund.opening.pip-cell-how": {
+      "speaker": "pip",
+      "text": {
+        "en": "Placeholder",
+        "de": "Öffne einfach den Koffer, wähl die Batteriezelle aus und gib sie mir."
+      }
+    },
     "stillgrund.opening.pip-cell-installed": {
       "speaker": "pip",
       "text": {
@@ -170,7 +184,9 @@
       "stillgrund.opening.pip-search"
     ],
     "found": [
-      "stillgrund.opening.pip-cell-found"
+      "stillgrund.opening.pip-cell-found",
+      "stillgrund.opening.pip-cell-ask",
+      "stillgrund.opening.pip-cell-how"
     ],
     "registered": [
       "stillgrund.opening.pip-cell-installed"
@@ -180,6 +196,10 @@
       "stillgrund.opening.ship-mission",
       "stillgrund.opening.pip-two-problems"
     ]
+  },
+  "spotlights": {
+    "stillgrund.opening.pip-cell-ask": "pip",
+    "stillgrund.opening.pip-cell-how": "case"
   },
   "reactions": {
     "unpowered": "stillgrund.opening.pip-wrong-item",
@@ -218,54 +238,70 @@
       "name": {
         "en": "Screwdriver",
         "de": "Schraubendreher"
-      },
-      "box": [
-        29,
-        63,
-        12,
-        17
-      ]
+      }
     },
     {
       "id": "tutorial-brush",
       "name": {
-        "en": "Brush",
+        "en": "Paintbrush",
         "de": "Pinsel"
-      },
-      "box": [
-        47,
-        50,
-        10,
-        19
-      ]
+      }
     },
     {
       "id": "tutorial-cloth",
       "name": {
         "en": "Cleaning cloth",
         "de": "Reinigungstuch"
-      },
-      "box": [
-        50,
-        70,
-        14,
-        20
-      ],
-      "sprite": "core/items/polishing-cloth/sprite.webp"
+      }
     },
     {
       "id": "tutorial-oil-can",
       "name": {
         "en": "Oil can",
         "de": "Ölkännchen"
-      },
-      "box": [
-        67,
-        55,
-        12,
-        24
-      ],
-      "sprite": "workshop/items/oil-can/sprite.webp"
+      }
+    },
+    {
+      "id": "tutorial-torch",
+      "name": {
+        "en": "Torch",
+        "de": "Taschenlampe"
+      }
+    },
+    {
+      "id": "tutorial-tape",
+      "name": {
+        "en": "Roll of tape",
+        "de": "Klebebandrolle"
+      }
+    },
+    {
+      "id": "tutorial-pincers",
+      "name": {
+        "en": "Pincers",
+        "de": "Kneifzange"
+      }
+    },
+    {
+      "id": "tutorial-whistle",
+      "name": {
+        "en": "Whistle",
+        "de": "Trillerpfeife"
+      }
+    },
+    {
+      "id": "tutorial-notebook",
+      "name": {
+        "en": "Notebook",
+        "de": "Notizbuch"
+      }
+    },
+    {
+      "id": "tutorial-bell",
+      "name": {
+        "en": "Bicycle bell",
+        "de": "Fahrradklingel"
+      }
     }
   ],
   "roomNames": {
@@ -279,18 +315,17 @@
     }
   },
   "cellName": {
-    "en": "Scanner cell",
-    "de": "Scannerzelle"
+    "en": "Power cell",
+    "de": "Batteriezelle"
   },
   "ui": {
     "en": {
-      "search": "Put Pip’s tools away.",
-      "carry": "Take the scanner cell from the case and use it on Pip.",
+      "search": "Put Pip’s things away.",
+      "carry": "Take the power cell from the case and give it to Pip.",
       "enter": "Enter the lower corridor.",
       "lockedHatch": "Hatch locked · visitor registration required",
       "ready": "Scanner ready",
       "unpowered": "Scanner offline",
-      "lockedLift": "Lift out of service",
       "talkShip": "Talk to the ship",
       "sound": "Tune the sound",
       "console": "Find the sound console in the Core.",
@@ -300,13 +335,12 @@
       "back": "Arrival vestibule"
     },
     "de": {
-      "search": "Räume Pips Werkzeug auf.",
-      "carry": "Nimm die Scannerzelle aus dem Koffer und gib sie Pip.",
+      "search": "Räume Pips Sachen auf.",
+      "carry": "Nimm die Batteriezelle aus dem Koffer und gib sie Pip.",
       "enter": "Geh in den unteren Korridor.",
       "lockedHatch": "Luke gesperrt · Besucheranmeldung fehlt",
       "ready": "Scanner bereit",
       "unpowered": "Scanner aus",
-      "lockedLift": "Aufzug außer Betrieb",
       "talkShip": "Mit dem Schiff sprechen",
       "sound": "Klang einstellen",
       "console": "Finde die Klangkonsole im Kern.",

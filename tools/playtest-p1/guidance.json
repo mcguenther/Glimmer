@@ -2,7 +2,7 @@
   "en": {
     "transferDone": {
       "suggestion": "There’s a stamp on the glass.",
-      "clue": "A hatch opened upstairs.",
+      "clue": "The workshop is beside the lift upstairs.",
       "solution": "On the upper deck click the workshop above the lift."
     },
     "assemble": {
@@ -43,11 +43,16 @@
     "need": {
       "suggestion": "We need a pure note.",
       "clue": "There are some odd instruments in the Cabinet.",
-      "solution": "Go to the Cabinet of Curiosities and find all three objects to get the tuning fork."
+      "solution": "Go to the Cabinet of Curiosities and find everything on Register’s list. Then you can borrow the tuning fork."
+    },
+    "askFork": {
+      "suggestion": "Placeholder",
+      "clue": "Placeholder",
+      "solution": "Placeholder"
     },
     "carry": {
       "suggestion": "The ship needs a reference note.",
-      "clue": "The tuning fork fits the song console in the Core.",
+      "clue": "The tuning fork fits the sound console in the Core.",
       "solution": "Go to the Core. Clear the cover, take the tuning fork from the case and click the console."
     },
     "tune": {
@@ -60,15 +65,10 @@
       "clue": "Start with pitch. Watch the spacing between peaks.",
       "solution": "Set pitch to about 80%, warmth to 70% and volume to 60%."
     },
-    "returnCue": {
-      "suggestion": "Can you hear the echo?",
-      "clue": "Something in the Cabinet answers our song.",
-      "solution": "Go to the Cabinet of Curiosities and find the glowing winding key."
-    },
     "ascend": {
-      "suggestion": "Something changed in the corridor.",
-      "clue": "Hear the lift between the doors?",
-      "solution": "Go to the corridor and press “Upper deck” between the doors."
+      "suggestion": "The transmitter is waiting on the upper deck.",
+      "clue": "The lift is running again.",
+      "solution": "Go to the corridor and press “Upper deck” at the lift."
     },
     "seekLight": {
       "suggestion": "There’s a clue on the upper deck.",
@@ -89,7 +89,7 @@
   "de": {
     "transferDone": {
       "suggestion": "Auf dem Glas ist ein Stempel.",
-      "clue": "Oben im Flur ist eine Luke aufgegangen.",
+      "clue": "Die Werkstatt ist oben gleich beim Aufzug.",
       "solution": "Klicke auf dem Oberdeck über dem Aufzug auf die Werkstatt."
     },
     "assemble": {
@@ -130,11 +130,16 @@
     "need": {
       "suggestion": "Uns fehlt ein sauberer Ton.",
       "clue": "Im Kabinett liegen ein paar seltsame Instrumente.",
-      "solution": "Geh ins Kuriositätenkabinett und finde alle drei Dinge. Dann bekommst du die Stimmgabel."
+      "solution": "Geh ins Kuriositätenkabinett und finde alles auf Registers Liste. Dann kannst du dir die Stimmgabel ausleihen."
+    },
+    "askFork": {
+      "suggestion": "Die Stimmgabel haben wir doch vorhin schon gesehen.",
+      "clue": "Register hat sie bestimmt längst einsortiert.",
+      "solution": "Geh ins Kuriositätenkabinett, sprich mit Register und frag nach der Stimmgabel."
     },
     "carry": {
       "suggestion": "Das Schiff braucht einen Vergleichston.",
-      "clue": "Die Stimmgabel passt zur Liedkonsole im Kern.",
+      "clue": "Die Stimmgabel passt zur Klangkonsole im Kern.",
       "solution": "Geh zum Kern. Räume die Klappe frei, nimm die Stimmgabel aus dem Koffer und klicke auf die Konsole."
     },
     "tune": {
@@ -147,15 +152,10 @@
       "clue": "Stelle zuerst die Tonhöhe ein. Achte auf den Abstand der Spitzen.",
       "solution": "Schiebe Tonhöhe auf etwa 80 %, Wärme auf 70 % und Lautstärke auf 60 %."
     },
-    "returnCue": {
-      "suggestion": "Hörst du das Echo?",
-      "clue": "Etwas im Kabinett antwortet auf unser Lied.",
-      "solution": "Geh ins Kuriositätenkabinett und suche den leuchtenden Aufziehschlüssel."
-    },
     "ascend": {
-      "suggestion": "Im Flur hat sich etwas verändert.",
-      "clue": "Hörst du den Aufzug zwischen den Türen?",
-      "solution": "Geh zum Flur und drücke in der Mitte auf „Zum Oberdeck“."
+      "suggestion": "Auf dem Oberdeck wartet noch der Sender.",
+      "clue": "Der Aufzug fährt wieder.",
+      "solution": "Geh zum Flur und drücke am Aufzug auf „Zum Oberdeck“."
     },
     "seekLight": {
       "suggestion": "Auf dem Oberdeck gibt es eine Spur.",

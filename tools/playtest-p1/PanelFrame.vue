@@ -1,5 +1,5 @@
 <template>
-  <footer class="instrument-panel" :style="{ height: game.layout.barH + 'px' }">
+  <footer class="instrument-panel" :data-spotlight="spotlight" :style="{ height: game.layout.barH + 'px' }">
     <div class="switches">
       <button type="button" :aria-label="game.ui('game.settings')" @click="game.settingsOpen = true"><Settings /></button>
       <button type="button" :disabled="!game.fullscreenAvailable"
@@ -17,7 +17,7 @@
           role="img" :aria-label="playtest.registered ? playtest.arrivalUi.ready : playtest.arrivalUi.unpowered"></span>
       </button>
       <slot name="help">
-        <PipHelp v-if="game.roomSession.dialogue.refs.guidance[playtest.objective]" @ask="$emit('ask')" />
+        <PipHelp v-if="game.roomSession.dialogue.refs.guidance[playtest.helpTopic]" @ask="$emit('ask')" />
         <button v-else type="button" disabled class="pip-help"><img :src="game.helper.image" alt="" />{{ ui.help }}</button>
       </slot>
     </div>
@@ -30,7 +30,7 @@
       <div class="bar-slot" :inert="held"><slot /></div>
     </div>
     <div class="bar-slot" :inert="held"><slot name="inventory" /></div>
-    <button type="button" class="location-control" :inert="held" :class="{ 'leave-area': back }" :disabled="!back" @click="$emit('leave')">
+    <button type="button" class="location-control" :inert="free ? null : held" :class="{ 'leave-area': back }" :disabled="!back" @click="$emit('leave')">
       <small v-if="!back">{{ ui.here }}</small>
       <component :is="back ? 'DoorOpen' : playtest.location ? 'Orbit' : playtest.upper ? 'Telescope' : 'Rocket'" aria-hidden="true" />
       <span>{{ back || title }}</span>
@@ -46,7 +46,11 @@ export default {
   name: 'PanelFrame',
   components: { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope, PipHelp },
   inject: ['game', 'playtest'],
-  props: { progress: { type: String, default: '' }, listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String },
+  props: { progress: { type: String, default: '' }, listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String,
+    /** `pip` or `case`: the control that a line is about. */
+    spotlight: String,
+    /** The way out stays open although a line waits: the room cannot be shown yet. */
+    free: Boolean },
   emits: ['leave', 'ask', 'companion'],
   computed: {
     ui() { return this.playtest.ui; },
@@ -118,7 +122,7 @@ button:disabled { cursor: default; opacity: .65; }
 @media (max-width: 860px) {
   .guide.replay { padding-left: 0; }
   .guide.replay [role=status] { max-width: none; }
-  .guide.replay :deep(.memory-replay) { position: static; width: 6rem; padding: .5em; }
+  .guide.replay :deep(.memory-replay) { position: static; width: 7.5rem; padding: .5em; }
   .guide.replay :deep(.memory-replay svg) { display: none; }
 }
 </style>

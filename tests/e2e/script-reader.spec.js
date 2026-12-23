@@ -170,7 +170,7 @@ test('validates and saves local changes from the browser in a disposable checkou
     expect((await post(draft, { 'Content-Type': 'text/plain' })).status()).toBe(415);
     expect(await readFile(path, 'utf8')).toBe(before);
 
-    const row = page.locator(`#run [data-line-id="${id}"]`).first();
+    const row = page.locator(`[data-line-id="${id}"]`).first();
     const input = row.locator('.editor textarea');
     await expect(page.getByRole('button', { name: 'Lokal speichern' })).toBeDisabled();
     await row.locator('.editor summary').click();
@@ -295,10 +295,10 @@ test('filters the script, opens a match in its context or in the game and return
   await speaker.selectOption('');
   await page.getByLabel('Raum', { exact: true }).selectOption('cabinet');
   expect(await ids()).toEqual([...spoken(event => event.room === 'cabinet'), ...others(line => reader.rooms[line.id].includes('cabinet'))]);
-  await expect(page.locator('.room:visible')).toHaveText([/^Szene 04Kuriositätenkabinett$/, /^Szene 06 · 2\. BesuchKuriositätenkabinett$/]);
-  await section.selectOption('scene-06');
+  await expect(page.locator('.room:visible')).toHaveText([/^Szene 04Kuriositätenkabinett$/, /^Szene 07 · 2\. BesuchKuriositätenkabinett$/]);
+  await section.selectOption('scene-07');
   await speaker.selectOption('ship');
-  expect(await ids()).toEqual([fixture.dialogue.refs.room.memory]);
+  expect(await ids()).toEqual(spoken(event => event.room === 'cabinet' && event.speaker === 'ship').slice(-2));
   await page.getByRole('searchbox').fill('Zzz');
   await expect(visible).toHaveCount(0);
   await page.locator('#no-matches').getByRole('button', { name: 'Filter zurücksetzen' }).click();

@@ -52,30 +52,30 @@ import TuningGame from '../../src/game/minigames/tuning/TuningGame.vue';
 
 const text = {
   en: {
-    title: 'Song console',
+    title: 'Sound console',
     ready: 'Fork in place',
     solved: 'Tuned',
     assisted: 'Tuned by Pip',
-    instructions: 'Adjust the ship’s song until it follows the dotted reference wave. A close match is enough.',
+    instructions: 'Adjust the ship’s sound until it follows the dotted reference wave. A close match is enough.',
     done: 'The ship has its pitch back.',
     signals: 'Waveform legend',
     target: 'Reference tone',
-    current: 'Ship’s song',
+    current: 'Ship’s sound',
     assist: 'Let Pip tune it',
     reset: 'Reset sliders',
     close: 'Close',
     continue: 'Continue',
   },
   de: {
-    title: 'Liedkonsole',
+    title: 'Klangkonsole',
     ready: 'Stimmgabel eingesetzt',
     solved: 'Gestimmt',
     assisted: 'Von Pip gestimmt',
-    instructions: 'Stell das Lied des Schiffs so ein, dass es der gepunkteten Welle folgt. Eine ungefähre Übereinstimmung reicht.',
+    instructions: 'Stell den Klang des Schiffs so ein, dass er der gepunkteten Welle folgt. Eine ungefähre Übereinstimmung reicht.',
     done: 'Das Schiff hat seinen Ton wieder.',
     signals: 'Legende zu den Wellenformen',
     target: 'Referenzton',
-    current: 'Lied des Schiffs',
+    current: 'Klang des Schiffs',
     assist: 'Pip stimmen lassen',
     reset: 'Regler zurücksetzen',
     close: 'Schließen',
@@ -115,10 +115,8 @@ export default {
   },
   mounted() {
     this.$refs.dialog.showModal();
-    if (!this.puzzle.result) this.view.say(this.game.roomSession.dialogue.refs.room.tuningStart, { inline: true });
   },
   beforeUnmount() {
-    if (this.view.bubble?.inline) this.view.closeBubble();
     clearTimeout(this.finishTimer);
     this.$refs.dialog.close();
   },

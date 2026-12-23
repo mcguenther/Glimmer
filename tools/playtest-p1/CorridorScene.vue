@@ -56,8 +56,8 @@ export default {
 .lift-state.is-open::after { background: #93f3c9; box-shadow: 0 0 .7cqw #93f3c9; }
 
 /* Labels of controls would grow with a close-up; the painted door plates belong to the picture. */
-.passage :deep(:is(.lift span, .lift-locked)) { transition: opacity .3s; }
-.close-up :deep(:is(.lift span, .lift-locked)) { opacity: 0; }
+.passage :deep(.lift span) { transition: opacity .3s; }
+.close-up :deep(.lift span) { opacity: 0; }
 
 /* Only the painted outline of a door and its name plate react. */
 .passage :deep(:is(.door, .hatch)) { position: absolute; pointer-events: none; outline: none; }
@@ -68,9 +68,6 @@ export default {
   box-shadow: 0 .25em .5em #0a0f10b8; text-shadow: 0 1px 2px #1b0e06;
 }
 .passage :deep(button .door-sign) { cursor: pointer; }
-/* Until the prism is found the workshop is only part of the picture: its painted light is out. */
-.passage :deep(.hatch.is-off .door-shape) { mix-blend-mode: multiply; filter: blur(.35cqw); }
-.passage :deep(.hatch.is-off .shape) { fill: #5d668f; stroke: #5d668f; }
 .passage :deep(.door.resonating)::after {
   content: '♫'; position: absolute; top: 26%; left: 58%; transform: translate(-50%, -50%); color: #ffe4a3;
   font-size: 4.5cqw; line-height: 1; text-shadow: 0 0 .35em #ffae48, 0 2px 4px #20150a;

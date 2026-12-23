@@ -9,7 +9,7 @@ const languages = ['de', 'en'];
 
 /** The rooms a line belongs to according to its triggers. Help and tool case lines can occur anywhere and have none. */
 function lineRooms(line, fixture) {
-  const { goal, transfer, circuit, rooms } = fixture;
+  const { goal, echo, transfer, circuit, lowerDeck: { lift }, rooms } = fixture;
   const spots = Object.values(rooms).flatMap(room => room.interactions.map(spot => [spot.id, room.id]));
   const byInteraction = Object.fromEntries(spots);
   const byEvent = {
@@ -18,11 +18,16 @@ function lineRooms(line, fixture) {
     'wrong-mount-item': circuit.room, 'inspect-mount-with-lens': circuit.room, 'inspect-empty-mount': circuit.room,
   };
   const byTopic = { sliders: goal.room, wiring: circuit.room };
+  const byReaction = {
+    registerReturn: echo.room, registerFork: echo.room, registerLodestone: echo.room,
+    needFork: goal.room, haveFork: goal.room, wrongSlot: goal.room,
+    grille: lift.place, liftLocked: lift.place, wrongGrille: lift.place, wrongPanel: lift.place,
+  };
   const inVestibule = ({ event, key, item }) => item === cell
     || (event === 'arrival-reaction' && ['registered', 'unpowered'].includes(key));
   // The corridor is the scene of the examples outside a room.
   const roomOf = trigger => trigger.room ?? byInteraction[trigger.interaction] ?? byEvent[trigger.event]
-    ?? byTopic[trigger.topic] ?? (inVestibule(trigger) ? vestibule : null)
+    ?? (trigger.event === 'story-reaction' ? byReaction[trigger.key] : null) ?? byTopic[trigger.topic] ?? (inVestibule(trigger) ? vestibule : null)
     ?? (trigger.event === 'speaker-example' ? corridor : null);
   return [...new Set(line.triggers.map(roomOf).filter(Boolean))];
 }
@@ -53,9 +58,11 @@ export function createReader(fixture, trace) {
     spoken.add(line.id);
     return { ...event, line, text, repeated };
   });
+  // The lens needs a find that the preview does not have yet, so a complete run ends at its empty mount.
+  const last = dialogue.refs.room.emptyMount;
   const first = events.find(event => event.type === 'dialogue');
-  if (events[0]?.action !== 'start' || !first || events.at(-1)?.lineId !== dialogue.refs.room.last) {
-    throw new Error(`${traceSource}: expected a fresh run ending with "${dialogue.refs.room.last}"`);
+  if (events[0]?.action !== 'start' || !first || events.at(-1)?.lineId !== last) {
+    throw new Error(`${traceSource}: expected a fresh run ending with "${last}"`);
   }
   const other = Object.values(lines).filter(line => !spoken.has(line.id));
   const rooms = Object.fromEntries(other.map(line => [line.id, lineRooms(line, fixture)]));

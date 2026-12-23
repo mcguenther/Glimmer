@@ -1,11 +1,11 @@
 import { circuitAction } from '../engine/visitCircuit.js';
 import { installTuning, tune } from '../engine/visitTuning.js';
 import { reactive } from 'vue';
-import { assembleItem, emptyRoomVisit, enterSearch, leaveArea, findRoomItem, giveDialogueItem, handoverAvailable, useRoomItem, visitRoom } from '../engine/roomVisit.js';
+import { assembleItem, emptyRoomVisit, enterSearch, leaveArea, findRoomItem, giveDialogueItem, handoverAvailable, useFixture, useRoomItem, visitRoom } from '../engine/roomVisit.js';
 import { defaultSettings, normalizeSettings } from '../engine/save.js';
 
 /** In-memory room visits with the state interface used by Room and SettingsDialog. */
-export function createRoomSession(rooms, { goal, tuning, circuit, recipe, handovers = {} } = {}) {
+export function createRoomSession(rooms, { goal, tuning, circuit, recipe, fixtures, handovers = {} } = {}) {
   const state = reactive({ entries: [], selected: null, inspected: null, save: emptyRoomVisit(), settings: defaultSettings() });
   const handover = eventId => Object.hasOwn(handovers, eventId) ? handovers[eventId] : null;
   const update = (next) => {
@@ -39,6 +39,9 @@ export function createRoomSession(rooms, { goal, tuning, circuit, recipe, handov
       const next = useRoomItem(state.save, rooms, roomId, interaction?.id, selectedItemId);
       if (next === state.save) return false;
       return update(tuning ? installTuning(next, goal, tuning) : next);
+    },
+    useFixture(fixtureId, selectedItemId) {
+      return Boolean(fixtures) && update(useFixture(state.save, fixtures, fixtureId, selectedItemId));
     },
     wire(action, value) { return update(circuitAction(state.save, circuit, action, value)); },
     tune(action, values) {

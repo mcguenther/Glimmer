@@ -48,5 +48,7 @@ export const speakers = {
  */
 export const anchors = {
   hall: { 'core-door': { box: doors[1].box, aim: .45 } },
+  // Below the hovering figure of Register (figures/stage.js).
+  cabinet: { register: { bbox: [832, 0, 1326, 703], aim: .95 } },
   core: { crystal: { bbox: [1230, 140, 1530, 1100], aim: .3 } },
 };
