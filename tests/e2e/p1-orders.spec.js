@@ -9,9 +9,8 @@ const entry = (page, index) => page.locator('.finds li').nth(index);
 async function reachCoreSearch(page, lang = 'en') {
   await page.goto('/');
   await page.getByRole('combobox').selectOption(lang);
-  await page.locator('summary').click();
-  await page.locator('[data-checkpoint=carrying]').click();
-  await page.locator('dialog[open] .btn-primary').click();
+  await start(page, lang === 'de' ? 'Neu starten' : 'Start fresh');
+  await enter(page, lang === 'de' ? 'Der Kern' : 'The Core', 'core.first-visit');
   await startSearch(page);
 }
 
@@ -105,8 +104,10 @@ for (const lang of ['en', 'de']) {
 test('a search for three shows them side by side', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/');
-  await start(page, 'Start fresh');
-  await enter(page, 'Cabinet of Curiosities');
+  await page.locator('summary').click();
+  await page.locator('[data-checkpoint=short]').click();
+  await page.locator('dialog[open] .btn-primary').click();
+  await enter(page, 'Arboretum');
   await expect(page.locator('.finds button')).toHaveCount(3);
   const tops = await page.locator('.finds button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().top));
   expect(new Set(tops).size).toBe(1);

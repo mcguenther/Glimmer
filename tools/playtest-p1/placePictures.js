@@ -1,24 +1,25 @@
 /**
- * The pictures a place shows as soon as it opens, for loading ahead (`preload.js`). The URLs must match
- * what the place itself asks for: tests/e2e/p1-preload.spec.js checks that entering asks for nothing new.
+ * The pictures a place shows as soon as it opens, for loading ahead (`preload.js`).
+ *
+ * Painted parts are taken from the art folders by name, so a new one is picked up by itself.
+ * tests/engine/preload.test.js fails when a painting belongs to no place, and
+ * tests/e2e/p1-preload.spec.js when entering a place still asks for one of its pictures.
  */
 import { roomForVisit } from '../../src/engine/roomVisit.js';
 import { corridor, vestibule } from './arrival.js';
-import { upperHall } from './preload.js';
-import { partsOf } from './figures/art.js';
+import { liftCloseup, upperHall } from './preload.js';
 import { guests, residents } from './figures/stage.js';
-import vestibulePainting from './corridor.svg';
-import lowerPainting from './corridor/lower.webp';
-import upperPainting from './corridor/upper.webp';
-import liftGateOpen from './corridor/lift-open.webp';
-import deckLampOff from './deck/lamp-off.webp';
-import deckLit from './deck/lit.webp';
-import deckPrismGone from './deck/prism-gone.webp';
-import deckDark from './deck/dark.webp';
+import vestibuleSketch from './corridor.svg';
 
+const art = import.meta.glob(['./arrival/*.webp', './corridor/*.webp', './deck/*.webp', './figures/*.webp'], { eager: true, import: 'default' });
+/** Every painting whose path begins with one of these. */
+const painted = (...starts) => Object.entries(art).filter(([path]) => starts.some((start) => path.startsWith(start))).map(([, url]) => url);
+
+/** A figure's parts are named after it. The ship speaks through the horn. */
+const figureParts = (figure) => painted(`./figures/${figure === 'ship' ? 'horn' : figure}`);
 const figuresIn = (place) => Object.values(residents[place] ?? {});
 /** Speakers without a figure of their own can join anywhere. */
-const guestParts = () => Object.values(guests).flatMap((id) => partsOf[id]);
+const guestParts = () => Object.values(guests).flatMap(figureParts);
 
 function roomPictures(id, { asset, rooms, save, sizes, lights }) {
   const room = roomForVisit(rooms[id], save);
@@ -33,9 +34,10 @@ function roomPictures(id, { asset, rooms, save, sizes, lights }) {
     small,
     // The crystal lights up a copy of the large picture.
     ...(figuresIn(id).includes('crystal') ? [large] : []),
-    ...figuresIn(id).flatMap((figure) => partsOf[figure] ?? []),
-    ...(lights[id] ? [deckLampOff, deckLit, deckPrismGone, deckDark] : []),
-    ...items.map((item) => itemFile(item, 'patch.webp')),
+    ...figuresIn(id).flatMap(figureParts),
+    ...(lights[id] ? painted('./deck/') : []),
+    // Objects this visit must not show are patched over from the start.
+    ...[...items, ...(room.hidden ?? [])].map((item) => itemFile(item, 'patch.webp')),
     ...room.items.map((item) => itemFile(item, 'mask.png')),
     // The list and the tool case show an icon only for what has been found.
     ...items.filter((item) => found.includes(item.id)).map((item) => itemFile(item, 'icon.webp')),
@@ -43,18 +45,22 @@ function roomPictures(id, { asset, rooms, save, sizes, lights }) {
 }
 
 /**
- * @param {string} place a room ID, the vestibule or one of the corridors
- * @param {object} view `asset(path)`, the run's `rooms`, `save` and `lights`, the arrival's `tools`,
- *   `liftOpen`, and `sizes`: how wide the room picture is on screen
+ * @param {string} place a room ID, the vestibule, one of the corridors or the lift close-up
+ * @param {object} view `asset(path)`, the run's `rooms`, `save` and `lights`, `liftReady`, whether the
+ *   `doorExample` is running, and `sizes`: how wide the room picture is on screen
  */
 export function placePictures(place, view) {
-  const { asset, tools, liftOpen } = view;
-  if (place === vestibule) {
-    return [vestibulePainting, ...guestParts(), ...tools.flatMap(({ sprite }) => (sprite ? [asset(`rooms/${sprite}`)] : []))];
-  }
+  if (place === vestibule) return [...painted('./arrival/'), vestibuleSketch, ...guestParts()];
   if (place === corridor) {
-    return [lowerPainting, ...(liftOpen ? [liftGateOpen] : []), ...figuresIn('hall').flatMap((figure) => partsOf[figure] ?? []), ...guestParts()];
+    return [
+      ...painted('./corridor/lower'),
+      ...(view.liftReady ? painted('./corridor/lift-open') : []),
+      ...(view.doorExample ? painted('./corridor/core-door') : []),
+      ...figuresIn('hall').flatMap(figureParts),
+      ...guestParts(),
+    ];
   }
-  if (place === upperHall) return [upperPainting, ...guestParts()];
+  if (place === liftCloseup) return [...painted('./corridor/lift-closeup', './corridor/lift-gate', './corridor/lift-key'), ...guestParts()];
+  if (place === upperHall) return [...painted('./corridor/upper'), ...guestParts()];
   return [...roomPictures(place, view), ...guestParts()];
 }

@@ -7,13 +7,15 @@
       <div class="remark-row"><GuestFigure id="pip" :shown="remarkGuest === 'pip'" :class="remarkState" /></div>
     </div>
   </div>
-  <SceneDialogue v-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :tail="stage.tail" :saved="playtest.conversations[playtest.conversation.id]"
-    @progress="playtest.progress(playtest.conversation.id, $event)" @handover="playtest.completeHandover"
+  <SceneDialogue v-if="beat" :key="beat.id + beat.line" :line-id="beat.lineId" :tail="stage.tail" record @close="playtest.finishBeatLine" />
+  <SceneDialogue v-else-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :tail="stage.tail" :saved="playtest.conversations[playtest.conversation.id]"
+    :record="playtest.conversation.story"
+    @progress="playtest.progress(playtest.conversation.id, $event)" @handover="playtest.completeHandover" @reply="playtest.recordReply"
     @close="playtest.endConversation()" />
   <template v-else-if="talk">
     <!-- How the player addresses the character again: at its place, through the intercom or via Pip's symbol. -->
-    <button v-if="talk.anchor" type="button" class="talk-target talk-place" :style="placeStyle" :aria-label="label" :title="label" @click="playtest.converse()">
-      <MessageCircle aria-hidden="true" /><span>{{ ui.talk }}</span>
+    <button v-if="talk.anchor" type="button" class="talk-target talk-place" :style="placeStyle" :aria-label="label" :title="label" @click="address">
+      <MessageCircle aria-hidden="true" /><span>{{ talk.story ? label : ui.talk }}</span>
     </button>
     <button v-else-if="talk.kind === 'intercom'" type="button" class="talk-target talk-intercom" :aria-label="label" :title="label" @click="playtest.converse()">
       <Radio aria-hidden="true" /><span>{{ ui.intercom }}</span>
@@ -74,7 +76,9 @@ export default {
       return this.flight.sourceSpeakerId ? this.ui.from(this.playtest.speakerName(this.flight.sourceSpeakerId)) : this.playtest.ui.reward;
     },
     reward() { return this.view.inventory.find(({ id }) => id === this.flight?.itemId); },
-    held() { return Boolean(this.shown || this.flight); },
+    /** The story line to speak here. It waits while an item flies into the case. */
+    beat() { return this.view.ready && !this.flight ? this.playtest.beat : null; },
+    held() { return Boolean(this.shown || this.flight || this.beat); },
     /** The conversation belongs to this room. */
     active() {
       const conversation = this.playtest.conversation;
@@ -83,11 +87,12 @@ export default {
     /** The example's character can be addressed here while no conversation is open. */
     talk() {
       const { encounter, example, conversation } = this.playtest;
-      if (!encounter || conversation || this.flight || !this.view.ready || example.scene !== this.view.room.id) return null;
+      if (!encounter) return this.view.ready && !this.view.searching ? this.playtest.talkPartner : null;
+      if (conversation || this.flight || !this.view.ready || example.scene !== this.view.room.id) return null;
       if (example.handoverId && !this.view.store.canOfferHandover(example.handoverId)) return null;
       return example.talk;
     },
-    label() { return this.ui.talkTo(this.playtest.speakerName(this.playtest.example.speaker)); },
+    label() { return this.ui.talkTo(this.playtest.speakerName(this.talk.speaker ?? this.playtest.example.speaker)); },
     placeStyle() {
       const place = this.sceneAnchors[this.talk.anchor];
       const [left, top, width, height] = place.box;
@@ -107,6 +112,7 @@ export default {
     active: { immediate: true, handler: 'update' },
     'view.bubble': 'update',
     held: 'holdScene',
+    beat: { immediate: true, handler(beat) { if (beat) this.view.closeBubble(); } },
     remark: { immediate: true, handler(remark) { this.playtest.remark = remark; } },
     remarkPointer: 'pointRemark',
     stage: 'moveCamera',
@@ -124,6 +130,11 @@ export default {
     this.scene.style.transform = '';
   },
   methods: {
+    address() {
+      if (!this.talk.story) return this.playtest.converse();
+      const line = this.playtest.address();
+      if (line) this.view.say(line);
+    },
     /** The card belongs to the shared room, so the pointer is styled from outside (playtest.css). */
     pointRemark(pointer) {
       const view = this.scene?.parentElement;

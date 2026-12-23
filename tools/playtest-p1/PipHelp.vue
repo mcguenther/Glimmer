@@ -26,7 +26,7 @@ export default {
   data() { return { level: 0, shown: false }; },
   computed: {
     ui() { return this.playtest.ui; },
-    topic() { return this.circuit ? 'wiring' : this.compact ? 'sliders' : this.playtest.objective; },
+    topic() { return this.circuit ? 'wiring' : this.compact ? 'sliders' : this.playtest.helpTopic; },
     tips() {
       const ids = this.game.roomSession.dialogue.refs.guidance[this.topic] ?? [];
       return ids.map(id => this.game.line(id).text);

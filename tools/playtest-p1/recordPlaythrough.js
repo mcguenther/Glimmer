@@ -14,8 +14,9 @@ export function recordSession(store, cue) {
   action('leave', room => ({ action: 'leave', room, to: store.state.save.location }));
   action('search', room => ({ action: 'search', room }));
   action('markFound', (room, _, item) => ({ action: 'find', room, item: item.id }));
-  action('inspect', (room, _, interaction) => ({ action: 'inspect', room, interaction }));
+  action('inspect', (_, room, interaction) => ({ action: 'inspect', room, interaction }));
   action('useInteraction', (room, _, interaction, item) => ({ action: 'use', room, interaction: interaction.id, item }));
+  action('useFixture', (_, interaction, item) => ({ action: 'use', room: store.lift.place, interaction, item }));
   action('combine', (room, first, second) => ({ action: 'combine', room, items: [first, second] }));
   action('tune', (room, mode, values) => ({
     action: 'tune', room, mode, ...(values && { values }), result: store.state.save.puzzle.result,

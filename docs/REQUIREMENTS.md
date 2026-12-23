@@ -27,7 +27,8 @@ Never replace one of these with a different idea; ask first.
   found too. Each name sits in the middle of its slip, well clear of the edges (p1-orders.spec.js).
 - Adventure preview only: the neighbouring places load ahead, what they need when they open (such as the
   background and a figure). Only neighbours, and only once the current room is fully loaded
-  (p1-preload.spec.js).
+  (p1-preload.spec.js). This also holds for places and pictures added later
+  (preload.test.js).
 
 ## Dialogue
 - Everyone who speaks uses the same card, always at the bottom centre of the picture: round symbol, name, words.

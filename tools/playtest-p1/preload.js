@@ -5,15 +5,25 @@
 import { corridor, vestibule } from './arrival.js';
 
 export const upperHall = 'upper-corridor';
+export const liftCloseup = 'lift-closeup';
 
 /**
- * The places the player can reach from `place` with one step. Ways that are still shut are left out.
- * `lower` and `upper` are the rooms behind each corridor's doors, `hatch` the room above the upper one.
+ * The ship's map: the rooms behind the doors of each corridor and the one through the upper hatch.
+ * The corridors draw their doors from it and loading ahead follows it, so a new room goes here.
  */
-export function neighbours(place, { lower, upper, hatch, story = false, liftOpen = false, hatchOpen = false }) {
+export function shipOf({ echo, goal, transfer, circuit }) {
+  return { lower: [echo.room, goal.room], upper: [transfer.source, transfer.room], hatch: circuit.room };
+}
+
+/**
+ * The places the player can reach from `place` with one step, on the map of `shipOf`. The lift leads to
+ * its close-up until it is repaired, and upstairs afterwards.
+ */
+export function neighbours(place, { lower, upper, hatch, story = false, liftReady = false }) {
   if (place === vestibule) return [corridor];
-  if (place === corridor) return [...lower, ...(liftOpen ? [upperHall] : []), ...(story ? [vestibule] : [])];
-  if (place === upperHall) return [...upper, ...(hatchOpen ? [hatch] : []), corridor];
+  if (place === corridor) return [...lower, liftReady ? upperHall : liftCloseup, ...(story ? [vestibule] : [])];
+  if (place === liftCloseup) return [...(liftReady ? [upperHall] : []), corridor];
+  if (place === upperHall) return [...upper, hatch, corridor];
   return [lower.includes(place) ? corridor : upperHall];
 }
 

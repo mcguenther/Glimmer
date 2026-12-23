@@ -1,0 +1,26 @@
+/**
+ * A find flies from the scene to its slot in the list (skipped with reduced motion).
+ * `from` and `target` are screen rectangles. `flyers` collects running animations, so that a scene can cancel them.
+ */
+export function flyToSlot(node, from, target, flyers) {
+  if (!target || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const { left, top, width, height } = from;
+  node.classList.add('glimmer-flyer');
+  Object.assign(node.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+  document.body.appendChild(node);
+  const dx = target.left + target.height * 0.55 - (left + width / 2);
+  const dy = target.top + target.height / 2 - (top + height / 2);
+  const s = Math.min(1, (target.height * 0.8) / Math.max(width, height));
+  const anim = node.animate([
+    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+    { transform: `translate(${dx * 0.35}px, ${dy * 0.2 - 40}px) scale(${Math.max(s, 1.15)})`, opacity: 1, offset: 0.35 },
+    { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.9 },
+  ], { duration: 900, easing: 'cubic-bezier(.5,0,.3,1)' });
+  flyers.add(anim);
+  const remove = () => {
+    flyers.delete(anim);
+    node.remove();
+  };
+  anim.onfinish = remove;
+  anim.oncancel = remove;
+}

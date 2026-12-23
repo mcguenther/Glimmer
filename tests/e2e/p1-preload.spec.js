@@ -60,16 +60,22 @@ test('each neighbour of a place is there when the player enters it', async ({ pa
   await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'To corridor' }).click();
 
-  // The lower corridor: both rooms behind its doors and the corridor the lift leads to.
-  await expect.poll(() => has(asked, 'corridor/upper') && has(asked, 'rooms/core/items/')).toBe(true);
-  expect(has(asked, 'rooms/arboretum/')).toBe(false);
+  // The lower corridor: both rooms behind its doors and the close-up of the broken lift.
+  await expect.poll(() => has(asked, 'corridor/lift-closeup') && has(asked, 'rooms/core/items/')).toBe(true);
+  expect(has(asked, 'corridor/upper')).toBe(false);
   await enterLoaded(page, asked, page.getByRole('button', { name: 'The Core', exact: true }), page.locator('.glimmer-scene'),
     ['rooms/core/', 'figures/']);
   await page.getByRole('button', { name: 'To corridor' }).click();
-  await enterLoaded(page, asked, page.locator('button.lift'), page.locator('.hall.upstairs'), ['corridor/']);
+  await enterLoaded(page, asked, page.locator('button.lift'), page.locator('.closeup'), ['corridor/lift-']);
+});
 
-  // Upstairs: the rooms there, with the light layers of the deck and the figure in the Arboretum.
-  await expect.poll(() => has(asked, 'rooms/observation-deck/') && has(asked, 'rooms/arboretum/')).toBe(true);
+test('the places of the upper deck are there when the player enters them', async ({ page }) => {
+  const asked = watchImages(page);
+  await open(page, 'upper');
+  await expect(page.locator('.hall.upstairs')).toBeVisible();
+  // Every room up there, the one behind the hatch included, and the way back down.
+  const near = ['rooms/arboretum/', 'rooms/observation-deck/', 'rooms/workshop/', 'corridor/lower'];
+  await expect.poll(() => near.filter((part) => !has(asked, part))).toEqual([]);
   await enterLoaded(page, asked, page.getByRole('button', { name: 'Arboretum', exact: true }), page.locator('.glimmer-scene'),
     ['rooms/arboretum/', 'figures/']);
 });
