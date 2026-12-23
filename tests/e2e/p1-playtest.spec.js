@@ -376,8 +376,11 @@ test('fixed controls and preview skips follow the whole mission without bypassin
     const box = await button.boundingBox();
     expect(box.x + box.width).toBeGreaterThan(1000);
     expect(box.y).toBeLessThan(20);
+    const search = await page.locator('.finds').count();
     await button.click();
     await expect(button).toHaveCount(0);
+    // In every room the search is over with its last find.
+    if (search) await expect(page.locator('.finds')).toHaveCount(0);
   };
   const location = page.locator('.location-control');
   await expect(location).toBeDisabled();

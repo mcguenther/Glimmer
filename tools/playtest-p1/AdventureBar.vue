@@ -95,13 +95,12 @@ export default {
     },
     inWorkshop() { return this.view.room.id === this.game.roomSession.circuit.room; },
     circuit() { return this.view.store.state.save.circuit; },
+    /** A search is over with its last find, in every room. */
     showList() {
-      return this.view.searching && !this.view.lockedAreas.length && this.playtest.beat?.id !== this.beats.reply &&
-        (!this.inWorkshop || this.playtest.objective === 'clearBench');
+      return this.view.searching && !this.view.lockedAreas.length && this.foundCount < this.view.listItems.length;
     },
-    unfinished() { return this.showList && this.foundCount < this.view.listItems.length; },
     /** With the can in hand Pip helps with the plant; the rest of the list is optional. */
-    canHint() { return this.unfinished && this.playtest.objective !== 'water'; },
+    canHint() { return this.showList && this.playtest.objective !== 'water'; },
   },
   methods: {
     skipSearch() {

@@ -104,6 +104,16 @@ test('the watering can alone brings the bloom, its light stays, and the prism is
   await enter(page, 'Arboretum', 'arboretum.return-after-loan');
   await expect(page.locator('.guide')).toContainText('1/5');
   await expect(patch(page, 'lantern-bloom')).toHaveClass(/\bon\b/);
+  // The last find ends the search, on return too, and a click is no longer a wrong guess.
+  for (const id of ['trowel', 'lost-sandal', 'fallen-pear', 'goat-bell']) await clickItem(page, id);
+  await finishStory(page, 'arboretum.search-complete');
+  await expect(page.locator('.finds')).toHaveCount(0);
+  await expect(page.locator('.guide')).not.toContainText('5/5');
+  await clickSpot(page, garden.items.find(({ id }) => id === 'birds-nest').bbox);
+  await expect(page.locator('.glimmer-miss')).toHaveCount(0);
+  await leave(page);
+  await enter(page, 'Arboretum');
+  await expect(page.locator('.finds')).toHaveCount(0);
   await leave(page);
   await enter(page, 'Observation Deck');
   await takeItem(page, 'watering-can');

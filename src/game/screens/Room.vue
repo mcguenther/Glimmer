@@ -414,7 +414,8 @@ export default {
       const locked = this.sceneItems().find((it) => !this.isFound(it.id) && !isCollectable(this.room, it.id, this.used) && maskHit(it.mask, fx, fy, 0));
       if (locked) { this.say(lockingInteraction(this.room, locked.id).lineWithout); return; }
 
-      this.miss(fx, fy);
+      // Once everything is found a click is no longer a wrong guess.
+      if (this.listItems.some(({ found }) => !found)) this.miss(fx, fy);
     },
 
     collect(id, rect) {
