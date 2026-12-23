@@ -1,0 +1,272 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Upscaling comparison</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100vh; display: flex; flex-direction: column; background: #111; color: #eee; font: 14px system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #333; }
+  [hidden] { display: none !important; }
+  select, button { font: inherit; color: inherit; background: #222; border: 1px solid #555; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #e8b64c; border-color: #e8b64c; color: #111; }
+  .hint { color: #aaa; }
+  main { flex: 1; min-height: 0; overflow: auto; }
+  img { user-select: none; -webkit-user-drag: none; }
+  .crop, figure { position: relative; overflow: hidden; }
+  .crop img, figure img { position: absolute; max-width: none; }
+  figcaption, .tag { position: absolute; left: 6px; top: 6px; background: #000c; padding: 2px 8px; border-radius: 4px; pointer-events: none; }
+
+  .overview { position: relative; display: block; width: min(100%, 1100px); margin: 12px auto; cursor: crosshair; }
+  .overview img { display: block; width: 100%; }
+  .marker { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: #000a; font-weight: 700; padding: 0; }
+  section { padding: 0 12px 18px; scroll-margin-top: 8px; }
+  h2 { font-size: 15px; margin: 6px 0; display: flex; gap: 12px; align-items: center; }
+  .row { display: grid; gap: 6px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .row .crop { height: 340px; cursor: zoom-in; }
+  .row > div > button { width: 100%; margin-top: 4px; }
+  table { margin: 0 auto 14px; border-collapse: collapse; }
+  th, td { padding: 3px 12px; border-bottom: 1px solid #333; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  footer { position: sticky; bottom: 0; display: flex; gap: 16px; align-items: center; padding: 8px 12px; background: #1b1b1b; border-top: 1px solid #333; }
+
+  .grid { display: grid; gap: 4px; height: 100%; }
+  figure { min-width: 0; min-height: 0; cursor: grab; touch-action: none; }
+  .divider { position: absolute; top: 0; bottom: 0; width: 2px; background: #e8b64c; pointer-events: none; }
+  .tag.right { left: auto; right: 6px; }
+</style>
+<header>
+  <select id="picture" aria-label="Picture"></select>
+  <span>
+    <button data-view="details">Details</button>
+    <button data-view="full">Whole picture</button>
+    <button data-view="slider">Slider</button>
+  </span>
+  <label><input type="checkbox" id="colour" checked> Colours from the original</label>
+  <label><input type="checkbox" id="names"> Show names</label>
+  <label id="reference-label"><input type="checkbox" id="reference"> Published room beside it</label>
+  <label>Zoom <select id="zoom"><option value="1">1 picture px = 1 screen px</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
+  <span id="sides">Left <select id="left"></select> Right <select id="right"></select></span>
+  <span class="hint" id="hint"></span>
+</header>
+<main></main>
+<footer id="tally"><span></span><button id="copy">Copy result</button><button id="clear">Clear picks and own spots</button></footer>
+<script>
+  const data = /*DATA*/null;
+  const $ = (id) => document.getElementById(id);
+  const main = document.querySelector('main');
+  const ids = data.letters;
+  const letter = (id) => 'ABCDEFGH'[ids.indexOf(id)];
+  const store = 'upscale-picks-' + data.run;
+  const picks = JSON.parse(localStorage.getItem(store) || '{}');
+  const own = JSON.parse(localStorage.getItem(store + '-spots') || 'null') || data.pictures.map(() => []);
+  let view = 'details', centre = [0.5, 0.5], solo = -1, split = 0.5, scale = null;
+
+  const picture = () => data.pictures[$('picture').value];
+  const spots = () => [...(data.spots[picture().name] || []), ...own[$('picture').value]];
+  // CSS pixels per picture pixel.
+  const zoom = () => scale ?? $('zoom').value / devicePixelRatio;
+
+  function variant(id) {
+    const variants = picture().variants;
+    return ($('colour').checked && variants.find(v => v.id === id + '-colour')) || variants.find(v => v.id === id);
+  }
+
+  const title = (id) => $('names').checked ? `${letter(id)}: ${variant(id).label}` : letter(id);
+
+  function element(tag, properties = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), properties);
+    node.append(...children);
+    return node;
+  }
+
+  /** A picture inside a box, with the point (x, y) of the picture in the middle of the box. */
+  function place(image, x, y, z, width) {
+    Object.assign(image.style, {
+      width: width * z + 'px', left: `calc(50% - ${x * z}px)`, top: `calc(50% - ${y * z}px)`,
+      imageRendering: z * devicePixelRatio >= 2 ? 'pixelated' : 'auto',
+    });
+  }
+
+  function crop(file, x, y, width, label) {
+    const image = element('img', { src: file, alt: '' });
+    place(image, x, y, zoom(), width);
+    return element('div', { className: 'crop' }, image, element('span', { className: 'tag', textContent: label }));
+  }
+
+  function details() {
+    const { width, height, variants } = picture();
+    const factor = width / picture().source_width;
+    const plain = variants[0];
+    const overview = element('div', { className: 'overview' }, element('img', { src: plain.file, alt: 'Overview' }));
+    overview.onclick = (event) => {
+      const box = overview.getBoundingClientRect();
+      own[$('picture').value].push({
+        name: `Your spot ${own[$('picture').value].length + 1}`,
+        at: [(event.clientX - box.left) / box.width * picture().source_width, (event.clientY - box.top) / box.width * picture().source_width],
+      });
+      localStorage.setItem(store + '-spots', JSON.stringify(own));
+      render();
+      main.querySelector('section:last-of-type').scrollIntoView({ behavior: 'smooth' });
+    };
+    const sections = spots().map((spot, index) => {
+      const [x, y] = spot.at.map(v => v * factor);
+      const marker = element('button', { className: 'marker', textContent: index + 1, title: spot.name });
+      Object.assign(marker.style, { left: x / width * 100 + '%', top: y / height * 100 + '%' });
+      marker.onclick = (event) => { event.stopPropagation(); main.querySelectorAll('section')[index].scrollIntoView({ behavior: 'smooth' }); };
+      overview.append(marker);
+
+      const key = `${picture().name}|${spot.name}`;
+      const columns = ids.map(id => {
+        const box = crop(variant(id).file, x, y, width, title(id));
+        box.onclick = () => { centre = [x / width, y / height]; $('left').value = id; open('slider'); };
+        const pick = element('button', { textContent: 'Best here' });
+        pick.setAttribute('aria-pressed', picks[key] === id);
+        pick.onclick = () => {
+          picks[key] === id ? delete picks[key] : picks[key] = id;
+          localStorage.setItem(store, JSON.stringify(picks));
+          pick.closest('.row').querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-pressed', picks[key] === ids[i]));
+          tally();
+        };
+        return element('div', {}, box, pick);
+      });
+      if ($('reference').checked && spot.reference) {
+        columns.push(element('div', {}, crop(data.reference.file, ...spot.reference, data.reference.width, 'published room')));
+      }
+      return element('section', {}, element('h2', { textContent: `${index + 1}. ${spot.name}` }), element('div', { className: 'row' }, ...columns));
+    });
+    main.replaceChildren(overview, ...($('names').checked ? [numbers()] : []), ...sections);
+  }
+
+  /** What was measured, shown only together with the names. */
+  function numbers() {
+    const head = ['Method', 'Colour difference (mean / 99 %)', 'Content difference', 'Difference to plain', 'WebP', 'Time'];
+    const rows = ids.map(id => {
+      const v = variant(id);
+      return [title(id), `${v.colour_mean} / ${v.colour_p99}`, v.content_mean, v.versus_plain_mean, `${v.webp_kb} kB`, v.seconds ? `${v.seconds} s` : '–'];
+    });
+    return element('table', {}, ...[head, ...rows].map((cells, row) =>
+      element('tr', {}, ...cells.map(text => element(row ? 'td' : 'th', { textContent: text })))));
+  }
+
+  /** Full picture: one box per method, all showing the same place. */
+  function full() {
+    const { width, height } = picture();
+    const list = (solo < 0 ? ids : [ids[solo]]).map(id => ({ file: variant(id).file, width, height, label: title(id) }));
+    if ($('reference').checked) list.push({ ...data.reference, label: 'published room' });
+    const grid = element('div', { className: 'grid' }, ...list.map(item => {
+      const image = element('img', { src: item.file, alt: '' });
+      image.size = [item.width, item.height];
+      return element('figure', {}, image, element('figcaption', { textContent: item.label }));
+    }));
+    const columns = Math.ceil(Math.sqrt(list.length));
+    grid.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${Math.ceil(list.length / columns)}, 1fr)`;
+    main.replaceChildren(grid);
+  }
+
+  /** Two methods on top of each other; the line between them follows the pointer. */
+  function slider() {
+    const { width, height } = picture();
+    const layers = [$('left').value, $('right').value].map(id => {
+      const image = element('img', { src: variant(id).file, alt: '' });
+      image.size = [width, height];
+      return image;
+    });
+    main.replaceChildren(element('div', { className: 'grid' }, element('figure', {}, ...layers,
+      element('div', { className: 'divider' }),
+      element('span', { className: 'tag', textContent: title($('left').value) }),
+      element('span', { className: 'tag right', textContent: title($('right').value) }))));
+  }
+
+  /** Moves the pictures of the full and slider views to the current centre and zoom. */
+  function move() {
+    if (view === 'details') return;
+    for (const figure of main.querySelectorAll('figure')) {
+      const images = figure.querySelectorAll('img');
+      for (const image of images) {
+        const [width, height] = image.size;
+        place(image, centre[0] * width, centre[1] * height, zoom(), width);
+      }
+      if (view === 'slider') {
+        // The upper picture is cut off left of the line; the cut is measured from its own left edge.
+        const edge = figure.clientWidth / 2 - centre[0] * picture().width * zoom();
+        images[1].style.clipPath = `inset(0 0 0 ${Math.max(0, split * figure.clientWidth - edge)}px)`;
+        figure.querySelector('.divider').style.left = split * 100 + '%';
+      }
+    }
+  }
+
+  function tally() {
+    const counts = ids.map(id => [id, Object.values(picks).filter(v => v === id).length]);
+    $('tally').firstChild.textContent = 'Your picks: ' + counts.map(([id, n]) => `${title(id)} ${n}×`).join(' · ');
+  }
+
+  function result() {
+    const counts = ids.map(id => `${letter(id)} = ${variant(id).label}: ${Object.values(picks).filter(v => v === id).length}`);
+    const rows = Object.entries(picks).map(([key, id]) => `${key.replace('|', ', ')}: ${variant(id).label}`);
+    return [...counts, '', ...rows].join('\n');
+  }
+
+  function render() {
+    for (const button of document.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed', button.dataset.view === view);
+    $('sides').hidden = view !== 'slider';
+    $('tally').hidden = view !== 'details';
+    for (const id of ['left', 'right']) for (const option of $(id).options) option.textContent = title(option.value);
+    $('hint').textContent = {
+      details: 'Click a crop: slider at that spot · click the overview: add your own spot',
+      full: 'Drag: move · wheel: zoom · keys 1–4: one method · 0: all',
+      slider: 'Move the pointer: line · drag: move · wheel: zoom',
+    }[view];
+    ({ details, full, slider })[view]();
+    tally();
+    move();
+  }
+
+  function open(next) {
+    view = next;
+    scale = null;
+    render();
+  }
+
+  $('picture').append(...data.pictures.map((p, index) => new Option(p.name, index)));
+  for (const id of ['left', 'right']) $(id).append(...ids.map(method => new Option(letter(method), method)));
+  $('left').value = ids[0];
+  $('right').value = ids[1] ?? ids[0];
+  $('reference-label').hidden = !data.reference;
+  for (const id of ['picture', 'colour', 'names', 'reference', 'left', 'right']) $(id).onchange = render;
+  $('zoom').onchange = () => { scale = null; render(); };
+  for (const button of document.querySelectorAll('[data-view]')) button.onclick = () => open(button.dataset.view);
+  $('copy').onclick = () => navigator.clipboard.writeText(result()).then(() => { $('copy').textContent = 'Copied'; }, () => prompt('Copy:', result()));
+  $('clear').onclick = () => { Object.keys(picks).forEach(key => delete picks[key]); localStorage.removeItem(store); localStorage.removeItem(store + '-spots'); own.forEach(list => list.length = 0); render(); };
+
+  main.addEventListener('wheel', (event) => {
+    if (view === 'details') return;
+    event.preventDefault();
+    scale = Math.min(8, Math.max(0.1, zoom() * (event.deltaY < 0 ? 1.25 : 0.8)));
+    move();
+  }, { passive: false });
+  let held = null;
+  main.onpointerdown = (event) => {
+    if (view === 'details') return;
+    held = [event.clientX, event.clientY];
+    main.setPointerCapture(event.pointerId);
+  };
+  main.onpointermove = (event) => {
+    if (view === 'details') return;
+    if (held) {
+      centre = [centre[0] - (event.clientX - held[0]) / (picture().width * zoom()), centre[1] - (event.clientY - held[1]) / (picture().height * zoom())];
+      held = [event.clientX, event.clientY];
+    }
+    if (view === 'slider') {
+      const box = main.querySelector('figure').getBoundingClientRect();
+      split = (event.clientX - box.left) / box.width;
+    }
+    move();
+  };
+  main.onpointerup = main.onpointercancel = () => { held = null; };
+  onkeydown = (event) => {
+    const number = Number(event.key);
+    if (view === 'full' && event.key >= '0' && number <= ids.length) { solo = number - 1; render(); }
+  };
+  onresize = move;
+  render();
+</script>
