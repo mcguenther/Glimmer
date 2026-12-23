@@ -66,9 +66,9 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     }));
     // Painted objects of a later chapter: patched over, never listed or collectable.
     const hidden = select(room.items, selection.hidden ?? [], path).map(({ id, patch }) => ({ id, patch }));
-    const exitBox = selection.exit ? select(room.interactions, [selection.exit], path)[0].bbox : null;
+    const exit = selection.exit ? select(room.interactions, [selection.exit], path)[0] : null;
     const activeSpots = select(room.interactions ?? [], selection.interactions, path);
-    rooms[roomId] = { id: room.id, scene: room.scene, exitBox, rewardOnComplete: Boolean(selection.rewardOnComplete), searchOnRequest: Boolean(selection.searchOnRequest), hidden, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
+    rooms[roomId] = { id: room.id, scene: room.scene, exitBox: exit?.bbox ?? null, exitShape: exit?.shape, rewardOnComplete: Boolean(selection.rewardOnComplete), searchOnRequest: Boolean(selection.searchOnRequest), hidden, items: activeItems, interactions: activeSpots, searchFirst: Boolean(selection.searchFirst) };
     if (room.id !== roomId) throw new Error(`${path}: expected room ${roomId}`);
 
     include(`${roomFolder}/scene.webp`);
@@ -135,7 +135,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   if (!workshop?.searchFirst
     || !Number.isInteger(circuit.grid.seed)) throw new Error('fixture.json: invalid circuit');
   workshop.requires = rooms[deck].requires;
-  workshop.interactions.push({ id: circuit.interaction, bbox: circuit.bbox, needs: circuit.needs, circuit: true });
+  workshop.interactions.push({ id: circuit.interaction, bbox: circuit.bbox, shape: circuit.shape, needs: circuit.needs, circuit: true });
 
   const goal = definition.goal;
   const goalSpot = rooms[goal.room]?.interactions.find((spot) => spot.id === goal.interaction);

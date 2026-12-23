@@ -39,8 +39,9 @@ Never replace one of these with a different idea; ask first.
   (p1-case.spec.js).
 - Adventure preview only: whoever speaks is visible, so the card has no round symbol. A figure of the room stays in its
   place and the camera comes close while it speaks. Everyone else (Pip, the ship) joins at the left of the card, and the
-  camera widens for them. In the Core the crystal speaks for the ship. The small voice tints the picture. Remarks in a
-  room show the same figures, but the camera stays still. No guest touches the card (scene-figures.spec.js, scene-dialogue-look.spec.js).
+  camera widens for them. In the Core the crystal speaks for the ship and rests while others speak.
+  The small voice tints the picture. Remarks in a room show the same figures, but the camera stays still.
+  No guest touches the card (scene-figures.spec.js, scene-dialogue-look.spec.js).
 - Adventure preview only: trying things out is rewarded. Two items which do nothing together get a remark by Pip, and a figure
   that is shown an item answers in its own words, with one plain line for anything it has no answer to. Nothing is used up
   ([lines](ITEM-REACTIONS.md), p1-item-reactions.spec.js).

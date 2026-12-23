@@ -38,7 +38,8 @@ const edges = ['M654 140L690 70L723 140', 'M654 487L690 547L723 486', 'M722 160L
 const stars = [[690, 72, 15], [664, 297, 12], [723, 140, 10], [628, 86, 10], [750, 445, 11], [690, 545, 14], [643, 310, 9], [756, 200, 9], [693, 430, 12]];
 
 /**
- * The ship's heart while someone speaks in the Core: light rises in it and its facets sparkle one after the other.
+ * The ship's heart while the ship speaks in the Core: light rises in it and its facets sparkle one after the other.
+ * It goes out while someone else has the word (`listening`).
  * For the small voice (`whisper`) it turns violet. Without motion it is lit evenly.
  */
 export default {
@@ -54,6 +55,7 @@ export default {
 
 <style scoped>
 .crystal-light { --light: #ffd48a; --deep: #a63f5c; display: block; overflow: visible; pointer-events: none; }
+.crystal-light.listening { opacity: 0; }
 .crystal-light.whisper { --light: #b9a0ff; --deep: #3a2aa0; }
 .lit { stop-color: var(--light); }
 .glass { isolation: isolate; }
@@ -72,7 +74,7 @@ export default {
 .stars path { transform-box: fill-box; transform-origin: center; transform: scale(0); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .crystal-light { animation: wake .7s ease-out; }
+  .crystal-light { animation: wake .7s ease-out; transition: opacity .7s; }
   .lit, .rest, .facet { transition: stop-color .8s, fill .8s, opacity .8s; }
   .light { transition: opacity .7s; }
   .rise, .glints { display: inline; }
