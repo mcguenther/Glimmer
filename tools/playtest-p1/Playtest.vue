@@ -206,7 +206,7 @@ import AdventureBar from './AdventureBar.vue';
 import { devices } from './devices/devices.js';
 import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
-import { resolveDialogue } from '../../src/engine/dialogue.js';
+import { openChoices, resolveDialogue, startDialogue } from '../../src/engine/dialogue.js';
 import { openOrders } from '../../src/engine/progress.js';
 import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
 import { createPreloader, liftCloseup, neighbours, shipOf, upperHall } from './preload.js';
@@ -286,7 +286,7 @@ export default {
       hintedTool: null, closeup: false, remarks: [],
       // Pairs which got their own remark, and how often another failed attempt got a varied one.
       mismatches: { tried: [], repeats: 0 },
-      // Who has the word in the conversation on screen: `{ speaker, talking }`. The figures and the camera follow it.
+      // Who has the word in the conversation on screen: `{ speaker, talking, lineId }`. The figures and the camera follow it.
       voice: null,
       // The same for a remark in a room, which the figures follow but not the camera.
       remark: null,
@@ -384,13 +384,13 @@ export default {
     keyTrapped() { return this.facts.keyTrapped; },
     /** An interrupted line about the lift continues in its close-up. */
     liftClose() { return !this.location && !this.upper && (this.closeup || Boolean(this.hallBeat && this.hallBeat.id.startsWith('lift.'))); },
-    /** Who can be addressed in the current room, next to the timed story lines. `searching`: during a search, too. */
+    /** Who can be addressed in the current room, next to the timed story lines. Nobody is while the picture is being searched (RoomDialogue.vue). */
     talkPartner() {
       if (this.encounter || this.conversing) return null;
-      if (this.location === fixture.garden.room && !this.facts.watered) return { story: true, searching: true, anchor: 'ranke', speaker: 'ranke' };
+      if (this.location === fixture.garden.room && !this.facts.watered) return { story: true, anchor: 'ranke', speaker: 'ranke' };
       if (this.location === fixture.circuit.room) {
-        if (!this.senderDone || this.facts.sent) return { story: true, searching: true, anchor: 'flick', speaker: 'flick' };
-        return this.facts.wound ? null : { story: true, searching: true, anchor: 'sender', speaker: 'ship' };
+        if (!this.senderDone || this.facts.sent) return { story: true, anchor: 'flick', speaker: 'flick' };
+        return this.facts.wound ? null : { story: true, anchor: 'sender', speaker: 'ship' };
       }
       if (this.location === fixture.echo.room) return { story: true, anchor: 'register', speaker: 'register' };
       if (this.location === fixture.goal.room && !this.soundDone) return { story: true, anchor: 'crystal', speaker: 'ship' };
@@ -596,6 +596,8 @@ export default {
       }
       const { id, dialogue } = talk;
       this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
+      // Once Ranke has answered everything, it repeats what the bloom needs.
+      if (partner.speaker === 'ranke' && !openChoices(dialogue, startDialogue(dialogue, this.conversations[id])).length) return reactions.dryPlant;
       const { questions } = dialogue.nodes;
       const choices = questions.choices.map(choice => ({ ...choice, hidden: !talk.open(choice) }));
       this.conversation = {
@@ -611,7 +613,6 @@ export default {
       const { circuit, recipe, transfer } = fixture;
       if (this.facts.sent) return reactions.flickDone;
       if (this.facts.used(circuit.room).includes(circuit.interaction)) return reactions.flickPanel;
-      if (!this.facts.searchDone(circuit.room)) return reactions.flickBench;
       if (this.facts.carries(recipe.output)) return fixture.dialogue.refs.shown.flick[recipe.output][0];
       return this.facts.carries(transfer.target) ? reactions.flickMountPrism : reactions.flickMount;
     },
