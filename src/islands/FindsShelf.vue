@@ -14,6 +14,7 @@
 
 <script>
 import { loadSave } from '../engine/save.js';
+import { withBase } from '../i18n/base.js';
 
 /** Shown on the shelf: the latest finds only; the text counts all of them. */
 const RECENT = 8;
@@ -33,7 +34,7 @@ export default {
       try { save = loadSave(window.localStorage, m.id); } catch { continue; }
       // Rooms in mission order, items in the order they were found: the end of the list is the latest.
       for (const room of m.rooms) {
-        for (const id of save.found[room] ?? []) finds.push({ key: `${m.id}/${room}/${id}`, icon: `/missions/${m.id}/rooms/${room}/items/${id}/icon.webp` });
+        for (const id of save.found[room] ?? []) finds.push({ key: `${m.id}/${room}/${id}`, icon: withBase(`/missions/${m.id}/rooms/${room}/items/${id}/icon.webp`) });
       }
     }
     return { finds };

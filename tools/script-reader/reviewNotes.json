@@ -1,15 +1,16 @@
 {
   "scopes": [
     {
-      "id": "28",
-      "issue": 28,
-      "title": "Kabinett, Aufzug, Kern und oberer Korridor",
-      "scenes": ["stillgrund.cabinet", "stillgrund.lift", "stillgrund.core", "stillgrund.upper-corridor"],
+      "id": "77",
+      "issue": 77,
+      "title": "Das neue Ende von Akt I",
+      "scenes": ["stillgrund.core", "stillgrund.observation-deck", "stillgrund.workshop", "stillgrund.act1.ending"],
       "summary": [
-        "Kabinett: Registers Katalogsuche führt zu Leihgaben. Stimmgabel und Magnetstein werden in diesem Abschnitt gebraucht.",
-        "Aufzug: Der Magnetstein holt den Wartungsschlüssel hinter dem Gitter hervor. Der Schlüssel im Bedienfeld gibt den Aufzug in den oberen Korridor frei.",
-        "Kern: Konsole freiräumen, Stimmgabel einsetzen und den Klang einstellen, auch mit Hilfestellung.",
-        "Aufzug und Klang hängen nicht voneinander ab. Kabinett zuerst oder Kern zuerst, beides ist möglich."
+        "Kern: Nach dem Einstellen klingt das Lied sauber, wackelt aber noch ein bisschen.",
+        "Aussichtsdeck: Das Schiff möchte die hinteren Blenden geschlossen lassen. Pip setzt die Ziege auf seine Liste.",
+        "Werkstatt: Das Schiff gesteht sein Lampenfieber. Vor dem Senden gehen die Blenden auf.",
+        "Abschluss: Stillgrund antwortet nur mit Musik. Vier Zeilen stammen unverändert aus der veröffentlichten Mission und sind schon vertont.",
+        "Nichts deutet auf Akt II und III hin."
       ]
     }
   ],
