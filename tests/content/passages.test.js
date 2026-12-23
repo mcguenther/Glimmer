@@ -40,6 +40,8 @@ describe('entries from script passages', () => {
       ...['lantern-bloom', 'focusing-prism', 'resonance-lens'].flatMap(item => shown.ship[item]),
       fixture.arrival.reactions.unpowered, refs.hint.spot,
     ].sort());
+    // Register offers a list twice. Each entry leads to its own reply.
+    expect(planOf(line('cabinet.choice.help-collect')).steps.at(-1)).toEqual({ do: 'choose', lineId: line('cabinet.choice.help-collect') });
     expect(planOf(story.registerReturn).steps).toEqual([{ do: 'talk', speaker: 'register' }]);
   });
 

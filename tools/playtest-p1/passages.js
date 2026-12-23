@@ -110,8 +110,8 @@ function runStates(fixture, events) {
 /** Panel and grille are only within reach in front of the lift. */
 const atLift = (fixture, interaction) => fixture.lowerDeck.lift.fixtures.some(({ id }) => id === interaction) ? [{ do: 'open-lift' }] : [];
 
-/** Steps for a cue which has to happen before the player's eyes. */
-function stepsFor(fixture, cue) {
+/** Steps for a cue which has to happen before the player's eyes, right before the line is heard. */
+function stepsFor(fixture, cue, lineId) {
   const { item, interaction } = cue;
   switch (cue.action) {
     case 'take': return [{ do: 'open-case' }, { do: 'take', item }];
@@ -120,7 +120,7 @@ function stepsFor(fixture, cue) {
     case 'choose-reply': {
       const { questions, conversations } = fixture.dialogue;
       for (const { scene, speaker, nodes } of [...Object.values(conversations), { ...questions, scene: corridor, speaker: 'ship' }]) {
-        const choice = scene === cue.room && nodes.questions.choices.find(({ id }) => id === cue.choice);
+        const choice = scene === cue.room && nodes.questions.choices.find(({ id, labelId }) => id === cue.choice && labelId === lineId);
         if (choice) return [{ do: 'talk', speaker }, { do: 'choose', lineId: choice.labelId }];
       }
       return null;
@@ -146,7 +146,7 @@ function planRun(fixture, events, states) {
     // The state after the trigger exists only if the game accepted it.
     // What a find or a story beat says follows from the new state. Only the cleared bench speaks at the find itself.
     const live = trigger.action !== 'find' || lineId === fixture.dialogue.refs.entry.socket;
-    const steps = trigger.type === 'cue' && live && states[index] ? stepsFor(fixture, trigger) : null;
+    const steps = trigger.type === 'cue' && live && states[index] ? stepsFor(fixture, trigger, lineId) : null;
     if (until > previous) plans.push({ lineId, parameters, until, steps: [] });
     // Without an action in between, the line follows the one before it.
     else if (trigger.type === 'dialogue' && states[index] && last.steps) plans.push({ ...last, lineId, parameters, follows: true });
