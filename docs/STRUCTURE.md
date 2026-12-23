@@ -59,7 +59,7 @@ The adventure preview shows figures instead of the symbol. `tools/playtest-p1/fi
 which scene, who joins as a guest, and where the camera goes; originals are in `assets-src/stillgrund/figures/`.
 
 `assets-src/missions/<mission-id>/` holds `plan.json` (ids, picture descriptions and briefs, no names),
-`music.json`, `voices.json`, `voices.lock.json`, per-room state in `rooms/` and `raw/` (git-ignored).
+`music.json`, `voices.json`, `voices.lock.json`, `cutouts.json` (corrections for `tools/images/cutout.py`), per-room state in `rooms/` and `raw/` (git-ignored).
 
 ## Naming
 
