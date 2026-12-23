@@ -23,11 +23,11 @@
     },
     "stillgrund.opening.pip-search": {
       "speaker": "pip",
-      "text": "Könntest du mir kurz beim Aufräumen helfen?"
+      "text": "Könntest du mir kurz beim Aufräumen helfen? Meine Sachen gehören alle in den grünen Werkzeugkasten."
     },
     "stillgrund.opening.pip-cell-found": {
       "speaker": "pip",
-      "text": "Ah, da ist ja die Batteriezelle! Unter dem ganzen Werkzeug. Dabei hatte ich sie extra an einen Ort gelegt, an dem ich sie nicht verlieren kann."
+      "text": "Das war alles! Dann mache ich mal den Kasten auf. Ah, da ist ja die Batteriezelle! Im Werkzeugkasten habe ich natürlich nicht nachgesehen. Da ist ja sonst nie Werkzeug drin."
     },
     "stillgrund.opening.pip-cell-ask": {
       "speaker": "pip",
@@ -758,7 +758,7 @@
             }
           ],
           "completionReward": "scanner-cell",
-          "note": "The cell is beneath the clutter, not a required target. Tools are sorted, not retained."
+          "note": "The cell lies in Pip's closed toolbox, not a required target. Tools are sorted, not retained."
         }
       ]
     },

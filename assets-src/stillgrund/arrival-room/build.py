@@ -3,10 +3,11 @@
 Usage: python assets-src/stillgrund/arrival-room/build.py <work-folder>
 
 Reads draft-3.png, the edit-*.png and outlines.json beside this script. Writes
-  ../arrival-room.png            the original: draft 3 with the repaired mallet
+  ../arrival-room.png            the original: draft 3 with the new screwdriver and the closed toolbox
   tools/playtest-p1/arrival/     the WebP files of the preview
   <work-folder>/                 pictures to look at (all states, three random subsets, before and after of every object,
-                                 outlines) and all-cleared.png, the base for edits of the emptied room
+                                 outlines) and all-cleared.png, the base for edits of the emptied
+                                 room (-box-open: with the toolbox open)
 and prints position, seam and coverage of every patch. Needs Pillow and numpy. See ../arrival-room.md.
 """
 import json
@@ -14,6 +15,7 @@ import os
 import random
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -40,17 +42,20 @@ def source(name, size=None):
     return image if size in (None, image.size) else image.resize(size, Image.LANCZOS)
 
 
-def repair(region, driver):
-    """Draft 3 has two offset mallet heads under the screwdriver: put the one-piece mallet of edit 5 there."""
+def bare(region):
+    """Draft 3 without its screwdriver, which seemed to float. Edit 5 has the one-piece mallet that was behind it."""
     draft = source('draft-3')
-    inside, tool = mask(draft.size, region, 3), mask(draft.size, driver, .7)
-    base = np.asarray(Image.composite(source('edit-5-cleared', draft.size), draft, inside), float)
-    # the screwdriver's shadow: its own shape, a little lower and further left, on mallet and table but not on the wall
-    shade = np.asarray(Image.fromarray(np.roll(np.asarray(tool), (7, -4), (0, 1))).filter(ImageFilter.GaussianBlur(4)), float) / 255
-    shade = shade * np.clip((np.arange(draft.width) - 850) / 12, 0, 1) * np.asarray(inside, float) / 255
-    base *= 1 - .55 * shade[..., None]
-    m = np.asarray(tool, float)[..., None] / 255
-    return Image.fromarray(np.clip(base * (1 - m) + np.asarray(draft, float) * m + .5, 0, 255).astype('uint8'))
+    return Image.composite(source('edit-5-cleared', draft.size), draft, mask(draft.size, region, 3))
+
+
+def back(before, after):
+    """The patch that turns `after` into `before` again: every changed pixel, with a soft edge outside of them."""
+    changed = Image.fromarray(((np.asarray(before) != np.asarray(after)).any(2) * 255).astype('uint8'))
+    cover = changed.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.2))
+    box = cover.point(lambda value: 255 if value else 0).getbbox()
+    patch = before.convert('RGBA')
+    patch.putalpha(cover)
+    return patch.crop(box), box[0], box[1]
 
 
 def cut(jobs, work):
@@ -101,23 +106,35 @@ def main(work):
     data = json.load(open(os.path.join(HERE, 'outlines.json')))
     objects, cuts, states = data['objects'], data['cuts'], data['states']
 
-    original = repair(data['repair'], objects['screwdriver'])
+    # draft 3 with two changes: another screwdriver, flat on the table, and the toolbox closed
+    empty_place = bare(data['mallet'])
+    empty_place.save(path('no-screwdriver'))
+    painted = cut({'screwdriver': (path('no-screwdriver'), 'edit-9-screwdriver', data['painted-in']['screwdriver']),
+                   'toolbox-closed': (path('no-screwdriver'), 'edit-10-toolbox-closed', data['painted-in']['toolbox-closed'])}, work)
+    box_open = lay(empty_place, [painted['screwdriver']])
+    original = lay(box_open, [painted['toolbox-closed']])
     original.save(ORIGINAL)
     size = original.size
 
     gone = cut({n + '-gone': (ORIGINAL, 'edit-5-cleared', o) for n, o in cuts.items()}, work)
+    gone['screwdriver-gone'] = back(lay(empty_place, [painted['toolbox-closed']]), original)
+    toolbox = back(box_open, original)
     cleared = lay(original, gone.values())
     cleared.save(path('all-cleared'))
-    state = cut({'cell': (path('all-cleared'), 'edit-6-cell', states['cell']),
+    lay(cleared, [toolbox]).save(path('all-cleared-box-open'))
+    state = cut({'cell': (path('all-cleared-box-open'), 'edit-6-cell', states['cell']),
                  'hatch-open': (ORIGINAL, 'edit-7-hatch-open', states['hatch-open'])}, work)
 
     # patches must hide their object, share no pixel and change nothing outside themselves
-    everything = dict(gone, **state)
+    everything = dict(gone, **{'toolbox-open': toolbox}, **state)
+    for name in ('screwdriver-gone', 'toolbox-open'):
+        patch, x, y = everything[name]
+        print(f'{name:18s} {x},{y} - {x + patch.width},{y + patch.height}')
     cover = {n: alpha(size, p) for n, p in everything.items()}
     for name, outline in objects.items():
         inside = cover[name + '-gone'][np.asarray(mask(size, outline, 0)) > 127]
         print(f'{name:18s} hidden: {100 * (inside > 240).mean():.1f}% opaque, weakest {inside.min()} of 255')
-    shared = int((sum((c > 0).astype(int) for c in cover.values()) > 1).sum())
+    shared = int((sum((c > 0).astype(int) for n, c in cover.items() if n != 'cell') > 1).sum())
     same = (np.asarray(cleared) == np.asarray(original)).all(2)
     outside = int((~same & ~np.any([cover[n] > 0 for n in gone], 0)).sum())
     print(f'pixels shared by two patches: {shared}, changed outside the patches: {outside}')
@@ -135,11 +152,12 @@ def main(work):
     icon = icon.crop(icon.getchannel('A').getbbox())
 
     files = {n: p[0] for n, p in everything.items()}
-    for name, image in dict(files, **{'room': original, 'flashlight-whole': whole, 'cell-icon': icon}).items():
-        image.save(os.path.join(OUT, name + '.webp'), quality=92, method=6)
+    files.update({'room': original, 'flashlight-whole': whole, 'cell-icon': icon})
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(lambda name: files[name].save(os.path.join(OUT, name + '.webp'), quality=92, method=6), files))
 
     lay(original, everything.values()).save(path('all-cleared-cell-hatch-open'))
-    lay(cleared, [state['cell']]).save(path('cell'))
+    lay(cleared, [toolbox, state['cell']]).save(path('cell'))
     lay(original, [state['hatch-open']]).save(path('hatch-open'))
     before_after(original, cleared, list(gone.values())).save(path('before-after'))
     random.seed(20261223)
