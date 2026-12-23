@@ -1,0 +1,20 @@
+{
+  "lower-corridor": [
+    { "name": "Boots and laces", "at": [650, 735], "reference": [260, 780] },
+    { "name": "Basket weave", "at": [695, 580], "reference": [1160, 1120] },
+    { "name": "Brass horn", "at": [945, 325], "reference": [2390, 720] },
+    { "name": "Striped cloth", "at": [1090, 140], "reference": [120, 220] },
+    { "name": "Tool cart", "at": [1500, 510], "reference": [1950, 900] },
+    { "name": "Rug and patches", "at": [950, 760], "reference": [1940, 1380] },
+    { "name": "Lamp glow", "at": [630, 90], "reference": [1430, 200] }
+  ],
+  "lit": [
+    { "name": "Nebula (soft area)", "at": [400, 250], "reference": [2660, 250] },
+    { "name": "Planet rings", "at": [700, 340], "reference": [2390, 480] },
+    { "name": "Paper and writing", "at": [240, 705], "reference": [420, 1180] },
+    { "name": "Knitted blanket", "at": [1015, 580], "reference": [120, 220] },
+    { "name": "Book and glasses", "at": [1430, 835], "reference": [260, 780] },
+    { "name": "Table lamp", "at": [620, 530], "reference": [1430, 200] },
+    { "name": "Ceiling (flat area)", "at": [1330, 130], "reference": [2660, 250] }
+  ]
+}

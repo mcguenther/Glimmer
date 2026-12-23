@@ -12,6 +12,8 @@ Requirements: Python 3, `requests`, `Pillow`, `numpy`, `scipy`, `ffmpeg`.
 | `images/or_image.py` | Generate or edit an image (OpenRouter, `google/gemini-nano-banana-2.1`, 2K via `--size 2K`) |
 | `images/place_items.py` | Old single-item experiment. Do not use for new rooms: its vision QA is no longer allowed |
 | `images/codex_image.sh`, `images/codex_patch.py` | Paint a background and its states with Codex on the ChatGPT plan; recipe in [images/codex.md](images/codex.md) |
+| `images/upscale.py`, `images/upscale.html` | Enlarge Codex pictures and their patches with a local model, or compare models; needs `uv` and an Nvidia card or Apple Silicon, no cost; recipe in [images/codex.md](images/codex.md#size-measure-then-enlarge) |
+| `check/picture_sizes.mjs` | Play the walkthrough and list every picture that is shown larger than its pixels allow: `node tools/check/picture_sizes.mjs` |
 | `images/measure.py` | Read pixel coordinates off a grid, or list where an edit changed a picture and whether it slipped |
 | `images/diff_mask.py` | Changed region between two images: heatmap, mask, sprite |
 | `text/lines.js` | Print all mission lines of one character: `npm run lines -- --speaker pip [--room cabinet] [--lang de]` |

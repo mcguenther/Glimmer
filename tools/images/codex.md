@@ -35,7 +35,7 @@ one edit moved the weekly window by about one percentage point.
 6. Show the drafts beside existing rooms. The owner judges the style, not the agent.
 
 The result is about 1672×941. The tool has no size setting, and the existing rooms are 2752×1536.
-Whether to enlarge it with a local model is open: [#86](https://github.com/mcguenther/Glimmer/issues/86).
+Where that is too small, a local model [enlarges it](#size-measure-then-enlarge).
 
 ## 2. States as overlays
 
@@ -75,6 +75,63 @@ Deck keeps its sharp original and lays only the light over it
   below it, so items that can be collected there need their own patch from a second edit.
 - Check the alignment first. The dark edit had slipped by up to 6 px towards the right edge, the lit one by at most 2.
 - Put the soft edge where both pictures are similar, not across a bright object.
+
+## Size: measure, then enlarge
+
+How large a picture must be depends on how large it is shown, including the camera close-ups of conversations. The
+[sharpness targets](../../docs/STILLGRUND-ART-DIRECTION.md#sharpness-targets) apply. The order for a new picture:
+
+1. **Paint** as above. What must hold up in a close-up, such as a face or a device, is painted from an enlarged crop;
+   enlarging later invents no real detail.
+2. **Put it into the preview** at the size Codex delivered.
+3. **Measure.** This plays the whole recorded walkthrough on a MacBook Air and an 11″ iPad and lists what every raster
+   picture has and needs. It takes a Playwright browser, or an installed Chrome given with `--browser`.
+
+   ```
+   node tools/check/picture_sizes.mjs [--browser <chrome.exe>] [--out sizes.json]
+   ```
+
+4. **Enlarge only what is too small**, to the width in the `wanted` column. For a patch, give the width its background
+   gets. What is large enough stays, and figures and devices with a factor far above 1 can be saved smaller.
+5. **Measure again.**
+
+The tool sees only what the walkthrough shows: optional conversations and their close-ups are not measured. On
+2026-12-23 it found the Codex backgrounds and patches and a few item icons too small, and every mission room large
+enough. The arrival room, upper corridor and lift close-up need 2528 px (2752 is fine), the lower corridor 3641 px
+because of the close-up on the ship (`--width 3650` makes 934 kB). The item icons are cut from small objects and shown
+large while they fly into the case; what to do with them is open.
+
+### Enlarging
+
+On 2026-12-23 the owner compared plain enlargement, Real-ESRGAN x2plus, Nomos2 DAT2 and Nomos2 RealPLKSR on seven
+crops of the lower corridor without seeing the names, and took RealPLKSR on all seven
+([#86](https://github.com/mcguenther/Glimmer/issues/86)). Large soft areas have not been judged yet.
+
+```
+uv run tools/images/upscale.py <picture.png> --apply plksr --out <folder> [--width 3650] [--patch <patch.webp>@<x>,<y> ...]
+```
+
+It needs [uv](https://docs.astral.sh/uv/) and an Nvidia card or Apple Silicon (not yet tried on a Mac). The first run
+downloads the packages (several GB for Nvidia) and the model; nothing goes into the repository and nothing costs money.
+
+| | |
+| --- | --- |
+| Tool | [upscale.py](upscale.py) with torch 2.14.1, torchvision 0.29.1, spandrel 0.4.2 |
+| Model | `4xNomos2_realplksr_dysample` by [Phhofm](https://github.com/Phhofm/models), CC-BY-4.0, checksum in the script |
+| Settings | 4× in tiles of 256 px overlapping by 32, Lanczos down to the wanted width (2752 px by default); colours and large areas from plain enlargement (Gaussian 8 px), fine detail from the model; WebP quality 86 |
+| Time | about 14 s for each picture and each patch on an RTX 2070 |
+| Size | lower corridor 633 kB (plain enlargement 438 kB, published rooms 267–483 kB), lift close-up 423 kB |
+
+- **Positions stay as they are.** 1672×941 becomes 2752×1549, the same shape. `places.js` keeps counting in pixels of the
+  original picture and turns them into percent, and a patch is stretched into its box. A mission room is 2752×1536; what
+  happens to the 13 extra rows is open until pictures move there ([#79](https://github.com/mcguenther/Glimmer/issues/79)).
+- **Patches:** pass each one with `--patch` and the top left corner of its box. It is enlarged while lying on the picture
+  and is opaque within its shape. In Chrome, the open core door and lift gate differed by 4.1 and 5.6 levels of 255 at
+  their edges from the picture enlarged as a whole (1.5 to 2 elsewhere, from compression). Look at the edges yourself.
+- **Light layers:** not tried. Enlarge the repainted picture first and give that to `light_layers.mjs`.
+- Devices painted from an enlarged crop are sharp already.
+- **Another picture, or doubts:** leave out `--apply` to compare all methods on a page with detail crops; name the crops
+  in [upscale-spots.json](upscale-spots.json) and add `--reference <published scene.webp>`.
 
 ## 3. Into the preview
 
