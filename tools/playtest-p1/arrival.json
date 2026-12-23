@@ -320,7 +320,7 @@
   },
   "ui": {
     "en": {
-      "search": "Put Pip’s tools away.",
+      "search": "Put Pip’s things away.",
       "carry": "Take the power cell from the case and give it to Pip.",
       "enter": "Enter the lower corridor.",
       "lockedHatch": "Hatch locked · visitor registration required",
@@ -335,7 +335,7 @@
       "back": "Arrival vestibule"
     },
     "de": {
-      "search": "Räume Pips Werkzeug auf.",
+      "search": "Räume Pips Sachen auf.",
       "carry": "Nimm die Batteriezelle aus dem Koffer und gib sie Pip.",
       "enter": "Geh in den unteren Korridor.",
       "lockedHatch": "Luke gesperrt · Besucheranmeldung fehlt",
