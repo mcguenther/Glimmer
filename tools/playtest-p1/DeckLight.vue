@@ -6,10 +6,14 @@
     <img :src="images.prismGone" alt="" class="prism-gone" :class="{ on: lit && view.isFound(spot.unlocks) }"
       :style="view.boxStyle(boxes.prismGone)" draggable="false" />
     <!-- The ship keeps the rear windows shut until its greeting. The painted shutters roll up behind the telescopes. -->
-    <div class="shutters" :class="{ open }" :style="[view.boxStyle(boxes.shutters), shutterMask]" aria-hidden="true">
-      <img :src="images.shutters" alt="" draggable="false" />
-      <img :src="images.shuttersLit" alt="" class="shutters-lit" draggable="false" />
-    </div>
+    <!-- An SVG mask, not CSS mask-image: that would fetch the mask again in CORS mode instead of using the preloaded copy. -->
+    <svg class="shutters" :class="{ open }" :style="view.boxStyle(boxes.shutters)" viewBox="0 0 1680 944" preserveAspectRatio="none" aria-hidden="true">
+      <mask :id="uid"><image :href="images.shutterMask" width="1680" height="944" preserveAspectRatio="none" /></mask>
+      <g :mask="`url(#${uid})`">
+        <image :href="images.shutters" class="blind" width="1680" height="944" preserveAspectRatio="none" />
+        <image :href="images.shuttersLit" class="blind shutters-lit" width="1680" height="944" preserveAspectRatio="none" />
+      </g>
+    </svg>
     <img :src="images.darkness" alt="" class="shade darkness" :style="torch && { maskImage: hole, WebkitMaskImage: hole }" draggable="false" />
     <template v-if="!lit">
       <!-- Overlay at most doubles the light and never burns out, so two of them add up. -->
@@ -23,17 +27,17 @@
 </template>
 
 <script>
+import { useId } from 'vue';
 import lampOff from './deck/lamp-off.webp?url';
 import darkness from './deck/dark.webp?url';
 import litLantern from './deck/lit.webp?url';
 import prismGone from './deck/prism-gone.webp?url';
 import shutters from './deck/shutters.webp?url';
 import shuttersLit from './deck/shutters-lit.webp?url';
-import shutterShape from './deck/shutters-mask.webp?url';
+// Where the shutters may be seen: the window openings, without the telescopes and the globe in front of them.
+import shutterMask from './deck/shutters-mask.webp?url';
 
-const images = { lampOff, darkness, litLantern, prismGone, shutters, shuttersLit };
-/** Where the shutters may be seen: the window openings, without the telescopes and the globe in front of them. */
-const shutterMask = { maskImage: `url(${shutterShape})`, WebkitMaskImage: `url(${shutterShape})` };
+const images = { lampOff, darkness, litLantern, prismGone, shutters, shuttersLit, shutterMask };
 
 // Pixels of the original scene. The layers and their boxes come from tools/images/light_layers.mjs, the shutters from
 // assets-src/stillgrund/observation-deck/shutters.py.
@@ -47,7 +51,7 @@ const clipPath = `polygon(${darkShape.map(([x, y]) => `${((x - 1560) / 1192 * 10
 export default {
   name: 'DeckLight',
   inject: { view: 'roomView', playtest: 'playtest' },
-  data() { return { images, shutterMask, open: false, boxes, darkBox, clipPath, point: null }; },
+  data() { return { images, uid: useId(), open: false, boxes, darkBox, clipPath, point: null }; },
   computed: {
     spot() { return this.view.room.interactions.find(spot => spot.unlocks); },
     lit() { return this.view.used.includes(this.spot.id); },
@@ -99,9 +103,9 @@ export default {
 
 <style>
 .deck-light > img { position: absolute; max-width: none; user-select: none; }
-.deck-light .shutters { position: absolute; overflow: hidden; mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
-.shutters img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; user-select: none; }
-.shutters.open img { transform: translateY(-100%); }
+.deck-light .shutters { position: absolute; overflow: hidden; }
+/* Both paintings roll up out of the mask, which stays where it is. */
+.shutters.open .blind { transform: translateY(-944px); }
 .shutters-lit { opacity: 0; }
 .lit .shutters-lit { opacity: 1; }
 .deck-light .shade { inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; }
@@ -137,7 +141,7 @@ export default {
 @media (prefers-reduced-motion: no-preference) {
   .deck-light .lantern, .deck-light .darkness { transition: opacity 1.8s ease-out; }
   .deck-light .prism-gone { transition: opacity .6s ease-out; }
-  .shutters img { transition: transform 3s ease-in-out, opacity 1.8s ease-out; }
+  .shutters .blind { transition: transform 3s ease-in-out, opacity 1.8s ease-out; }
   .glint { animation: deck-glint 7s ease-in-out infinite; }
   .lit .glint { animation-duration: 2.4s; }
   @keyframes deck-glint {
