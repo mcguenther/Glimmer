@@ -10,9 +10,9 @@ import { corridor, vestibule } from './arrival.js';
 import { liftCloseup, upperHall } from './preload.js';
 import { guests, residents } from './figures/stage.js';
 import { devices } from './devices/devices.js';
-import vestibuleSketch from './corridor.svg';
+import vestibuleSketch from './corridor.svg?url';
 
-const art = import.meta.glob(['./arrival/*.webp', './corridor/*.webp', './deck/*.webp', './figures/*.webp', './garden/*.webp'], { eager: true, import: 'default' });
+const art = import.meta.glob(['./arrival/*.webp', './corridor/*.webp', './deck/*.webp', './figures/*.webp', './garden/*.webp'], { eager: true, import: 'default', query: '?url' });
 /** Every painting whose path begins with one of these. */
 const painted = (...starts) => Object.entries(art).filter(([path]) => starts.some((start) => path.startsWith(start))).map(([, url]) => url);
 

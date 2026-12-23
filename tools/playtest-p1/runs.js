@@ -235,9 +235,10 @@ export function exampleRun(fixture, id, searched = false) {
   return store;
 }
 
-export function snapshot(store, revision, lang, conversations = {}) {
+/** `finished` is only for the pages that list progress (src/engine/missionProgress.js). */
+export function snapshot(store, revision, lang, conversations = {}, finished = false) {
   const { save, settings, upper } = store.state;
-  return JSON.stringify({ version: 3, revision, lang, save, settings, upper, conversations });
+  return JSON.stringify({ version: 3, revision, lang, save, settings, upper, conversations, finished });
 }
 
 /** Rebuild via legal finds and use. Reject contradictory inventories, locks or outcomes. */

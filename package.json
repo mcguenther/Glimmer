@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:site": "astro build --mode site",
     "preview": "astro preview",
     "test": "vitest run",
     "check": "node tests/check.js",

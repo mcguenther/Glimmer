@@ -13,7 +13,7 @@
 </template>
 
 <script>
-import { loadSave } from '../engine/save.js';
+import { shelfFinds } from '../engine/missionProgress.js';
 import { withBase } from '../i18n/base.js';
 
 /** Shown on the shelf: the latest finds only; the text counts all of them. */
@@ -30,12 +30,10 @@ export default {
   data() {
     const finds = [];
     for (const m of this.missions) {
-      let save;
-      try { save = loadSave(window.localStorage, m.id); } catch { continue; }
+      let found;
+      try { found = shelfFinds(window.localStorage, m); } catch { continue; }
       // Rooms in mission order, items in the order they were found: the end of the list is the latest.
-      for (const room of m.rooms) {
-        for (const id of save.found[room] ?? []) finds.push({ key: `${m.id}/${room}/${id}`, icon: withBase(`/missions/${m.id}/rooms/${room}/items/${id}/icon.webp`) });
-      }
+      for (const { room, item } of found) finds.push({ key: `${m.id}/${room}/${item}`, icon: withBase(`/missions/${m.id}/rooms/${room}/items/${item}/icon.webp`) });
     }
     return { finds };
   },

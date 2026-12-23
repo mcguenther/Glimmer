@@ -21,7 +21,7 @@ const base = `/missions/${mission.id}`;
         <h1 class="font-display text-4xl leading-tight">{pick(mission.title, lang)}</h1>
         <p class="text-lg">{pick(mission.tagline, lang)}</p>
         <p class="leading-relaxed text-muted">{pick(mission.description, lang)}</p>
-        <MissionProgress client:only="vue" missionId={mission.id} rooms={mission.rooms.length} lang={lang} />
+        <MissionProgress client:only="vue" missionId={mission.id} play={mission.play} rooms={mission.rooms.length} lang={lang} />
         <a class="btn btn-primary justify-self-start" href={localizedPath(lang, `/play/${mission.id}/`)}>
           <svg class="spark"><use href="#spark" /></svg>{t(lang, 'mission.play')}
         </a>
@@ -31,7 +31,7 @@ const base = `/missions/${mission.id}`;
       {mission.rooms.map((r, i) => (
         <li class="overflow-hidden rounded-theme border border-line bg-surface">
           <img src={withBase(`${base}/rooms/${r}/thumb.webp`)} alt="" loading="lazy" class="aspect-video w-full object-cover" />
-          <p class="px-3 py-2 text-sm"><span class="text-muted tabular-nums">{i + 1}/{mission.rooms.length}</span> · {pick(names.rooms[r], lang)}</p>
+          <p class="px-3 py-2 text-sm">{mission.play === 'rooms' && <span class="text-muted tabular-nums">{i + 1}/{mission.rooms.length} · </span>}{pick(names.rooms[r], lang)}</p>
         </li>
       ))}
     </ol>

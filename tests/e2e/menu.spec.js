@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { saveAt, MISSION } from './helpers.js';
 
-const PLAY_DE = '/spielen/eigentlich-nur-ein-kleines-missverstaendnis/';
+const PLAY_DE = '/linear/de/';
 
 async function openMap(page, save) {
   await page.setViewportSize({ width: 1920, height: 1080 });

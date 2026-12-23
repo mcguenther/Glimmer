@@ -46,9 +46,9 @@
       "solution": "Go to the Cabinet of Curiosities and find everything on Register’s list. Then you can borrow the tuning fork."
     },
     "askFork": {
-      "suggestion": "Placeholder",
-      "clue": "Placeholder",
-      "solution": "Placeholder"
+      "suggestion": "We already saw the tuning fork earlier.",
+      "clue": "Register is sure to have filed it by now.",
+      "solution": "Go to the Cabinet of Curiosities, talk to Register and ask for the tuning fork."
     },
     "carry": {
       "suggestion": "The ship needs a reference note.",

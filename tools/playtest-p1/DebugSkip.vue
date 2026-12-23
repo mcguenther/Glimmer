@@ -1,5 +1,5 @@
 <template>
-  <button type="button" class="debug-skip" :title="label" :aria-label="label" @click.stop="$emit('skip')">
+  <button v-if="!playtest.released" type="button" class="debug-skip" :title="label" :aria-label="label" @click.stop="$emit('skip')">
     <SkipForward aria-hidden="true" />
   </button>
 </template>

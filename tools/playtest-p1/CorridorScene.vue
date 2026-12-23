@@ -15,8 +15,8 @@
 
 <script>
 import AmbientLight from '../../src/game/ui/AmbientLight.vue';
-import lowerPainting from './corridor/lower.webp';
-import upperPainting from './corridor/upper.webp';
+import lowerPainting from './corridor/lower.webp?url';
+import upperPainting from './corridor/upper.webp?url';
 
 /** The two painted corridors (`corridor/`); its `places.js` says where doors and name plates are. */
 export default {

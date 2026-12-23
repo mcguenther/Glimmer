@@ -1,5 +1,7 @@
 <template>
-  <main v-if="!playing" class="launch grid min-h-dvh place-items-center px-6 py-10">
+  <TitleScreen v-if="!playing && released" :lang="lang" :mission-title="missionTitle" :goal="ui.goal" :resumable="Boolean(saved)" :retold="retold"
+    :problem="storageFailed ? ui.storage : invalid ? ui.invalid : ''" @resume="resume" @start="saved || invalid ? confirmStart() : start()" />
+  <main v-else-if="!playing" class="launch grid min-h-dvh place-items-center px-6 py-10">
     <div class="grid w-full max-w-xl gap-6 rounded-theme border border-line bg-surface p-8 shadow-xl">
       <header class="grid gap-2">
         <h1 class="font-display text-4xl font-semibold">{{ ui.title }}</h1>
@@ -191,10 +193,10 @@ import SceneFigures from './figures/SceneFigures.vue';
 import { guests, places, residents, shot, transformOf } from './figures/stage.js';
 import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw } from 'lucide-vue-next';
 import { markRaw } from 'vue';
-import lens from './resonance-lens.svg';
-import cellIcon from './arrival/cell-icon.webp';
-import serviceKey from './service-key.svg';
-import scatteredCards from './scattered-cards.svg';
+import lens from './resonance-lens.svg?url';
+import cellIcon from './arrival/cell-icon.webp?url';
+import serviceKey from './service-key.svg?url';
+import scatteredCards from './scattered-cards.svg?url';
 import AdventureBar from './AdventureBar.vue';
 import { devices } from './devices/devices.js';
 import ToolCase from './ToolCase.vue';
@@ -210,19 +212,24 @@ import { openPassage, readerUrl } from './passages.js';
 import { describeSteps, passageUi } from './passageText.js';
 import { checkpoint, exampleRun, restore, snapshot, steps } from './runs.js';
 import { recordDialogue, recordSession } from './recordPlaythrough.js';
-import { fixture, passages, revision } from 'virtual:glimmer-playtest';
+import TitleScreen from './TitleScreen.vue';
+import { withBase } from '../../src/i18n/base.js';
+import { adventureKey } from '../../src/engine/missionProgress.js';
+import { loadSave } from '../../src/engine/save.js';
+import { fixture, passages, released, revision } from 'virtual:glimmer-playtest';
 
 // Capture is opt-in on the existing local preview origin and keeps all state in memory.
-const recording = new URLSearchParams(location.search).get('record-playthrough') === '1';
+// The published game knows no test entries, so nothing in its address changes a run.
+const params = new URLSearchParams(released ? '' : location.search);
+const recording = params.get('record-playthrough') === '1';
 const { reactions, lift, ui: deckUi } = { ...fixture.lowerDeck, reactions: fixture.dialogue.refs.story };
 const [grille, panel] = lift.fixtures;
 const ship = shipOf(fixture);
 const conversations = fixture.dialogue.conversations;
 const emit = detail => document.dispatchEvent(new CustomEvent('glimmer:playthrough', { detail }));
 
-const storageKey = `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:${revision}`;
+const storageKey = released ? adventureKey(fixture.mission.id) : `glimmer:preview:${fixture.mission.id}:${fixture.tuning.id}:${revision}`;
 const dialogues = fixture.dialogue.examples;
-const params = new URLSearchParams(location.search);
 // An entry from the script names a passage and the script version it was planned from, nothing else.
 // Its run stays in memory: a reload starts at the entry again, and no saved run is read or changed.
 const passageNumber = params.get('passage');
@@ -246,11 +253,17 @@ function savedConversations(value) {
 
 export default {
   name: 'Playtest',
-  components: { ArrowLeft, ArrivalScene, CorridorScene, DoorShape, HandoverFlight, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
+  props: {
+    /** The published page has one language and shows the mission's title. */
+    pageLang: { type: String, default: null },
+    missionTitle: { type: String, default: '' },
+  },
+  components: { TitleScreen, ArrowLeft, ArrivalScene, CorridorScene, DoorShape, HandoverFlight, LiftCloseup, LockKeyhole, MessageCircle, PanelFrame, Game, RotateCcw, SceneDialogue, SceneFigures, ToolCase, ChevronsUp, ChevronsDown },
   provide() { return { playtest: this, travel: (change) => this.travel(change) }; },
   data() {
     return {
-      lang: encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages),
+      released, retold: false,
+      lang: this.pageLang ?? (encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages)),
       session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: scatteredCards }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, steps, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
@@ -286,10 +299,13 @@ export default {
     let raw;
     try { raw = window.localStorage.getItem(storageKey); }
     catch { this.storageFailed = true; }
-    if (!raw) return;
+    if (!raw) {
+      this.retold = released && this.startedBefore();
+      return;
+    }
     try {
       this.saved = restore(fixture, revision, raw);
-      this.lang = this.saved.lang;
+      this.lang = this.pageLang ?? this.saved.lang;
     } catch { this.invalid = revision; }
   },
   mounted() {
@@ -455,12 +471,20 @@ export default {
     lang: {
       immediate: true,
       handler(lang) {
+        if (released) return;
         document.documentElement.lang = lang;
         document.title = passage ? passageUi[lang].title + ' · Glimmer' : encounter ? dialogues[encounter].title[lang] + ' · Glimmer' : fixture.ui[lang].title;
       },
     },
   },
   methods: {
+    /** Progress in the mission this story replaces. It stays stored, but cannot be continued. */
+    startedBefore() {
+      try {
+        const { room, found, seenScenes } = loadSave(window.localStorage, fixture.mission.id);
+        return room > 0 || seenScenes.length > 0 || Object.keys(found).length > 0;
+      } catch { return false; }
+    },
     /** First the current place's pictures, among them its figures, then one neighbour after the other. */
     async preload() {
       const key = this.preloadKey;
@@ -589,7 +613,7 @@ export default {
     },
     /** The figure that joins beside the card because the speaker has none in the scene. */
     guestOf(speaker) { return this.residents[speaker] ? null : guests[speaker] ?? null; },
-    asset(path) { return '/missions/' + fixture.mission.id + '/' + path; },
+    asset(path) { return withBase('/missions/' + fixture.mission.id + '/' + path); },
     releaseOnMiss(event) {
       const { store } = this.session;
       if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion, .lift-spot, .ship-talk, .show-target')) return;
@@ -792,7 +816,8 @@ export default {
     persist() {
       if (recording || passage || !this.playing) return;
       try {
-        const run = snapshot(this.session.store, revision, this.lang, this.encounter ? undefined : this.conversations);
+        const run = snapshot(this.session.store, revision, this.lang, this.encounter ? undefined : this.conversations,
+          this.save.story.heard.includes(fixture.lowerDeck.beats.farewell));
         if (this.encounter) window.localStorage.setItem(encounterKey, JSON.stringify({ run, conversations: this.conversations }));
         else window.localStorage.setItem(storageKey, run);
         this.storageFailed = false;
@@ -810,7 +835,7 @@ export default {
       this.persist();
     },
     start() {
-      this.$refs.confirm.close();
+      if (this.$refs.confirm.open) this.$refs.confirm.close();
       try {
         const store = checkpoint(fixture, this.step === 'start' ? 'arrival' : this.step);
         if (recording) recordSession(store, this.recordCue);

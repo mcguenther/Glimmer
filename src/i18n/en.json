@@ -1,7 +1,7 @@
 {
   "site.name": "Glimmer",
   "site.tagline": "Cozy hidden-object missions for your browser",
-  "site.description": "Glimmer is a collection of cozy hidden-object missions: hand-painted scenes, a fully voiced story, no ads. Plays in the browser on desktop and tablet.",
+  "site.description": "Glimmer is a collection of cozy hidden-object missions: hand-painted scenes, a story to follow, no ads. Plays in the browser on desktop and tablet.",
   "nav.howto": "How to play",
   "nav.collection": "Collection",
   "nav.language": "Language",
@@ -12,7 +12,7 @@
   "home.collection": "The collection",
   "home.playable": "{n} of {total} playable",
   "home.hero": "Hidden-object games for your browser",
-  "home.heroText": "Glimmer is a collection of cozy hidden-object missions: find what is hidden in hand-painted rooms and follow a voiced story, with no timer and no ads.",
+  "home.heroText": "Glimmer is a collection of cozy hidden-object missions: find what is hidden in hand-painted rooms and follow the story, with no timer and no ads.",
   "home.more": "More missions",
   "home.welcomeBack": "Welcome back",
   "home.foundOf": "{n} of {total} items found",
@@ -28,13 +28,13 @@
   "howto.title": "How to play",
   "howto.lead": "Find what is hidden. Take your time: there is no timer and no penalty.",
   "howto.find.title": "Find the items",
-  "howto.find.text": "Each room hides ten to twelve items. Their names are listed beside or below the picture. Click or tap an item in the picture to collect it.",
+  "howto.find.text": "The names of the things to find are listed below the picture. Click or tap a thing in the picture to collect it. Each find can bring a new name to the list.",
   "howto.hint.title": "Ask the helper",
-  "howto.hint.text": "Stuck? Every mission has a helper. The first hint shows a large area, the second a smaller one, the third points right at the item. The helper needs a few seconds to recharge.",
+  "howto.hint.text": "Stuck? Ask Pip. During a search Pip points at one of the things. At any other time you get a hint on what to do next, and if you like, the solution.",
   "howto.inventory.title": "Use what you carry",
-  "howto.inventory.text": "Some items stay in your inventory. You will need them in a later room: select the item, then click where it belongs.",
+  "howto.inventory.text": "Some things go into your tool case. Take one out and click where it belongs. You can also combine two things, or show them to the people you meet.",
   "howto.story.title": "Follow the story",
-  "howto.story.text": "Every mission tells a story between the rooms, voiced in English and German with subtitles. Mini-games can be skipped after a short while.",
+  "howto.story.text": "You decide where to go first and whom to talk to. Everything that is said can be read; some lines are voiced in English and German. If you get stuck on a puzzle, you can have it solved for you.",
   "howto.save.title": "Your progress",
   "howto.save.text": "Progress is saved in this browser only. No account, no tracking.",
   "play.loading": "Loading the mission …",
@@ -107,5 +107,6 @@
   "game.restartMissionYes": "Yes, start over",
   "game.cancel": "Cancel",
   "game.room.replay": "Play again",
-  "game.room.restart": "Restart room"
+  "game.room.restart": "Restart room",
+  "adventure.retold": "This mission now tells a new story, so it starts from the beginning. Your earlier finds stay on your shelf."
 }
