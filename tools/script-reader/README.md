@@ -60,7 +60,7 @@ validated playthrough. Scene order is a reading order. Conditions, outcomes and 
 shown in their authored English. Lines which the game already has are marked, with the game's
 wording where the two differ. Unknown fields and references without a target are listed at the top.
 
-**Nur #28** narrows the page to Cabinet, lift, Core and upper corridor (also `draft.html?scope=28`).
+**Nur #77** narrows the page to the scenes with the new ending of Act I (also `draft.html?scope=77`).
 The scope, its short orientation and owner decisions which the draft text does not yet reflect live
 in [reviewNotes.json](reviewNotes.json). Remove a pending note once the draft has been revised.
 
@@ -69,7 +69,7 @@ writes to the draft file and leaves the game unchanged. An export carries `"sour
 and the same apply script validates it against the draft. The download is named
 `glimmer-draft-REVISION.json`.
 
-Approval is explicit. Under **Freigabe #28** choose a verdict, add notes, copy the text and post it
+Approval is explicit. Under **Freigabe #77** choose a verdict, add notes, copy the text and post it
 on the issue. Reading, editing or saving records no approval.
 
 ## Review the reading layout (#34)

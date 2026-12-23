@@ -389,7 +389,7 @@
       "speaker": "small-voice",
       "text": {
         "en": "Placeholder",
-        "de": "Ja. So klingt es schön."
+        "de": "Ja. Es wackelt noch ein bisschen. Aber so klingt es schön."
       }
     },
     "stillgrund.core.pip-echo": {
@@ -403,7 +403,7 @@
       "speaker": "pip",
       "text": {
         "en": "Placeholder",
-        "de": "Hörst du das? Kein schiefer Ton mehr. Ich habe extra zweimal nachgemessen."
+        "de": "Hörst du das? Kein schiefer Ton mehr. Nur das kleine Wackeln ist noch da. Ich habe extra zweimal nachgemessen."
       }
     },
     "stillgrund.core.wrong-fork-slot": {

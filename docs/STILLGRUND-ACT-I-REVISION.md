@@ -110,7 +110,7 @@ Ranke moved its pots to observe growth near the window. Find the watering can, c
 
 Water the small pot at the window. It lights up and Ranke loans it after the line in the [German script](stillgrund-script/act-i.de.json). A preview without #20 can use one direct pickup after the same offer. Both paths describe the same physical item, so use one grant source. The can needs no refill and stays available. Keep the empty plant spot on reentry.
 
-The ship has lowered the shutters and prefers them closed for now. Inspecting the glint gives a clue to Ranke. The player can also place the bloom in the corner directly. The pot leaves the case and remains in the scene. The light reveals the actual `focusing-prism`, which is a single targeted pickup and remains removed. Both changes are visible after reentry. This deliberate single-clue action complements the longer searches elsewhere.
+On first entry the ship asks to keep the shutters in the dark rear half closed; the big window with the planet is open from the start. Inspecting the glint gives a clue to Ranke. The player can also place the bloom in the corner directly. The pot leaves the case and remains in the scene. The light reveals the actual `focusing-prism`, which is a single targeted pickup and remains removed. Both changes are visible after reentry. Finding the prism starts Pip's list of suspects with the goat at the top. This deliberate single-clue action complements the longer searches elsewhere.
 
 ### I-08 — Flick's workbench and the sender
 
@@ -120,9 +120,9 @@ Show the prism to Flick for the detachable-rim clue, or combine it directly with
 
 ### I-09 — The ship chooses to send
 
-Both repair flags converge on the first interaction with the ready sender. The ship admits it dismantled the lens to delay its greeting and gives a plain reason, such as the fear of a first impression. Nothing suggests a deeper or unknown cause. Pip drops its goat suspicion, which an earlier line has set up. From the optional responses, offer to wait (leave the menu and come back freely), suggest asking the goat (a joke and return to choices), or ask whether the ship wants to try. The ship gives consent. Only explicit visitor activation of the visible Send control starts the transmission.
+Both repair flags converge on the first interaction with the ready sender. The ship admits it dismantled the lens to delay its greeting and gives a plain reason: stage fright. Nothing suggests a deeper or unknown cause. Pip keeps the goat on the list for now and crosses it off after the reply. From the optional responses, offer to wait (leave the menu and come back freely), suggest asking the goat (a joke and return to choices), or ask whether the ship wants to try. The ship gives consent. Only explicit visitor activation of the visible Send control starts the transmission.
 
-Show both outgoing greeting and incoming reply with visual/text cues. The ship opens the shutters, Stillgrund answers with a slightly crooked, nervous chord, and a short epilogue completes the mission. The reply stays available to replay. No investigation starts.
+Show both outgoing greeting and incoming reply with visual/text cues. After Send, the picture changes to the lit Observation Deck with the shutters open. The song plays, still with a slight wobble. Stillgrund answers with a slightly crooked, nervous chord. Back in the Workshop, two short lines and a clear completion close the mission. The reply stays available to replay. No investigation starts.
 
 ## 4. Dependency and Wimmelbild overview
 
@@ -175,9 +175,9 @@ Numbers are experimental active-list sizes, not a lowering of the 10–12 painte
 
 ## 5. A6 — reply
 
-Stillgrund answers with music only: a chord, slightly crooked and very nervous (owner decision 2026-12-23). The text and epilogue are written in [#77](https://github.com/mcguenther/Glimmer/issues/77).
+Stillgrund answers with music only: a chord, slightly crooked and very nervous (owner decision 2026-12-23). The text and epilogue are in [the German script draft](stillgrund-script/act-i.de.json), scene `stillgrund.act1.ending` ([#77](https://github.com/mcguenther/Glimmer/issues/77)).
 
-The reply in words that the owner chose on 2026-12-18 is no longer part of Act I. It is kept for Act II in the [parked transition](STILLGRUND-ACT-II-TRANSITION.md). Until #77 is done, the German draft still contains it.
+The reply in words that the owner chose on 2026-12-18 is no longer part of Act I. It is kept for Act II in the [parked transition](STILLGRUND-ACT-II-TRANSITION.md).
 
 ## 6. First Act I playtest scope
 

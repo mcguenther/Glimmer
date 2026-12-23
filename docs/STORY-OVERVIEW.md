@@ -96,6 +96,5 @@ sealed diary; the ship reads it by choice and reconnects.
   together. German, chosen by the owner for now: "Dann nehmen wir die. Die Linse ist fertig, sie braucht nur noch
   einen Ton. Meinen Grundton. Ich hatte ihn ganz nah am Herzen. Im wörtlichen Sinn." English proposal: "Then it will
   do. The lens is finished, it only needs a note. My keynote. I kept it close to my heart. Quite literally."
-- Act I draft: `stillgrund.workshop.pip-goat` crosses the goat off a list that the draft never sets up. #77 adds the setup.
 - The preview opens with Stillgrund but still ends with the shipped Hush finale (#29).
 - `mission.json` calls the ship "she"; the character cards use "it".
