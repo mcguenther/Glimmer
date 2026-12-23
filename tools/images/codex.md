@@ -75,6 +75,9 @@ Deck keeps its sharp original and lays only the light over it
   below it, so items that can be collected there need their own patch from a second edit.
 - Check the alignment first. The dark edit had slipped by up to 6 px towards the right edge, the lit one by at most 2.
 - Put the soft edge where both pictures are similar, not across a bright object.
+- Something painted over a darkened area, such as the deck's closed shutters, needs a painting for each light, and the
+  shade over it must come from its surroundings (`items` with a larger `reach`), or it inherits the shape of what it covers
+  ([observation-deck.md](../../assets-src/stillgrund/observation-deck.md#shutters)).
 
 ## Size: measure, then enlarge
 
@@ -99,7 +102,9 @@ The tool sees only what the walkthrough shows: optional conversations and their 
 2026-12-23 it found the Codex backgrounds and patches and a few item icons too small, and of the mission rooms only the
 workshop, a paint-in room (0.54 in its close-up, 3058 px wanted). The arrival room, upper corridor and lift close-up need 2528 px (2752 is fine), the lower corridor 3641 px
 because of the close-up on the ship (`--width 3650` makes 934 kB). The item icons are cut from small objects and shown
-large while they fly into the case; what to do with them is open.
+large while they fly into the case; what to do with them is open. The preview's Codex backgrounds, the
+workshop ([its note](../../assets-src/missions/small-misunderstanding/rooms/workshop.md))
+and the deck light are enlarged since then; the other notes are in `assets-src/stillgrund/`.
 
 ### Enlarging
 
@@ -128,7 +133,8 @@ downloads the packages (several GB for Nvidia) and the model; nothing goes into 
 - **Patches:** pass each one with `--patch` and the top left corner of its box. It is enlarged while lying on the picture
   and is opaque within its shape. In Chrome, the open core door and lift gate differed by 4.1 and 5.6 levels of 255 at
   their edges from the picture enlarged as a whole (1.5 to 2 elsewhere, from compression). Look at the edges yourself.
-- **Light layers:** not tried. Enlarge the repainted picture first and give that to `light_layers.mjs`.
+- **Light layers:** enlarge the repainted picture first and give that to `light_layers.mjs`, as the
+  [Observation Deck](../../assets-src/stillgrund/observation-deck.md#layers) does.
 - Devices painted from an enlarged crop are sharp already.
 - **Another picture, or doubts:** leave out `--apply` to compare all methods on a page with detail crops; name the crops
   in [upscale-spots.json](upscale-spots.json) and add `--reference <published scene.webp>`.
@@ -166,8 +172,15 @@ Still open:
 - **Clean removal.** The area around the mug was 221×181 px, larger than the mug, because Codex also changed the cloth
   next to it. Such a patch would alter the scene when the object is collected.
 - **Many objects at once** worked at the first try: the arrival airlock lost all ten search objects in one edit, with
-  no other clear change ([arrival-room.md](../../assets-src/stillgrund/arrival-room.md)). One room is not yet proof.
+  no other clear change ([arrival-room.md](../../assets-src/stillgrund/arrival-room.md)). The changed Cabinet lost five
+  small objects in open drawers and on the floor the same way, from an enlarged crop
+  ([cabinet-resonance.md](../../assets-src/stillgrund/cabinet-resonance.md)). Two rooms, both at the first try.
 - `paint_room.py` calls Gemini through OpenRouter. It cannot take Codex pictures yet.
 
 A sensible test before a whole room: paint one scene with a few small objects, remove them all in one edit, then check
-the masks. That is two calls. [#44](https://github.com/mcguenther/Glimmer/issues/44) is the first ticket that would need it.
+the masks. That is two calls; [#44](https://github.com/mcguenther/Glimmer/issues/44) did exactly this.
+
+**A changed room state as a layer.** Paint the change on an enlarged crop of the room as the player finds it (earlier
+finds already patched out), cut it along an outline, keep it transparent over every target that can still be collected,
+and reduce it to the scene's resolution as one transparent picture of the whole scene. Script and numbers:
+[cabinet-resonance/build.py](../../assets-src/stillgrund/cabinet-resonance/build.py).

@@ -76,7 +76,7 @@ sealed diary; the ship reads it by choice and reconnects.
 | I-03 `cabinet` | nothing carried | six finds; Register lends `lodestone`, and `tuning-fork` once the console in `core` has been inspected; `monocle` stays missing | yes |
 | I-04 lift | `lodestone`; key behind grille | `lodestone` (kept) gets `lift-service-key`, used on panel; upper deck open | yes |
 | I-05 `core` | console covered | eight finds; `tuning-fork` on `song-console`; tuned | yes |
-| I-05 `cabinet` again | tuned; index cards on the floor | five newly visible finds, `music-box-key` anecdote; Register hands over `monocle` | yes, [#42](https://github.com/mcguenther/Glimmer/issues/42); artwork later |
+| I-05 `cabinet` again | tuned; index cards on the floor | five newly visible finds, `music-box-key` anecdote; Register hands over `monocle` | yes, [#42](https://github.com/mcguenther/Glimmer/issues/42); painted change [#44](https://github.com/mcguenther/Glimmer/issues/44) |
 | I-06/07 `arboretum`, `observation-deck` | upper deck open | five finds; `watering-can` (kept) waters the bloom, Ranke lends `lantern-bloom`; used on `dark-corner`; `focusing-prism` | yes; only the can is required |
 | I-08 `workshop` | `monocle`, prism | seven finds; `resonance-lens` combined and fitted; circuit solved | yes |
 | I-09 send | both repairs | confession, consent, Send; shutters open; the answer is music only; epilogue ([#77](https://github.com/mcguenther/Glimmer/issues/77)) | yes |

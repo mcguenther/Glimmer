@@ -9,8 +9,9 @@ from PIL import Image, ImageDraw
 mission, room, out = sys.argv[1:4]
 base = f'public/missions/{mission}/rooms/{room}'
 spec = json.load(open(f'{base}/room.json'))
-scene = Image.open(f'{base}/scene.webp').convert('RGBA')
-W, H = scene.size
+# An enlarged painting and its patches are read at the size room.json counts in.
+W, H = spec['scene']['width'], spec['scene']['height']
+scene = Image.open(f'{base}/scene.webp').convert('RGBA').resize((W, H), Image.LANCZOS)
 tiles = []
 for it in spec['items']:
     x0, y0, x1, y1 = it['patch']
@@ -18,7 +19,8 @@ for it in spec['items']:
     box = (max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad))
     before = scene.crop(box)
     after = scene.copy()
-    after.alpha_composite(Image.open(f'{base}/items/{it["id"]}/patch.webp').convert('RGBA'), (x0, y0))
+    patch = Image.open(f'{base}/items/{it["id"]}/patch.webp').convert('RGBA').resize((x1 - x0 + 1, y1 - y0 + 1), Image.LANCZOS)
+    after.alpha_composite(patch, (x0, y0))
     after = after.crop(box)
     m = Image.open(f'{base}/items/{it["id"]}/mask.png').convert('L').resize((W, H)).crop(box)
     ov = before.copy()

@@ -207,7 +207,9 @@ def main(mission, only_room=None, *only_items):
     todo, crops, sam_jobs, scenes = {}, {}, {}, {}
     for room in [only_room] if only_room else sorted(os.listdir(rooms_dir)):
         data = json.load(open(os.path.join(rooms_dir, room, 'room.json')))
-        scenes[room] = scene = Image.open(os.path.join(rooms_dir, room, 'scene.webp')).convert('RGB')
+        # An enlarged painting is read at the size room.json counts in.
+        size = data['scene']['width'], data['scene']['height']
+        scenes[room] = scene = Image.open(os.path.join(rooms_dir, room, 'scene.webp')).convert('RGB').resize(size, Image.LANCZOS)
         for item in data['items']:
             if only_items and item['id'] not in only_items:
                 continue
@@ -228,7 +230,8 @@ def main(mission, only_room=None, *only_items):
     sam = run_sam(sam_jobs)
     for (room, name), (item, recipe, box) in todo.items():
         folder = os.path.join(rooms_dir, room, 'items', name)
-        patch = Image.open(os.path.join(folder, 'patch.webp')).convert('RGBA')
+        px0, py0, px1, py1 = item['patch']
+        patch = Image.open(os.path.join(folder, 'patch.webp')).convert('RGBA').resize((px1 - px0 + 1, py1 - py0 + 1), Image.LANCZOS)
         changed = changed_by_removal(scenes[room], patch, item, box)
         alpha = compose(recipe, box, salient.get((room, name)), sam.get((room, name)), changed)
         rgb = np.asarray(crops[room, name], np.float32).copy()
