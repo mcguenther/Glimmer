@@ -12,6 +12,8 @@ Its requirements are gone from this list; Act I is the game.
 - Settings icon is a gear (Lucide icon set), never a sun.
 - Pip on a control is the painted Pip of the dialogues, at rest. In the bar he blinks now and then, but never hovers or
   turns his rotors, and he does not blink during a conversation or with reduced motion (owner choice 2026-12-23).
+- Adventure preview only: Pip and the hint are one button. Without an item in hand it gives a hint, with one it gives or
+  shows Pip the item (owner decision 2026-12-23, arrival.spec.js, p1-rooms.spec.js).
 - Helper says which item it points at ("Pip sucht: …") (p1-playtest.spec.js).
 - Selecting an inventory item shows where it belongs (glowing spot) (p1-playtest.spec.js).
 - Music is quiet background music, pauses during spoken lines and when the tab is hidden.

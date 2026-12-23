@@ -170,7 +170,6 @@ export const stages = {
   registered: ['Anmeldung und Scannerstatus', 'Registration and scanner status'],
   welcome: ['Begrüßung im unteren Korridor', 'Welcome in the lower corridor'],
   unpowered: ['Falscher Gegenstand am Scanner', 'Wrong item at the scanner'],
-  companion: ['Pip ansprechen', 'Talk to Pip'],
   intro: ['Suche nach der Klangkonsole', 'Look for the console'],
   explore: ['Erkundung des Kerns', 'Explore the Core'],
   cabinet: ['Ankunft im Kuriositätenkabinett', 'Enter the Cabinet'],

@@ -25,7 +25,7 @@
     </div>
 
     <footer class="console-actions">
-      <PipHelp v-if="!puzzle.result" compact @ask="view.closeBubble()" />
+      <PipHelp v-if="!puzzle.result" topic="sliders" @ask="view.closeBubble()" />
       <button v-if="!puzzle.result" type="button" class="tuning-assist" @click="$emit('assist')">
         <PipPortrait />
         {{ ui.assist }}

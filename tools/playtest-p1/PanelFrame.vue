@@ -8,18 +8,17 @@
       </button>
     </div>
     <!-- Settings and fullscreen remain usable while the conversation holds the other controls. -->
-    <div :class="playtest.story ? 'companion-controls' : 'bar-slot'" :inert="held">
-      <button v-if="playtest.story" type="button" class="pip-companion"
-        :aria-label="game.helper.name" :class="{ 'has-item': selected }" @click="$emit('companion')">
-        <PipPortrait blinks />
+    <div class="bar-slot" :inert="held">
+      <button type="button" class="pip-companion" :class="{ 'has-item': showing }"
+        :aria-label="showing ? game.helper.name : ui.helpTitle" :disabled="!pipAction" @click="pipAction">
+        <PipPortrait :blinks="Boolean(pipAction)" />
+        <!-- With an item in hand a click is about the item, so the button names Pip instead of the hint. -->
+        {{ showing ? game.helper.name : ui.help }}
         <span v-if="playtest.inVestibule" class="scanner-light" :class="{ ready: playtest.registered }"
           role="img" :aria-label="playtest.registered ? playtest.arrivalUi.ready : playtest.arrivalUi.unpowered"></span>
       </button>
-      <slot name="help">
-        <PipHelp v-if="game.roomSession.dialogue.refs.guidance[playtest.helpTopic]" @ask="$emit('ask')" />
-        <button v-else type="button" disabled class="pip-help"><PipPortrait />{{ ui.help }}</button>
-      </slot>
     </div>
+    <PipAdvice ref="advice" :topic="playtest.helpTopic" />
     <div class="guide" :class="{ listing, replay }">
       <div role="status">
         <strong>{{ ui.objective }}{{ progress }}</strong>
@@ -39,23 +38,42 @@
 
 <script>
 import { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope } from 'lucide-vue-next';
-import PipHelp from './PipHelp.vue';
+import PipAdvice from './PipAdvice.vue';
 import PipPortrait from './PipPortrait.vue';
 
 export default {
   name: 'PanelFrame',
-  components: { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope, PipHelp, PipPortrait },
+  components: { DoorOpen, Maximize, Minimize, Orbit, Settings, Rocket, Telescope, PipAdvice, PipPortrait },
   inject: ['game', 'playtest'],
   props: { progress: { type: String, default: '' }, listing: Boolean, replay: Boolean, title: { type: String, required: true }, hint: String, back: String,
     /** `pip` or `case`: the control that a line is about. */
     spotlight: String,
+    /** What Pip does without an item in the player's hand: give `tips` on the current task, point at a `search` target,
+     *  just `talk`, or `wait` until he can help again. */
+    pip: { type: String, default: 'tips' },
     /** The way out stays open although a line waits: the room cannot be shown yet. */
     free: Boolean },
-  emits: ['leave', 'ask', 'companion'],
+  emits: ['leave', 'ask', 'hint', 'companion'],
   computed: {
     ui() { return this.playtest.ui; },
     selected() { return this.game.store.state.selected; },
+    /** A click gives or shows Pip the item in the player's hand. */
+    showing() { return Boolean(this.playtest.story && this.selected); },
+    /** Pip's button does one thing at a time; without anything to do it rests. */
+    pipAction() {
+      if (this.free) return null;
+      if (this.showing || this.pip === 'talk') return () => this.$emit('companion');
+      if (this.pip === 'search') return () => this.$emit('hint');
+      if (this.pip === 'tips' && this.game.roomSession.dialogue.refs.guidance[this.playtest.helpTopic]) return this.openAdvice;
+      return null;
+    },
     held() { return this.playtest.conversing || null; },
+  },
+  methods: {
+    openAdvice() {
+      this.$emit('ask');
+      this.$refs.advice.open();
+    },
   },
 };
 </script>
@@ -67,19 +85,13 @@ export default {
   --slip-shadow: inset 0 0 0 1px #fff8, 0 2px 0 #0006;
 }
 .bar-slot { display: contents; }
-.companion-controls { display: grid; align-content: center; gap: .25em; }
-.pip-companion, .companion-controls :deep(.pip-help:not(.compact)), .companion-controls :deep(.arrival-hint) {
-  display: flex; align-items: center; justify-content: center; gap: .35em;
-  width: 100%; height: auto; min-height: 44px;
-  border: 1px solid #54777b; border-radius: .6em; background: #10232e;
-  color: #b7eee2; font-size: .79em; font-weight: 700;
+.pip-companion {
+  position: relative; display: grid; align-content: center; justify-items: center; align-self: center;
+  width: 96px; height: 104px; gap: .2em; cursor: pointer;
+  border: 1px solid #54777b; border-radius: .7em; background: #10232e; color: #97eddb; font-size: .82em; font-weight: 700;
 }
-.pip-companion { position: relative; height: 58px; }
 .pip-companion .pip-portrait { width: 3.5rem; }
-.companion-controls :deep(.pip-help:not(.compact) .pip-portrait) { display: none; }
-.pip-companion:hover, .pip-companion.has-item, .companion-controls :deep(.arrival-hint:hover) {
-  border-color: #9af4e1; background: #2b5155;
-}
+.pip-companion:enabled:hover, .pip-companion.has-item { border-color: #9af4e1; background: #2b5155; }
 .scanner-light { position: absolute; right: .4rem; bottom: .4rem; width: .44rem; height: .44rem; border-radius: 50%; background: #e19668; }
 .scanner-light.ready { background: #a4ffb4; box-shadow: 0 0 .45rem #a4ffb4; }
 .switches { display: grid; align-content: center; gap: .25em; }

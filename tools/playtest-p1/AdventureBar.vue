@@ -1,19 +1,12 @@
 <template>
   <PanelFrame v-if="!view.ready" free class="glimmer-bar" :title="view.roomName" :back="view.searching && view.room.exitBox ? ui.backRoom : ui.back" @leave="leave">
-    <template #help><button type="button" class="pip-help" disabled><PipPortrait />{{ ui.help }}</button></template>
     <template #inventory>
       <ToolCase inert :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" />
     </template>
   </PanelFrame>
   <PanelFrame v-else class="glimmer-bar" :listing="showList && !replay" :replay="replay || canOpenList" :title="view.roomName" :progress="progress" :hint="view.hintTargetText"
     :back="view.searching && view.room.exitBox ? ui.backRoom : view.searching || !view.room.exitBox ? ui.back : ''" @leave="leave" @ask="view.closeBubble()"
-    @companion="playtest.remarkIn(view, playtest.pipReaction())">
-    <template v-if="canHint" #help>
-      <button type="button" class="pip pip-help tap" :aria-label="game.ui('game.helper', { name: game.helper.name })"
-        :disabled="view.charge < 1" @click="view.askHint()">
-        <PipPortrait />{{ ui.help }}
-      </button>
-    </template>
+    :pip="canHint ? (view.charge < 1 ? 'wait' : 'search') : 'tips'" @hint="view.askHint()" @companion="playtest.remarkIn(view, playtest.pipReaction())">
     <button v-if="canOpenList" type="button" class="memory-replay" @click="view.beginSearch()">
       <ClipboardList aria-hidden="true" />{{ playtest.deckUi.openList }}</button>
     <button v-else-if="canReplayMemory" type="button" class="memory-replay"
@@ -36,7 +29,6 @@
 import DebugSkip from './DebugSkip.vue';
 import CircuitPanel from './CircuitPanel.vue';
 import PanelFrame from './PanelFrame.vue';
-import PipPortrait from './PipPortrait.vue';
 import TuningConsole from './TuningConsole.vue';
 import { ClipboardList, Music2 } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
@@ -46,7 +38,7 @@ import { OPEN_ORDERS } from './objective.js';
 
 export default {
   name: 'AdventureBar',
-  components: { DebugSkip, CircuitPanel, PanelFrame, PipPortrait, ClipboardList, Music2, TuningConsole, ToolCase, ItemList },
+  components: { DebugSkip, CircuitPanel, PanelFrame, ClipboardList, Music2, TuningConsole, ToolCase, ItemList },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
   data() { return { open: false, wiring: false, ending: false }; },

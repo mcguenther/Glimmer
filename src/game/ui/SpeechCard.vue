@@ -1,8 +1,10 @@
 <template>
   <div class="speech-card" :class="{ 'is-inline': inline }" :data-speaker="speaker" :style="{ '--speaker': look.color }">
     <span ref="symbol" class="speaker-symbol" aria-hidden="true">
-      <img v-if="look.symbol === 'helper'" :src="game.helper.image" alt="" draggable="false" />
-      <component v-else :is="icon" />
+      <slot name="symbol">
+        <img v-if="look.symbol === 'helper'" :src="game.helper.image" alt="" draggable="false" />
+        <component v-else :is="icon" />
+      </slot>
     </span>
     <div class="speech-bubble">
       <p class="glimmer-speaker font-display">{{ game.speakerName(speaker) }}</p>
