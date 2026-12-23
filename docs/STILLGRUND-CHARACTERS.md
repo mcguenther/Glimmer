@@ -58,7 +58,7 @@ Existing characterization and speaker IDs are grounded in the earlier story disc
 
 ## pip — Pip
 
-**Interaction proposal:** persistent companion target in the bottom-left control area across scenes. Normal click allows talking/help; with a carried item selected, click to show it or apply it. Showing retains the item, installing the tutorial scanner cell consumes it once. Keep hints independently accessible. During the arrival tutorial Pip introduces the reason for the visit before the ship speaks.
+**Interaction proposal:** persistent companion target in the bottom-left control area across scenes. Normal click allows talking/help; with a carried item selected, click to show it or apply it. Showing retains the item, installing the tutorial scanner cell consumes it once. Pip and the hint are one button (owner decision 2026-12-23). During the arrival tutorial Pip introduces the reason for the visit before the ship speaks.
 
 **Role / presence:** the visitor's companion and self-appointed investigator, an existing floating scanner drone. Reuse its representation, hint controls and companion role. Built by the ship after the Stillgrund departure (new story chronology).
 

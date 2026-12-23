@@ -137,7 +137,7 @@ test.describe('landscape touch in German', () => {
     await finishStory(page, 'lift.first-inspection', 'tap');
     await expect(page.locator('.objective')).toHaveText(fixture.ui.de.lift);
     await page.screenshot({ path: testInfo.outputPath('lift-early-de.png') });
-    await page.locator('.pip-help').tap();
+    await page.locator('.pip-companion').tap();
     const advice = page.locator('.pip-advice[open]');
     for (const id of fixture.dialogue.refs.guidance.liftNoMagnet) {
       await expect(advice).toContainText(spoken(id, 'de'));
@@ -166,7 +166,7 @@ test.describe('landscape touch in German', () => {
     await learnAboutFork(page, 'Der Kern', 'de');
     await leave(page);
     await page.screenshot({ path: testInfo.outputPath('objective-ask-fork-de.png') });
-    await page.locator('.pip-help').tap();
+    await page.locator('.pip-companion').tap();
     await expect(advice).toContainText(spoken(fixture.dialogue.refs.guidance.askFork[0], 'de'));
     await page.keyboard.press('Escape');
     await enter(page, 'Kuriositätenkabinett');

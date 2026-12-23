@@ -30,9 +30,9 @@ export async function expectSpeaker(page, id) {
 }
 export const doorway = (page) => page.locator('.speaking-door');
 export const talk = (page) => page.locator('.talk, .talk-target');
-export const barControls = (page) => page.locator('.switches button, .instrument-panel .pip-help, .tool-case, .location-control');
+export const barControls = (page) => page.locator('.switches button, .pip-companion, .tool-case, .location-control');
 /** Everything in the bar that must wait while a conversation is open. */
-export const heldControls = (page) => page.locator('.instrument-panel .pip-help, .tool-case, .location-control');
+export const heldControls = (page) => page.locator('.pip-companion, .tool-case, .location-control');
 export const rects = (locator) => locator.evaluateAll(nodes => nodes.map(el => {
   const { x, y, width, height } = el.getBoundingClientRect();
   return [x, y, width, height].map(Math.round);

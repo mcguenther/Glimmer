@@ -178,10 +178,6 @@ test('the ship greets from its horn in the corridor while Pip joins beside the c
   await expect(overlay(page)).toHaveCount(0);
   expect(await zoomOf(passage)).toBe(1);
   await expect(page.locator('.lift.out-of-service span')).toHaveCSS('opacity', '1');
-
-  await page.locator('.pip-companion').click();
-  await expectSpeaker(page, 'pip');
-  expect(await zoomOf(passage)).toBe(1);
 });
 
 test('story scenes keep the camera with the figure of the room, and the lift has none', async ({ page }) => {
