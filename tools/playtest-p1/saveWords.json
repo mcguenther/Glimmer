@@ -172,5 +172,9 @@
   "workshop.inspect-empty-mount-with-prism",
   "workshop.first-visit-with-list",
   "observation-deck.find-prism-with-list",
-  "workshop.wind-beetle"
+  "workshop.wind-beetle",
+  "counts",
+  "misses",
+  "hints",
+  "mismatches"
 ]

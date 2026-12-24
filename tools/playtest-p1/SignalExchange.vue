@@ -11,11 +11,11 @@
       <g :clip-path="`url(#${uid}panes)`"><g :filter="`url(#${uid}glow)`">
         <template v-if="phase === 'song'">
           <path class="song" pathLength="100" :d="songWave" />
-          <circle v-for="(note, i) in song" :key="i" class="note" r="7" :cx="note.x" :cy="note.y" :style="{ '--at': note.at + 's' }" />
+          <circle v-for="(note, i) in notes" :key="i" class="note" r="7" :cx="note.x" :cy="note.y" :style="{ '--at': note.at + 's' }" />
         </template>
         <!-- Three voices, one of them a little off. -->
         <g v-else-if="phase === 'reply'" class="reply">
-          <g v-for="(ring, i) in rings" :key="i" class="ring" :style="{ '--at': chord[i].at + 's' }">
+          <g v-for="(ring, i) in rings" :key="i" class="ring" :style="{ '--at': reply[i].at + 's' }">
             <ellipse cx="672" cy="196" :rx="ring.r" :ry="ring.r * .92" :transform="`rotate(${ring.tilt} 672 196) translate(${ring.off} 0)`" />
           </g>
         </g>
@@ -28,14 +28,12 @@
 <script>
 import { useId } from 'vue';
 import { Music2 } from 'lucide-vue-next';
+import { reply, song } from './song.js';
 
 /** Panes of the big window, in pixels of the 1376 × 768 picture. */
 const panes = ['M120 260C128 130 220 58 345 52L355 418L300 432L124 372Z', 'M373 50C530 50 660 85 747 158L748 326L380 412Z', 'M761 178C790 205 803 250 804 318L762 326Z'];
-/** The ship's song: clean, with its small wobble. `at` and `length` are seconds. */
-const melody = [[392, 0, .7], [494, .6, .6], [587, 1.1, .9], [523, 1.9, .5], [494, 2.35, .5], [440, 2.8, .8], [494, 3.5, 1.7]];
-const song = melody.map(([freq, at, length], i) => ({ freq, at, length, wobble: 5, x: 150 + i * 72, y: 330 - (freq - 392) * .55 - i * 9 }));
-/** The reply: one chord. The voices start one after the other, and the middle one is slightly flat. */
-const chord = [{ freq: 294, at: 0 }, { freq: 362, at: .16 }, { freq: 440, at: .27 }].map(note => ({ ...note, length: 2.9, gain: .13, wobble: 7 }));
+/** The notes of the song rise from the ship's side of the window. */
+const notes = song.map((note, i) => ({ ...note, x: 150 + i * 72, y: 330 - (note.freq - 392) * .55 - i * 9 }));
 const rings = [{ r: 122, tilt: 0, off: 0 }, { r: 158, tilt: -9, off: 13 }, { r: 194, tilt: 2, off: 0 }];
 const steps = [['song', 5400], ['pause', 1700], ['reply', 3400]];
 
@@ -48,7 +46,7 @@ export default {
   components: { Music2 },
   inject: ['game', 'playtest'],
   emits: ['done'],
-  data: () => ({ uid: useId(), panes, song, chord, rings, step: 0 }),
+  data: () => ({ uid: useId(), panes, notes, reply, rings, step: 0 }),
   computed: {
     phase() { return steps[this.step][0]; },
     caption() { return { song: this.playtest.ui.shipSong, reply: this.playtest.ui.reply }[this.phase]; },
@@ -77,8 +75,8 @@ export default {
   methods: {
     play() {
       const [phase, duration] = steps[this.step];
-      const notes = { song, reply: chord }[phase];
-      if (notes && document.visibilityState !== 'hidden') this.stop = this.game.audio?.tones(notes);
+      const tones = { song, reply }[phase];
+      if (tones && document.visibilityState !== 'hidden') this.stop = this.game.audio?.tones(tones);
       this.timer = setTimeout(() => {
         if (this.step === steps.length - 1) return this.$emit('done');
         this.step++;

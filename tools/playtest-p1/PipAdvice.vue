@@ -35,6 +35,7 @@ export default {
   },
   methods: {
     open() {
+      this.playtest.count('hints');
       this.shown = true;
       this.$refs.dialog.showModal();
     },

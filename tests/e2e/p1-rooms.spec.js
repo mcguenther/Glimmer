@@ -1,4 +1,5 @@
 import { expect, test } from './previewTest.js';
+import closing from '../../tools/playtest-p1/closing/closing.json' with { type: 'json' };
 import { finishStory, windBeetle } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
 import { assembleLens, clickItem, clickSpot, enter, garden, leave, patch, spoken, start, story, takeItem, toolCase } from './p1Helpers.js';
@@ -194,6 +195,8 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
 test.describe('sending with a finger while muted, in German', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
   test('the player may wait, sends once and can hear the reply again', async ({ page }) => {
+    // Song and reply play in real time.
+    test.setTimeout(60_000);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const ui = fixture.ui.de;
@@ -249,11 +252,13 @@ test.describe('sending with a finger while muted, in German', () => {
     const { lines } = fixture.lowerDeck.events['act1.ending.reply'];
     for (const id of lines.slice(1)) await page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`).tap();
     await finishStory(page, 'act1.ending.farewell', 'tap');
-    await expect(page.locator('.mission-end')).toContainText(ui.end);
+    await page.locator('.closing-screen').getByRole('button', { name: closing.ui.de.stay }).tap();
     await expect(page.locator('.objective')).toHaveText(ui.finished);
     await expect(send).toHaveCount(0);
     const carried = await page.locator('.case-count').textContent();
     await page.locator('.memory-replay').tap();
+    await page.locator('.closing-screen').getByRole('button', { name: closing.ui.de.toCredits }).tap();
+    await page.locator('.closing-screen').getByRole('button', { name: closing.ui.de.replay }).tap();
     await finishStory(page, 'act1.ending.reply', 'tap');
     await expect(page.locator('.lens-socket')).toBeVisible();
     await expect(page.locator('.scene-dialogue')).toHaveCount(0);

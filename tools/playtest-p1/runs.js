@@ -1,6 +1,7 @@
 import { createRoomSession } from '../../src/game/roomSession.js';
 import { roomForVisit } from '../../src/engine/roomVisit.js';
 import { normalizeSettings } from '../../src/engine/save.js';
+import { savedCounts } from './closing/counts.js';
 import { arrivalAction, beginArrival, replayArrival } from './arrival.js';
 import { advanceBeat, beginStory, continueEarlierRun, placeOf, playBeat, triggerBeat, validStory, windBeetle } from './lowerDeck.js';
 
@@ -241,10 +242,10 @@ export function exampleRun(fixture, id, searched = false) {
   return store;
 }
 
-/** `finished` is only for the pages that list progress (src/engine/missionProgress.js), `savedAt` for the player. */
-export function snapshot(store, revision, lang, conversations = {}, finished = false, savedAt = undefined) {
+/** `finished` is only for the pages that list progress (src/engine/missionProgress.js), `savedAt` for the player, `counts` for the closing log. */
+export function snapshot(store, revision, lang, conversations = {}, finished = false, savedAt = undefined, counts = null) {
   const { save, settings, upper } = store.state;
-  return JSON.stringify({ version: 3, revision, lang, savedAt, save, settings, upper, conversations, finished });
+  return JSON.stringify({ version: 3, revision, lang, savedAt, save, settings, upper, conversations, finished, counts: counts ?? undefined });
 }
 
 /** Rebuild via legal finds and use. Reject contradictory inventories, locks or outcomes. */
@@ -376,5 +377,5 @@ export function restore(fixture, revision, raw, handoverId = null) {
     garden.interaction, transfer.interaction, circuit.interaction], data.upper), 'story');
   state.save = structuredClone(save);
   state.settings = normalizeSettings(data.settings);
-  return { store, lang: data.lang, conversations: data.conversations };
+  return { store, lang: data.lang, conversations: data.conversations, counts: savedCounts(data.counts) };
 }

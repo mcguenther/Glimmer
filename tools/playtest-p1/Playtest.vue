@@ -71,7 +71,7 @@
         <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
           <ArrivalScene v-if="inVestibule" ref="airlock" :phase="arrival.phase" :found="arrival.found" :hinted="hintedTool"
             :toolbox-open="cellInPicture || Boolean(hallFlight)" :cell-shown="cellInPicture" :order-slot="orderSlot"
-            @find="findTool" @enter="enterCorridor">
+            @find="findTool" @miss="countMiss" @enter="enterCorridor">
             <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </ArrivalScene>
           <LiftCloseup v-else-if="liftClose" :ready="liftReady" :key-visible="keyTrapped"
@@ -217,6 +217,7 @@ import TitleScreen from './TitleScreen.vue';
 import DebugSkip from './DebugSkip.vue';
 import SaveShelf from './saves/SaveShelf.vue';
 import NoticeBar from './saves/NoticeBar.vue';
+import { newCounts } from './closing/counts.js';
 import { changeSlots } from '../../src/engine/saveSlots.js';
 import { findCode } from '../../src/engine/saveCode.js';
 import { t } from '../../src/i18n/index.js';
@@ -276,12 +277,14 @@ export default {
       // save, the code of a save from another device, and what a load has just replaced.
       shelf: false, interrupted: false, run: null, arrivingCode: null, loaded: null, slotsKey: `${storageKey}:slots`,
       lang: this.pageLang ?? (encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages)),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: cabinetResonance }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: cabinetResonance }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), onMiss: this.countMiss, store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, steps, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, closeup: false, remarks: [],
       // Pairs which got their own remark, and how often another failed attempt got a varied one.
       mismatches: { tried: [], repeats: 0 },
+      // What the closing log counts (closing/counts.js), or null in a run from before there were counts.
+      counts: null,
       // Who has the word in the conversation on screen: `{ speaker, talking, lineId }`. The figures and the camera follow it.
       voice: null,
       // The same for a remark in a room, which the figures follow but not the camera.
@@ -667,8 +670,17 @@ export default {
       const { orders } = this.$refs;
       return (orders?.querySelector(`[data-order="${id}"]`) ?? orders)?.getBoundingClientRect();
     },
+    /** For Register's closing log. Kept next to the save: the story does not depend on it. */
+    count(key) {
+      if (!this.counts) return;
+      this.counts = { ...this.counts, [key]: this.counts[key] + 1 };
+      this.persist();
+    },
+    countMiss() { if (!this.conversing) this.count('misses'); },
     hintTool() {
-      this.hintedTool = this.toolOrders.find(({ sorted }) => !sorted)?.id ?? null;
+      const hinted = this.toolOrders.find(({ sorted }) => !sorted)?.id ?? null;
+      if (hinted !== this.hintedTool) this.count('hints');
+      this.hintedTool = hinted;
       this.recordCue({ action: 'hint', room: vestibule });
     },
     enterCorridor(hatchway) {
@@ -712,6 +724,7 @@ export default {
     /** Two items which do nothing together: their own remark first, then a different one for each further attempt. */
     mismatch(first, second) {
       if (isWinding(fixture, first, second)) return reactions.beetleEarly;
+      this.count('mismatches');
       const { pairs, retry } = fixture.dialogue.refs.case;
       const line = pairs[`${first}:${second}`];
       if (line && !this.mismatches.tried.includes(line)) {
@@ -833,6 +846,7 @@ export default {
       this.session.rooms = store.rooms;
       this.remarks = [];
       this.mismatches = { tried: [], repeats: 0 };
+      this.counts = newCounts();
       this.closeup = false;
       this.hintedTool = null;
       this.conversations = {};
@@ -852,7 +866,7 @@ export default {
       if (recording || passage || !this.playing) return;
       try {
         const run = snapshot(this.session.store, revision, this.lang, this.encounter ? undefined : this.conversations,
-          this.save.story.heard.includes(fixture.lowerDeck.beats.farewell), Date.now());
+          this.save.story.heard.includes(fixture.lowerDeck.beats.farewell), Date.now(), this.counts);
         if (this.encounter) window.localStorage.setItem(encounterKey, JSON.stringify({ run, conversations: this.conversations }));
         else {
           this.run = run;
@@ -870,6 +884,7 @@ export default {
       this.closeup = Boolean(this.saved.store.state.save.story?.playing?.id.startsWith('lift.'));
       this.conversation = null;
       this.conversations = savedConversations(this.saved.conversations);
+      this.counts = this.saved.counts;
       this.playing = true;
       this.persist();
     },
@@ -939,7 +954,7 @@ export default {
     exit() {
       this.caseFlights = [];
       this.playing = false;
-      this.saved = { store: this.session.store, lang: this.lang, conversations: this.conversations };
+      this.saved = { store: this.session.store, lang: this.lang, conversations: this.conversations, counts: this.counts };
     },
   },
 };

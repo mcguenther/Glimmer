@@ -1,0 +1,127 @@
+{
+  "ui": {
+    "de": {
+      "open": "Abschluss ansehen",
+      "log": "Registers Abschlussprotokoll",
+      "met": "Getroffen",
+      "found": "Gefunden",
+      "ofTotal": "{found} von {total}",
+      "missing": "Noch nicht gefunden",
+      "odd": "Kurioses",
+      "misses": "Ins Leere geklickt",
+      "hints": "Pip um Rat gefragt",
+      "mismatches": "Unpassendes kombiniert",
+      "never": "kein einziges Mal",
+      "once": "einmal",
+      "times": "{n}-mal",
+      "goats": "Ziegen: 0 · Glocken: {n}",
+      "credits": "Mitgewirkt haben",
+      "makers": "Hinter den Kulissen",
+      "tools": "KI-Werkzeuge",
+      "thanks": "Mit herzlichem Dank",
+      "toCredits": "Weiter zu den Mitwirkenden",
+      "toLog": "Zurück zum Protokoll",
+      "stay": "Weiter umschauen",
+      "replay": "Schluss noch einmal hören",
+      "home": "Zur Startseite"
+    },
+    "en": {
+      "open": "See the ending",
+      "log": "Register’s closing log",
+      "met": "Met",
+      "found": "Found",
+      "ofTotal": "{found} of {total}",
+      "missing": "Not found yet",
+      "odd": "Curiosities",
+      "misses": "Clicked on thin air",
+      "hints": "Asked Pip for advice",
+      "mismatches": "Combined things that don’t belong together",
+      "never": "not once",
+      "once": "once",
+      "times": "{n} times",
+      "goats": "Goats: 0 · Bells: {n}",
+      "credits": "With",
+      "makers": "Behind the scenes",
+      "tools": "AI tools",
+      "thanks": "With warm thanks to",
+      "toCredits": "On to the credits",
+      "toLog": "Back to the log",
+      "stay": "Keep exploring",
+      "replay": "Hear the ending again",
+      "home": "To the home page"
+    }
+  },
+  "met": [
+    {
+      "speaker": "pip",
+      "remark": {
+        "de": "Führt eine Liste der Verdächtigen. Vorbildliche Form, fragwürdiger Inhalt.",
+        "en": "Keeps a list of suspects. Exemplary form, questionable content."
+      }
+    },
+    {
+      "speaker": "ship",
+      "remark": {
+        "de": "Täter, Zeuge und Auftraggeber. Drei Karteikarten, ein Schiff.",
+        "en": "Culprit, witness and client. Three index cards, one ship."
+      }
+    },
+    {
+      "speaker": "small-voice",
+      "remark": {
+        "de": "Spricht leise und fasst sich kurz. Ich wünschte, das wäre ansteckend.",
+        "en": "Speaks softly and keeps it brief. I wish it were contagious."
+      }
+    },
+    {
+      "speaker": "register",
+      "remark": {
+        "de": "Das bin ich. Der Eintrag wurde zweimal geprüft und stimmte beide Male.",
+        "en": "That is me. The entry was checked twice and was correct both times."
+      }
+    },
+    {
+      "speaker": "ranke",
+      "remark": {
+        "de": "Wächst. Die Größenangabe wird deshalb täglich berichtigt.",
+        "en": "Growing. The height is therefore corrected daily."
+      }
+    },
+    {
+      "speaker": "flick",
+      "remark": {
+        "de": "Fertigt Hüte, auch ungefragt. Meiner liegt in Fach sieben.",
+        "en": "Makes hats, even when not asked. Mine is in compartment seven."
+      }
+    }
+  ],
+  "bells": ["goat-bell"],
+  "credits": {
+    "cast": [
+      { "role": { "de": "Hüte", "en": "Hats" }, "name": { "de": "Flick", "en": "Flick" } },
+      { "role": { "de": "Beleuchtung", "en": "Lighting" }, "name": { "de": "Ranke", "en": "Ranke" } },
+      { "role": { "de": "Lampenfieber", "en": "Stage fright" }, "name": { "de": "Das Schiff", "en": "The Ship" } },
+      { "role": { "de": "Takt", "en": "Keeping time" }, "name": { "de": "Der Goldkäfer", "en": "The golden beetle" } },
+      { "role": { "de": "Katalog", "en": "Catalogue" }, "name": { "de": "Register", "en": "Register" } },
+      { "role": { "de": "Verdächtigungen", "en": "Accusations" }, "name": { "de": "Pip", "en": "Pip" } },
+      { "role": { "de": "Zu Unrecht verdächtigt", "en": "Wrongly accused" }, "name": { "de": "Die Ziege", "en": "The goat" } }
+    ],
+    "makers": [
+      { "role": { "de": "Idee und Geschichte", "en": "Idea and story" }, "name": { "de": "Weihnachtswichtel", "en": "Christmas elves" } },
+      { "role": { "de": "Bilder", "en": "Pictures" }, "name": { "de": "Weihnachtswichtel", "en": "Christmas elves" } },
+      { "role": { "de": "Programmierung", "en": "Programming" }, "name": { "de": "Weihnachtswichtel", "en": "Christmas elves" } },
+      { "role": { "de": "Ton und Musik", "en": "Sound and music" }, "name": { "de": "Weihnachtswichtel", "en": "Christmas elves" } },
+      { "role": { "de": "Testen", "en": "Testing" }, "name": { "de": "Weihnachtswichtel", "en": "Christmas elves" } }
+    ],
+    "tools": [
+      { "role": { "de": "Bilder", "en": "Pictures" }, "name": { "de": "Gemini und Codex", "en": "Gemini and Codex" } },
+      { "role": { "de": "Stimmen", "en": "Voices" }, "name": { "de": "ElevenLabs und Seed Audio", "en": "ElevenLabs and Seed Audio" } },
+      { "role": { "de": "Musik", "en": "Music" }, "name": { "de": "Lyria", "en": "Lyria" } },
+      { "role": { "de": "Code und Text", "en": "Code and text" }, "name": { "de": "Claude", "en": "Claude" } }
+    ],
+    "thanks": [
+      { "role": { "de": "Schriften", "en": "Typefaces" }, "name": { "de": "Fraunces und Figtree. Ohne sie stünde hier nichts.", "en": "Fraunces and Figtree. Without them, this page would be blank." } },
+      { "role": { "de": "Symbole", "en": "Icons" }, "name": { "de": "Lucide. Klein, aber immer an Ort und Stelle.", "en": "Lucide. Small, but always in the right place." } }
+    ]
+  }
+}
