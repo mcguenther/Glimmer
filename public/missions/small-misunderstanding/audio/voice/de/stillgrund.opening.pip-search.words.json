@@ -1,0 +1,77 @@
+[
+ {
+  "w": "Könntest",
+  "start": 0.04,
+  "end": 0.447
+ },
+ {
+  "w": "du",
+  "start": 0.473,
+  "end": 0.623
+ },
+ {
+  "w": "mir",
+  "start": 0.633,
+  "end": 0.826
+ },
+ {
+  "w": "kurz",
+  "start": 0.838,
+  "end": 1.074
+ },
+ {
+  "w": "beim",
+  "start": 1.089,
+  "end": 1.324
+ },
+ {
+  "w": "Aufräumen",
+  "start": 1.339,
+  "end": 1.789
+ },
+ {
+  "w": "helfen?",
+  "start": 1.818,
+  "end": 2.139
+ },
+ {
+  "w": "Meine",
+  "start": 2.42,
+  "end": 2.716
+ },
+ {
+  "w": "Sachen",
+  "start": 2.735,
+  "end": 3.077
+ },
+ {
+  "w": "gehören",
+  "start": 3.099,
+  "end": 3.486
+ },
+ {
+  "w": "alle",
+  "start": 3.511,
+  "end": 3.761
+ },
+ {
+  "w": "in",
+  "start": 3.777,
+  "end": 3.937
+ },
+ {
+  "w": "den",
+  "start": 3.947,
+  "end": 4.152
+ },
+ {
+  "w": "grünen",
+  "start": 4.165,
+  "end": 4.507
+ },
+ {
+  "w": "Werkzeugkasten.",
+  "start": 4.529,
+  "end": 5.235
+ }
+]
