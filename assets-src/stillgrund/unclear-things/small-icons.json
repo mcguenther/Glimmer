@@ -8,7 +8,7 @@
     { "from": "public/missions/small-misunderstanding/rooms/arboretum/items/watering-can/sprite.webp", "to": { "tools/playtest-p1/repaints/arboretum/items/watering-can/icon.webp": 288 } },
     { "from": "public/missions/small-misunderstanding/rooms/cabinet/items/monocle/sprite.webp", "to": { "tools/playtest-p1/repaints/cabinet/items/monocle/icon.webp": 288 } },
     { "from": "public/missions/small-misunderstanding/rooms/arboretum/items/lantern-bloom/sprite.webp", "to": { "tools/playtest-p1/repaints/arboretum/items/lantern-bloom/icon.webp": 288 } },
-    { "from": "public/missions/small-misunderstanding/rooms/observation-deck/items/focusing-prism/sprite.webp", "to": { "tools/playtest-p1/repaints/observation-deck/items/focusing-prism/icon.webp": 256 } },
+    { "from": "public/missions/small-misunderstanding/rooms/observation-deck/items/focusing-prism/sprite.webp", "to": { "tools/playtest-p1/repaints/observation-deck/items/focusing-prism/icon.webp": 300 } },
     { "from": "public/missions/small-misunderstanding/rooms/observation-deck/items/crumpled-draft/sprite.webp", "to": { "tools/playtest-p1/repaints/observation-deck/items/crumpled-draft/icon.webp": 192 } },
     { "from": "public/missions/small-misunderstanding/rooms/observation-deck/items/telescope-eyepiece/sprite.webp", "to": { "tools/playtest-p1/repaints/observation-deck/items/telescope-eyepiece/icon.webp": 192 } },
     { "from": "public/missions/small-misunderstanding/rooms/observation-deck/items/cold-tea/sprite.webp", "to": { "tools/playtest-p1/repaints/observation-deck/items/cold-tea/icon.webp": 192 } },

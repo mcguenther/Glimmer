@@ -73,7 +73,7 @@ in [layers.json](observation-deck/layers.json) closes it.
 normal view and 0.62 to 0.80 in close-ups. They have the resolution of their rooms; Codex painted them 1.2 to 1.7 times
 larger.
 
-It also found 19 older pictures below the target, nearly all icons. Fourteen icons and the beetle's sprite are now enlarged
+It also found 20 older pictures below the target, nearly all icons. Fifteen icons and the beetle's sprite are now enlarged
 with the owner's chosen model ([small-icons.json](unclear-things/small-icons.json)); the Cabinet's whole figures were large enough at
 the source and only saved too small. The published game still has the small ones.
 
