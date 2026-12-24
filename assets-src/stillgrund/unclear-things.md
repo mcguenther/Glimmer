@@ -6,7 +6,8 @@ approved up to 40 Codex pictures to repaint all of it, to iterate and to check t
 20 calls were made with the ChatGPT allowance, 18 pictures are used. The weekly allowance went from 83% to 86% used
 during the first 19.
 
-The mission pack in `public/` is unchanged. Only the adventure preview shows the new pictures.
+The mission pack in `public/` is unchanged. The new pictures belong to the adventure in `tools/playtest-p1/`, which is both
+the preview and the published Act I.
 
 ## What changed
 
@@ -75,10 +76,10 @@ larger.
 
 It also found 20 older pictures below the target, nearly all icons. Fifteen icons and the beetle's sprite are now enlarged
 with the owner's chosen model ([small-icons.json](unclear-things/small-icons.json)); the Cabinet's whole figures were large enough at
-the source and only saved too small. The published game still has the small ones.
+the source and only saved too small. The files in the mission pack stay small.
 
 ## Limits
 
 - Checked by the coding agent in the preview, in every state of the four rooms. The owner has not judged the pictures yet.
-- The rooms of the published game still show the old decor.
+- The scenes in the mission pack keep the old decor; the adventure lays the new one over them.
 - Some decor of the Core stays loose brushwork, such as the cloths on the shelves.
