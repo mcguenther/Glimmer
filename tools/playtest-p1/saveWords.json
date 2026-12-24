@@ -176,5 +176,19 @@
   "counts",
   "misses",
   "hints",
-  "mismatches"
+  "mismatches",
+  "workshop.ship-dodges",
+  "observation-deck.ship-caught",
+  "observation-deck.confession",
+  "observation-deck.wind-beetle",
+  "observation-deck.send",
+  "observation-deck.drafts-talk",
+  "observation-deck.ready-to-send-talk",
+  "observation-deck.reply-talk",
+  "drafts",
+  "ship",
+  "flick",
+  "off-key",
+  "nervous",
+  "piano"
 ]

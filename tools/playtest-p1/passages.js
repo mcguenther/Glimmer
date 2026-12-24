@@ -37,8 +37,17 @@ function hear(fixture, store, lineId) {
   }
   if (!location && fixture.arrival.sequences[arrival.phase]?.[arrival.line] === lineId) {
     store.arrival({ type: 'advance', phase: arrival.phase, line: arrival.line });
+    return;
   }
+  // The answer to some replies leads into a story beat.
+  const { beats } = fixture.lowerDeck;
+  const replies = storyTalkOf(fixture, factsOf(fixture, state))?.dialogue.nodes.questions.choices ?? [];
+  const { effect } = replies.find(({ response }) => response?.lineId === lineId) ?? {};
+  if (Object.hasOwn(beats, effect ?? '')) store.playBeat(beats[effect]);
 }
+
+/** What the player does before the replies appear. After the reply from Stillgrund they come by themselves. */
+const opening = ({ opens, speaker }) => (opens === 'reply' ? [] : [opens ? { do: 'inspect', interaction: opens } : { do: 'talk', speaker }]);
 
 /** Repeat one recorded action. False when the game no longer accepts it. */
 function perform(fixture, store, cue) {
@@ -107,9 +116,9 @@ function stepsFor(fixture, cue, lineId) {
     case 'combine': return [{ do: 'open-case' }, { do: 'combine', items: cue.items }];
     case 'choose-reply': {
       const { questions, conversations } = fixture.dialogue;
-      for (const { scene, speaker, nodes } of [...Object.values(conversations), { ...questions, scene: corridor, speaker: 'ship' }]) {
-        const choice = scene === cue.room && nodes.questions.choices.find(({ id, labelId }) => id === cue.choice && labelId === lineId);
-        if (choice) return [{ do: 'talk', speaker }, { do: 'choose', lineId: choice.labelId }];
+      for (const talk of [...Object.values(conversations), { ...questions, scene: corridor, speaker: 'ship' }]) {
+        const choice = talk.scene === cue.room && talk.nodes.questions.choices.find(({ id, labelId }) => id === cue.choice && labelId === lineId);
+        if (choice) return [...opening(talk), { do: 'choose', lineId: choice.labelId }];
       }
       return null;
     }
@@ -189,6 +198,9 @@ function situations(fixture, trigger, line) {
     registerReturn: () => ({
       when: state => inCabinet(state) && !storyTalkOf(fixture, factsOf(fixture, state)), steps: () => [{ do: 'talk', speaker: 'register' }],
     }),
+    flickReady: () => ({
+      when: state => state.save.location === circuit.room && factsOf(fixture, state).dodged, steps: () => [{ do: 'talk', speaker: 'flick' }],
+    }),
     pipLodestoneAfterInspection: () => showing('pip', state => inCorridor(state) && magnetExplained(state), carried(grille.needs)),
     wrongGrille: () => wrongAtLift(grille),
     wrongPanel: () => wrongAtLift(panel),
@@ -202,7 +214,7 @@ function situations(fixture, trigger, line) {
     wrongMount: () => wrongItem(circuit.room, circuit.interaction),
     beetleEarly: () => ({
       when: state => settled(state) && fixture.winding.every(id => holds(state.save, id))
-        && !(state.save.location === circuit.room && factsOf(fixture, state).confessed),
+        && !(state.save.location === transfer.room && factsOf(fixture, state).confessed),
       steps: () => [{ do: 'open-case' }, { do: 'combine', items: fixture.winding }],
     }),
   };
@@ -223,11 +235,12 @@ function situations(fixture, trigger, line) {
     case 'story-questions': return {
       when: state => storyTalkOf(fixture, factsOf(fixture, state))?.id === trigger.key,
       steps(state) {
-        const { dialogue: { speaker, nodes: { questions } }, open } = storyTalkOf(fixture, factsOf(fixture, state));
-        const talk = { do: 'talk', speaker };
-        if (questions.line?.lineId === line.id) return [talk];
+        const { dialogue, open } = storyTalkOf(fixture, factsOf(fixture, state));
+        const { questions } = dialogue.nodes;
+        const talk = opening(dialogue);
+        if (questions.line?.lineId === line.id) return talk;
         const choice = questions.choices.find(entry => [entry.labelId, entry.response?.lineId].includes(line.id));
-        return open(choice) && [talk, { do: 'choose', lineId: choice.labelId }];
+        return open(choice) && [...talk, { do: 'choose', lineId: choice.labelId }];
       },
     };
     case 'wrong-item-alternate': return wrongItem(

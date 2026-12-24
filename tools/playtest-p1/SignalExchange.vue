@@ -35,11 +35,11 @@ const panes = ['M120 260C128 130 220 58 345 52L355 418L300 432L124 372Z', 'M373 
 /** The notes of the song rise from the ship's side of the window. */
 const notes = song.map((note, i) => ({ ...note, x: 150 + i * 72, y: 330 - (note.freq - 392) * .55 - i * 9 }));
 const rings = [{ r: 122, tilt: 0, off: 0 }, { r: 158, tilt: -9, off: 13 }, { r: 194, tilt: 2, off: 0 }];
-const steps = [['song', 5400], ['pause', 1700], ['reply', 3400]];
+const steps = [['song', 5400], ['pause', 1700], ['reply', 3400], ['quiet', 2000]];
 
 /**
- * Song, silence and reply before the line about them. Pictures and captions tell it without sound, too: the time never
- * depends on the audio. Emits `done` once.
+ * Song, silence and reply, then a moment in which nobody explains anything. Pictures and captions tell it without
+ * sound, too: the time never depends on the audio. Emits `done` once.
  */
 export default {
   name: 'SignalExchange',

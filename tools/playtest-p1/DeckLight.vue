@@ -51,9 +51,10 @@ const clipPath = `polygon(${darkShape.map(([x, y]) => `${((x - 1560) / 1192 * 10
 export default {
   name: 'DeckLight',
   inject: { view: 'roomView', playtest: 'playtest' },
-  data() { return { images, uid: useId(), open: false, boxes, darkBox, clipPath, point: null }; },
+  data() { return { images, uid: useId(), boxes, darkBox, clipPath, point: null }; },
   computed: {
     spot() { return this.view.room.interactions.find(spot => spot.unlocks); },
+    open() { return this.playtest.shuttersOpen; },
     lit() { return this.view.used.includes(this.spot.id); },
     prism() {
       const [x0, y0, x1, y1] = this.view.room.items.find(item => item.id === this.spot.unlocks).bbox;
@@ -74,14 +75,10 @@ export default {
     lit: { immediate: true, handler(lit) { this.view.shades = lit ? [lampOff] : [lampOff, darkness]; } },
   },
   mounted() {
-    // Drawn once closed, so they can be seen opening for the greeting.
-    if (this.playtest.facts.complete) this.open = true;
-    else if (this.playtest.shuttersOpen) this.opening = setTimeout(() => { this.open = true; }, 500);
     this.scene = this.$el.closest('.glimmer-scene');
     for (const type of ['pointermove', 'pointerdown', 'pointerleave']) this.scene.addEventListener(type, this.follow);
   },
   beforeUnmount() {
-    clearTimeout(this.opening);
     this.view.shades = [];
     for (const type of ['pointermove', 'pointerdown', 'pointerleave']) this.scene.removeEventListener(type, this.follow);
   },

@@ -256,10 +256,10 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   }
   refs.guidance.liftKey = [bind(lowerDeck.inspect[lowerDeck.lift.fixtures[1].needs], 'ask-pip', help, { topic: 'liftKey', level: 0 })];
   refs.guidance.liftLocked = [bind(refs.guidance.ascend[0], 'ask-pip', help, { topic: 'liftLocked', level: 0 })];
-  const conversations = Object.fromEntries(Object.entries(lowerDeck.conversations).map(([id, { scene, speaker, prompt, choices }]) => {
+  const conversations = Object.fromEntries(Object.entries(lowerDeck.conversations).map(([id, { scene, speaker, opens, prompt, choices }]) => {
     const line = (lineId, ...path) => ({ speaker: lines[lineId]?.speaker, lineId: bind(lineId, 'story-questions', deckAt('conversations', id, ...path), { room: scene, key: id }) });
     return [id, {
-      scene, speaker, start: 'questions',
+      scene, speaker, start: 'questions', ...(opens && { opens }),
       nodes: {
         questions: {
           // Without a prompt the replies appear at once.

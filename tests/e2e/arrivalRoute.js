@@ -23,15 +23,8 @@ export async function finishArrivalLines(page, stage, input = 'click') {
 
 /** Hear a story beat of the lower deck to its end, including the items it hands over. A `replay` hands over nothing. */
 export async function finishStory(page, event, input = 'click', replay = false) {
-  const { lines, grants = [], interludes = {} } = fixture.lowerDeck.events[event];
+  const { lines, grants = [], interludes = {}, closing } = fixture.lowerDeck.events[event];
   for (const id of lines) {
-    if (interludes[id] === 'signal') {
-      const signal = page.locator('.signal-exchange');
-      await expect(signal).toBeVisible();
-      // A click skips song and reply, but not one that still belongs to the line before.
-      await page.waitForTimeout(800);
-      await signal[input]();
-    }
     if (interludes[id] === 'ticking') {
       const beetle = page.locator('.beetle-ticks');
       await expect(beetle).toHaveText(/./);
@@ -50,6 +43,20 @@ export async function finishStory(page, event, input = 'click', replay = false) 
     }
     if (given.length) await expect(page.locator('.handover-flight')).toHaveCount(0);
   }
+  if (closing !== 'signal') return;
+  const signal = page.locator('.signal-exchange');
+  await expect(signal).toBeVisible();
+  // A click skips song and reply, but not one that still belongs to the line before.
+  await page.waitForTimeout(800);
+  await signal[input]();
+  await expect(signal).toHaveCount(0);
+}
+
+/** Read the drafts on the desk and put them down again. */
+export async function readDrafts(page, input = 'click') {
+  await page.locator('.desk-drafts')[input]();
+  await page.locator('.drafts button')[input]();
+  await expect(page.locator('.drafts')).toHaveCount(0);
 }
 
 export async function findArrivalTools(page, input = 'click') {

@@ -10,12 +10,14 @@ export function beforeLastBeat(fixture, missing = []) {
   const heard = new Set(save.story.heard);
   for (let id = beats.farewell; id; id = events[id].after?.heard) if (id !== beats.farewell) heard.add(id);
   for (const id of heard) if (fixture.rooms[events[id].after?.search]?.items.some(item => missing.includes(item.id))) heard.delete(id);
+  // A beat that follows something read, such as the drafts, needs that reading in the save too.
+  const inspected = new Set([...save.story.inspected, ...[...heard].map(id => events[id].after?.inspected).filter(Boolean)]);
   store.state.save = {
     ...save, location: events[beats.farewell].room, searching: true,
     arrival: { phase: 'settled', line: 0, inside: false, found: fixture.arrival.tools.map(({ id }) => id) },
     consumed: [...save.consumed, { room: vestibule, id: cell, by: scanner }],
     found: Object.fromEntries(Object.entries(save.found).map(([room, ids]) => [room, ids.filter(id => !missing.includes(id))])),
-    story: { ...save.story, heard: [...heard], playing: { id: beats.farewell, line: 0 } },
+    story: { ...save.story, heard: [...heard], inspected: [...inspected], playing: { id: beats.farewell, line: 0 } },
     puzzle, announced, circuit,
   };
   return store;

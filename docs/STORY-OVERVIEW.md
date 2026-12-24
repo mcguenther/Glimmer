@@ -50,8 +50,9 @@ Preview: [tools/playtest-p1](../tools/playtest-p1/fixture.json), `npm run dev:p1
 and Act I does not hint at them. The earlier cliffhanger is kept in the [parked transition](STILLGRUND-ACT-II-TRANSITION.md).
 
 **Plot of Act I.** The ship wants to answer a musical signal from the planet Stillgrund. The visitor repairs its sound
-and transmitter. The ship admits it dismantled the lens out of stage fright and sends its greeting; Stillgrund answers with
-an equally nervous chord.
+and transmitter. Then the ship dodges. On the Observation Deck the visitor finds its crossed-out drafts and works out that the
+ship dismantled the lens itself. It admits its stage fright and sends its greeting; Stillgrund answers with an equally nervous
+chord, and the visitor says what it sounded like.
 
 **Plot of Acts II and III (postponed).** A message says they have met before. Solution: decades ago the ship befriended Tamu there,
 took over too much of the planet's own building work, withdrew to protect them and Tamu, and erased its own
@@ -79,8 +80,8 @@ sealed diary; the ship reads it by choice and reconnects.
 | I-05 `cabinet` again | tuned; index cards on the floor | five newly visible finds, `music-box-key` anecdote; Register hands over `music-box-key`, `clockwork-beetle` and `monocle` | yes, [#42](https://github.com/mcguenther/Glimmer/issues/42); painted change [#44](https://github.com/mcguenther/Glimmer/issues/44) |
 | I-06/07 `arboretum`, `observation-deck` | upper deck open | five finds; `watering-can` (kept) waters the bloom, Ranke lends `lantern-bloom`; used on `dark-corner`; `focusing-prism` | yes; only the can is required |
 | I-08 `workshop` | `monocle`, prism | seven finds; `resonance-lens` combined and fitted; circuit solved | yes |
-| I-09 send | both repairs | confession; `music-box-key` winds up `clockwork-beetle`; Send; shutters open; the answer is music only; epilogue ([#77](https://github.com/mcguenther/Glimmer/issues/77)) | yes |
-| **Act I ends with** | reply heard | greeting answered, story complete | yes; the reply can be heard again |
+| I-09 `workshop`, then `observation-deck` | both repairs | the ship dodges; drafts on the desk, the visitor names the ship; confession; `music-box-key` winds up `clockwork-beetle`; Send on the deck; shutters open; the answer is music only; the visitor reacts; epilogue ([#77](https://github.com/mcguenther/Glimmer/issues/77)) | yes |
+| **Act I ends with** | reply heard | greeting answered, story complete, on the deck | yes; the reply can be heard again there |
 | [B1](STILLGRUND-STORY-FLOW.md#act-ii--the-forgotten-past) door (postponed) | message in words received | Schwelle opens `core` again | only the isolated `?encounter=door` talk |
 | B2 `core` | door open | `thank-you-letter` found, shown to Schwelle: visitors were here | no |
 | B3 `cabinet` | letter | shown to Register: sealed record, two token holders | no |

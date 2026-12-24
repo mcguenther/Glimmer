@@ -128,8 +128,10 @@ export default {
     playMemory() { this.view.store.playBeat(this.game.roomSession.lowerDeck.beats.echo, true); },
     openCircuit() {
       this.view.closeBubble();
-      if (this.circuit?.result) this.playtest.address();
-      else {
+      if (this.circuit?.result) {
+        const line = this.playtest.address();
+        if (line) this.view.say(line);
+      } else {
         this.playtest.recordCue({ action: 'open-circuit', room: this.view.room.id, interaction: this.game.roomSession.circuit.interaction });
         this.wiring = true;
       }

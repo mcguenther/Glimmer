@@ -235,7 +235,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       mission,
       rooms, recipe, winding, tuning, echo, garden: plant, transfer, circuit, dialogue,
       arrival: { tools: arrival.tools, ui: arrival.ui, sequences: arrival.sequences, spotlights: arrival.spotlights, reactions: arrival.reactions },
-      lowerDeck: { events, triggers: lowerDeck.triggers, beats: lowerDeck.beats, lift, ui: lowerDeck.ui },
+      lowerDeck: { events, triggers: lowerDeck.triggers, beats: lowerDeck.beats, lift, ui: lowerDeck.ui, drafts: lowerDeck.drafts },
       goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };
