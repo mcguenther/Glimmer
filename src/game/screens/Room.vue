@@ -267,7 +267,6 @@ export default {
       return this.room.items.find((it) => it.id === this.revealed) ?? null;
     },
     sockets() { return this.room.interactions?.filter(spot => spot.circuit) ?? []; },
-    lockedAreas() { return this.availableSpots.filter(spot => spot.unlocks); },
     availableSpots() { return openInteractions(this.room, this.used); },
     light() { return this.game.roomSession?.lights?.[this.room.id] ?? null; },
     changeSign() { return this.game.roomSession?.signs?.[this.room.change] ?? null; },
@@ -296,6 +295,11 @@ export default {
     },
   },
   watch: {
+    /** A later search can begin while the room is on screen. */
+    'room.items'(items) {
+      if (!this.ready) return;
+      for (const { id } of items) if (!this.masks[id]) loadMask(this.itemAsset(id, 'mask.png')).then((mask) => { if (mask) this.masks[id] = mask; });
+    },
     story(story) {
       if (!story) return;
       this.closeBubble();
@@ -413,7 +417,9 @@ export default {
       if (hit) { this.collect(hit.id, rect); return; }
 
       if (this.room.covered?.some((spot) => this.onSpot(spot, fx, fy, tolScenePx))) {
-        this.showToast(this.room.covered.some(spot => spot.circuit) ? this.sessionText.clearBench : this.sessionText.blocked, 3200);
+        const spot = this.room.covered.find(({ lineCovered }) => lineCovered);
+        if (spot) this.interact(spot);
+        else this.showToast(this.room.covered.some(({ circuit }) => circuit) ? this.sessionText.clearBench : this.sessionText.blocked, 3200);
         return;
       }
 
@@ -438,6 +444,7 @@ export default {
       if (previous && this.store.state.save.inventory.length > previous.length) {
         this.$refs.tools.award(this.store.state.save.inventory.slice(previous.length));
       }
+      this.$refs.tools?.remark(id);
       if (this.hint?.key === `item:${id}`) this.hint = null;
       if (this.selectedItem === id) this.selectedItem = null;
       this.showToast(this.game.ui('game.foundToast'));
@@ -446,6 +453,13 @@ export default {
     },
 
     interact(spot) {
+      // The search comes first here. Someone says so, or a scene does.
+      if (this.room.covered?.some(({ id }) => id === spot.id)) {
+        this.selectedInv = null;
+        this.store.inspect?.(this.room.id, spot.id);
+        if (!this.store.state.save.story?.playing) this.say(spot.lineCovered);
+        return;
+      }
       if (this.game.roomSession && this.selectedInv && this.selectedInv !== spot.needs) {
         const refs = this.game.roomSession.dialogue.refs;
         const line = refs.mismatch[this.selectedInv + ':' + spot.id]

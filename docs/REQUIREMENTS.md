@@ -85,3 +85,6 @@ Its requirements are gone from this list; Act I is the game.
 - Each room state of a released mission offers 10–12 items to find; a room that visibly changes and starts a new
   search is a new state. Preview tests may use fewer. Exceptions such as a tutorial or a single targeted find need
   the owner's approval (missions.test.js; no shipped room has a second state yet).
+- Approved for Act I (2026-12-24): the Core (8), the first Cabinet search (6) and the Arboretum (7) stay below ten.
+  The Observation Deck offers its twelve in two parts, nine before the light and three in it. Everything on these
+  lists has to be found (upperDeck.test.js).

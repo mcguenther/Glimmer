@@ -134,7 +134,8 @@ downloads the packages (several GB for Nvidia) and the model; nothing goes into 
   and is opaque within its shape. In Chrome, the open core door and lift gate differed by 4.1 and 5.6 levels of 255 at
   their edges from the picture enlarged as a whole (1.5 to 2 elsewhere, from compression). Look at the edges yourself.
 - **Light layers:** enlarge the repainted picture first and give that to `light_layers.mjs`, as the
-  [Observation Deck](../../assets-src/stillgrund/observation-deck.md#layers) does.
+  [Observation Deck](../../assets-src/stillgrund/observation-deck.md#layers) does. Things that can be collected under a
+  `cover` layer need patches in its light; `relit_patches.py` computes them from the shipped ones.
 - Devices painted from an enlarged crop are sharp already.
 - **Another picture, or doubts:** leave out `--apply` to compare all methods on a page with detail crops; name the crops
   in [upscale-spots.json](upscale-spots.json) and add `--reference <published scene.webp>`.

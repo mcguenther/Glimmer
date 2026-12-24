@@ -100,7 +100,8 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     const keep = select(selected, selection.keep ?? [], path);
     const activate = (item) => {
       const loan = loans.includes(`${roomId}/${item.id}`);
-      return { ...item, ...((loan || keep.includes(item)) && { inventory: true }), ...(loan && { inventorySource: 'dialogue' }) };
+      // What goes into the case is this story's choice, not the pack's.
+      return { ...item, inventory: loan || keep.includes(item), ...(loan && { inventorySource: 'dialogue' }) };
     };
     const activeItems = selected.map(activate);
     // Handed over in a conversation: painted in the room, but never part of a search.
@@ -115,7 +116,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
 
     include(`${roomFolder}/scene.webp`);
     include(`${roomFolder}/scene-1376.webp`);
-    const laterSearches = selection.laterSearches?.map(({ id, after, items }) => ({ id, after, items: select(room.items, items, path).map(activate) }));
+    const laterSearches = selection.laterSearches?.map(({ items, ...search }) => ({ ...search, items: select(room.items, items, path).map(activate) }));
     if (laterSearches) rooms[roomId].laterSearches = laterSearches;
     const mediaItems = [...activeItems, ...(handoverItem ? [handoverItem] : []), ...(laterSearches ?? []).flatMap(({ items }) => items)];
     for (const { id } of hidden) include(`${roomFolder}/items/${id}/patch.webp`);
@@ -131,7 +132,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       }
     }
     for (const spot of activeSpots) {
-      if (spot.unlocks && !activeItems.some((item) => item.id === spot.unlocks)) {
+      if (spot.unlocks && !mediaItems.some((item) => item.id === spot.unlocks)) {
         throw new Error(`${path}: ${spot.id} unlocks inactive ${spot.unlocks}`);
       }
       interactions.push({ spot, path, room: roomId, index: room.interactions.indexOf(spot) });
@@ -159,7 +160,10 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   if (!lock?.unlocks || rooms[garden]?.handoverItem?.id !== lock.needs) {
     throw new Error('fixture.json: invalid transfer');
   }
-  const transfer = { ...definition.transfer, needs: lock.needs, target: lock.unlocks };
+  // The search that begins once the light is on brings the target.
+  const search = rooms[deck].laterSearches?.find(({ after, items }) => after.interaction === interaction && items.some(({ id }) => id === lock.unlocks));
+  if (!search) throw new Error('fixture.json: nothing to find in the light');
+  const transfer = { ...definition.transfer, needs: lock.needs, target: lock.unlocks, search: search.id };
   for (const id of [garden, deck]) rooms[id].requires = { room: lift.place, interaction: panel.id };
 
   const { recipe } = definition;
@@ -216,8 +220,8 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const { story, room: { mountReady } } = dialogue.refs;
   const spotLines = {
     [goal.interaction]: { lineWithout: story.needFork, lineWrong: story.wrongSlot },
-    [plant.interaction]: { lineWithout: story.dryPlant, lineWrong: story.dryPlant },
-    [transfer.interaction]: { lineWithout: story.cornerAgain, lineWrong: story.wrongCorner },
+    [plant.interaction]: { lineWithout: story.dryPlant, lineWrong: story.dryPlant, lineCovered: story.untidyGarden },
+    [transfer.interaction]: { lineWithout: story.cornerAgain, lineWrong: story.wrongCorner, lineCovered: story.untidyDeck },
     [circuit.interaction]: { lineWithout: story.emptyMount, lineOwning: { [transfer.target]: story.flickMountPrism }, lineWrong: story.wrongMount, lineReady: mountReady },
   };
   for (const room of Object.values(rooms)) {

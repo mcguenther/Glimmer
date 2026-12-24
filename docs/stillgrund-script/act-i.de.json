@@ -443,7 +443,15 @@
     },
     "stillgrund.garden.ranke-task": {
       "speaker": "ranke",
-      "text": "Falls du die Kanne findest, kannst du die Blüte drüben im Busch gleich gießen. Die Sachen, die hier herumliegen, wollte ich ohnehin noch wegräumen."
+      "text": "Falls du die Kanne findest, kannst du damit nachher die Blüte drüben im Busch gießen. Vorher räumen wir am besten die Sachen weg, die hier herumliegen, sonst stolpert noch jemand mit der vollen Kanne."
+    },
+    "stillgrund.garden.ranke-housemates": {
+      "speaker": "ranke",
+      "text": "Ach, und falls dir eine Schnecke und eine Libelle begegnen, sag mir bitte Bescheid. Ich zähle heute meine Mitbewohner, und die beiden sind mir schon wieder entwischt. Bei der Libelle kann ich das ja noch verstehen."
+    },
+    "stillgrund.garden.ranke-tidy-first": {
+      "speaker": "ranke",
+      "text": "Die Blüte läuft uns nicht weg. Lass uns erst fertig aufräumen."
     },
     "stillgrund.garden.choice-bloom": {
       "speaker": "player",
@@ -467,7 +475,7 @@
     },
     "stillgrund.garden.ranke-done": {
       "speaker": "ranke",
-      "text": "Danke fürs Aufräumen. Wenn sich jemand nach der Sandale erkundigt, sag ich Bescheid."
+      "text": "Danke fürs Aufräumen. Die Schnecke und die Libelle habe ich jetzt gezählt, und sie sind auch schon wieder unterwegs. Wenn sich jemand nach der Sandale erkundigt, sag ich Bescheid."
     },
     "stillgrund.garden.ranke-gift": {
       "speaker": "ranke",
@@ -489,6 +497,58 @@
       "speaker": "ship",
       "text": "Das ist mein Aussichtsdeck. Könnten die Blenden da hinten bitte unten bleiben? Ich habe heute schon lange genug hinausgeschaut."
     },
+    "stillgrund.deck.pip-papers": {
+      "speaker": "pip",
+      "text": "Und nebenbei hast du offenbar ziemlich viel geschrieben. Der Papierkorb ist voll, die Schublade ist voll, und auf dem Boden liegt auch schon etwas."
+    },
+    "stillgrund.deck.ship-speech": {
+      "speaker": "ship",
+      "text": "Ich wollte vor meinem Lied eigentlich noch eine kleine Rede halten. Nur drei, vier Sätze zur Begrüßung. Davon gibt es inzwischen siebenundvierzig Fassungen."
+    },
+    "stillgrund.deck.pip-versions": {
+      "speaker": "pip",
+      "text": "Siebenundvierzig? Dann wundert mich der Papierkorb nicht mehr."
+    },
+    "stillgrund.deck.ship-help": {
+      "speaker": "ship",
+      "text": "Würdest du mir beim Aufräumen helfen? Beim Schreiben hole ich mir immer alles Mögliche dazu, und hinterher bleibt es liegen."
+    },
+    "stillgrund.deck.pip-crumpled": {
+      "speaker": "pip",
+      "text": "Hier steht: „Sehr geehrter Planet“. Ich kann schon verstehen, warum du den zerknüllt hast."
+    },
+    "stillgrund.deck.ship-crumpled": {
+      "speaker": "ship",
+      "text": "Im ersten Moment fand ich es ausgesprochen höflich."
+    },
+    "stillgrund.deck.pip-tea": {
+      "speaker": "pip",
+      "text": "Wer hat denn hier Tee getrunken?"
+    },
+    "stillgrund.deck.ship-tea": {
+      "speaker": "ship",
+      "text": "Niemand. Ich habe gelesen, dass Tee beim Schreiben hilft, also habe ich mir einen danebengestellt."
+    },
+    "stillgrund.deck.ship-tidy-first": {
+      "speaker": "ship",
+      "text": "Dort könnte man eine kleine Lampe aufstellen. Aber bitte erst, wenn hier vorne aufgeräumt ist. Bei gutem Licht sieht man ja jedes einzelne Blatt Papier."
+    },
+    "stillgrund.deck.pip-blank": {
+      "speaker": "pip",
+      "text": "Das war alles. Aber sag mal, auf Entwurf Nummer siebenundvierzig steht ja überhaupt nichts!"
+    },
+    "stillgrund.deck.ship-blank": {
+      "speaker": "ship",
+      "text": "Das ist die Fassung, mit der ich am zufriedensten bin. Mir ist nämlich aufgefallen, dass Stillgrund uns auch keine Rede geschickt hat, sondern eine Melodie. Seitdem übe ich nur noch mein Lied."
+    },
+    "stillgrund.deck.pip-no-mistakes": {
+      "speaker": "pip",
+      "text": "Und auf einem leeren Blatt kann man sich auch nicht verschreiben."
+    },
+    "stillgrund.deck.ship-brighter": {
+      "speaker": "ship",
+      "text": "Das kam noch dazu. Danke fürs Aufräumen. Jetzt darf es hier gern ein bisschen heller werden."
+    },
     "stillgrund.deck.ship-lamp": {
       "speaker": "ship",
       "text": "Eine kleine Lampe in der Ecke wäre in Ordnung."
@@ -507,7 +567,7 @@
     },
     "stillgrund.deck.pip-prism": {
       "speaker": "pip",
-      "text": "Ein Prisma! Der Rand hat eine Rille. Da war wohl mal ein Rahmen drumherum."
+      "text": "So, und jetzt schauen wir uns mal das Prisma an. Der Rand hat eine Rille, da war wohl mal ein Rahmen drumherum. Ich lege es dir in den Koffer."
     },
     "stillgrund.deck.pip-suspects": {
       "speaker": "pip",
@@ -567,7 +627,11 @@
     },
     "stillgrund.workshop.flick-clear": {
       "speaker": "flick",
-      "text": "Wir müssen nachher an das Schaltfeld unter der Fassung. Wenn du mir die Sachen auf der Werkbank zeigst, räume ich sie weg. Den kleinen Zylinder bitte vorsichtig. Der ist fertig."
+      "text": "Wir müssen nachher an das Schaltfeld unter der Fassung, und im Moment stolpert man hier über alles Mögliche. Zeig mir einfach, was herumliegt, dann räume ich es weg. Nur mit dem kleinen Zylinder bitte vorsichtig, der ist schon fertig."
+    },
+    "stillgrund.workshop.flick-teacup": {
+      "speaker": "flick",
+      "text": "Und irgendwo im Regal steht eine angeschlagene Teetasse. Die suche ich schon länger. Ihr Rand hätte genau die richtige Form für eine Hutkrempe."
     },
     "stillgrund.workshop.flick-cleared": {
       "speaker": "flick",
@@ -1522,7 +1586,8 @@
           "trigger": "first entry",
           "lines": [
             "stillgrund.garden.ranke-arrival",
-            "stillgrund.garden.ranke-task"
+            "stillgrund.garden.ranke-task",
+            "stillgrund.garden.ranke-housemates"
           ],
           "effect": "Make the garden search and relevant interactions available even if the other upper rooms have not been visited."
         },
@@ -1532,15 +1597,23 @@
           "lines": [
             "stillgrund.garden.ranke-can-found"
           ],
-          "effect": "Place watering-can in case once immediately. Remaining four targets stay available but do not gate watering."
+          "effect": "Place watering-can in case once immediately. Watering waits until all seven targets are found."
+        },
+        {
+          "id": "water-too-early",
+          "trigger": "touch the lantern bloom before all targets are found",
+          "lines": [
+            "stillgrund.garden.ranke-tidy-first"
+          ],
+          "effect": "Nothing changes. Retain the item."
         },
         {
           "id": "search-complete",
-          "trigger": "all five care-search targets found",
+          "trigger": "all seven care-search targets found",
           "lines": [
             "stillgrund.garden.ranke-done"
           ],
-          "effect": "Resolve optional remaining tidying without extra inventory rewards. Retain all removals."
+          "effect": "Open the bloom in the bush for watering. No inventory rewards. Retain all removals."
         },
         {
           "id": "water-plant",
@@ -1573,7 +1646,7 @@
           "lines": [
             "stillgrund.garden.ranke-return"
           ],
-          "effect": "Keep the emptied spot in the bush and old removals. Remaining search targets can still be found."
+          "effect": "Keep the emptied spot in the bush and old removals."
         }
       ],
       "searches": [
@@ -1599,9 +1672,17 @@
             {
               "id": "goat-bell",
               "label": "Ziegenglocke"
+            },
+            {
+              "id": "painted-snail",
+              "label": "Schnecke mit bemaltem Haus"
+            },
+            {
+              "id": "dragonfly",
+              "label": "Libelle"
             }
           ],
-          "note": "Only the can is a required find. After the can can be used immediately; other props are filed by Ranke and can be found before or afterwards. The garden gnome remains in place for Act II."
+          "note": "All seven are required before the bloom can be watered. The bird’s nest is decoration. The garden gnome remains in place for Act II."
         }
       ],
       "conversations": [
@@ -1642,13 +1723,55 @@
           "id": "first-visit",
           "trigger": "first entry",
           "lines": [
-            "stillgrund.deck.ship-shutters"
+            "stillgrund.deck.ship-shutters",
+            "stillgrund.deck.pip-papers",
+            "stillgrund.deck.ship-speech",
+            "stillgrund.deck.pip-versions",
+            "stillgrund.deck.ship-help"
           ],
           "effect": "Set up the closed shutters on every route. The big window with the planet is open from the start; the line means the dark rear half."
         },
         {
+          "id": "find-crumpled-draft",
+          "trigger": "find crumpled-draft",
+          "lines": [
+            "stillgrund.deck.pip-crumpled",
+            "stillgrund.deck.ship-crumpled"
+          ],
+          "effect": "A remark while the search goes on. The next click ends it."
+        },
+        {
+          "id": "find-cold-tea",
+          "trigger": "find cold-tea",
+          "lines": [
+            "stillgrund.deck.pip-tea",
+            "stillgrund.deck.ship-tea"
+          ],
+          "effect": "A remark while the search goes on. The next click ends it."
+        },
+        {
+          "id": "inspect-untidy-corner",
+          "trigger": "inspect dark corner before the nine things in the bright half are found, with or without a light",
+          "lines": [
+            "stillgrund.deck.pip-glint",
+            "stillgrund.deck.ship-tidy-first"
+          ],
+          "effect": "The corner waits for the tidying. Later attempts repeat only the ship’s line. Retain the item."
+        },
+        {
+          "id": "tidied",
+          "trigger": "all nine things in the bright half found",
+          "lines": [
+            "stillgrund.deck.pip-blank",
+            "stillgrund.deck.ship-blank",
+            "stillgrund.deck.pip-no-mistakes",
+            "stillgrund.deck.ship-brighter"
+          ],
+          "effect": "The dark corner accepts the light."
+        },
+        {
           "id": "inspect-dark-corner",
-          "trigger": "inspect dark corner before light",
+          "trigger": "inspect dark corner after tidying, before light",
           "lines": [
             "stillgrund.deck.pip-glint",
             "stillgrund.deck.ship-lamp",
@@ -1658,7 +1781,7 @@
         },
         {
           "id": "inspect-dark-corner-with-bloom",
-          "trigger": "inspect dark corner before light, lantern bloom already in the case",
+          "trigger": "inspect dark corner after tidying, before light, lantern bloom already in the case",
           "lines": [
             "stillgrund.deck.pip-glint",
             "stillgrund.deck.ship-lamp",
@@ -1672,29 +1795,45 @@
           "lines": [
             "stillgrund.deck.pip-light"
           ],
-          "effect": "Place portable pot and remove it from case once. Illuminate the corner persistently and expose focusing-prism without prior dialogue or inspection."
+          "effect": "Place portable pot and remove it from case once. Illuminate the corner persistently and open the search for the three things in the light, without prior inspection."
         },
         {
           "id": "find-prism",
-          "trigger": "take focusing-prism in lit corner",
+          "trigger": "all three things in the light found",
           "lines": [
             "stillgrund.deck.pip-prism",
             "stillgrund.deck.pip-suspects",
             "stillgrund.deck.ship-goat",
             "stillgrund.deck.pip-goat"
           ],
-          "effect": "Grant prism once. Keep pot and glow, remove prism from room, keep other finds unchanged on revisit. Sets up the goat on every route, because the prism is required."
+          "effect": "Pip puts the prism into the case once. Keep pot and glow, keep all removals on revisit. Sets up the goat on every route, because the prism is required.",
+          "itemGrants": [
+            {
+              "itemId": "focusing-prism",
+              "sourceSpeakerId": "pip",
+              "afterLineId": "stillgrund.deck.pip-prism",
+              "mode": "dialogue-handover"
+            }
+          ]
         },
         {
           "id": "find-prism-with-list",
-          "trigger": "collect the prism after the first Workshop visit",
+          "trigger": "all three things in the light found after the first Workshop visit",
           "lines": [
             "stillgrund.deck.pip-prism",
             "stillgrund.deck.pip-suspect-goat",
             "stillgrund.deck.ship-goat",
             "stillgrund.deck.pip-goat"
           ],
-          "effect": "Same moment as find-prism; only one of the two plays. Pip opened the list of suspects in the Workshop, so the goat is entry two."
+          "effect": "Same moment as find-prism; only one of the two plays. Pip opened the list of suspects in the Workshop, so the goat is entry two.",
+          "itemGrants": [
+            {
+              "itemId": "focusing-prism",
+              "sourceSpeakerId": "pip",
+              "afterLineId": "stillgrund.deck.pip-prism",
+              "mode": "dialogue-handover"
+            }
+          ]
         },
         {
           "id": "wrong-light",
@@ -1707,14 +1846,64 @@
       ],
       "searches": [
         {
-          "id": "stillgrund.observation-deck.reveal-prism",
+          "id": "stillgrund.observation-deck.tidy-up",
           "targets": [
+            {
+              "id": "speech-draft",
+              "label": "Redeentwurf Nr. 47"
+            },
+            {
+              "id": "star-chart",
+              "label": "Sternkarte"
+            },
+            {
+              "id": "telescope-eyepiece",
+              "label": "Okular"
+            },
+            {
+              "id": "blanket",
+              "label": "Decke"
+            },
+            {
+              "id": "cold-tea",
+              "label": "Kalte Tasse Tee"
+            },
+            {
+              "id": "paper-crane",
+              "label": "Papierkranich"
+            },
+            {
+              "id": "binoculars",
+              "label": "Fernglas"
+            },
+            {
+              "id": "crumpled-draft",
+              "label": "Zerknüllter Entwurf Nr. 12"
+            },
+            {
+              "id": "brass-bell",
+              "label": "Kleine Messingglocke"
+            }
+          ],
+          "note": "Required before the dark corner accepts a light."
+        },
+        {
+          "id": "stillgrund.deck.light",
+          "targets": [
+            {
+              "id": "constellation-marble",
+              "label": "Sternbild-Murmel"
+            },
+            {
+              "id": "reading-glasses",
+              "label": "Lesebrille"
+            },
             {
               "id": "focusing-prism",
               "label": "Bündelprisma"
             }
           ],
-          "note": "One targeted pickup, available only once the bloom lights the corner. No repeat whole-room search."
+          "note": "Opens once the bloom lights the corner. All three are required; the prism goes into the case in the conversation afterwards."
         }
       ]
     },
@@ -1730,7 +1919,8 @@
             "stillgrund.workshop.flick-sender",
             "stillgrund.workshop.pip-list-start",
             "stillgrund.workshop.flick-alibi",
-            "stillgrund.workshop.flick-clear"
+            "stillgrund.workshop.flick-clear",
+            "stillgrund.workshop.flick-teacup"
           ],
           "effect": "Offer an inspectable mount and the workshop search regardless of inventory or sound state. The visible Flick embodiment is separate from the sender."
         },
@@ -1742,7 +1932,8 @@
             "stillgrund.workshop.flick-sender",
             "stillgrund.workshop.pip-suspect-flick",
             "stillgrund.workshop.flick-alibi",
-            "stillgrund.workshop.flick-clear"
+            "stillgrund.workshop.flick-clear",
+            "stillgrund.workshop.flick-teacup"
           ],
           "effect": "Same moment as first-visit; only one of the two plays. Pip opened the list of suspects on the Observation Deck, so Flick is entry two."
         },
@@ -1768,7 +1959,7 @@
         },
         {
           "id": "bench-cleared",
-          "trigger": "find all workshop workbench targets",
+          "trigger": "find all ten workshop targets",
           "lines": [
             "stillgrund.workshop.flick-cleared"
           ],
@@ -1917,6 +2108,18 @@
             {
               "id": "soldering-iron",
               "label": "Lötkolben"
+            },
+            {
+              "id": "spirit-level",
+              "label": "Wasserwaage"
+            },
+            {
+              "id": "chipped-teacup",
+              "label": "Angeschlagene Teetasse"
+            },
+            {
+              "id": "door-shim",
+              "label": "Türkeil"
             }
           ],
           "note": "Flick sorts props and tools after finding them. Actual art grouping and removal patch overlaps need playtest. Reserve blueprint-roll for Act II."

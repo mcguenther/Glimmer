@@ -33,7 +33,8 @@ class Player {
   leave() { expect(this.store.leave()).toBe(true); }
   search(room, ...beats) {
     if (!this.store.state.save.searching) expect(this.store.search()).toBe(true);
-    for (const item of this.store.rooms[room].items) expect(this.store.markFound(room, item)).toBe(true);
+    const found = this.store.found(room);
+    for (const item of this.store.rooms[room].items.filter(({ id }) => !found.includes(id))) expect(this.store.markFound(room, item)).toBe(true);
     this.hear(...beats);
   }
   /** The second search, on request like the first. A reload after each find must not lose or repeat one. */
@@ -127,14 +128,16 @@ describe('the lower deck', () => {
     expect(player.objective()).toBe('garden');
     expect(player.store.markFound(garden.room, { id: garden.needs })).toBe(true);
     player.hear('arboretum.can-found');
+    player.search(garden.room, 'arboretum.search-complete');
     expect(player.objective()).toBe('water');
     expect(player.store.useInteraction(garden.room, { id: garden.interaction }, garden.needs)).toBe(true);
     player.hear('arboretum.water-plant');
     player.leave();
     player.enter(transfer.room, 'observation-deck.first-visit');
+    player.search(transfer.room, 'observation-deck.tidied');
     expect(player.store.useInteraction(transfer.room, { id: transfer.interaction }, transfer.needs)).toBe(true);
     player.hear('observation-deck.place-bloom');
-    expect(player.store.markFound(transfer.room, { id: transfer.target })).toBe(true);
+    for (const item of fixture.rooms[transfer.room].laterSearches[0].items) expect(player.store.markFound(transfer.room, item)).toBe(true);
     player.hear('observation-deck.find-prism');
     player.leave();
     player.enter(circuit.room, 'workshop.first-visit-with-list');

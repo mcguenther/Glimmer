@@ -3,8 +3,9 @@
   <div class="deck-light pointer-events-none absolute inset-0" :class="{ lit }">
     <img :src="images.lampOff" alt="" class="shade" draggable="false" />
     <img :src="images.litLantern" :alt="lit ? view.game.itemName(spot.needs) : ''" class="lantern" :style="view.boxStyle(boxes.lit)" draggable="false" />
-    <img :src="images.prismGone" alt="" class="prism-gone" :class="{ on: lit && view.isFound(spot.unlocks) }"
-      :style="view.boxStyle(boxes.prismGone)" draggable="false" />
+    <!-- The lit picture covers the room's own patches, so what is found in it has patches of its own. -->
+    <img v-for="{ id, src, box } in gone" :key="id" :src="src" alt="" class="gone" :class="{ on: lit && view.isFound(id) }"
+      :style="view.boxStyle(box)" draggable="false" />
     <!-- The ship keeps the rear windows shut until its greeting. The painted shutters roll up behind the telescopes. -->
     <!-- An SVG mask, not CSS mask-image: that would fetch the mask again in CORS mode instead of using the preloaded copy. -->
     <svg class="shutters" :class="{ open }" :style="view.boxStyle(boxes.shutters)" viewBox="0 0 1680 944" preserveAspectRatio="none" aria-hidden="true">
@@ -32,16 +33,23 @@ import lampOff from './deck/lamp-off.webp?url';
 import darkness from './deck/dark.webp?url';
 import litLantern from './deck/lit.webp?url';
 import prismGone from './deck/prism-gone.webp?url';
+import marbleGone from './deck/constellation-marble-gone.webp?url';
+import glassesGone from './deck/reading-glasses-gone.webp?url';
 import shutters from './deck/shutters.webp?url';
 import shuttersLit from './deck/shutters-lit.webp?url';
 // Where the shutters may be seen: the window openings, without the telescopes and the globe in front of them.
 import shutterMask from './deck/shutters-mask.webp?url';
 
-const images = { lampOff, darkness, litLantern, prismGone, shutters, shuttersLit, shutterMask };
+const images = { lampOff, darkness, litLantern, shutters, shuttersLit, shutterMask };
 
-// Pixels of the original scene. The layers and their boxes come from tools/images/light_layers.mjs, the shutters from
-// assets-src/stillgrund/observation-deck/shutters.py.
-const boxes = { lit: [1770, 0, 2752, 1536], prismGone: [2128, 890.4, 2272, 1030.3], shutters: [1720, 214, 2751, 793] };
+// Pixels of the original scene. The layers and their boxes come from tools/images/light_layers.mjs, the patches of
+// marble and glasses from tools/images/relit_patches.py, the shutters from assets-src/stillgrund/observation-deck/shutters.py.
+const boxes = { lit: [1770, 0, 2752, 1536], shutters: [1720, 214, 2751, 793] };
+const gone = [
+  { id: 'focusing-prism', src: prismGone, box: [2128, 890.4, 2272, 1030.3] },
+  { id: 'constellation-marble', src: marbleGone, box: [2094, 1170, 2291, 1327] },
+  { id: 'reading-glasses', src: glassesGone, box: [2234, 1250, 2481, 1419] },
+];
 const darkBox = [1560, 0, 2751, 1535];
 /** Outline of what looks dark: past the big window and the armchair, down to the front table. */
 const darkShape = [[1560, 0], [2752, 0], [2752, 1536], [1760, 1536], [1860, 1180], [1780, 790], [1570, 790], [1570, 690], [1660, 640], [1650, 420], [1560, 250]];
@@ -51,12 +59,14 @@ const clipPath = `polygon(${darkShape.map(([x, y]) => `${((x - 1560) / 1192 * 10
 export default {
   name: 'DeckLight',
   inject: { view: 'roomView', playtest: 'playtest' },
-  data() { return { images, uid: useId(), open: false, boxes, darkBox, clipPath, point: null }; },
+  data() { return { images, gone, uid: useId(), open: false, boxes, darkBox, clipPath, point: null }; },
   computed: {
-    spot() { return this.view.room.interactions.find(spot => spot.unlocks); },
+    /** Covered until the ship's papers are tidied away. */
+    spot() { return [...this.view.room.interactions, ...this.view.room.covered ?? []].find(spot => spot.unlocks); },
     lit() { return this.view.used.includes(this.spot.id); },
     prism() {
-      const [x0, y0, x1, y1] = this.view.room.items.find(item => item.id === this.spot.unlocks).bbox;
+      const { items, hidden, laterSearches = [] } = this.view.room;
+      const [x0, y0, x1, y1] = [...items, ...hidden, ...laterSearches.flatMap(search => search.items)].find(item => item.id === this.spot.unlocks).bbox;
       return { x: (x0 + x1) / 2 / this.view.size.w, y: (y0 + y1) / 2 / this.view.size.h };
     },
     glintStyle() { return { left: `${this.prism.x * 100}%`, top: `${this.prism.y * 100}%` }; },
@@ -109,8 +119,8 @@ export default {
 .shutters-lit { opacity: 0; }
 .lit .shutters-lit { opacity: 1; }
 .deck-light .shade { inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; }
-.deck-light .lantern, .deck-light .prism-gone { opacity: 0; }
-.deck-light.lit .lantern, .deck-light .prism-gone.on { opacity: 1; }
+.deck-light .lantern, .deck-light .gone { opacity: 0; }
+.deck-light.lit .lantern, .deck-light .gone.on { opacity: 1; }
 .deck-light.lit .darkness { opacity: 0; }
 /* The glow stays out of the half that has its own lamp. */
 .torch {
@@ -140,7 +150,7 @@ export default {
 }
 @media (prefers-reduced-motion: no-preference) {
   .deck-light .lantern, .deck-light .darkness { transition: opacity 1.8s ease-out; }
-  .deck-light .prism-gone { transition: opacity .6s ease-out; }
+  .deck-light .gone { transition: opacity .6s ease-out; }
   .shutters .blind { transition: transform 3s ease-in-out, opacity 1.8s ease-out; }
   .glint { animation: deck-glint 7s ease-in-out infinite; }
   .lit .glint { animation-duration: 2.4s; }

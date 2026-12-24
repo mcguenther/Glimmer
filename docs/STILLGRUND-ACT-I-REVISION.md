@@ -106,15 +106,15 @@ Once the lift is unlocked, all three upper rooms are accessible. The ship and Pi
 
 ### I-07 — Ranke's light and the dark corner
 
-Ranke wants to know whether the lantern bloom grows better in the shade. Find the watering can, copper trowel, sandal, fallen pear and goat bell among the existing painted targets. The watering can is granted on its own find and can be used immediately. The other four objects finish Ranke's tidying voluntarily and do not gate the transmitter. Preserve any unfinished list for later. Leave the gnome available for Act II.
+Ranke wants to know whether the lantern bloom grows better in the shade. Find the watering can, copper trowel, sandal, fallen pear, goat bell, painted snail and dragonfly among the existing painted targets. The watering can is granted on its own find. Ranke wants to finish tidying before anyone waters the bloom, so all seven are required (owner decision 2026-12-24). Leave the gnome available for Act II.
 
 Water the lantern bloom in the bush on the left. It lights up and Ranke loans it after the line in the [German script](stillgrund-script/act-i.de.json). A preview without #20 can use one direct pickup after the same offer. Both paths describe the same physical item, so use one grant source. The can needs no refill and stays available. Keep the empty plant spot on reentry.
 
-On first entry the ship asks to keep the shutters in the dark rear half closed; the big window with the planet is open from the start. Inspecting the glint gives a clue to Ranke. The player can also place the bloom in the corner directly. The pot leaves the case and remains in the scene. The light reveals the actual `focusing-prism`, which is a single targeted pickup and remains removed. Both changes are visible after reentry. Pip's list of suspects starts with the first proof that somebody did it on purpose: the missing lens in the Workshop (entry Flick) or the hidden prism (entry goat), whichever comes first; the other one is entry two. The twisted lines bring entry three, the visitor, crossed out at once (owner decision 2026-12-23). This deliberate single-clue action complements the longer searches elsewhere.
+On first entry the ship asks to keep the shutters in the dark rear half closed; the big window with the planet is open from the start. The ship has been drafting its speech here and asks for help tidying up: nine things in the bright half come first. Then inspecting the glint gives a clue to Ranke. The player can also place the bloom in the corner directly. The pot leaves the case and remains in the scene. Its light opens a second list with the constellation marble, the reading glasses and the `focusing-prism`. Once all three are found, Pip puts the prism into the case. All changes are visible after reentry (owner decision 2026-12-24). Pip's list of suspects starts with the first proof that somebody did it on purpose: the missing lens in the Workshop (entry Flick) or the hidden prism (entry goat), whichever comes first; the other one is entry two. The twisted lines bring entry three, the visitor, crossed out at once (owner decision 2026-12-23).
 
 ### I-08 — Flick's workbench and the sender
 
-Flick's taken over the bench for miniature hats. Take stock of the tiny top hat, coil spring, magnifying visor, oil can, spanner, measuring tape and soldering iron to help clear the workbench. The search can be completed independently of the prism and tone calibration. Reserve the blueprint roll for Act II. Seven is a first draft based on existing painted assets. Check masks, visibility and proximity to the workbench.
+Flick's taken over the bench for miniature hats. Take stock of the tiny top hat, coil spring, magnifying visor, oil can, spanner, measuring tape, soldering iron, spirit level, chipped teacup and door shim to help tidy the workshop. The search can be completed independently of the prism and tone calibration. Reserve the blueprint roll for Act II. Ten since 2026-12-24, based on existing painted assets. Check masks, visibility and proximity to the workbench.
 
 Show the prism to Flick for the detachable-rim clue, or combine it directly with Pip's monocle in the case. Showing retains the item. The existing lens recipe consumes both parts into the assembled lens. Fit it to the cleared sender, then solve the existing conduit puzzle. Keep all previously cleared props, the mounted lens and circuit progress on reentry. Since the monocle comes after calibration, the sound is always ready here and the powered sender can be inspected immediately.
 
@@ -165,9 +165,9 @@ flowchart TD
 | Cabinet after calibration | Five things from the rear compartments | Winding key anecdote, then Register hands over the monocle |
 | Core | Short meaningful clearing of the console area | Access to reference slot and calibration |
 | Lift | Direct targeted action, no obligatory Wimmelbild here | Magnet retrieves key, key unlocks passage |
-| Arboretum | Five targets, four optional after the can becomes available | Water plant, borrow portable bloom from Ranke |
-| Observation Deck | One targeted pickup after local illumination | Place bloom, take prism |
-| Workshop | Seven themed workbench targets | Combine lens, install, reconnect power |
+| Arboretum | Seven targets, all required | Water plant, borrow portable bloom from Ranke |
+| Observation Deck | Nine targets in the bright half, three more in the light | Place bloom, Pip hands over the prism |
+| Workshop | Ten targets around the workbench | Combine lens, install, reconnect power |
 
 Numbers are experimental active-list sizes, not a lowering of the 10–12 painted-item production requirement (for a release it applies to every room state, see [requirements](REQUIREMENTS.md#content)). Production artwork needs coherent grouping at both scales, meaningful search variety, and preserved finds; do not count inactive painted clutter as the sole answer to the Wimmelbild pacing question. Aim for more than merely finding one key per room. Exact target lists and whether some rewards appear on individual find vs. upon a completed motivated search are review topics.
 
@@ -187,8 +187,8 @@ The German editorial draft now covers all beats from Pip's entrance through the 
 | --- | --- |
 | Cabinet → tune Core → Cabinet again → lift → start upstairs at the Arboretum | Direct flower use on the deck, direct lens assembly allowed, consent available once sender has power. |
 | Core-first → Cabinet → lift → start upstairs in Workshop before tuning | Early clearing stays complete. The mount stays empty until the player has tuned and finished the second Cabinet search. Return to Workshop to fit the lens, ask the ship and send. |
-| Upper deck starts at Observation Deck | Glint and closed shutters point to Ranke. Lamp can also be placed without the initial inspection. |
-| Leave a search or revisit after an item pickup | Found items and room state persist. The four remaining Arboretum targets do not block watering or transmit readiness. Item handovers occur once. |
+| Upper deck starts at Observation Deck | Glint and closed shutters point to Ranke. After tidying, the lamp can also be placed without the initial inspection. |
+| Leave a search or revisit after an item pickup | Found items and room state persist. Unfinished lists on the upper deck continue where they stopped. Item handovers occur once. |
 | Wait at consent and come back, or choose the goat joke | The player may leave and return with the same repairs complete. Only consent followed by Send gives the reply. |
 
 Review from a fresh start, which now reaches the lens and the circuit without a prepared state. Ask whether players discover the light-to-prism-to-lens chain, understand what they can do independently, and feel that the story is complete after the reply. Existing case UI, fixture assets and panels are the economical first choice. For the bloom, one pickup after Ranke's line is enough until #20 is available. If art placement or a local cue is unclear, record it for human review rather than commissioning a full second room.

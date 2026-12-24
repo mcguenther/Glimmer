@@ -11,6 +11,7 @@ const { goal, echo, garden, transfer, circuit, recipe, winding, rooms } = fixtur
 /** The last words of the mission. */
 export const lastLine = fixture.lowerDeck.events[fixture.lowerDeck.beats.farewell].lines.at(-1);
 const [resonance] = rooms[echo.room].laterSearches;
+const [light] = rooms[transfer.room].laterSearches;
 const [grille, panel] = fixture.lowerDeck.lift.fixtures;
 const prerequisite = {
   [goal.room]: 'Reach the lower corridor.',
@@ -123,22 +124,26 @@ export const playthroughRoute = [
   enter(transfer.room),
   story('observation-deck.first-visit'),
   spot('inspect', transfer.room, transfer.interaction, 'Enter the dark Observation Deck.'),
+  story('observation-deck.inspect-untidy-corner'),
+  ...finds(transfer.room).flatMap(entry => fixture.dialogue.refs.finds[entry.item] ? [entry, step('remark', 'Find something worth a word.', { item: entry.item })] : [entry]),
+  story('observation-deck.tidied'),
+  spot('inspect', transfer.room, transfer.interaction, 'Tidy up the bright half of the Observation Deck.'),
   story('observation-deck.inspect-dark-corner-with-bloom'),
   select(transfer.needs),
   spot('use', transfer.room, transfer.interaction, 'Bring the lantern bloom into the Observation Deck.', { item: transfer.needs }),
   story('observation-deck.place-bloom'),
-  find(transfer.room, transfer.target),
+  ...finds(transfer.room, light.items),
   story('observation-deck.find-prism'),
   leave(transfer.room),
   enter(circuit.room),
   story('workshop.first-visit-with-list'),
   ...finds(circuit.room),
   story('workshop.bench-cleared'),
-  spot('inspect', circuit.room, circuit.interaction, 'Clear the workbench to expose the empty lens mount.'),
+  spot('inspect', circuit.room, circuit.interaction, 'Tidy up the workshop to expose the empty lens mount.'),
   story('workshop.inspect-empty-mount-with-prism'),
   step('combine', 'Help Register for the monocle and recover the focusing prism before combining them.', { room: circuit.room, items: recipe.inputs }),
   select(recipe.output),
-  spot('use', circuit.room, circuit.interaction, 'Clear the workbench, assemble the lens and take it from the case.', { item: recipe.output }),
+  spot('use', circuit.room, circuit.interaction, 'Tidy up the workshop, assemble the lens and take it from the case.', { item: recipe.output }),
   story('workshop.install-lens'),
   spot('open-circuit', circuit.room, circuit.interaction, 'Install the resonance lens before opening the circuit.'),
   ...circuitTurns(),
@@ -312,6 +317,11 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     },
     async 'arrival-line'({ phase }) { await finishArrivalLines(page, phase); },
     async 'talk-ship'() { await page.locator('.ship-talk').click(); },
+    /** Let a remark about a find come to its end instead of clicking on. */
+    async remark({ item }) {
+      for (const id of dialogue.refs.finds[item]) await bubble(id, 20_000);
+      await expect(page.locator('.glimmer-subs')).toHaveCount(0, { timeout: 20_000 });
+    },
     async story({ event }) { await finishStory(page, event); },
     async talk() { await page.locator('.talk-place').click(); },
     async 'end-talk'() {
@@ -402,7 +412,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       // The console opens by itself with the last click of the story beat before it.
       const before = launch || action.action === 'open-tuning' ? 0 : (await readPlaythroughEvents(page)).length;
       await handlers[action.action](action);
-      if (!launch && !['arrival-line', 'story', 'step-back', 'end-talk'].includes(action.action)) {
+      if (!launch && !['arrival-line', 'story', 'remark', 'step-back', 'end-talk'].includes(action.action)) {
         const events = (await readPlaythroughEvents(page)).slice(before);
         const accepted = events.some(event => event.type === 'cue' && event.action === action.action &&
           (action.room === undefined || event.room === action.room) &&
