@@ -136,6 +136,8 @@
       "descriptions": {
         "tuning-fork": "Listen to that clear tone! There’s a tiny engraving on the handle.",
         "monocle": "My monocle! The brass ring opens with a little catch.",
+        "music-box-key": "The handle looks like a butterfly. This is what you wind the beetle up with.",
+        "clockwork-beetle": "A tiny piece of clockwork! There are cogs under its wings, and a hole for a key.",
         "lantern-bloom": "Even the petals glow. A little lamp with no batteries!",
         "focusing-prism": "A tiny rainbow! There’s a groove along the edge, as if something used to hold it.",
         "resonance-lens": "My brass ring holds the prism steady.",
@@ -175,6 +177,9 @@
       "ascend": "Take the lift in the corridor to the upper deck.",
       "garden": "Gather the listed objects.",
       "seekLight": "Explore the upper deck.",
+      "emptyMount": "Inspect the empty mount.",
+      "seekPrism": "Look for the prism on the Observation Deck.",
+      "fetchPrism": "Look for the prism on the Observation Deck.",
       "dark": "Investigate the dark corner.",
       "bringLight": "Explore the upper deck.",
       "light": "Investigate the dark corner.",
@@ -190,7 +195,7 @@
       "workshop": "Test only · Workshop with prism and monocle",
       "clearBench": "Clear the workbench.",
       "socket": "Fit the lens into the transmitter.",
-      "connect": "Open the circuit at the workbench.",
+      "connect": "Open the panel below the lens.",
       "circuitTitle": "Resonance lens",
       "circuitHelp": "Let Pip connect it",
       "powered": "The transmitter has power again.",
@@ -217,6 +222,8 @@
       "missingRingSound": "The lens still needs a brass ring. In the meantime, tune the sound in the Core.",
       "water": "Water the lantern bloom.",
       "askShip": "Talk to the ship at the transmitter.",
+      "wind": "Help the ship with its stage fright.",
+      "ticking": "The beetle is ticking.",
       "send": "Press “Send”.",
       "sendButton": "Send",
       "lookPot": "Inspect the lantern bloom",
@@ -252,11 +259,13 @@
       "take": "Nehmen",
       "inspect": "Untersuchen",
       "close": "Schließen",
-      "empty": "Dein Werkzeugkoffer ist noch leer.",
+      "empty": "Dein Koffer ist noch leer.",
       "putBack": "Zurücklegen",
       "descriptions": {
         "tuning-fork": "Hör mal, wie klar sie klingt! Am Griff ist eine winzige Gravur.",
         "monocle": "Mein Monokel! Mit dem kleinen Verschluss lässt sich der Messingring öffnen.",
+        "music-box-key": "Der Griff sieht aus wie ein Schmetterling. Damit zieht man den Käfer auf.",
+        "clockwork-beetle": "Ein winziges Uhrwerk! Unter den Flügeln sind Zahnräder. Und da ist ein Loch für einen Schlüssel.",
         "lantern-bloom": "Sogar die Blütenblätter leuchten. Eine Lampe ganz ohne Batterien!",
         "focusing-prism": "Ein winziger Regenbogen! Am Rand ist eine Rille. Da war wohl mal etwas drumherum.",
         "resonance-lens": "Mein Messingring hält das Prisma fest.",
@@ -296,6 +305,9 @@
       "ascend": "Nimm im Flur den Aufzug aufs Oberdeck.",
       "garden": "Finde die Dinge auf der Liste.",
       "seekLight": "Erkunde das Oberdeck.",
+      "emptyMount": "Untersuche die leere Fassung.",
+      "seekPrism": "Such das Prisma auf dem Aussichtsdeck.",
+      "fetchPrism": "Such das Prisma auf dem Aussichtsdeck.",
       "dark": "Untersuche die dunkle Ecke.",
       "bringLight": "Erkunde das Oberdeck.",
       "light": "Untersuche die dunkle Ecke.",
@@ -311,7 +323,7 @@
       "workshop": "Nur Test · Werkstatt mit Prisma und Monokel",
       "clearBench": "Räume die Werkbank frei.",
       "socket": "Setze die Linse in den Sender ein.",
-      "connect": "Öffne die Leitungen an der Werkbank.",
+      "connect": "Öffne das Schaltfeld unter der Linse.",
       "circuitTitle": "Resonanzlinse",
       "circuitHelp": "Pip verbinden lassen",
       "powered": "Der Sender hat wieder Strom.",
@@ -338,6 +350,8 @@
       "missingRingSound": "Für die Linse fehlt noch ein Messingring. Stell solange im Kern den Klang ein.",
       "water": "Gieß die Laternenblüte.",
       "askShip": "Sprich am Sender mit dem Schiff.",
+      "wind": "Hilf dem Schiff gegen sein Lampenfieber.",
+      "ticking": "Der Käfer tickt.",
       "send": "Drück auf „Senden“.",
       "sendButton": "Senden",
       "lookPot": "Laternenblüte ansehen",
@@ -417,5 +431,9 @@
       "focusing-prism"
     ],
     "output": "resonance-lens"
-  }
+  },
+  "winding": [
+    "music-box-key",
+    "clockwork-beetle"
+  ]
 }

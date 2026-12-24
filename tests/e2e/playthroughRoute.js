@@ -7,7 +7,7 @@ import { cell, corridor, scanner, vestibule } from '../../tools/playtest-p1/arri
 import { finishArrivalLines, finishStory } from './arrivalRoute.js';
 
 export const { fixture } = loadFixture();
-const { goal, echo, garden, transfer, circuit, recipe, rooms } = fixture;
+const { goal, echo, garden, transfer, circuit, recipe, winding, rooms } = fixture;
 /** The last words of the mission. */
 export const lastLine = fixture.lowerDeck.events[fixture.lowerDeck.beats.farewell].lines.at(-1);
 const [resonance] = rooms[echo.room].laterSearches;
@@ -123,7 +123,7 @@ export const playthroughRoute = [
   enter(transfer.room),
   story('observation-deck.first-visit'),
   spot('inspect', transfer.room, transfer.interaction, 'Enter the dark Observation Deck.'),
-  story('observation-deck.inspect-dark-corner'),
+  story('observation-deck.inspect-dark-corner-with-bloom'),
   select(transfer.needs),
   spot('use', transfer.room, transfer.interaction, 'Bring the lantern bloom into the Observation Deck.', { item: transfer.needs }),
   story('observation-deck.place-bloom'),
@@ -131,11 +131,11 @@ export const playthroughRoute = [
   story('observation-deck.find-prism'),
   leave(transfer.room),
   enter(circuit.room),
-  story('workshop.first-visit'),
+  story('workshop.first-visit-with-list'),
   ...finds(circuit.room),
   story('workshop.bench-cleared'),
   spot('inspect', circuit.room, circuit.interaction, 'Clear the workbench to expose the empty lens mount.'),
-  story('workshop.inspect-empty-mount'),
+  story('workshop.inspect-empty-mount-with-prism'),
   step('combine', 'Help Register for the monocle and recover the focusing prism before combining them.', { room: circuit.room, items: recipe.inputs }),
   select(recipe.output),
   spot('use', circuit.room, circuit.interaction, 'Clear the workbench, assemble the lens and take it from the case.', { item: recipe.output }),
@@ -147,7 +147,9 @@ export const playthroughRoute = [
   story('workshop.before-sending'),
   step('choose-reply', 'Hear the ship’s confession.', { conversation: 'workshop.ready-to-send-talk', choice: 'goat', number: 3 }),
   step('choose-reply', 'Ask the ship whether it wants to try.', { conversation: 'workshop.ready-to-send-talk', choice: 'send', number: 1 }),
-  step('send', 'Get the ship’s consent.', { room: circuit.room }),
+  step('combine', 'Hear the confession, then open the case in the Workshop.', { room: circuit.room, items: winding }),
+  story(fixture.lowerDeck.beats.wind),
+  step('send', 'Wind up the beetle for the ship.', { room: circuit.room }),
   story(fixture.lowerDeck.beats.send),
   story(fixture.lowerDeck.beats.reply),
   story(fixture.lowerDeck.beats.farewell),
@@ -376,6 +378,8 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     async combine({ items }) {
       await openCase();
       for (const item of items) await itemButton(item).click();
+      // The beetle ticks in the room.
+      if (items === winding) return expect(dialog).toHaveCount(0);
       await expect(dialog.locator('.case-success .sr-only')).toHaveText(lineText(dialogue.refs.case.assemblyResult));
       await expect(itemButton(recipe.output)).toBeVisible();
     },

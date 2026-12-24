@@ -1,5 +1,5 @@
 import { expect, test } from './previewTest.js';
-import { finishStory } from './arrivalRoute.js';
+import { finishStory, windBeetle } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
 import { assembleLens, clickItem, clickSpot, enter, garden, leave, patch, spoken, start, story, takeItem, toolCase } from './p1Helpers.js';
 
@@ -145,7 +145,7 @@ test('the watering can alone brings the bloom, its light stays, and the prism is
 // Wiring by hand is played by the playthrough; here Pip finishes a partly turned, reloaded circuit.
 test('Flick, the lens and the circuit: wrong parts are harmless and progress survives a reload', async ({ page }) => {
   await openStep(page, 'workshop');
-  await enter(page, 'Workshop and Fabricator', 'workshop.first-visit');
+  await enter(page, 'Workshop and Fabricator', 'workshop.first-visit-with-list');
   await expect(page.locator('.lens-socket')).toHaveCount(0);
   await expect(page.locator('.finds button')).toHaveCount(6);
   await expect(page.locator('.guide')).toContainText('0/7');
@@ -153,24 +153,24 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
   await takeItem(page, 'monocle');
   await page.getByRole('button', { name: 'Flick: Show Monocle' }).click();
   await says(page, fixture.dialogue.refs.shown.flick.monocle[0]);
-  await expect(page.locator('.case-count')).toHaveText('4');
+  await expect(page.locator('.case-count')).toHaveText('6');
   for (const { id } of fixture.rooms.workshop.items) await clickItem(page, id);
   await finishStory(page, 'workshop.bench-cleared');
   await expect(page.locator('.talk-place')).toBeVisible();
   await page.locator('.lens-socket').click();
-  await finishStory(page, 'workshop.inspect-empty-mount');
+  await finishStory(page, 'workshop.inspect-empty-mount-with-prism');
   await page.locator('.lens-socket').click();
-  await says(page, story.emptyMount);
+  await says(page, story.flickMountPrism);
   for (const item of ['focusing-prism', 'monocle', 'watering-can']) {
     await takeItem(page, item);
     await page.locator('.lens-socket').click();
     await says(page, fixture.dialogue.refs.mismatch[`${item}:lens-socket`] ?? story.wrongMount);
   }
-  await expect(page.locator('.case-count')).toHaveText('4');
+  await expect(page.locator('.case-count')).toHaveText('6');
   await toolCase(page).click();
   await assembleLens(page, true); // Monocle first: the reverse of the recipe order.
   await page.locator('.lens-socket').click();
-  await expect(page.locator('.case-count')).toHaveText('2');
+  await expect(page.locator('.case-count')).toHaveText('4');
   await finishStory(page, 'workshop.install-lens');
   await page.locator('.lens-socket').click();
   const tiles = page.locator('.circuit-board button');
@@ -223,10 +223,13 @@ test.describe('sending with a finger while muted, in German', () => {
     await page.locator('.talk-target').tap();
     await expect(page.locator('.speech-card')).toHaveCount(0);
     await reply(1).tap();
-    const consent = page.locator('[data-line="stillgrund.workshop.ship-consent"] .speech-bubble');
-    await expect(consent).toBeVisible();
+    const wish = page.locator('[data-line="stillgrund.workshop.ship-needs-beat"] .speech-bubble');
+    await expect(wish).toBeVisible();
     await page.waitForTimeout(600);
-    await consent.tap();
+    await wish.tap();
+    await expect(page.locator('.objective')).toHaveText(ui.wind);
+    await expect(send).toHaveCount(0);
+    await windBeetle(page, 'tap', 'de');
     await expect(send).toHaveText(ui.sendButton);
     await back();
     await send.tap();

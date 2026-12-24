@@ -34,6 +34,10 @@ describe('entries from script passages', () => {
       line('core.pip-return'),
       // The run leaves the garden with everything found.
       line('garden.ranke-return'),
+      // The run already carries the bloom to the dark corner and the prism to the empty mount.
+      line('deck.pip-garden'), line('workshop.flick-mount'), ...guidance.emptyMount,
+      // The run finds the prism before the workshop, so Pip's list begins with the goat.
+      line('workshop.pip-list-start'), line('deck.pip-suspect-goat'),
       // Pairs and answers for items this run never brings together, or never carries to that figure.
       ...['monocle:lift-service-key', 'tuning-fork:lantern-bloom', 'tuning-fork:focusing-prism', 'tuning-fork:watering-can'].map(key => refs.case.pairs[key]),
       ...Object.values(shown).flatMap(answers => answers.default),
@@ -69,7 +73,7 @@ describe('entries from script passages', () => {
     expect(grille.steps).toEqual([{ do: 'open-lift' }, { do: 'inspect', interaction: 'lift-grille' }]);
     expect(openPassage(fixture, trace.events, planOf('stillgrund.upper.pip-arrival')).state).toMatchObject({ upper: true, save: { location: null } });
     // Consent is given only once its line is over. The reply is heard on the Observation Deck.
-    expect(openPassage(fixture, trace.events, planOf('stillgrund.workshop.ship-consent')).state.save.story.consent).toBeUndefined();
+    expect(openPassage(fixture, trace.events, planOf('stillgrund.workshop.ship-needs-beat')).state.save.story.heard).not.toContain(fixture.lowerDeck.beats.wind);
     expect(openPassage(fixture, trace.events, planOf('epilogue.ship-answer')).state.save.location).toBe(fixture.transfer.room);
   });
 

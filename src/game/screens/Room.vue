@@ -476,7 +476,10 @@ export default {
         if (this.game.roomSession && spot.circuit) {
           if (outcome === 'done') this.$refs.tools.openCircuit();
           else {
-            this.say(this.inventory.some(entry => entry.id === spot.needs) ? spot.lineReady : spot.lineWithout);
+            const carries = id => this.inventory.some(entry => entry.id === id);
+            // A part of what is missing may be in the case already.
+            const [, known] = Object.entries(spot.lineOwning ?? {}).find(([id]) => carries(id)) ?? [];
+            this.say(carries(spot.needs) ? spot.lineReady : known ?? spot.lineWithout);
           }
           return;
         }

@@ -46,7 +46,7 @@ export async function assembleLens(page, reverse = false) {
   await (reverse ? monocle : prism).click();
   await (reverse ? prism : monocle).click();
   await expect(page.locator('.case-success')).toContainText('My monocle has always been versatile');
-  await expect(page.locator('.case-item')).toHaveCount(3); // The lodestone and the watering can stay in the case.
+  await expect(page.locator('.case-item')).toHaveCount(5); // Lodestone, watering can, winding key and beetle stay in the case.
   const lens = page.locator('.case-item').filter({ hasText: /Resonance lens/i });
   await expect(lens.locator('img')).toBeVisible();
   await lens.click();

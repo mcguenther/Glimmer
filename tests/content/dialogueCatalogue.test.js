@@ -40,7 +40,7 @@ function atJsonPointer(location) {
 
 describe('P5.2 shared dialogue catalogue', () => {
   it('covers the effective spoken and character-attributed lines in both languages', () => {
-    expect(Object.keys(lines)).toHaveLength(364);
+    expect(Object.keys(lines)).toHaveLength(390);
     expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(55);
     for (const line of Object.values(lines)) {
       expect(lines[line.id]).toBe(line);
@@ -67,7 +67,7 @@ describe('P5.2 shared dialogue catalogue', () => {
     const { examples, handovers } = fixture.dialogue;
     expect(Object.keys(handovers).sort()).toEqual([
       'arboretum.bloom-loan', 'arboretum.water-plant', 'cabinet.fork-loan', 'cabinet.fork-loan-later', 'cabinet.lodestone-loan', 'cabinet.lodestone-loan-early',
-      'cabinet.monocle-return']);
+      'cabinet.monocle-return', 'cabinet.winding-key', 'cabinet.beetle'].sort());
     const reply = examples['ranke-handover'].nodes.bloom.choices[0].response;
     expect(reply.handoverId).toBe('arboretum.bloom-loan');
     for (const [eventId, lineId, speaker, itemId, searchRequired, room] of [
@@ -77,6 +77,8 @@ describe('P5.2 shared dialogue catalogue', () => {
       ['cabinet.fork-loan-later', 'stillgrund.cabinet.register-fork-lent', 'register', 'tuning-fork', true, 'cabinet'],
       ['cabinet.lodestone-loan', 'stillgrund.cabinet.register-loans', 'register', 'lodestone', true, 'cabinet'],
       ['cabinet.lodestone-loan-early', 'stillgrund.cabinet.register-magnet-loan', 'register', 'lodestone', true, 'cabinet'],
+      ['cabinet.winding-key', 'stillgrund.cabinet.echo-register-beetle', 'register', 'music-box-key', true, 'cabinet'],
+      ['cabinet.beetle', 'stillgrund.cabinet.echo-register-beetle', 'register', 'clockwork-beetle', true, 'cabinet'],
       ['cabinet.monocle-return', 'stillgrund.cabinet.register-monocle-handover', 'register', 'monocle', true, 'cabinet'],
     ]) {
       const handover = handovers[eventId];
@@ -110,9 +112,9 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(cabinet.items.map(({ id }) => id)).not.toContain('monocle');
     // The monocle belongs to the second search, which has targets of its own.
     const [{ items: later }] = cabinet.laterSearches;
-    expect(later.filter(item => item.inventory).map(({ id }) => id)).toEqual(['monocle']);
+    expect(later.filter(item => item.inventory).map(({ id }) => id)).toEqual(['monocle', 'music-box-key']);
     expect(later.filter(({ id }) => cabinet.items.some(item => item.id === id))).toEqual([]);
-    expect(cabinet.items.filter(item => item.inventory).map(({ id }) => id)).toEqual(['tuning-fork', 'lodestone']);
+    expect(cabinet.items.filter(item => item.inventory).map(({ id }) => id)).toEqual(['tuning-fork', 'lodestone', 'clockwork-beetle']);
   });
 
   it('plays both decks as written in the draft, without pairing new lines with old recordings', () => {
@@ -141,7 +143,7 @@ describe('P5.2 shared dialogue catalogue', () => {
   it('tells a story of its own, without the old mission or a hint at later acts', () => {
     const shown = JSON.stringify([lines, fixture.ui, fixture.arrival.ui, fixture.lowerDeck.ui].map(part => Object.values(part)
       .map(entry => entry.text ?? entry)));
-    expect(shown).not.toMatch(/Hush|Stillsänger|Quiet.Singers|Prototyp|\bAkt I|\bAct I/);
+    expect(shown).not.toMatch(/Delegation|Hush|Stillsänger|Quiet.Singers|Prototyp|\bAkt I|\bAct I/);
   });
 
   it('keeps alternate replies, guidance levels, inspections and repeated triggers identifiable', () => {
@@ -150,7 +152,7 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(lines[refs.story.emptyMount].triggers.map(({ event }) => event)).toEqual(['story-beat', 'story-reaction', 'story-reaction']);
     expect(refs.guidance.wiring).toHaveLength(3);
     expect(Object.keys(refs.inspect).sort()).toEqual(
-      ['focusing-prism', 'lantern-bloom', 'lift-service-key', 'lodestone', 'monocle', 'resonance-lens', 'scanner-cell', 'tuning-fork', 'watering-can']);
+      ['clockwork-beetle', 'focusing-prism', 'lantern-bloom', 'lift-service-key', 'lodestone', 'monocle', 'music-box-key', 'resonance-lens', 'scanner-cell', 'tuning-fork', 'watering-can']);
     expect(Object.keys(refs.mismatch)).toHaveLength(3);
     expect(lines[refs.hint.item].parameters).toEqual(['item', 'name']);
     expect(resolveDialogue(lines, refs.hint.item, 'de', { name: 'Pip', item: 'Monokel' }).text).toBe('Pip sucht: Monokel');
@@ -162,6 +164,7 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(pairs['monocle:lantern-bloom']).toBe(pairs['lantern-bloom:monocle']);
     expect(Object.keys(pairs).flatMap(key => key.split(':')).filter(id => !inventory.includes(id))).toEqual([]);
     expect(pairs[fixture.recipe.inputs.join(':')]).toBeUndefined();
+    expect(pairs[fixture.winding.join(':')]).toBeUndefined();
     expect(retry).toHaveLength(6);
     expect(Object.keys(refs.shown)).toEqual(['pip', 'register', 'ranke', 'ship', 'flick']);
     for (const [speaker, answers] of Object.entries(refs.shown)) {
