@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { generate, isSolved, rotateTile } from '../../src/engine/minigames/conduits.js';
@@ -188,9 +189,17 @@ export async function finishSearchRewards(page, touch = false) {
   }
 }
 
+/** Where the game finds an item's hit mask: the mission pack, or for a target the preview painted, its own file. */
+export function maskSource(room, item) {
+  if (!item.painted) return `/missions/${fixture.mission.id}/rooms/${room}/items/${item.id}/mask.png`;
+  const file = new URL(`../../tools/playtest-p1/${room}/items/${item.id}/mask.png`, import.meta.url);
+  return `data:image/png;base64,${readFileSync(file).toString('base64')}`;
+}
+
 export async function clickItem(page, room, id, touch = false) {
-  const { bbox } = [rooms[room], ...(rooms[room].laterSearches ?? [])].flatMap(({ items }) => items).find(item => item.id === id);
-  const path = `/missions/${fixture.mission.id}/rooms/${room}/items/${id}/mask.png`;
+  const item = [rooms[room], ...(rooms[room].laterSearches ?? [])].flatMap(({ items }) => items).find(entry => entry.id === id);
+  const { bbox } = item;
+  const path = maskSource(room, item);
   const position = await page.evaluate(async ({ path, bbox }) => {
     const image = new Image();
     image.src = path;
@@ -210,12 +219,24 @@ export async function clickItem(page, room, id, touch = false) {
     return [(x0 + pixel % width + 0.5) / canvas.width, (y0 + Math.floor(pixel / width) + 0.5) / canvas.height];
   }, { path, bbox });
 
-  const box = await page.locator('.glimmer-scene').boundingBox();
-  const x = box.x + box.width * position[0];
-  const y = box.y + box.height * position[1];
+  // Click where the item is now: wait until the picture holds still and nothing lies over that point.
+  // Targets at the bottom edge of a picture (the Cabinet's toy drum) are the first to be missed otherwise.
+  let x, y;
+  await expect.poll(async () => {
+    const box = await page.locator('.glimmer-scene').boundingBox();
+    [x, y] = [box.x + box.width * position[0], box.y + box.height * position[1]];
+    return page.evaluate(([x, y, before]) => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+      const scene = document.querySelector('.glimmer-scene');
+      const now = scene.getBoundingClientRect();
+      resolve(now.x === before.x && now.y === before.y && now.width === before.width && now.height === before.height
+        && Boolean(document.elementFromPoint(x, y)?.closest('.glimmer-scene')));
+    }))), [x, y, box]);
+  }).toBe(true);
   if (touch) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
-  await expect(page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`)).toHaveClass(/\bon\b/);
+  // A target painted into a room change leaves with that change when it was the last one.
+  const removed = page.locator(`.glimmer-patch[data-item="${id}"]`);
+  await expect.poll(async () => await removed.count() === 0 || /\bon\b/.test(await removed.getAttribute('class'))).toBe(true);
   await finishSearchRewards(page, touch);
 }
 

@@ -11,9 +11,12 @@ export function flyToSlot(node, from, target, flyers) {
   const dx = target.left + target.height * 0.55 - (left + width / 2);
   const dy = target.top + target.height / 2 - (top + height / 2);
   const s = Math.min(1, (target.height * 0.8) / Math.max(width, height));
+  // A find right above its slot (the Cabinet's winding key) would only sink a little: it hops higher and grows more,
+  // so the player still sees it leave the picture.
+  const near = Math.max(0, 1 - Math.hypot(dx, dy) / 260);
   const anim = node.animate([
     { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-    { transform: `translate(${dx * 0.35}px, ${dy * 0.2 - 40}px) scale(${Math.max(s, 1.15)})`, opacity: 1, offset: 0.35 },
+    { transform: `translate(${dx * 0.35}px, ${dy * 0.2 - 40 - 90 * near}px) scale(${Math.max(s, 1.15 + 0.3 * near)})`, opacity: 1, offset: 0.35 },
     { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.9 },
   ], { duration: 900, easing: 'cubic-bezier(.5,0,.3,1)' });
   flyers.add(anim);

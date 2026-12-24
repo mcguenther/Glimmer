@@ -34,6 +34,27 @@ function joinDecks(lower, upper) {
   return joined;
 }
 
+/**
+ * Targets the preview painted itself (`cabinet/items.json`): new ones with their names, and released ones whose
+ * place was painted again, with their own box and patch. Their pictures come with `Playtest.vue`.
+ */
+function withPainted(room, file, read, names) {
+  if (!file) return room;
+  const { items: entries } = read(fileURLToPath(new URL(`./${file}`, import.meta.url)));
+  const ids = new Set(room.items.map(item => item.id));
+  const painted = ({ name, ...entry }) => ({ ...entry, painted: true });
+  const items = room.items.map(item => {
+    const entry = entries.find(candidate => candidate.id === item.id);
+    return entry ? { ...item, ...painted(entry) } : item;
+  });
+  for (const entry of entries.filter(candidate => !ids.has(candidate.id))) {
+    if (!entry.name?.en || !entry.name?.de) throw new Error(`${file}: ${entry.id} needs a name in both languages`);
+    names[entry.id] = entry.name;
+    items.push({ inventory: false, key: false, ...painted(entry) });
+  }
+  return { ...room, items };
+}
+
 /** Check fixture selections against the shipped pack and collect only their media. */
 export function loadFixture(publicDir = defaultPublic, definition = readJson(fixturePath)) {
   const base = `missions/${definition.mission}`;
@@ -69,10 +90,11 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const interactions = [];
   if (helper) include(helper.image);
 
+  const paintedNames = {};
   for (const [roomId, selection] of Object.entries(definition.rooms)) {
     const roomFolder = `rooms/${roomId}`;
     const path = source(`${roomFolder}/room.json`);
-    const room = readSource(path);
+    const room = withPainted(readSource(path), selection.painted, readSource, paintedNames);
     if (roomId === definition.goal.room && room.minigame?.type !== tuning.type) throw new Error(`${path}: expected tuning`);
     const selected = select(room.items, selection.items, path);
     const keep = select(selected, selection.keep ?? [], path);
@@ -103,6 +125,8 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       items.set(item.id, item);
       const lock = room.interactions?.find((spot) => spot.unlocks === item.id);
       if (lock && !activeSpots.includes(lock)) throw new Error(`${path}: ${item.id} requires inactive ${lock.id}`);
+      // Pictures painted for the preview come with its own code (Playtest.vue), not from the mission pack.
+      if (item.painted) continue;
       for (const media of ['mask.png', 'patch.webp', 'sprite.webp', 'icon.webp']) {
         include(`${roomFolder}/items/${item.id}/${media}`);
       }
@@ -215,12 +239,13 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     for (const roomId of Object.keys(rooms)) {
       if (!text.rooms[roomId]) throw new Error(`${path}: missing ${lang} room name ${roomId}`);
     }
+    const itemName = itemId => paintedNames[itemId]?.[lang] ?? text.items[itemId];
     for (const itemId of items.keys()) {
-      if (!text.items[itemId]) throw new Error(`${path}: missing ${lang} item name ${itemId}`);
+      if (!itemName(itemId)) throw new Error(`${path}: missing ${lang} item name ${itemId}`);
     }
     texts[lang] = {
       items: {
-        ...Object.fromEntries([...items.keys()].map(itemId => [itemId, text.items[itemId]])),
+        ...Object.fromEntries([...items.keys()].map(itemId => [itemId, itemName(itemId)])),
         ...Object.fromEntries(arrival.tools.map(tool => [tool.id, tool.name[lang]])),
         ...Object.fromEntries(Object.entries(lowerDeck.itemNames).map(([itemId, name]) => [itemId, name[lang]])),
         [recipe.output]: definition.ui[lang].circuitTitle,

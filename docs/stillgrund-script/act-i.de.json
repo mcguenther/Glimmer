@@ -1171,23 +1171,51 @@
               "label": "Monokel"
             },
             {
+              "id": "nesting-doll",
+              "label": "Matroschka"
+            },
+            {
               "id": "music-box-key",
               "label": "Aufziehschlüssel"
+            },
+            {
+              "id": "hourglass",
+              "label": "Sanduhr"
             },
             {
               "id": "starflower",
               "label": "Gepresste Blume"
             },
             {
+              "id": "violin",
+              "label": "Kleine Geige"
+            },
+            {
+              "id": "spinning-top",
+              "label": "Kreisel"
+            },
+            {
               "id": "pocket-orrery",
               "label": "Kleines Planetenmodell"
             },
             {
+              "id": "tin-soldier",
+              "label": "Zinnsoldat"
+            },
+            {
+              "id": "wooden-elephant",
+              "label": "Holzelefant"
+            },
+            {
               "id": "ship-in-bottle",
               "label": "Buddelschiff"
+            },
+            {
+              "id": "toy-drum",
+              "label": "Spielzeugtrommel"
             }
           ],
-          "note": "Required second search once the sound is ready. The five targets stay out of the picture until then; finds of the first search stay removed. No target enters the case when found: the monocle comes from monocle-return, Register keeps the rest.",
+          "note": "Required second search once the sound is ready; twelve targets (owner decision 2026-12-23). The five story targets stay out of the picture until then; the seven toys are painted into the changed room (#44) and leave with it when Register has tidied up. Finds of the first search stay removed. No target enters the case when found: the monocle comes from monocle-return, Register keeps the rest.",
           "onCompleteEventId": "echo-key"
         }
       ],

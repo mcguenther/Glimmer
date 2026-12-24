@@ -1,14 +1,62 @@
 {
-  "note": "Pixels of the enlarged crop (1672x941), which shows the scene from crop[0],crop[1] to crop[2],crop[3]. See cabinet-resonance.md.",
-  "crop": [880, 917, 1980, 1536],
+  "note": "Crops are scene pixels (2752x1536), enlarged to size for Codex. Outlines (area, change, targets) are pixels of the enlarged crop. See cabinet-resonance.md.",
   "size": [1672, 941],
-  "inputSha256": "bf84c874dbf1a462204804d8bce704d2e5cc0379c2d496fd0a92c0831de36ae9",
-  "change": [[118, 941], [118, 48], [1172, 40], [1172, 96], [1522, 96], [1522, 398], [1205, 398], [1205, 941]],
-  "extras": {
-    "nesting-doll": [[446, 326], [562, 326], [562, 442], [446, 442]],
-    "wooden-elephant": [[270, 558], [474, 558], [474, 706], [270, 706]],
-    "hourglass": [[870, 286], [970, 286], [970, 458], [870, 458]],
-    "tin-soldier": [[1318, 102], [1402, 102], [1402, 234], [1318, 234]],
-    "violin": [[662, 718], [962, 718], [962, 922], [662, 922]]
+  "decor": {
+    "left": {
+      "crop": [0, 270, 1440, 1080],
+      "inputSha256": "164a028606e5eef775a4f87f7896b08ef1d3a01978c02d3e2dd27f1b84a15e86",
+      "area": [[0, 0], [1450, 0], [1450, 941], [0, 941]],
+      "threshold": 25,
+      "grow": 14,
+      "blur": 5,
+      "targets": {
+        "quill": [[222, 360], [415, 360], [415, 535], [222, 535]]
+      }
+    },
+    "niche": {
+      "crop": [1160, 369, 2400, 1067],
+      "inputSha256": "6fb83e58d57469dbb055f70f160cebc5c9709b0bb8bdeb417f90058c859c6fd5",
+      "area": [[122, 0], [1672, 0], [1672, 941], [122, 941]],
+      "threshold": 25,
+      "grow": 14,
+      "blur": 5
+    },
+    "book": {
+      "crop": [160, 900, 1000, 1372],
+      "inputSha256": "2d9859d6506936aea81066a960fa209236058912632a720caf2dd526848fbbf8",
+      "area": [[468, 379], [805, 379], [805, 538], [468, 538]],
+      "threshold": 25,
+      "grow": 14,
+      "blur": 5
+    }
+  },
+  "decorTargets": ["quill"],
+  "change": {
+    "crop": [580, 748, 1980, 1536],
+    "inputSha256": "4b6a9403c9d9bf83e188e4f7be0245b5f239b2fd0a37e46e0e5b165b3fb8156c",
+    "outline": [[180, 941], [180, 670], [357, 602], [357, 576], [450, 576], [450, 170], [905, 170], [905, 185], [1290, 185], [1290, 255], [1552, 255], [1552, 522], [1515, 522], [1515, 628], [1300, 628], [1300, 941]],
+    "targets": {
+      "spinning-top": [[276, 756], [356, 756], [356, 852], [334, 852], [334, 859], [276, 859]],
+      "nesting-doll": [[566, 466], [664, 466], [664, 559], [566, 591]],
+      "wooden-elephant": [[540, 602], [720, 544], [720, 716], [540, 716]],
+      "hourglass": [[1014, 406], [1086, 406], [1086, 560], [1014, 560]],
+      "tin-soldier": [[1334, 262], [1406, 262], [1406, 384], [1334, 384]],
+      "violin": [[766, 766], [1034, 766], [1034, 938], [766, 938]],
+      "toy-drum": [[296, 860], [335, 860], [335, 854], [440, 854], [440, 941], [296, 941]]
+    }
+  },
+  "figures": {
+    "inputSha256": "5cba4e60278cec9694dd8daac738b3035409b01673798f4d43fddbf0796775b3",
+    "order": [["change", "nesting-doll"], ["change", "tin-soldier"], ["change", "wooden-elephant"], ["change", "spinning-top"],
+              ["change", "hourglass"], ["change", "violin"], ["change", "toy-drum"], ["left", "quill"]]
+  },
+  "names": {
+    "spinning-top": {"en": "Spinning top", "de": "Kreisel"},
+    "nesting-doll": {"en": "Nesting doll", "de": "Matroschka"},
+    "wooden-elephant": {"en": "Carved elephant", "de": "Holzelefant"},
+    "hourglass": {"en": "Hourglass", "de": "Sanduhr"},
+    "tin-soldier": {"en": "Tin soldier", "de": "Zinnsoldat"},
+    "violin": {"en": "Tiny violin", "de": "Kleine Geige"},
+    "toy-drum": {"en": "Toy drum", "de": "Spielzeugtrommel"}
   }
 }

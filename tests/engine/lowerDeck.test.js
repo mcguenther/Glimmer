@@ -171,6 +171,20 @@ describe('the lower deck', () => {
     expect(player.store.state.save.circuit.result).toBe('assisted');
   });
 
+  it('changes the Cabinet into a search of twelve, seven of them painted into the change (owner decision)', () => {
+    expect(resonance.items).toHaveLength(12);
+    const painted = resonance.items.filter(item => item.sign);
+    expect(painted).toHaveLength(7);
+    const { width, height } = fixture.rooms[echo.room].scene;
+    for (const { bbox, patch } of painted) {
+      expect(bbox[0] >= 0 && bbox[1] >= 0 && bbox[2] < width && bbox[3] < height).toBe(true);
+      expect(patch[0] >= 0 && patch[1] >= 0 && patch[2] < width && patch[3] < height).toBe(true);
+    }
+    // Before the change they belong to the hidden targets; the room draws their patches only with the change (Room.vue).
+    const first = roomForVisit(fixture.rooms[echo.room], checkpoint(fixture, 'start').state.save);
+    expect(first.hidden.filter(item => item.sign)).toEqual(painted);
+  });
+
   it('keeps the second search after leaving midway and never lists an earlier find', () => {
     const store = checkpoint(fixture, 'echo');
     // The test entry opens where Register asks for help. Nothing is searched while they speak.

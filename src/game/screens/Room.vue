@@ -17,16 +17,23 @@
       @pointerdown="pointerType = $event.pointerType" @click="onSceneClick">
       <img ref="background" :src="alternate || sceneSmall" :srcset="alternate ? null : `${sceneSmall} 1376w, ${sceneLarge} 2752w`" :sizes="`${layout.imgW ?? layout.sceneW}px`" :alt="roomName"
         class="absolute inset-0 h-full w-full select-none" draggable="false" />
-      <img v-for="it in patchItems" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
+      <!-- Decor painted again by an isolated session: part of the picture, below every patch, transparent elsewhere. -->
+      <img v-if="decor" :src="decor" alt="" draggable="false" class="room-decor pointer-events-none absolute inset-0 h-full w-full" />
+      <img v-for="it in patchItems" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" :data-item="it.id" alt="" draggable="false"
         class="glimmer-patch pointer-events-none absolute" :class="{ on: isFound(it.id) || it.id === receivedHandoverItem }" :style="boxStyle(it.patch)" />
       <!-- Painted objects that this visit must not show yet: their place is patched over from the start. -->
-      <img v-for="it in room.hidden" :key="'h-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
+      <img v-for="it in hiddenItems" :key="'h-' + it.id" :src="itemAsset(it.id, 'patch.webp')" :data-item="it.id" alt="" draggable="false"
         class="glimmer-patch on pointer-events-none absolute" :style="boxStyle(it.patch)" />
       <!-- Painted light over the picture and its patches, supplied per room by an isolated session. -->
       <component v-if="light" :is="light" />
-      <!-- A sign that the room has changed since its last search, supplied by an isolated session: a picture of the whole scene, transparent where nothing changed. -->
+      <!-- A sign that the room has changed since its last search, supplied by an isolated session: a picture of the whole scene,
+        transparent where nothing changed. Targets painted into it (`sign`) have their patches on top and go with it. -->
       <Transition name="glimmer-fade">
-        <img v-if="changeSign" :src="changeSign" alt="" draggable="false" class="room-change pointer-events-none absolute inset-0 h-full w-full" />
+        <div v-if="changeSign" class="pointer-events-none absolute inset-0">
+          <img :src="changeSign" alt="" draggable="false" class="room-change absolute inset-0 h-full w-full" />
+          <img v-for="it in signItems" :key="'s-' + it.id" :src="itemAsset(it.id, 'patch.webp')" :data-item="it.id" alt="" draggable="false"
+            class="glimmer-patch absolute" :class="{ on: isFound(it.id) }" :style="boxStyle(it.patch)" />
+        </div>
       </Transition>
       <!-- Painted states of the devices: a cover slides open, a hatch gives way to what is behind it. -->
       <template v-for="{ id, covered, closed, open } in devices" :key="'d-' + id">
@@ -230,7 +237,10 @@ export default {
     },
     found() { return this.store.found(this.room.id); },
     used() { return this.store.used(this.room.id); },
-    patchItems() { return this.room.handoverItem ? [...this.room.items, this.room.handoverItem] : this.room.items; },
+    patchItems() { return [...this.room.items, ...(this.room.handoverItem ? [this.room.handoverItem] : [])].filter(it => !it.sign); },
+    /** Targets painted into the sign of change: they exist only while it shows. */
+    signItems() { return this.room.items.filter(it => it.sign); },
+    hiddenItems() { return (this.room.hidden ?? []).filter(it => !it.sign); },
     receivedHandoverItem() {
       const item = this.room.handoverItem;
       if (!item) return null;
@@ -260,6 +270,7 @@ export default {
     availableSpots() { return openInteractions(this.room, this.used); },
     light() { return this.game.roomSession?.lights?.[this.room.id] ?? null; },
     changeSign() { return this.game.roomSession?.signs?.[this.room.change] ?? null; },
+    decor() { return this.game.roomSession?.decor?.[this.room.id] ?? null; },
     /** Used spots that need a drawn light; a room with painted light shows its own. */
     litSpots() { return this.light ? [] : (this.room.interactions ?? []).filter((i) => this.used.includes(i.id)); },
     roomName() { return this.game.roomName(this.room.id); },
@@ -608,7 +619,8 @@ export default {
         ? this.$refs.tools?.listSlot(item.id)
         : this.$refs.list?.slotRect(item.id);
       const k = rect.width / this.size.w;
-      const [x0, y0, x1, y1] = item.bbox;
+      // A find whose picture shows more than the room does (a figure half hidden in a drawer) starts from its own box.
+      const [x0, y0, x1, y1] = item.flight ?? item.bbox;
       const img = document.createElement('img');
       img.src = this.itemAsset(item.id, 'sprite.webp');
       img.alt = '';
