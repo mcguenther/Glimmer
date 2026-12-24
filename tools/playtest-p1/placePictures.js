@@ -43,8 +43,8 @@ function roomPictures(id, { asset, rooms, save, sizes, signs }) {
     // The camera comes close to whoever welcomes the player, and the crystal lights up a copy: both need the large picture.
     ...(figuresIn(id).length ? [large] : []),
     ...figuresIn(id).flatMap(figureParts),
-    // Flick puts it on as soon as it is found.
-    ...items.filter((item) => item.id === rescued).map((item) => itemFile(item, 'sprite.webp')),
+    // A find leaves the picture at once, so its own picture has to be there before the click. Flick wears his hat later, too.
+    ...room.items.filter((item) => item.id === rescued || !found.includes(item.id)).map((item) => itemFile(item, 'sprite.webp')),
     ...painted(...(lightArt[id] ?? []), `./repaints/${id}/`),
     // Every painted state of the room's devices, and the sign that the room has changed.
     ...(room.interactions ?? []).flatMap((spot) => Object.values(devices[spot.id] ?? {}).map(({ src }) => src)),

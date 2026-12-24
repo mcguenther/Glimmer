@@ -43,12 +43,22 @@ describe('the ship as it is now', () => {
     };
     const places = [vestibule, corridor, liftCloseup, upperHall, ...Object.keys(fixture.rooms)];
     const claimed = new Set(places.flatMap((place) => placePictures(place, view)));
-    // Icons and sprites of painted targets load when they are found, like those of the mission pack.
+    // Icons of painted targets load when they are found, their sprites with the search they belong to (below).
     const all = import.meta.glob(['../../tools/playtest-p1/**/*.webp', '!../../tools/playtest-p1/dist/**', '!../../tools/playtest-p1/**/{items,case}/*/{icon,sprite}.webp'], { eager: true, import: 'default' });
     expect(Object.keys(all).length).toBeGreaterThan(20);
     // A patch painted again takes the place of the preview's own earlier one, which stays as input of its build.
     const replaced = Object.keys(repaintedItems).map((path) => paintedItems[path]);
     expect(Object.entries(all).filter(([, url]) => !claimed.has(url) && !replaced.includes(url)).map(([path]) => path)).toEqual([]);
+  });
+
+  it('has the picture of every open find before the click, so that it is seen to fly', () => {
+    for (const { id, items } of Object.values(fixture.rooms)) {
+      const found = [items[0].id];
+      const pictures = placePictures(id, { asset: (path) => path, rooms: fixture.rooms, save: { found: { [id]: found } }, sizes: '100px', signs: {} });
+      const sprites = pictures.filter((path) => String(path).startsWith(`rooms/${id}/items/`) && path.endsWith('/sprite.webp'));
+      const open = items.filter((item) => !found.includes(item.id)).map((item) => `rooms/${id}/items/${item.id}/sprite.webp`);
+      expect(sprites, id).toEqual(expect.arrayContaining(open));
+    }
   });
 });
 
