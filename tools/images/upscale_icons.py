@@ -66,7 +66,7 @@ def main():
             if target.endswith('icon.webp'):
                 picture = large.crop(large.split()[3].point(lambda v: 255 if v > 24 else 0).getbbox())
             picture = picture.convert('RGBa')
-            factor = min(side / max(picture.size), 1)
+            factor = side / max(picture.size)
             picture = picture.resize((round(picture.width * factor), round(picture.height * factor)), Image.LANCZOS).convert('RGBA')
             Path(target).parent.mkdir(parents=True, exist_ok=True)
             picture.save(target, 'WEBP', quality=90, method=6)
