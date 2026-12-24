@@ -36,7 +36,7 @@ What was made during the trial:
   desk door sprung open, every open drawer filled, and seven new targets for a second search of twelve. Five were used,
   all at the first try; they replace the two pictures above ([note](../assets-src/stillgrund/cabinet-resonance.md)).
 - On 2026-12-24, after the blind search, the owner approved up to twelve more for the Cabinet: whole figures for the
-  sprites of finds that drawers or the picture's edge cut off, and a clean book on the desk. The picture of whole figures worked at the first try
+  sprites of finds that drawers or the picture's edge cut off, and a clean book on the desk. Two were used, both at the first try
   ([note](../assets-src/stillgrund/cabinet-resonance.md)).
 
 Use the actual original room scenes as visual evidence when preparing a prompt, and inspect the existing art alongside each draft with the owner. Prior generation experiments found style-reference images in the old model could pull results toward ink outlines; use the established style prompt and only test image references if the chosen method warrants it. This document does not assert that a direct visual comparison has already been completed.

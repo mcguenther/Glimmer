@@ -46,6 +46,9 @@ After the owner's blind search (2026-12-24) the owner approved up to twelve more
 | File | Input | Result |
 | --- | --- | --- |
 | [figures.png](cabinet-resonance/figures.png) | `input-figures.png`: the seven toys and the quill cut from the room, each in a 418×470 cell on green | The eight objects whole and alone on flat green, at the first try |
+| [decor-book.png](cabinet-resonance/decor-book.png) | `input-decor-book.png`: crop 160,900 – 1000,1372 of the first visit | The open book on the desk without the squashed spectacles on its left page, at the first try |
+
+Two of the twelve were used. The allowance went from 0% to 2% of the 5-hour window and from 82% to 83% of the week.
 
 Prompts: [cabinet-resonance/prompts/](cabinet-resonance/prompts/). Crops, outlines and the checksums of the inputs:
 [outlines.json](cabinet-resonance/outlines.json). The first visit sent to Codex already had the five story targets
@@ -62,7 +65,7 @@ and review pictures in `<work>/review/`. A second run reproduces the shipped fil
 
 | Shipped file | What it is |
 | --- | --- |
-| [decor.webp](../../tools/playtest-p1/cabinet/decor.webp) | The repainted decor, 2752×1536, transparent elsewhere (247 kB) |
+| [decor.webp](../../tools/playtest-p1/cabinet/decor.webp) | The repainted decor, 2752×1536, transparent elsewhere (255 kB) |
 | [resonance.webp](../../tools/playtest-p1/cabinet/resonance.webp) | The change, 2752×1536, transparent elsewhere (130 kB) |
 | [items.json](../../tools/playtest-p1/cabinet/items.json) | The targets with pictures of the preview's own: the quill again, and the seven toys |
 | `items/<id>/` | `mask.png` (half size), `patch.webp`, `sprite.webp`, `icon.webp` per target |
@@ -101,7 +104,13 @@ The five story items keep their released sprites; nothing hides them.
   over the released patches that can still show: 0.
 - The quill stands inside a repainted area. It got its own patch, mask and sprite, cut from `decor-left.png` and
   `decor-left-without-quill.png`; [items.json](../../tools/playtest-p1/cabinet/items.json) overrides the pack's quill.
-- Seams (crop pixels, 0–255): left mean 10.3, 95th percentile 22; niche mean 10.6, 95th percentile 26.
+- Seams (crop pixels, 0–255): left mean 10.3, 95th percentile 22; niche mean 10.6, 95th percentile 26; book mean 13.3,
+  95th percentile 33.
+- **The book.** The released scene has a squashed pair of spectacles on the open book's left page (scene about
+  415–555 × 1105–1152). Players took it for something to find. The third part, `book`, paints the page clean in every
+  state. Its area ends at scene x 566, so it leaves the change crop (from x 580) exactly as it was sent to Codex. No
+  patch carries the spectacles: the tuning fork's patch is transparent there, even grown by 8 px. Dark pixels in the
+  spectacles' box went from 1888 to 349, the pen's and the book's own shadows.
 
 ### Change layer
 
