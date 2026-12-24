@@ -1,57 +1,57 @@
 [
  {
   "w": "Das",
-  "start": 0.02,
-  "end": 0.193
+  "start": 0.0,
+  "end": 0.16
  },
  {
   "w": "passt",
-  "start": 0.204,
-  "end": 0.454
+  "start": 0.2,
+  "end": 0.48
  },
  {
   "w": "leider",
-  "start": 0.47,
-  "end": 0.758
+  "start": 0.514,
+  "end": 0.72
  },
  {
   "w": "nicht",
-  "start": 0.777,
-  "end": 1.027
+  "start": 0.747,
+  "end": 0.88
  },
  {
   "w": "in",
-  "start": 1.042,
-  "end": 1.177
+  "start": 0.907,
+  "end": 0.96
  },
  {
   "w": "meinen",
-  "start": 1.186,
-  "end": 1.474
+  "start": 0.994,
+  "end": 1.2
  },
  {
   "w": "Scanner.",
-  "start": 1.492,
-  "end": 1.819
+  "start": 1.26,
+  "end": 1.68
  },
  {
   "w": "Ich",
-  "start": 2.26,
-  "end": 2.442
+  "start": 1.74,
+  "end": 1.92
  },
  {
   "w": "brauche",
-  "start": 2.454,
-  "end": 2.799
+  "start": 1.96,
+  "end": 2.24
  },
  {
   "w": "die",
-  "start": 2.821,
-  "end": 3.003
+  "start": 2.28,
+  "end": 2.4
  },
  {
   "w": "Batteriezelle.",
-  "start": 3.015,
-  "end": 3.602
+  "start": 2.446,
+  "end": 3.44
  }
 ]

@@ -1,0 +1,27 @@
+[
+ {
+  "w": "The",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "transmitter",
+  "start": 0.127,
+  "end": 0.64
+ },
+ {
+  "w": "has",
+  "start": 0.68,
+  "end": 0.8
+ },
+ {
+  "w": "power",
+  "start": 0.853,
+  "end": 1.12
+ },
+ {
+  "w": "again.",
+  "start": 1.187,
+  "end": 1.6
+ }
+]

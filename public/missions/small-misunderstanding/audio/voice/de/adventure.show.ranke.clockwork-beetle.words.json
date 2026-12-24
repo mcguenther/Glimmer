@@ -1,0 +1,62 @@
+[
+ {
+  "w": "Ein",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "Käfer",
+  "start": 0.2,
+  "end": 0.56
+ },
+ {
+  "w": "zum",
+  "start": 0.62,
+  "end": 0.8
+ },
+ {
+  "w": "Aufziehen?",
+  "start": 0.9,
+  "end": 1.8
+ },
+ {
+  "w": "Meine",
+  "start": 1.92,
+  "end": 2.32
+ },
+ {
+  "w": "kommen",
+  "start": 2.354,
+  "end": 2.56
+ },
+ {
+  "w": "ganz",
+  "start": 2.608,
+  "end": 2.8
+ },
+ {
+  "w": "von",
+  "start": 2.84,
+  "end": 2.96
+ },
+ {
+  "w": "allein",
+  "start": 3.008,
+  "end": 3.28
+ },
+ {
+  "w": "aus",
+  "start": 3.32,
+  "end": 3.44
+ },
+ {
+  "w": "der",
+  "start": 3.48,
+  "end": 3.6
+ },
+ {
+  "w": "Erde.",
+  "start": 3.68,
+  "end": 4.08
+ }
+]

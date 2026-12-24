@@ -1,0 +1,112 @@
+[
+ {
+  "w": "Part",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "of",
+  "start": 0.187,
+  "end": 0.24
+ },
+ {
+  "w": "my",
+  "start": 0.293,
+  "end": 0.4
+ },
+ {
+  "w": "greeting.",
+  "start": 0.471,
+  "end": 1.48
+ },
+ {
+  "w": "I",
+  "start": 1.7,
+  "end": 1.92
+ },
+ {
+  "w": "do",
+  "start": 1.947,
+  "end": 2.0
+ },
+ {
+  "w": "not",
+  "start": 2.06,
+  "end": 2.24
+ },
+ {
+  "w": "want",
+  "start": 2.272,
+  "end": 2.4
+ },
+ {
+  "w": "to",
+  "start": 2.453,
+  "end": 2.56
+ },
+ {
+  "w": "send",
+  "start": 2.608,
+  "end": 2.8
+ },
+ {
+  "w": "merely",
+  "start": 2.834,
+  "end": 3.04
+ },
+ {
+  "w": "my",
+  "start": 3.12,
+  "end": 3.28
+ },
+ {
+  "w": "name.",
+  "start": 3.36,
+  "end": 4.32
+ },
+ {
+  "w": "Sometimes",
+  "start": 4.384,
+  "end": 4.96
+ },
+ {
+  "w": "music",
+  "start": 5.04,
+  "end": 5.44
+ },
+ {
+  "w": "already",
+  "start": 5.5,
+  "end": 5.92
+ },
+ {
+  "w": "says",
+  "start": 5.952,
+  "end": 6.08
+ },
+ {
+  "w": "something",
+  "start": 6.12,
+  "end": 6.48
+ },
+ {
+  "w": "about",
+  "start": 6.52,
+  "end": 6.72
+ },
+ {
+  "w": "who",
+  "start": 6.76,
+  "end": 6.88
+ },
+ {
+  "w": "you",
+  "start": 6.92,
+  "end": 7.04
+ },
+ {
+  "w": "are.",
+  "start": 7.12,
+  "end": 7.44
+ }
+]

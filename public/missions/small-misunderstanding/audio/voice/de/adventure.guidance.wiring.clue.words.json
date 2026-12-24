@@ -1,0 +1,57 @@
+[
+ {
+  "w": "Kurz",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "vor",
+  "start": 0.28,
+  "end": 0.4
+ },
+ {
+  "w": "dem",
+  "start": 0.44,
+  "end": 0.56
+ },
+ {
+  "w": "Ziel",
+  "start": 0.608,
+  "end": 0.8
+ },
+ {
+  "w": "macht",
+  "start": 0.827,
+  "end": 0.96
+ },
+ {
+  "w": "der",
+  "start": 1.0,
+  "end": 1.12
+ },
+ {
+  "w": "Strom",
+  "start": 1.173,
+  "end": 1.44
+ },
+ {
+  "w": "einen",
+  "start": 1.467,
+  "end": 1.6
+ },
+ {
+  "w": "Umweg",
+  "start": 1.68,
+  "end": 2.0
+ },
+ {
+  "w": "nach",
+  "start": 2.032,
+  "end": 2.16
+ },
+ {
+  "w": "unten.",
+  "start": 2.24,
+  "end": 2.88
+ }
+]

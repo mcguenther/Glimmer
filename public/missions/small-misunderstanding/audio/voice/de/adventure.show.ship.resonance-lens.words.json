@@ -1,0 +1,77 @@
+[
+ {
+  "w": "Ja.",
+  "start": 0.0,
+  "end": 0.36
+ },
+ {
+  "w": "Das",
+  "start": 0.41,
+  "end": 0.56
+ },
+ {
+  "w": "ist",
+  "start": 0.6,
+  "end": 0.72
+ },
+ {
+  "w": "sie.",
+  "start": 0.78,
+  "end": 1.36
+ },
+ {
+  "w": "Sie",
+  "start": 1.46,
+  "end": 1.76
+ },
+ {
+  "w": "sieht",
+  "start": 1.787,
+  "end": 1.92
+ },
+ {
+  "w": "wieder",
+  "start": 1.954,
+  "end": 2.16
+ },
+ {
+  "w": "ganz",
+  "start": 2.208,
+  "end": 2.4
+ },
+ {
+  "w": "aus.",
+  "start": 2.46,
+  "end": 3.12
+ },
+ {
+  "w": "Das",
+  "start": 3.24,
+  "end": 3.6
+ },
+ {
+  "w": "ist",
+  "start": 3.64,
+  "end": 3.76
+ },
+ {
+  "w": "natürlich",
+  "start": 3.8,
+  "end": 4.16
+ },
+ {
+  "w": "eine",
+  "start": 4.192,
+  "end": 4.32
+ },
+ {
+  "w": "gute",
+  "start": 4.368,
+  "end": 4.56
+ },
+ {
+  "w": "Nachricht.",
+  "start": 4.608,
+  "end": 5.92
+ }
+]

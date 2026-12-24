@@ -1,0 +1,87 @@
+[
+ {
+  "w": "You",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "must",
+  "start": 0.208,
+  "end": 0.4
+ },
+ {
+  "w": "be",
+  "start": 0.427,
+  "end": 0.48
+ },
+ {
+  "w": "here",
+  "start": 0.512,
+  "end": 0.64
+ },
+ {
+  "w": "about",
+  "start": 0.68,
+  "end": 0.88
+ },
+ {
+  "w": "the",
+  "start": 0.9,
+  "end": 0.96
+ },
+ {
+  "w": "transmitter.",
+  "start": 1.013,
+  "end": 1.601
+ },
+ {
+  "w": "Its",
+  "start": 1.74,
+  "end": 2.16
+ },
+ {
+  "w": "lens",
+  "start": 2.224,
+  "end": 2.48
+ },
+ {
+  "w": "is",
+  "start": 2.533,
+  "end": 2.64
+ },
+ {
+  "w": "missing.",
+  "start": 2.68,
+  "end": 3.04
+ },
+ {
+  "w": "Yesterday",
+  "start": 3.128,
+  "end": 3.92
+ },
+ {
+  "w": "it",
+  "start": 3.973,
+  "end": 4.08
+ },
+ {
+  "w": "was",
+  "start": 4.12,
+  "end": 4.24
+ },
+ {
+  "w": "still",
+  "start": 4.267,
+  "end": 4.4
+ },
+ {
+  "w": "in",
+  "start": 4.453,
+  "end": 4.56
+ },
+ {
+  "w": "there.",
+  "start": 4.6,
+  "end": 4.96
+ }
+]

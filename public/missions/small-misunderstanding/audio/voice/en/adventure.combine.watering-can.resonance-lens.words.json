@@ -1,0 +1,67 @@
+[
+ {
+  "w": "The",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "lens",
+  "start": 0.144,
+  "end": 0.4
+ },
+ {
+  "w": "is",
+  "start": 0.453,
+  "end": 0.56
+ },
+ {
+  "w": "freshly",
+  "start": 0.61,
+  "end": 0.96
+ },
+ {
+  "w": "assembled,",
+  "start": 1.016,
+  "end": 1.68
+ },
+ {
+  "w": "not",
+  "start": 1.74,
+  "end": 1.92
+ },
+ {
+  "w": "freshly",
+  "start": 1.96,
+  "end": 2.24
+ },
+ {
+  "w": "planted.",
+  "start": 2.31,
+  "end": 3.04
+ },
+ {
+  "w": "That",
+  "start": 3.088,
+  "end": 3.28
+ },
+ {
+  "w": "won’t",
+  "start": 3.32,
+  "end": 3.52
+ },
+ {
+  "w": "make",
+  "start": 3.552,
+  "end": 3.68
+ },
+ {
+  "w": "it",
+  "start": 3.707,
+  "end": 3.76
+ },
+ {
+  "w": "grow.",
+  "start": 3.84,
+  "end": 4.4
+ }
+]

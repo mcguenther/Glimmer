@@ -1,0 +1,47 @@
+[
+ {
+  "w": "Vielleicht",
+  "start": 0.0,
+  "end": 0.32
+ },
+ {
+  "w": "vor",
+  "start": 0.36,
+  "end": 0.48
+ },
+ {
+  "w": "Schreck.",
+  "start": 0.5,
+  "end": 1.28
+ },
+ {
+  "w": "Das",
+  "start": 1.4,
+  "end": 1.76
+ },
+ {
+  "w": "wäre",
+  "start": 1.808,
+  "end": 2.0
+ },
+ {
+  "w": "mir",
+  "start": 2.04,
+  "end": 2.16
+ },
+ {
+  "w": "beinahe",
+  "start": 2.213,
+  "end": 2.56
+ },
+ {
+  "w": "auch",
+  "start": 2.592,
+  "end": 2.72
+ },
+ {
+  "w": "passiert.",
+  "start": 2.768,
+  "end": 3.28
+ }
+]

@@ -1,0 +1,132 @@
+[
+ {
+  "w": "Das",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "Glas",
+  "start": 0.16,
+  "end": 0.48
+ },
+ {
+  "w": "ist",
+  "start": 0.52,
+  "end": 0.64
+ },
+ {
+  "w": "heil.",
+  "start": 0.693,
+  "end": 1.04
+ },
+ {
+  "w": "Es",
+  "start": 1.2,
+  "end": 1.52
+ },
+ {
+  "w": "braucht",
+  "start": 1.56,
+  "end": 1.84
+ },
+ {
+  "w": "nur",
+  "start": 1.88,
+  "end": 2.0
+ },
+ {
+  "w": "etwas,",
+  "start": 2.067,
+  "end": 2.48
+ },
+ {
+  "w": "das",
+  "start": 2.5,
+  "end": 2.56
+ },
+ {
+  "w": "es",
+  "start": 2.613,
+  "end": 2.72
+ },
+ {
+  "w": "am",
+  "start": 2.747,
+  "end": 2.8
+ },
+ {
+  "w": "Rand",
+  "start": 2.88,
+  "end": 3.2
+ },
+ {
+  "w": "festhält.",
+  "start": 3.264,
+  "end": 3.92
+ },
+ {
+  "w": "Der",
+  "start": 4.16,
+  "end": 4.88
+ },
+ {
+  "w": "neue",
+  "start": 4.944,
+  "end": 5.2
+ },
+ {
+  "w": "Ring",
+  "start": 5.248,
+  "end": 5.44
+ },
+ {
+  "w": "muss",
+  "start": 5.488,
+  "end": 5.68
+ },
+ {
+  "w": "nicht",
+  "start": 5.72,
+  "end": 5.92
+ },
+ {
+  "w": "aussehen",
+  "start": 5.98,
+  "end": 6.32
+ },
+ {
+  "w": "wie",
+  "start": 6.34,
+  "end": 6.4
+ },
+ {
+  "w": "der",
+  "start": 6.44,
+  "end": 6.56
+ },
+ {
+  "w": "alte.",
+  "start": 6.64,
+  "end": 7.16
+ },
+ {
+  "w": "Er",
+  "start": 7.227,
+  "end": 7.36
+ },
+ {
+  "w": "muss",
+  "start": 7.392,
+  "end": 7.52
+ },
+ {
+  "w": "bloß",
+  "start": 7.58,
+  "end": 7.92
+ },
+ {
+  "w": "passen.",
+  "start": 7.968,
+  "end": 8.56
+ }
+]

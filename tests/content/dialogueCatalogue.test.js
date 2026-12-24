@@ -120,12 +120,12 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(cabinet.items.filter(item => item.inventory).map(({ id }) => id)).toEqual(['tuning-fork', 'lodestone', 'clockwork-beetle']);
   });
 
-  it('plays both decks as written in the draft, without pairing new lines with old recordings', () => {
+  it('plays both decks as written in the draft, voiced except for the replies of the player', () => {
     const draft = readDialogueJson('docs/stillgrund-script/act-i.de.json');
     // One short new line describes the service key in the tool case.
     const only = ['stillgrund.lift.pip-key-inspect'];
     for (const line of Object.values(lines).filter(({ id }) => /^stillgrund\.(cabinet|lift|core|upper|garden|deck|workshop|act1)\./.test(id))) {
-      expect([line.id, line.voice, line.recording]).toEqual([line.id, [], {}]);
+      expect([line.id, line.voice]).toEqual([line.id, line.speaker === 'visitor' ? [] : ['en', 'de']]);
       if (!only.includes(line.id)) expect(line.text.de).toBe(draft.lines[line.id].text);
     }
     const events = Object.fromEntries(draft.scenes.flatMap(({ id, events = [] }) =>

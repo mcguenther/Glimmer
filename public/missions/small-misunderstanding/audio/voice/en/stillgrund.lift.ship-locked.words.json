@@ -1,0 +1,122 @@
+[
+ {
+  "w": "The",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "lift",
+  "start": 0.128,
+  "end": 0.32
+ },
+ {
+  "w": "is",
+  "start": 0.373,
+  "end": 0.48
+ },
+ {
+  "w": "still",
+  "start": 0.533,
+  "end": 0.8
+ },
+ {
+  "w": "set",
+  "start": 0.86,
+  "end": 1.04
+ },
+ {
+  "w": "to",
+  "start": 1.093,
+  "end": 1.2
+ },
+ {
+  "w": "maintenance.",
+  "start": 1.253,
+  "end": 1.92
+ },
+ {
+  "w": "It",
+  "start": 2.213,
+  "end": 2.8
+ },
+ {
+  "w": "can",
+  "start": 2.84,
+  "end": 2.96
+ },
+ {
+  "w": "only",
+  "start": 3.024,
+  "end": 3.28
+ },
+ {
+  "w": "be",
+  "start": 3.307,
+  "end": 3.36
+ },
+ {
+  "w": "switched",
+  "start": 3.404,
+  "end": 3.76
+ },
+ {
+  "w": "back",
+  "start": 3.808,
+  "end": 4.0
+ },
+ {
+  "w": "with",
+  "start": 4.032,
+  "end": 4.16
+ },
+ {
+  "w": "the",
+  "start": 4.18,
+  "end": 4.24
+ },
+ {
+  "w": "little",
+  "start": 4.286,
+  "end": 4.56
+ },
+ {
+  "w": "key",
+  "start": 4.62,
+  "end": 4.8
+ },
+ {
+  "w": "that",
+  "start": 4.832,
+  "end": 4.96
+ },
+ {
+  "w": "is",
+  "start": 5.013,
+  "end": 5.12
+ },
+ {
+  "w": "normally",
+  "start": 5.164,
+  "end": 5.52
+ },
+ {
+  "w": "in",
+  "start": 5.547,
+  "end": 5.6
+ },
+ {
+  "w": "the",
+  "start": 5.64,
+  "end": 5.76
+ },
+ {
+  "w": "control",
+  "start": 5.81,
+  "end": 6.16
+ },
+ {
+  "w": "panel.",
+  "start": 6.227,
+  "end": 6.64
+ }
+]

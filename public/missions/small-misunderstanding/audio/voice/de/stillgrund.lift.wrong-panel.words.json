@@ -1,0 +1,37 @@
+[
+ {
+  "w": "In",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "das",
+  "start": 0.12,
+  "end": 0.24
+ },
+ {
+  "w": "Schloss",
+  "start": 0.26,
+  "end": 0.72
+ },
+ {
+  "w": "passt",
+  "start": 0.78,
+  "end": 1.04
+ },
+ {
+  "w": "nur",
+  "start": 1.08,
+  "end": 1.2
+ },
+ {
+  "w": "der",
+  "start": 1.22,
+  "end": 1.28
+ },
+ {
+  "w": "Wartungsschlüssel.",
+  "start": 1.36,
+  "end": 2.16
+ }
+]

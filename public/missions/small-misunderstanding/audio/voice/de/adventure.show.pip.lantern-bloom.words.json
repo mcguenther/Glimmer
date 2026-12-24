@@ -1,0 +1,82 @@
+[
+ {
+  "w": "Halt",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "sie",
+  "start": 0.26,
+  "end": 0.32
+ },
+ {
+  "w": "mal",
+  "start": 0.36,
+  "end": 0.48
+ },
+ {
+  "w": "hinter",
+  "start": 0.526,
+  "end": 0.8
+ },
+ {
+  "w": "mich.",
+  "start": 0.864,
+  "end": 1.6
+ },
+ {
+  "w": "Siehst",
+  "start": 1.72,
+  "end": 2.16
+ },
+ {
+  "w": "du",
+  "start": 2.187,
+  "end": 2.24
+ },
+ {
+  "w": "meinen",
+  "start": 2.274,
+  "end": 2.48
+ },
+ {
+  "w": "Schatten?",
+  "start": 2.5,
+  "end": 3.2
+ },
+ {
+  "w": "Riesig.",
+  "start": 3.36,
+  "end": 4.32
+ },
+ {
+  "w": "Genau",
+  "start": 4.5,
+  "end": 5.2
+ },
+ {
+  "w": "so",
+  "start": 5.28,
+  "end": 5.44
+ },
+ {
+  "w": "fühle",
+  "start": 5.52,
+  "end": 5.84
+ },
+ {
+  "w": "ich",
+  "start": 5.88,
+  "end": 6.0
+ },
+ {
+  "w": "mich",
+  "start": 6.032,
+  "end": 6.16
+ },
+ {
+  "w": "immer.",
+  "start": 6.227,
+  "end": 6.88
+ }
+]

@@ -1,152 +1,152 @@
 [
  {
   "w": "Das",
-  "start": 0.02,
-  "end": 0.238
+  "start": 0.0,
+  "end": 0.16
  },
  {
   "w": "war",
-  "start": 0.252,
-  "end": 0.471
+  "start": 0.2,
+  "end": 0.32
  },
  {
   "w": "alles!",
-  "start": 0.485,
+  "start": 0.387,
   "end": 0.8
  },
  {
   "w": "Dann",
-  "start": 1.1,
-  "end": 1.304
+  "start": 0.864,
+  "end": 1.12
  },
  {
   "w": "mache",
-  "start": 1.317,
-  "end": 1.558
+  "start": 1.16,
+  "end": 1.28
  },
  {
   "w": "ich",
-  "start": 1.574,
-  "end": 1.741
+  "start": 1.32,
+  "end": 1.44
  },
  {
   "w": "mal",
-  "start": 1.751,
-  "end": 1.918
+  "start": 1.48,
+  "end": 1.6
  },
  {
   "w": "den",
-  "start": 1.929,
-  "end": 2.096
+  "start": 1.64,
+  "end": 1.76
  },
  {
   "w": "Kasten",
-  "start": 2.106,
-  "end": 2.385
+  "start": 1.8,
+  "end": 2.16
  },
  {
   "w": "auf.",
-  "start": 2.402,
-  "end": 2.569
+  "start": 2.26,
+  "end": 2.72
  },
  {
   "w": "Ah,",
-  "start": 3.02,
-  "end": 3.264
+  "start": 2.907,
+  "end": 3.36
  },
  {
   "w": "da",
-  "start": 3.58,
-  "end": 3.718
+  "start": 3.44,
+  "end": 3.6
  },
  {
   "w": "ist",
-  "start": 3.727,
-  "end": 3.904
+  "start": 3.66,
+  "end": 3.84
  },
  {
   "w": "ja",
-  "start": 3.916,
-  "end": 4.054
+  "start": 3.893,
+  "end": 4.0
  },
  {
   "w": "die",
-  "start": 4.063,
-  "end": 4.24
+  "start": 4.02,
+  "end": 4.08
  },
  {
   "w": "Batteriezelle!",
-  "start": 4.251,
-  "end": 4.823
+  "start": 4.137,
+  "end": 5.04
  },
  {
   "w": "Im",
-  "start": 5.32,
-  "end": 5.455
+  "start": 5.147,
+  "end": 5.36
  },
  {
   "w": "Werkzeugkasten",
-  "start": 5.464,
-  "end": 6.061
+  "start": 5.424,
+  "end": 6.24
  },
  {
   "w": "habe",
-  "start": 6.099,
-  "end": 6.312
+  "start": 6.272,
+  "end": 6.4
  },
  {
   "w": "ich",
-  "start": 6.325,
-  "end": 6.499
+  "start": 6.44,
+  "end": 6.56
  },
  {
   "w": "natürlich",
-  "start": 6.51,
-  "end": 6.915
+  "start": 6.6,
+  "end": 6.96
  },
  {
   "w": "nicht",
-  "start": 6.941,
-  "end": 7.191
+  "start": 7.013,
+  "end": 7.28
  },
  {
   "w": "nachgesehen.",
-  "start": 7.207,
-  "end": 7.689
+  "start": 7.328,
+  "end": 8.12
  },
  {
   "w": "Da",
-  "start": 7.94,
-  "end": 8.072
+  "start": 8.187,
+  "end": 8.32
  },
  {
   "w": "ist",
-  "start": 8.08,
-  "end": 8.249
+  "start": 8.36,
+  "end": 8.48
  },
  {
   "w": "ja",
-  "start": 8.26,
-  "end": 8.392
+  "start": 8.507,
+  "end": 8.56
  },
  {
   "w": "sonst",
-  "start": 8.4,
-  "end": 8.644
+  "start": 8.613,
+  "end": 8.88
  },
  {
   "w": "nie",
-  "start": 8.66,
-  "end": 8.829
+  "start": 8.92,
+  "end": 9.04
  },
  {
   "w": "Werkzeug",
-  "start": 8.84,
-  "end": 9.197
+  "start": 9.104,
+  "end": 9.52
  },
  {
   "w": "drin.",
-  "start": 9.22,
-  "end": 9.427
+  "start": 9.573,
+  "end": 10.08
  }
 ]

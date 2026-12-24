@@ -1,0 +1,102 @@
+[
+ {
+  "w": "Der",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "Aufzug",
+  "start": 0.14,
+  "end": 0.4
+ },
+ {
+  "w": "steht",
+  "start": 0.44,
+  "end": 0.64
+ },
+ {
+  "w": "noch",
+  "start": 0.672,
+  "end": 0.8
+ },
+ {
+  "w": "auf",
+  "start": 0.84,
+  "end": 0.96
+ },
+ {
+  "w": "Wartung.",
+  "start": 1.0,
+  "end": 2.08
+ },
+ {
+  "w": "Umschalten",
+  "start": 2.12,
+  "end": 2.64
+ },
+ {
+  "w": "lässt",
+  "start": 2.68,
+  "end": 2.88
+ },
+ {
+  "w": "er",
+  "start": 2.907,
+  "end": 2.96
+ },
+ {
+  "w": "sich",
+  "start": 2.992,
+  "end": 3.12
+ },
+ {
+  "w": "nur",
+  "start": 3.18,
+  "end": 3.36
+ },
+ {
+  "w": "mit",
+  "start": 3.38,
+  "end": 3.44
+ },
+ {
+  "w": "dem",
+  "start": 3.48,
+  "end": 3.6
+ },
+ {
+  "w": "kleinen",
+  "start": 3.64,
+  "end": 3.92
+ },
+ {
+  "w": "Schlüssel,",
+  "start": 3.952,
+  "end": 4.52
+ },
+ {
+  "w": "der",
+  "start": 4.53,
+  "end": 4.56
+ },
+ {
+  "w": "normalerweise",
+  "start": 4.606,
+  "end": 5.2
+ },
+ {
+  "w": "im",
+  "start": 5.227,
+  "end": 5.28
+ },
+ {
+  "w": "Bedienfeld",
+  "start": 5.34,
+  "end": 5.84
+ },
+ {
+  "w": "steckt.",
+  "start": 5.88,
+  "end": 6.32
+ }
+]

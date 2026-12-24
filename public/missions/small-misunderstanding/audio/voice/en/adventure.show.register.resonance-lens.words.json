@@ -1,0 +1,72 @@
+[
+ {
+  "w": "Two",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "numbers",
+  "start": 0.13,
+  "end": 0.48
+ },
+ {
+  "w": "have",
+  "start": 0.512,
+  "end": 0.64
+ },
+ {
+  "w": "become",
+  "start": 0.697,
+  "end": 1.04
+ },
+ {
+  "w": "one.",
+  "start": 1.18,
+  "end": 1.8
+ },
+ {
+  "w": "A",
+  "start": 1.9,
+  "end": 2.0
+ },
+ {
+  "w": "very",
+  "start": 2.048,
+  "end": 2.24
+ },
+ {
+  "w": "beautiful",
+  "start": 2.288,
+  "end": 2.72
+ },
+ {
+  "w": "piece",
+  "start": 2.773,
+  "end": 3.04
+ },
+ {
+  "w": "and",
+  "start": 3.12,
+  "end": 3.36
+ },
+ {
+  "w": "a",
+  "start": 3.4,
+  "end": 3.44
+ },
+ {
+  "w": "perfectly",
+  "start": 3.504,
+  "end": 4.08
+ },
+ {
+  "w": "dreadful",
+  "start": 4.151,
+  "end": 4.72
+ },
+ {
+  "w": "entry.",
+  "start": 4.8,
+  "end": 5.52
+ }
+]

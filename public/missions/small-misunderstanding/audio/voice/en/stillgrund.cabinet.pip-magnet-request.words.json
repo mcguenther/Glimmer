@@ -1,0 +1,92 @@
+[
+ {
+  "w": "Suspicious.",
+  "start": 0.0,
+  "end": 1.32
+ },
+ {
+  "w": "Could",
+  "start": 1.38,
+  "end": 1.68
+ },
+ {
+  "w": "we",
+  "start": 1.733,
+  "end": 1.84
+ },
+ {
+  "w": "at",
+  "start": 1.867,
+  "end": 1.92
+ },
+ {
+  "w": "least",
+  "start": 1.96,
+  "end": 2.16
+ },
+ {
+  "w": "borrow",
+  "start": 2.217,
+  "end": 2.56
+ },
+ {
+  "w": "the",
+  "start": 2.58,
+  "end": 2.64
+ },
+ {
+  "w": "lodestone,",
+  "start": 2.68,
+  "end": 3.32
+ },
+ {
+  "w": "then?",
+  "start": 3.344,
+  "end": 3.76
+ },
+ {
+  "w": "A",
+  "start": 3.84,
+  "end": 3.92
+ },
+ {
+  "w": "good",
+  "start": 3.968,
+  "end": 4.16
+ },
+ {
+  "w": "investigator",
+  "start": 4.215,
+  "end": 4.88
+ },
+ {
+  "w": "can",
+  "start": 4.94,
+  "end": 5.12
+ },
+ {
+  "w": "never",
+  "start": 5.173,
+  "end": 5.44
+ },
+ {
+  "w": "have",
+  "start": 5.488,
+  "end": 5.68
+ },
+ {
+  "w": "too",
+  "start": 5.72,
+  "end": 5.84
+ },
+ {
+  "w": "many",
+  "start": 5.888,
+  "end": 6.08
+ },
+ {
+  "w": "tools.",
+  "start": 6.173,
+  "end": 6.88
+ }
+]

@@ -1,0 +1,122 @@
+[
+ {
+  "w": "This",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "is",
+  "start": 0.133,
+  "end": 0.24
+ },
+ {
+  "w": "my",
+  "start": 0.293,
+  "end": 0.4
+ },
+ {
+  "w": "Observation",
+  "start": 0.453,
+  "end": 1.04
+ },
+ {
+  "w": "Deck.",
+  "start": 1.104,
+  "end": 1.84
+ },
+ {
+  "w": "Could",
+  "start": 1.92,
+  "end": 2.32
+ },
+ {
+  "w": "the",
+  "start": 2.34,
+  "end": 2.4
+ },
+ {
+  "w": "shutters",
+  "start": 2.448,
+  "end": 2.8
+ },
+ {
+  "w": "at",
+  "start": 2.827,
+  "end": 2.88
+ },
+ {
+  "w": "the",
+  "start": 2.92,
+  "end": 3.04
+ },
+ {
+  "w": "back",
+  "start": 3.072,
+  "end": 3.2
+ },
+ {
+  "w": "please",
+  "start": 3.246,
+  "end": 3.52
+ },
+ {
+  "w": "stay",
+  "start": 3.568,
+  "end": 3.76
+ },
+ {
+  "w": "down?",
+  "start": 3.824,
+  "end": 4.16
+ },
+ {
+  "w": "I",
+  "start": 4.44,
+  "end": 4.72
+ },
+ {
+  "w": "have",
+  "start": 4.752,
+  "end": 4.88
+ },
+ {
+  "w": "done",
+  "start": 4.928,
+  "end": 5.12
+ },
+ {
+  "w": "quite",
+  "start": 5.173,
+  "end": 5.44
+ },
+ {
+  "w": "enough",
+  "start": 5.486,
+  "end": 5.76
+ },
+ {
+  "w": "looking",
+  "start": 5.8,
+  "end": 6.08
+ },
+ {
+  "w": "out",
+  "start": 6.14,
+  "end": 6.32
+ },
+ {
+  "w": "for",
+  "start": 6.36,
+  "end": 6.48
+ },
+ {
+  "w": "one",
+  "start": 6.54,
+  "end": 6.72
+ },
+ {
+  "w": "day.",
+  "start": 6.8,
+  "end": 7.04
+ }
+]

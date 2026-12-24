@@ -1,0 +1,67 @@
+[
+ {
+  "w": "Schau",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "dir",
+  "start": 0.2,
+  "end": 0.32
+ },
+ {
+  "w": "mal",
+  "start": 0.36,
+  "end": 0.48
+ },
+ {
+  "w": "die",
+  "start": 0.52,
+  "end": 0.64
+ },
+ {
+  "w": "Erde",
+  "start": 0.693,
+  "end": 0.96
+ },
+ {
+  "w": "an.",
+  "start": 1.147,
+  "end": 1.56
+ },
+ {
+  "w": "Die",
+  "start": 1.57,
+  "end": 1.6
+ },
+ {
+  "w": "bräuchte",
+  "start": 1.68,
+  "end": 2.08
+ },
+ {
+  "w": "vor",
+  "start": 2.12,
+  "end": 2.24
+ },
+ {
+  "w": "allem",
+  "start": 2.28,
+  "end": 2.48
+ },
+ {
+  "w": "ein",
+  "start": 2.52,
+  "end": 2.64
+ },
+ {
+  "w": "bisschen",
+  "start": 2.68,
+  "end": 3.12
+ },
+ {
+  "w": "Wasser.",
+  "start": 3.189,
+  "end": 3.68
+ }
+]

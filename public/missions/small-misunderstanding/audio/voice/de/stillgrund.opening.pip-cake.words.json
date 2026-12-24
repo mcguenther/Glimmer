@@ -1,102 +1,102 @@
 [
  {
   "w": "Ich",
-  "start": 0.38,
-  "end": 0.567
+  "start": 0.0,
+  "end": 0.16
  },
  {
   "w": "habe",
-  "start": 0.579,
-  "end": 0.807
+  "start": 0.208,
+  "end": 0.4
  },
  {
   "w": "es",
-  "start": 0.822,
-  "end": 0.967
+  "start": 0.427,
+  "end": 0.48
  },
  {
   "w": "mit",
-  "start": 0.976,
-  "end": 1.163
+  "start": 0.52,
+  "end": 0.64
  },
  {
   "w": "einer",
-  "start": 1.175,
-  "end": 1.445
+  "start": 0.68,
+  "end": 0.88
  },
  {
   "w": "sehr",
-  "start": 1.462,
-  "end": 1.69
+  "start": 0.928,
+  "end": 1.12
  },
  {
   "w": "freundlichen",
-  "start": 1.705,
-  "end": 2.265
+  "start": 1.166,
+  "end": 1.68
  },
  {
   "w": "Rundmail",
-  "start": 2.301,
-  "end": 2.695
+  "start": 1.72,
+  "end": 2.16
  },
  {
   "w": "versucht.",
-  "start": 2.72,
-  "end": 3.115
+  "start": 2.208,
+  "end": 2.88
  },
  {
   "w": "Kuchen",
-  "start": 3.5,
-  "end": 3.836
+  "start": 3.04,
+  "end": 3.52
  },
  {
   "w": "wäre",
-  "start": 3.858,
-  "end": 4.105
+  "start": 3.568,
+  "end": 3.76
  },
  {
   "w": "natürlich",
-  "start": 4.12,
-  "end": 4.592
+  "start": 3.808,
+  "end": 4.24
  },
  {
   "w": "einen",
-  "start": 4.622,
-  "end": 4.913
+  "start": 4.267,
+  "end": 4.4
  },
  {
   "w": "Versuch",
-  "start": 4.932,
-  "end": 5.313
+  "start": 4.448,
+  "end": 4.8
  },
  {
   "w": "wert.",
-  "start": 5.337,
-  "end": 5.584
+  "start": 4.88,
+  "end": 5.4
  },
  {
   "w": "Hast",
-  "start": 6.0,
-  "end": 6.241
+  "start": 5.44,
+  "end": 5.6
  },
  {
   "w": "du",
-  "start": 6.256,
-  "end": 6.409
+  "start": 5.653,
+  "end": 5.76
  },
  {
   "w": "zufällig",
-  "start": 6.419,
-  "end": 6.835
+  "start": 5.8,
+  "end": 6.16
  },
  {
   "w": "welchen",
-  "start": 6.861,
-  "end": 7.234
+  "start": 6.22,
+  "end": 6.48
  },
  {
   "w": "dabei?",
-  "start": 7.257,
-  "end": 7.542
+  "start": 6.547,
+  "end": 7.2
  }
 ]

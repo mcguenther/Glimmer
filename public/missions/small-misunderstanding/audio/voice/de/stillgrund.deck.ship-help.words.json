@@ -1,0 +1,102 @@
+[
+ {
+  "w": "Würdest",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "du",
+  "start": 0.267,
+  "end": 0.32
+ },
+ {
+  "w": "mir",
+  "start": 0.36,
+  "end": 0.48
+ },
+ {
+  "w": "beim",
+  "start": 0.512,
+  "end": 0.64
+ },
+ {
+  "w": "Aufräumen",
+  "start": 0.693,
+  "end": 1.12
+ },
+ {
+  "w": "helfen?",
+  "start": 1.189,
+  "end": 2.0
+ },
+ {
+  "w": "Beim",
+  "start": 2.133,
+  "end": 2.56
+ },
+ {
+  "w": "Schreiben",
+  "start": 2.58,
+  "end": 2.88
+ },
+ {
+  "w": "hole",
+  "start": 2.928,
+  "end": 3.12
+ },
+ {
+  "w": "ich",
+  "start": 3.16,
+  "end": 3.28
+ },
+ {
+  "w": "mir",
+  "start": 3.32,
+  "end": 3.44
+ },
+ {
+  "w": "immer",
+  "start": 3.467,
+  "end": 3.6
+ },
+ {
+  "w": "alles",
+  "start": 3.653,
+  "end": 3.92
+ },
+ {
+  "w": "Mögliche",
+  "start": 3.973,
+  "end": 4.32
+ },
+ {
+  "w": "dazu,",
+  "start": 4.4,
+  "end": 4.88
+ },
+ {
+  "w": "und",
+  "start": 4.96,
+  "end": 5.2
+ },
+ {
+  "w": "hinterher",
+  "start": 5.246,
+  "end": 5.6
+ },
+ {
+  "w": "bleibt",
+  "start": 5.634,
+  "end": 5.84
+ },
+ {
+  "w": "es",
+  "start": 5.893,
+  "end": 6.0
+ },
+ {
+  "w": "liegen.",
+  "start": 6.04,
+  "end": 7.04
+ }
+]

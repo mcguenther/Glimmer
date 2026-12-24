@@ -1,0 +1,62 @@
+[
+ {
+  "w": "Gestern",
+  "start": 0.0,
+  "end": 0.48
+ },
+ {
+  "w": "noch?",
+  "start": 0.528,
+  "end": 0.8
+ },
+ {
+  "w": "Dann",
+  "start": 0.864,
+  "end": 1.12
+ },
+ {
+  "w": "kommt",
+  "start": 1.16,
+  "end": 1.36
+ },
+ {
+  "w": "Eintrag",
+  "start": 1.4,
+  "end": 1.68
+ },
+ {
+  "w": "zwei",
+  "start": 1.728,
+  "end": 1.92
+ },
+ {
+  "w": "auf",
+  "start": 1.98,
+  "end": 2.16
+ },
+ {
+  "w": "meine",
+  "start": 2.2,
+  "end": 2.4
+ },
+ {
+  "w": "Liste:",
+  "start": 2.453,
+  "end": 2.8
+ },
+ {
+  "w": "Flick.",
+  "start": 2.96,
+  "end": 3.44
+ },
+ {
+  "w": "Hat",
+  "start": 3.6,
+  "end": 4.08
+ },
+ {
+  "w": "Werkzeug.",
+  "start": 4.144,
+  "end": 4.96
+ }
+]

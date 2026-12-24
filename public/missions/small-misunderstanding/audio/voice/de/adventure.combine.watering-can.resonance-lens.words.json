@@ -1,0 +1,67 @@
+[
+ {
+  "w": "Die",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "Linse",
+  "start": 0.22,
+  "end": 0.48
+ },
+ {
+  "w": "ist",
+  "start": 0.52,
+  "end": 0.64
+ },
+ {
+  "w": "frisch",
+  "start": 0.693,
+  "end": 0.96
+ },
+ {
+  "w": "zusammengebaut,",
+  "start": 1.013,
+  "end": 1.84
+ },
+ {
+  "w": "nicht",
+  "start": 1.88,
+  "end": 2.08
+ },
+ {
+  "w": "frisch",
+  "start": 2.107,
+  "end": 2.32
+ },
+ {
+  "w": "gepflanzt.",
+  "start": 2.38,
+  "end": 3.04
+ },
+ {
+  "w": "Wachsen",
+  "start": 3.2,
+  "end": 3.68
+ },
+ {
+  "w": "wird",
+  "start": 3.712,
+  "end": 3.84
+ },
+ {
+  "w": "sie",
+  "start": 3.86,
+  "end": 3.92
+ },
+ {
+  "w": "davon",
+  "start": 3.973,
+  "end": 4.24
+ },
+ {
+  "w": "nicht.",
+  "start": 4.293,
+  "end": 4.8
+ }
+]

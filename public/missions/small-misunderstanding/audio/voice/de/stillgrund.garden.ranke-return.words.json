@@ -1,0 +1,102 @@
+[
+ {
+  "w": "Der",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "Platz",
+  "start": 0.133,
+  "end": 0.4
+ },
+ {
+  "w": "im",
+  "start": 0.427,
+  "end": 0.48
+ },
+ {
+  "w": "Busch",
+  "start": 0.52,
+  "end": 0.72
+ },
+ {
+  "w": "ist",
+  "start": 0.76,
+  "end": 0.88
+ },
+ {
+  "w": "wieder",
+  "start": 0.914,
+  "end": 1.12
+ },
+ {
+  "w": "frei.",
+  "start": 1.184,
+  "end": 1.52
+ },
+ {
+  "w": "Ich",
+  "start": 1.66,
+  "end": 2.08
+ },
+ {
+  "w": "hab",
+  "start": 2.12,
+  "end": 2.24
+ },
+ {
+  "w": "schon",
+  "start": 2.267,
+  "end": 2.4
+ },
+ {
+  "w": "eine",
+  "start": 2.432,
+  "end": 2.56
+ },
+ {
+  "w": "Pflanze",
+  "start": 2.6,
+  "end": 2.96
+ },
+ {
+  "w": "im",
+  "start": 2.987,
+  "end": 3.04
+ },
+ {
+  "w": "Auge,",
+  "start": 3.12,
+  "end": 3.44
+ },
+ {
+  "w": "die",
+  "start": 3.46,
+  "end": 3.52
+ },
+ {
+  "w": "ihn",
+  "start": 3.58,
+  "end": 3.76
+ },
+ {
+  "w": "ausdrücklich",
+  "start": 3.84,
+  "end": 4.56
+ },
+ {
+  "w": "nicht",
+  "start": 4.627,
+  "end": 4.96
+ },
+ {
+  "w": "haben",
+  "start": 5.0,
+  "end": 5.2
+ },
+ {
+  "w": "will.",
+  "start": 5.248,
+  "end": 5.52
+ }
+]

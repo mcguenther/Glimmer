@@ -1,0 +1,102 @@
+[
+ {
+  "w": "Ich",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "übe.",
+  "start": 0.16,
+  "end": 1.04
+ },
+ {
+  "w": "Normalerweise",
+  "start": 1.131,
+  "end": 2.0
+ },
+ {
+  "w": "klingt",
+  "start": 2.04,
+  "end": 2.24
+ },
+ {
+  "w": "es",
+  "start": 2.267,
+  "end": 2.32
+ },
+ {
+  "w": "besser.",
+  "start": 2.389,
+  "end": 3.32
+ },
+ {
+  "w": "Ich",
+  "start": 3.45,
+  "end": 3.84
+ },
+ {
+  "w": "würde",
+  "start": 3.88,
+  "end": 4.08
+ },
+ {
+  "w": "gerne",
+  "start": 4.12,
+  "end": 4.32
+ },
+ {
+  "w": "erst",
+  "start": 4.368,
+  "end": 4.56
+ },
+ {
+  "w": "einmal",
+  "start": 4.594,
+  "end": 4.8
+ },
+ {
+  "w": "den",
+  "start": 4.84,
+  "end": 4.96
+ },
+ {
+  "w": "Klang",
+  "start": 5.04,
+  "end": 5.28
+ },
+ {
+  "w": "richtig",
+  "start": 5.32,
+  "end": 5.6
+ },
+ {
+  "w": "einstellen,",
+  "start": 5.66,
+  "end": 6.32
+ },
+ {
+  "w": "bevor",
+  "start": 6.347,
+  "end": 6.48
+ },
+ {
+  "w": "wir",
+  "start": 6.5,
+  "end": 6.56
+ },
+ {
+  "w": "den",
+  "start": 6.6,
+  "end": 6.72
+ },
+ {
+  "w": "Gruß",
+  "start": 6.76,
+  "end": 7.04
+ },
+ {
+  "w": "senden.",
+  "start": 7.088,
+  "end": 8.4
+ }
+]

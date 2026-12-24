@@ -1,0 +1,82 @@
+[
+ {
+  "w": "Drohnen",
+  "start": 0.0,
+  "end": 0.56
+ },
+ {
+  "w": "gießt",
+  "start": 0.6,
+  "end": 0.96
+ },
+ {
+  "w": "man",
+  "start": 1.0,
+  "end": 1.12
+ },
+ {
+  "w": "nicht.",
+  "start": 1.173,
+  "end": 1.52
+ },
+ {
+  "w": "Außer",
+  "start": 1.68,
+  "end": 2.16
+ },
+ {
+  "w": "am",
+  "start": 2.187,
+  "end": 2.24
+ },
+ {
+  "w": "Geburtstag,",
+  "start": 2.3,
+  "end": 3.12
+ },
+ {
+  "w": "sagt",
+  "start": 3.184,
+  "end": 3.44
+ },
+ {
+  "w": "Flick.",
+  "start": 3.48,
+  "end": 3.92
+ },
+ {
+  "w": "Ich",
+  "start": 4.02,
+  "end": 4.32
+ },
+ {
+  "w": "glaube,",
+  "start": 4.373,
+  "end": 4.76
+ },
+ {
+  "w": "Flick",
+  "start": 4.78,
+  "end": 5.04
+ },
+ {
+  "w": "hat",
+  "start": 5.06,
+  "end": 5.12
+ },
+ {
+  "w": "sich",
+  "start": 5.152,
+  "end": 5.28
+ },
+ {
+  "w": "das",
+  "start": 5.34,
+  "end": 5.52
+ },
+ {
+  "w": "ausgedacht.",
+  "start": 5.58,
+  "end": 6.4
+ }
+]

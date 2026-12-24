@@ -1,0 +1,32 @@
+[
+ {
+  "w": "Die",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "Fassung",
+  "start": 0.16,
+  "end": 0.56
+ },
+ {
+  "w": "sitzt",
+  "start": 0.6,
+  "end": 0.88
+ },
+ {
+  "w": "mitten",
+  "start": 0.92,
+  "end": 1.2
+ },
+ {
+  "w": "im",
+  "start": 1.253,
+  "end": 1.36
+ },
+ {
+  "w": "Sender.",
+  "start": 1.429,
+  "end": 2.16
+ }
+]

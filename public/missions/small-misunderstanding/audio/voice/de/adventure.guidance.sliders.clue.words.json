@@ -1,0 +1,57 @@
+[
+ {
+  "w": "Stelle",
+  "start": 0.0,
+  "end": 0.32
+ },
+ {
+  "w": "zuerst",
+  "start": 0.373,
+  "end": 0.72
+ },
+ {
+  "w": "die",
+  "start": 0.74,
+  "end": 0.8
+ },
+ {
+  "w": "Tonhöhe",
+  "start": 0.88,
+  "end": 1.36
+ },
+ {
+  "w": "ein.",
+  "start": 1.44,
+  "end": 1.92
+ },
+ {
+  "w": "Achte",
+  "start": 2.4,
+  "end": 3.12
+ },
+ {
+  "w": "auf",
+  "start": 3.16,
+  "end": 3.28
+ },
+ {
+  "w": "den",
+  "start": 3.3,
+  "end": 3.36
+ },
+ {
+  "w": "Abstand",
+  "start": 3.44,
+  "end": 3.84
+ },
+ {
+  "w": "der",
+  "start": 3.86,
+  "end": 3.92
+ },
+ {
+  "w": "Spitzen.",
+  "start": 3.984,
+  "end": 4.8
+ }
+]

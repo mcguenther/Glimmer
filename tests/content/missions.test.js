@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Mission, Room, Names, RoomText, StoryText, LANGS } from '../../src/content/schemas.js';
 import { NAMES, STORY, lineFile, mergeMissionText, textFiles } from '../../src/engine/missionText.js';
+import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
+import { spokenLines } from '../../tools/playtest-p1/spokenLines.js';
 
 const ROOT = path.resolve('public/missions');
 const ITEM_FILES = ['mask.png', 'sprite.webp', 'patch.webp', 'icon.webp'];
@@ -60,19 +62,16 @@ describe.each(missionIds)('mission %s', (id) => {
     }
   });
 
-  it('has recordings of the adventure only for its own lines, in their current words', () => {
-    const { lines } = readJson('tools/playtest-p1/arrival.json');
-    for (const l of mission.voices) {
-      const folder = path.join(dir, 'audio', 'voice', l);
-      for (const lineId of new Set(fs.readdirSync(folder).map((f) => f.replace(/\.(mp3|words\.json)$/, '')))) {
-        if (!Object.hasOwn(lines, lineId)) continue;
+  it('has a recording of every spoken line of the adventure, in its current words', () => {
+    for (const { id: lineId, text } of spokenLines(loadFixture().fixture.dialogue.lines)) {
+      for (const l of mission.voices) {
         const files = ['mp3', 'words.json'].map((ending) => `audio/voice/${l}/${lineId}.${ending}`);
         for (const f of files) {
           expect(fs.existsSync(path.join(dir, f)), f).toBe(true);
           referenced.add(f);
         }
         const words = readJson(path.join(dir, files[1])).map(({ w }) => w).join(' ');
-        expect(words, `${l}: ${lineId}`).toBe(lines[lineId].text[l]);
+        expect(words, `${l}: ${lineId}`).toBe(text[l].trim().replace(/\s+/g, ' '));
       }
     }
   });
