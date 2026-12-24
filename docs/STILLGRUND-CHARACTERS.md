@@ -34,7 +34,7 @@ Existing characterization and speaker IDs are grounded in the earlier story disc
 
 > „Das ist ein recht schönes Stück. Ich weiß nicht mehr, wo ich es herhabe, aber das ist bei einer Sammlung dieser Größe nicht weiter ungewöhnlich. Ich habe vor hundert Jahren mit einem Verzeichnis angefangen. Es ist an sich ein sehr hübsches Verzeichnis.“
 
-**Voice anchors:** `intro.ship-welcome`, `cabinet-enter.ship-collection`, `cabinet-enter.ship-only-scanner`, `shard.weave`, `shard.name`, `shard.pip`. The two-hundred-year-old delegation anecdote is unrelated to Stillgrund.
+**Voice anchors:** `intro.ship-welcome`, `cabinet-enter.ship-collection`, `cabinet-enter.ship-only-scanner`, `shard.weave`, `shard.name`, `shard.pip`. The two-hundred-year-old anecdote behind the ship's name is unrelated to Stillgrund; in Act I a tour group takes its song for the fire alarm.
 
 ## small-voice — Eine leise Stimme
 

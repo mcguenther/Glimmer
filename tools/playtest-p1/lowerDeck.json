@@ -45,8 +45,8 @@
     "stillgrund.cabinet.register-fork": {
       "speaker": "register",
       "text": {
-        "en": "There should be a silver tuning fork here somewhere. The ship gave it to me to catalogue. If we find it, you are welcome to take it with you.",
-        "de": "Eine silberne Stimmgabel müsste hier irgendwo liegen. Das Schiff hat sie mir zum Katalogisieren gegeben. Wenn wir sie finden, kannst du sie gerne mitnehmen."
+        "en": "There should be a silver tuning fork here somewhere. The ship gave it to me to catalogue. It is at the very top of my list.",
+        "de": "Eine silberne Stimmgabel müsste hier irgendwo liegen. Das Schiff hat sie mir zum Katalogisieren gegeben. Sie steht ganz oben auf meiner Liste."
       }
     },
     "stillgrund.cabinet.choice.lift": {
@@ -374,8 +374,8 @@
     "stillgrund.core.ship-tuned": {
       "speaker": "ship",
       "text": {
-        "en": "Much better. I think I like the way I sound now. All we need now is a working transmitter.",
-        "de": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt brauchen wir nur noch einen funktionierenden Sender."
+        "en": "Much better. I think I like my sound this way. Now only the transmitter is left. It is upstairs in the workshop.",
+        "de": "Viel besser. Ich glaube, so gefällt mir mein Klang. Jetzt fehlt nur noch der Sender. Er steht oben in der Werkstatt."
       }
     },
     "stillgrund.core.small-voice-tuned": {
@@ -535,29 +535,36 @@
     "stillgrund.cabinet.echo-register-found": {
       "speaker": "register",
       "text": {
-        "en": "There, that was everything. And here is the winding key as well. Curious. It is a perfectly ordinary key, really.",
-        "de": "So, das war alles. Und da ist ja auch der Aufziehschlüssel. Merkwürdig, das ist doch eigentlich ein ganz gewöhnlicher Schlüssel."
+        "en": "There, that was everything. And here is the winding key as well. Curious. What is there to wind up in here?",
+        "de": "So, das war alles. Und da ist ja auch der Aufziehschlüssel. Merkwürdig. Was lässt sich denn hier aufziehen?"
       }
     },
     "stillgrund.cabinet.echo-ship": {
       "speaker": "ship",
       "text": {
-        "en": "Oh, I have had that key for quite some time. Two hundred years ago, I welcomed a delegation with my song. I had accidentally turned the volume all the way up. Their windows cracked, but they were still laughing about it a week later. The next morning, I renamed myself.",
-        "de": "Oh, den Schlüssel habe ich schon eine ganze Weile. Vor zweihundert Jahren habe ich eine Delegation mit meinem Lied begrüßt. Ich hatte die Lautstärke versehentlich ganz hoch eingestellt. Ihre Fenster bekamen Risse, aber sie haben noch die ganze Woche darüber gelacht. Am nächsten Morgen habe ich mich umbenannt."
+        "en": "The golden beetle. Two hundred years ago I had a tour group on board. In the morning I wanted to wake them with my song. I was so nervous that I started much too early, and much too loud. They took it for the fire alarm. In the middle of the night they were all sitting in the escape pods in their pyjamas.",
+        "de": "Der Goldkäfer. Vor zweihundert Jahren hatte ich eine Reisegruppe zu Gast. Am Morgen wollte ich sie mit meinem Lied wecken. Vor lauter Aufregung habe ich viel zu früh angefangen, und viel zu laut. Sie hielten es für den Feueralarm. Mitten in der Nacht saßen alle im Schlafanzug in den Rettungskapseln."
       }
     },
     "stillgrund.cabinet.echo-pip": {
       "speaker": "pip",
       "text": {
-        "en": "Merely a small misunderstanding. Suddenly that makes a lot more sense.",
-        "de": "Eigentlich nur ein kleines Missverständnis. Jetzt ergibt das plötzlich viel mehr Sinn."
+        "en": "So it was merely a small misunderstanding.",
+        "de": "Also eigentlich nur ein kleines Missverständnis."
       }
     },
     "stillgrund.cabinet.echo-ship-end": {
       "speaker": "ship",
       "text": {
-        "en": "I am still fond of the name. I have just been a little more careful with the volume ever since.",
-        "de": "Den Namen mag ich immer noch. Nur die Lautstärke stelle ich seitdem etwas vorsichtiger ein."
+        "en": "That is exactly what I told them. It has been my name ever since. And ever since, the beetle ticks the beat for me. That calms me down, and I wait for my cue.",
+        "de": "Genau das habe ich ihnen auch gesagt. Seitdem heiße ich so. Und seitdem tickt mir der Käfer den Takt vor. Das beruhigt mich, und ich warte auf meinen Einsatz."
+      }
+    },
+    "stillgrund.cabinet.echo-register-beetle": {
+      "speaker": "register",
+      "text": {
+        "en": "Then the key and the beetle belong together. You had better take both. The ship still has something to do today, after all.",
+        "de": "Dann gehören Schlüssel und Käfer zusammen. Nehmt am besten beide mit. Heute hat das Schiff ja noch etwas vor."
       }
     },
     "stillgrund.cabinet.pip-monocle-found": {
@@ -584,8 +591,8 @@
     "stillgrund.upper.pip-arrival": {
       "speaker": "pip",
       "text": {
-        "en": "Here we are, the upper deck. The workshop is over there, that way is the Arboretum, and the Observation Deck is right next door. Take your pick!",
-        "de": "So, das Oberdeck. Da drüben ist die Werkstatt, dort geht es ins Arboretum, und das Aussichtsdeck ist gleich nebenan. Such dir was aus!"
+        "en": "Here we are, the upper deck. Over there is the workshop with the transmitter, that way is the Arboretum, and the Observation Deck is right next door. Take your pick!",
+        "de": "So, das Oberdeck. Da drüben ist die Werkstatt mit dem Sender, dort geht es ins Arboretum, und das Aussichtsdeck ist gleich nebenan. Such dir was aus!"
       }
     },
     "stillgrund.lift.pip-key-inspect": {
@@ -719,9 +726,24 @@
         "stillgrund.cabinet.echo-register-found",
         "stillgrund.cabinet.echo-ship",
         "stillgrund.cabinet.echo-pip",
-        "stillgrund.cabinet.echo-ship-end"
+        "stillgrund.cabinet.echo-ship-end",
+        "stillgrund.cabinet.echo-register-beetle"
       ],
-      "then": "cabinet.monocle-return"
+      "then": "cabinet.monocle-return",
+      "grants": [
+        {
+          "eventId": "cabinet.winding-key",
+          "itemId": "music-box-key",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.echo-register-beetle"
+        },
+        {
+          "eventId": "cabinet.beetle",
+          "itemId": "clockwork-beetle",
+          "sourceSpeakerId": "register",
+          "afterLineId": "stillgrund.cabinet.echo-register-beetle"
+        }
+      ]
     },
     "cabinet.monocle-return": {
       "room": "cabinet",

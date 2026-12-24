@@ -125,7 +125,7 @@ This is built in the preview, except for the artwork ([`stillgrund.expansion.cab
 - **Start.** Like the first search: talk to Register or open the inventory list.
 - **Reuse.** Any preview room can have `laterSearches: [{ id, after, items }]` in [fixture.json](../tools/playtest-p1/fixture.json), with `after` as `{ puzzle: true }`, `{ room, interaction }` or `{ room, item }`. Its gate has to open while the player is elsewhere. The rules are in [roomVisit.js](../src/engine/roomVisit.js); story beats refer to a search with `opened`, `unfinished` and `finished`.
 - **Story need.** The monocle is no longer lent after the first search. Pip already says he has looked for it everywhere. It turns up in the disorder, and Register hands it over once the player has helped. Combined with the prism it makes the lens, without which the greeting cannot be sent.
-- **Anecdote.** The winding key still brings the existing name anecdote. It plays when the search is complete, not on the find, so no dialogue interrupts the search. The monocle handover follows directly. Register keeps the key.
+- **Anecdote.** The winding key still brings the existing name anecdote. It plays when the search is complete, not on the find, so no dialogue interrupts the search. Register hands over the key and the beetle, which the ship needs before sending. The monocle handover follows directly.
 - **Order.** Lift repair and calibration stay independent. The upper deck can be explored first, but the lens now needs calibration. There is no dead end, because calibration only needs the fork and the Core search.
 
 This replaces the former optional echo and the monocle loan after the first search. Pip's optional use of the monocle on the fork before calibration is lost.

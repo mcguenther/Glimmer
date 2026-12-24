@@ -178,6 +178,11 @@ export default {
       if (!this.selectedEntry || this.selected === entry.id) return this.take(entry, event);
       const first = this.selected;
       this.combinationSucceeded = this.playtest.session.store.combine(first, entry.id);
+      // A story that begins with it plays in the room.
+      if (this.playtest.beat) {
+        this.release();
+        return this.close();
+      }
       this.comment = this.combinationSucceeded ? this.dialogue.case.assemblyResult : this.playtest.mismatch(first, entry.id);
       this.release();
       this.recordFeedback();

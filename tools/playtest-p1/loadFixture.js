@@ -144,6 +144,10 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       !recipe.inputs.every(id => items.get(id)?.inventory && !consumed.has(id))) {
     throw new Error('fixture.json: invalid lens recipe');
   }
+  const { winding } = definition;
+  if (new Set(winding).size !== 2 || !winding.every(id => items.get(id)?.inventory && !consumed.has(id) && !recipe.inputs.includes(id))) {
+    throw new Error('fixture.json: invalid winding pair');
+  }
   const circuit = { ...definition.circuit, needs: recipe.output };
   const workshop = rooms[circuit.room];
   if (!workshop?.searchFirst
@@ -190,7 +194,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     [goal.interaction]: { lineWithout: story.needFork, lineWrong: story.wrongSlot },
     [plant.interaction]: { lineWithout: story.dryPlant, lineWrong: story.dryPlant },
     [transfer.interaction]: { lineWithout: story.cornerAgain, lineWrong: story.wrongCorner },
-    [circuit.interaction]: { lineWithout: story.emptyMount, lineWrong: story.wrongMount, lineReady: mountReady },
+    [circuit.interaction]: { lineWithout: story.emptyMount, lineOwning: { [transfer.target]: story.flickMountPrism }, lineWrong: story.wrongMount, lineReady: mountReady },
   };
   for (const room of Object.values(rooms)) {
     room.interactions = room.interactions.map(spot => ({ ...spot, ...spotLines[spot.id], lineDone: null }));
@@ -229,7 +233,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     assets, sources,
     fixture: {
       mission,
-      rooms, recipe, tuning, echo, garden: plant, transfer, circuit, dialogue,
+      rooms, recipe, winding, tuning, echo, garden: plant, transfer, circuit, dialogue,
       arrival: { tools: arrival.tools, ui: arrival.ui, sequences: arrival.sequences, spotlights: arrival.spotlights, reactions: arrival.reactions },
       lowerDeck: { events, triggers: lowerDeck.triggers, beats: lowerDeck.beats, lift, ui: lowerDeck.ui },
       goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,

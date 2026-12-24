@@ -211,7 +211,7 @@ import { placePictures } from './placePictures.js';
 import { OPEN_ORDERS, factsOf, helpTopicOf, objectiveOf, storyTalkOf } from './objective.js';
 import { openPassage, readerUrl } from './passages.js';
 import { describeSteps, passageUi } from './passageText.js';
-import { checkpoint, exampleRun, restore, snapshot, steps } from './runs.js';
+import { checkpoint, exampleRun, isWinding, restore, snapshot, steps } from './runs.js';
 import { recordDialogue, recordSession } from './recordPlaythrough.js';
 import TitleScreen from './TitleScreen.vue';
 import DebugSkip from './DebugSkip.vue';
@@ -386,14 +386,14 @@ export default {
       if (this.location === fixture.garden.room && !this.facts.watered) return { story: true, anchor: 'ranke', speaker: 'ranke' };
       if (this.location === fixture.circuit.room) {
         if (!this.senderDone || this.facts.sent) return { story: true, anchor: 'flick', speaker: 'flick' };
-        return this.facts.consent ? null : { story: true, anchor: 'sender', speaker: 'ship' };
+        return this.facts.wound ? null : { story: true, anchor: 'sender', speaker: 'ship' };
       }
       if (this.location === fixture.echo.room) return { story: true, anchor: 'register', speaker: 'register' };
       if (this.location === fixture.goal.room && !this.soundDone) return { story: true, anchor: 'crystal', speaker: 'ship' };
       return null;
     },
-    /** The ship has agreed. Sending is up to the player. */
-    canSend() { return this.facts.consent && !this.facts.sent && !this.conversing && this.location === fixture.circuit.room; },
+    /** The beetle ticks. Sending is up to the player. */
+    canSend() { return this.facts.wound && !this.facts.sent && !this.conversing && this.location === fixture.circuit.room; },
     helpTopic() { return helpTopicOf(fixture, this.session.store.state); },
     /** The open orders for Pip's things. A find makes room for the next one. */
     toolOrders() {
@@ -605,10 +605,11 @@ export default {
     },
     /** Flick repeats what matters now. */
     flickLine() {
-      const { circuit } = fixture;
+      const { circuit, recipe, transfer } = fixture;
       if (this.facts.sent) return reactions.flickDone;
       if (this.facts.used(circuit.room).includes(circuit.interaction)) return reactions.flickPanel;
-      return reactions.flickMount;
+      if (this.facts.carries(recipe.output)) return fixture.dialogue.refs.shown.flick[recipe.output][0];
+      return this.facts.carries(transfer.target) ? reactions.flickMountPrism : reactions.flickMount;
     },
     /** The ending takes the player to the Observation Deck and back, which is a change of place like any other. */
     finishBeatLine(source) {
@@ -710,6 +711,7 @@ export default {
     },
     /** Two items which do nothing together: their own remark first, then a different one for each further attempt. */
     mismatch(first, second) {
+      if (isWinding(fixture, first, second)) return reactions.beetleEarly;
       const { pairs, retry } = fixture.dialogue.refs.case;
       const line = pairs[`${first}:${second}`];
       if (line && !this.mismatches.tried.includes(line)) {
@@ -789,7 +791,6 @@ export default {
       const { effect, dialogue } = this.conversation;
       this.conversation = null;
       if (dialogue.scene !== this.location) return;
-      if (effect === 'consent') this.session.store.consent();
       if (effect === 'search') this.session.store.search();
       if (effect === 'lend') this.session.store.playBeat(fixture.lowerDeck.beats.lend);
     },

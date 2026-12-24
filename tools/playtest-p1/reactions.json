@@ -419,6 +419,41 @@
         "en": "There it is, and so neatly mounted! Into the transmitter with it, before I make it a hat.",
         "de": "Da ist sie ja, und so ordentlich gefasst! Ab damit in den Sender, bevor ich ihr einen Hut mache."
       }
+    },
+    "adventure.show.pip.clockwork-beetle": {
+      "speaker": "pip",
+      "text": {
+        "en": "A wind-up beetle! Luckily, all I need is a battery.",
+        "de": "Ein Käfer zum Aufziehen! Bei mir reicht zum Glück eine Batterie."
+      }
+    },
+    "adventure.show.register.clockwork-beetle": {
+      "speaker": "register",
+      "text": {
+        "en": "I have signed those two out together. A key without its beetle would only be half an entry.",
+        "de": "Die beiden habe ich zusammen ausgetragen. Ein Schlüssel ohne Käfer wäre nur ein halber Eintrag."
+      }
+    },
+    "adventure.show.ranke.clockwork-beetle": {
+      "speaker": "ranke",
+      "text": {
+        "en": "A wind-up beetle? Mine come out of the soil all by themselves.",
+        "de": "Ein Käfer zum Aufziehen? Meine kommen ganz von allein aus der Erde."
+      }
+    },
+    "adventure.show.ship.clockwork-beetle": {
+      "speaker": "ship",
+      "text": {
+        "en": "My beat. As long as it ticks, I know when it is my turn.",
+        "de": "Mein Takt. Solange er tickt, weiß ich, wann ich dran bin."
+      }
+    },
+    "adventure.show.flick.clockwork-beetle": {
+      "speaker": "flick",
+      "text": {
+        "en": "A lovely piece of clockwork! I happen to have a hat for the beetle, too.",
+        "de": "Ein schönes Uhrwerk! Für den Käfer hätte ich übrigens schon einen Hut."
+      }
     }
   },
   "pairs": {
@@ -458,7 +493,9 @@
       "lantern-bloom": "adventure.show.pip.lantern-bloom",
       "focusing-prism": "adventure.show.pip.focusing-prism",
       "resonance-lens": "adventure.show.pip.resonance-lens",
-      "watering-can": "adventure.show.pip.watering-can"
+      "watering-can": "adventure.show.pip.watering-can",
+      "clockwork-beetle": "adventure.show.pip.clockwork-beetle",
+      "music-box-key": "adventure.show.pip.clockwork-beetle"
     },
     "register": {
       "default": "adventure.show.register.default",
@@ -469,7 +506,9 @@
       "lantern-bloom": "adventure.show.register.lantern-bloom",
       "focusing-prism": "adventure.show.register.focusing-prism",
       "resonance-lens": "adventure.show.register.resonance-lens",
-      "watering-can": "adventure.show.register.watering-can"
+      "watering-can": "adventure.show.register.watering-can",
+      "clockwork-beetle": "adventure.show.register.clockwork-beetle",
+      "music-box-key": "adventure.show.register.clockwork-beetle"
     },
     "ranke": {
       "default": "adventure.show.ranke.default",
@@ -479,7 +518,9 @@
       "lantern-bloom": "adventure.show.ranke.lantern-bloom",
       "focusing-prism": "adventure.show.ranke.focusing-prism",
       "resonance-lens": "adventure.show.ranke.resonance-lens",
-      "watering-can": "adventure.show.ranke.watering-can"
+      "watering-can": "adventure.show.ranke.watering-can",
+      "clockwork-beetle": "adventure.show.ranke.clockwork-beetle",
+      "music-box-key": "adventure.show.ranke.clockwork-beetle"
     },
     "ship": {
       "default": "adventure.show.ship.default",
@@ -493,7 +534,9 @@
       ],
       "focusing-prism": "adventure.show.ship.focusing-prism",
       "resonance-lens": "adventure.show.ship.resonance-lens",
-      "watering-can": "adventure.show.ship.watering-can"
+      "watering-can": "adventure.show.ship.watering-can",
+      "clockwork-beetle": "adventure.show.ship.clockwork-beetle",
+      "music-box-key": "adventure.show.ship.clockwork-beetle"
     },
     "flick": {
       "default": "adventure.show.flick.default",
@@ -503,7 +546,9 @@
       "lantern-bloom": "adventure.show.flick.lantern-bloom",
       "resonance-lens": "adventure.show.flick.resonance-lens",
       "monocle": "stillgrund.workshop.flick-monocle",
-      "focusing-prism": "stillgrund.workshop.flick-prism"
+      "focusing-prism": "stillgrund.workshop.flick-prism",
+      "clockwork-beetle": "adventure.show.flick.clockwork-beetle",
+      "music-box-key": "adventure.show.flick.clockwork-beetle"
     }
   }
 }

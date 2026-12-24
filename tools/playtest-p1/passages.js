@@ -63,7 +63,6 @@ function perform(fixture, store, cue) {
     case 'combine': return store.combine(...cue.items);
     case 'tune': return store.tune(cue.mode, cue.values);
     case 'acknowledge-tuning': return store.acknowledgeTuning();
-    case 'consent': return store.consent();
     case 'send': return store.send();
     case 'wire': return store.wire(cue.mode, cue.tile);
     case 'lift': return store.takeLift() && state.upper === (cue.to === 'upper');
@@ -201,6 +200,11 @@ function situations(fixture, trigger, line) {
     dryPlant: () => ({ when: state => unusedSpot(state, garden.room, garden.interaction), steps: () => [{ do: 'inspect', interaction: garden.interaction }] }),
     wrongCorner: () => wrongItem(transfer.room, transfer.interaction),
     wrongMount: () => wrongItem(circuit.room, circuit.interaction),
+    beetleEarly: () => ({
+      when: state => settled(state) && fixture.winding.every(id => holds(state.save, id))
+        && !(state.save.location === circuit.room && factsOf(fixture, state).confessed),
+      steps: () => [{ do: 'open-case' }, { do: 'combine', items: fixture.winding }],
+    }),
   };
   /** The help button is there while no list of targets is open. */
   const canAsk = (state) => {
