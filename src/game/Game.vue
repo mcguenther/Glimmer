@@ -143,6 +143,8 @@ export default {
       if (!session) this.loadFonts(mission.theme?.fonts);
       this.store = session?.store ?? createStore(this.missionId);
       this.audio = createAudioPlayer({ base: this.base, tracks: mission.music?.tracks ?? [], getSettings: () => this.store.state.settings });
+      // The click that opened the game came before its sound: without this the first line stays silent.
+      if (navigator.userActivation?.hasBeenActive) this.unlockAudio();
       this.status = 'ready';
       if (session) this.screen = 'room';
       else this.preloadScenes();
