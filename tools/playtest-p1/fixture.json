@@ -11,7 +11,11 @@
         "fossil-shell"
       ],
       "interactions": [],
+      "keep": [
+        "lodestone"
+      ],
       "searchOnRequest": true,
+      "painted": "cabinet/items.json",
       "laterSearches": [
         {
           "id": "stillgrund.cabinet.resonance",
@@ -20,10 +24,17 @@
           },
           "items": [
             "monocle",
+            "nesting-doll",
             "music-box-key",
+            "hourglass",
             "starflower",
+            "violin",
+            "spinning-top",
             "pocket-orrery",
-            "ship-in-bottle"
+            "tin-soldier",
+            "wooden-elephant",
+            "ship-in-bottle",
+            "toy-drum"
           ]
         }
       ]
@@ -51,8 +62,11 @@
         "trowel",
         "lost-sandal",
         "fallen-pear",
-        "goat-bell"
+        "goat-bell",
+        "painted-snail",
+        "dragonfly"
       ],
+      "searchFirst": true,
       "interactions": [],
       "keep": [
         "watering-can"
@@ -60,14 +74,35 @@
       "handover": "lantern-bloom"
     },
     "observation-deck": {
+      "searchFirst": true,
       "items": [
-        "focusing-prism"
+        "speech-draft",
+        "star-chart",
+        "telescope-eyepiece",
+        "blanket",
+        "cold-tea",
+        "paper-crane",
+        "binoculars",
+        "crumpled-draft",
+        "brass-bell"
       ],
       "interactions": [
         "dark-corner"
       ],
-      "keep": [
-        "focusing-prism"
+      "laterSearches": [
+        {
+          "id": "stillgrund.deck.light",
+          "after": {
+            "room": "observation-deck",
+            "interaction": "dark-corner"
+          },
+          "inView": true,
+          "items": [
+            "constellation-marble",
+            "reading-glasses",
+            "focusing-prism"
+          ]
+        }
       ]
     },
     "workshop": {
@@ -78,7 +113,10 @@
         "oil-can",
         "spanner",
         "measuring-tape",
-        "soldering-iron"
+        "soldering-iron",
+        "spirit-level",
+        "chipped-teacup",
+        "door-shim"
       ],
       "hidden": [
         "sorry-card"
@@ -172,10 +210,11 @@
       "emptyMount": "Inspect the empty mount.",
       "seekPrism": "Look for the prism on the Observation Deck.",
       "fetchPrism": "Look for the prism on the Observation Deck.",
+      "tidyDeck": "Help the ship tidy up.",
       "dark": "Investigate the dark corner.",
       "bringLight": "Explore the upper deck.",
       "light": "Investigate the dark corner.",
-      "prism": "Find the focusing prism on the Observation Deck.",
+      "prism": "Collect what now lies in the light on the Observation Deck.",
       "transferDone": "Visit the workshop on the upper deck.",
       "nextHint": "Another hint",
       "solution": "Show solution",
@@ -184,7 +223,7 @@
         "monocle:dark-corner": "Ah, yes. Now I can see the darkness in exquisite detail."
       },
       "workshop": "Test only · Workshop with prism and monocle",
-      "clearBench": "Clear the workbench.",
+      "clearBench": "Tidy up the workshop.",
       "socket": "Fit the lens into the transmitter.",
       "connect": "Open the panel below the lens.",
       "circuitTitle": "Resonance lens",
@@ -303,10 +342,11 @@
       "emptyMount": "Untersuche die leere Fassung.",
       "seekPrism": "Such das Prisma auf dem Aussichtsdeck.",
       "fetchPrism": "Such das Prisma auf dem Aussichtsdeck.",
+      "tidyDeck": "Hilf dem Schiff beim Aufräumen.",
       "dark": "Untersuche die dunkle Ecke.",
       "bringLight": "Erkunde das Oberdeck.",
       "light": "Untersuche die dunkle Ecke.",
-      "prism": "Finde das Prisma auf dem Aussichtsdeck.",
+      "prism": "Sammle auf dem Aussichtsdeck ein, was jetzt im Licht liegt.",
       "transferDone": "Besuche die Werkstatt auf dem Oberdeck.",
       "nextHint": "Noch ein Tipp",
       "solution": "Lösung zeigen",
@@ -315,7 +355,7 @@
         "monocle:dark-corner": "Ah, ja. Jetzt erkenne ich die Dunkelheit in allen Einzelheiten."
       },
       "workshop": "Nur Test · Werkstatt mit Prisma und Monokel",
-      "clearBench": "Räume die Werkbank frei.",
+      "clearBench": "Räume die Werkstatt auf.",
       "socket": "Setze die Linse in den Sender ein.",
       "connect": "Öffne das Schaltfeld unter der Linse.",
       "circuitTitle": "Resonanzlinse",

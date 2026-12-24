@@ -134,7 +134,8 @@ downloads the packages (several GB for Nvidia) and the model; nothing goes into 
   and is opaque within its shape. In Chrome, the open core door and lift gate differed by 4.1 and 5.6 levels of 255 at
   their edges from the picture enlarged as a whole (1.5 to 2 elsewhere, from compression). Look at the edges yourself.
 - **Light layers:** enlarge the repainted picture first and give that to `light_layers.mjs`, as the
-  [Observation Deck](../../assets-src/stillgrund/observation-deck.md#layers) does.
+  [Observation Deck](../../assets-src/stillgrund/observation-deck.md#layers) does. Things that can be collected under a
+  `cover` layer need patches in its light; `relit_patches.py` computes them from the shipped ones.
 - Devices painted from an enlarged crop are sharp already.
 - **Another picture, or doubts:** leave out `--apply` to compare all methods on a page with detail crops; name the crops
   in [upscale-spots.json](upscale-spots.json) and add `--reference <published scene.webp>`.
@@ -173,8 +174,8 @@ Still open:
   next to it. Such a patch would alter the scene when the object is collected.
 - **Many objects at once** worked at the first try: the arrival airlock lost all ten search objects in one edit, with
   no other clear change ([arrival-room.md](../../assets-src/stillgrund/arrival-room.md)). The changed Cabinet lost five
-  small objects in open drawers and on the floor the same way, from an enlarged crop
-  ([cabinet-resonance.md](../../assets-src/stillgrund/cabinet-resonance.md)). Two rooms, both at the first try.
+  small objects in open drawers and on the floor the same way, from an enlarged crop, and later seven
+  ([cabinet-resonance.md](../../assets-src/stillgrund/cabinet-resonance.md)). Two rooms, every time at the first try.
 - `paint_room.py` calls Gemini through OpenRouter. It cannot take Codex pictures yet.
 
 A sensible test before a whole room: paint one scene with a few small objects, remove them all in one edit, then check
@@ -184,3 +185,22 @@ the masks. That is two calls; [#44](https://github.com/mcguenther/Glimmer/issues
 finds already patched out), cut it along an outline, keep it transparent over every target that can still be collected,
 and reduce it to the scene's resolution as one transparent picture of the whole scene. Script and numbers:
 [cabinet-resonance/build.py](../../assets-src/stillgrund/cabinet-resonance/build.py).
+
+**Repainting decor without touching the targets.** Grey or washed-out decor gives away what is not clickable. Repaint
+it on enlarged crops of the room with every target of every search already patched out, then keep only the changed
+areas inside an outline, transparent over every target patch grown by 8 px. Draw that layer directly above the
+background, *below* the patches, so a collected target still shows what was behind it, not the old grey paint. A
+target that sits inside a repainted area (the Cabinet's quill) needs its own new patch: remove it in one more edit of
+the repainted crop and cut patch, mask and sprite from that pair.
+
+**Whole sprites for half-hidden targets.** A sprite cut from the room shows only the visible part, so a figure in a
+drawer flies to the list cut off. Send the cutouts in a grid of cells on green, ask for each object whole and alone,
+key out the green and fit each figure to the upper outline of its mask (what hides it is below). Fly from the fitted
+box, not the mask's. Eight objects in one picture worked at the first try
+([cabinet-resonance.md](../../assets-src/stillgrund/cabinet-resonance.md)).
+
+**New targets inside a change layer.** A target painted into the layer lies under nothing that is collected later, but
+its removal patch must be drawn with the layer and fade with it, not with the patches below it. `Room.vue` draws the
+patches of items marked `sign` inside the sign's own element. Patch, mask and sprite come from a removal edit of the
+changed crop, reduced to the scene; the preview serves them through Vite (`cabinet/paintedItems.js`), because they are
+not in the mission pack.

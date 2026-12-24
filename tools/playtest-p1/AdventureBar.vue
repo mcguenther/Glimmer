@@ -6,7 +6,7 @@
   </PanelFrame>
   <PanelFrame v-else class="glimmer-bar" :listing="showList && !replay" :replay="replay || canOpenList" :title="view.roomName" :progress="progress" :hint="view.hintTargetText"
     :back="view.searching && view.room.exitBox ? ui.backRoom : view.searching || !view.room.exitBox ? ui.back : ''" @leave="leave" @ask="view.closeBubble()"
-    :pip="canHint ? (view.charge < 1 ? 'wait' : 'search') : 'tips'" @hint="askHint" @companion="playtest.remarkIn(view, playtest.pipReaction())">
+    :pip="showList ? (view.charge < 1 ? 'wait' : 'search') : 'tips'" @hint="askHint" @companion="playtest.remarkIn(view, playtest.pipReaction())">
     <button v-if="canOpenList" type="button" class="memory-replay" :class="{ slim: canSeeEnding }" @click="view.beginSearch()">
       <ClipboardList aria-hidden="true" />{{ playtest.deckUi.openList }}</button>
     <button v-else-if="canReplayMemory" type="button" class="memory-replay"
@@ -18,7 +18,7 @@
       <ToolCase ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     </template>
   </PanelFrame>
-  <DebugSkip v-if="view.ready && canHint" search :inert="playtest.conversing || null" @skip="skipSearch" />
+  <DebugSkip v-if="view.ready && showList" search :inert="playtest.conversing || null" @skip="skipSearch" />
   <ClosingScreen v-if="ending" :music="ending === 'live'" @close="closeEnding" @replay="replayEnding" />
   <CircuitPanel v-if="wiring" @close="closeCircuit" />
   <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
@@ -89,10 +89,8 @@ export default {
     circuit() { return this.view.store.state.save.circuit; },
     /** A search is over with its last find, in every room. */
     showList() {
-      return this.view.searching && !this.view.lockedAreas.length && this.foundCount < this.view.listItems.length;
+      return this.view.searching && this.foundCount < this.view.listItems.length;
     },
-    /** With the can in hand Pip helps with the plant; the rest of the list is optional. */
-    canHint() { return this.showList && this.playtest.objective !== 'water'; },
   },
   methods: {
     askHint() {
@@ -110,8 +108,12 @@ export default {
       if (this.events[this.beats.reply].room === this.view.room.id) play();
       else this.playtest.travel(play);
     },
+    /** Some finds are worth a word. The next click ends it, and a scene goes first. */
+    remark(item) {
+      if (!this.playtest.beat) this.playtest.remarkIn(this.view, this.dialogue.finds[item] ?? []);
+    },
     skipSearch() {
-      if (!this.canHint) return;
+      if (!this.showList) return;
       const view = this.view;
       view.closeBubble();
       view.showToast('', 0);

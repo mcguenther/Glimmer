@@ -49,9 +49,6 @@ export function windBeetle(save, deck, rooms, winding) {
   return playBeat(save, deck, rooms, wind);
 }
 
-/** Both versions of the story before the one with the drafts, continued in this one. */
-export const continueEarlierRun = (save, deck) => continueEarlierEnding(giveBeetle(save, deck), deck);
-
 /** Until 2026-12-24 the ship confessed and sent in the Workshop. What each of these beats stands for now. */
 const earlierEnding = {
   'workshop.before-sending': ['dodge', 'caught', 'confession'],
@@ -60,24 +57,10 @@ const earlierEnding = {
 };
 
 /**
- * Runs from before the beetle had a task (until 2026-12-23): the ship simply agreed, and Register kept key and beetle.
- * Whoever has heard the story of the name gets both, and a given consent counts as wound up.
- */
-function giveBeetle(save, { events, beats }) {
-  const { consent, ...story } = save.story;
-  const missing = (events[beats.echo].grants ?? []).filter(({ itemId }) => !save.inventory.some(({ id }) => id === itemId));
-  if (consent === undefined && (!missing.length || !story.heard.includes(beats.echo))) return save;
-  const wound = 'workshop.wind-beetle';
-  const heard = consent === true && !story.heard.includes(wound) ? [...story.heard, wound] : story.heard;
-  const received = story.heard.includes(beats.echo) ? missing.map(({ itemId }) => ({ room: events[beats.echo].room, id: itemId })) : [];
-  return { ...save, inventory: [...save.inventory, ...received], story: { ...story, heard } };
-}
-
-/**
  * What was heard then stays heard, and whoever knows the ship's reason skips the drafts. A line that was interrupted goes on
  * where the ending plays now. The song starts again, so that the player can answer it.
  */
-function continueEarlierEnding(save, { events, beats }) {
+export function continueEarlierRun(save, { events, beats }) {
   const { story } = save;
   const { playing } = story;
   const earlier = id => Object.hasOwn(earlierEnding, id);

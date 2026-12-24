@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { generate, isSolved, rotateTile } from '../../src/engine/minigames/conduits.js';
@@ -11,6 +12,7 @@ const { beats, events } = fixture.lowerDeck;
 /** The last words of the mission. */
 export const lastLine = events[beats.farewell].lines.at(-1);
 const [resonance] = rooms[echo.room].laterSearches;
+const [light] = rooms[transfer.room].laterSearches;
 const [grille, panel] = fixture.lowerDeck.lift.fixtures;
 const prerequisite = {
   [goal.room]: 'Reach the lower corridor.',
@@ -123,22 +125,26 @@ export const playthroughRoute = [
   enter(transfer.room),
   story('observation-deck.first-visit'),
   spot('inspect', transfer.room, transfer.interaction, 'Enter the dark Observation Deck.'),
+  story('observation-deck.inspect-untidy-corner'),
+  ...finds(transfer.room).flatMap(entry => fixture.dialogue.refs.finds[entry.item] ? [entry, step('remark', 'Find something worth a word.', { item: entry.item })] : [entry]),
+  story('observation-deck.tidied'),
+  spot('inspect', transfer.room, transfer.interaction, 'Tidy up the bright half of the Observation Deck.'),
   story('observation-deck.inspect-dark-corner-with-bloom'),
   select(transfer.needs),
   spot('use', transfer.room, transfer.interaction, 'Bring the lantern bloom into the Observation Deck.', { item: transfer.needs }),
   story('observation-deck.place-bloom'),
-  find(transfer.room, transfer.target),
+  ...finds(transfer.room, light.items),
   story('observation-deck.find-prism'),
   leave(transfer.room),
   enter(circuit.room),
   story('workshop.first-visit-with-list'),
   ...finds(circuit.room),
   story('workshop.bench-cleared'),
-  spot('inspect', circuit.room, circuit.interaction, 'Clear the workbench to expose the empty lens mount.'),
+  spot('inspect', circuit.room, circuit.interaction, 'Tidy up the workshop to expose the empty lens mount.'),
   story('workshop.inspect-empty-mount-with-prism'),
   step('combine', 'Help Register for the monocle and recover the focusing prism before combining them.', { room: circuit.room, items: recipe.inputs }),
   select(recipe.output),
-  spot('use', circuit.room, circuit.interaction, 'Clear the workbench, assemble the lens and take it from the case.', { item: recipe.output }),
+  spot('use', circuit.room, circuit.interaction, 'Tidy up the workshop, assemble the lens and take it from the case.', { item: recipe.output }),
   story('workshop.install-lens'),
   spot('open-circuit', circuit.room, circuit.interaction, 'Install the resonance lens before opening the circuit.'),
   ...circuitTurns(),
@@ -150,9 +156,9 @@ export const playthroughRoute = [
   enter(transfer.room),
   story(beats.caught),
   spot('inspect', transfer.room, 'drafts', 'Let the ship mention its desk on the Observation Deck.'),
-  step('choose-reply', 'Read the drafts and suspect the goat.', { conversation: 'observation-deck.drafts-talk', choice: 'goat', number: 2 }),
-  step('choose-reply', 'Read the drafts and suspect Flick.', { conversation: 'observation-deck.drafts-talk', choice: 'flick', number: 2 }),
-  step('choose-reply', 'Read the drafts and name the ship.', { conversation: 'observation-deck.drafts-talk', choice: 'ship', number: 1 }),
+  step('choose-reply', 'Read the excuses and suspect the goat.', { conversation: 'observation-deck.drafts-talk', choice: 'goat', number: 2 }),
+  step('choose-reply', 'Read the excuses and suspect Flick.', { conversation: 'observation-deck.drafts-talk', choice: 'flick', number: 2 }),
+  step('choose-reply', 'Read the excuses and name the ship.', { conversation: 'observation-deck.drafts-talk', choice: 'ship', number: 1 }),
   story(beats.confession),
   step('choose-reply', 'Hear the ship’s confession.', { conversation: 'observation-deck.ready-to-send-talk', choice: 'goat', number: 3 }),
   step('choose-reply', 'Ask the ship whether it wants to try.', { conversation: 'observation-deck.ready-to-send-talk', choice: 'send', number: 1 }),
@@ -194,9 +200,17 @@ export async function finishSearchRewards(page, touch = false) {
   }
 }
 
+/** Where the game finds an item's hit mask: the mission pack, or for a target the preview painted, its own file. */
+export function maskSource(room, item) {
+  if (!item.painted) return `/missions/${fixture.mission.id}/rooms/${room}/items/${item.id}/mask.png`;
+  const file = new URL(`../../tools/playtest-p1/${room}/items/${item.id}/mask.png`, import.meta.url);
+  return `data:image/png;base64,${readFileSync(file).toString('base64')}`;
+}
+
 export async function clickItem(page, room, id, touch = false) {
-  const { bbox } = [rooms[room], ...(rooms[room].laterSearches ?? [])].flatMap(({ items }) => items).find(item => item.id === id);
-  const path = `/missions/${fixture.mission.id}/rooms/${room}/items/${id}/mask.png`;
+  const item = [rooms[room], ...(rooms[room].laterSearches ?? [])].flatMap(({ items }) => items).find(entry => entry.id === id);
+  const { bbox } = item;
+  const path = maskSource(room, item);
   const position = await page.evaluate(async ({ path, bbox }) => {
     const image = new Image();
     image.src = path;
@@ -216,12 +230,24 @@ export async function clickItem(page, room, id, touch = false) {
     return [(x0 + pixel % width + 0.5) / canvas.width, (y0 + Math.floor(pixel / width) + 0.5) / canvas.height];
   }, { path, bbox });
 
-  const box = await page.locator('.glimmer-scene').boundingBox();
-  const x = box.x + box.width * position[0];
-  const y = box.y + box.height * position[1];
+  // Click where the item is now: wait until the picture holds still and nothing lies over that point.
+  // Targets at the bottom edge of a picture (the Cabinet's toy drum) are the first to be missed otherwise.
+  let x, y;
+  await expect.poll(async () => {
+    const box = await page.locator('.glimmer-scene').boundingBox();
+    [x, y] = [box.x + box.width * position[0], box.y + box.height * position[1]];
+    return page.evaluate(([x, y, before]) => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+      const scene = document.querySelector('.glimmer-scene');
+      const now = scene.getBoundingClientRect();
+      resolve(now.x === before.x && now.y === before.y && now.width === before.width && now.height === before.height
+        && Boolean(document.elementFromPoint(x, y)?.closest('.glimmer-scene')));
+    }))), [x, y, box]);
+  }).toBe(true);
   if (touch) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
-  await expect(page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`)).toHaveClass(/\bon\b/);
+  // A target painted into a room change leaves with that change when it was the last one.
+  const removed = page.locator(`.glimmer-patch[data-item="${id}"]`);
+  await expect.poll(async () => await removed.count() === 0 || /\bon\b/.test(await removed.getAttribute('class'))).toBe(true);
   await finishSearchRewards(page, touch);
 }
 
@@ -302,6 +328,11 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     },
     async 'arrival-line'({ phase }) { await finishArrivalLines(page, phase); },
     async 'talk-ship'() { await page.locator('.ship-talk').click(); },
+    /** Let a remark about a find come to its end instead of clicking on. */
+    async remark({ item }) {
+      for (const id of dialogue.refs.finds[item]) await bubble(id, 20_000);
+      await expect(page.locator('.glimmer-subs')).toHaveCount(0, { timeout: 20_000 });
+    },
     async story({ event }) { await finishStory(page, event); },
     async talk() { await page.locator('.talk-place').click(); },
     async 'end-talk'() {
@@ -393,7 +424,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       // The console opens by itself with the last click of the story beat before it.
       const before = launch || action.action === 'open-tuning' ? 0 : (await readPlaythroughEvents(page)).length;
       await handlers[action.action](action);
-      if (!launch && !['arrival-line', 'story', 'step-back', 'end-talk'].includes(action.action)) {
+      if (!launch && !['arrival-line', 'story', 'remark', 'step-back', 'end-talk'].includes(action.action)) {
         const events = (await readPlaythroughEvents(page)).slice(before);
         const accepted = events.some(event => event.type === 'cue' && event.action === action.action &&
           (action.room === undefined || event.room === action.room) &&

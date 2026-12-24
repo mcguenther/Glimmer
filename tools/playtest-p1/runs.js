@@ -216,9 +216,9 @@ export function checkpoint(fixture, step, handoverId = null, quiet = false) {
     install(store, garden);
     store.leave();
     enter(store, transfer.room);
+    findAll(store, transfer.room);
     install(store, transfer);
-    requireStep(store.markFound(transfer.room, { id: transfer.target }), 'prism');
-    finishBeat(store);
+    findAll(store, transfer.room);
     store.leave();
     if (step === 'workshop') return;
     enter(store, circuit.room);
@@ -308,7 +308,9 @@ export function restore(fixture, revision, raw, handoverId = null) {
   const learnedLater = save.story.heard.includes(early) || playing?.id === early;
   const learn = () => { if (save.story.inspected.includes(goal.interaction)) store.inspect(goal.room, goal.interaction); };
   if (!learnedLater) learn();
-  const listed = id => store.rooms[echo.room].items.some(item => item.id === id);
+  /** Things of a room's first search; the others belong to a later one. */
+  const first = room => id => store.rooms[room].items.some(item => item.id === id);
+  const listed = first(echo.room);
   if (save.found[echo.room]) {
     // The second search only opens after the installed console has been tuned.
     replayFinds(echo.room, save.found[echo.room].filter(listed), interrupted);
@@ -344,10 +346,14 @@ export function restore(fixture, revision, raw, handoverId = null) {
     replayHandover(garden.room);
     leave();
   }
-  if (save.used[transfer.room]?.includes(transfer.interaction)) {
-    enter(store, transfer.room);
-    install(store, transfer);
-    replayFinds(transfer.room, save.found[transfer.room] ?? []);
+  // The same goes for the prism, which Pip hands over.
+  const deckFinds = save.found[transfer.room] ?? [];
+  const inLight = deckFinds.filter(id => !first(transfer.room)(id));
+  const handing = interrupted && deck.events[interrupted.id].grants?.some(({ itemId }) => itemId === transfer.target);
+  if (deckFinds.length) {
+    replayFinds(transfer.room, deckFinds.filter(first(transfer.room)));
+    if (save.used[transfer.room]?.includes(transfer.interaction)) install(store, transfer);
+    if (!handing) replayFinds(transfer.room, inLight);
     leave();
   }
   if (save.found[circuit.room]) {
@@ -373,6 +379,12 @@ export function restore(fixture, revision, raw, handoverId = null) {
   if (giving) {
     enter(store, garden.room);
     install(store, garden, interrupted);
+  }
+  if (handing) {
+    // What has been heard decides which version of the scene is under way.
+    state.save = { ...state.save, story: { ...save.story, playing: null } };
+    enter(store, transfer.room);
+    replayFinds(transfer.room, inLight, interrupted);
   }
   if (save.location !== null && state.save.location !== save.location) {
     requireStep(Boolean(store.rooms[save.location]?.requires) === data.upper, 'floor');

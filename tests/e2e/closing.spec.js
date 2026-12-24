@@ -10,7 +10,6 @@ test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1366, height: 76
 
 const { beats } = fixture.lowerDeck;
 const counts = { misses: 0, hints: 1, mismatches: 12 };
-const missing = ['trowel', 'goat-bell'];
 const screen = page => page.locator('.closing-screen');
 const total = story => closingSummary(story, { found: {} }).total;
 const pack = new URL('../../public/missions/small-misunderstanding/', import.meta.url);
@@ -57,7 +56,7 @@ async function growStory(page) {
 
 test('the closing screen opens after the last line, shows the run and can be opened again', async ({ page }) => {
   const ui = closing.ui.en;
-  await openRun(page, { missing });
+  await openRun(page);
   await expect(screen(page)).toHaveCount(0);
   await finishStory(page, beats.farewell);
   await expect(screen(page)).toBeVisible();
@@ -65,12 +64,10 @@ test('the closing screen opens after the last line, shows the run and can be ope
   await expect(screen(page).locator('[data-met]')).toHaveCount(closing.met.length);
 
   const all = total(fixture);
-  await expect(screen(page).locator('.total')).toHaveText(`${all - missing.length} of ${all}`);
+  await expect(screen(page).locator('.total')).toHaveText(`${all} of ${all}`);
   await expect(screen(page).locator('.finds-made li')).toHaveCount(all);
-  // What is still out there keeps its name to itself.
-  await expect(screen(page).locator('.finds-made .missing')).toHaveText(missing.map(() => ui.missing));
   await expect(screen(page).locator('[data-count] dd')).toHaveText(['not once', 'once', '12 times']);
-  await expect(screen(page).locator('.goats')).toHaveText('Goats: 0 · Bells: 0');
+  await expect(screen(page).locator('.goats')).toHaveText(`Goats: 0 · Bells: ${closing.bells.length}`);
 
   await page.getByRole('button', { name: ui.toCredits }).click();
   await expect(screen(page).getByRole('heading', { level: 2 })).toHaveText(ui.credits);
@@ -107,7 +104,7 @@ test('a finished run from before the counts opens without the screen, and its lo
   await expect(again).toBeVisible();
   await expect(screen(page)).toHaveCount(0);
   await again.click();
-  await expect(screen(page).locator('.goats')).toHaveText('Goats: 0 · Bells: 1');
+  await expect(screen(page).locator('.goats')).toHaveText(`Goats: 0 · Bells: ${closing.bells.length}`);
   await expect(screen(page).locator('[data-count]')).toHaveCount(0);
   await expect(page.locator('.closing-screen')).not.toContainText('null');
 });

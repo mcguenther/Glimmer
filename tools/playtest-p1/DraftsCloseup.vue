@@ -4,8 +4,8 @@
     <h2 id="drafts-title">{{ drafts.title[lang] }}</h2>
     <ul>
       <li v-for="(sheet, index) in drafts.sheets" :key="index">
-        <p><s>{{ sheet[lang] }}</s></p>
-        <p v-if="index === drafts.sheets.length - 1" class="note">{{ drafts.note[lang] }}</p>
+        <template v-if="index === drafts.sheets.length - 1"><p>{{ sheet[lang] }}</p><p class="note">{{ drafts.note[lang] }}</p></template>
+        <p v-else><s>{{ sheet[lang] }}</s></p>
       </li>
     </ul>
     <button type="button" autofocus>{{ playtest.ui.close }}</button>
@@ -13,7 +13,7 @@
 </template>
 
 <script>
-/** What the ship wrote and crossed out: the sheets from the desk, all of them side by side. */
+/** The excuses the ship thought of, side by side. It crossed out all but the last. */
 export default {
   name: 'DraftsCloseup',
   inject: ['playtest'],
@@ -42,7 +42,7 @@ export default {
 }
 .drafts::backdrop { background: #050d18d9; }
 h2 { font-family: var(--theme-font-display); font-size: 1.4em; font-weight: 700; text-align: center; }
-ul { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3em; margin-block: 1.4em 1.6em; }
+ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3em; margin-block: 1.4em 1.6em; }
 /* A sheet of paper with faint lines, the way it lies on the desk. */
 li {
   display: flex; flex-direction: column; gap: 1em; min-height: 15em; padding: 1.7em 1.3em 1.2em;
@@ -53,11 +53,6 @@ li {
 li:nth-child(1) { rotate: -2.2deg; }
 li:nth-child(2) { rotate: 1.4deg; translate: 0 .5em; }
 li:nth-child(3) { rotate: -.8deg; }
-/* The one Pip asks about later lies face down under the others. */
-ul::after {
-  content: ""; position: absolute; inset: 1.6em -.9em -.8em auto; width: 28%; z-index: -1; rotate: 4deg; border-radius: .15em;
-  background: #e2d3b4; box-shadow: 0 .4em 1.2em #0009;
-}
 s { text-decoration: line-through; text-decoration-color: #a2422fd9; text-decoration-thickness: .1em; }
 .note { margin-top: auto; padding-left: .7em; border-left: .15em solid #a2422f; color: #8c2f1f; font-weight: 700; line-height: 1.35; rotate: -2deg; }
 button {

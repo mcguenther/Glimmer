@@ -37,6 +37,8 @@ export function factsOf(fixture, { save, upper }) {
     /** Flick has said that the lens needs a prism, and where something sparkles. */
     prismKnown: story.inspected.includes(circuit.interaction),
     darknessKnown: story.inspected.includes(transfer.interaction),
+    /** Everything in the light is found, and Pip puts the prism into the case. */
+    prismFound: laterSearch(fixture.rooms[transfer.room], save, transfer.search).finished,
     watered: Boolean(save.used[garden.room]?.includes(garden.interaction)),
     liftInspected: lift.fixtures.some(({ id }) => story.inspected.includes(id)),
   };
@@ -102,21 +104,22 @@ function upperObjective(fixture, facts) {
   }
   const ring = missingRing(fixture, facts);
   if (ring) return ring;
-  if (facts.found(transfer.room).includes(transfer.target)) {
+  if (facts.prismFound) {
     return location !== circuit.room ? 'transferDone' : facts.carries(recipe.output) ? 'socket' : 'assemble';
   }
   if (location === circuit.room && !facts.prismKnown) return 'emptyMount';
   if (facts.used(transfer.room).includes(transfer.interaction)) return 'prism';
+  if (location === transfer.room && !facts.searchDone(transfer.room)) return 'tidyDeck';
   if (facts.carries(transfer.needs)) return location === transfer.room ? 'light' : facts.prismKnown ? 'fetchPrism' : 'bringLight';
-  if (location === garden.room) return facts.carries(garden.needs) ? 'water' : 'garden';
+  if (location === garden.room) return facts.searchDone(garden.room) ? 'water' : 'garden';
   if (location === transfer.room) return 'dark';
   // Whoever has seen the dark corner knows that the prism needs light first.
   return facts.prismKnown && !facts.darknessKnown ? 'seekPrism' : 'seekLight';
 }
 
 /** Everything else for the lens is ready. The ring turns up in the Cabinet, once the sound has shaken it. */
-function missingRing({ transfer, circuit, recipe: { inputs } }, facts) {
-  const missing = facts.found(transfer.room).includes(transfer.target) && facts.searchDone(circuit.room) && !inputs.every(facts.owned);
+function missingRing({ circuit, recipe: { inputs } }, facts) {
+  const missing = facts.prismFound && facts.searchDone(circuit.room) && !inputs.every(facts.owned);
   return missing ? (facts.soundDone ? 'missingRing' : 'missingRingSound') : null;
 }
 

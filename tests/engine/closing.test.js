@@ -7,7 +7,6 @@ import { duet, duetMs, reply, song } from '../../tools/playtest-p1/song.js';
 import { closingSave } from './closingRun.js';
 import { fixture, revision } from './saveWordsOf.js';
 
-const optional = ['trowel', 'lost-sandal', 'fallen-pear', 'goat-bell'];
 const { bells } = closing;
 const loaded = options => restore(fixture, revision, closingSave(fixture, revision, options));
 const summaryOf = (options, story = fixture) => closingSummary(story, loaded(options).store.state.save, bells);
@@ -31,12 +30,15 @@ describe('closing log', () => {
     }
   });
 
-  it('counts what is missing, and the bell only once it is found', () => {
-    const all = summaryOf(), some = summaryOf({ missing: optional });
-    expect(some).toMatchObject({ found: all.total - optional.length, total: all.total, bells: 0 });
-    expect(some.finds.filter(({ found }) => !found).map(({ id }) => id)).toEqual(optional);
-    expect(all.bells).toBe(bells.length);
+  it('counts what is missing, and a bell only once it is found', () => {
+    const all = summaryOf();
     for (const id of bells) expect(all.finds.map(find => find.id)).toContain(id);
+    expect(all.bells).toBe(bells.length);
+    const save = JSON.parse(closingSave(fixture, revision)).save;
+    for (const room of Object.keys(save.found)) save.found[room] = save.found[room].filter(id => !bells.includes(id));
+    const some = closingSummary(fixture, save, bells);
+    expect(some).toMatchObject({ found: all.total - bells.length, total: all.total, bells: 0 });
+    expect(some.finds.filter(({ found }) => !found).map(({ id }) => id).sort()).toEqual([...bells].sort());
   });
 
   it('takes more things from a grown story', () => {

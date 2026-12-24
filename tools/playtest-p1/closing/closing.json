@@ -95,7 +95,7 @@
       }
     }
   ],
-  "bells": ["goat-bell"],
+  "bells": ["goat-bell", "brass-bell"],
   "credits": {
     "cast": [
       { "role": { "de": "Hüte", "en": "Hats" }, "name": { "de": "Flick", "en": "Flick" } },

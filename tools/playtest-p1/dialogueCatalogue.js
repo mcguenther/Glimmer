@@ -32,7 +32,7 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     return `tools/playtest-p1/${file}#${pointer([section, id, ...parts])}`;
   };
   const refs = {
-    guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, story: {}, shown: {},
+    guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, story: {}, shown: {}, finds: {},
   };
 
   function add(id, speaker, text, source, recording = {}) {
@@ -245,6 +245,13 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   }
   for (const [reaction, id] of Object.entries(lowerDeck.reactions)) {
     refs.story[reaction] = bind(id, 'story-reaction', deckAt('reactions', reaction), { key: reaction });
+  }
+  // Said about a find while the search goes on. Nothing waits for it.
+  const foundIn = item => Object.keys(definition.rooms).find(room => [definition.rooms[room], ...definition.rooms[room].laterSearches ?? []].some(({ items }) => items.includes(item)));
+  for (const [item, ids] of Object.entries(lowerDeck.finds)) {
+    const room = foundIn(item);
+    if (!room) issues.push(`${deckAt('finds', item)}: nobody searches for ${item}`);
+    refs.finds[item] = ids.map((id, index) => bind(id, 'find-remark', deckAt('finds', item, index), { room, item }));
   }
   refs.case.assemblyResult = refs.story.assembled;
   for (const [key, id] of Object.entries(lowerDeck.mismatches)) {

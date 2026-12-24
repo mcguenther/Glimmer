@@ -59,7 +59,7 @@ Its requirements are gone from this list; Act I is the game.
 - In conversations the card sits directly above the numbered replies (scene-dialogue-look.spec.js).
 
 ## Ending of Act I (owner decision 2026-12-24)
-- Nobody simply tells the solution. The player walks to the Observation Deck, reads the ship's drafts and names the
+- Nobody simply tells the solution. The player walks to the Observation Deck, reads the ship's excuses and names the
   ship. Only then does the ship say why (upperDeck.test.js, p1-rooms.spec.js).
 - The player presses Send on the deck. No place changes by itself during the ending (p1-travel.spec.js).
 - After the chord it is quiet for about two seconds. Then the player says what the reply sounded like, and no other line
@@ -100,3 +100,6 @@ Its requirements are gone from this list; Act I is the game.
 - Each room state of a released mission offers 10–12 items to find; a room that visibly changes and starts a new
   search is a new state. Preview tests may use fewer. Exceptions such as a tutorial or a single targeted find need
   the owner's approval (missions.test.js; no shipped room has a second state yet).
+- Approved for Act I (2026-12-24): the Core (8), the first Cabinet search (6) and the Arboretum (7) stay below ten.
+  The Observation Deck offers its twelve in two parts, nine before the light and three in it. Everything on these
+  lists has to be found (upperDeck.test.js).

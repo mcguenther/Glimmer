@@ -29,7 +29,7 @@ it('validates, reviews and applies a bilingual batch to the authoritative source
     const opening = 'stillgrund.opening.pip-welcome';
     const changes = [
       edit(reused, 'de', text => `${text} Lokale Prüfung.`),
-      edit('epilogue.ship-speech', 'en', text => `${text}!`), // Punctuation alone invalidates the existing take.
+      edit('epilogue.voice-stay', 'en', text => `${text}!`), // Punctuation alone invalidates the existing take.
       edit(refs.room.mountReady, 'en', () => 'The last line was edited.'),
       edit(refs.guidance.wiring[0], 'de', text => `${text} Lokaler Hinweis.`),
       edit(example.id, 'en', () => 'Edited preview dialogue.'),
@@ -76,11 +76,11 @@ it('validates, reviews and applies a bilingual batch to the authoritative source
 
     const story = join(cwd, mission, 'text/story.json');
     const validStory = readFileSync(story, 'utf8');
-    const duplicate = validStory.replace('"lines": {', `"lines": { "epilogue.ship-speech": { "text": "Duplicate" },`);
+    const duplicate = validStory.replace('"lines": {', `"lines": { "epilogue.voice-stay": { "text": "Duplicate" },`);
     writeFileSync(story, duplicate);
     const ambiguous = await run(changes, true);
     expect(ambiguous.status).toBe(1);
-    expect(ambiguous.stderr).toContain(`duplicate key epilogue.ship-speech`);
+    expect(ambiguous.stderr).toContain(`duplicate key epilogue.voice-stay`);
     expect(readFileSync(story, 'utf8')).toBe(duplicate);
     writeFileSync(story, validStory);
     expect(snapshot()).toEqual(before);
@@ -89,7 +89,7 @@ it('validates, reviews and applies a bilingual batch to the authoritative source
     expect(review.stderr).toBe('');
     expect(review.status).toBe(0);
     expect(review.stdout).toContain(`Dry run: ${changes.length} edit(s) across ${files.length} source file(s).`);
-    expect(review.stdout).toContain(`Translation review: epilogue.ship-speech, revised en, review de`);
+    expect(review.stdout).toContain(`Translation review: epilogue.voice-stay, revised en, review de`);
     for (const file of files) expect(review.stdout).toContain(`+++ b/${file}`);
     expect(snapshot()).toEqual(before);
 
