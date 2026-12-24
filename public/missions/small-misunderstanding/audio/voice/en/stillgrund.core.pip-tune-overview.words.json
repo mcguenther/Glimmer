@@ -1,0 +1,47 @@
+[
+ {
+  "w": "Pitch,",
+  "start": 0.0,
+  "end": 0.92
+ },
+ {
+  "w": "warmth,",
+  "start": 0.983,
+  "end": 1.44
+ },
+ {
+  "w": "volume.",
+  "start": 1.543,
+  "end": 2.24
+ },
+ {
+  "w": "Three",
+  "start": 2.32,
+  "end": 2.72
+ },
+ {
+  "w": "sliders,",
+  "start": 2.79,
+  "end": 3.44
+ },
+ {
+  "w": "that",
+  "start": 3.472,
+  "end": 3.6
+ },
+ {
+  "w": "should",
+  "start": 3.623,
+  "end": 3.76
+ },
+ {
+  "w": "be",
+  "start": 3.787,
+  "end": 3.84
+ },
+ {
+  "w": "doable.",
+  "start": 3.92,
+  "end": 4.56
+ }
+]

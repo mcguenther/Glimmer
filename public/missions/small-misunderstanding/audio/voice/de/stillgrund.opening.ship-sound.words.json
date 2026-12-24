@@ -1,0 +1,72 @@
+[
+ {
+  "w": "Im",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "Kern",
+  "start": 0.144,
+  "end": 0.4
+ },
+ {
+  "w": "steht",
+  "start": 0.44,
+  "end": 0.64
+ },
+ {
+  "w": "meine",
+  "start": 0.68,
+  "end": 0.88
+ },
+ {
+  "w": "Klangkonsole.",
+  "start": 0.92,
+  "end": 2.08
+ },
+ {
+  "w": "Dort",
+  "start": 2.16,
+  "end": 2.48
+ },
+ {
+  "w": "können",
+  "start": 2.526,
+  "end": 2.8
+ },
+ {
+  "w": "wir",
+  "start": 2.82,
+  "end": 2.88
+ },
+ {
+  "w": "uns",
+  "start": 2.92,
+  "end": 3.04
+ },
+ {
+  "w": "anhören,",
+  "start": 3.12,
+  "end": 3.64
+ },
+ {
+  "w": "was",
+  "start": 3.67,
+  "end": 3.76
+ },
+ {
+  "w": "noch",
+  "start": 3.776,
+  "end": 3.84
+ },
+ {
+  "w": "nicht",
+  "start": 3.88,
+  "end": 4.08
+ },
+ {
+  "w": "stimmt.",
+  "start": 4.128,
+  "end": 5.2
+ }
+]

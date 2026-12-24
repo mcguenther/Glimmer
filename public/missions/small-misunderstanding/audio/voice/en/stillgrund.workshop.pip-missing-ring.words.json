@@ -1,0 +1,62 @@
+[
+ {
+  "w": "The",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "glass",
+  "start": 0.133,
+  "end": 0.4
+ },
+ {
+  "w": "slips",
+  "start": 0.44,
+  "end": 0.64
+ },
+ {
+  "w": "right",
+  "start": 0.68,
+  "end": 0.88
+ },
+ {
+  "w": "through.",
+  "start": 0.93,
+  "end": 1.36
+ },
+ {
+  "w": "We",
+  "start": 1.493,
+  "end": 1.76
+ },
+ {
+  "w": "need",
+  "start": 1.808,
+  "end": 2.0
+ },
+ {
+  "w": "something",
+  "start": 2.032,
+  "end": 2.32
+ },
+ {
+  "w": "to",
+  "start": 2.373,
+  "end": 2.48
+ },
+ {
+  "w": "hold",
+  "start": 2.512,
+  "end": 2.64
+ },
+ {
+  "w": "the",
+  "start": 2.68,
+  "end": 2.8
+ },
+ {
+  "w": "edge.",
+  "start": 2.88,
+  "end": 3.52
+ }
+]

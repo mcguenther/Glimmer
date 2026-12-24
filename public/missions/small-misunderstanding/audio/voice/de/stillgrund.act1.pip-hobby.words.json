@@ -1,0 +1,82 @@
+[
+ {
+  "w": "Zwei",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "Probleme",
+  "start": 0.297,
+  "end": 0.8
+ },
+ {
+  "w": "an",
+  "start": 0.853,
+  "end": 0.96
+ },
+ {
+  "w": "einem",
+  "start": 1.0,
+  "end": 1.2
+ },
+ {
+  "w": "Tag",
+  "start": 1.28,
+  "end": 1.52
+ },
+ {
+  "w": "gelöst.",
+  "start": 1.56,
+  "end": 2.12
+ },
+ {
+  "w": "Weißt",
+  "start": 2.16,
+  "end": 2.4
+ },
+ {
+  "w": "du",
+  "start": 2.427,
+  "end": 2.48
+ },
+ {
+  "w": "was?",
+  "start": 2.54,
+  "end": 2.8
+ },
+ {
+  "w": "Ich",
+  "start": 2.9,
+  "end": 3.2
+ },
+ {
+  "w": "glaube,",
+  "start": 3.227,
+  "end": 3.56
+ },
+ {
+  "w": "du",
+  "start": 3.573,
+  "end": 3.6
+ },
+ {
+  "w": "hast",
+  "start": 3.648,
+  "end": 3.84
+ },
+ {
+  "w": "ein",
+  "start": 3.88,
+  "end": 4.0
+ },
+ {
+  "w": "Hobby",
+  "start": 4.04,
+  "end": 4.24
+ },
+ {
+  "w": "gefunden.",
+  "start": 4.311,
+  "end": 5.2
+ }
+]

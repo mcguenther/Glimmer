@@ -1,0 +1,47 @@
+[
+ {
+  "w": "Die",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "Fassung",
+  "start": 0.24,
+  "end": 0.56
+ },
+ {
+  "w": "sieht",
+  "start": 0.6,
+  "end": 0.8
+ },
+ {
+  "w": "genau",
+  "start": 0.853,
+  "end": 1.12
+ },
+ {
+  "w": "wie",
+  "start": 1.16,
+  "end": 1.28
+ },
+ {
+  "w": "unsere",
+  "start": 1.326,
+  "end": 1.6
+ },
+ {
+  "w": "neue",
+  "start": 1.664,
+  "end": 1.92
+ },
+ {
+  "w": "Linse",
+  "start": 1.98,
+  "end": 2.4
+ },
+ {
+  "w": "aus.",
+  "start": 2.48,
+  "end": 3.04
+ }
+]

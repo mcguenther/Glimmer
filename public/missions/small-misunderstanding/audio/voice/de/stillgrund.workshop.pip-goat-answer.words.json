@@ -1,0 +1,72 @@
+[
+ {
+  "w": "Die",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "wird",
+  "start": 0.192,
+  "end": 0.32
+ },
+ {
+  "w": "behaupten,",
+  "start": 0.38,
+  "end": 0.88
+ },
+ {
+  "w": "sie",
+  "start": 0.9,
+  "end": 0.96
+ },
+ {
+  "w": "hätte",
+  "start": 0.987,
+  "end": 1.12
+ },
+ {
+  "w": "die",
+  "start": 1.16,
+  "end": 1.28
+ },
+ {
+  "w": "Linse",
+  "start": 1.32,
+  "end": 1.52
+ },
+ {
+  "w": "gefressen.",
+  "start": 1.58,
+  "end": 2.16
+ },
+ {
+  "w": "Sie",
+  "start": 2.22,
+  "end": 2.4
+ },
+ {
+  "w": "streitet",
+  "start": 2.448,
+  "end": 2.8
+ },
+ {
+  "w": "immer",
+  "start": 2.84,
+  "end": 3.04
+ },
+ {
+  "w": "das",
+  "start": 3.08,
+  "end": 3.2
+ },
+ {
+  "w": "Falsche",
+  "start": 3.24,
+  "end": 3.6
+ },
+ {
+  "w": "ab.",
+  "start": 3.653,
+  "end": 4.08
+ }
+]

@@ -1,0 +1,112 @@
+[
+ {
+  "w": "The",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "console",
+  "start": 0.15,
+  "end": 0.64
+ },
+ {
+  "w": "needs",
+  "start": 0.68,
+  "end": 0.88
+ },
+ {
+  "w": "a",
+  "start": 0.92,
+  "end": 0.96
+ },
+ {
+  "w": "reference",
+  "start": 1.008,
+  "end": 1.44
+ },
+ {
+  "w": "note.",
+  "start": 1.504,
+  "end": 1.92
+ },
+ {
+  "w": "You",
+  "start": 2.1,
+  "end": 2.64
+ },
+ {
+  "w": "already",
+  "start": 2.69,
+  "end": 3.04
+ },
+ {
+  "w": "have",
+  "start": 3.072,
+  "end": 3.2
+ },
+ {
+  "w": "the",
+  "start": 3.24,
+  "end": 3.36
+ },
+ {
+  "w": "right",
+  "start": 3.4,
+  "end": 3.6
+ },
+ {
+  "w": "tuning",
+  "start": 3.646,
+  "end": 3.92
+ },
+ {
+  "w": "fork",
+  "start": 3.984,
+  "end": 4.24
+ },
+ {
+  "w": "with",
+  "start": 4.272,
+  "end": 4.4
+ },
+ {
+  "w": "you.",
+  "start": 4.46,
+  "end": 5.0
+ },
+ {
+  "w": "It",
+  "start": 5.12,
+  "end": 5.36
+ },
+ {
+  "w": "goes",
+  "start": 5.424,
+  "end": 5.68
+ },
+ {
+  "w": "into",
+  "start": 5.728,
+  "end": 5.92
+ },
+ {
+  "w": "the",
+  "start": 5.94,
+  "end": 6.0
+ },
+ {
+  "w": "little",
+  "start": 6.034,
+  "end": 6.24
+ },
+ {
+  "w": "holder",
+  "start": 6.286,
+  "end": 6.56
+ },
+ {
+  "w": "here.",
+  "start": 6.624,
+  "end": 6.96
+ }
+]

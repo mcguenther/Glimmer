@@ -1,0 +1,87 @@
+[
+ {
+  "w": "The",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "conduits",
+  "start": 0.147,
+  "end": 0.56
+ },
+ {
+  "w": "power",
+  "start": 0.613,
+  "end": 0.88
+ },
+ {
+  "w": "the",
+  "start": 0.9,
+  "end": 0.96
+ },
+ {
+  "w": "transmitter.",
+  "start": 1.073,
+  "end": 2.36
+ },
+ {
+  "w": "Turn",
+  "start": 2.368,
+  "end": 2.4
+ },
+ {
+  "w": "the",
+  "start": 2.5,
+  "end": 2.8
+ },
+ {
+  "w": "tiles",
+  "start": 2.827,
+  "end": 2.96
+ },
+ {
+  "w": "until",
+  "start": 3.013,
+  "end": 3.28
+ },
+ {
+  "w": "the",
+  "start": 3.32,
+  "end": 3.44
+ },
+ {
+  "w": "light",
+  "start": 3.48,
+  "end": 3.68
+ },
+ {
+  "w": "flows",
+  "start": 3.747,
+  "end": 4.08
+ },
+ {
+  "w": "through.",
+  "start": 4.13,
+  "end": 4.48
+ },
+ {
+  "w": "There",
+  "start": 4.653,
+  "end": 5.52
+ },
+ {
+  "w": "is",
+  "start": 5.547,
+  "end": 5.6
+ },
+ {
+  "w": "no",
+  "start": 5.653,
+  "end": 5.76
+ },
+ {
+  "w": "hurry.",
+  "start": 5.84,
+  "end": 6.8
+ }
+]

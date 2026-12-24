@@ -1,0 +1,37 @@
+[
+ {
+  "w": "Ausgezeichnet.",
+  "start": 0.0,
+  "end": 0.96
+ },
+ {
+  "w": "Ich",
+  "start": 1.04,
+  "end": 1.28
+ },
+ {
+  "w": "habe",
+  "start": 1.312,
+  "end": 1.44
+ },
+ {
+  "w": "die",
+  "start": 1.46,
+  "end": 1.52
+ },
+ {
+  "w": "Liste",
+  "start": 1.573,
+  "end": 1.84
+ },
+ {
+  "w": "schon",
+  "start": 1.867,
+  "end": 2.0
+ },
+ {
+  "w": "vorbereitet.",
+  "start": 2.06,
+  "end": 2.88
+ }
+]

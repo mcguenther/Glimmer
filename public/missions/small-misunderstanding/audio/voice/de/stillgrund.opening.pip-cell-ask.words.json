@@ -1,82 +1,82 @@
 [
  {
   "w": "Gibst",
-  "start": 0.52,
-  "end": 0.74
+  "start": 0.0,
+  "end": 0.24
  },
  {
   "w": "du",
-  "start": 0.755,
-  "end": 0.873
+  "start": 0.267,
+  "end": 0.32
  },
  {
   "w": "sie",
-  "start": 0.881,
-  "end": 1.033
+  "start": 0.36,
+  "end": 0.48
  },
  {
   "w": "mir",
-  "start": 1.043,
-  "end": 1.196
+  "start": 0.52,
+  "end": 0.64
  },
  {
   "w": "bitte?",
-  "start": 1.205,
-  "end": 1.426
+  "start": 0.68,
+  "end": 0.96
  },
  {
   "w": "Falls",
-  "start": 1.86,
-  "end": 2.12
+  "start": 1.08,
+  "end": 1.68
  },
  {
   "w": "du",
-  "start": 2.137,
-  "end": 2.277
+  "start": 1.707,
+  "end": 1.76
  },
  {
   "w": "mich",
-  "start": 2.286,
-  "end": 2.506
+  "start": 1.808,
+  "end": 2.0
  },
  {
   "w": "suchst:",
-  "start": 2.52,
-  "end": 2.821
+  "start": 2.048,
+  "end": 2.48
  },
  {
   "w": "Ich",
-  "start": 3.12,
-  "end": 3.3
+  "start": 2.52,
+  "end": 2.64
  },
  {
   "w": "warte",
-  "start": 3.311,
-  "end": 3.571
+  "start": 2.68,
+  "end": 2.96
  },
  {
   "w": "hier",
-  "start": 3.588,
-  "end": 3.808
+  "start": 2.992,
+  "end": 3.12
  },
  {
   "w": "unten",
-  "start": 3.822,
-  "end": 4.082
+  "start": 3.16,
+  "end": 3.36
  },
  {
   "w": "links",
-  "start": 4.098,
-  "end": 4.358
+  "start": 3.413,
+  "end": 3.68
  },
  {
   "w": "auf",
-  "start": 4.375,
-  "end": 4.555
+  "start": 3.72,
+  "end": 3.84
  },
  {
   "w": "dich.",
-  "start": 4.566,
-  "end": 4.786
+  "start": 3.904,
+  "end": 4.4
  }
 ]

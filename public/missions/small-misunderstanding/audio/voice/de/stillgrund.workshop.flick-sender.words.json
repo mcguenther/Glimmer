@@ -1,0 +1,77 @@
+[
+ {
+  "w": "Du",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "kommst",
+  "start": 0.128,
+  "end": 0.4
+ },
+ {
+  "w": "bestimmt",
+  "start": 0.448,
+  "end": 0.8
+ },
+ {
+  "w": "wegen",
+  "start": 0.84,
+  "end": 1.04
+ },
+ {
+  "w": "des",
+  "start": 1.08,
+  "end": 1.2
+ },
+ {
+  "w": "Senders.",
+  "start": 1.248,
+  "end": 1.96
+ },
+ {
+  "w": "Dem",
+  "start": 2.03,
+  "end": 2.24
+ },
+ {
+  "w": "fehlt",
+  "start": 2.293,
+  "end": 2.56
+ },
+ {
+  "w": "die",
+  "start": 2.58,
+  "end": 2.64
+ },
+ {
+  "w": "Linse.",
+  "start": 2.7,
+  "end": 3.36
+ },
+ {
+  "w": "Gestern",
+  "start": 3.456,
+  "end": 3.92
+ },
+ {
+  "w": "war",
+  "start": 3.96,
+  "end": 4.08
+ },
+ {
+  "w": "sie",
+  "start": 4.12,
+  "end": 4.24
+ },
+ {
+  "w": "noch",
+  "start": 4.272,
+  "end": 4.4
+ },
+ {
+  "w": "drin.",
+  "start": 4.427,
+  "end": 4.96
+ }
+]

@@ -1,0 +1,102 @@
+[
+ {
+  "w": "Sitzt!",
+  "start": 0.0,
+  "end": 0.8
+ },
+ {
+  "w": "Nur",
+  "start": 0.88,
+  "end": 1.12
+ },
+ {
+  "w": "die",
+  "start": 1.16,
+  "end": 1.28
+ },
+ {
+  "w": "Leitungen",
+  "start": 1.333,
+  "end": 1.76
+ },
+ {
+  "w": "unten",
+  "start": 1.827,
+  "end": 2.16
+ },
+ {
+  "w": "am",
+  "start": 2.187,
+  "end": 2.24
+ },
+ {
+  "w": "Schaltfeld",
+  "start": 2.3,
+  "end": 2.8
+ },
+ {
+  "w": "sind",
+  "start": 2.832,
+  "end": 2.96
+ },
+ {
+  "w": "ganz",
+  "start": 3.008,
+  "end": 3.2
+ },
+ {
+  "w": "verdreht.",
+  "start": 3.248,
+  "end": 3.92
+ },
+ {
+  "w": "Gestern",
+  "start": 3.968,
+  "end": 4.24
+ },
+ {
+  "w": "waren",
+  "start": 4.28,
+  "end": 4.48
+ },
+ {
+  "w": "sie",
+  "start": 4.5,
+  "end": 4.56
+ },
+ {
+  "w": "noch",
+  "start": 4.608,
+  "end": 4.8
+ },
+ {
+  "w": "gerade.",
+  "start": 4.857,
+  "end": 5.56
+ },
+ {
+  "w": "Kannst",
+  "start": 5.632,
+  "end": 6.0
+ },
+ {
+  "w": "du",
+  "start": 6.027,
+  "end": 6.08
+ },
+ {
+  "w": "sie",
+  "start": 6.12,
+  "end": 6.24
+ },
+ {
+  "w": "wieder",
+  "start": 6.274,
+  "end": 6.48
+ },
+ {
+  "w": "verbinden?",
+  "start": 6.52,
+  "end": 7.12
+ }
+]

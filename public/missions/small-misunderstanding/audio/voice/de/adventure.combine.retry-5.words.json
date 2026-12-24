@@ -1,0 +1,77 @@
+[
+ {
+  "w": "Ich",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "notiere:",
+  "start": 0.22,
+  "end": 0.8
+ },
+ {
+  "w": "passt",
+  "start": 0.88,
+  "end": 1.36
+ },
+ {
+  "w": "nicht.",
+  "start": 1.413,
+  "end": 2.0
+ },
+ {
+  "w": "Meine",
+  "start": 2.107,
+  "end": 2.48
+ },
+ {
+  "w": "Liste",
+  "start": 2.533,
+  "end": 2.8
+ },
+ {
+  "w": "mit",
+  "start": 2.84,
+  "end": 2.96
+ },
+ {
+  "w": "Sachen,",
+  "start": 3.008,
+  "end": 3.36
+ },
+ {
+  "w": "die",
+  "start": 3.38,
+  "end": 3.44
+ },
+ {
+  "w": "nicht",
+  "start": 3.467,
+  "end": 3.6
+ },
+ {
+  "w": "zusammenpassen,",
+  "start": 3.644,
+  "end": 4.44
+ },
+ {
+  "w": "wird",
+  "start": 4.464,
+  "end": 4.56
+ },
+ {
+  "w": "langsam",
+  "start": 4.592,
+  "end": 4.88
+ },
+ {
+  "w": "richtig",
+  "start": 4.94,
+  "end": 5.36
+ },
+ {
+  "w": "gut.",
+  "start": 5.46,
+  "end": 6.16
+ }
+]

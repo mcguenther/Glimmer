@@ -1,0 +1,67 @@
+[
+ {
+  "w": "Pip",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "hat",
+  "start": 0.28,
+  "end": 0.4
+ },
+ {
+  "w": "mich",
+  "start": 0.416,
+  "end": 0.48
+ },
+ {
+  "w": "damit",
+  "start": 0.533,
+  "end": 0.8
+ },
+ {
+  "w": "einmal",
+  "start": 0.846,
+  "end": 1.12
+ },
+ {
+  "w": "eine",
+  "start": 1.168,
+  "end": 1.36
+ },
+ {
+  "w": "Stunde",
+  "start": 1.413,
+  "end": 1.68
+ },
+ {
+  "w": "lang",
+  "start": 1.712,
+  "end": 1.84
+ },
+ {
+  "w": "untersucht.",
+  "start": 1.886,
+  "end": 2.48
+ },
+ {
+  "w": "Das",
+  "start": 2.72,
+  "end": 3.44
+ },
+ {
+  "w": "Ergebnis",
+  "start": 3.497,
+  "end": 3.92
+ },
+ {
+  "w": "war",
+  "start": 4.04,
+  "end": 4.4
+ },
+ {
+  "w": "„groß“.",
+  "start": 4.44,
+  "end": 5.04
+ }
+]

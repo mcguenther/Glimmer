@@ -1,0 +1,67 @@
+[
+ {
+  "w": "My",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "monocle!",
+  "start": 0.253,
+  "end": 1.08
+ },
+ {
+  "w": "And",
+  "start": 1.13,
+  "end": 1.28
+ },
+ {
+  "w": "I",
+  "start": 1.36,
+  "end": 1.44
+ },
+ {
+  "w": "really",
+  "start": 1.486,
+  "end": 1.76
+ },
+ {
+  "w": "did",
+  "start": 1.82,
+  "end": 2.0
+ },
+ {
+  "w": "look",
+  "start": 2.048,
+  "end": 2.24
+ },
+ {
+  "w": "everywhere.",
+  "start": 2.32,
+  "end": 3.36
+ },
+ {
+  "w": "Everywhere",
+  "start": 3.455,
+  "end": 4.4
+ },
+ {
+  "w": "except",
+  "start": 4.457,
+  "end": 4.8
+ },
+ {
+  "w": "the",
+  "start": 4.82,
+  "end": 4.88
+ },
+ {
+  "w": "back",
+  "start": 4.928,
+  "end": 5.12
+ },
+ {
+  "w": "compartments.",
+  "start": 5.188,
+  "end": 6.32
+ }
+]

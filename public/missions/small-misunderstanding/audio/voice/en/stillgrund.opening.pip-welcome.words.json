@@ -1,0 +1,102 @@
+[
+ {
+  "w": "There",
+  "start": 0.0,
+  "end": 0.32
+ },
+ {
+  "w": "you",
+  "start": 0.38,
+  "end": 0.56
+ },
+ {
+  "w": "are!",
+  "start": 0.64,
+  "end": 1.12
+ },
+ {
+  "w": "I'm",
+  "start": 1.24,
+  "end": 1.44
+ },
+ {
+  "w": "glad",
+  "start": 1.488,
+  "end": 1.68
+ },
+ {
+  "w": "you",
+  "start": 1.74,
+  "end": 1.92
+ },
+ {
+  "w": "answered",
+  "start": 1.964,
+  "end": 2.32
+ },
+ {
+  "w": "our",
+  "start": 2.36,
+  "end": 2.48
+ },
+ {
+  "w": "call",
+  "start": 2.528,
+  "end": 2.72
+ },
+ {
+  "w": "for",
+  "start": 2.78,
+  "end": 2.96
+ },
+ {
+  "w": "help.",
+  "start": 3.024,
+  "end": 3.36
+ },
+ {
+  "w": "Everyone",
+  "start": 3.449,
+  "end": 4.16
+ },
+ {
+  "w": "else",
+  "start": 4.208,
+  "end": 4.4
+ },
+ {
+  "w": "seems",
+  "start": 4.44,
+  "end": 4.64
+ },
+ {
+  "w": "to",
+  "start": 4.667,
+  "end": 4.72
+ },
+ {
+  "w": "be",
+  "start": 4.747,
+  "end": 4.8
+ },
+ {
+  "w": "busy",
+  "start": 4.88,
+  "end": 5.2
+ },
+ {
+  "w": "with",
+  "start": 5.232,
+  "end": 5.36
+ },
+ {
+  "w": "their",
+  "start": 5.373,
+  "end": 5.44
+ },
+ {
+  "w": "hobbies.",
+  "start": 5.52,
+  "end": 6.32
+ }
+]

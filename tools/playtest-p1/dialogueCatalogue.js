@@ -35,7 +35,7 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, story: {}, shown: {}, finds: {},
   };
 
-  function add(id, speaker, text, source, recording = {}) {
+  function add(id, speaker, text, source, recording = localized(lang => recordingOf(id, text, lang))) {
     if (Object.hasOwn(lines, id)) {
       issues.push(`${source.en}: duplicate line ID ${id}; first at ${lines[id].source.en}`);
       return;
@@ -202,8 +202,7 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   }));
 
   for (const [id, { speaker, text }] of Object.entries(arrival.lines)) {
-    // The arrival is voiced step by step, so a line without a recording is nothing to report.
-    add(id, speaker, text, localized(lang => arrivalAt('lines', id, 'text', lang)), localized(lang => recordingOf(id, text, lang)));
+    add(id, speaker, text, localized(lang => arrivalAt('lines', id, 'text', lang)));
   }
   for (const phase of ['intro', 'found', 'registered', 'welcome']) {
     const ids = arrival.sequences[phase];

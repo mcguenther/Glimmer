@@ -89,12 +89,26 @@ describe('room layout with croppable item-free edges', () => {
   });
 });
 
-it('keeps the search list below the entire scene when requested, even on widescreen', () => {
-  for (const [w, h] of sizes) {
-    const layout = roomLayout(w, h, { bottomOnly: true, coarse: true });
-    expect(layout.mode).toBe('bottom');
-    expect(layout.barH).toBe(124);
-    expect(layout.sceneH + layout.barH).toBeLessThanOrEqual(h);
-    expect(layout.barW).toBe(w);
-  }
+describe("the adventure's fixed bar", () => {
+  it('stands on the left on 16:9 and wider windows and below the picture on taller ones', () => {
+    for (const [w, h] of [[1920, 1080], [1920, 950], [1366, 768], [1280, 720], [1280, 585], [2560, 1440], [2560, 1080]]) {
+      const l = roomLayout(w, h, { fixedBar: true });
+      expect(l.mode, `${w}x${h}`).toBe('side');
+      expect(l.barW).toBeGreaterThanOrEqual(220);
+      expect(l.barW).toBeLessThanOrEqual(300);
+      expect(l.sceneW + l.barW).toBeLessThanOrEqual(w);
+    }
+    for (const [w, h] of [[1440, 900], [1280, 800], [1180, 820], [1024, 768], [1200, 1000]]) {
+      const l = roomLayout(w, h, { fixedBar: true, coarse: true });
+      expect(l.mode, `${w}x${h}`).toBe('bottom');
+      expect(l.barH).toBe(124);
+      expect(l.sceneH + l.barH).toBeLessThanOrEqual(h);
+    }
+  });
+  it('gives the larger uncropped picture', () => {
+    for (const [w, h] of sizes) {
+      const below = Math.min(w, (h - 124) * SCENE_RATIO), beside = Math.min(w - 220, h * SCENE_RATIO);
+      expect(roomLayout(w, h, { fixedBar: true }).sceneW).toBe(Math.floor(Math.max(below, beside)));
+    }
+  });
 });

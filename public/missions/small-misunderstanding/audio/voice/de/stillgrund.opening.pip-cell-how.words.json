@@ -1,87 +1,87 @@
 [
  {
   "w": "Sie",
-  "start": 0.02,
-  "end": 0.21
+  "start": 0.0,
+  "end": 0.16
  },
  {
   "w": "liegt",
-  "start": 0.222,
-  "end": 0.497
+  "start": 0.2,
+  "end": 0.4
  },
  {
   "w": "jetzt",
-  "start": 0.515,
-  "end": 0.79
+  "start": 0.44,
+  "end": 0.64
  },
  {
   "w": "in",
-  "start": 0.807,
-  "end": 0.956
+  "start": 0.667,
+  "end": 0.72
  },
  {
   "w": "deinem",
-  "start": 0.965,
-  "end": 1.282
+  "start": 0.747,
+  "end": 0.96
  },
  {
   "w": "Koffer.",
-  "start": 1.302,
-  "end": 1.62
+  "start": 1.04,
+  "end": 1.44
  },
  {
   "w": "Öffne",
-  "start": 2.1,
-  "end": 2.401
+  "start": 1.56,
+  "end": 1.92
  },
  {
   "w": "ihn",
-  "start": 2.42,
-  "end": 2.628
+  "start": 1.96,
+  "end": 2.08
  },
  {
   "w": "einfach,",
-  "start": 2.642,
-  "end": 3.035
+  "start": 2.13,
+  "end": 2.56
  },
  {
   "w": "wähl",
-  "start": 3.32,
-  "end": 3.566
+  "start": 2.6,
+  "end": 2.8
  },
  {
   "w": "die",
-  "start": 3.582,
-  "end": 3.784
+  "start": 2.82,
+  "end": 2.88
  },
  {
   "w": "Batteriezelle",
-  "start": 3.797,
-  "end": 4.446
+  "start": 2.926,
+  "end": 3.6
  },
  {
   "w": "aus",
-  "start": 4.488,
-  "end": 4.689
+  "start": 3.66,
+  "end": 3.84
  },
  {
   "w": "und",
-  "start": 4.702,
-  "end": 4.904
+  "start": 3.9,
+  "end": 4.08
  },
  {
   "w": "gib",
-  "start": 4.917,
-  "end": 5.118
+  "start": 4.14,
+  "end": 4.32
  },
  {
   "w": "sie",
-  "start": 5.131,
-  "end": 5.333
+  "start": 4.36,
+  "end": 4.48
  },
  {
   "w": "mir.",
-  "start": 5.346,
-  "end": 5.547
+  "start": 4.54,
+  "end": 5.04
  }
 ]

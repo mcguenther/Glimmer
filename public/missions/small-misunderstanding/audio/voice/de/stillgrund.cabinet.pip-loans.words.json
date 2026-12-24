@@ -1,0 +1,72 @@
+[
+ {
+  "w": "Und",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "mein",
+  "start": 0.208,
+  "end": 0.4
+ },
+ {
+  "w": "Monokel",
+  "start": 0.46,
+  "end": 0.88
+ },
+ {
+  "w": "war",
+  "start": 0.92,
+  "end": 1.04
+ },
+ {
+  "w": "nicht",
+  "start": 1.08,
+  "end": 1.28
+ },
+ {
+  "w": "zufällig",
+  "start": 1.32,
+  "end": 1.68
+ },
+ {
+  "w": "auch",
+  "start": 1.744,
+  "end": 2.0
+ },
+ {
+  "w": "dabei?",
+  "start": 2.067,
+  "end": 2.56
+ },
+ {
+  "w": "Ich",
+  "start": 2.6,
+  "end": 2.72
+ },
+ {
+  "w": "habe",
+  "start": 2.768,
+  "end": 2.96
+ },
+ {
+  "w": "es",
+  "start": 2.987,
+  "end": 3.04
+ },
+ {
+  "w": "schon",
+  "start": 3.08,
+  "end": 3.28
+ },
+ {
+  "w": "überall",
+  "start": 3.344,
+  "end": 3.76
+ },
+ {
+  "w": "gesucht.",
+  "start": 3.82,
+  "end": 4.56
+ }
+]

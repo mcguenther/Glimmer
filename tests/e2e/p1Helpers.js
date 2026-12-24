@@ -117,9 +117,13 @@ export async function start(page, label) {
   await page.getByRole('dialog').getByRole('button', { name: label, exact: true }).click();
   await skipArrival(page, label === 'Neu starten' ? 'de' : 'en');
   await expect(page.locator('.door')).toHaveCount(2);
-  await expect(toolCase(page)).toHaveCSS('width', '96px');
   await expect(toolCase(page)).toHaveCSS('height', '104px');
-  await expect(page.locator('.briefing')).toHaveCSS('height', '124px');
+  const { width, height } = await page.locator('.briefing').boundingBox();
+  // Beside the picture on wide windows, below it on taller ones (side-bar.spec.js).
+  if (height <= width) {
+    expect(height).toBe(124);
+    await expect(toolCase(page)).toHaveCSS('width', '96px');
+  }
   await expect(page.locator('.passage')).toBeVisible();
   await expect(page.locator('.passage')).toHaveCSS('background-image', /corridor\/lower.*webp/);
   for (const sign of await page.locator('.door span').all()) {
@@ -237,7 +241,8 @@ export async function expectCenteredGuide(page) {
   await expect(page.locator('.pip-companion')).toBeVisible();
   await expect.poll(() => page.locator('.guide [role=status]').evaluate(el => {
     const rect = el.getBoundingClientRect();
-    return Math.abs(rect.left + rect.width / 2 - innerWidth / 2);
+    const panel = el.closest('.instrument-panel').getBoundingClientRect();
+    return Math.abs(rect.left + rect.width / 2 - (panel.left + panel.width / 2));
   })).toBeLessThan(1);
 }
 
@@ -246,9 +251,13 @@ export async function expectRoomInsideViewport(page) {
     const controlsAndScene = document.querySelectorAll('.glimmer-bar button, .glimmer-scene');
     const exit = document.querySelector('.leave-area')?.getBoundingClientRect();
     const bar = document.querySelector('.glimmer-bar').getBoundingClientRect();
-    if (bar.height !== 124) return false;
-    if (exit && (exit.height < bar.height * .8 || innerWidth - exit.right > 18)) return false;
-    if (bar.top < document.querySelector('.glimmer-scene').getBoundingClientRect().bottom - 1) return false;
+    const scene = document.querySelector('.glimmer-scene').getBoundingClientRect();
+    if (bar.height > bar.width) {
+      if (bar.left !== 0 || bar.width < 220 || bar.width > 300 || bar.right > scene.left + 1) return false;
+    } else {
+      if (bar.height !== 124 || bar.top < scene.bottom - 1) return false;
+      if (exit && (exit.height < bar.height * .8 || innerWidth - exit.right > 18)) return false;
+    }
     return [...controlsAndScene].every((element) => {
       const { left, right, top, bottom } = element.getBoundingClientRect();
       return left >= -1 && right <= innerWidth + 1 && top >= -1 && bottom <= innerHeight + 1;

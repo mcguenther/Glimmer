@@ -1,0 +1,47 @@
+[
+ {
+  "w": "Der",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "kleine",
+  "start": 0.137,
+  "end": 0.48
+ },
+ {
+  "w": "Wartungsschlüssel.",
+  "start": 0.56,
+  "end": 1.6
+ },
+ {
+  "w": "Der",
+  "start": 1.66,
+  "end": 1.84
+ },
+ {
+  "w": "gehört",
+  "start": 1.886,
+  "end": 2.16
+ },
+ {
+  "w": "ins",
+  "start": 2.2,
+  "end": 2.32
+ },
+ {
+  "w": "Bedienfeld",
+  "start": 2.36,
+  "end": 2.88
+ },
+ {
+  "w": "am",
+  "start": 2.933,
+  "end": 3.04
+ },
+ {
+  "w": "Aufzug.",
+  "start": 3.12,
+  "end": 3.76
+ }
+]

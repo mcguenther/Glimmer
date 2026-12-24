@@ -1,5 +1,5 @@
 <template>
-  <footer class="instrument-panel" :data-spotlight="spotlight" :style="{ height: game.layout.barH + 'px' }">
+  <footer class="instrument-panel" :class="{ side }" :data-spotlight="spotlight" :style="side ? { width: game.layout.barW + 'px' } : { height: game.layout.barH + 'px' }">
     <div class="switches">
       <button type="button" :aria-label="game.ui('game.settings')" @click="game.settingsOpen = true"><Settings /></button>
       <button type="button" :disabled="!game.fullscreenAvailable"
@@ -11,7 +11,9 @@
     <div class="bar-slot" :inert="held">
       <button type="button" class="pip-companion" :class="{ 'has-item': showing }"
         :aria-label="showing ? game.helper.name : ui.helpTitle" :disabled="!pipAction" @click="pipAction">
-        <PipPortrait :blinks="Boolean(pipAction)" />
+        <span class="pip-charge" :class="{ charging: charge !== null, ready: charge === 1 }" :style="{ '--charge': Math.round((charge ?? 0) * 100) }">
+          <PipPortrait :blinks="Boolean(pipAction)" />
+        </span>
         <!-- With an item in hand a click is about the item, so the button names Pip instead of the hint. -->
         {{ showing ? game.helper.name : ui.help }}
         <span v-if="playtest.inVestibule" class="scanner-light" :class="{ ready: playtest.registered }"
@@ -51,11 +53,14 @@ export default {
     /** What Pip does without an item in the player's hand: give `tips` on the current task, point at a `search` target,
      *  just `talk`, or `wait` until he can help again. */
     pip: { type: String, default: 'tips' },
+    /** During a search: how far Pip has recovered from his last hint (0…1), shown as a ring around him. */
+    charge: { type: Number, default: null },
     /** The way out stays open although a line waits: the room cannot be shown yet. */
     free: Boolean },
   emits: ['leave', 'ask', 'hint', 'companion'],
   computed: {
     ui() { return this.playtest.ui; },
+    side() { return this.game.layout.mode === 'side'; },
     selected() { return this.game.store.state.selected; },
     /** A click gives or shows Pip the item in the player's hand. */
     showing() { return Boolean(this.playtest.story && this.selected); },
@@ -90,7 +95,21 @@ export default {
   width: 96px; height: 104px; gap: .2em; cursor: pointer;
   border: 1px solid #54777b; border-radius: .7em; background: #10232e; color: #97eddb; font-size: .82em; font-weight: 700;
 }
+.pip-charge { position: relative; display: grid; place-items: center; width: 4.4rem; height: 4.4rem; }
+.pip-charge.charging::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(#97eddb calc(var(--charge) * 1%), #54777b66 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
 .pip-companion .pip-portrait { width: 3.5rem; }
+.charging .pip-portrait { width: 3.1rem; }
+/* The portrait dims while Pip recovers, the ring stays bright. */
+.pip-companion:disabled:has(.charging) { opacity: 1; }
+.pip-companion:disabled .charging .pip-portrait { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  .pip-charge.ready { border-radius: 50%; animation: pip-ready 2.4s ease-out infinite; }
+}
+@keyframes pip-ready { 0% { box-shadow: 0 0 0 0 #97eddb77; } 70%, 100% { box-shadow: 0 0 0 .5rem transparent; } }
 .pip-companion:enabled:hover, .pip-companion.has-item { border-color: #9af4e1; background: #2b5155; }
 .scanner-light { position: absolute; right: .4rem; bottom: .4rem; width: .44rem; height: .44rem; border-radius: 50%; background: #e19668; }
 .scanner-light.ready { background: #a4ffb4; box-shadow: 0 0 .45rem #a4ffb4; }
@@ -138,4 +157,17 @@ button:disabled { cursor: default; opacity: .65; }
   .guide.replay :deep(.memory-replay) { position: static; width: 7.5rem; padding: .5em; }
   .guide.replay :deep(.memory-replay svg) { display: none; }
 }
+
+/* Beside the scene: controls and way out on top, Pip next to the case, then the task and its list. */
+.side .switches { grid-area: switches; display: flex; align-content: stretch; }
+.side .pip-companion { grid-area: pip; width: 100%; }
+.side :deep(.case-action) { grid-area: case; width: 100%; }
+.side .location-control { grid-area: place; flex-direction: row; width: 100%; height: 44px; padding-inline: .3em; gap: .25em; }
+.side .location-control small { display: none; }
+.side .location-control svg { flex: none; width: 1.4em; height: 1.4em; }
+.side .location-control span { padding: 0; font-size: .8em; line-height: 1.05; }
+.side .guide { grid-area: guide; flex-direction: column; justify-content: flex-start; min-height: 0; padding: 0; gap: .7em; font-size: 1em; }
+.side .guide [role=status] { flex: none; align-self: stretch; max-width: none; }
+.side .guide :deep(.memory-replay) { position: static; align-self: stretch; width: auto; justify-content: center; }
+.side .guide :deep(.memory-replay svg) { display: block; }
 </style>

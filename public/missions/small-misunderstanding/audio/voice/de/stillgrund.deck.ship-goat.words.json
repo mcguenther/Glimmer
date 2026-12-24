@@ -1,0 +1,42 @@
+[
+ {
+  "w": "Die",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "Ziege",
+  "start": 0.2,
+  "end": 0.4
+ },
+ {
+  "w": "war",
+  "start": 0.44,
+  "end": 0.56
+ },
+ {
+  "w": "den",
+  "start": 0.6,
+  "end": 0.72
+ },
+ {
+  "w": "ganzen",
+  "start": 0.76,
+  "end": 1.04
+ },
+ {
+  "w": "Tag",
+  "start": 1.08,
+  "end": 1.2
+ },
+ {
+  "w": "im",
+  "start": 1.253,
+  "end": 1.36
+ },
+ {
+  "w": "Arboretum.",
+  "start": 1.4,
+  "end": 2.08
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "w": "Ein",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "schönes",
+  "start": 0.224,
+  "end": 0.72
+ },
+ {
+  "w": "Uhrwerk!",
+  "start": 0.78,
+  "end": 1.28
+ },
+ {
+  "w": "Für",
+  "start": 1.44,
+  "end": 1.92
+ },
+ {
+  "w": "den",
+  "start": 1.96,
+  "end": 2.08
+ },
+ {
+  "w": "Käfer",
+  "start": 2.16,
+  "end": 2.48
+ },
+ {
+  "w": "hätte",
+  "start": 2.507,
+  "end": 2.64
+ },
+ {
+  "w": "ich",
+  "start": 2.68,
+  "end": 2.8
+ },
+ {
+  "w": "übrigens",
+  "start": 2.84,
+  "end": 3.28
+ },
+ {
+  "w": "schon",
+  "start": 3.307,
+  "end": 3.44
+ },
+ {
+  "w": "einen",
+  "start": 3.48,
+  "end": 3.68
+ },
+ {
+  "w": "Hut.",
+  "start": 3.76,
+  "end": 4.16
+ }
+]

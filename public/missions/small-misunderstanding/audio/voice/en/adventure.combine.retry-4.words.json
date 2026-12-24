@@ -1,0 +1,37 @@
+[
+ {
+  "w": "Maybe",
+  "start": 0.0,
+  "end": 0.4
+ },
+ {
+  "w": "these",
+  "start": 0.427,
+  "end": 0.56
+ },
+ {
+  "w": "two",
+  "start": 0.62,
+  "end": 0.8
+ },
+ {
+  "w": "prefer",
+  "start": 0.857,
+  "end": 1.2
+ },
+ {
+  "w": "to",
+  "start": 1.28,
+  "end": 1.44
+ },
+ {
+  "w": "travel",
+  "start": 1.543,
+  "end": 2.16
+ },
+ {
+  "w": "alone.",
+  "start": 2.24,
+  "end": 2.8
+ }
+]
