@@ -34,11 +34,14 @@ figures and devices. The working recipe and what is known about hidden-object ro
 
 ## Voices
 
-- ElevenLabs for all voices (word timestamps give subtitles). The owner rejected `gpt-audio` on quality.
+- ElevenLabs for all voices except Pip in Act I (word timestamps give subtitles). The owner rejected `gpt-audio` on quality.
 - Model `eleven_v3`, `/with-timestamps`, `language_code`; stability 0.5, similarity 0.75, style 0.3.
 - Ship: design "female 3", voice "HOG Mission 1 Ship" `ZujkRCg6Guf4Gp4mWA7T`, always with the room effect
   `highpass=f=90,aecho=0.8:0.6:23|37:0.25|0.18,aecho=0.8:0.5:90|160|260:0.18|0.12|0.07`.
 - Pip: instant clone "HOG Mission 1 Pip" `D7DbRPhxCvyBXQLXiRNs` of a Seed Audio draft ("raspy, eager apprentice").
+- Pip in Act I (owner decision, 2026-12-24): local Voicebox voice "Pip Original", a clone of `core-leave.pip-goat.mp3`.
+  Engine `qwen` 1.7B, seed 4242, no cost per take. Its `instruct` field has no effect on a clone. It returns no word
+  times, so they are estimated from word lengths and pauses. German arrival lines are the first ones recorded.
 - The small voice is the ship voice with `[softly]`. Settings live in
   [voices.json](../assets-src/missions/small-misunderstanding/voices.json).
 - Loudnorm to −18 LUFS. Effect and loudnorm keep word timings valid. Drop `[tags]` from subtitles.

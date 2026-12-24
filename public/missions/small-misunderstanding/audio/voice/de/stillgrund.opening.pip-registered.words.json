@@ -1,0 +1,42 @@
+[
+ {
+  "w": "Deine",
+  "start": 0.02,
+  "end": 0.341
+ },
+ {
+  "w": "Besucherfreigabe",
+  "start": 0.362,
+  "end": 1.227
+ },
+ {
+  "w": "gilt",
+  "start": 1.282,
+  "end": 1.554
+ },
+ {
+  "w": "noch.",
+  "start": 1.571,
+  "end": 1.843
+ },
+ {
+  "w": "Ich",
+  "start": 2.1,
+  "end": 2.3
+ },
+ {
+  "w": "hab",
+  "start": 2.313,
+  "end": 2.513
+ },
+ {
+  "w": "zweimal",
+  "start": 2.526,
+  "end": 2.904
+ },
+ {
+  "w": "nachgesehen.",
+  "start": 2.928,
+  "end": 3.484
+ }
+]
