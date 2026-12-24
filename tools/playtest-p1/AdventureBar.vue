@@ -164,7 +164,11 @@ export default {
     announceResult() { return this.view.store.acknowledgeTuning(); },
     caseOpening() { return this.$refs.case?.openingRect(); },
     receiveFlight(arrival) { this.$refs.case?.receive(arrival); },
-    listSlot(id) { return this.$refs.list?.slotRect(id); },
+    /** A find whose order still waits flies to the list as a whole. */
+    listSlot(id) {
+      const { list } = this.$refs;
+      return list?.slotRect(id) ?? list?.$el.getBoundingClientRect();
+    },
     award(entries) {
       // The store has already saved every award. Keep the case display in sync with each landing.
       this.playtest.caseFlights.push(...entries.map(({ id, room }, index) => ({
