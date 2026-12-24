@@ -407,15 +407,15 @@
     },
     "stillgrund.cabinet.echo-ship": {
       "speaker": "ship",
-      "text": "Der Goldkäfer. Vor zweihundert Jahren sollte ich beim Bordfest singen. Vor lauter Aufregung habe ich viel zu früh angefangen, und viel zu laut. In der Kombüse sind alle Tassen gesprungen. Am nächsten Morgen habe ich mich umbenannt."
+      "text": "Der Goldkäfer. Vor zweihundert Jahren hatte ich eine Reisegruppe zu Gast. Am Morgen wollte ich sie mit meinem Lied wecken. Vor lauter Aufregung habe ich viel zu früh angefangen, und viel zu laut. Sie hielten es für den Feueralarm. Mitten in der Nacht saßen alle im Schlafanzug in den Rettungskapseln."
     },
     "stillgrund.cabinet.echo-pip": {
       "speaker": "pip",
-      "text": "Eigentlich nur ein kleines Missverständnis. Jetzt ergibt das plötzlich viel mehr Sinn."
+      "text": "Also eigentlich nur ein kleines Missverständnis."
     },
     "stillgrund.cabinet.echo-ship-end": {
       "speaker": "ship",
-      "text": "Seitdem tickt mir der Käfer den Takt vor. Das beruhigt mich. Und wenn ich ruhig bin, warte ich auf meinen Einsatz und singe auch nicht so laut."
+      "text": "Genau das habe ich ihnen auch gesagt. Seitdem heiße ich so. Und seitdem tickt mir der Käfer den Takt vor. Das beruhigt mich, und ich warte auf meinen Einsatz."
     },
     "stillgrund.cabinet.echo-register-beetle": {
       "speaker": "register",
@@ -1031,7 +1031,7 @@
             "stillgrund.cabinet.echo-register-beetle"
           ],
           "effect": "Play the origin of the ship's name once; it can be replayed. Register hands over the winding key and the beetle for the greeting. Continue with monocle-return.",
-          "note": "After the whole search, not on finding the key, so no dialogue interrupts the search. The party replaces the delegation: Act I knows of no earlier meeting (owner decision 2026-12-23).",
+          "note": "After the whole search, not on finding the key, so no dialogue interrupts the search. A tour group took the song for the fire alarm: a real misunderstanding, and no hint at an earlier meeting with Stillgrund (owner decision 2026-12-24).",
           "itemGrants": [
             {
               "itemId": "music-box-key",

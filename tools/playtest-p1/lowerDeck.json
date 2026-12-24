@@ -542,22 +542,22 @@
     "stillgrund.cabinet.echo-ship": {
       "speaker": "ship",
       "text": {
-        "en": "The golden beetle. Two hundred years ago I was to sing at the ship’s party. I was so nervous that I started much too early, and much too loud. Every cup in the galley cracked. The next morning I renamed myself.",
-        "de": "Der Goldkäfer. Vor zweihundert Jahren sollte ich beim Bordfest singen. Vor lauter Aufregung habe ich viel zu früh angefangen, und viel zu laut. In der Kombüse sind alle Tassen gesprungen. Am nächsten Morgen habe ich mich umbenannt."
+        "en": "The golden beetle. Two hundred years ago I had a tour group on board. In the morning I wanted to wake them with my song. I was so nervous that I started much too early, and much too loud. They took it for the fire alarm. In the middle of the night they were all sitting in the escape pods in their pyjamas.",
+        "de": "Der Goldkäfer. Vor zweihundert Jahren hatte ich eine Reisegruppe zu Gast. Am Morgen wollte ich sie mit meinem Lied wecken. Vor lauter Aufregung habe ich viel zu früh angefangen, und viel zu laut. Sie hielten es für den Feueralarm. Mitten in der Nacht saßen alle im Schlafanzug in den Rettungskapseln."
       }
     },
     "stillgrund.cabinet.echo-pip": {
       "speaker": "pip",
       "text": {
-        "en": "Merely a small misunderstanding. Suddenly that makes a lot more sense.",
-        "de": "Eigentlich nur ein kleines Missverständnis. Jetzt ergibt das plötzlich viel mehr Sinn."
+        "en": "So it was merely a small misunderstanding.",
+        "de": "Also eigentlich nur ein kleines Missverständnis."
       }
     },
     "stillgrund.cabinet.echo-ship-end": {
       "speaker": "ship",
       "text": {
-        "en": "Since then the beetle ticks the beat for me. That calms me down. And when I am calm, I wait for my cue and do not sing so loud.",
-        "de": "Seitdem tickt mir der Käfer den Takt vor. Das beruhigt mich. Und wenn ich ruhig bin, warte ich auf meinen Einsatz und singe auch nicht so laut."
+        "en": "That is exactly what I told them. It has been my name ever since. And ever since, the beetle ticks the beat for me. That calms me down, and I wait for my cue.",
+        "de": "Genau das habe ich ihnen auch gesagt. Seitdem heiße ich so. Und seitdem tickt mir der Käfer den Takt vor. Das beruhigt mich, und ich warte auf meinen Einsatz."
       }
     },
     "stillgrund.cabinet.echo-register-beetle": {
