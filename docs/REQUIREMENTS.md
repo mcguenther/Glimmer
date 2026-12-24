@@ -25,7 +25,7 @@ Its requirements are gone from this list; Act I is the game.
 - Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
 - Adventure preview only: a search need not list everything at once, so its size does not limit the choice of
   objects. Six orders are open; each find brings the next one. A target which is not listed yet can be
-  found too. Each name sits in the middle of its slip, well clear of the edges (p1-orders.spec.js).
+  found too, and flies to the list as well. Each name sits in the middle of its slip, well clear of the edges (p1-orders.spec.js).
 - Adventure preview only: the neighbouring places load ahead, what they need when they open (such as the
   background and a figure). Only neighbours, and only once the current room is fully loaded
   (p1-preload.spec.js). This also holds for places and pictures added later
