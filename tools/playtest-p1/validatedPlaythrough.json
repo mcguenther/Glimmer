@@ -2496,7 +2496,7 @@
     {
       "type": "dialogue",
       "room": "observation-deck",
-      "lineId": "epilogue.pip-shutters",
+      "lineId": "stillgrund.deck.pip-staying",
       "speaker": "pip",
       "parameters": {
         "en": {},

@@ -729,9 +729,9 @@
       "speaker": "small-voice",
       "text": "Bleibt ihr da? Während wir es spielen?"
     },
-    "epilogue.pip-shutters": {
+    "stillgrund.deck.pip-staying": {
       "speaker": "pip",
-      "text": "Na klar. Mach die Blenden auf, Schiff. Lass sie dich hören. Mit Wackeln und allem."
+      "text": "Natürlich bleiben wir. Und mach die Blenden auf, Schiff. Sonst verpasst du noch die Antwort."
     },
     "stillgrund.act1.choice-off-key": {
       "speaker": "player",
@@ -1787,7 +1787,7 @@
           "trigger": "explicitly activate Send after the beetle has been wound up",
           "lines": [
             "epilogue.voice-stay",
-            "epilogue.pip-shutters"
+            "stillgrund.deck.pip-staying"
           ],
           "effect": "A last hesitation after the press, then the ending starts by itself. Send only once. Afterwards the reply can be heard again without sending or granting progress again.",
           "stageDirection": "The Send control sits in the big window. The rear shutters roll up at the press."

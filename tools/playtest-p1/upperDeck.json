@@ -483,6 +483,13 @@
         "de": "Die wird behaupten, sie hätte die Linse gefressen. Sie streitet immer das Falsche ab."
       }
     },
+    "stillgrund.deck.pip-staying": {
+      "speaker": "pip",
+      "text": {
+        "en": "Of course we are staying. And open the shutters, Ship. You wouldn’t want to miss the answer.",
+        "de": "Natürlich bleiben wir. Und mach die Blenden auf, Schiff. Sonst verpasst du noch die Antwort."
+      }
+    },
     "stillgrund.workshop.pip-sending": {
       "speaker": "pip",
       "text": {
@@ -866,7 +873,7 @@
       },
       "lines": [
         "epilogue.voice-stay",
-        "epilogue.pip-shutters"
+        "stillgrund.deck.pip-staying"
       ],
       "then": "act1.ending.reply"
     },

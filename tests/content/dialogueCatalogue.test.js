@@ -131,9 +131,9 @@ describe('P5.2 shared dialogue catalogue', () => {
       if (events[id]) expect([id, event.lines]).toEqual([id, events[id]]);
       else throw new Error(`${id} is not in the draft`);
     }
-    // The ending reuses four lines of the published mission, text and recordings unchanged.
+    // The ending reuses three lines of the published mission, text and recordings unchanged.
     const reused = Object.values(lines).filter(({ id }) => id.startsWith('epilogue.'));
-    expect(reused.map(({ id }) => id).sort()).toEqual([answer, 'epilogue.pip-true', 'epilogue.pip-shutters', 'epilogue.voice-stay'].sort());
+    expect(reused.map(({ id }) => id).sort()).toEqual([answer, 'epilogue.pip-true', 'epilogue.voice-stay'].sort());
     for (const line of reused) {
       expect(line.voice).toEqual(['en', 'de']);
       expect(line.text.de).toBe(draft.lines[line.id].text);
