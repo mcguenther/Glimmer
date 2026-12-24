@@ -37,6 +37,11 @@
       "toy-drum": [[296, 860], [335, 860], [335, 854], [440, 854], [440, 941], [296, 941]]
     }
   },
+  "figures": {
+    "inputSha256": "5cba4e60278cec9694dd8daac738b3035409b01673798f4d43fddbf0796775b3",
+    "order": [["change", "nesting-doll"], ["change", "tin-soldier"], ["change", "wooden-elephant"], ["change", "spinning-top"],
+              ["change", "hourglass"], ["change", "violin"], ["change", "toy-drum"], ["left", "quill"]]
+  },
   "names": {
     "spinning-top": {"en": "Spinning top", "de": "Kreisel"},
     "nesting-doll": {"en": "Nesting doll", "de": "Matroschka"},

@@ -192,6 +192,12 @@ background, *below* the patches, so a collected target still shows what was behi
 target that sits inside a repainted area (the Cabinet's quill) needs its own new patch: remove it in one more edit of
 the repainted crop and cut patch, mask and sprite from that pair.
 
+**Whole sprites for half-hidden targets.** A sprite cut from the room shows only the visible part, so a figure in a
+drawer flies to the list cut off. Send the cutouts in a grid of cells on green, ask for each object whole and alone,
+key out the green and fit each figure to the upper outline of its mask (what hides it is below). Fly from the fitted
+box, not the mask's. Eight objects in one picture worked at the first try
+([cabinet-resonance.md](../../assets-src/stillgrund/cabinet-resonance.md)).
+
 **New targets inside a change layer.** A target painted into the layer lies under nothing that is collected later, but
 its removal patch must be drawn with the layer and fade with it, not with the patches below it. `Room.vue` draws the
 patches of items marked `sign` inside the sign's own element. Patch, mask and sprite come from a removal edit of the

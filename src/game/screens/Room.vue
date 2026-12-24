@@ -605,7 +605,8 @@ export default {
         ? this.$refs.tools?.listSlot(item.id)
         : this.$refs.list?.slotRect(item.id);
       const k = rect.width / this.size.w;
-      const [x0, y0, x1, y1] = item.bbox;
+      // A find whose picture shows more than the room does (a figure half hidden in a drawer) starts from its own box.
+      const [x0, y0, x1, y1] = item.flight ?? item.bbox;
       const img = document.createElement('img');
       img.src = this.itemAsset(item.id, 'sprite.webp');
       img.alt = '';

@@ -313,11 +313,131 @@ if os.path.exists(os.path.join(HERE, 'changed.png')):
         for item_id in change['targets']:
             write_media(item_id, changed_room)
 
+# 2b. Whole figures. In the room a drawer front hides half of the doll and the soldier, and the picture's edge the drum.
+#     The picture that flies into the list and stands in it shows the whole object: Codex painted each one alone and
+#     complete on flat green (figures.png), from the sheet made below. It is keyed out, fitted onto the object as it
+#     stands in the room, and its box is where the flight starts (`flight`). The patch and the hit mask stay as they are.
+def key_out(picture):
+    """The green key of tools/images/codex_cutout.py: alpha from the green surplus, the green spill removed."""
+    a = np.asarray(picture.convert('RGB'), float)
+    spill = np.clip(a[..., 1] - np.maximum(a[..., 0], a[..., 2]), 0, 255)
+    full = np.percentile(spill, 99)
+    alpha = np.clip(1 - (spill - 18) / (full * .82 - 18), 0, 1)
+    rgb = np.clip((a - (1 - alpha[..., None]) * np.array([0, 255, 0], float)) / np.maximum(alpha, .05)[..., None], 0, 255)
+    rgb[..., 1] = np.minimum(rgb[..., 1], np.maximum(rgb[..., 0], rgb[..., 2]) + 6)
+    soft = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.7))
+    alpha = np.minimum(alpha * 255, np.asarray(soft, float))
+    return Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8))
+
+
+def main_part(figure):
+    """Only the object itself: the run of filled columns and rows around its heaviest one. Specks the key left
+    beside it in its cell (a thin stroke next to the hourglass) would otherwise widen its box."""
+    a = np.asarray(figure.split()[3]).copy()
+    for axis in (0, 1):
+        filled = (a > 24).sum(axis) > 0
+        centre = int(np.argmax((a > 24).sum(axis)))
+        start, end = centre, centre
+        while start > 0 and filled[start - 1:start].any():
+            start -= 1
+        while end < filled.size - 1 and filled[end + 1:end + 2].any():
+            end += 1
+        keep = np.zeros(filled.size, bool)
+        keep[start:end + 1] = True
+        if axis == 0:
+            a[:, ~keep] = 0
+        else:
+            a[~keep, :] = 0
+    out = figure.copy()
+    out.putalpha(Image.fromarray(a))
+    return out
+
+
+def fit_figure(figure, shown, mask):
+    """Scale and place the whole figure on the object as it stands in the room. Drawers and the picture's edge hide
+    objects from below only, so the outline of the upper part decides: row by row, the left and right edges of the
+    figure against those of the hit mask, shrunk back by the 4 px it was grown."""
+    m = np.asarray(mask.filter(ImageFilter.MinFilter(9))) > 127
+    ys, xs = np.nonzero(m)
+    y0, y1 = ys.min(), ys.max() + 1
+    count = max(8, int(.6 * (y1 - y0)))
+
+    def outline(a, n):
+        left, right = np.full(n, np.nan), np.full(n, np.nan)
+        for r in range(min(n, a.shape[0])):
+            hit = np.nonzero(a[r])[0]
+            if hit.size:
+                left[r], right[r] = hit[0], hit[-1]
+        return left, right
+
+    mask_left, mask_right = outline(m[y0:y0 + count], count)
+    width = xs.max() + 1 - xs.min()
+    lefts = np.arange(xs.min() - width, xs.max() + 1)
+    best = None
+    for w in range(max(4, int(width * .6)), int(width * 1.6) + 1):
+        h = max(1, round(figure.height * w / figure.width))
+        a = np.asarray(figure.resize((w, h), Image.LANCZOS).split()[3]) > 127
+        for shift in range(-3, 4):
+            own_left, own_right = np.full(count, np.nan), np.full(count, np.nan)
+            l, r = outline(a, count + 3)
+            for row in range(count):
+                if 0 <= row - shift < count + 3:
+                    own_left[row], own_right[row] = l[row - shift], r[row - shift]
+            both = ~np.isnan(mask_left) & ~np.isnan(own_left)
+            one = np.isnan(mask_left) ^ np.isnan(own_left)
+            if both.sum() < count // 2:
+                continue
+            d = (np.abs(mask_left[both][:, None] - own_left[both][:, None] - lefts[None])
+                 + np.abs(mask_right[both][:, None] - own_right[both][:, None] - lefts[None])).sum(0)
+            cost = (d + 40 * one.sum()) / (both.sum() + one.sum())
+            k = int(np.argmin(cost))
+            if best is None or cost[k] < best[0]:
+                best = (float(cost[k]), int(lefts[k]), int(y0 + shift), w, h)
+    return best
+
+if os.path.exists(os.path.join(HERE, 'figures.png')):
+    figures = spec['figures']
+    cell = (SIZE[0] // 4, SIZE[1] // 2)
+    sources = {'change': source('changed.png').resize(SIZE, Image.LANCZOS), 'left': source('decor-left.png').resize(SIZE, Image.LANCZOS)}
+    outlines = dict(change['targets'])
+    outlines.update(spec['decor']['left']['targets'])
+    sheet = Image.new('RGB', SIZE, (0, 255, 0))
+    for index, (picture, item_id) in enumerate(figures['order']):
+        xs, ys = [p[0] for p in outlines[item_id]], [p[1] for p in outlines[item_id]]
+        box = (max(min(xs) - 18, 0), max(min(ys) - 18, 0), min(max(xs) + 18, SIZE[0]), min(max(ys) + 18, SIZE[1]))
+        piece = sources[picture].crop(box)
+        scale = min((cell[0] - 90) / piece.width, (cell[1] - 90) / piece.height, 2.6)
+        piece = piece.resize((round(piece.width * scale), round(piece.height * scale)), Image.LANCZOS)
+        sheet.paste(piece, ((index % 4) * cell[0] + (cell[0] - piece.width) // 2, (index // 4) * cell[1] + (cell[1] - piece.height) // 2))
+    sent = checksum(save(sheet, 'input-figures.png'))
+    print('input-figures.png:', 'matches the one sent to Codex' if sent == figures['inputSha256'] else f'DIFFERS ({sent})')
+    whole = key_out(source('figures.png').resize(SIZE, Image.LANCZOS))
+    shown_in = {'change': changed_room, 'left': base}
+    print('whole figures (scene pixels):')
+    for index, (picture, item_id) in enumerate(figures['order']):
+        x, y = (index % 4) * cell[0], (index // 4) * cell[1]
+        figure = whole.crop((x, y, x + cell[0], y + cell[1]))
+        figure = main_part(figure)
+        figure = figure.crop(figure.split()[3].point(lambda v: 255 if v > 24 else 0).getbbox())
+        cost, left, top, w, h = fit_figure(figure, shown_in[picture], painted[item_id]['mask'])
+        painted[item_id]['flight'] = [left, top, left + w - 1, top + h - 1]
+        folder = os.path.join(OUT, 'items', item_id)
+        width = min(2 * w, figure.width)
+        figure.resize((width, round(width * figure.height / figure.width)), Image.LANCZOS).save(
+            os.path.join(folder, 'sprite.webp'), 'WEBP', quality=90, method=6)
+        icon = figure.copy()
+        icon.thumbnail((128, 128), Image.LANCZOS)
+        icon.save(os.path.join(folder, 'icon.webp'), 'WEBP', quality=90, method=6)
+        print(f'  {item_id}: whole {w}x{h} at {left},{top} (visible box {painted[item_id]["bbox"]}), fit {cost:.1f}')
+
+
 # 3. The preview's item data, from the outlines and the cut targets.
 names = spec['names']
 items = []
 for item_id, entry in painted.items():
     data = {'id': item_id, 'bbox': entry['bbox'], 'patch': entry['patch']}
+    if 'flight' in entry:
+        data['flight'] = entry['flight']
     if item_id not in room:
         data.update({'name': names[item_id], 'sign': True})
     items.append(data)

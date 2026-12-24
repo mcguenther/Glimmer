@@ -41,6 +41,12 @@ the two pictures of the first version (`call-1-changed.png`, `call-2-removed.png
 | [changed.png](cabinet-resonance/changed.png) | Crop 580,748 – 1980,1536 of the returning room (decor, first finds patched out, story targets painted) | The changed state with the seven toys. Slip 0, ±1 px in two tiles |
 | [changed-without-targets.png](cabinet-resonance/changed-without-targets.png) | changed.png | The same without the seven toys. Seven regions, 307 px clearly changed elsewhere |
 
+After the owner's blind search (2026-12-24) the owner approved up to twelve more pictures for round two.
+
+| File | Input | Result |
+| --- | --- | --- |
+| [figures.png](cabinet-resonance/figures.png) | `input-figures.png`: the seven toys and the quill cut from the room, each in a 418×470 cell on green | The eight objects whole and alone on flat green, at the first try |
+
 Prompts: [cabinet-resonance/prompts/](cabinet-resonance/prompts/). Crops, outlines and the checksums of the inputs:
 [outlines.json](cabinet-resonance/outlines.json). The first visit sent to Codex already had the five story targets
 patched out, because they appear only with the change.
@@ -60,6 +66,31 @@ and review pictures in `<work>/review/`. A second run reproduces the shipped fil
 | [resonance.webp](../../tools/playtest-p1/cabinet/resonance.webp) | The change, 2752×1536, transparent elsewhere (130 kB) |
 | [items.json](../../tools/playtest-p1/cabinet/items.json) | The targets with pictures of the preview's own: the quill again, and the seven toys |
 | `items/<id>/` | `mask.png` (half size), `patch.webp`, `sprite.webp`, `icon.webp` per target |
+
+### Whole figures
+
+A sprite cut from the room under the mask showed only what the room shows: the tin soldier ended at the drawer's edge,
+the drum at the picture's edge, and every cutout carried bits of drawer and floor. So the flying picture and the list
+icon looked cut off. Codex painted the eight objects whole on green ([figures.png](cabinet-resonance/figures.png)). The
+build keys out the green, keeps only the object's own run of rows and columns (a stray stroke stood beside the
+hourglass), and fits each figure onto the object in the room: scale and position come from the left and right edges of
+the upper part of the hit mask, because drawers and the picture's edge hide objects only from below. Mean edge error
+3–7 px; elephant 20 and violin 23 (both partly behind other things). The fitted box is the item's `flight`; the find
+flight starts from it (`Room.vue`, `item.flight ?? item.bbox`), so the whole figure rises out of the drawer. Mask and
+patch are unchanged: what can be clicked and what the room shows after a find stay as they were.
+
+| Target | Whole figure (scene px) | Shown in the room |
+| --- | --- | --- |
+| nesting-doll | 70×121 | upper 92 px |
+| tin-soldier | 44×153 with its stand | upper 97 px |
+| wooden-elephant | 126×118 | almost all |
+| spinning-top | 49×73 | all |
+| hourglass | 52×106 | all |
+| violin | 215×152 | upper 135 px |
+| toy-drum | 96×94 | upper 72 px |
+| quill | 116×154 with its nib | the feather |
+
+The five story items keep their released sprites; nothing hides them.
 
 ### Decor layer
 
@@ -115,7 +146,7 @@ judge whether they can be found.
 - The lower niche compartment (a grey vase, a figure, rolls) and some objects behind the lower glass of the glass cabinet
   stay pale in the first visit; there was no budget left for a third decor picture that was worth it.
 - The old jar lid is tucked under the original desk drawer, which the change keeps.
-- The toy drum is cut by the picture's bottom edge.
+- The toy drum is cut by the picture's bottom edge in the room; its sprite is whole.
 - **Before a release:** a save of the published game (`main`) that has finished the old five-target search is
   rejected as `inconsistent save` by this version, because its finds no longer complete the search (checked with
   `restore()` on a `memory` checkpoint without the seven new finds). The save revision (`act-1`) was not changed. A
