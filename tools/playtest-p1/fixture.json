@@ -68,6 +68,9 @@
         "painted-snail",
         "dragonfly"
       ],
+      "hidden": [
+        "seed-crystal"
+      ],
       "searchFirst": true,
       "interactions": [],
       "keep": [
