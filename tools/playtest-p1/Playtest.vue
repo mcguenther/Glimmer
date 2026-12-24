@@ -2,7 +2,7 @@
   <SaveShelf v-if="shelf" :lang="lang" :run="run" :storage-key="slotsKey" :code="arrivingCode"
     @play="resume" @load="loadRun" @adopt="adopt" @received="forgetArrival" @back="closeShelf" />
   <TitleScreen v-else-if="!playing && released" :lang="lang" :mission-title="missionTitle" :goal="ui.goal" :resumable="Boolean(saved)" :retold="retold"
-    :problem="storageFailed ? ui.storage : invalid ? ui.invalid : ''" @resume="resume" @start="saved || invalid ? confirmStart() : start()" @saves="openShelf" />
+    :problem="storageFailed ? ui.storage : invalid ? ui.invalid : ''" @resume="resume" @start="saved || invalid ? confirmStart() : start()" @saves="openShelf" @ready="preloadStart" />
   <main v-else-if="!playing" class="launch grid min-h-dvh place-items-center px-6 py-10">
     <div class="grid w-full max-w-xl gap-6 rounded-theme border border-line bg-surface p-8 shadow-xl">
       <header class="grid gap-2">
@@ -264,6 +264,9 @@ function savedConversations(value) {
     && typeof entry?.node === 'string' && Array.isArray(entry.used)));
 }
 
+/** Where a run stands. The close-up of the lift belongs to its corridor. */
+const placeOf = ({ location, arrival }, upper) => location ?? (arrival?.inside ? vestibule : upper ? upperHall : corridor);
+
 export default {
   name: 'Playtest',
   props: {
@@ -350,7 +353,7 @@ export default {
     storyRoom() { return this.location ?? (this.story && !this.upper ? (this.inVestibule ? vestibule : corridor) : null); },
     /** Where the player is, with a name for each of the two corridors. */
     place() {
-      return this.location ?? (this.inVestibule ? vestibule : this.upper ? upperHall : this.liftClose ? liftCloseup : corridor);
+      return this.liftClose ? liftCloseup : placeOf(this.save, this.upper);
     },
     /** Changes when there is something new to load ahead; null while a room is still opening. */
     preloadKey() {
@@ -534,6 +537,19 @@ export default {
       };
       const next = neighbours(this.place, { ...ship, story: this.story, liftReady: this.liftReady });
       this.preloader.start([this.place, ...next].map(place => placePictures(place, view)));
+    },
+    /** Behind the title screen: the place where the player goes on, or where a new game begins. */
+    preloadStart() {
+      if (this.playing) return;
+      const { store } = this.saved ?? this.session;
+      const { save, upper } = store.state;
+      const place = this.saved ? placeOf(save, upper) : vestibule;
+      this.preloader.start([placePictures(place, {
+        asset: this.asset, rooms: store.rooms, signs: this.session.signs, save,
+        liftReady: factsOf(fixture, store.state).liftReady, doorExample: false,
+        // The game has not measured its window yet: the picture fills it up to its own shape.
+        sizes: 'min(100vw, 178vh)',
+      })]);
     },
     recordCue(cue) {
       if (recording) emit({ type: 'cue', ...cue });
