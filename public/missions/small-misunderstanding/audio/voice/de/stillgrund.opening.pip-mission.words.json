@@ -1,147 +1,147 @@
 [
  {
   "w": "Unser",
-  "start": 0.1,
-  "end": 0.38
+  "start": 0.0,
+  "end": 0.24
  },
  {
   "w": "Schiff",
-  "start": 0.398,
-  "end": 0.721
+  "start": 0.286,
+  "end": 0.56
  },
  {
   "w": "hat",
-  "start": 0.741,
-  "end": 0.935
+  "start": 0.6,
+  "end": 0.72
  },
  {
   "w": "ein",
-  "start": 0.947,
-  "end": 1.141
+  "start": 0.74,
+  "end": 0.8
  },
  {
   "w": "Signal",
-  "start": 1.153,
-  "end": 1.476
+  "start": 0.857,
+  "end": 1.2
  },
  {
   "w": "von",
-  "start": 1.497,
-  "end": 1.691
+  "start": 1.24,
+  "end": 1.36
  },
  {
   "w": "einem",
-  "start": 1.703,
-  "end": 1.983
+  "start": 1.4,
+  "end": 1.6
  },
  {
   "w": "fernen",
-  "start": 2.001,
-  "end": 2.323
+  "start": 1.68,
+  "end": 2.0
  },
  {
   "w": "Planeten",
-  "start": 2.344,
-  "end": 2.753
+  "start": 2.057,
+  "end": 2.48
  },
  {
   "w": "empfangen.",
-  "start": 2.779,
-  "end": 3.231
+  "start": 2.54,
+  "end": 3.2
  },
  {
   "w": "Wenn",
-  "start": 3.5,
-  "end": 3.735
+  "start": 3.232,
+  "end": 3.36
  },
  {
   "w": "das",
-  "start": 3.75,
-  "end": 3.943
+  "start": 3.42,
+  "end": 3.6
  },
  {
   "w": "ein",
-  "start": 3.955,
-  "end": 4.148
+  "start": 3.66,
+  "end": 3.84
  },
  {
   "w": "Erstkontakt",
-  "start": 4.16,
-  "end": 4.695
+  "start": 3.893,
+  "end": 4.56
  },
  {
   "w": "ist,",
-  "start": 4.729,
-  "end": 4.922
+  "start": 4.6,
+  "end": 4.8
  },
  {
   "w": "sollten",
-  "start": 4.934,
-  "end": 5.297
+  "start": 4.84,
+  "end": 5.12
  },
  {
   "w": "wir",
-  "start": 5.321,
-  "end": 5.513
+  "start": 5.16,
+  "end": 5.28
  },
  {
   "w": "zurückgrüßen.",
-  "start": 5.526,
-  "end": 6.103
+  "start": 5.337,
+  "end": 6.36
  },
  {
   "w": "Es",
-  "start": 6.42,
-  "end": 6.547
+  "start": 6.453,
+  "end": 6.64
  },
  {
   "w": "gibt",
-  "start": 6.555,
-  "end": 6.754
+  "start": 6.704,
+  "end": 6.96
  },
  {
   "w": "da",
-  "start": 6.767,
-  "end": 6.894
+  "start": 7.013,
+  "end": 7.12
  },
  {
   "w": "nur",
-  "start": 6.902,
-  "end": 7.065
+  "start": 7.16,
+  "end": 7.28
  },
  {
   "w": "ein",
-  "start": 7.075,
-  "end": 7.238
+  "start": 7.32,
+  "end": 7.44
  },
  {
   "w": "paar",
-  "start": 7.249,
-  "end": 7.448
+  "start": 7.504,
+  "end": 7.76
  },
  {
   "w": "technische",
-  "start": 7.461,
-  "end": 7.877
+  "start": 7.84,
+  "end": 8.48
  },
  {
   "w": "Schwierigkeiten.",
-  "start": 7.904,
-  "end": 8.502
+  "start": 8.512,
+  "end": 9.44
  },
  {
   "w": "Genau",
-  "start": 8.76,
-  "end": 9.078
+  "start": 9.54,
+  "end": 10.0
  },
  {
   "w": "mein",
-  "start": 9.098,
-  "end": 9.368
+  "start": 10.048,
+  "end": 10.24
  },
  {
   "w": "Spezialgebiet!",
-  "start": 9.385,
-  "end": 10.095
+  "start": 10.28,
+  "end": 11.36
  }
 ]

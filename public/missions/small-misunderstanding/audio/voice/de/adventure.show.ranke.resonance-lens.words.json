@@ -1,0 +1,62 @@
+[
+ {
+  "w": "Hübsch.",
+  "start": 0.0,
+  "end": 0.8
+ },
+ {
+  "w": "Und",
+  "start": 0.9,
+  "end": 1.2
+ },
+ {
+  "w": "die",
+  "start": 1.24,
+  "end": 1.36
+ },
+ {
+  "w": "wächst",
+  "start": 1.4,
+  "end": 1.68
+ },
+ {
+  "w": "nicht",
+  "start": 1.72,
+  "end": 1.92
+ },
+ {
+  "w": "mehr?",
+  "start": 1.984,
+  "end": 2.24
+ },
+ {
+  "w": "Dann",
+  "start": 2.368,
+  "end": 2.88
+ },
+ {
+  "w": "ist",
+  "start": 2.92,
+  "end": 3.04
+ },
+ {
+  "w": "sie",
+  "start": 3.06,
+  "end": 3.12
+ },
+ {
+  "w": "wohl",
+  "start": 3.152,
+  "end": 3.28
+ },
+ {
+  "w": "schon",
+  "start": 3.307,
+  "end": 3.44
+ },
+ {
+  "w": "ausgewachsen.",
+  "start": 3.5,
+  "end": 4.32
+ }
+]

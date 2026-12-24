@@ -1,0 +1,72 @@
+[
+ {
+  "w": "Ein",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "schönes",
+  "start": 0.208,
+  "end": 0.56
+ },
+ {
+  "w": "Stück.",
+  "start": 0.613,
+  "end": 0.96
+ },
+ {
+  "w": "Ich",
+  "start": 1.16,
+  "end": 1.76
+ },
+ {
+  "w": "würde",
+  "start": 1.8,
+  "end": 2.0
+ },
+ {
+  "w": "ja",
+  "start": 2.027,
+  "end": 2.08
+ },
+ {
+  "w": "danach",
+  "start": 2.14,
+  "end": 2.4
+ },
+ {
+  "w": "greifen,",
+  "start": 2.46,
+  "end": 3.16
+ },
+ {
+  "w": "aber",
+  "start": 3.216,
+  "end": 3.44
+ },
+ {
+  "w": "wir",
+  "start": 3.48,
+  "end": 3.6
+ },
+ {
+  "w": "kennen",
+  "start": 3.646,
+  "end": 3.92
+ },
+ {
+  "w": "beide",
+  "start": 3.96,
+  "end": 4.16
+ },
+ {
+  "w": "das",
+  "start": 4.22,
+  "end": 4.4
+ },
+ {
+  "w": "Problem.",
+  "start": 4.46,
+  "end": 4.96
+ }
+]

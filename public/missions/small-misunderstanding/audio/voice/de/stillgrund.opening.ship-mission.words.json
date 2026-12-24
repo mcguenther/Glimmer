@@ -1,0 +1,197 @@
+[
+ {
+  "w": "Die",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "Nachricht",
+  "start": 0.128,
+  "end": 0.56
+ },
+ {
+  "w": "stammt",
+  "start": 0.613,
+  "end": 0.8
+ },
+ {
+  "w": "von",
+  "start": 0.84,
+  "end": 0.96
+ },
+ {
+  "w": "einem",
+  "start": 1.0,
+  "end": 1.2
+ },
+ {
+  "w": "Planeten",
+  "start": 1.257,
+  "end": 1.68
+ },
+ {
+  "w": "namens",
+  "start": 1.72,
+  "end": 1.92
+ },
+ {
+  "w": "Stillgrund.",
+  "start": 1.987,
+  "end": 3.0
+ },
+ {
+  "w": "Sie",
+  "start": 3.09,
+  "end": 3.36
+ },
+ {
+  "w": "haben",
+  "start": 3.4,
+  "end": 3.6
+ },
+ {
+  "w": "uns",
+  "start": 3.64,
+  "end": 3.76
+ },
+ {
+  "w": "eine",
+  "start": 3.792,
+  "end": 3.92
+ },
+ {
+  "w": "Art",
+  "start": 3.98,
+  "end": 4.16
+ },
+ {
+  "w": "musikalischen",
+  "start": 4.2,
+  "end": 4.8
+ },
+ {
+  "w": "Gruß",
+  "start": 4.84,
+  "end": 5.12
+ },
+ {
+  "w": "geschickt.",
+  "start": 5.16,
+  "end": 6.04
+ },
+ {
+  "w": "Ich",
+  "start": 6.15,
+  "end": 6.48
+ },
+ {
+  "w": "würde",
+  "start": 6.52,
+  "end": 6.72
+ },
+ {
+  "w": "ihnen",
+  "start": 6.76,
+  "end": 6.96
+ },
+ {
+  "w": "gerne",
+  "start": 7.0,
+  "end": 7.2
+ },
+ {
+  "w": "antworten,",
+  "start": 7.26,
+  "end": 7.761
+ },
+ {
+  "w": "aber",
+  "start": 7.824,
+  "end": 8.08
+ },
+ {
+  "w": "mein",
+  "start": 8.112,
+  "end": 8.24
+ },
+ {
+  "w": "Sender",
+  "start": 8.297,
+  "end": 8.64
+ },
+ {
+  "w": "funktioniert",
+  "start": 8.684,
+  "end": 9.12
+ },
+ {
+  "w": "im",
+  "start": 9.147,
+  "end": 9.2
+ },
+ {
+  "w": "Moment",
+  "start": 9.246,
+  "end": 9.52
+ },
+ {
+  "w": "nicht",
+  "start": 9.547,
+  "end": 9.68
+ },
+ {
+  "w": "richtig.",
+  "start": 9.74,
+  "end": 10.64
+ },
+ {
+  "w": "Und",
+  "start": 10.76,
+  "end": 11.12
+ },
+ {
+  "w": "mit",
+  "start": 11.14,
+  "end": 11.2
+ },
+ {
+  "w": "dem",
+  "start": 11.26,
+  "end": 11.44
+ },
+ {
+  "w": "Klang",
+  "start": 11.48,
+  "end": 11.76
+ },
+ {
+  "w": "bin",
+  "start": 11.8,
+  "end": 11.92
+ },
+ {
+  "w": "ich",
+  "start": 11.94,
+  "end": 12.0
+ },
+ {
+  "w": "auch",
+  "start": 12.048,
+  "end": 12.24
+ },
+ {
+  "w": "noch",
+  "start": 12.256,
+  "end": 12.32
+ },
+ {
+  "w": "nicht",
+  "start": 12.347,
+  "end": 12.48
+ },
+ {
+  "w": "zufrieden.",
+  "start": 12.56,
+  "end": 13.12
+ }
+]

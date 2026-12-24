@@ -1,0 +1,52 @@
+[
+ {
+  "w": "Tonhöhe,",
+  "start": 0.0,
+  "end": 0.72
+ },
+ {
+  "w": "Klangwärme,",
+  "start": 0.76,
+  "end": 1.52
+ },
+ {
+  "w": "Lautstärke.",
+  "start": 1.58,
+  "end": 2.24
+ },
+ {
+  "w": "Drei",
+  "start": 2.4,
+  "end": 2.8
+ },
+ {
+  "w": "Regler,",
+  "start": 2.88,
+  "end": 3.36
+ },
+ {
+  "w": "das",
+  "start": 3.4,
+  "end": 3.52
+ },
+ {
+  "w": "sollte",
+  "start": 3.566,
+  "end": 3.84
+ },
+ {
+  "w": "doch",
+  "start": 3.872,
+  "end": 4.0
+ },
+ {
+  "w": "machbar",
+  "start": 4.032,
+  "end": 4.32
+ },
+ {
+  "w": "sein.",
+  "start": 4.384,
+  "end": 5.04
+ }
+]

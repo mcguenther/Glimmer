@@ -1,0 +1,87 @@
+[
+ {
+  "w": "Der",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "Ring",
+  "start": 0.128,
+  "end": 0.32
+ },
+ {
+  "w": "lässt",
+  "start": 0.36,
+  "end": 0.56
+ },
+ {
+  "w": "sich",
+  "start": 0.592,
+  "end": 0.72
+ },
+ {
+  "w": "abnehmen.",
+  "start": 0.8,
+  "end": 1.36
+ },
+ {
+  "w": "Falls",
+  "start": 1.453,
+  "end": 1.92
+ },
+ {
+  "w": "Pip",
+  "start": 1.98,
+  "end": 2.16
+ },
+ {
+  "w": "einverstanden",
+  "start": 2.2,
+  "end": 2.8
+ },
+ {
+  "w": "ist,",
+  "start": 2.86,
+  "end": 3.2
+ },
+ {
+  "w": "kannst",
+  "start": 3.223,
+  "end": 3.36
+ },
+ {
+  "w": "du",
+  "start": 3.387,
+  "end": 3.44
+ },
+ {
+  "w": "ihn",
+  "start": 3.46,
+  "end": 3.52
+ },
+ {
+  "w": "bestimmt",
+  "start": 3.568,
+  "end": 3.92
+ },
+ {
+  "w": "für",
+  "start": 3.94,
+  "end": 4.0
+ },
+ {
+  "w": "etwas",
+  "start": 4.053,
+  "end": 4.32
+ },
+ {
+  "w": "anderes",
+  "start": 4.36,
+  "end": 4.72
+ },
+ {
+  "w": "verwenden.",
+  "start": 4.776,
+  "end": 5.28
+ }
+]

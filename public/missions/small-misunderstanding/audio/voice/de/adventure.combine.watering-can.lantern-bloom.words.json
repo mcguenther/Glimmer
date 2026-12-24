@@ -1,0 +1,92 @@
+[
+ {
+  "w": "Die",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "hat",
+  "start": 0.24,
+  "end": 0.48
+ },
+ {
+  "w": "heute",
+  "start": 0.533,
+  "end": 0.8
+ },
+ {
+  "w": "schon",
+  "start": 0.84,
+  "end": 1.04
+ },
+ {
+  "w": "getrunken.",
+  "start": 1.08,
+  "end": 1.84
+ },
+ {
+  "w": "Wenn",
+  "start": 1.872,
+  "end": 2.0
+ },
+ {
+  "w": "sie",
+  "start": 2.04,
+  "end": 2.16
+ },
+ {
+  "w": "noch",
+  "start": 2.224,
+  "end": 2.48
+ },
+ {
+  "w": "heller",
+  "start": 2.54,
+  "end": 2.72
+ },
+ {
+  "w": "wird,",
+  "start": 2.768,
+  "end": 3.04
+ },
+ {
+  "w": "brauche",
+  "start": 3.08,
+  "end": 3.36
+ },
+ {
+  "w": "ich",
+  "start": 3.38,
+  "end": 3.44
+ },
+ {
+  "w": "eine",
+  "start": 3.488,
+  "end": 3.68
+ },
+ {
+  "w": "Sonnenbrille.",
+  "start": 3.74,
+  "end": 4.4
+ },
+ {
+  "w": "Mit",
+  "start": 4.5,
+  "end": 4.8
+ },
+ {
+  "w": "nur",
+  "start": 4.86,
+  "end": 5.04
+ },
+ {
+  "w": "einem",
+  "start": 5.107,
+  "end": 5.44
+ },
+ {
+  "w": "Glas.",
+  "start": 5.568,
+  "end": 6.32
+ }
+]

@@ -2,36 +2,36 @@
  {
   "w": "Guter",
   "start": 0.0,
-  "end": 0.336
+  "end": 0.32
  },
  {
   "w": "Fund.",
-  "start": 0.358,
-  "end": 0.642
+  "start": 0.4,
+  "end": 0.8
  },
  {
   "w": "Heb",
-  "start": 1.06,
-  "end": 1.25
+  "start": 0.9,
+  "end": 1.2
  },
  {
   "w": "ihn",
-  "start": 1.262,
-  "end": 1.452
+  "start": 1.24,
+  "end": 1.36
  },
  {
   "w": "im",
-  "start": 1.464,
-  "end": 1.612
+  "start": 1.387,
+  "end": 1.44
  },
  {
   "w": "Koffer",
-  "start": 1.621,
-  "end": 1.938
+  "start": 1.48,
+  "end": 1.76
  },
  {
   "w": "auf.",
-  "start": 1.958,
-  "end": 2.148
+  "start": 1.86,
+  "end": 2.4
  }
 ]

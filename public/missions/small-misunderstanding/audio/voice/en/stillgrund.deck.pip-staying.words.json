@@ -1,0 +1,87 @@
+[
+ {
+  "w": "Of",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "course",
+  "start": 0.286,
+  "end": 0.56
+ },
+ {
+  "w": "we",
+  "start": 0.613,
+  "end": 0.72
+ },
+ {
+  "w": "are",
+  "start": 0.74,
+  "end": 0.8
+ },
+ {
+  "w": "staying.",
+  "start": 0.86,
+  "end": 1.36
+ },
+ {
+  "w": "And",
+  "start": 1.48,
+  "end": 1.84
+ },
+ {
+  "w": "open",
+  "start": 1.888,
+  "end": 2.08
+ },
+ {
+  "w": "the",
+  "start": 2.12,
+  "end": 2.24
+ },
+ {
+  "w": "shutters,",
+  "start": 2.288,
+  "end": 2.8
+ },
+ {
+  "w": "Ship.",
+  "start": 2.832,
+  "end": 3.16
+ },
+ {
+  "w": "You",
+  "start": 3.21,
+  "end": 3.36
+ },
+ {
+  "w": "wouldn’t",
+  "start": 3.394,
+  "end": 3.68
+ },
+ {
+  "w": "want",
+  "start": 3.712,
+  "end": 3.84
+ },
+ {
+  "w": "to",
+  "start": 3.893,
+  "end": 4.0
+ },
+ {
+  "w": "miss",
+  "start": 4.048,
+  "end": 4.24
+ },
+ {
+  "w": "the",
+  "start": 4.28,
+  "end": 4.4
+ },
+ {
+  "w": "answer.",
+  "start": 4.457,
+  "end": 5.12
+ }
+]

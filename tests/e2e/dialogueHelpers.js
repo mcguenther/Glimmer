@@ -98,7 +98,8 @@ export async function checkLayout(page) {
   expect(top.y + top.height).toBeGreaterThan(panel.y - 24);
   expect(top.y).toBeGreaterThanOrEqual(scene.y);
   expect(await bubble(page).evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
-  expect(panel.y + panel.height).toBeLessThanOrEqual(bar.y - 8);
+  if (bar.height > bar.width) expect(bar.x + bar.width).toBeLessThanOrEqual(scene.x + 1);
+  expect(panel.y + panel.height).toBeLessThanOrEqual((bar.height > bar.width ? scene.y + scene.height : bar.y) - 8);
   expect(panel.y + panel.height).toBeGreaterThan(scene.y + scene.height * .85);
   expect(Math.abs(panel.x + panel.width / 2 - (scene.x + scene.width / 2))).toBeLessThan(2);
   await checkFigure(page, scene, top);

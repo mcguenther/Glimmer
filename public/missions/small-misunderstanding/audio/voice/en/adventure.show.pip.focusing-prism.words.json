@@ -1,0 +1,87 @@
+[
+ {
+  "w": "I",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "counted",
+  "start": 0.14,
+  "end": 0.56
+ },
+ {
+  "w": "myself",
+  "start": 0.617,
+  "end": 0.96
+ },
+ {
+  "w": "in",
+  "start": 0.987,
+  "end": 1.04
+ },
+ {
+  "w": "there.",
+  "start": 1.08,
+  "end": 1.36
+ },
+ {
+  "w": "There",
+  "start": 1.427,
+  "end": 1.76
+ },
+ {
+  "w": "are",
+  "start": 1.82,
+  "end": 2.0
+ },
+ {
+  "w": "seven",
+  "start": 2.067,
+  "end": 2.4
+ },
+ {
+  "w": "of",
+  "start": 2.453,
+  "end": 2.56
+ },
+ {
+  "w": "us.",
+  "start": 2.64,
+  "end": 2.88
+ },
+ {
+  "w": "Finally",
+  "start": 2.98,
+  "end": 3.68
+ },
+ {
+  "w": "enough",
+  "start": 3.714,
+  "end": 3.92
+ },
+ {
+  "w": "people",
+  "start": 3.977,
+  "end": 4.32
+ },
+ {
+  "w": "for",
+  "start": 4.4,
+  "end": 4.64
+ },
+ {
+  "w": "a",
+  "start": 4.72,
+  "end": 4.8
+ },
+ {
+  "w": "proper",
+  "start": 4.869,
+  "end": 5.28
+ },
+ {
+  "w": "investigation.",
+  "start": 5.349,
+  "end": 6.48
+ }
+]

@@ -1,0 +1,97 @@
+[
+ {
+  "w": "Klack.",
+  "start": 0.0,
+  "end": 0.4
+ },
+ {
+  "w": "Die",
+  "start": 0.5,
+  "end": 0.8
+ },
+ {
+  "w": "zwei",
+  "start": 0.848,
+  "end": 1.04
+ },
+ {
+  "w": "mögen",
+  "start": 1.12,
+  "end": 1.36
+ },
+ {
+  "w": "sich.",
+  "start": 1.424,
+  "end": 1.76
+ },
+ {
+  "w": "Den",
+  "start": 1.82,
+  "end": 2.0
+ },
+ {
+  "w": "Schlüssel",
+  "start": 2.048,
+  "end": 2.48
+ },
+ {
+  "w": "brauchen",
+  "start": 2.52,
+  "end": 2.8
+ },
+ {
+  "w": "wir",
+  "start": 2.84,
+  "end": 2.96
+ },
+ {
+  "w": "aber",
+  "start": 3.008,
+  "end": 3.2
+ },
+ {
+  "w": "noch",
+  "start": 3.232,
+  "end": 3.36
+ },
+ {
+  "w": "am",
+  "start": 3.413,
+  "end": 3.52
+ },
+ {
+  "w": "Aufzug,",
+  "start": 3.6,
+  "end": 4.08
+ },
+ {
+  "w": "also",
+  "start": 4.128,
+  "end": 4.32
+ },
+ {
+  "w": "zieh",
+  "start": 4.36,
+  "end": 4.56
+ },
+ {
+  "w": "ruhig",
+  "start": 4.6,
+  "end": 4.88
+ },
+ {
+  "w": "ein",
+  "start": 4.9,
+  "end": 4.96
+ },
+ {
+  "w": "bisschen",
+  "start": 5.0,
+  "end": 5.28
+ },
+ {
+  "w": "fester.",
+  "start": 5.36,
+  "end": 6.08
+ }
+]

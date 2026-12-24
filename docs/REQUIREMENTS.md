@@ -7,7 +7,10 @@ The room-by-room game with its mission map, side bar and mini-game screens is re
 Its requirements are gone from this list; Act I is the game.
 
 ## Room screen
-- The picture is as large as possible above the bar; no black bands (layout.test.js, p1-playtest.spec.js).
+- The picture is as large as possible; no black bands (layout.test.js, p1-playtest.spec.js).
+- Bar position: compute the picture size with a LEFT side bar and with a bar below (no cropping); the larger picture
+  wins, in rooms and corridors alike. This gives the left side bar on 16:9 (incl. fullscreen) and wider, the bottom bar
+  on taller windows like 16:10 or 4:3 (owner decision, layout.test.js, side-bar.spec.js).
 - No text in the bar is cut off; no scrollbars anywhere (p1-orders.spec.js, p1-case.spec.js, corridor.spec.js).
 - Settings icon is a gear (Lucide icon set), never a sun.
 - Pip on a control is the painted Pip of the dialogues, at rest. In the bar he blinks now and then, but never hovers or
@@ -22,7 +25,10 @@ Its requirements are gone from this list; Act I is the game.
   blurred, glow into the mission's background colour and breathe very slightly (still with reduced motion).
   Blur 70 % and dimming 65 % of the reviewed mockup
   (owner choice 2026-12-22, p1-ambient-light.spec.js, corridor.spec.js).
-- Adventure preview only: a fixed bottom toolbar is provisionally accepted (p1-playtest.spec.js).
+- The bar has the same size in every room (p1-playtest.spec.js).
+- Hints come in three steps on the same item, in every search including the arrival airlock: a large circle around the
+  area, a tighter one, then exactly the item. A ring around Pip shows how far he has recovered from the last hint
+  (side-bar.spec.js, hints.test.js).
 - Adventure preview only: a search need not list everything at once, so its size does not limit the choice of
   objects. Six orders are open; each find brings the next one. A target which is not listed yet can be
   found too, and flies to the list as well. Each name sits in the middle of its slip, well clear of the edges (p1-orders.spec.js).

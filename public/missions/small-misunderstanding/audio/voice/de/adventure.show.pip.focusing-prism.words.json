@@ -1,0 +1,82 @@
+[
+ {
+  "w": "Ich",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "habe",
+  "start": 0.208,
+  "end": 0.4
+ },
+ {
+  "w": "mich",
+  "start": 0.432,
+  "end": 0.56
+ },
+ {
+  "w": "da",
+  "start": 0.587,
+  "end": 0.64
+ },
+ {
+  "w": "drin",
+  "start": 0.667,
+  "end": 0.88
+ },
+ {
+  "w": "gezählt.",
+  "start": 0.92,
+  "end": 1.48
+ },
+ {
+  "w": "Wir",
+  "start": 1.51,
+  "end": 1.6
+ },
+ {
+  "w": "sind",
+  "start": 1.664,
+  "end": 1.92
+ },
+ {
+  "w": "sieben.",
+  "start": 1.96,
+  "end": 2.44
+ },
+ {
+  "w": "Endlich",
+  "start": 2.49,
+  "end": 2.88
+ },
+ {
+  "w": "genug",
+  "start": 2.92,
+  "end": 3.2
+ },
+ {
+  "w": "Leute",
+  "start": 3.253,
+  "end": 3.52
+ },
+ {
+  "w": "für",
+  "start": 3.56,
+  "end": 3.68
+ },
+ {
+  "w": "eine",
+  "start": 3.728,
+  "end": 3.92
+ },
+ {
+  "w": "richtige",
+  "start": 3.96,
+  "end": 4.4
+ },
+ {
+  "w": "Ermittlung.",
+  "start": 4.44,
+  "end": 5.2
+ }
+]

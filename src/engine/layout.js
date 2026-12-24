@@ -14,6 +14,9 @@ export const MIN_FONT_PX = 15;
 export const BAR_EM = { bottom: 8, side: 12 };
 export const BAR_TOUCH_PX = { bottom: 124, side: 220 };
 
+/** The adventure's bar in px: the same size in every room. Beside the scene it may take some of the spare width. */
+export const FIXED_BAR_PX = { bottom: 124, side: 220, sideMax: 300 };
+
 const fontFor = (sceneW) => Math.max(MIN_FONT_PX, sceneW / EM_PER_SCENE);
 
 function barBase(mode, sceneW, coarse) {
@@ -38,17 +41,18 @@ function fitScene(mode, w, h, coarse) {
 /**
  * @param {number} w window width in px
  * @param {number} h window height in px
- * @param {{coarse?: boolean, bottomOnly?: boolean, crop?: {top?:number, bottom?:number, left?:number, right?:number}}} [opts]
- *   coarse: touch screen (bigger tap targets); crop: fractions of the picture at each edge that hold no item
+ * @param {{coarse?: boolean, fixedBar?: boolean, crop?: {top?:number, bottom?:number, left?:number, right?:number}}} [opts]
+ *   coarse: touch screen (bigger tap targets); fixedBar: the adventure's bar (FIXED_BAR_PX); crop: fractions of the picture at each edge that hold no item
  *   and may be cut off, so the picture can fill the window instead of leaving black margins
  */
-export function roomLayout(w, h, { coarse = false, bottomOnly = false, crop = {} } = {}) {
+export function roomLayout(w, h, { coarse = false, fixedBar = false, crop = {} } = {}) {
+  const barOf = (mode, sceneW) => (fixedBar ? FIXED_BAR_PX[mode] : barBase(mode, sceneW, coarse));
   const c = (k) => Math.max(0, Math.min(0.2, crop[k] ?? 0));
   const cx = c('left') + c('right'), cy = c('top') + c('bottom');
   const fit = (mode) => {
     let vw = Math.min(w, h * SCENE_RATIO), res;
     for (let i = 0; i < 20; i++) {
-      const base = bottomOnly ? BAR_TOUCH_PX.bottom : barBase(mode, vw, coarse);
+      const base = barOf(mode, vw);
       const view = mode === 'bottom' ? { w, h: h - base } : { w: w - base, h };
       const imgW = Math.max(0, Math.min(view.w / (1 - cx), (view.h * SCENE_RATIO) / (1 - cy)));
       const imgH = imgW / SCENE_RATIO;
@@ -64,12 +68,12 @@ export function roomLayout(w, h, { coarse = false, bottomOnly = false, crop = {}
   const plain = (mode) => {
     let sw = Math.min(w, h * SCENE_RATIO);
     for (let i = 0; i < 20; i++) {
-      const base = barBase(mode, sw, coarse);
+      const base = barOf(mode, sw);
       sw = mode === 'bottom' ? Math.min(w, (h - base) * SCENE_RATIO) : Math.min(w - base, h * SCENE_RATIO);
     }
     return Math.max(0, sw);
   };
-  const mode = !bottomOnly && plain('side') > plain('bottom') ? 'side' : 'bottom';
+  const mode = plain('side') > plain('bottom') ? 'side' : 'bottom';
   const b = fit('bottom'), sd = fit('side');
   const r = mode === 'side' ? sd : b;
   const imgW = Math.floor(r.imgW), imgH = Math.floor(r.imgW / SCENE_RATIO);
@@ -78,14 +82,14 @@ export function roomLayout(w, h, { coarse = false, bottomOnly = false, crop = {}
   const offsetX = Math.round((imgW - sceneW) * share(c('left'), cx));
   const offsetY = Math.round((imgH - sceneH) * share(c('top'), cy));
   const fontPx = fontFor(Math.min(sceneW, sceneH * SCENE_RATIO));
-  const base = barBase(mode, sceneW, coarse);
+  const base = barOf(mode, sceneW);
   if (mode === 'bottom') {
     // A persistent adventure toolbar stays the same size across rooms. The scene
     // column fills the remaining space with the ambient light.
-    const barH = bottomOnly ? BAR_TOUCH_PX.bottom : Math.floor(Math.max(base, h - sceneH));
+    const barH = fixedBar ? base : Math.floor(Math.max(base, h - sceneH));
     return { mode, sceneW, sceneH, imgW, imgH, offsetX, offsetY, barW: Math.floor(w), barH, stageW: Math.floor(w), stageH: Math.max(Math.floor(h), sceneH + barH), fontPx };
   }
-  const barW = Math.floor(Math.max(base, w - sceneW));
+  const barW = Math.floor(Math.min(Math.max(base, w - sceneW), fixedBar ? FIXED_BAR_PX.sideMax : Infinity));
   return { mode, sceneW, sceneH, imgW, imgH, offsetX, offsetY, barW, barH: Math.floor(h), stageW: Math.max(Math.floor(w), sceneW + barW), stageH: Math.floor(h), fontPx };
 }
 

@@ -1,0 +1,92 @@
+[
+ {
+  "w": "My",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "tuning",
+  "start": 0.217,
+  "end": 0.56
+ },
+ {
+  "w": "fork.",
+  "start": 0.64,
+  "end": 1.04
+ },
+ {
+  "w": "It",
+  "start": 1.28,
+  "end": 1.76
+ },
+ {
+  "w": "has",
+  "start": 1.8,
+  "end": 1.92
+ },
+ {
+  "w": "never",
+  "start": 1.96,
+  "end": 2.16
+ },
+ {
+  "w": "once",
+  "start": 2.224,
+  "end": 2.48
+ },
+ {
+  "w": "lied",
+  "start": 2.528,
+  "end": 2.72
+ },
+ {
+  "w": "to",
+  "start": 2.773,
+  "end": 2.88
+ },
+ {
+  "w": "me.",
+  "start": 2.987,
+  "end": 3.8
+ },
+ {
+  "w": "With",
+  "start": 3.92,
+  "end": 4.4
+ },
+ {
+  "w": "tuning",
+  "start": 4.457,
+  "end": 4.8
+ },
+ {
+  "w": "forks,",
+  "start": 4.867,
+  "end": 5.4
+ },
+ {
+  "w": "that",
+  "start": 5.44,
+  "end": 5.6
+ },
+ {
+  "w": "is",
+  "start": 5.627,
+  "end": 5.68
+ },
+ {
+  "w": "not",
+  "start": 5.74,
+  "end": 5.92
+ },
+ {
+  "w": "always",
+  "start": 5.966,
+  "end": 6.24
+ },
+ {
+  "w": "pleasant.",
+  "start": 6.293,
+  "end": 6.8
+ }
+]

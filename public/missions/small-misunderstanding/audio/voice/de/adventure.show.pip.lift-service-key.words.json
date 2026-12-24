@@ -1,0 +1,92 @@
+[
+ {
+  "w": "Der",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "kommt",
+  "start": 0.2,
+  "end": 0.4
+ },
+ {
+  "w": "ans",
+  "start": 0.46,
+  "end": 0.64
+ },
+ {
+  "w": "Bedienfeld",
+  "start": 0.68,
+  "end": 1.12
+ },
+ {
+  "w": "vom",
+  "start": 1.16,
+  "end": 1.28
+ },
+ {
+  "w": "Aufzug.",
+  "start": 1.38,
+  "end": 1.92
+ },
+ {
+  "w": "Ich",
+  "start": 2.0,
+  "end": 2.24
+ },
+ {
+  "w": "würde",
+  "start": 2.28,
+  "end": 2.48
+ },
+ {
+  "w": "ihn",
+  "start": 2.52,
+  "end": 2.64
+ },
+ {
+  "w": "ja",
+  "start": 2.667,
+  "end": 2.72
+ },
+ {
+  "w": "selbst",
+  "start": 2.777,
+  "end": 3.12
+ },
+ {
+  "w": "reinstecken,",
+  "start": 3.152,
+  "end": 3.84
+ },
+ {
+  "w": "aber",
+  "start": 3.888,
+  "end": 4.08
+ },
+ {
+  "w": "du",
+  "start": 4.133,
+  "end": 4.24
+ },
+ {
+  "w": "hast",
+  "start": 4.288,
+  "end": 4.48
+ },
+ {
+  "w": "die",
+  "start": 4.52,
+  "end": 4.64
+ },
+ {
+  "w": "besseren",
+  "start": 4.68,
+  "end": 5.04
+ },
+ {
+  "w": "Finger.",
+  "start": 5.097,
+  "end": 5.68
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "w": "Start",
+  "start": 0.0,
+  "end": 0.32
+ },
+ {
+  "w": "with",
+  "start": 0.352,
+  "end": 0.48
+ },
+ {
+  "w": "pitch.",
+  "start": 0.547,
+  "end": 0.96
+ },
+ {
+  "w": "Watch",
+  "start": 1.08,
+  "end": 1.68
+ },
+ {
+  "w": "the",
+  "start": 1.72,
+  "end": 1.84
+ },
+ {
+  "w": "spacing",
+  "start": 1.91,
+  "end": 2.4
+ },
+ {
+  "w": "between",
+  "start": 2.45,
+  "end": 2.8
+ },
+ {
+  "w": "peaks.",
+  "start": 2.893,
+  "end": 3.6
+ }
+]

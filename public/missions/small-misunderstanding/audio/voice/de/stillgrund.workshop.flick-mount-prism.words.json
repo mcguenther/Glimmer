@@ -1,0 +1,122 @@
+[
+ {
+  "w": "Das",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "Prisma",
+  "start": 0.213,
+  "end": 0.72
+ },
+ {
+  "w": "habt",
+  "start": 0.76,
+  "end": 0.96
+ },
+ {
+  "w": "ihr",
+  "start": 0.98,
+  "end": 1.04
+ },
+ {
+  "w": "ja",
+  "start": 1.093,
+  "end": 1.2
+ },
+ {
+  "w": "schon",
+  "start": 1.227,
+  "end": 1.36
+ },
+ {
+  "w": "dabei.",
+  "start": 1.427,
+  "end": 2.08
+ },
+ {
+  "w": "Fehlt",
+  "start": 2.24,
+  "end": 2.56
+ },
+ {
+  "w": "noch",
+  "start": 2.608,
+  "end": 2.8
+ },
+ {
+  "w": "ein",
+  "start": 2.84,
+  "end": 2.96
+ },
+ {
+  "w": "Ring.",
+  "start": 3.008,
+  "end": 3.52
+ },
+ {
+  "w": "Der",
+  "start": 3.64,
+  "end": 4.0
+ },
+ {
+  "w": "alte",
+  "start": 4.064,
+  "end": 4.32
+ },
+ {
+  "w": "ist",
+  "start": 4.38,
+  "end": 4.56
+ },
+ {
+  "w": "so",
+  "start": 4.613,
+  "end": 4.72
+ },
+ {
+  "w": "verbogen,",
+  "start": 4.784,
+  "end": 5.36
+ },
+ {
+  "w": "dass",
+  "start": 5.392,
+  "end": 5.52
+ },
+ {
+  "w": "er",
+  "start": 5.573,
+  "end": 5.68
+ },
+ {
+  "w": "eher",
+  "start": 5.728,
+  "end": 5.92
+ },
+ {
+  "w": "auf",
+  "start": 5.96,
+  "end": 6.08
+ },
+ {
+  "w": "eine",
+  "start": 6.128,
+  "end": 6.32
+ },
+ {
+  "w": "Kartoffel",
+  "start": 6.384,
+  "end": 6.8
+ },
+ {
+  "w": "passen",
+  "start": 6.864,
+  "end": 7.2
+ },
+ {
+  "w": "würde.",
+  "start": 7.253,
+  "end": 7.84
+ }
+]

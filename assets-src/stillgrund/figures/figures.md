@@ -74,6 +74,8 @@ done
 - The horn in the lower corridor covers the painted one. Its foot fades into the painting just above the armrest, because
   the painted foot already stands behind the armrest with the right shadow.
 - The crystal in the Core is part of the room picture. `CrystalLight.vue` lights up its painted facets.
+  `crystal.js` blends the light into small canvases once; the animation only fades and moves them, because blend modes in
+  the page made the whole game stutter.
 - Flick (`FlickFigure.vue`, joints and poses in `flick.js`) covers the small fabricator that is painted on the bench. The
   card leaning beside it is patched over with the patch the room already has for it (`hidden` in `fixture.json`).
 - Flick prints one thumb hat during the whole act: only the brim at first, more once the bench is clear, all of it once the

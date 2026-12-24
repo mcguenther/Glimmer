@@ -1,0 +1,62 @@
+[
+ {
+  "w": "Entry",
+  "start": 0.0,
+  "end": 0.32
+ },
+ {
+  "w": "three:",
+  "start": 0.373,
+  "end": 1.04
+ },
+ {
+  "w": "you.",
+  "start": 1.1,
+  "end": 1.36
+ },
+ {
+  "w": "No.",
+  "start": 1.573,
+  "end": 2.08
+ },
+ {
+  "w": "Sorry.",
+  "start": 2.147,
+  "end": 2.56
+ },
+ {
+  "w": "Crossed",
+  "start": 2.6,
+  "end": 2.88
+ },
+ {
+  "w": "out.",
+  "start": 2.92,
+  "end": 3.12
+ },
+ {
+  "w": "You",
+  "start": 3.34,
+  "end": 4.0
+ },
+ {
+  "w": "have",
+  "start": 4.048,
+  "end": 4.24
+ },
+ {
+  "w": "very",
+  "start": 4.32,
+  "end": 4.64
+ },
+ {
+  "w": "honest",
+  "start": 4.72,
+  "end": 5.2
+ },
+ {
+  "w": "elbows.",
+  "start": 5.291,
+  "end": 6.08
+ }
+]

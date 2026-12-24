@@ -1,0 +1,67 @@
+[
+ {
+  "w": "Excellent!",
+  "start": 0.0,
+  "end": 0.56
+ },
+ {
+  "w": "Scanner",
+  "start": 0.63,
+  "end": 1.12
+ },
+ {
+  "w": "online.",
+  "start": 1.2,
+  "end": 1.76
+ },
+ {
+  "w": "Visitor",
+  "start": 1.83,
+  "end": 2.32
+ },
+ {
+  "w": "registered.",
+  "start": 2.385,
+  "end": 3.24
+ },
+ {
+  "w": "I’d",
+  "start": 3.34,
+  "end": 3.6
+ },
+ {
+  "w": "say",
+  "start": 3.64,
+  "end": 3.76
+ },
+ {
+  "w": "we",
+  "start": 3.813,
+  "end": 3.92
+ },
+ {
+  "w": "make",
+  "start": 3.952,
+  "end": 4.08
+ },
+ {
+  "w": "a",
+  "start": 4.12,
+  "end": 4.16
+ },
+ {
+  "w": "very",
+  "start": 4.24,
+  "end": 4.56
+ },
+ {
+  "w": "good",
+  "start": 4.608,
+  "end": 4.8
+ },
+ {
+  "w": "team.",
+  "start": 4.88,
+  "end": 5.36
+ }
+]

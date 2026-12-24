@@ -1,0 +1,42 @@
+[
+ {
+  "w": "So,",
+  "start": 0.0,
+  "end": 0.4
+ },
+ {
+  "w": "hier",
+  "start": 0.432,
+  "end": 0.56
+ },
+ {
+  "w": "bitte.",
+  "start": 0.613,
+  "end": 1.04
+ },
+ {
+  "w": "Ich",
+  "start": 1.16,
+  "end": 1.52
+ },
+ {
+  "w": "vermerke",
+  "start": 1.58,
+  "end": 2.0
+ },
+ {
+  "w": "sie",
+  "start": 2.06,
+  "end": 2.24
+ },
+ {
+  "w": "als",
+  "start": 2.28,
+  "end": 2.4
+ },
+ {
+  "w": "ausgeliehen.",
+  "start": 2.46,
+  "end": 3.04
+ }
+]

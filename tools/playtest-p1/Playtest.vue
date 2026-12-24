@@ -67,9 +67,9 @@
       </button>
     </header>
     <Game ref="game" :key="runId" class="min-h-0 min-w-0" :mission-id="session.mission.id" :lang="lang" :room-session="session">
-      <template #hall>
-        <div class="absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto]">
-          <ArrivalScene v-if="inVestibule" ref="airlock" :phase="arrival.phase" :found="arrival.found" :hinted="hintedTool"
+      <template #hall="{ layout }">
+        <div class="hall-frame absolute inset-0 grid" :class="layout.mode === 'side' ? 'beside' : 'grid-rows-[minmax(0,1fr)_auto]'">
+          <ArrivalScene v-if="inVestibule" ref="airlock" :phase="arrival.phase" :found="arrival.found" :hint="toolHint"
             :toolbox-open="cellInPicture || Boolean(hallFlight)" :cell-shown="cellInPicture" :order-slot="orderSlot"
             @find="findTool" @miss="countMiss" @enter="enterCorridor">
             <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
@@ -134,7 +134,8 @@
           <DebugSkip v-if="showTools" search :inert="conversing || null" @skip="skipTools" />
           <PanelFrame class="briefing" :title="hallTitle" :spotlight="spotlight"
             :listing="showTools" :progress="showTools ? ' · ' + arrival.found.length + '/' + session.arrival.tools.length : ''"
-            :pip="showTools ? 'search' : inVestibule ? 'talk' : 'tips'" @hint="hintTool" @companion="talkToPip">
+            :pip="showTools ? (toolCharge < 1 ? 'wait' : 'search') : inVestibule ? 'talk' : 'tips'" :charge="showTools ? toolCharge : null"
+            :hint="toolHint ? shelfUi('game.hintTarget', { name: speakerName('pip'), item: text.items[toolHint.id] }) : ''" @hint="hintTool" @companion="talkToPip">
             <ul v-if="showTools" ref="orders" class="list-tools" :aria-label="arrivalUi.search">
               <li v-for="{ id, sorted, next } in toolOrders" :key="id" :data-order="id" :class="{ sorted, 'next-order': next }">{{ text.items[id] }}</li>
             </ul>
@@ -207,6 +208,7 @@ import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
 import { openChoices, resolveDialogue, startDialogue } from '../../src/engine/dialogue.js';
 import { openOrders } from '../../src/engine/progress.js';
+import { HINT_LEVELS, helperCharge } from '../../src/engine/hints.js';
 import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
 import { createPreloader, liftCloseup, neighbours, shipOf, upperHall } from './preload.js';
 import { travel } from './travel.js';
@@ -286,7 +288,8 @@ export default {
       session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: cabinetResonance }, decor: { ...repaintedDecor, cabinet: cabinetDecor }, assets: { ...paintedItems, ...repaintedItems }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), onMiss: this.countMiss, store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, steps, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
-      hintedTool: null, closeup: false, remarks: [],
+      // Pip's hint in the airlock: `{ id, level }`, and when he gave it.
+      toolHint: null, toolHintAt: null, now: Date.now(), closeup: false, remarks: [],
       // Pairs which got their own remark, and how often another failed attempt got a varied one.
       mismatches: { tried: [], repeats: 0 },
       // What the closing log counts (closing/counts.js), or null in a run from before there were counts.
@@ -341,6 +344,7 @@ export default {
     }
   },
   beforeUnmount() {
+    clearInterval(this.clock);
     window.removeEventListener('hashchange', this.receive);
     window.removeEventListener('keydown', this.readSkipWord, { capture: true });
   },
@@ -404,6 +408,7 @@ export default {
     replyAwaited() { return this.location === fixture.transfer.room && this.facts.replied && !this.facts.complete && !this.conversing; },
     helpTopic() { return helpTopicOf(fixture, this.session.store.state); },
     /** The open orders for Pip's things. A find makes room for the next one. */
+    toolCharge() { return helperCharge(this.now, this.toolHintAt); },
     toolOrders() {
       const ids = fixture.arrival.tools.map(({ id }) => id);
       const { found } = this.arrival;
@@ -677,7 +682,7 @@ export default {
     },
     findTool(item) {
       if (!this.session.store.arrival({ type: 'find', item })) return;
-      this.hintedTool = null;
+      if (this.toolHint?.id === item) this.toolHint = null;
       this.recordCue({ action: 'find', room: vestibule, item });
     },
     skipTools() {
@@ -697,9 +702,17 @@ export default {
     },
     countMiss() { if (!this.conversing) this.count('misses'); },
     hintTool() {
-      const hinted = this.toolOrders.find(({ sorted }) => !sorted)?.id ?? null;
-      if (hinted !== this.hintedTool) this.count('hints');
-      this.hintedTool = hinted;
+      if (this.toolCharge < 1) return;
+      const id = this.toolOrders.find(({ sorted }) => !sorted)?.id;
+      if (!id) return;
+      this.toolHint = { id, level: this.toolHint?.id === id ? Math.min(this.toolHint.level + 1, HINT_LEVELS - 1) : 0 };
+      this.count('hints');
+      this.now = this.toolHintAt = Date.now();
+      clearInterval(this.clock);
+      this.clock = setInterval(() => {
+        this.now = Date.now();
+        if (this.toolCharge === 1) clearInterval(this.clock);
+      }, 100);
       this.recordCue({ action: 'hint', room: vestibule });
     },
     enterCorridor(hatchway) {
@@ -868,7 +881,7 @@ export default {
       this.mismatches = { tried: [], repeats: 0 };
       this.counts = newCounts();
       this.closeup = false;
-      this.hintedTool = null;
+      this.toolHint = this.toolHintAt = null;
       this.conversations = {};
       this.conversation = null;
       this.caseFlights = [];
@@ -922,7 +935,7 @@ export default {
         this.invalid = [revision, this.step, error.message].join(' · ');
       }
     },
-    shelfUi(key) { return t(this.lang, key); },
+    shelfUi(key, values) { return t(this.lang, key, values); },
     /** The game stops as if it was left, and goes on from there afterwards. */
     openShelf() {
       this.interrupted = this.playing;
@@ -1029,6 +1042,9 @@ export default {
 .ship-objectives li > span { width: .43em; height: .43em; flex: none; border: 1px solid #dfb375; border-radius: 50%; }
 .ship-objectives .complete { background: #a2edc8; border-color: #a2edc8; }
 .hall-flight { grid-area: 1 / 1; }
+.beside { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); }
+.beside > * { grid-area: 1 / 2; }
+.beside > .briefing { grid-area: 1 / 1; }
 .list-tools {
   flex: 1; align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .3em; font-size: .9em; line-height: 1.18;

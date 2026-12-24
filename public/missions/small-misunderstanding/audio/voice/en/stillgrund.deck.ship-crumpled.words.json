@@ -1,0 +1,42 @@
+[
+ {
+  "w": "At",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "first",
+  "start": 0.147,
+  "end": 0.48
+ },
+ {
+  "w": "I",
+  "start": 0.56,
+  "end": 0.64
+ },
+ {
+  "w": "thought",
+  "start": 0.66,
+  "end": 0.8
+ },
+ {
+  "w": "it",
+  "start": 0.853,
+  "end": 0.96
+ },
+ {
+  "w": "was",
+  "start": 1.02,
+  "end": 1.2
+ },
+ {
+  "w": "exceptionally",
+  "start": 1.251,
+  "end": 1.92
+ },
+ {
+  "w": "polite.",
+  "start": 1.989,
+  "end": 2.48
+ }
+]
