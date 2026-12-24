@@ -194,12 +194,13 @@ import SceneFigures from './figures/SceneFigures.vue';
 import { guests, places, residents, shot, transformOf } from './figures/stage.js';
 import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw } from 'lucide-vue-next';
 import { markRaw } from 'vue';
-import lens from './resonance-lens.svg?url';
-import cellIcon from './arrival/cell-icon.webp?url';
-import serviceKey from './service-key.svg?url';
+import lens from './repaints/case/resonance-lens/icon.webp?url';
+import cellIcon from './repaints/case/scanner-cell/icon.webp?url';
+import serviceKey from './repaints/case/service-key/icon.webp?url';
 import cabinetResonance from './cabinet/resonance.webp?url';
 import cabinetDecor from './cabinet/decor.webp?url';
 import { paintedItems } from './cabinet/paintedItems.js';
+import { repaintedDecor, repaintedItems } from './repaints/repaints.js';
 import AdventureBar from './AdventureBar.vue';
 import { devices } from './devices/devices.js';
 import ToolCase from './ToolCase.vue';
@@ -279,7 +280,7 @@ export default {
       // save, the code of a save from another device, and what a load has just replaced.
       shelf: false, interrupted: false, run: null, arrivingCode: null, loaded: null, slotsKey: `${storageKey}:slots`,
       lang: this.pageLang ?? (encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages)),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: cabinetResonance }, decor: { cabinet: cabinetDecor }, assets: paintedItems, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), onMiss: this.countMiss, store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: cabinetResonance }, decor: { ...repaintedDecor, cabinet: cabinetDecor }, assets: { ...paintedItems, ...repaintedItems }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), onMiss: this.countMiss, store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, steps, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       hintedTool: null, closeup: false, remarks: [],
@@ -650,7 +651,7 @@ export default {
     },
     /** The figure that joins beside the card because the speaker has none in the scene. */
     guestOf(speaker) { return this.residents[speaker] ? null : guests[speaker] ?? null; },
-    asset(path) { return paintedItems[path] ?? withBase('/missions/' + fixture.mission.id + '/' + path); },
+    asset(path) { return repaintedItems[path] ?? paintedItems[path] ?? withBase('/missions/' + fixture.mission.id + '/' + path); },
     releaseOnMiss(event) {
       const { store } = this.session;
       if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion, .lift-spot, .ship-talk, .show-target')) return;
