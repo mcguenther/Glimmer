@@ -3,6 +3,7 @@ import { createPreloader, liftCloseup, neighbours, shipOf, upperHall } from '../
 import { placePictures } from '../../tools/playtest-p1/placePictures.js';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { corridor, vestibule } from '../../tools/playtest-p1/arrival.js';
+import { paintedItems } from '../../tools/playtest-p1/cabinet/paintedItems.js';
 
 const map = { lower: ['cabinet', 'core'], upper: ['arboretum', 'deck'], hatch: 'workshop' };
 
@@ -22,8 +23,6 @@ describe('neighbouring places', () => {
   it('leads from a room back to its own corridor only', () => {
     expect(neighbours('core', map)).toEqual([corridor]);
     expect(neighbours('workshop', map)).toEqual([upperHall]);
-    // The ending goes to the deck and back without a door.
-    expect(neighbours('workshop', { ...map, ahead: 'deck' })).toEqual(['deck', upperHall]);
   });
 });
 
@@ -38,12 +37,13 @@ describe('the ship as it is now', () => {
 
   it('has every painting at some place', () => {
     const view = {
-      asset: (path) => path, rooms: fixture.rooms, save: { found: {} }, sizes: '100px', liftReady: true, doorExample: true,
+      asset: (path) => paintedItems[path] ?? path, rooms: fixture.rooms, save: { found: {} }, sizes: '100px', liftReady: true, doorExample: true,
       signs: {},
     };
     const places = [vestibule, corridor, liftCloseup, upperHall, ...Object.keys(fixture.rooms)];
     const claimed = new Set(places.flatMap((place) => placePictures(place, view)));
-    const all = import.meta.glob(['../../tools/playtest-p1/**/*.webp', '!../../tools/playtest-p1/dist/**'], { eager: true, import: 'default' });
+    // Icons and sprites of painted targets load when they are found, like those of the mission pack.
+    const all = import.meta.glob(['../../tools/playtest-p1/**/*.webp', '!../../tools/playtest-p1/dist/**', '!../../tools/playtest-p1/**/items/*/{icon,sprite}.webp'], { eager: true, import: 'default' });
     expect(Object.keys(all).length).toBeGreaterThan(20);
     expect(Object.entries(all).filter(([, url]) => !claimed.has(url)).map(([path]) => path)).toEqual([]);
   });

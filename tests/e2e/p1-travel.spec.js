@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { findArrivalTools, finishArrivalLines, finishStory, selectScannerCell } from './arrivalRoute.js';
+import { findArrivalTools, finishArrivalLines, finishStory, readDrafts, selectScannerCell, windBeetle } from './arrivalRoute.js';
 import { enter, startSearch } from './p1Helpers.js';
 
 // Owner requirement: the preview changes places calmly, out of a painted door and with a fade everywhere else.
@@ -59,6 +59,7 @@ test('the hatch upstairs is a door too, and the lift leads down with a fade', as
   await expect(page.locator('.hall.upstairs')).toBeVisible();
   expect(await change(page, page.locator('button.hatch'))).toEqual(['new 700', 'old 700']);
   await expect(page.locator('.glimmer-scene')).toBeVisible();
+  await finishStory(page, 'workshop.first-visit');
   expect(await change(page, toCorridor(page))).toEqual(['new 500']);
   expect(await change(page, page.locator('button.lift'))).toEqual(['new 500']);
   await expect(page.locator('.hall:not(.upstairs)')).toBeVisible();
@@ -87,28 +88,29 @@ test('the airlock leads through its hatch, and putting a search aside is no chan
   expect(await page.evaluate(() => window.changes.length)).toBe(before);
 });
 
-test('the ending fades to the Observation Deck, which is already loaded, and back', async ({ page }) => {
-  const asked = [];
-  page.on('request', (request) => asked.push(new URL(request.url()).pathname));
+test('the ending changes places only when the player walks, and stays on the Observation Deck', async ({ page }) => {
   const line = (id) => page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
   await open(page, 'send');
   await page.locator('.talk-target').click();
-  await finishStory(page, 'workshop.before-sending');
+  await finishStory(page, 'workshop.ship-dodges');
+  expect(await change(page, toCorridor(page))).toEqual(['new 500']);
+  expect(await change(page, page.getByRole('button', { name: 'Observation Deck', exact: true }))).toEqual(['new 700', 'old 700']);
+  const before = await page.evaluate(() => window.changes.length);
+  await finishStory(page, 'observation-deck.ship-caught');
+  await readDrafts(page);
   await page.locator('.choices button').first().click();
-  await line('stillgrund.workshop.ship-consent').click();
-  await page.waitForLoadState('networkidle');
-  const before = asked.length;
+  await line('stillgrund.workshop.ship-missing-suspect').click();
+  await finishStory(page, 'observation-deck.confession');
+  await page.locator('.choices button').first().click();
+  await line('stillgrund.workshop.ship-needs-beat').click();
+  await windBeetle(page);
   await page.locator('.send-greeting').click();
-  await line('epilogue.voice-stay').click();
-  expect(await change(page, line('epilogue.pip-shutters'))).toEqual(['new 500']);
-  await expect(line('stillgrund.workshop.pip-sending')).toBeVisible();
-  expect(asked.slice(before).filter((path) => path.includes('observation-deck/') || path.includes('/deck/'))).toEqual([]);
-  await line('stillgrund.workshop.pip-sending').click();
-  await page.waitForTimeout(800);
-  await page.locator('.signal-exchange').click();
-  for (const id of ['epilogue.ship-answer', 'epilogue.pip-scared', 'stillgrund.act1.ship-same', 'stillgrund.act1.voice-again']) await line(id).click();
-  expect(await change(page, line('stillgrund.act1.ship-again'))).toEqual(['new 500']);
-  await expect(line('stillgrund.act1.flick-thumb')).toBeVisible();
+  for (const beat of ['observation-deck.send', 'act1.ending.reply']) await finishStory(page, beat);
+  await page.locator('.choices button').first().click();
+  await line('stillgrund.act1.ship-off-key').click();
+  await finishStory(page, 'act1.ending.farewell');
+  await expect(page.locator('.deck-light')).toBeVisible();
+  expect(await page.evaluate(() => window.changes.length)).toBe(before);
 });
 
 test('with reduced motion a door fades too', async ({ page }) => {

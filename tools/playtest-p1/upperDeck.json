@@ -10,8 +10,22 @@
     "stillgrund.garden.ranke-task": {
       "speaker": "ranke",
       "text": {
-        "en": "If you find the can, you can water the bloom over there in the bush right away. I was going to clear up the things lying around here anyway.",
-        "de": "Falls du die Kanne findest, kannst du die Blüte drüben im Busch gleich gießen. Die Sachen, die hier herumliegen, wollte ich ohnehin noch wegräumen."
+        "en": "If you find the can, you can use it to water the bloom over there in the bush later. We’d best clear away the things lying around here first, or somebody will end up tripping with a full can.",
+        "de": "Falls du die Kanne findest, kannst du damit nachher die Blüte drüben im Busch gießen. Vorher räumen wir am besten die Sachen weg, die hier herumliegen, sonst stolpert noch jemand mit der vollen Kanne."
+      }
+    },
+    "stillgrund.garden.ranke-housemates": {
+      "speaker": "ranke",
+      "text": {
+        "en": "Oh, and if you happen to meet a snail and a dragonfly, please let me know. I’m counting my housemates today, and those two have slipped away from me again. With the dragonfly I can at least understand it.",
+        "de": "Ach, und falls dir eine Schnecke und eine Libelle begegnen, sag mir bitte Bescheid. Ich zähle heute meine Mitbewohner, und die beiden sind mir schon wieder entwischt. Bei der Libelle kann ich das ja noch verstehen."
+      }
+    },
+    "stillgrund.garden.ranke-tidy-first": {
+      "speaker": "ranke",
+      "text": {
+        "en": "The bloom won’t run away from us. Let’s finish tidying up first.",
+        "de": "Die Blüte läuft uns nicht weg. Lass uns erst fertig aufräumen."
       }
     },
     "stillgrund.garden.choice-bloom": {
@@ -52,8 +66,8 @@
     "stillgrund.garden.ranke-done": {
       "speaker": "ranke",
       "text": {
-        "en": "Thanks for tidying up. If anyone asks about the sandal, I’ll let you know.",
-        "de": "Danke fürs Aufräumen. Wenn sich jemand nach der Sandale erkundigt, sag ich Bescheid."
+        "en": "Thanks for tidying up. I’ve counted the snail and the dragonfly now, and they’re already on their way again. If anyone asks about the sandal, I’ll let you know.",
+        "de": "Danke fürs Aufräumen. Die Schnecke und die Libelle habe ich jetzt gezählt, und sie sind auch schon wieder unterwegs. Wenn sich jemand nach der Sandale erkundigt, sag ich Bescheid."
       }
     },
     "stillgrund.garden.ranke-gift": {
@@ -91,6 +105,97 @@
         "de": "Das ist mein Aussichtsdeck. Könnten die Blenden da hinten bitte unten bleiben? Ich habe heute schon lange genug hinausgeschaut."
       }
     },
+    "stillgrund.deck.pip-papers": {
+      "speaker": "pip",
+      "text": {
+        "en": "And you’ve clearly been doing quite a lot of writing on the side. The wastepaper basket is full, the drawer is full, and there’s already something on the floor, too.",
+        "de": "Und nebenbei hast du offenbar ziemlich viel geschrieben. Der Papierkorb ist voll, die Schublade ist voll, und auf dem Boden liegt auch schon etwas."
+      }
+    },
+    "stillgrund.deck.ship-speech": {
+      "speaker": "ship",
+      "text": {
+        "en": "I actually wanted to give a little speech before my song. Just three or four sentences of welcome. By now there are forty-seven versions of it.",
+        "de": "Ich wollte vor meinem Lied eigentlich noch eine kleine Rede halten. Nur drei, vier Sätze zur Begrüßung. Davon gibt es inzwischen siebenundvierzig Fassungen."
+      }
+    },
+    "stillgrund.deck.pip-versions": {
+      "speaker": "pip",
+      "text": {
+        "en": "Forty-seven? Then I’m no longer surprised about the wastepaper basket.",
+        "de": "Siebenundvierzig? Dann wundert mich der Papierkorb nicht mehr."
+      }
+    },
+    "stillgrund.deck.ship-help": {
+      "speaker": "ship",
+      "text": {
+        "en": "Would you help me tidy up? When I write, I always fetch all sorts of things to have beside me, and afterwards they just stay there.",
+        "de": "Würdest du mir beim Aufräumen helfen? Beim Schreiben hole ich mir immer alles Mögliche dazu, und hinterher bleibt es liegen."
+      }
+    },
+    "stillgrund.deck.pip-crumpled": {
+      "speaker": "pip",
+      "text": {
+        "en": "This one begins with “Esteemed planet”. I can see why you crumpled it up.",
+        "de": "Hier steht: „Sehr geehrter Planet“. Ich kann schon verstehen, warum du den zerknüllt hast."
+      }
+    },
+    "stillgrund.deck.ship-crumpled": {
+      "speaker": "ship",
+      "text": {
+        "en": "At first I thought it was exceptionally polite.",
+        "de": "Im ersten Moment fand ich es ausgesprochen höflich."
+      }
+    },
+    "stillgrund.deck.pip-tea": {
+      "speaker": "pip",
+      "text": {
+        "en": "Who’s been drinking tea in here?",
+        "de": "Wer hat denn hier Tee getrunken?"
+      }
+    },
+    "stillgrund.deck.ship-tea": {
+      "speaker": "ship",
+      "text": {
+        "en": "Nobody. I read that tea helps with writing, so I put a cup next to me.",
+        "de": "Niemand. Ich habe gelesen, dass Tee beim Schreiben hilft, also habe ich mir einen danebengestellt."
+      }
+    },
+    "stillgrund.deck.ship-tidy-first": {
+      "speaker": "ship",
+      "text": {
+        "en": "We could put a small lamp there. But please, not until we’ve tidied up over here. In good light you can see every single sheet of paper.",
+        "de": "Dort könnte man eine kleine Lampe aufstellen. Aber bitte erst, wenn hier vorne aufgeräumt ist. Bei gutem Licht sieht man ja jedes einzelne Blatt Papier."
+      }
+    },
+    "stillgrund.deck.pip-blank": {
+      "speaker": "pip",
+      "text": {
+        "en": "That was everything. But tell me, there’s nothing at all on draft number forty-seven!",
+        "de": "Das war alles. Aber sag mal, auf Entwurf Nummer siebenundvierzig steht ja überhaupt nichts!"
+      }
+    },
+    "stillgrund.deck.ship-blank": {
+      "speaker": "ship",
+      "text": {
+        "en": "That’s the version I’m happiest with. You see, it occurred to me that Stillgrund didn’t send us a speech either, but a melody. Since then I’ve only been practising my song.",
+        "de": "Das ist die Fassung, mit der ich am zufriedensten bin. Mir ist nämlich aufgefallen, dass Stillgrund uns auch keine Rede geschickt hat, sondern eine Melodie. Seitdem übe ich nur noch mein Lied."
+      }
+    },
+    "stillgrund.deck.pip-no-mistakes": {
+      "speaker": "pip",
+      "text": {
+        "en": "And you can’t make any mistakes on a blank sheet.",
+        "de": "Und auf einem leeren Blatt kann man sich auch nicht verschreiben."
+      }
+    },
+    "stillgrund.deck.ship-brighter": {
+      "speaker": "ship",
+      "text": {
+        "en": "There was that, too. Thank you for tidying up. Now it may get a little brighter in here.",
+        "de": "Das kam noch dazu. Danke fürs Aufräumen. Jetzt darf es hier gern ein bisschen heller werden."
+      }
+    },
     "stillgrund.deck.ship-lamp": {
       "speaker": "ship",
       "text": {
@@ -105,6 +210,13 @@
         "de": "Vielleicht hat Ranke etwas, das wir hier abstellen können. Im Arboretum leuchtet ja sogar das Grünzeug."
       }
     },
+    "stillgrund.deck.pip-have-bloom": {
+      "speaker": "pip",
+      "text": {
+        "en": "But we have Ranke’s lantern bloom with us! We could put it down here.",
+        "de": "Wir haben doch Rankes Laternenblüte dabei! Die könnten wir hier abstellen."
+      }
+    },
     "stillgrund.deck.pip-light": {
       "speaker": "pip",
       "text": {
@@ -115,8 +227,8 @@
     "stillgrund.deck.pip-prism": {
       "speaker": "pip",
       "text": {
-        "en": "A prism! There’s a groove around the edge. It must have had a frame once.",
-        "de": "Ein Prisma! Der Rand hat eine Rille. Da war wohl mal ein Rahmen drumherum."
+        "en": "Right, now let’s have a look at that prism. There’s a groove around the edge, so it must have had a frame once. I’ll put it in the case for you.",
+        "de": "So, und jetzt schauen wir uns mal das Prisma an. Der Rand hat eine Rille, da war wohl mal ein Rahmen drumherum. Ich lege es dir in den Koffer."
       }
     },
     "stillgrund.deck.pip-suspects": {
@@ -124,6 +236,13 @@
       "text": {
         "en": "And somebody hid it in the dark. From now on I’m keeping a list of suspects. Right at the top: the goat.",
         "de": "Und jemand hat es im Dunkeln versteckt. Ich führe ab sofort eine Liste mit Verdächtigen. Ganz oben steht die Ziege."
+      }
+    },
+    "stillgrund.deck.pip-suspect-goat": {
+      "speaker": "pip",
+      "text": {
+        "en": "And somebody hid it in the dark. Entry two on my list: the goat.",
+        "de": "Und jemand hat es im Dunkeln versteckt. Eintrag zwei auf meiner Liste: die Ziege."
       }
     },
     "stillgrund.deck.ship-goat": {
@@ -154,11 +273,46 @@
         "de": "Ach, willkommen! Wenn du deine Hand ein bisschen stillhältst, kann ich dir einen Hut für den Daumen anpassen."
       }
     },
+    "stillgrund.workshop.flick-sender": {
+      "speaker": "flick",
+      "text": {
+        "en": "You must be here about the transmitter. Its lens is missing. Yesterday it was still in there.",
+        "de": "Du kommst bestimmt wegen des Senders. Dem fehlt die Linse. Gestern war sie noch drin."
+      }
+    },
+    "stillgrund.workshop.pip-list-start": {
+      "speaker": "pip",
+      "text": {
+        "en": "Lenses do not walk off on their own. Somebody did this! I am starting a list of suspects. Entry one: Flick. Has tools.",
+        "de": "Linsen laufen nicht von allein weg. Das war jemand! Ich führe ab sofort eine Liste mit Verdächtigen. Eintrag eins: Flick. Hat Werkzeug."
+      }
+    },
+    "stillgrund.workshop.pip-suspect-flick": {
+      "speaker": "pip",
+      "text": {
+        "en": "Only yesterday? Then here is entry two on my list: Flick. Has tools.",
+        "de": "Gestern noch? Dann kommt Eintrag zwei auf meine Liste: Flick. Hat Werkzeug."
+      }
+    },
+    "stillgrund.workshop.flick-alibi": {
+      "speaker": "flick",
+      "text": {
+        "en": "I was busy. Seventeen hats.",
+        "de": "Ich hatte zu tun. Siebzehn Hüte."
+      }
+    },
     "stillgrund.workshop.flick-mount": {
       "speaker": "flick",
       "text": {
-        "en": "The lens is missing. The prism was last seen on the Observation Deck, and the old ring is so bent that it would sit better on a potato.",
-        "de": "Die Linse fehlt. Das Prisma lag zuletzt auf dem Aussichtsdeck, und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
+        "en": "The lens is made of a prism and a ring. Something sparkled on the Observation Deck earlier. Maybe that is our prism. And the old ring is so bent, it would sooner fit a potato.",
+        "de": "Zur Linse gehören ein Prisma und ein Ring. Auf dem Aussichtsdeck hat vorhin etwas gefunkelt. Vielleicht ist das unser Prisma. Und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
+      }
+    },
+    "stillgrund.workshop.flick-mount-prism": {
+      "speaker": "flick",
+      "text": {
+        "en": "You already have the prism with you. That leaves a ring. The old one is so bent that it would sooner fit a potato.",
+        "de": "Das Prisma habt ihr ja schon dabei. Fehlt noch ein Ring. Der alte ist so verbogen, dass er eher auf eine Kartoffel passen würde."
       }
     },
     "stillgrund.workshop.pip-potato": {
@@ -178,8 +332,15 @@
     "stillgrund.workshop.flick-clear": {
       "speaker": "flick",
       "text": {
-        "en": "We’ll need to get at the panel under the mount later. Show me the things on the workbench and I’ll put them away. Careful with the little top hat, please. That one is finished.",
-        "de": "Wir müssen nachher an das Schaltfeld unter der Fassung. Wenn du mir die Sachen auf der Werkbank zeigst, räume ich sie weg. Den kleinen Zylinder bitte vorsichtig. Der ist fertig."
+        "en": "We’ll need to get at the panel under the mount later, and right now you trip over all sorts of things in here. Just show me what’s lying around and I’ll put it away. Only be careful with the little top hat, please. That one is finished.",
+        "de": "Wir müssen nachher an das Schaltfeld unter der Fassung, und im Moment stolpert man hier über alles Mögliche. Zeig mir einfach, was herumliegt, dann räume ich es weg. Nur mit dem kleinen Zylinder bitte vorsichtig, der ist schon fertig."
+      }
+    },
+    "stillgrund.workshop.flick-teacup": {
+      "speaker": "flick",
+      "text": {
+        "en": "And somewhere on the shelves there’s a chipped teacup. I’ve been looking for it for a while. Its rim would be exactly the right shape for the brim of a hat.",
+        "de": "Und irgendwo im Regal steht eine angeschlagene Teetasse. Die suche ich schon länger. Ihr Rand hätte genau die richtige Form für eine Hutkrempe."
       }
     },
     "stillgrund.workshop.flick-cleared": {
@@ -206,8 +367,8 @@
     "stillgrund.workshop.pip-assemble": {
       "speaker": "pip",
       "text": {
-        "en": "Click! My monocle has always been versatile. I’ll keep the glass until we need the ring back some day.",
-        "de": "Klack! Mein Monokel war schon immer vielseitig. Das Glas leg ich weg, bis wir den Ring irgendwann wieder brauchen."
+        "en": "Clack! My monocle has always been versatile. I will keep the glass until I get the ring back.",
+        "de": "Klack! Mein Monokel war schon immer vielseitig. Das Glas hebe ich auf, bis ich den Ring zurückbekomme."
       }
     },
     "stillgrund.workshop.pip-missing-prism": {
@@ -234,8 +395,15 @@
     "stillgrund.workshop.flick-installed": {
       "speaker": "flick",
       "text": {
-        "en": "It fits! Now you can reconnect the conduits down at the panel.",
-        "de": "Sitzt! Jetzt kannst du unten am Schaltfeld die Leitungen wieder verbinden."
+        "en": "It fits! But the lines down at the panel are all twisted. Yesterday they were still straight. Can you connect them again?",
+        "de": "Sitzt! Nur die Leitungen unten am Schaltfeld sind ganz verdreht. Gestern waren sie noch gerade. Kannst du sie wieder verbinden?"
+      }
+    },
+    "stillgrund.workshop.pip-suspect-you": {
+      "speaker": "pip",
+      "text": {
+        "en": "Entry three: you. No. Sorry. Crossed out. You have very honest elbows.",
+        "de": "Eintrag drei: du. Nein. Entschuldige. Durchgestrichen. Du hast sehr ehrliche Ellbogen."
       }
     },
     "stillgrund.workshop.flick-power": {
@@ -252,18 +420,109 @@
         "de": "Linse sitzt, Strom ist da, und den Klang haben wir auch eingestellt. Ist noch irgendetwas, Schiff?"
       }
     },
+    "stillgrund.workshop.ship-tidying": {
+      "speaker": "ship",
+      "text": {
+        "en": "No, no. Everything is fine. I just have to tidy up the Observation Deck for a moment. It should take until about next week.",
+        "de": "Nein, nein. Alles bestens. Ich muss nur noch kurz auf dem Aussichtsdeck aufräumen. Das dauert ungefähr bis nächste Woche."
+      }
+    },
+    "stillgrund.workshop.pip-tidying": {
+      "speaker": "pip",
+      "text": {
+        "en": "Tidying up? But we only just tidied up there! That goes on my list. And we are going to take a look.",
+        "de": "Aufräumen? Da haben wir doch gerade erst aufgeräumt! Das kommt auf meine Liste. Und wir gehen nachsehen."
+      }
+    },
+    "stillgrund.act1.flick-thumb": {
+      "speaker": "flick",
+      "text": {
+        "en": "Finished! Your thumb hat. In case someone does have to press a button today.",
+        "de": "Fertig! Dein Hut für den Daumen. Falls heute doch noch jemand auf einen Knopf drücken muss."
+      }
+    },
+    "stillgrund.workshop.flick-ready": {
+      "speaker": "flick",
+      "text": {
+        "en": "The transmitter is ready. So is the hat.",
+        "de": "Der Sender ist so weit. Der Hut auch."
+      }
+    },
+    "stillgrund.deck.ship-nothing-here": {
+      "speaker": "ship",
+      "text": {
+        "en": "Oh. You are here already. There is nothing to see. Least of all on the desk.",
+        "de": "Oh. Ihr seid schon da. Hier gibt es nichts zu sehen. Vor allem nicht auf dem Schreibtisch."
+      }
+    },
+    "stillgrund.deck.pip-who-did-it": {
+      "speaker": "pip",
+      "text": {
+        "en": "Hang on. So who took the lens apart?",
+        "de": "Moment. Wer hat denn nun die Linse auseinandergebaut?"
+      }
+    },
+    "stillgrund.deck.choice-ship": {
+      "speaker": "visitor",
+      "text": {
+        "en": "The ship. It needed a good excuse.",
+        "de": "Das Schiff. Es brauchte eine gute Ausrede."
+      }
+    },
+    "stillgrund.deck.choice-goat": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Was it the goat after all?",
+        "de": "War es doch die Ziege?"
+      }
+    },
+    "stillgrund.deck.pip-goat-neat": {
+      "speaker": "pip",
+      "text": {
+        "en": "It doesn’t write this neatly. Sadly.",
+        "de": "So ordentlich schreibt die nicht. Leider."
+      }
+    },
+    "stillgrund.deck.choice-flick": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Could it have been Flick?",
+        "de": "War es vielleicht Flick?"
+      }
+    },
+    "stillgrund.deck.pip-flick-hat": {
+      "speaker": "pip",
+      "text": {
+        "en": "Flick would have added a drawing of a hat.",
+        "de": "Flick hätte noch einen Hut dazugemalt."
+      }
+    },
+    "stillgrund.workshop.ship-missing-suspect": {
+      "speaker": "ship",
+      "text": {
+        "en": "Yes. Pip, somebody is missing from your list.",
+        "de": "Ja. Pip, auf deiner Liste fehlt jemand."
+      }
+    },
     "stillgrund.workshop.ship-confession": {
       "speaker": "ship",
       "text": {
-        "en": "I took the lens apart myself. At first I only wanted to check that it was all right. And then I thought: as long as it is lying around in pieces, I don’t have to send the greeting yet.",
-        "de": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
+        "en": "At first I only wanted to check that the lens was all right. And then I thought: as long as it is lying around in pieces, I don’t have to send the greeting yet.",
+        "de": "Ich wollte erst nur nachsehen, ob mit der Linse alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
+      }
+    },
+    "stillgrund.workshop.ship-lines-too": {
+      "speaker": "ship",
+      "text": {
+        "en": "And I twisted the lines, too. Just to be on the safe side.",
+        "de": "Und die Leitungen habe ich auch verdreht. Nur um ganz sicherzugehen."
       }
     },
     "stillgrund.workshop.ship-stage-fright": {
       "speaker": "ship",
       "text": {
         "en": "You cannot take a greeting back. What if they don’t like it? I am four hundred years old, and I have stage fright.",
-        "de": "Einen Gruß kann man nicht zurückholen. Was, wenn er ihnen nicht gefällt? Ich bin vierhundert Jahre alt, und ich habe Lampenfieber."
+        "de": "Einen Gruß kann man nicht zurücknehmen. Was, wenn er ihnen nicht gefällt? Ich bin vierhundert Jahre alt, und ich habe Lampenfieber."
       }
     },
     "stillgrund.workshop.pip-goat": {
@@ -273,6 +532,20 @@
         "de": "Dann war es gar nicht die Ziege? Hm. Ich lasse sie vorsichtshalber noch auf der Liste."
       }
     },
+    "stillgrund.deck.pip-which-excuse": {
+      "speaker": "pip",
+      "text": {
+        "en": "And which excuse are we going with now?",
+        "de": "Und welche Ausrede nehmen wir jetzt?"
+      }
+    },
+    "stillgrund.deck.ship-no-excuse": {
+      "speaker": "ship",
+      "text": {
+        "en": "None. I have run out of good ones.",
+        "de": "Keine. Mir sind die guten ausgegangen."
+      }
+    },
     "stillgrund.workshop.choice-send": {
       "speaker": "visitor",
       "text": {
@@ -280,11 +553,25 @@
         "de": "Möchtest du es jetzt versuchen?"
       }
     },
+    "stillgrund.workshop.ship-needs-beat": {
+      "speaker": "ship",
+      "text": {
+        "en": "Yes. But without my beat I will start too early again. Will you wind up the beetle for me?",
+        "de": "Ja. Aber ohne meinen Takt fange ich wieder zu früh an. Ziehst du mir den Käfer auf?"
+      }
+    },
     "stillgrund.workshop.ship-consent": {
       "speaker": "ship",
       "text": {
-        "en": "Yes. I think so. When you press Send, I will play my song.",
-        "de": "Ja. Ich glaube schon. Wenn du auf Senden drückst, spiele ich mein Lied."
+        "en": "There is my beat. Now I am ready. When you press Send, I will play my song.",
+        "de": "Da ist mein Takt. Jetzt bin ich so weit. Wenn du auf Senden drückst, spiele ich mein Lied."
+      }
+    },
+    "stillgrund.workshop.pip-beetle-early": {
+      "speaker": "pip",
+      "text": {
+        "en": "Tick, tick, tick. And it has stopped again. The ship needs the beat when it sings.",
+        "de": "Tick, tick, tick. Und schon ist er wieder still. Den Takt braucht das Schiff, wenn es singt."
       }
     },
     "stillgrund.workshop.choice-wait": {
@@ -315,6 +602,13 @@
         "de": "Die wird behaupten, sie hätte die Linse gefressen. Sie streitet immer das Falsche ab."
       }
     },
+    "stillgrund.deck.pip-staying": {
+      "speaker": "pip",
+      "text": {
+        "en": "Of course we are staying. And open the shutters, Ship. You wouldn’t want to miss the answer.",
+        "de": "Natürlich bleiben wir. Und mach die Blenden auf, Schiff. Sonst verpasst du noch die Antwort."
+      }
+    },
     "stillgrund.workshop.pip-sending": {
       "speaker": "pip",
       "text": {
@@ -322,11 +616,67 @@
         "de": "Unser Gruß ist unterwegs."
       }
     },
+    "stillgrund.act1.choice-off-key": {
+      "speaker": "visitor",
+      "text": {
+        "en": "That sounded a little off-key.",
+        "de": "Das klang ein bisschen schief."
+      }
+    },
+    "stillgrund.act1.ship-off-key": {
+      "speaker": "ship",
+      "text": {
+        "en": "So did mine. You can hardly manage that without being nervous.",
+        "de": "Meins auch. Ohne Aufregung bekommt man das gar nicht so hin."
+      }
+    },
+    "stillgrund.act1.choice-nervous": {
+      "speaker": "visitor",
+      "text": {
+        "en": "They are just as nervous as you.",
+        "de": "Die sind genauso aufgeregt wie du."
+      }
+    },
+    "stillgrund.act1.ship-nervous": {
+      "speaker": "ship",
+      "text": {
+        "en": "That nervous? And they answered anyway.",
+        "de": "So aufgeregt? Und trotzdem haben sie geantwortet."
+      }
+    },
+    "stillgrund.act1.choice-piano": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Did someone fall onto a piano?",
+        "de": "Ist da jemand auf ein Klavier gefallen?"
+      }
+    },
+    "stillgrund.act1.ship-piano": {
+      "speaker": "ship",
+      "text": {
+        "en": "Perhaps out of fright. That very nearly happened to me.",
+        "de": "Vielleicht vor Schreck. Das wäre mir beinahe auch passiert."
+      }
+    },
     "stillgrund.act1.ship-same": {
       "speaker": "ship",
       "text": {
         "en": "Then we have something in common. And I thought it was only me.",
         "de": "Dann haben wir ja etwas gemeinsam. Und ich dachte, nur mir geht es so."
+      }
+    },
+    "stillgrund.act1.pip-goat-crossed": {
+      "speaker": "pip",
+      "text": {
+        "en": "Fine. I am crossing the goat off my list.",
+        "de": "Na gut. Ich streiche die Ziege von meiner Liste."
+      }
+    },
+    "stillgrund.act1.pip-hobby": {
+      "speaker": "pip",
+      "text": {
+        "en": "Two problems solved in one day. You know what? I think you’ve found a hobby.",
+        "de": "Zwei Probleme an einem Tag gelöst. Weißt du was? Ich glaube, du hast ein Hobby gefunden."
       }
     },
     "stillgrund.act1.voice-again": {
@@ -343,18 +693,11 @@
         "de": "Gern. Danke, dass ihr dageblieben seid. Und die Blenden lasse ich jetzt offen."
       }
     },
-    "stillgrund.act1.flick-thumb": {
+    "stillgrund.act1.flick-hat": {
       "speaker": "flick",
       "text": {
-        "en": "Finished! Your thumb hat. Though you won’t need it for pressing buttons any more.",
-        "de": "Fertig! Dein Hut für den Daumen. Zum Knöpfedrücken brauchst du ihn jetzt ja nicht mehr."
-      }
-    },
-    "stillgrund.act1.pip-hobby": {
-      "speaker": "pip",
-      "text": {
-        "en": "Two problems solved in one day. You know what? I think you’ve found a hobby.",
-        "de": "Zwei Probleme an einem Tag gelöst. Weißt du was? Ich glaube, du hast ein Hobby gefunden."
+        "en": "So, did the hat fit well when you pressed?",
+        "de": "Na, hat der Hut beim Drücken gut gesessen?"
       }
     },
     "stillgrund.workshop.ship-conduits": {
@@ -370,7 +713,8 @@
       "room": "arboretum",
       "lines": [
         "stillgrund.garden.ranke-arrival",
-        "stillgrund.garden.ranke-task"
+        "stillgrund.garden.ranke-task",
+        "stillgrund.garden.ranke-housemates"
       ]
     },
     "arboretum.can-found": {
@@ -431,18 +775,61 @@
     "observation-deck.first-visit": {
       "room": "observation-deck",
       "lines": [
-        "stillgrund.deck.ship-shutters"
+        "stillgrund.deck.ship-shutters",
+        "stillgrund.deck.pip-papers",
+        "stillgrund.deck.ship-speech",
+        "stillgrund.deck.pip-versions",
+        "stillgrund.deck.ship-help"
+      ]
+    },
+    "observation-deck.inspect-untidy-corner": {
+      "room": "observation-deck",
+      "after": {
+        "inspected": "dark-corner",
+        "before": "observation-deck.tidied"
+      },
+      "lines": [
+        "stillgrund.deck.pip-glint",
+        "stillgrund.deck.ship-tidy-first"
+      ]
+    },
+    "observation-deck.tidied": {
+      "room": "observation-deck",
+      "after": {
+        "search": "observation-deck"
+      },
+      "lines": [
+        "stillgrund.deck.pip-blank",
+        "stillgrund.deck.ship-blank",
+        "stillgrund.deck.pip-no-mistakes",
+        "stillgrund.deck.ship-brighter"
       ]
     },
     "observation-deck.inspect-dark-corner": {
       "room": "observation-deck",
       "after": {
-        "inspected": "dark-corner"
+        "search": "observation-deck",
+        "inspected": "dark-corner",
+        "unheard": "observation-deck.inspect-dark-corner-with-bloom"
       },
       "lines": [
         "stillgrund.deck.pip-glint",
         "stillgrund.deck.ship-lamp",
         "stillgrund.deck.pip-garden"
+      ]
+    },
+    "observation-deck.inspect-dark-corner-with-bloom": {
+      "room": "observation-deck",
+      "after": {
+        "search": "observation-deck",
+        "inspected": "dark-corner",
+        "owned": "lantern-bloom",
+        "unheard": "observation-deck.inspect-dark-corner"
+      },
+      "lines": [
+        "stillgrund.deck.pip-glint",
+        "stillgrund.deck.ship-lamp",
+        "stillgrund.deck.pip-have-bloom"
       ]
     },
     "observation-deck.place-bloom": {
@@ -460,23 +847,81 @@
     "observation-deck.find-prism": {
       "room": "observation-deck",
       "after": {
-        "found": [
+        "finished": [
           "observation-deck",
-          "focusing-prism"
-        ]
+          "stillgrund.deck.light"
+        ],
+        "before": "workshop.first-visit",
+        "unheard": "observation-deck.find-prism-with-list"
       },
       "lines": [
         "stillgrund.deck.pip-prism",
         "stillgrund.deck.pip-suspects",
         "stillgrund.deck.ship-goat",
         "stillgrund.deck.pip-goat"
+      ],
+      "grants": [
+        {
+          "eventId": "observation-deck.find-prism",
+          "itemId": "focusing-prism",
+          "sourceSpeakerId": "pip",
+          "afterLineId": "stillgrund.deck.pip-prism"
+        }
+      ]
+    },
+    "observation-deck.find-prism-with-list": {
+      "room": "observation-deck",
+      "after": {
+        "finished": [
+          "observation-deck",
+          "stillgrund.deck.light"
+        ],
+        "heard": "workshop.first-visit",
+        "unheard": "observation-deck.find-prism"
+      },
+      "lines": [
+        "stillgrund.deck.pip-prism",
+        "stillgrund.deck.pip-suspect-goat",
+        "stillgrund.deck.ship-goat",
+        "stillgrund.deck.pip-goat"
+      ],
+      "grants": [
+        {
+          "eventId": "observation-deck.find-prism-with-list",
+          "itemId": "focusing-prism",
+          "sourceSpeakerId": "pip",
+          "afterLineId": "stillgrund.deck.pip-prism"
+        }
       ]
     },
     "workshop.first-visit": {
       "room": "workshop",
+      "after": {
+        "before": "observation-deck.find-prism",
+        "unheard": "workshop.first-visit-with-list"
+      },
       "lines": [
         "stillgrund.workshop.flick-intro",
-        "stillgrund.workshop.flick-clear"
+        "stillgrund.workshop.flick-sender",
+        "stillgrund.workshop.pip-list-start",
+        "stillgrund.workshop.flick-alibi",
+        "stillgrund.workshop.flick-clear",
+        "stillgrund.workshop.flick-teacup"
+      ]
+    },
+    "workshop.first-visit-with-list": {
+      "room": "workshop",
+      "after": {
+        "heard": "observation-deck.find-prism",
+        "unheard": "workshop.first-visit"
+      },
+      "lines": [
+        "stillgrund.workshop.flick-intro",
+        "stillgrund.workshop.flick-sender",
+        "stillgrund.workshop.pip-suspect-flick",
+        "stillgrund.workshop.flick-alibi",
+        "stillgrund.workshop.flick-clear",
+        "stillgrund.workshop.flick-teacup"
       ]
     },
     "workshop.bench-cleared": {
@@ -492,10 +937,25 @@
       "room": "workshop",
       "after": {
         "inspected": "lens-socket",
-        "unowned": "resonance-lens"
+        "unowned": "resonance-lens",
+        "unheard": "workshop.inspect-empty-mount-with-prism"
       },
       "lines": [
         "stillgrund.workshop.flick-mount",
+        "stillgrund.workshop.pip-potato",
+        "stillgrund.workshop.flick-potato"
+      ]
+    },
+    "workshop.inspect-empty-mount-with-prism": {
+      "room": "workshop",
+      "after": {
+        "inspected": "lens-socket",
+        "owned": "focusing-prism",
+        "unowned": "resonance-lens",
+        "unheard": "workshop.inspect-empty-mount"
+      },
+      "lines": [
+        "stillgrund.workshop.flick-mount-prism",
         "stillgrund.workshop.pip-potato",
         "stillgrund.workshop.flick-potato"
       ]
@@ -509,7 +969,8 @@
         ]
       },
       "lines": [
-        "stillgrund.workshop.flick-installed"
+        "stillgrund.workshop.flick-installed",
+        "stillgrund.workshop.pip-suspect-you"
       ]
     },
     "workshop.sender-powered": {
@@ -522,7 +983,7 @@
         "stillgrund.workshop.flick-power"
       ]
     },
-    "workshop.before-sending": {
+    "workshop.ship-dodges": {
       "room": "workshop",
       "after": {
         "sound": true,
@@ -530,49 +991,79 @@
       },
       "lines": [
         "stillgrund.workshop.pip-return-ready",
-        "stillgrund.workshop.ship-confession",
-        "stillgrund.workshop.ship-stage-fright",
-        "stillgrund.workshop.pip-goat"
+        "stillgrund.workshop.ship-tidying",
+        "stillgrund.workshop.pip-tidying",
+        "stillgrund.act1.flick-thumb"
       ]
     },
-    "workshop.send": {
-      "room": "workshop",
+    "observation-deck.ship-caught": {
+      "room": "observation-deck",
       "after": {
-        "consent": true
+        "heard": "workshop.ship-dodges"
+      },
+      "lines": [
+        "stillgrund.deck.ship-nothing-here"
+      ]
+    },
+    "observation-deck.confession": {
+      "room": "observation-deck",
+      "after": {
+        "heard": "observation-deck.ship-caught",
+        "inspected": "drafts"
+      },
+      "lines": [
+        "stillgrund.workshop.ship-confession",
+        "stillgrund.workshop.ship-lines-too",
+        "stillgrund.workshop.ship-stage-fright",
+        "stillgrund.workshop.pip-goat",
+        "stillgrund.deck.pip-which-excuse",
+        "stillgrund.deck.ship-no-excuse"
+      ]
+    },
+    "observation-deck.wind-beetle": {
+      "room": "observation-deck",
+      "after": {
+        "heard": "observation-deck.confession"
+      },
+      "interludes": {
+        "stillgrund.workshop.ship-consent": "ticking"
+      },
+      "lines": [
+        "stillgrund.workshop.ship-consent"
+      ]
+    },
+    "observation-deck.send": {
+      "room": "observation-deck",
+      "after": {
+        "heard": "observation-deck.wind-beetle"
       },
       "lines": [
         "epilogue.voice-stay",
-        "epilogue.pip-shutters"
+        "stillgrund.deck.pip-staying"
       ],
       "then": "act1.ending.reply"
     },
     "act1.ending.reply": {
       "room": "observation-deck",
       "after": {
-        "heard": "workshop.send"
+        "heard": "observation-deck.send"
       },
       "lines": [
-        "stillgrund.workshop.pip-sending",
-        "epilogue.ship-answer",
-        "epilogue.pip-scared",
-        "stillgrund.act1.ship-same",
-        "stillgrund.act1.voice-again",
-        "stillgrund.act1.ship-again"
+        "stillgrund.workshop.pip-sending"
       ],
-      "interludes": {
-        "epilogue.ship-answer": "signal"
-      },
-      "then": "act1.ending.farewell",
-      "returnTo": "workshop"
+      "closing": "signal"
     },
     "act1.ending.farewell": {
-      "room": "workshop",
+      "room": "observation-deck",
       "after": {
         "heard": "act1.ending.reply"
       },
       "lines": [
-        "stillgrund.act1.flick-thumb",
-        "stillgrund.act1.pip-hobby"
+        "stillgrund.act1.ship-same",
+        "stillgrund.act1.pip-goat-crossed",
+        "stillgrund.act1.pip-hobby",
+        "stillgrund.act1.voice-again",
+        "stillgrund.act1.ship-again"
       ]
     }
   },
@@ -581,12 +1072,16 @@
       "arboretum.first-visit",
       "arboretum.return-after-loan",
       "observation-deck.first-visit",
-      "workshop.first-visit"
+      "observation-deck.ship-caught",
+      "workshop.first-visit",
+      "workshop.first-visit-with-list"
     ],
     "find": [
       "arboretum.can-found",
       "arboretum.search-complete",
+      "observation-deck.tidied",
       "observation-deck.find-prism",
+      "observation-deck.find-prism-with-list",
       "workshop.bench-cleared"
     ],
     "use": [
@@ -595,9 +1090,12 @@
       "workshop.install-lens"
     ],
     "inspect": [
+      "observation-deck.inspect-untidy-corner",
+      "observation-deck.inspect-dark-corner-with-bloom",
       "observation-deck.inspect-dark-corner",
+      "workshop.inspect-empty-mount-with-prism",
       "workshop.inspect-empty-mount",
-      "workshop.before-sending"
+      "workshop.ship-dodges"
     ],
     "wired": [
       "workshop.sender-powered"
@@ -605,19 +1103,34 @@
   },
   "reactions": {
     "dryPlant": "stillgrund.garden.ranke-wrong",
+    "untidyGarden": "stillgrund.garden.ranke-tidy-first",
+    "untidyDeck": "stillgrund.deck.ship-tidy-first",
     "cornerAgain": "stillgrund.deck.pip-glint",
     "wrongCorner": "stillgrund.deck.pip-wrong",
     "emptyMount": "stillgrund.workshop.flick-mount",
     "wrongMount": "stillgrund.workshop.flick-other",
     "assembled": "stillgrund.workshop.pip-assemble",
     "flickMount": "stillgrund.workshop.flick-mount",
+    "flickMountPrism": "stillgrund.workshop.flick-mount-prism",
     "flickPanel": "stillgrund.workshop.flick-installed",
-    "flickDone": "stillgrund.act1.flick-thumb",
+    "flickReady": "stillgrund.workshop.flick-ready",
+    "flickDone": "stillgrund.act1.flick-hat",
+    "beetleEarly": "stillgrund.workshop.pip-beetle-early",
     "circuitStart": "stillgrund.workshop.ship-conduits"
   },
   "mismatches": {
     "focusing-prism:lens-socket": "stillgrund.workshop.pip-missing-ring",
     "monocle:lens-socket": "stillgrund.workshop.pip-missing-prism"
+  },
+  "finds": {
+    "crumpled-draft": [
+      "stillgrund.deck.pip-crumpled",
+      "stillgrund.deck.ship-crumpled"
+    ],
+    "cold-tea": [
+      "stillgrund.deck.pip-tea",
+      "stillgrund.deck.ship-tea"
+    ]
   },
   "conversations": {
     "arboretum.ranke-talk": {
@@ -636,16 +1149,40 @@
         }
       ]
     },
-    "workshop.ready-to-send-talk": {
-      "scene": "workshop",
+    "observation-deck.drafts-talk": {
+      "scene": "observation-deck",
+      "speaker": "pip",
+      "opens": "drafts",
+      "prompt": "stillgrund.deck.pip-who-did-it",
+      "choices": [
+        {
+          "id": "ship",
+          "label": "stillgrund.deck.choice-ship",
+          "response": "stillgrund.workshop.ship-missing-suspect",
+          "effect": "confession",
+          "closes": true
+        },
+        {
+          "id": "goat",
+          "label": "stillgrund.deck.choice-goat",
+          "response": "stillgrund.deck.pip-goat-neat"
+        },
+        {
+          "id": "flick",
+          "label": "stillgrund.deck.choice-flick",
+          "response": "stillgrund.deck.pip-flick-hat"
+        }
+      ]
+    },
+    "observation-deck.ready-to-send-talk": {
+      "scene": "observation-deck",
       "speaker": "ship",
       "choices": [
         {
           "id": "send",
           "label": "stillgrund.workshop.choice-send",
-          "response": "stillgrund.workshop.ship-consent",
-          "closes": true,
-          "effect": "consent"
+          "response": "stillgrund.workshop.ship-needs-beat",
+          "closes": true
         },
         {
           "id": "wait",
@@ -659,13 +1196,124 @@
           "response": "stillgrund.workshop.pip-goat-answer"
         }
       ]
+    },
+    "observation-deck.reply-talk": {
+      "scene": "observation-deck",
+      "speaker": "ship",
+      "opens": "reply",
+      "choices": [
+        {
+          "id": "off-key",
+          "label": "stillgrund.act1.choice-off-key",
+          "response": "stillgrund.act1.ship-off-key",
+          "effect": "farewell",
+          "closes": true
+        },
+        {
+          "id": "nervous",
+          "label": "stillgrund.act1.choice-nervous",
+          "response": "stillgrund.act1.ship-nervous",
+          "effect": "farewell",
+          "closes": true
+        },
+        {
+          "id": "piano",
+          "label": "stillgrund.act1.choice-piano",
+          "response": "stillgrund.act1.ship-piano",
+          "effect": "farewell",
+          "closes": true
+        }
+      ]
     }
   },
   "beats": {
     "water": "arboretum.water-plant",
-    "confession": "workshop.before-sending",
-    "send": "workshop.send",
+    "dodge": "workshop.ship-dodges",
+    "caught": "observation-deck.ship-caught",
+    "confession": "observation-deck.confession",
+    "wind": "observation-deck.wind-beetle",
+    "send": "observation-deck.send",
     "reply": "act1.ending.reply",
     "farewell": "act1.ending.farewell"
+  },
+  "drafts": {
+    "bbox": [
+      250,
+      1056,
+      704,
+      1244
+    ],
+    "shape": [
+      [
+        250,
+        1140
+      ],
+      [
+        326,
+        1056
+      ],
+      [
+        424,
+        1054
+      ],
+      [
+        480,
+        1080
+      ],
+      [
+        624,
+        1072
+      ],
+      [
+        704,
+        1122
+      ],
+      [
+        660,
+        1170
+      ],
+      [
+        550,
+        1224
+      ],
+      [
+        464,
+        1244
+      ],
+      [
+        360,
+        1224
+      ],
+      [
+        300,
+        1200
+      ]
+    ],
+    "label": {
+      "en": "Read the papers on the desk",
+      "de": "Papiere auf dem Schreibtisch lesen"
+    },
+    "title": {
+      "en": "Excuses",
+      "de": "Ausreden"
+    },
+    "sheets": [
+      {
+        "en": "Dear Stillgrund, sadly I cannot reply. I am busy.",
+        "de": "Liebes Stillgrund, leider kann ich nicht antworten. Ich habe zu tun."
+      },
+      {
+        "en": "Dear Stillgrund, sadly I cannot reply. The goat has eaten my transmitter.",
+        "de": "Liebes Stillgrund, leider kann ich nicht antworten. Die Ziege hat meinen Sender gefressen."
+      },
+      {
+        "en": "Dear Stillgrund, sadly I cannot reply. My lens is broken.",
+        "de": "Liebes Stillgrund, leider kann ich nicht antworten. Meine Linse ist kaputt."
+      }
+    ],
+    "note": {
+      "en": "Sounds good! Take the lens apart first.",
+      "de": "Klingt gut! Vorher Linse auseinanderbauen."
+    }
   }
 }

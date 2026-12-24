@@ -71,7 +71,7 @@
         <div class="hall-frame absolute inset-0 grid" :class="layout.mode === 'side' ? 'beside' : 'grid-rows-[minmax(0,1fr)_auto]'">
           <ArrivalScene v-if="inVestibule" ref="airlock" :phase="arrival.phase" :found="arrival.found" :hint="toolHint"
             :toolbox-open="cellInPicture || Boolean(hallFlight)" :cell-shown="cellInPicture" :order-slot="orderSlot"
-            @find="findTool" @enter="enterCorridor">
+            @find="findTool" @miss="countMiss" @enter="enterCorridor">
             <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </ArrivalScene>
           <LiftCloseup v-else-if="liftClose" :ready="liftReady" :key-visible="keyTrapped"
@@ -199,6 +199,8 @@ import lens from './resonance-lens.svg?url';
 import cellIcon from './arrival/cell-icon.webp?url';
 import serviceKey from './service-key.svg?url';
 import cabinetResonance from './cabinet/resonance.webp?url';
+import cabinetDecor from './cabinet/decor.webp?url';
+import { paintedItems } from './cabinet/paintedItems.js';
 import AdventureBar from './AdventureBar.vue';
 import { devices } from './devices/devices.js';
 import ToolCase from './ToolCase.vue';
@@ -213,12 +215,13 @@ import { placePictures } from './placePictures.js';
 import { OPEN_ORDERS, factsOf, helpTopicOf, objectiveOf, storyTalkOf } from './objective.js';
 import { openPassage, readerUrl } from './passages.js';
 import { describeSteps, passageUi } from './passageText.js';
-import { checkpoint, exampleRun, restore, snapshot, steps } from './runs.js';
+import { checkpoint, exampleRun, isWinding, restore, snapshot, steps } from './runs.js';
 import { recordDialogue, recordSession } from './recordPlaythrough.js';
 import TitleScreen from './TitleScreen.vue';
 import DebugSkip from './DebugSkip.vue';
 import SaveShelf from './saves/SaveShelf.vue';
 import NoticeBar from './saves/NoticeBar.vue';
+import { newCounts } from './closing/counts.js';
 import { changeSlots } from '../../src/engine/saveSlots.js';
 import { findCode } from '../../src/engine/saveCode.js';
 import { t } from '../../src/i18n/index.js';
@@ -278,13 +281,15 @@ export default {
       // save, the code of a save from another device, and what a load has just replaced.
       shelf: false, interrupted: false, run: null, arrivingCode: null, loaded: null, slotsKey: `${storageKey}:slots`,
       lang: this.pageLang ?? (encounter || passageNumber ? resolveLanguage(params.get('lang'), navigator.languages) : detectLanguage(navigator.languages)),
-      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: cabinetResonance }, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), store: checkpoint(fixture, 'start') },
+      session: { ...fixture, icons: { [fixture.recipe.output]: lens, [cell]: cellIcon, [panel.needs]: serviceKey }, devices, signs: { [fixture.echo.search]: cabinetResonance }, decor: { cabinet: cabinetDecor }, assets: paintedItems, lights: { [fixture.transfer.room]: markRaw(DeckLight), [fixture.garden.room]: markRaw(GardenLight) }, toolbar: markRaw(AdventureBar), overlay: markRaw(RoomDialogue), onMiss: this.countMiss, store: checkpoint(fixture, 'start') },
       runId: 0, playing: false, saved: null, invalid: '', storageFailed: false, step: 'start',
       revision, steps, dialogues, encounter, passage, passageProblem, conversation: null, conversationKey: 0, conversations: {}, caseFlights: [],
       // Pip's hint in the airlock: `{ id, level }`, and when he gave it.
       toolHint: null, toolHintAt: null, now: Date.now(), closeup: false, remarks: [],
       // Pairs which got their own remark, and how often another failed attempt got a varied one.
       mismatches: { tried: [], repeats: 0 },
+      // What the closing log counts (closing/counts.js), or null in a run from before there were counts.
+      counts: null,
       // Who has the word in the conversation on screen: `{ speaker, talking, lineId }`. The figures and the camera follow it.
       voice: null,
       // The same for a remark in a room, which the figures follow but not the camera.
@@ -350,16 +355,10 @@ export default {
     place() {
       return this.location ?? (this.inVestibule ? vestibule : this.upper ? upperHall : this.liftClose ? liftCloseup : corridor);
     },
-    /** The room the ending goes to next without a door. */
-    ahead() {
-      const { transfer, circuit, lowerDeck: { beats } } = fixture;
-      if (this.location === circuit.room && this.senderDone) return transfer.room;
-      return this.beat?.id === beats.reply ? circuit.room : null;
-    },
     /** Changes when there is something new to load ahead; null while a room is still opening. */
     preloadKey() {
       if (!this.playing || (this.location && this.readyRoom !== this.location)) return null;
-      return [this.runId, this.place, this.story, this.liftReady, this.ahead].join(' ');
+      return [this.runId, this.place, this.story, this.liftReady].join(' ');
     },
     hallTitle() {
       if (this.inVestibule) return this.arrivalUi.vestibule;
@@ -389,15 +388,20 @@ export default {
       if (this.encounter || this.conversing) return null;
       if (this.location === fixture.garden.room && !this.facts.watered) return { story: true, anchor: 'ranke', speaker: 'ranke' };
       if (this.location === fixture.circuit.room) {
-        if (!this.senderDone || this.facts.sent) return { story: true, anchor: 'flick', speaker: 'flick' };
-        return this.facts.consent ? null : { story: true, anchor: 'sender', speaker: 'ship' };
+        return this.senderDone && !this.facts.dodged ? { story: true, anchor: 'sender', speaker: 'ship' } : { story: true, anchor: 'flick', speaker: 'flick' };
       }
+      // Before the confession the drafts lead to a talk, and after the reply it opens by itself.
+      if (this.location === fixture.transfer.room && this.facts.confessed && !this.facts.wound) return { story: true, anchor: 'window', speaker: 'ship' };
       if (this.location === fixture.echo.room) return { story: true, anchor: 'register', speaker: 'register' };
       if (this.location === fixture.goal.room && !this.soundDone) return { story: true, anchor: 'crystal', speaker: 'ship' };
       return null;
     },
-    /** The ship has agreed. Sending is up to the player. */
-    canSend() { return this.facts.consent && !this.facts.sent && !this.conversing && this.location === fixture.circuit.room; },
+    /** The beetle ticks. Sending is up to the player. */
+    canSend() { return this.facts.wound && !this.facts.sent && !this.conversing && this.location === fixture.transfer.room; },
+    /** The ship has pointed them out itself. */
+    draftsOpen() { return this.location === fixture.transfer.room && this.facts.caught && !this.facts.confessed && !this.conversing; },
+    /** Song and reply are over, and the ship waits for what the player says about them. */
+    replyAwaited() { return this.location === fixture.transfer.room && this.facts.replied && !this.facts.complete && !this.conversing; },
     helpTopic() { return helpTopicOf(fixture, this.session.store.state); },
     /** The open orders for Pip's things. A find makes room for the next one. */
     toolCharge() { return helperCharge(this.now, this.toolHintAt); },
@@ -423,7 +427,6 @@ export default {
     soundDone() { return Boolean(this.session.store.state.save.puzzle?.result); },
     senderDone() { return Boolean(this.session.store.state.save.circuit?.result); },
     upper() { return this.session.store.state.upper; },
-    hasPrism() { return this.session.store.found(fixture.transfer.room).includes(fixture.transfer.target); },
     roomIds() { return this.upper ? ship.upper : ship.lower; },
     ui() { return fixture.ui[this.lang]; },
     passageUi() { return passageUi[this.lang]; },
@@ -533,7 +536,7 @@ export default {
         asset: this.asset, rooms, signs, save: store.state.save, liftReady: this.liftReady,
         doorExample: this.encounter === 'door', sizes: `${imgW ?? sceneW}px`,
       };
-      const next = neighbours(this.place, { ...ship, story: this.story, liftReady: this.liftReady, ahead: this.ahead });
+      const next = neighbours(this.place, { ...ship, story: this.story, liftReady: this.liftReady });
       this.preloader.start([this.place, ...next].map(place => placePictures(place, view)));
     },
     recordCue(cue) {
@@ -541,7 +544,7 @@ export default {
     },
     /** Outline and name plate of a door in the painting. */
     paintedDoor(id) { return (this.upper ? upperDoors : doors)[this.roomIds.indexOf(id)]; },
-    stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady', send: 'beforeSending' }[step] ?? step]; },
+    stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady', send: 'beforeSending', deck: 'beforeDrafts', greeting: 'beforeGreeting', ending: 'beforeEnding' }[step] ?? step]; },
     travel(change, door) {
       travel(change, { element: this.$refs.game?.$el, settle: this.settle, door });
     },
@@ -585,8 +588,8 @@ export default {
       const partner = this.talkPartner;
       if (!partner) return null;
       const talk = storyTalkOf(fixture, this.facts);
-      // The first look at the ready transmitter brings the ship's confession.
-      if (partner.anchor === 'sender' && !this.facts.confessed) {
+      // The first look at the ready transmitter makes the ship change the subject.
+      if (partner.anchor === 'sender') {
         this.session.store.inspect(this.location, fixture.circuit.interaction);
         return null;
       }
@@ -598,33 +601,36 @@ export default {
       this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
       // Once Ranke has answered everything, it repeats what the bloom needs.
       if (partner.speaker === 'ranke' && !openChoices(dialogue, startDialogue(dialogue, this.conversations[id])).length) return reactions.dryPlant;
-      const { questions } = dialogue.nodes;
-      const choices = questions.choices.map(choice => ({ ...choice, hidden: !talk.open(choice) }));
-      this.conversation = {
-        id, key: ++this.conversationKey, story: true, effect: null,
-        // Without a reply that simply leaves, the way out is a plain button.
-        dialogue: { ...dialogue, closeLabel: choices.some(choice => choice.next === null && !choice.effect) ? null : this.deckUi.endTalk,
-          nodes: { questions: { ...questions, choices } } },
-      };
+      this.openTalk(talk);
       return null;
     },
+    openTalk({ id, dialogue, open }) {
+      const { questions } = dialogue.nodes;
+      const choices = questions.choices.map(choice => ({ ...choice, hidden: !open(choice) }));
+      this.conversation = {
+        id, key: ++this.conversationKey, story: true, effect: null,
+        // Without a reply that simply leaves, the way out is a plain button. What the player says about the reply is awaited.
+        dialogue: { ...dialogue, closeLabel: dialogue.opens === 'reply' || choices.some(choice => choice.next === null && !choice.effect) ? null : this.deckUi.endTalk,
+          nodes: { questions: { ...questions, choices } } },
+      };
+    },
+    /** Pip and the player read the ship's drafts on the desk and wonder who wrote them. */
+    readDrafts() {
+      const { store } = this.session;
+      store.select(null);
+      store.inspect(this.location, 'drafts');
+    },
+    discuss() { this.openTalk(storyTalkOf(fixture, this.facts)); },
     /** Flick repeats what matters now. */
     flickLine() {
-      const { circuit } = fixture;
+      const { circuit, recipe, transfer } = fixture;
       if (this.facts.sent) return reactions.flickDone;
+      if (this.senderDone) return reactions.flickReady;
       if (this.facts.used(circuit.room).includes(circuit.interaction)) return reactions.flickPanel;
-      return reactions.flickMount;
+      if (this.facts.carries(recipe.output)) return fixture.dialogue.refs.shown.flick[recipe.output][0];
+      return this.facts.carries(transfer.target) ? reactions.flickMountPrism : reactions.flickMount;
     },
-    /** The ending takes the player to the Observation Deck and back, which is a change of place like any other. */
     finishBeatLine(source) {
-      const { id, line } = this.beat;
-      const { events } = fixture.lowerDeck;
-      const { lines, then, returnTo } = events[id];
-      const next = then && !this.save.story.heard.includes(then) ? events[then].room : returnTo;
-      if (line + 1 === lines.length && next && next !== this.location) this.travel(() => this.advanceBeat(source));
-      else this.advanceBeat(source);
-    },
-    advanceBeat(source) {
       if (!this.beat) return;
       const { id, line } = this.beat;
       const { store } = this.session;
@@ -649,7 +655,7 @@ export default {
     },
     /** The figure that joins beside the card because the speaker has none in the scene. */
     guestOf(speaker) { return this.residents[speaker] ? null : guests[speaker] ?? null; },
-    asset(path) { return withBase('/missions/' + fixture.mission.id + '/' + path); },
+    asset(path) { return paintedItems[path] ?? withBase('/missions/' + fixture.mission.id + '/' + path); },
     releaseOnMiss(event) {
       const { store } = this.session;
       if (this.conversing || !store.state.selected || event.target.closest('.tool-case, .scene-inspect, .pip-companion, .lift-spot, .ship-talk, .show-target')) return;
@@ -671,11 +677,19 @@ export default {
       const { orders } = this.$refs;
       return (orders?.querySelector(`[data-order="${id}"]`) ?? orders)?.getBoundingClientRect();
     },
+    /** For Register's closing log. Kept next to the save: the story does not depend on it. */
+    count(key) {
+      if (!this.counts) return;
+      this.counts = { ...this.counts, [key]: this.counts[key] + 1 };
+      this.persist();
+    },
+    countMiss() { if (!this.conversing) this.count('misses'); },
     hintTool() {
       if (this.toolCharge < 1) return;
       const id = this.toolOrders.find(({ sorted }) => !sorted)?.id;
       if (!id) return;
       this.toolHint = { id, level: this.toolHint?.id === id ? Math.min(this.toolHint.level + 1, HINT_LEVELS - 1) : 0 };
+      this.count('hints');
       this.now = this.toolHintAt = Date.now();
       clearInterval(this.clock);
       this.clock = setInterval(() => {
@@ -724,6 +738,8 @@ export default {
     },
     /** Two items which do nothing together: their own remark first, then a different one for each further attempt. */
     mismatch(first, second) {
+      if (isWinding(fixture, first, second)) return reactions.beetleEarly;
+      this.count('mismatches');
       const { pairs, retry } = fixture.dialogue.refs.case;
       const line = pairs[`${first}:${second}`];
       if (line && !this.mismatches.tried.includes(line)) {
@@ -803,9 +819,9 @@ export default {
       const { effect, dialogue } = this.conversation;
       this.conversation = null;
       if (dialogue.scene !== this.location) return;
-      if (effect === 'consent') this.session.store.consent();
       if (effect === 'search') this.session.store.search();
-      if (effect === 'lend') this.session.store.playBeat(fixture.lowerDeck.beats.lend);
+      const { beats } = fixture.lowerDeck;
+      if (Object.hasOwn(beats, effect ?? '')) this.session.store.playBeat(beats[effect]);
     },
     /** Continue an example from its own preview key. A missing or unreadable entry starts afresh. */
     resumeEncounter() {
@@ -846,6 +862,7 @@ export default {
       this.session.rooms = store.rooms;
       this.remarks = [];
       this.mismatches = { tried: [], repeats: 0 };
+      this.counts = newCounts();
       this.closeup = false;
       this.toolHint = this.toolHintAt = null;
       this.conversations = {};
@@ -865,7 +882,7 @@ export default {
       if (recording || passage || !this.playing) return;
       try {
         const run = snapshot(this.session.store, revision, this.lang, this.encounter ? undefined : this.conversations,
-          this.save.story.heard.includes(fixture.lowerDeck.beats.farewell), Date.now());
+          this.save.story.heard.includes(fixture.lowerDeck.beats.farewell), Date.now(), this.counts);
         if (this.encounter) window.localStorage.setItem(encounterKey, JSON.stringify({ run, conversations: this.conversations }));
         else {
           this.run = run;
@@ -883,6 +900,7 @@ export default {
       this.closeup = Boolean(this.saved.store.state.save.story?.playing?.id.startsWith('lift.'));
       this.conversation = null;
       this.conversations = savedConversations(this.saved.conversations);
+      this.counts = this.saved.counts;
       this.playing = true;
       this.persist();
     },
@@ -952,7 +970,7 @@ export default {
     exit() {
       this.caseFlights = [];
       this.playing = false;
-      this.saved = { store: this.session.store, lang: this.lang, conversations: this.conversations };
+      this.saved = { store: this.session.store, lang: this.lang, conversations: this.conversations, counts: this.counts };
     },
   },
 };

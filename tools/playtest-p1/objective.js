@@ -8,7 +8,7 @@ const liftSpots = fixture => Object.fromEntries(fixture.lowerDeck.lift.fixtures.
 
 /** What the preview knows about a run: the facts its next task, its helpers and its script entries depend on. */
 export function factsOf(fixture, { save, upper }) {
-  const { goal, echo, garden, lowerDeck: { lift, beats } } = fixture;
+  const { goal, echo, garden, transfer, circuit, lowerDeck: { lift, beats } } = fixture;
   const { story } = save;
   const { 'lift-grille': grille, 'lift-panel': panel } = liftSpots(fixture);
   const owned = [...save.inventory, ...save.consumed].map(({ id }) => id);
@@ -23,11 +23,22 @@ export function factsOf(fixture, { save, upper }) {
     soundDone: Boolean(save.puzzle?.result),
     senderDone: Boolean(save.circuit?.result),
     forkNeeded: story.inspected.includes(goal.interaction),
+    /** The ship has changed the subject in the Workshop, and was found on the deck with its drafts. */
+    dodged: story.heard.includes(beats.dodge),
+    caught: story.heard.includes(beats.caught),
     confessed: story.heard.includes(beats.confession),
-    consent: Boolean(story.consent),
+    /** The beetle ticks, so the ship dares to begin. */
+    wound: story.heard.includes(beats.wind),
     /** Pressing Send cannot be undone. The mission is complete once the reply and the farewell are over. */
     sent: story.heard.includes(beats.send) || [beats.send, beats.reply].includes(story.playing?.id),
+    /** Stillgrund has answered, and the ship waits for what the player says about it. */
+    replied: story.heard.includes(beats.reply),
     complete: story.heard.includes(beats.farewell),
+    /** Flick has said that the lens needs a prism, and where something sparkles. */
+    prismKnown: story.inspected.includes(circuit.interaction),
+    darknessKnown: story.inspected.includes(transfer.interaction),
+    /** Everything in the light is found, and Pip puts the prism into the case. */
+    prismFound: laterSearch(fixture.rooms[transfer.room], save, transfer.search).finished,
     watered: Boolean(save.used[garden.room]?.includes(garden.interaction)),
     liftInspected: lift.fixtures.some(({ id }) => story.inspected.includes(id)),
   };
@@ -39,6 +50,8 @@ export function factsOf(fixture, { save, upper }) {
   facts.changed = later.open && !later.finished && !story.quiet;
   // The list is done, but nobody knew yet what the fork is for. Now the player can ask Register for it.
   facts.forkToAsk = facts.forkNeeded && story.heard.includes(beats.early) && !facts.owned(goal.needs);
+  // Register hands the fork over a few lines after the last find. The task moves on with the find.
+  facts.forkComing = facts.forkNeeded && facts.searchDone(echo.room) && !facts.forkToAsk && !facts.owned(goal.needs) && !story.quiet;
   return facts;
 }
 
@@ -46,9 +59,13 @@ export function factsOf(fixture, { save, upper }) {
 export function objectiveOf(fixture, state) {
   const facts = factsOf(fixture, state);
   const { goal, echo } = fixture;
-  if (facts.sent) return facts.complete ? 'finished' : 'sending';
+  if (facts.sent) return facts.replied ? 'finished' : 'sending';
   // The lens needs the tuned sound, so a sender with power has nothing left to repair.
-  if (facts.senderDone) return facts.consent ? 'send' : 'askShip';
+  if (facts.senderDone) {
+    if (!facts.dodged) return 'askShip';
+    if (facts.confessed) return facts.wound ? 'send' : 'wind';
+    return facts.location === fixture.transfer.room ? 'drafts' : 'visitDeck';
+  }
   if (facts.upper) return upperObjective(fixture, facts);
   if (facts.location === echo.room) {
     if (facts.changed) return state.save.searching ? 'resonance' : 'resonanceTalk';
@@ -70,7 +87,7 @@ export function helpTopicOf(fixture, state) {
 
 function soundObjective({ goal: { room, interaction, needs } }, facts, searching) {
   const { location } = facts;
-  const carrying = facts.carries(needs);
+  const carrying = facts.carries(needs) || facts.forkComing;
   if (facts.used(room).includes(interaction)) return 'tune';
   const missing = facts.forkToAsk ? 'askFork' : facts.forkNeeded ? 'need' : null;
   if (location !== room) return carrying ? (location ? 'returnWith' : 'carry') : missing ?? 'intro';
@@ -87,30 +104,38 @@ function upperObjective(fixture, facts) {
   }
   const ring = missingRing(fixture, facts);
   if (ring) return ring;
-  if (facts.found(transfer.room).includes(transfer.target)) {
+  if (facts.prismFound) {
     return location !== circuit.room ? 'transferDone' : facts.carries(recipe.output) ? 'socket' : 'assemble';
   }
+  if (location === circuit.room && !facts.prismKnown) return 'emptyMount';
   if (facts.used(transfer.room).includes(transfer.interaction)) return 'prism';
-  if (facts.carries(transfer.needs)) return location === transfer.room ? 'light' : 'bringLight';
-  if (location === garden.room) return facts.carries(garden.needs) ? 'water' : 'garden';
-  return location === transfer.room ? 'dark' : 'seekLight';
+  if (location === transfer.room && !facts.searchDone(transfer.room)) return 'tidyDeck';
+  if (facts.carries(transfer.needs)) return location === transfer.room ? 'light' : facts.prismKnown ? 'fetchPrism' : 'bringLight';
+  if (location === garden.room) return facts.searchDone(garden.room) ? 'water' : 'garden';
+  if (location === transfer.room) return 'dark';
+  // Whoever has seen the dark corner knows that the prism needs light first.
+  return facts.prismKnown && !facts.darknessKnown ? 'seekPrism' : 'seekLight';
 }
 
 /** Everything else for the lens is ready. The ring turns up in the Cabinet, once the sound has shaken it. */
-function missingRing({ transfer, circuit, recipe: { inputs } }, facts) {
-  const missing = facts.found(transfer.room).includes(transfer.target) && facts.searchDone(circuit.room) && !inputs.every(facts.owned);
+function missingRing({ circuit, recipe: { inputs } }, facts) {
+  const missing = facts.prismFound && facts.searchDone(circuit.room) && !inputs.every(facts.owned);
   return missing ? (facts.soundDone ? 'missingRing' : 'missingRingSound') : null;
 }
 
 /** The conversation someone offers in this state, and which of its replies fit. */
-export function storyTalkOf({ goal, echo, garden, circuit, dialogue: { conversations } }, facts) {
+export function storyTalkOf({ goal, echo, garden, transfer, dialogue: { conversations } }, facts) {
   let id = null;
   if (facts.location === goal.room && !facts.soundDone) id = 'core.ship-talk';
   else if (facts.location === echo.room && facts.forkToAsk) id = 'cabinet.register-lend-talk';
   else if (facts.location === echo.room && facts.listClosed) id = 'cabinet.register-talk';
   else if (facts.location === echo.room && facts.changed) id = 'cabinet.register-resonance-talk';
   else if (facts.location === garden.room && facts.searchDone(garden.room) && !facts.watered) id = 'arboretum.ranke-talk';
-  else if (facts.location === circuit.room && facts.confessed && !facts.consent) id = 'workshop.ready-to-send-talk';
+  else if (facts.location === transfer.room && facts.caught) {
+    if (!facts.confessed) id = 'observation-deck.drafts-talk';
+    else if (!facts.wound) id = 'observation-deck.ready-to-send-talk';
+    else if (facts.replied && !facts.complete) id = 'observation-deck.reply-talk';
+  }
   if (!id) return null;
   const known = { ...facts, liftInspected: facts.liftInspected && !facts.liftReady };
   return { id, dialogue: conversations[id], open: choice => !choice.when || known[choice.when] };

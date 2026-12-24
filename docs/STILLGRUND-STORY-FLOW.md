@@ -27,7 +27,7 @@ The [preview fixture](../tools/playtest-p1/fixture.json), [checkpoint paths](../
 | Existing P5.2 sequence | Proposed use |
 | --- | --- |
 | Main deck corridor: Cabinet and Core. Cabinet search awards tuning fork and monocle; Core search clears console cover. | Keep either order and all existing introductory mechanics. Establish why the visitor is helping. |
-| Insert tuning fork, tune three sliders or accept assistance; return to Cabinet for winding key and `shard.name`. | Keep the echo and upper-deck unlock. That memory concerns an unrelated earlier delegation, not Stillgrund. It establishes how an embarrassment can survive as a story. Do not turn it into the sealed memory. |
+| Insert tuning fork, tune three sliders or accept assistance; return to Cabinet for winding key and `shard.name`. | Keep the echo and upper-deck unlock. That memory concerns a tour group which took the song for the fire alarm, not Stillgrund (it replaced the delegation in Act I). It establishes how an embarrassment can survive as a story. Do not turn it into the sealed memory. |
 | Lift to upper deck; Arboretum search (three default items, ten in comparison entry) awards lantern bloom. Use it at the Observation Deck's dark corner and collect focusing prism. | Keep sequence. The bloom illuminates a deliberately darkened corner, not a new puzzle. Introduce the gardener and the ship's habit of making excuses. |
 | Prism unlocks Workshop; clear three finds, combine monocle + prism into resonance lens in case, install, solve conduit panel, hear reply. | Keep as Act I climax. Replace the reply and ending only in a proposed preview. Move the completion condition to Act III. |
 | Two corridors use existing `corridor.svg`; short return search and persistent finds, installations, checkpoint and restore support exist. | Reuse both decks and art. New conversation and room-state/event mechanics must be added later; they are not claimed to be supported now. |
@@ -190,7 +190,7 @@ New active targets must have a story reason, a matching mask, correctly aligned 
 
 | Room | Early state → after meaningful event | Active additions / visual evidence | Low-cost option |
 | --- | --- | --- | --- |
-| Cabinet | First search → required second search after calibration → archive request after letter | Index cards on the floor and five newly visible finds during the second search; later Register turns shelf light on, exposes two marked slots and diary; deposits remain visible. | Existing room with patches and a painted layer of the change ([#42](https://github.com/mcguenther/Glimmer/issues/42), [#44](https://github.com/mcguenther/Glimmer/issues/44)), one small archive-reader overlay. |
+| Cabinet | First search → required second search after calibration → archive request after letter | Index cards on the floor, open desk door and drawers, and twelve finds (five story items, seven toys) during the second search; later Register turns shelf light on, exposes two marked slots and diary; deposits remain visible. | Existing room with patches and a painted layer of the change ([#42](https://github.com/mcguenther/Glimmer/issues/42), [#44](https://github.com/mcguenther/Glimmer/issues/44)), one small archive-reader overlay. |
 | Core | Cover blocked → console lit and tuned → keepsake drawer opened after reply | Three early finds and fork removal stay; `thank-you-letter` becomes active, optional inspect of keepsakes; drawer/marker shows new activity. | Existing letter, marker and inspect card. No new background. |
 | Main corridor | Open passage in Act I → Schwelle suspends entry after greeting → chooses to open | Speaker/light with changed expression and open/closed labels; subsequent friendly reaction. | Existing SVG, persistent overlay. Lift, Cabinet and exit always usable; this is the sole new mandatory gate, affecting only entry into Core after A6. |
 | Arboretum | Existing search for bloom → Ranke tends new bed after B3 | Garden rearranges care station via small planter/label overlay; gnome now relevant. Removed bloom and early targets stay removed. | Existing gnome + token inspection overlay. **Long-search exception:** debug ten-find entry might have already removed gnome. If supporting that variant in the full draft, the *same* token is separately revealed by Ranke at its care station after B3; no resurrected gnome, duplicate reward or additional prerequisite. For the next slice retain only approved short route. |
@@ -231,7 +231,7 @@ flowchart TD
 
 | Milestone | Player should know | Player must *not* be told yet |
 | --- | --- | --- |
-| A3 | The ship can be anxious about greeting people; earlier embarrassment ended well. | That the old delegation was Stillgrund (it was not). |
+| A3 | The ship can be anxious about greeting people; earlier embarrassment ended well. | That the ship has met Stillgrund before. |
 | A6 | The Stillsänger recognize the ship, contrary to its expectation. | How or why memories vanished. |
 | B2/B3 | A stamped old letter and local ledger corroborate prior contact; a sealed entry exists. | Author of the sealed record. |
 | B4/B5 | Gifts were exchanged, the ship collaborated on a Windturm, and the missing memory was erased deliberately; independent evidence survives. | Who authorized it and detailed motive. |

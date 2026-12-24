@@ -6,20 +6,20 @@
   </PanelFrame>
   <PanelFrame v-else class="glimmer-bar" :listing="showList && !replay" :replay="replay || canOpenList" :title="view.roomName" :progress="progress" :hint="view.hintTargetText"
     :back="view.searching && view.room.exitBox ? ui.backRoom : view.searching || !view.room.exitBox ? ui.back : ''" @leave="leave" @ask="view.closeBubble()"
-    :pip="canHint ? (view.charge < 1 ? 'wait' : 'search') : 'tips'" :charge="canHint ? view.charge : null" @hint="view.askHint()" @companion="playtest.remarkIn(view, playtest.pipReaction())">
-    <button v-if="canOpenList" type="button" class="memory-replay" @click="view.beginSearch()">
+    :pip="showList ? (view.charge < 1 ? 'wait' : 'search') : 'tips'" :charge="showList ? view.charge : null" @hint="askHint" @companion="playtest.remarkIn(view, playtest.pipReaction())">
+    <button v-if="canOpenList" type="button" class="memory-replay" :class="{ slim: canSeeEnding }" @click="view.beginSearch()">
       <ClipboardList aria-hidden="true" />{{ playtest.deckUi.openList }}</button>
     <button v-else-if="canReplayMemory" type="button" class="memory-replay"
       @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
-    <button v-else-if="canReplayReply" type="button" class="memory-replay" @click="playtest.travel(() => view.store.playBeat(beats.reply, true))"><Music2 />{{ ui.replayEnd }}</button>
-    <ItemList v-else-if="showList" :class="{ dense: orders.length > 4,}" ref="list" class="finds" :items="orders" :selected="view.selectedItem"
+    <button v-if="canSeeEnding" ref="ending" type="button" class="memory-replay" :class="{ slim: showList || canOpenList }" @click="ending = 'again'"><ScrollText aria-hidden="true" />{{ closingUi.open }}</button>
+    <ItemList v-if="showList" :class="{ dense: orders.length > 4,}" ref="list" class="finds" :items="orders" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <template #inventory>
       <ToolCase ref="case" :ui="ui" :entries="visibleEntries" :selected="view.selectedInv" @select="view.selectInventory($event)" />
     </template>
   </PanelFrame>
-  <DebugSkip v-if="view.ready && canHint" search :inert="playtest.conversing || null" @skip="skipSearch" />
-  <p v-if="ending" role="status" class="mission-end"><strong>{{ ui.end }}</strong>{{ ui.finished }}</p>
+  <DebugSkip v-if="view.ready && showList" search :inert="playtest.conversing || null" @skip="skipSearch" />
+  <ClosingScreen v-if="ending" :music="ending === 'live'" @close="closeEnding" @replay="replayEnding" />
   <CircuitPanel v-if="wiring" @close="closeCircuit" />
   <TuningConsole v-if="open && puzzle" :config="game.roomSession.tuning" :puzzle="puzzle"
     @change="tune('change', $event)" @assist="tune('assist')" @reset="tune('reset')" @close="closeConsole" />
@@ -28,9 +28,11 @@
 <script>
 import DebugSkip from './DebugSkip.vue';
 import CircuitPanel from './CircuitPanel.vue';
+import ClosingScreen from './closing/ClosingScreen.vue';
+import closing from './closing/closing.json';
 import PanelFrame from './PanelFrame.vue';
 import TuningConsole from './TuningConsole.vue';
-import { ClipboardList, Music2 } from 'lucide-vue-next';
+import { ClipboardList, Music2, ScrollText } from 'lucide-vue-next';
 import ItemList from '../../src/game/ui/ItemList.vue';
 import ToolCase from './ToolCase.vue';
 import { openOrders } from '../../src/engine/progress.js';
@@ -38,10 +40,11 @@ import { OPEN_ORDERS } from './objective.js';
 
 export default {
   name: 'AdventureBar',
-  components: { DebugSkip, CircuitPanel, PanelFrame, ClipboardList, Music2, TuningConsole, ToolCase, ItemList },
+  components: { DebugSkip, CircuitPanel, ClosingScreen, PanelFrame, ClipboardList, Music2, ScrollText, TuningConsole, ToolCase, ItemList },
   inject: { view: 'roomView', game: 'game', playtest: 'playtest' },
   emits: ['settings'],
-  data() { return { open: false, wiring: false, ending: false }; },
+  /** `ending`: the closing screen, `live` when the act has just ended or `again` from its button. */
+  data() { return { open: false, wiring: false, ending: null }; },
   mounted() {
     this.game.unlockAudio();
     if (this.view.ready) this.announceResult();
@@ -55,14 +58,8 @@ export default {
       if (before.id === beats.insert && this.view.room.id === goal.room && this.puzzle && !this.puzzle.result) {
         this.openConsole(this.view.room.interactions.find(spot => spot.id === goal.interaction));
       } else if (before.id === beats.confession) this.playtest.address();
-      else if (before.id === beats.farewell) {
-        this.ending = true;
-        this.endTimer = setTimeout(() => { this.ending = false; }, 9000);
-      }
+      else if (before.id === beats.farewell && this.playtest.facts.complete) this.ending = 'live';
     },
-  },
-  beforeUnmount() {
-    clearTimeout(this.endTimer);
   },
   computed: {
     visibleEntries() {
@@ -73,8 +70,11 @@ export default {
     ui() { return this.playtest.ui; },
     dialogue() { return this.game.roomSession.dialogue.refs; },
     beats() { return this.game.roomSession.lowerDeck.beats; },
-    replay() { return Boolean(this.canReplayMemory || this.canReplayReply); },
-    canReplayReply() { return this.inWorkshop && this.playtest.facts.complete; },
+    events() { return this.game.roomSession.lowerDeck.events; },
+    closingUi() { return closing.ui[this.playtest.lang]; },
+    replay() { return Boolean(this.canReplayMemory || (this.canSeeEnding && !this.showList)); },
+    /** Where the act has ended the player can look at its closing screen again, also next to a list that is not done. */
+    canSeeEnding() { return this.playtest.facts.complete && this.view.room.id === this.events[this.beats.farewell].room; },
     canReplayMemory() { return this.view.room.id === this.game.roomSession.echo.room && this.playtest.memoryHeard && !this.view.searching; },
     progress() {
       return (this.showList ? ' · ' + this.foundCount + '/' + this.view.listItems.length : '');
@@ -86,18 +86,34 @@ export default {
       const items = new Map(this.view.listItems.map((item, index) => [item.id, { ...item, next: index >= OPEN_ORDERS }]));
       return openOrders([...items.keys()], this.view.found, OPEN_ORDERS).map(id => items.get(id));
     },
-    inWorkshop() { return this.view.room.id === this.game.roomSession.circuit.room; },
     circuit() { return this.view.store.state.save.circuit; },
     /** A search is over with its last find, in every room. */
     showList() {
-      return this.view.searching && !this.view.lockedAreas.length && this.foundCount < this.view.listItems.length;
+      return this.view.searching && this.foundCount < this.view.listItems.length;
     },
-    /** With the can in hand Pip helps with the plant; the rest of the list is optional. */
-    canHint() { return this.showList && this.playtest.objective !== 'water'; },
   },
   methods: {
+    askHint() {
+      if (this.view.charge >= 1) this.playtest.count('hints');
+      this.view.askHint();
+    },
+    /** The browser gives the focus back to what had it before. After the last line that is nothing. */
+    closeEnding() {
+      this.ending = null;
+      this.$nextTick(() => { if (document.activeElement === document.body) this.$refs.ending?.focus(); });
+    },
+    /** Song, silence and reply again, with a change of place only if they play elsewhere. */
+    replayEnding() {
+      const play = () => this.view.store.playBeat(this.beats.reply, true);
+      if (this.events[this.beats.reply].room === this.view.room.id) play();
+      else this.playtest.travel(play);
+    },
+    /** Some finds are worth a word. The next click ends it, and a scene goes first. */
+    remark(item) {
+      if (!this.playtest.beat) this.playtest.remarkIn(this.view, this.dialogue.finds[item] ?? []);
+    },
     skipSearch() {
-      if (!this.canHint) return;
+      if (!this.showList) return;
       const view = this.view;
       view.closeBubble();
       view.showToast('', 0);
@@ -114,8 +130,10 @@ export default {
     playMemory() { this.view.store.playBeat(this.game.roomSession.lowerDeck.beats.echo, true); },
     openCircuit() {
       this.view.closeBubble();
-      if (this.circuit?.result) this.playtest.address();
-      else {
+      if (this.circuit?.result) {
+        const line = this.playtest.address();
+        if (line) this.view.say(line);
+      } else {
         this.playtest.recordCue({ action: 'open-circuit', room: this.view.room.id, interaction: this.game.roomSession.circuit.interaction });
         this.wiring = true;
       }
@@ -169,20 +187,14 @@ export default {
 </script>
 
 <style scoped>
-
-.mission-end {
-  position: fixed; top: 6%; left: 50%; transform: translateX(-50%); z-index: 25; display: grid; gap: .1em;
-  border: 2px solid #e8ba74; border-radius: .65em; color: #ffdf9a;
-  background: #10232ef5; padding: .8em 1.8em; font-size: 1.1em;
-  box-shadow: 0 .4em 2em #04111baa; pointer-events: none; text-align: center;
-}
-.mission-end strong { font-size: 1.35em; }
 .memory-replay {
   position: absolute; right: 0; width: 10rem; font-size: .9em; line-height: 1.2;
   display: flex; align-items: center; gap: .6em; align-self: center; padding: 1em;
   color: #ffda92; background: #10232e; border: 1px solid #bc965c; border-radius: .65em; cursor: pointer;
 }
 .memory-replay:hover { background: #285056; }
+.memory-replay.slim { order: 1; position: static; flex: none; width: 7.2rem; justify-content: center; padding: .7em; }
+.slim svg { display: none; }
 .finds { flex: 2; max-width: 47rem; min-height: 0; }
 /* Each order is a paper slip with its name in the middle. A find sinks back into the panel. */
 .finds :deep(button) {

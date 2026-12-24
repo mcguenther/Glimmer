@@ -92,8 +92,8 @@ test.describe('landscape touch in German', () => {
     await expect(page.locator('.room-change')).toBeVisible();
     await expect(page.locator('.guide')).toContainText('Hilf Register beim Einsammeln.');
     await page.locator('.memory-replay').tap();
-    await expect(page.locator('.finds button')).toHaveCount(5);
-    await expect(page.locator('.guide')).toContainText('0/5');
+    await expect(page.locator('.finds button')).toHaveCount(6); // Six of the twelve orders are open at a time.
+    await expect(page.locator('.guide')).toContainText(`0/${resonance.items.length}`);
     for (const { id } of resonance.items) await clickItem(page, id, true);
     await hear('cabinet.echo-key');
     await hear('cabinet.monocle-return');
@@ -143,17 +143,17 @@ test('the changed Cabinet keeps its second search through travel and reload and 
   await expect(page.locator('.door.resonating')).toContainText('Cabinet');
   await enter(page, 'Cabinet of Curiosities');
   await openList(page);
-  await expect(finds).toHaveCount(5);
+  await expect(finds).toHaveCount(6); // Six of the twelve orders are open at a time.
   await expect(removed).toHaveCount(6); // The earlier finds do not return.
   const [first, second, ...rest] = resonance.items.map(({ id }) => id);
   await clickItem(page, first);
   await leave(page);
   await enter(page, 'Cabinet of Curiosities');
-  await expect(finds).toHaveCount(5);
+  await expect(finds).toHaveCount(6);
   await clickItem(page, second);
   await resume();
-  await expect(finds).toHaveCount(5);
-  await expect(removed).toHaveCount(8);
+  await expect(finds).toHaveCount(6);
+  await expect(removed).toHaveCount(8); // A find painted into the change has its patch on the change.
   for (const id of rest) await clickItem(page, id);
   // The reward survives a reload in the middle of the conversation that hands it over.
   await expect(page.locator('.scene-dialogue[data-line="stillgrund.cabinet.echo-register-found"]')).toBeVisible();
@@ -164,7 +164,7 @@ test('the changed Cabinet keeps its second search through travel and reload and 
   await expect(page.locator('.room-change')).toHaveCount(0);
   const carried = await page.locator('.case-count').textContent();
   await page.locator('.memory-replay').click();
-  await finishStory(page, 'cabinet.echo-key');
+  await finishStory(page, 'cabinet.echo-key', 'click', true);
   await expect(page.locator('.scene-dialogue')).toHaveCount(0); // The memory alone, without a second handover.
   await expect(page.locator('.case-count')).toHaveText(carried);
   await leave(page);

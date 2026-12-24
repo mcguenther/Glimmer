@@ -1,15 +1,18 @@
+import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { generate, isSolved, rotateTile } from '../../src/engine/minigames/conduits.js';
 import { PARAMS } from '../../src/engine/minigames/tuning.js';
 import { cell, corridor, scanner, vestibule } from '../../tools/playtest-p1/arrival.js';
-import { finishArrivalLines, finishStory } from './arrivalRoute.js';
+import { finishArrivalLines, finishStory, readDrafts } from './arrivalRoute.js';
 
 export const { fixture } = loadFixture();
-const { goal, echo, garden, transfer, circuit, recipe, rooms } = fixture;
+const { goal, echo, garden, transfer, circuit, recipe, winding, rooms } = fixture;
+const { beats, events } = fixture.lowerDeck;
 /** The last words of the mission. */
-export const lastLine = fixture.lowerDeck.events[fixture.lowerDeck.beats.farewell].lines.at(-1);
+export const lastLine = events[beats.farewell].lines.at(-1);
 const [resonance] = rooms[echo.room].laterSearches;
+const [light] = rooms[transfer.room].laterSearches;
 const [grille, panel] = fixture.lowerDeck.lift.fixtures;
 const prerequisite = {
   [goal.room]: 'Reach the lower corridor.',
@@ -89,7 +92,7 @@ export const playthroughRoute = [
   enter(goal.room),
   select(goal.needs),
   spot('use', goal.room, goal.interaction, 'Clear the console cover and take the tuning fork from the case.', { item: goal.needs }),
-  story(fixture.lowerDeck.beats.insert),
+  story(beats.insert),
   spot('open-tuning', goal.room, goal.interaction, 'Install the tuning fork and hear the ship’s request.'),
   ...PARAMS.map((parameter, index) => step('tune', 'Install the tuning fork and open the unsolved tuning panel.', { room: goal.room, parameter, index })),
   step('close-tuning', 'Match the reference wave to enable Continue.', { room: goal.room }),
@@ -101,7 +104,7 @@ export const playthroughRoute = [
   step('choose-reply', 'Ask what was in the back compartments.', { conversation: 'cabinet.register-resonance-talk', choice: 'compartments', number: 1 }),
   step('choose-reply', 'Ask Register for the new list.', { conversation: 'cabinet.register-resonance-talk', choice: 'search', number: 1 }),
   ...finds(echo.room, resonance.items),
-  story(fixture.lowerDeck.beats.echo),
+  story(beats.echo),
   story('cabinet.monocle-return'),
   leave(echo.room),
   step('lift', 'Unlock the lift and return to the corridor.', { to: 'upper' }),
@@ -122,34 +125,50 @@ export const playthroughRoute = [
   enter(transfer.room),
   story('observation-deck.first-visit'),
   spot('inspect', transfer.room, transfer.interaction, 'Enter the dark Observation Deck.'),
-  story('observation-deck.inspect-dark-corner'),
+  story('observation-deck.inspect-untidy-corner'),
+  ...finds(transfer.room).flatMap(entry => fixture.dialogue.refs.finds[entry.item] ? [entry, step('remark', 'Find something worth a word.', { item: entry.item })] : [entry]),
+  story('observation-deck.tidied'),
+  spot('inspect', transfer.room, transfer.interaction, 'Tidy up the bright half of the Observation Deck.'),
+  story('observation-deck.inspect-dark-corner-with-bloom'),
   select(transfer.needs),
   spot('use', transfer.room, transfer.interaction, 'Bring the lantern bloom into the Observation Deck.', { item: transfer.needs }),
   story('observation-deck.place-bloom'),
-  find(transfer.room, transfer.target),
+  ...finds(transfer.room, light.items),
   story('observation-deck.find-prism'),
   leave(transfer.room),
   enter(circuit.room),
-  story('workshop.first-visit'),
+  story('workshop.first-visit-with-list'),
   ...finds(circuit.room),
   story('workshop.bench-cleared'),
-  spot('inspect', circuit.room, circuit.interaction, 'Clear the workbench to expose the empty lens mount.'),
-  story('workshop.inspect-empty-mount'),
+  spot('inspect', circuit.room, circuit.interaction, 'Tidy up the workshop to expose the empty lens mount.'),
+  story('workshop.inspect-empty-mount-with-prism'),
   step('combine', 'Help Register for the monocle and recover the focusing prism before combining them.', { room: circuit.room, items: recipe.inputs }),
   select(recipe.output),
-  spot('use', circuit.room, circuit.interaction, 'Clear the workbench, assemble the lens and take it from the case.', { item: recipe.output }),
+  spot('use', circuit.room, circuit.interaction, 'Tidy up the workshop, assemble the lens and take it from the case.', { item: recipe.output }),
   story('workshop.install-lens'),
   spot('open-circuit', circuit.room, circuit.interaction, 'Install the resonance lens before opening the circuit.'),
   ...circuitTurns(),
   story('workshop.sender-powered'),
   spot('inspect', circuit.room, circuit.interaction, 'Connect the circuit, then go to the ready transmitter.'),
-  story('workshop.before-sending'),
-  step('choose-reply', 'Hear the ship’s confession.', { conversation: 'workshop.ready-to-send-talk', choice: 'goat', number: 3 }),
-  step('choose-reply', 'Ask the ship whether it wants to try.', { conversation: 'workshop.ready-to-send-talk', choice: 'send', number: 1 }),
-  step('send', 'Get the ship’s consent.', { room: circuit.room }),
-  story(fixture.lowerDeck.beats.send),
-  story(fixture.lowerDeck.beats.reply),
-  story(fixture.lowerDeck.beats.farewell),
+  story(beats.dodge),
+  step('talk', 'Hear the ship change the subject before addressing Flick.', { room: circuit.room }),
+  leave(circuit.room),
+  enter(transfer.room),
+  story(beats.caught),
+  spot('inspect', transfer.room, 'drafts', 'Let the ship mention its desk on the Observation Deck.'),
+  step('choose-reply', 'Read the excuses and suspect the goat.', { conversation: 'observation-deck.drafts-talk', choice: 'goat', number: 2 }),
+  step('choose-reply', 'Read the excuses and suspect Flick.', { conversation: 'observation-deck.drafts-talk', choice: 'flick', number: 2 }),
+  step('choose-reply', 'Read the excuses and name the ship.', { conversation: 'observation-deck.drafts-talk', choice: 'ship', number: 1 }),
+  story(beats.confession),
+  step('choose-reply', 'Hear the ship’s confession.', { conversation: 'observation-deck.ready-to-send-talk', choice: 'goat', number: 3 }),
+  step('choose-reply', 'Ask the ship whether it wants to try.', { conversation: 'observation-deck.ready-to-send-talk', choice: 'send', number: 1 }),
+  step('combine', 'Hear the confession, then open the case on the Observation Deck.', { room: transfer.room, items: winding }),
+  story(beats.wind),
+  step('send', 'Wind up the beetle for the ship.', { room: transfer.room }),
+  story(beats.send),
+  story(beats.reply),
+  step('choose-reply', 'Hear the reply from Stillgrund.', { conversation: 'observation-deck.reply-talk', choice: 'off-key', number: 1 }),
+  story(beats.farewell),
 ];
 
 export async function collectPlaythroughEvents(page) {
@@ -181,9 +200,17 @@ export async function finishSearchRewards(page, touch = false) {
   }
 }
 
+/** Where the game finds an item's hit mask: the mission pack, or for a target the preview painted, its own file. */
+export function maskSource(room, item) {
+  if (!item.painted) return `/missions/${fixture.mission.id}/rooms/${room}/items/${item.id}/mask.png`;
+  const file = new URL(`../../tools/playtest-p1/${room}/items/${item.id}/mask.png`, import.meta.url);
+  return `data:image/png;base64,${readFileSync(file).toString('base64')}`;
+}
+
 export async function clickItem(page, room, id, touch = false) {
-  const { bbox } = [rooms[room], ...(rooms[room].laterSearches ?? [])].flatMap(({ items }) => items).find(item => item.id === id);
-  const path = `/missions/${fixture.mission.id}/rooms/${room}/items/${id}/mask.png`;
+  const item = [rooms[room], ...(rooms[room].laterSearches ?? [])].flatMap(({ items }) => items).find(entry => entry.id === id);
+  const { bbox } = item;
+  const path = maskSource(room, item);
   const position = await page.evaluate(async ({ path, bbox }) => {
     const image = new Image();
     image.src = path;
@@ -203,12 +230,25 @@ export async function clickItem(page, room, id, touch = false) {
     return [(x0 + pixel % width + 0.5) / canvas.width, (y0 + Math.floor(pixel / width) + 0.5) / canvas.height];
   }, { path, bbox });
 
-  const box = await page.locator('.glimmer-scene').boundingBox();
-  const x = box.x + box.width * position[0];
-  const y = box.y + box.height * position[1];
+  // Click where the item is now: wait until the picture holds still and nothing lies over that point.
+  // Targets at the bottom edge of a picture (the Cabinet's toy drum) are the first to be missed otherwise.
+  let x, y;
+  await expect.poll(async () => {
+    const box = await page.locator('.glimmer-scene').boundingBox();
+    [x, y] = [box.x + box.width * position[0], box.y + box.height * position[1]];
+    return page.evaluate(([x, y, before]) => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+      const scene = document.querySelector('.glimmer-scene');
+      const now = scene.getBoundingClientRect();
+      resolve(now.x === before.x && now.y === before.y && now.width === before.width && now.height === before.height
+        && Boolean(document.elementFromPoint(x, y)?.closest('.glimmer-scene')));
+    }))), [x, y, box]);
+  }).toBe(true);
   if (touch) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
-  await expect(page.locator(`.glimmer-patch[src$="/${id}/patch.webp"]`)).toHaveClass(/\bon\b/);
+  // A target painted into a room change leaves with that change when it was the last one.
+  const removed = page.locator(`.glimmer-patch[data-item="${id}"]`);
+  // Read in one go: a patch that leaves between two questions would keep the second one waiting.
+  await expect.poll(() => removed.evaluateAll(patches => patches.every(patch => patch.classList.contains('on')))).toBe(true);
   await finishSearchRewards(page, touch);
 }
 
@@ -289,6 +329,11 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     },
     async 'arrival-line'({ phase }) { await finishArrivalLines(page, phase); },
     async 'talk-ship'() { await page.locator('.ship-talk').click(); },
+    /** Let a remark about a find come to its end instead of clicking on. */
+    async remark({ item }) {
+      for (const id of dialogue.refs.finds[item]) await bubble(id, 20_000);
+      await expect(page.locator('.glimmer-subs')).toHaveCount(0, { timeout: 20_000 });
+    },
     async story({ event }) { await finishStory(page, event); },
     async talk() { await page.locator('.talk-place').click(); },
     async 'end-talk'() {
@@ -310,6 +355,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       if (next === null) await expect(card).toHaveCount(0);
     },
     async inspect({ room, interaction }) {
+      if (interaction === 'drafts') return readDrafts(page);
       if (interaction === panel.id) return page.locator('.lift').click();
       if (interaction === grille.id) {
         await page.locator(`[data-spot="${grille.id}"]`).click();
@@ -355,6 +401,8 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     async combine({ items }) {
       await openCase();
       for (const item of items) await itemButton(item).click();
+      // The beetle ticks on the deck.
+      if (items === winding) return expect(dialog).toHaveCount(0);
       await expect(dialog.locator('.case-success .sr-only')).toHaveText(lineText(dialogue.refs.case.assemblyResult));
       await expect(itemButton(recipe.output)).toBeVisible();
     },
@@ -377,7 +425,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       // The console opens by itself with the last click of the story beat before it.
       const before = launch || action.action === 'open-tuning' ? 0 : (await readPlaythroughEvents(page)).length;
       await handlers[action.action](action);
-      if (!launch && !['arrival-line', 'story', 'step-back', 'end-talk'].includes(action.action)) {
+      if (!launch && !['arrival-line', 'story', 'remark', 'step-back', 'end-talk'].includes(action.action)) {
         const events = (await readPlaythroughEvents(page)).slice(before);
         const accepted = events.some(event => event.type === 'cue' && event.action === action.action &&
           (action.room === undefined || event.room === action.room) &&

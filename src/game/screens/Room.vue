@@ -17,16 +17,23 @@
       @pointerdown="pointerType = $event.pointerType" @click="onSceneClick">
       <img ref="background" :src="alternate || sceneSmall" :srcset="alternate ? null : `${sceneSmall} 1376w, ${sceneLarge} 2752w`" :sizes="`${layout.imgW ?? layout.sceneW}px`" :alt="roomName"
         class="absolute inset-0 h-full w-full select-none" draggable="false" />
-      <img v-for="it in patchItems" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
+      <!-- Decor painted again by an isolated session: part of the picture, below every patch, transparent elsewhere. -->
+      <img v-if="decor" :src="decor" alt="" draggable="false" class="room-decor pointer-events-none absolute inset-0 h-full w-full" />
+      <img v-for="it in patchItems" :key="'p-' + it.id" :src="itemAsset(it.id, 'patch.webp')" :data-item="it.id" alt="" draggable="false"
         class="glimmer-patch pointer-events-none absolute" :class="{ on: isFound(it.id) || it.id === receivedHandoverItem }" :style="boxStyle(it.patch)" />
       <!-- Painted objects that this visit must not show yet: their place is patched over from the start. -->
-      <img v-for="it in room.hidden" :key="'h-' + it.id" :src="itemAsset(it.id, 'patch.webp')" alt="" draggable="false"
+      <img v-for="it in hiddenItems" :key="'h-' + it.id" :src="itemAsset(it.id, 'patch.webp')" :data-item="it.id" alt="" draggable="false"
         class="glimmer-patch on pointer-events-none absolute" :style="boxStyle(it.patch)" />
       <!-- Painted light over the picture and its patches, supplied per room by an isolated session. -->
       <component v-if="light" :is="light" />
-      <!-- A sign that the room has changed since its last search, supplied by an isolated session: a picture of the whole scene, transparent where nothing changed. -->
+      <!-- A sign that the room has changed since its last search, supplied by an isolated session: a picture of the whole scene,
+        transparent where nothing changed. Targets painted into it (`sign`) have their patches on top and go with it. -->
       <Transition name="glimmer-fade">
-        <img v-if="changeSign" :src="changeSign" alt="" draggable="false" class="room-change pointer-events-none absolute inset-0 h-full w-full" />
+        <div v-if="changeSign" class="pointer-events-none absolute inset-0">
+          <img :src="changeSign" alt="" draggable="false" class="room-change absolute inset-0 h-full w-full" />
+          <img v-for="it in signItems" :key="'s-' + it.id" :src="itemAsset(it.id, 'patch.webp')" :data-item="it.id" alt="" draggable="false"
+            class="glimmer-patch absolute" :class="{ on: isFound(it.id) }" :style="boxStyle(it.patch)" />
+        </div>
       </Transition>
       <!-- Painted states of the devices: a cover slides open, a hatch gives way to what is behind it. -->
       <template v-for="{ id, covered, closed, open } in devices" :key="'d-' + id">
@@ -230,7 +237,10 @@ export default {
     },
     found() { return this.store.found(this.room.id); },
     used() { return this.store.used(this.room.id); },
-    patchItems() { return this.room.handoverItem ? [...this.room.items, this.room.handoverItem] : this.room.items; },
+    patchItems() { return [...this.room.items, ...(this.room.handoverItem ? [this.room.handoverItem] : [])].filter(it => !it.sign); },
+    /** Targets painted into the sign of change: they exist only while it shows. */
+    signItems() { return this.room.items.filter(it => it.sign); },
+    hiddenItems() { return (this.room.hidden ?? []).filter(it => !it.sign); },
     receivedHandoverItem() {
       const item = this.room.handoverItem;
       if (!item) return null;
@@ -257,10 +267,10 @@ export default {
       return this.room.items.find((it) => it.id === this.revealed) ?? null;
     },
     sockets() { return this.room.interactions?.filter(spot => spot.circuit) ?? []; },
-    lockedAreas() { return this.availableSpots.filter(spot => spot.unlocks); },
     availableSpots() { return openInteractions(this.room, this.used); },
     light() { return this.game.roomSession?.lights?.[this.room.id] ?? null; },
     changeSign() { return this.game.roomSession?.signs?.[this.room.change] ?? null; },
+    decor() { return this.game.roomSession?.decor?.[this.room.id] ?? null; },
     /** Used spots that need a drawn light; a room with painted light shows its own. */
     litSpots() { return this.light ? [] : (this.room.interactions ?? []).filter((i) => this.used.includes(i.id)); },
     roomName() { return this.game.roomName(this.room.id); },
@@ -285,6 +295,11 @@ export default {
     },
   },
   watch: {
+    /** A later search can begin while the room is on screen. */
+    'room.items'(items) {
+      if (!this.ready) return;
+      for (const { id } of items) if (!this.masks[id]) loadMask(this.itemAsset(id, 'mask.png')).then((mask) => { if (mask) this.masks[id] = mask; });
+    },
     story(story) {
       if (!story) return;
       this.closeBubble();
@@ -387,7 +402,8 @@ export default {
     },
     onSceneClick(e) {
       if (this.completing) return;
-      if (this.bubble) this.closeBubble();
+      const remark = Boolean(this.bubble);
+      if (remark) this.closeBubble();
       const rect = this.$refs.scene.getBoundingClientRect();
       const fx = (e.clientX - rect.left) / rect.width, fy = (e.clientY - rect.top) / rect.height;
       if (fx < 0 || fy < 0 || fx > 1 || fy > 1) return;
@@ -402,7 +418,9 @@ export default {
       if (hit) { this.collect(hit.id, rect); return; }
 
       if (this.room.covered?.some((spot) => this.onSpot(spot, fx, fy, tolScenePx))) {
-        this.showToast(this.room.covered.some(spot => spot.circuit) ? this.sessionText.clearBench : this.sessionText.blocked, 3200);
+        const spot = this.room.covered.find(({ lineCovered }) => lineCovered);
+        if (spot) this.interact(spot);
+        else this.showToast(this.room.covered.some(({ circuit }) => circuit) ? this.sessionText.clearBench : this.sessionText.blocked, 3200);
         return;
       }
 
@@ -415,7 +433,10 @@ export default {
       if (locked) { this.say(lockingInteraction(this.room, locked.id).lineWithout); return; }
 
       // Once everything is found a click is no longer a wrong guess.
-      if (this.listItems.some(({ found }) => !found)) this.miss(fx, fy);
+      if (!this.listItems.some(({ found }) => !found)) return;
+      this.miss(fx, fy);
+      // A click that also closes a remark may only have been meant for that.
+      if (!remark) this.game.roomSession?.onMiss?.();
     },
 
     collect(id, rect) {
@@ -427,6 +448,7 @@ export default {
       if (previous && this.store.state.save.inventory.length > previous.length) {
         this.$refs.tools.award(this.store.state.save.inventory.slice(previous.length));
       }
+      this.$refs.tools?.remark(id);
       if (this.hint?.key === `item:${id}`) this.hint = null;
       if (this.selectedItem === id) this.selectedItem = null;
       this.showToast(this.game.ui('game.foundToast'));
@@ -435,6 +457,13 @@ export default {
     },
 
     interact(spot) {
+      // The search comes first here. Someone says so, or a scene does.
+      if (this.room.covered?.some(({ id }) => id === spot.id)) {
+        this.selectedInv = null;
+        this.store.inspect?.(this.room.id, spot.id);
+        if (!this.store.state.save.story?.playing) this.say(spot.lineCovered);
+        return;
+      }
       if (this.game.roomSession && this.selectedInv && this.selectedInv !== spot.needs) {
         const refs = this.game.roomSession.dialogue.refs;
         const line = refs.mismatch[this.selectedInv + ':' + spot.id]
@@ -465,7 +494,10 @@ export default {
         if (this.game.roomSession && spot.circuit) {
           if (outcome === 'done') this.$refs.tools.openCircuit();
           else {
-            this.say(this.inventory.some(entry => entry.id === spot.needs) ? spot.lineReady : spot.lineWithout);
+            const carries = id => this.inventory.some(entry => entry.id === id);
+            // A part of what is missing may be in the case already.
+            const [, known] = Object.entries(spot.lineOwning ?? {}).find(([id]) => carries(id)) ?? [];
+            this.say(carries(spot.needs) ? spot.lineReady : known ?? spot.lineWithout);
           }
           return;
         }
@@ -591,7 +623,8 @@ export default {
         ? this.$refs.tools?.listSlot(item.id)
         : this.$refs.list?.slotRect(item.id);
       const k = rect.width / this.size.w;
-      const [x0, y0, x1, y1] = item.bbox;
+      // A find whose picture shows more than the room does (a figure half hidden in a drawer) starts from its own box.
+      const [x0, y0, x1, y1] = item.flight ?? item.bbox;
       const img = document.createElement('img');
       img.src = this.itemAsset(item.id, 'sprite.webp');
       img.alt = '';

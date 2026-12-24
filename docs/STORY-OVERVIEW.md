@@ -50,8 +50,9 @@ Preview: [tools/playtest-p1](../tools/playtest-p1/fixture.json), `npm run dev:p1
 and Act I does not hint at them. The earlier cliffhanger is kept in the [parked transition](STILLGRUND-ACT-II-TRANSITION.md).
 
 **Plot of Act I.** The ship wants to answer a musical signal from the planet Stillgrund. The visitor repairs its sound
-and transmitter. The ship admits it dismantled the lens out of stage fright and sends its greeting; Stillgrund answers with
-an equally nervous chord.
+and transmitter. Then the ship dodges. On the Observation Deck the visitor finds its excuses for Stillgrund and works out that the
+ship dismantled the lens itself. It admits its stage fright and sends its greeting; Stillgrund answers with an equally nervous
+chord, and the visitor says what it sounded like.
 
 **Plot of Acts II and III (postponed).** A message says they have met before. Solution: decades ago the ship befriended Tamu there,
 took over too much of the planet's own building work, withdrew to protect them and Tamu, and erased its own
@@ -76,11 +77,11 @@ sealed diary; the ship reads it by choice and reconnects.
 | I-03 `cabinet` | nothing carried | six finds; Register lends `lodestone`, and `tuning-fork` once the console in `core` has been inspected; `monocle` stays missing | yes |
 | I-04 lift | `lodestone`; key behind grille | `lodestone` (kept) gets `lift-service-key`, used on panel; upper deck open | yes |
 | I-05 `core` | console covered | eight finds; `tuning-fork` on `song-console`; tuned | yes |
-| I-05 `cabinet` again | tuned; index cards on the floor | five newly visible finds, `music-box-key` anecdote; Register hands over `monocle` | yes, [#42](https://github.com/mcguenther/Glimmer/issues/42); painted change [#44](https://github.com/mcguenther/Glimmer/issues/44) |
-| I-06/07 `arboretum`, `observation-deck` | upper deck open | five finds; `watering-can` (kept) waters the bloom, Ranke lends `lantern-bloom`; used on `dark-corner`; `focusing-prism` | yes; only the can is required |
-| I-08 `workshop` | `monocle`, prism | seven finds; `resonance-lens` combined and fitted; circuit solved | yes |
-| I-09 send | both repairs | confession, consent, Send; shutters open; the answer is music only; epilogue ([#77](https://github.com/mcguenther/Glimmer/issues/77)) | yes |
-| **Act I ends with** | reply heard | greeting answered, story complete | yes; the reply can be heard again |
+| I-05 `cabinet` again | tuned; desk door and drawers sprung open, index cards on the floor | twelve finds (owner decision 2026-12-23): five newly visible story items and seven toys, `music-box-key` anecdote; Register hands over `music-box-key`, `clockwork-beetle` and `monocle` | yes, [#42](https://github.com/mcguenther/Glimmer/issues/42); painted change [#44](https://github.com/mcguenther/Glimmer/issues/44) |
+| I-06/07 `arboretum`, `observation-deck` | upper deck open | seven finds, then `watering-can` (kept) waters the bloom and Ranke lends `lantern-bloom`; nine finds on the deck, then the bloom goes to `dark-corner`; three finds in its light, then Pip hands over `focusing-prism` | yes, [#91](https://github.com/mcguenther/Glimmer/issues/91); everything is required |
+| I-08 `workshop` | `monocle`, prism | ten finds; `resonance-lens` combined and fitted; circuit solved | yes |
+| I-09 `workshop`, then `observation-deck` | both repairs | the ship dodges; its excuses on the desk, the visitor names the ship; confession; `music-box-key` winds up `clockwork-beetle`; Send on the deck; shutters open; the answer is music only; the visitor reacts; epilogue ([#77](https://github.com/mcguenther/Glimmer/issues/77)) | yes |
+| **Act I ends with** | reply heard | greeting answered, story complete, on the deck | yes; the reply can be heard again there |
 | [B1](STILLGRUND-STORY-FLOW.md#act-ii--the-forgotten-past) door (postponed) | message in words received | Schwelle opens `core` again | only the isolated `?encounter=door` talk |
 | B2 `core` | door open | `thank-you-letter` found, shown to Schwelle: visitors were here | no |
 | B3 `cabinet` | letter | shown to Register: sealed record, two token holders | no |

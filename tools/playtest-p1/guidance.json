@@ -73,17 +73,22 @@
     "seekLight": {
       "suggestion": "There’s a clue on the upper deck.",
       "clue": "Something unusual grows in the Arboretum.",
-      "solution": "Find the watering can in the Arboretum and water the lantern bloom. Ranke will lend it to you for the dark corner on the Observation Deck."
+      "solution": "Find everything on the list in the Arboretum and use the can to water the lantern bloom. Ranke will lend it to you for the dark corner on the Observation Deck."
+    },
+    "emptyMount": {
+      "suggestion": "Where the lens belongs, there is only a hole.",
+      "clue": "The mount is in the middle of the transmitter.",
+      "solution": "In the workshop, click the empty brass ring on the transmitter."
     },
     "bringLight": {
       "suggestion": "Where would a little light help?",
       "clue": "Something on the Observation Deck is in shadow.",
-      "solution": "Go to the Observation Deck. Take the lantern bloom from the case and click the dark corner on the right."
+      "solution": "Go to the Observation Deck. Once it is tidy there, take the lantern bloom from the case and click the dark corner on the right."
     },
     "prism": {
       "suggestion": "The light revealed something.",
       "clue": "Something sparkles on the Observation Deck.",
-      "solution": "Look below the bloom on the right of the Observation Deck for the prism."
+      "solution": "Find everything on the new list on the right of the Observation Deck. The prism is just below the bloom."
     },
     "cabinetChanged": {
       "suggestion": "Something rattled in the Cabinet earlier.",
@@ -113,12 +118,27 @@
     "askShip": {
       "suggestion": "The transmitter is ready. Only the ship is remarkably quiet.",
       "clue": "Maybe it wants to say something first.",
-      "solution": "Talk to the ship at the transmitter in the workshop and ask whether it would like to send."
+      "solution": "Talk to the ship at the transmitter in the workshop."
+    },
+    "visitDeck": {
+      "suggestion": "We have already tidied up there. Something is going on.",
+      "clue": "What is there to hide on the Observation Deck?",
+      "solution": "Leave the workshop and go to the Observation Deck."
+    },
+    "drafts": {
+      "suggestion": "Nothing to see, says the ship. So there is something to see.",
+      "clue": "Why did it mention the desk, of all things?",
+      "solution": "Click the pile of papers on the desk at the front left. Then tell me who took the lens apart."
+    },
+    "wind": {
+      "suggestion": "The ship would love to. It is just terribly nervous.",
+      "clue": "The ticking of the golden beetle calms it down.",
+      "solution": "Open the case on the Observation Deck and wind up the golden beetle with the winding key."
     },
     "send": {
       "suggestion": "Only the press of a button is missing now.",
       "clue": "The ship is waiting for you.",
-      "solution": "Go to the workshop and press “Send” at the transmitter."
+      "solution": "Press “Send” at the big window on the Observation Deck."
     }
   },
   "de": {
@@ -195,17 +215,22 @@
     "seekLight": {
       "suggestion": "Auf dem Oberdeck gibt es eine Spur.",
       "clue": "Im Arboretum wächst etwas Besonderes.",
-      "solution": "Finde im Arboretum die Gießkanne und gieß damit die Laternenblüte. Ranke leiht sie dir dann für die dunkle Ecke auf dem Aussichtsdeck."
+      "solution": "Finde im Arboretum alles auf der Liste und gieß mit der Kanne die Laternenblüte. Ranke leiht sie dir dann für die dunkle Ecke auf dem Aussichtsdeck."
+    },
+    "emptyMount": {
+      "suggestion": "Wo die Linse hingehört, ist gerade nur ein Loch.",
+      "clue": "Die Fassung sitzt mitten im Sender.",
+      "solution": "Klicke in der Werkstatt auf den leeren Messingring am Sender."
     },
     "bringLight": {
       "suggestion": "Wo wäre ein wenig Licht willkommen?",
       "clue": "Auf dem Aussichtsdeck liegt etwas im Schatten.",
-      "solution": "Geh zum Aussichtsdeck. Nimm die Laternenblüte aus dem Koffer und klicke rechts in die dunkle Ecke."
+      "solution": "Geh zum Aussichtsdeck. Wenn dort aufgeräumt ist, nimm die Laternenblüte aus dem Koffer und klicke rechts in die dunkle Ecke."
     },
     "prism": {
       "suggestion": "Das Licht hat etwas sichtbar gemacht.",
       "clue": "Auf dem Aussichtsdeck funkelt etwas.",
-      "solution": "Suche auf dem Aussichtsdeck rechts unterhalb der Blüte nach dem Prisma."
+      "solution": "Finde rechts auf dem Aussichtsdeck alles, was auf der neuen Liste steht. Das Prisma liegt gleich unterhalb der Blüte."
     },
     "cabinetChanged": {
       "suggestion": "Im Kabinett hat vorhin etwas gescheppert.",
@@ -235,18 +260,35 @@
     "askShip": {
       "suggestion": "Der Sender ist bereit. Nur das Schiff ist auffällig still.",
       "clue": "Vielleicht möchte es vorher noch etwas sagen.",
-      "solution": "Sprich in der Werkstatt am Sender mit dem Schiff und frag, ob es senden möchte."
+      "solution": "Sprich in der Werkstatt am Sender mit dem Schiff."
+    },
+    "visitDeck": {
+      "suggestion": "Da oben ist doch längst aufgeräumt. Da stimmt etwas nicht.",
+      "clue": "Was gibt es auf dem Aussichtsdeck wohl zu verstecken?",
+      "solution": "Verlass die Werkstatt und geh zum Aussichtsdeck."
+    },
+    "drafts": {
+      "suggestion": "Nichts zu sehen, sagt das Schiff. Also gibt es etwas zu sehen.",
+      "clue": "Warum erwähnt es ausgerechnet den Schreibtisch?",
+      "solution": "Klicke vorne links auf den Papierstapel auf dem Schreibtisch. Dann sag mir, wer die Linse auseinandergebaut hat."
+    },
+    "wind": {
+      "suggestion": "Das Schiff würde ja gern. Es ist nur furchtbar aufgeregt.",
+      "clue": "Wenn der Goldkäfer tickt, wird es ruhiger.",
+      "solution": "Öffne auf dem Aussichtsdeck den Koffer und zieh den Goldkäfer mit dem Aufziehschlüssel auf."
     },
     "send": {
       "suggestion": "Jetzt fehlt nur noch ein Knopfdruck.",
       "clue": "Das Schiff wartet auf dich.",
-      "solution": "Geh in die Werkstatt und drück am Sender auf „Senden“."
+      "solution": "Drück auf dem Aussichtsdeck am großen Fenster auf „Senden“."
     }
   },
   "aliases": {
     "use": "carry",
     "returnWith": "carry",
     "dark": "seekLight",
-    "light": "bringLight"
+    "light": "bringLight",
+    "seekPrism": "seekLight",
+    "fetchPrism": "bringLight"
   }
 }

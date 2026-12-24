@@ -20,7 +20,7 @@
     <g :clip-path="url('chamber')"><g class="nozzle"><g :transform="placeOf('nozzle')"><image v-bind="image('nozzle')" /></g></g></g>
     <g class="lift" :style="{ transform: `translateY(${84 * (grown - 1)}px)` }">
       <g :transform="placeOf('tray')"><image v-bind="image('tray')" /></g>
-      <g v-if="!holding" :transform="placeOf('hat')"><g :clip-path="url('grown')"><image v-bind="image('hat')" /></g></g>
+      <g v-if="!holding && !given" :transform="placeOf('hat')"><g :clip-path="url('grown')"><image v-bind="image('hat')" /></g></g>
     </g>
 
     <g :transform="`translate(0 ${neck})`"><g class="tilt"><g class="nod">
@@ -57,10 +57,11 @@ const files = import.meta.glob('./flick-*.webp', { eager: true, import: 'default
 const REACH_MS = 900;
 
 /**
- * Flick prints one tiny hat during the whole act, and it grows with the player's progress. For his last line he takes
- * it out and shows it. The top hat found on his bench is safe with him. The parts and joints are in flick.js, how they
- * were painted and cut in assets-src/stillgrund/figures/figures.md.
- * The parent sets the state as classes: `talking` while his words run, `listening` while someone else speaks.
+ * Flick prints one tiny hat during the whole act, and it grows with the player's progress. When it is finished he
+ * takes it out and shows it, and the player wears it when pressing Send. The top hat found on his bench is safe with
+ * him. The parts and joints are in flick.js, how they were painted and cut in
+ * assets-src/stillgrund/figures/figures.md. The parent sets the state as classes: `talking` while his words run,
+ * `listening` while someone else speaks.
  */
 export default {
   name: 'FlickFigure',
@@ -73,7 +74,11 @@ export default {
   computed: {
     circuit() { return this.playtest.session.circuit; },
     /** His line about the finished hat is on screen. */
-    showing() { return this.playtest.heard?.lineId === this.playtest.session.dialogue.refs.story.flickDone; },
+    showing() {
+      const { events, beats } = this.playtest.session.lowerDeck;
+      return this.playtest.heard?.lineId === events[beats.dodge].lines.at(-1);
+    },
+    given() { return this.playtest.facts.sent; },
     finished() { return this.playtest.facts.used(this.circuit.room).includes(this.circuit.interaction); },
     grown() { return hatStages[this.finished ? 2 : this.playtest.facts.searchDone(this.circuit.room) ? 1 : 0]; },
     working() { return !this.playtest.heard && !this.finished; },

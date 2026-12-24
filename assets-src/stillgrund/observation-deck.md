@@ -33,6 +33,7 @@ uv run tools/images/upscale.py $A/lit.png --apply plksr --out $W
 uv run tools/images/upscale.py $A/taken.png --apply plksr --out $W
 node tools/images/light_layers.mjs cover $S $W/lit.webp $D/lit.webp $A/layers.json
 node tools/images/light_layers.mjs cover $S $W/taken.webp $D/prism-gone.webp $A/layers.json
+python3 tools/images/relit_patches.py small-misunderstanding observation-deck $D/lit.webp 1770,0,2752,1536 $D constellation-marble reading-glasses
 ```
 
 | Layer | Purpose | When |
@@ -40,14 +41,18 @@ node tools/images/light_layers.mjs cover $S $W/taken.webp $D/prism-gone.webp $A/
 | `lamp-off` | Switches off the rear lamp and its reflection | always |
 | `lit` | Right part of lit.png with a soft left edge, with the plant | after the bloom is placed |
 | `prism-gone` | The table without the prism | after the prism is collected |
+| `constellation-marble-gone`, `reading-glasses-gone` | The front table without the marble and without the glasses | after each is collected |
 | `dark` | The remaining darkness | until the bloom is placed; the carried bloom opens a hole in it |
 
 ## Limits
 
 - `lit.png` has 61% of the original's resolution in each direction. The enlargement sharpens it; it adds no detail that
   the painting did not suggest.
-- The preview only hides the prism on the deck. `lit` also covers the marble and the glasses on the front table.
-  Before they can be collected there, they need patches made from the lit picture.
+- `lit` covers the room's own patches. The prism has a painted patch. Marble and glasses have computed ones: their
+  shipped patches with the light around them (2026-12-24, no new picture). A thin rest of the glasses' temple is in the
+  shipped patch, too.
+- For later, optional (owner, 2026-12-24): rework the shipped removal patch of the `blanket`. Without the blanket a
+  faint bluish shimmer stays on the armchair and the wall beside it. The rest of the glasses' temple belongs to the same pass.
 
 ## Prompts
 

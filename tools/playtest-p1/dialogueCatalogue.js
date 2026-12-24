@@ -32,7 +32,7 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     return `tools/playtest-p1/${file}#${pointer([section, id, ...parts])}`;
   };
   const refs = {
-    guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, story: {}, shown: {},
+    guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, story: {}, shown: {}, finds: {},
   };
 
   function add(id, speaker, text, source, recording = {}) {
@@ -60,19 +60,21 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     return id;
   }
 
+  /** 'current' or 'stale' when a recording exists: after a text change the old one is not played. */
+  function recordingOf(id, text, lang) {
+    if (typeof text[lang] !== 'string' || !mission.voices?.includes(lang)) return undefined;
+    const words = voiceWords(lang, id);
+    if (!words) return undefined;
+    return spokenText(text[lang]) === spokenText(words) ? 'current' : 'stale';
+  }
+
   function recorded(id, event, source, details) {
     const record = localized(lang => texts[lang].lines[id]);
     const locations = localized(lang => `${pack}/text/${lineFile(id, roomIds)}.json#${pointer(['lines', id, 'text', lang])}`);
     if (!recordedIds.has(id) && record.en) {
       recordedIds.add(id);
-      const recording = localized(lang => {
-        const text = record[lang]?.text;
-        if (typeof text !== 'string' || !mission.voices?.includes(lang)) return 'missing';
-        const words = voiceWords(lang, id);
-        if (!words) return 'missing';
-        return spokenText(text) === spokenText(words) ? 'current' : 'stale';
-      });
-      add(id, record.en.speaker, localized(lang => record[lang]?.text), locations, recording);
+      const text = localized(lang => record[lang]?.text);
+      add(id, record.en.speaker, text, locations, localized(lang => recordingOf(id, text, lang) ?? 'missing'));
     }
     if (!record.en && Object.hasOwn(lines, id)) {
       issues.push(`${source}: unresolved recorded line reference ${id}`);
@@ -200,7 +202,8 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   }));
 
   for (const [id, { speaker, text }] of Object.entries(arrival.lines)) {
-    add(id, speaker, text, localized(lang => arrivalAt('lines', id, 'text', lang)));
+    // The arrival is voiced step by step, so a line without a recording is nothing to report.
+    add(id, speaker, text, localized(lang => arrivalAt('lines', id, 'text', lang)), localized(lang => recordingOf(id, text, lang)));
   }
   for (const phase of ['intro', 'found', 'registered', 'welcome']) {
     const ids = arrival.sequences[phase];
@@ -243,6 +246,13 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   for (const [reaction, id] of Object.entries(lowerDeck.reactions)) {
     refs.story[reaction] = bind(id, 'story-reaction', deckAt('reactions', reaction), { key: reaction });
   }
+  // Said about a find while the search goes on. Nothing waits for it.
+  const foundIn = item => Object.keys(definition.rooms).find(room => [definition.rooms[room], ...definition.rooms[room].laterSearches ?? []].some(({ items }) => items.includes(item)));
+  for (const [item, ids] of Object.entries(lowerDeck.finds)) {
+    const room = foundIn(item);
+    if (!room) issues.push(`${deckAt('finds', item)}: nobody searches for ${item}`);
+    refs.finds[item] = ids.map((id, index) => bind(id, 'find-remark', deckAt('finds', item, index), { room, item }));
+  }
   refs.case.assemblyResult = refs.story.assembled;
   for (const [key, id] of Object.entries(lowerDeck.mismatches)) {
     const [item, interaction] = key.split(':');
@@ -256,10 +266,10 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   }
   refs.guidance.liftKey = [bind(lowerDeck.inspect[lowerDeck.lift.fixtures[1].needs], 'ask-pip', help, { topic: 'liftKey', level: 0 })];
   refs.guidance.liftLocked = [bind(refs.guidance.ascend[0], 'ask-pip', help, { topic: 'liftLocked', level: 0 })];
-  const conversations = Object.fromEntries(Object.entries(lowerDeck.conversations).map(([id, { scene, speaker, prompt, choices }]) => {
+  const conversations = Object.fromEntries(Object.entries(lowerDeck.conversations).map(([id, { scene, speaker, opens, prompt, choices }]) => {
     const line = (lineId, ...path) => ({ speaker: lines[lineId]?.speaker, lineId: bind(lineId, 'story-questions', deckAt('conversations', id, ...path), { room: scene, key: id }) });
     return [id, {
-      scene, speaker, start: 'questions',
+      scene, speaker, start: 'questions', ...(opens && { opens }),
       nodes: {
         questions: {
           // Without a prompt the replies appear at once.

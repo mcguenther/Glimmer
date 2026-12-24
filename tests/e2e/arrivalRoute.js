@@ -21,25 +21,42 @@ export async function finishArrivalLines(page, stage, input = 'click') {
   }
 }
 
-/** Hear a story beat of the lower deck to its end, including the items it hands over. */
-export async function finishStory(page, event, input = 'click') {
-  const { lines, grants = [], interludes = {} } = fixture.lowerDeck.events[event];
+/** Hear a story beat of the lower deck to its end, including the items it hands over. A `replay` hands over nothing. */
+export async function finishStory(page, event, input = 'click', replay = false) {
+  const { lines, grants = [], interludes = {}, closing } = fixture.lowerDeck.events[event];
   for (const id of lines) {
-    if (interludes[id] === 'signal') {
-      const signal = page.locator('.signal-exchange');
-      await expect(signal).toBeVisible();
-      // A click skips song and reply, but not one that still belongs to the line before.
-      await page.waitForTimeout(800);
-      await signal[input]();
+    if (interludes[id] === 'ticking') {
+      const beetle = page.locator('.beetle-ticks');
+      await expect(beetle).toHaveText(/./);
+      await expect(beetle).toHaveCount(0);
     }
     const card = page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
     await expect(card).toBeVisible();
     await card[input]();
     await expect(card).toHaveCount(0);
-    if (!grants.some(({ afterLineId }) => afterLineId === id)) continue;
-    await confirmHandover(page.locator('.handover-flight[data-kind="dialogue"]'), input);
-    await expect(page.locator('.handover-flight')).toHaveCount(0);
+    if (replay) continue;
+    const given = grants.filter(({ afterLineId }) => afterLineId === id);
+    for (const [index, { itemId }] of given.entries()) {
+      // A tap right after the one for the item before counts as a double tap and is ignored.
+      if (index) await page.waitForTimeout(600);
+      await confirmHandover(page.locator(`.handover-flight[data-kind="dialogue"][data-item="${itemId}"]`), input);
+    }
+    if (given.length) await expect(page.locator('.handover-flight')).toHaveCount(0);
   }
+  if (closing !== 'signal') return;
+  const signal = page.locator('.signal-exchange');
+  await expect(signal).toBeVisible();
+  // A click skips song and reply, but not one that still belongs to the line before.
+  await page.waitForTimeout(800);
+  await signal[input]();
+  await expect(signal).toHaveCount(0);
+}
+
+/** Read the drafts on the desk and put them down again. */
+export async function readDrafts(page, input = 'click') {
+  await page.locator('.desk-drafts')[input]();
+  await page.locator('.drafts button')[input]();
+  await expect(page.locator('.drafts')).toHaveCount(0);
 }
 
 export async function findArrivalTools(page, input = 'click') {
@@ -80,4 +97,12 @@ export async function skipArrival(page, lang = 'en', input = 'click') {
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [run[0], save]);
   await page.reload();
   await page.getByRole('button', { name: fixture.ui[lang].resume, exact: true })[input]();
+}
+
+/** Wind up the beetle with the key in the case and let it tick to the end. */
+export async function windBeetle(page, input = 'click', lang = 'en') {
+  await page.locator('.tool-case')[input]();
+  for (const id of fixture.winding) await page.locator('.case-dialog[open] .case-item').filter({ hasText: fixture.texts[lang].items[id] })[input]();
+  await expect(page.locator('.case-dialog[open]')).toHaveCount(0);
+  await finishStory(page, fixture.lowerDeck.beats.wind, input);
 }

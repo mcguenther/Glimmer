@@ -12,7 +12,7 @@ const definition = readDialogueJson(fixtureFile);
 const { fixture, assets } = loadFixture();
 const { lines, refs } = fixture.dialogue;
 /** A line of the published mission with recordings in both languages. */
-const answer = 'epilogue.ship-answer';
+const answer = 'epilogue.voice-stay';
 
 /** Runs with a copy of the mission in which one text file can be changed. */
 function withEditableText(file, run) {
@@ -40,7 +40,7 @@ function atJsonPointer(location) {
 
 describe('P5.2 shared dialogue catalogue', () => {
   it('covers the effective spoken and character-attributed lines in both languages', () => {
-    expect(Object.keys(lines)).toHaveLength(364);
+    expect(Object.keys(lines)).toHaveLength(430);
     expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(55);
     for (const line of Object.values(lines)) {
       expect(lines[line.id]).toBe(line);
@@ -67,7 +67,8 @@ describe('P5.2 shared dialogue catalogue', () => {
     const { examples, handovers } = fixture.dialogue;
     expect(Object.keys(handovers).sort()).toEqual([
       'arboretum.bloom-loan', 'arboretum.water-plant', 'cabinet.fork-loan', 'cabinet.fork-loan-later', 'cabinet.lodestone-loan', 'cabinet.lodestone-loan-early',
-      'cabinet.monocle-return']);
+      'cabinet.monocle-return', 'cabinet.winding-key', 'cabinet.beetle',
+      'observation-deck.find-prism', 'observation-deck.find-prism-with-list'].sort());
     const reply = examples['ranke-handover'].nodes.bloom.choices[0].response;
     expect(reply.handoverId).toBe('arboretum.bloom-loan');
     for (const [eventId, lineId, speaker, itemId, searchRequired, room] of [
@@ -77,7 +78,11 @@ describe('P5.2 shared dialogue catalogue', () => {
       ['cabinet.fork-loan-later', 'stillgrund.cabinet.register-fork-lent', 'register', 'tuning-fork', true, 'cabinet'],
       ['cabinet.lodestone-loan', 'stillgrund.cabinet.register-loans', 'register', 'lodestone', true, 'cabinet'],
       ['cabinet.lodestone-loan-early', 'stillgrund.cabinet.register-magnet-loan', 'register', 'lodestone', true, 'cabinet'],
+      ['cabinet.winding-key', 'stillgrund.cabinet.echo-register-beetle', 'register', 'music-box-key', true, 'cabinet'],
+      ['cabinet.beetle', 'stillgrund.cabinet.echo-register-beetle', 'register', 'clockwork-beetle', true, 'cabinet'],
       ['cabinet.monocle-return', 'stillgrund.cabinet.register-monocle-handover', 'register', 'monocle', true, 'cabinet'],
+      ['observation-deck.find-prism', 'stillgrund.deck.pip-prism', 'pip', 'focusing-prism', true, 'observation-deck'],
+      ['observation-deck.find-prism-with-list', 'stillgrund.deck.pip-prism', 'pip', 'focusing-prism', true, 'observation-deck'],
     ]) {
       const handover = handovers[eventId];
       expect(handover).toMatchObject({ eventId, afterLineId: lineId, sourceSpeakerId: speaker, itemId, room, searchRequired });
@@ -110,9 +115,9 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(cabinet.items.map(({ id }) => id)).not.toContain('monocle');
     // The monocle belongs to the second search, which has targets of its own.
     const [{ items: later }] = cabinet.laterSearches;
-    expect(later.filter(item => item.inventory).map(({ id }) => id)).toEqual(['monocle']);
+    expect(later.filter(item => item.inventory).map(({ id }) => id)).toEqual(['monocle', 'music-box-key']);
     expect(later.filter(({ id }) => cabinet.items.some(item => item.id === id))).toEqual([]);
-    expect(cabinet.items.filter(item => item.inventory).map(({ id }) => id)).toEqual(['tuning-fork', 'lodestone']);
+    expect(cabinet.items.filter(item => item.inventory).map(({ id }) => id)).toEqual(['tuning-fork', 'lodestone', 'clockwork-beetle']);
   });
 
   it('plays both decks as written in the draft, without pairing new lines with old recordings', () => {
@@ -129,9 +134,9 @@ describe('P5.2 shared dialogue catalogue', () => {
       if (events[id]) expect([id, event.lines]).toEqual([id, events[id]]);
       else throw new Error(`${id} is not in the draft`);
     }
-    // The ending reuses four lines of the published mission, text and recordings unchanged.
+    // The ending reuses one line of the published mission, text and recordings unchanged.
     const reused = Object.values(lines).filter(({ id }) => id.startsWith('epilogue.'));
-    expect(reused.map(({ id }) => id).sort()).toEqual([answer, 'epilogue.pip-scared', 'epilogue.pip-shutters', 'epilogue.voice-stay'].sort());
+    expect(reused.map(({ id }) => id)).toEqual([answer]);
     for (const line of reused) {
       expect(line.voice).toEqual(['en', 'de']);
       expect(line.text.de).toBe(draft.lines[line.id].text);
@@ -141,7 +146,7 @@ describe('P5.2 shared dialogue catalogue', () => {
   it('tells a story of its own, without the old mission or a hint at later acts', () => {
     const shown = JSON.stringify([lines, fixture.ui, fixture.arrival.ui, fixture.lowerDeck.ui].map(part => Object.values(part)
       .map(entry => entry.text ?? entry)));
-    expect(shown).not.toMatch(/Hush|Stillsänger|Quiet.Singers|Prototyp|\bAkt I|\bAct I/);
+    expect(shown).not.toMatch(/Delegation|Hush|Stillsänger|Quiet.Singers|Prototyp|\bAkt I|\bAct I/);
   });
 
   it('keeps alternate replies, guidance levels, inspections and repeated triggers identifiable', () => {
@@ -150,7 +155,7 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(lines[refs.story.emptyMount].triggers.map(({ event }) => event)).toEqual(['story-beat', 'story-reaction', 'story-reaction']);
     expect(refs.guidance.wiring).toHaveLength(3);
     expect(Object.keys(refs.inspect).sort()).toEqual(
-      ['focusing-prism', 'lantern-bloom', 'lift-service-key', 'lodestone', 'monocle', 'resonance-lens', 'scanner-cell', 'tuning-fork', 'watering-can']);
+      ['clockwork-beetle', 'focusing-prism', 'lantern-bloom', 'lift-service-key', 'lodestone', 'monocle', 'music-box-key', 'resonance-lens', 'scanner-cell', 'tuning-fork', 'watering-can']);
     expect(Object.keys(refs.mismatch)).toHaveLength(3);
     expect(lines[refs.hint.item].parameters).toEqual(['item', 'name']);
     expect(resolveDialogue(lines, refs.hint.item, 'de', { name: 'Pip', item: 'Monokel' }).text).toBe('Pip sucht: Monokel');
@@ -162,6 +167,7 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(pairs['monocle:lantern-bloom']).toBe(pairs['lantern-bloom:monocle']);
     expect(Object.keys(pairs).flatMap(key => key.split(':')).filter(id => !inventory.includes(id))).toEqual([]);
     expect(pairs[fixture.recipe.inputs.join(':')]).toBeUndefined();
+    expect(pairs[fixture.winding.join(':')]).toBeUndefined();
     expect(retry).toHaveLength(6);
     expect(Object.keys(refs.shown)).toEqual(['pip', 'register', 'ranke', 'ship', 'flick']);
     for (const [speaker, answers] of Object.entries(refs.shown)) {
@@ -176,7 +182,7 @@ describe('P5.2 shared dialogue catalogue', () => {
     withEditableText('story.json', (publicDir, source, original) => {
       const id = answer;
       const translated = JSON.parse(original);
-      translated.lines[id].text.en = 'This reply was edited for a local review.';
+      translated.lines[id].text.en = 'This line was edited for a local review.';
       writeFileSync(source, JSON.stringify(translated));
       const { fixture: changed, assets: changedAssets } = loadFixture(publicDir, definition);
       expect(changed.dialogue.lines[id].text.en).toBe(translated.lines[id].text.en);

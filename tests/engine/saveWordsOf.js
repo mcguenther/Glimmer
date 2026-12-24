@@ -6,7 +6,7 @@ export const { fixture, revision } = releasedStory(loadFixture());
 
 /** Runs from every part of the story, as they are sent to another device. */
 export const sentRuns = () => ['arrival', ...steps].map(step => {
-  const { settings, ...run } = JSON.parse(snapshot(checkpoint(fixture, step), revision, 'de', {}, false, 1_798_000_000_000));
+  const { settings, ...run } = JSON.parse(snapshot(checkpoint(fixture, step), revision, 'de', {}, false, 1_798_000_000_000, { misses: 1234, hints: 56, mismatches: 7 }));
   return run;
 });
 

@@ -38,7 +38,8 @@ export function leaveArea(state, rooms) {
 /**
  * How far a room's searches are. A room can have `laterSearches`: `[{ id, after, items }]`. Each opens once
  * the search before it is complete and its gate `after` is open, so no reward ever waits for a later search.
- * Everything is derived from saved facts; there is no flag that could disagree with them.
+ * Everything is derived from saved facts; there is no flag that could disagree with them. The things of a
+ * search with `inView` can be seen from the start, for example in the dark.
  */
 function searchProgress(room, state) {
   const searches = [{ id: null, items: room.items }, ...(room.laterSearches ?? [])];
@@ -69,7 +70,7 @@ export function roomForVisit(room, state) {
     ...room,
     items: searches.slice(0, current + 1).flatMap(search => search.items),
     targets: items,
-    hidden: [...(room.hidden ?? []), ...searches.slice(current + 1).flatMap(search => search.items)],
+    hidden: [...(room.hidden ?? []), ...searches.slice(current + 1).filter(search => !search.inView).flatMap(search => search.items)],
     change: finished ? null : id,
   };
 }

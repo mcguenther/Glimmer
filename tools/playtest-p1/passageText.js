@@ -30,7 +30,7 @@ export const passageUi = {
 
 const steps = {
   de: {
-    'open-case': () => 'Werkzeugkoffer öffnen',
+    'open-case': () => 'Koffer öffnen',
     take: ({ item }) => `${item} nehmen`,
     use: ({ item, spot }) => `${item} hier verwenden: ${spot}`,
     'open-lift': () => 'An den Aufzug treten',

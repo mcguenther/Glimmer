@@ -143,6 +143,8 @@ export default {
       if (!session) this.loadFonts(mission.theme?.fonts);
       this.store = session?.store ?? createStore(this.missionId);
       this.audio = createAudioPlayer({ base: this.base, tracks: mission.music?.tracks ?? [], getSettings: () => this.store.state.settings });
+      // The click that opened the game came before its sound: without this the first line stays silent.
+      if (navigator.userActivation?.hasBeenActive) this.unlockAudio();
       this.status = 'ready';
       if (session) this.screen = 'room';
       else this.preloadScenes();
@@ -176,7 +178,8 @@ export default {
       if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 3000 }); else setTimeout(load, 1000);
     },
     ui(key, vars) { return t(this.lang, key, vars); },
-    asset(path) { return `${this.base}${path}`; },
+    /** A mission file; an isolated session can supply pictures of its own under the same paths. */
+    asset(path) { return this.roomSession?.assets?.[path] ?? `${this.base}${path}`; },
     line(id, values) {
       if (this.roomSession) return resolveDialogue(this.roomSession.dialogue.lines, id, this.lang, values);
       return this.text?.lines?.[id] ?? null;

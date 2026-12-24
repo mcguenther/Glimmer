@@ -94,7 +94,9 @@ Its saves carry `SAVE_REVISION` instead of a Git revision, so an update does not
 when older runs can no longer be continued. The player's own saves lie next to it under `…:slots`
 (`src/engine/saveSlots.js`). A transferred save is a link to the game page with the whole run after `#save=`
 (`src/engine/saveCode.js`); QR code, link and file hold the same address, and no server is involved. The code refers to
-words by their position in `tools/playtest-p1/saveWords.json`: only ever add words at its end. The pages outside the game read progress through `src/engine/missionProgress.js`.
+words by their position in `tools/playtest-p1/saveWords.json`: only ever add words at its end.
+What only the closing log counts (`tools/playtest-p1/closing/counts.js`) lies beside the save like the conversations, so a
+missing or broken count never makes a run unreadable. The pages outside the game read progress through `src/engine/missionProgress.js`.
 
 Import pictures in the adventure with `?url`: without it Astro returns an object instead of an address.
 

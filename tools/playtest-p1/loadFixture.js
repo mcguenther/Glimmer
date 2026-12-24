@@ -34,6 +34,27 @@ function joinDecks(lower, upper) {
   return joined;
 }
 
+/**
+ * Targets the preview painted itself (`cabinet/items.json`): new ones with their names, and released ones whose
+ * place was painted again, with their own box and patch. Their pictures come with `Playtest.vue`.
+ */
+function withPainted(room, file, read, names) {
+  if (!file) return room;
+  const { items: entries } = read(fileURLToPath(new URL(`./${file}`, import.meta.url)));
+  const ids = new Set(room.items.map(item => item.id));
+  const painted = ({ name, ...entry }) => ({ ...entry, painted: true });
+  const items = room.items.map(item => {
+    const entry = entries.find(candidate => candidate.id === item.id);
+    return entry ? { ...item, ...painted(entry) } : item;
+  });
+  for (const entry of entries.filter(candidate => !ids.has(candidate.id))) {
+    if (!entry.name?.en || !entry.name?.de) throw new Error(`${file}: ${entry.id} needs a name in both languages`);
+    names[entry.id] = entry.name;
+    items.push({ inventory: false, key: false, ...painted(entry) });
+  }
+  return { ...room, items };
+}
+
 /** Check fixture selections against the shipped pack and collect only their media. */
 export function loadFixture(publicDir = defaultPublic, definition = readJson(fixturePath)) {
   const base = `missions/${definition.mission}`;
@@ -69,16 +90,18 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const interactions = [];
   if (helper) include(helper.image);
 
+  const paintedNames = {};
   for (const [roomId, selection] of Object.entries(definition.rooms)) {
     const roomFolder = `rooms/${roomId}`;
     const path = source(`${roomFolder}/room.json`);
-    const room = readSource(path);
+    const room = withPainted(readSource(path), selection.painted, readSource, paintedNames);
     if (roomId === definition.goal.room && room.minigame?.type !== tuning.type) throw new Error(`${path}: expected tuning`);
     const selected = select(room.items, selection.items, path);
     const keep = select(selected, selection.keep ?? [], path);
     const activate = (item) => {
       const loan = loans.includes(`${roomId}/${item.id}`);
-      return { ...item, ...((loan || keep.includes(item)) && { inventory: true }), ...(loan && { inventorySource: 'dialogue' }) };
+      // What goes into the case is this story's choice, not the pack's.
+      return { ...item, inventory: loan || keep.includes(item), ...(loan && { inventorySource: 'dialogue' }) };
     };
     const activeItems = selected.map(activate);
     // Handed over in a conversation: painted in the room, but never part of a search.
@@ -93,7 +116,7 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
 
     include(`${roomFolder}/scene.webp`);
     include(`${roomFolder}/scene-1376.webp`);
-    const laterSearches = selection.laterSearches?.map(({ id, after, items }) => ({ id, after, items: select(room.items, items, path).map(activate) }));
+    const laterSearches = selection.laterSearches?.map(({ items, ...search }) => ({ ...search, items: select(room.items, items, path).map(activate) }));
     if (laterSearches) rooms[roomId].laterSearches = laterSearches;
     const mediaItems = [...activeItems, ...(handoverItem ? [handoverItem] : []), ...(laterSearches ?? []).flatMap(({ items }) => items)];
     for (const { id } of hidden) include(`${roomFolder}/items/${id}/patch.webp`);
@@ -102,12 +125,14 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       items.set(item.id, item);
       const lock = room.interactions?.find((spot) => spot.unlocks === item.id);
       if (lock && !activeSpots.includes(lock)) throw new Error(`${path}: ${item.id} requires inactive ${lock.id}`);
+      // Pictures painted for the preview come with its own code (Playtest.vue), not from the mission pack.
+      if (item.painted) continue;
       for (const media of ['mask.png', 'patch.webp', 'sprite.webp', 'icon.webp']) {
         include(`${roomFolder}/items/${item.id}/${media}`);
       }
     }
     for (const spot of activeSpots) {
-      if (spot.unlocks && !activeItems.some((item) => item.id === spot.unlocks)) {
+      if (spot.unlocks && !mediaItems.some((item) => item.id === spot.unlocks)) {
         throw new Error(`${path}: ${spot.id} unlocks inactive ${spot.unlocks}`);
       }
       interactions.push({ spot, path, room: roomId, index: room.interactions.indexOf(spot) });
@@ -135,7 +160,10 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   if (!lock?.unlocks || rooms[garden]?.handoverItem?.id !== lock.needs) {
     throw new Error('fixture.json: invalid transfer');
   }
-  const transfer = { ...definition.transfer, needs: lock.needs, target: lock.unlocks };
+  // The search that begins once the light is on brings the target.
+  const search = rooms[deck].laterSearches?.find(({ after, items }) => after.interaction === interaction && items.some(({ id }) => id === lock.unlocks));
+  if (!search) throw new Error('fixture.json: nothing to find in the light');
+  const transfer = { ...definition.transfer, needs: lock.needs, target: lock.unlocks, search: search.id };
   for (const id of [garden, deck]) rooms[id].requires = { room: lift.place, interaction: panel.id };
 
   const { recipe } = definition;
@@ -143,6 +171,10 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
       new Set(recipe.inputs).size !== 2 || !recipe.inputs.includes(transfer.target) ||
       !recipe.inputs.every(id => items.get(id)?.inventory && !consumed.has(id))) {
     throw new Error('fixture.json: invalid lens recipe');
+  }
+  const { winding } = definition;
+  if (new Set(winding).size !== 2 || !winding.every(id => items.get(id)?.inventory && !consumed.has(id) && !recipe.inputs.includes(id))) {
+    throw new Error('fixture.json: invalid winding pair');
   }
   const circuit = { ...definition.circuit, needs: recipe.output };
   const workshop = rooms[circuit.room];
@@ -188,9 +220,9 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
   const { story, room: { mountReady } } = dialogue.refs;
   const spotLines = {
     [goal.interaction]: { lineWithout: story.needFork, lineWrong: story.wrongSlot },
-    [plant.interaction]: { lineWithout: story.dryPlant, lineWrong: story.dryPlant },
-    [transfer.interaction]: { lineWithout: story.cornerAgain, lineWrong: story.wrongCorner },
-    [circuit.interaction]: { lineWithout: story.emptyMount, lineWrong: story.wrongMount, lineReady: mountReady },
+    [plant.interaction]: { lineWithout: story.dryPlant, lineWrong: story.dryPlant, lineCovered: story.untidyGarden },
+    [transfer.interaction]: { lineWithout: story.cornerAgain, lineWrong: story.wrongCorner, lineCovered: story.untidyDeck },
+    [circuit.interaction]: { lineWithout: story.emptyMount, lineOwning: { [transfer.target]: story.flickMountPrism }, lineWrong: story.wrongMount, lineReady: mountReady },
   };
   for (const room of Object.values(rooms)) {
     room.interactions = room.interactions.map(spot => ({ ...spot, ...spotLines[spot.id], lineDone: null }));
@@ -207,12 +239,13 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     for (const roomId of Object.keys(rooms)) {
       if (!text.rooms[roomId]) throw new Error(`${path}: missing ${lang} room name ${roomId}`);
     }
+    const itemName = itemId => paintedNames[itemId]?.[lang] ?? text.items[itemId];
     for (const itemId of items.keys()) {
-      if (!text.items[itemId]) throw new Error(`${path}: missing ${lang} item name ${itemId}`);
+      if (!itemName(itemId)) throw new Error(`${path}: missing ${lang} item name ${itemId}`);
     }
     texts[lang] = {
       items: {
-        ...Object.fromEntries([...items.keys()].map(itemId => [itemId, text.items[itemId]])),
+        ...Object.fromEntries([...items.keys()].map(itemId => [itemId, itemName(itemId)])),
         ...Object.fromEntries(arrival.tools.map(tool => [tool.id, tool.name[lang]])),
         ...Object.fromEntries(Object.entries(lowerDeck.itemNames).map(([itemId, name]) => [itemId, name[lang]])),
         [recipe.output]: definition.ui[lang].circuitTitle,
@@ -229,9 +262,9 @@ export function loadFixture(publicDir = defaultPublic, definition = readJson(fix
     assets, sources,
     fixture: {
       mission,
-      rooms, recipe, tuning, echo, garden: plant, transfer, circuit, dialogue,
+      rooms, recipe, winding, tuning, echo, garden: plant, transfer, circuit, dialogue,
       arrival: { tools: arrival.tools, ui: arrival.ui, sequences: arrival.sequences, spotlights: arrival.spotlights, reactions: arrival.reactions },
-      lowerDeck: { events, triggers: lowerDeck.triggers, beats: lowerDeck.beats, lift, ui: lowerDeck.ui },
+      lowerDeck: { events, triggers: lowerDeck.triggers, beats: lowerDeck.beats, lift, ui: lowerDeck.ui, drafts: lowerDeck.drafts },
       goal: { ...goal, needs: goalSpot.needs }, texts, ui: definition.ui,
     },
   };

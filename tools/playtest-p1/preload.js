@@ -17,14 +17,14 @@ export function shipOf({ echo, goal, transfer, circuit }) {
 
 /**
  * The places the player can reach from `place` with one step, on the map of `shipOf`. The lift leads to
- * its close-up until it is repaired, and upstairs afterwards. `ahead` is where the story itself goes next.
+ * its close-up until it is repaired, and upstairs afterwards.
  */
-export function neighbours(place, { lower, upper, hatch, story = false, liftReady = false, ahead = null }) {
+export function neighbours(place, { lower, upper, hatch, story = false, liftReady = false }) {
   if (place === vestibule) return [corridor];
   if (place === corridor) return [...lower, liftReady ? upperHall : liftCloseup, ...(story ? [vestibule] : [])];
   if (place === liftCloseup) return [...(liftReady ? [upperHall] : []), corridor];
   if (place === upperHall) return [...upper, hatch, corridor];
-  return [...(ahead ? [ahead] : []), lower.includes(place) ? corridor : upperHall];
+  return [lower.includes(place) ? corridor : upperHall];
 }
 
 /** One picture, at low priority so that it does not compete with what is on screen; null if it fails. */
