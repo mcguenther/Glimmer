@@ -23,8 +23,6 @@ describe('neighbouring places', () => {
   it('leads from a room back to its own corridor only', () => {
     expect(neighbours('core', map)).toEqual([corridor]);
     expect(neighbours('workshop', map)).toEqual([upperHall]);
-    // The ending goes to the deck and back without a door.
-    expect(neighbours('workshop', { ...map, ahead: 'deck' })).toEqual(['deck', upperHall]);
   });
 });
 

@@ -1,6 +1,7 @@
 import { createRoomSession } from '../../src/game/roomSession.js';
 import { roomForVisit } from '../../src/engine/roomVisit.js';
 import { normalizeSettings } from '../../src/engine/save.js';
+import { savedCounts } from './closing/counts.js';
 import { arrivalAction, beginArrival, replayArrival } from './arrival.js';
 import { advanceBeat, beginStory, continueEarlierRun, placeOf, playBeat, triggerBeat, validStory, windBeetle } from './lowerDeck.js';
 
@@ -146,7 +147,7 @@ function openRun(fixture, { handoverId, quiet = false }) {
   return store;
 }
 
-export const steps = ['empty', 'carrying', 'lift', 'inserted', 'partial', 'echo', 'memory', 'upper', 'workshop', 'send'];
+export const steps = ['empty', 'carrying', 'lift', 'inserted', 'partial', 'echo', 'memory', 'upper', 'workshop', 'send', 'deck', 'greeting', 'ending'];
 
 /**
  * Prepare in a detached session. A failed action never replaces the current run. `quiet` is for the speaker
@@ -165,7 +166,7 @@ export function checkpoint(fixture, step, handoverId = null, quiet = false) {
   return store;
 
   function prepare() {
-    const lens = ['workshop', 'send'].includes(step);
+    const lens = ['workshop', 'send', 'deck', 'greeting', 'ending'].includes(step);
     const upstairs = step === 'upper' || lens;
     // Register only lends the fork once the uncovered console has shown that it is needed.
     enter(store, goal.room);
@@ -226,6 +227,24 @@ export function checkpoint(fixture, step, handoverId = null, quiet = false) {
     install(store, circuit);
     requireStep(store.wire('assist'), 'circuit');
     finishBeat(store);
+    if (step === 'send') return;
+    store.inspect(circuit.room, circuit.interaction);
+    finishBeat(store);
+    store.leave();
+    if (step === 'deck') return;
+    const { events, beats } = fixture.lowerDeck;
+    enter(store, transfer.room);
+    store.inspect(transfer.room, events[beats.confession].after.inspected);
+    requireStep(store.playBeat(beats.confession), 'confession');
+    finishBeat(store);
+    requireStep(store.combine(...fixture.winding), 'beetle');
+    finishBeat(store);
+    if (step === 'greeting') return;
+    requireStep(store.send(), 'send');
+    finishBeat(store);
+    // Only the last line is left before the closing screen.
+    requireStep(store.playBeat(beats.farewell), 'farewell');
+    finishBeat(store, { id: beats.farewell, line: events[beats.farewell].lines.length - 1 });
   }
 }
 
@@ -241,10 +260,10 @@ export function exampleRun(fixture, id, searched = false) {
   return store;
 }
 
-/** `finished` is only for the pages that list progress (src/engine/missionProgress.js), `savedAt` for the player. */
-export function snapshot(store, revision, lang, conversations = {}, finished = false, savedAt = undefined) {
+/** `finished` is only for the pages that list progress (src/engine/missionProgress.js), `savedAt` for the player, `counts` for the closing log. */
+export function snapshot(store, revision, lang, conversations = {}, finished = false, savedAt = undefined, counts = null) {
   const { save, settings, upper } = store.state;
-  return JSON.stringify({ version: 3, revision, lang, savedAt, save, settings, upper, conversations, finished });
+  return JSON.stringify({ version: 3, revision, lang, savedAt, save, settings, upper, conversations, finished, counts: counts ?? undefined });
 }
 
 /** Rebuild via legal finds and use. Reject contradictory inventories, locks or outcomes. */
@@ -385,8 +404,8 @@ export function restore(fixture, revision, raw, handoverId = null) {
   });
   requireStep(comparable(state.save) === comparable(save), 'inconsistent save');
   requireStep(validStory(save, deck, store.rooms, [...deck.lift.fixtures.map(spot => spot.id), goal.interaction,
-    garden.interaction, transfer.interaction, circuit.interaction], data.upper), 'story');
+    garden.interaction, transfer.interaction, circuit.interaction, 'drafts'], data.upper), 'story');
   state.save = structuredClone(save);
   state.settings = normalizeSettings(data.settings);
-  return { store, lang: data.lang, conversations: data.conversations };
+  return { store, lang: data.lang, conversations: data.conversations, counts: savedCounts(data.counts) };
 }

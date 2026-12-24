@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
-import { objectiveOf } from '../../tools/playtest-p1/objective.js';
+import { decodeRun } from '../../src/engine/saveCode.js';
+import { releasedStory } from '../../tools/playtest-p1/adventurePlugin.js';
+import { factsOf, objectiveOf, storyTalkOf } from '../../tools/playtest-p1/objective.js';
+import words from '../../tools/playtest-p1/saveWords.json' with { type: 'json' };
 import { checkpoint, finishBeat, restore, snapshot } from '../../tools/playtest-p1/runs.js';
+import earlierEndings from './earlierEndings.json' with { type: 'json' };
 
 const { fixture } = loadFixture();
 const { garden, transfer, circuit, lowerDeck: { events, beats } } = fixture;
@@ -220,26 +224,56 @@ describe('the Observation Deck', () => {
   });
 });
 
-describe('sending', () => {
+describe('the ending', () => {
+  const deck = transfer.room;
   const look = store => store.inspect(circuit.room, circuit.interaction);
   const wind = store => store.combine(...fixture.winding);
+  const talk = store => storyTalkOf(fixture, factsOf(fixture, store.state))?.id;
+  /** The player follows the ship to the deck and reads its drafts. */
+  function caught(store = checkpoint(fixture, 'deck')) {
+    store.visit(deck);
+    return hear(store, beats.caught);
+  }
 
-  it('needs the confession, the wound-up beetle and a press of its own', () => {
+  it('leads from the excuse to the drafts, the confession, the beetle and a press on the deck', () => {
     let store = checkpoint(fixture, 'send');
     expect(objective(store)).toBe('askShip');
     expect(wind(store)).toBe(false);
-    expect(store.send()).toBe(false);
     look(store);
+    store = hear(store, beats.dodge);
+    expect(objective(store)).toBe('visitDeck');
+    expect(talk(store)).toBeUndefined();
+    look(store);
+    expect(store.state.save.story.playing).toBeNull();
+    store.leave();
+
+    store = caught(store);
+    expect(objective(store)).toBe('drafts');
+    // Nobody confesses before the player has read the drafts and named the ship. Until then they can be read again.
+    expect(store.playBeat(beats.confession)).toBe(false);
+    for (let time = 0; time < 2; time++) {
+      store.inspect(deck, 'drafts');
+      store = resume(store);
+      expect(store.state.save.story.playing).toBeNull();
+      expect(talk(store)).toBe('observation-deck.drafts-talk');
+      store.leave();
+      store.visit(deck);
+    }
+    expect(store.playBeat(beats.confession)).toBe(true);
     store = hear(store, beats.confession);
     expect(objective(store)).toBe('wind');
     expect(store.send()).toBe(false);
     // Waiting is fine: leave, come back, and nothing is repeated.
     store.leave();
     store = resume(store);
-    expect(wind(store)).toBe(false); // The ship is in the Workshop.
+    expect(objective(store)).toBe('wind');
+    expect(wind(store)).toBe(false); // The ship is on the deck.
     store.visit(circuit.room);
-    look(store);
+    expect(wind(store)).toBe(false);
+    store.leave();
+    store.visit(deck);
     expect(store.state.save.story.playing).toBeNull();
+    expect(talk(store)).toBe('observation-deck.ready-to-send-talk');
     const before = carried(store);
     expect(store.combine(...[...fixture.winding].reverse())).toBe(true);
     expect(store.send()).toBe(false);
@@ -247,37 +281,57 @@ describe('sending', () => {
     expect(wind(store)).toBe(false);
     expect(carried(store)).toEqual(before);
     expect(objective(store)).toBe('send');
+    expect(talk(store)).toBeUndefined();
     expect(heard(store, beats.send)).toBe(false);
+    store.leave();
+    expect(store.send()).toBe(false);
+    store.visit(deck);
     expect(store.send()).toBe(true);
   });
 
-  it('plays the ending on the Observation Deck, returns to the Workshop and completes once', () => {
-    let store = checkpoint(fixture, 'send');
-    look(store);
+  /** Everything up to the reply from Stillgrund. */
+  function answered() {
+    let store = caught();
+    store.inspect(deck, 'drafts');
+    store.playBeat(beats.confession);
     finishBeat(store);
     wind(store);
     finishBeat(store);
     store.send();
-    for (const id of [beats.send, beats.reply, beats.farewell]) store = hear(store, id);
+    for (const id of [beats.send, beats.reply]) store = hear(store, id);
+    return resume(store);
+  }
+
+  it('waits for what the player says about the reply, then completes once', () => {
+    let store = answered();
+    expect(talk(store)).toBe('observation-deck.reply-talk');
+    // Leaving instead of answering costs nothing.
+    store.leave();
     store = resume(store);
-    expect(store.state.save.location).toBe(circuit.room);
+    store.visit(deck);
+    expect(talk(store)).toBe('observation-deck.reply-talk');
+    expect(store.playBeat(beats.farewell)).toBe(true);
+    store = resume(hear(store, beats.farewell));
+    expect(store.state.save.location).toBe(deck);
     expect(objective(store)).toBe('finished');
+    expect(talk(store)).toBeUndefined();
     expect(store.send()).toBe(false);
     const before = store.state.save;
     // The reply alone can be heard again, across a reload.
     expect(store.playBeat(beats.reply, true)).toBe(true);
-    store = hear(store, beats.reply);
-    store = resume(store);
+    store = resume(hear(store, beats.reply));
     expect(store.state.save).toEqual(before);
+    expect(talk(store)).toBeUndefined();
     // Every room stays open.
     store.leave();
-    expect(store.visit(transfer.room)).toBe(true);
+    expect(store.visit(circuit.room)).toBe(true);
+    expect(store.playBeat(beats.reply, true)).toBe(false);
   });
 
-  it('rejects a saved beetle, consent or reply that nobody gave', () => {
-    const raw = JSON.parse(snapshot(checkpoint(fixture, 'send'), 'rev', 'de'));
+  it('rejects a saved confession, beetle or reply that nobody gave', () => {
+    const raw = JSON.parse(snapshot(caught(), 'rev', 'de'));
     for (const change of [
-      story => { story.consent = true; },
+      story => { story.heard.push(beats.confession); },
       story => { story.heard.push(beats.wind); },
       story => { story.heard.push(beats.send); },
       story => { story.heard.push(beats.reply); },
@@ -290,39 +344,52 @@ describe('sending', () => {
   });
 });
 
-describe('runs from before the beetle had a task', () => {
-  /** As they were saved then: Register kept key and beetle, and the ship simply agreed. */
-  function earlier(store, change = () => {}) {
-    const data = JSON.parse(snapshot(store, 'rev', 'de'));
-    data.save.inventory = data.save.inventory.filter(({ id }) => !fixture.winding.includes(id));
-    change(data.save.story);
-    return restore(fixture, 'rev', JSON.stringify(data)).store;
-  }
-  const confessed = () => {
-    const store = checkpoint(fixture, 'send');
-    store.inspect(circuit.room, circuit.interaction);
+/** Saves written by that version itself, one for every line and stop of its ending, as save codes. */
+describe.each(Object.entries(earlierEndings))('runs saved by %s, when the ship confessed in the Workshop', (_, saves) => {
+  const { fixture: released, revision } = releasedStory(loadFixture());
+  const open = async name => restore(released, revision, JSON.stringify(await decodeRun(saves[name], words))).store;
+  /** Play on to the end, whatever comes next. */
+  function finish(store) {
+    const { heard } = store.state.save.story;
     finishBeat(store);
-    return store;
-  };
-
-  it('gives both to everyone who knows the story of the name, once', () => {
-    for (const step of ['memory', 'workshop', 'send']) {
-      const store = resume(earlier(checkpoint(fixture, step)));
-      expect(carried(store).filter(id => fixture.winding.includes(id)).sort(), step).toEqual([...fixture.winding].sort());
+    if (store.state.save.location !== transfer.room) {
+      if (store.state.save.location) store.leave();
+      if (!heard.includes(beats.dodge)) {
+        store.visit(circuit.room);
+        store.inspect(circuit.room, circuit.interaction);
+        finishBeat(store);
+        store.leave();
+      }
+      store.visit(transfer.room);
+      finishBeat(store);
     }
-    expect(carried(earlier(checkpoint(fixture, 'echo')))).not.toContain(fixture.winding[0]);
-    const store = earlier(confessed());
-    expect(store.combine(...fixture.winding)).toBe(true);
-  });
+    store.inspect(transfer.room, 'drafts');
+    for (const start of [() => store.playBeat(beats.confession), () => store.combine(...fixture.winding), () => store.send(), () => store.playBeat(beats.farewell)]) {
+      start();
+      finishBeat(store);
+    }
+    return objective(store);
+  }
 
-  it('keeps a given consent and a finished mission', () => {
-    const consent = (story) => { story.consent = true; story.heard = story.heard.filter(id => id !== beats.wind); };
-    let store = resume(earlier(confessed(), consent));
-    expect(objective(store)).toBe('send');
-    expect(store.send()).toBe(true);
-    finishBeat(store);
-    store = resume(earlier(store, consent));
-    expect(objective(store)).toBe('finished');
+  it.each(Object.keys(saves))('%s', async (name) => {
+    const store = await open(name);
+    const { save } = store.state;
+    const { story } = save;
+    // Continuing changes a save once; afterwards it is one of this version.
+    expect(resume(store).state.save).toEqual(save);
+    const expected = {
+      before: 'askShip', confessed: 'wind', ready: 'send', finished: 'finished', 'again:': 'finished',
+      'workshop.before-sending': Number(name.split(' ')[1]) < 3 ? 'visitDeck' : 'wind', 'workshop.wind-beetle': 'wind',
+      'workshop.send': 'sending', 'act1.ending.reply': 'sending', 'act1.ending.farewell': 'finished',
+    }[name.split(/,| /)[0]];
+    if (name.startsWith('act1.ending.reply') && story.playing.id === beats.farewell) expect(Number(name.at(-1))).toBeGreaterThan(3);
+    else if (story.playing?.id === beats.dodge) expect(story.playing.line).toBe(0);
+    else expect(objective(store)).toBe(expected);
+    if (story.heard.includes(beats.farewell)) expect(story.playing).toBeNull();
+    // Whoever knew the ship's reason goes on where the ending plays now.
+    expect(story.heard.includes(beats.confession)).toBe(!['before', 'workshop.before-sending 1', 'workshop.before-sending 2'].includes(name));
+    if (story.playing && story.playing.id !== beats.dodge) expect(save.location).toBe(transfer.room);
+    expect(finish(store)).toBe('finished');
   });
 });
 
@@ -356,7 +423,10 @@ describe('any order', () => {
     }
     if (location === goal.room) list.push(() => store.tune('change', tuning.target) && store.acknowledgeTuning());
     if (location === echo.room) list.push(() => store.playBeat(beats.lend));
-    if (location === circuit.room) list.push(() => store.wire('assist'), () => store.send());
+    if (location === circuit.room) list.push(() => store.wire('assist'));
+    if (location === transfer.room) {
+      list.push(() => { store.inspect(location, 'drafts'); return true; }, () => store.playBeat(beats.confession), () => store.send(), () => store.playBeat(beats.farewell));
+    }
     return list;
   }
 

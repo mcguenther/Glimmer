@@ -677,13 +677,57 @@
       "speaker": "pip",
       "text": "Linse sitzt, Strom ist da, und den Klang haben wir auch eingestellt. Ist noch irgendetwas, Schiff?"
     },
+    "stillgrund.workshop.ship-tidying": {
+      "speaker": "ship",
+      "text": "Nein, nein. Alles bestens. Ich muss nur noch kurz auf dem Aussichtsdeck aufräumen. Das dauert ungefähr bis nächste Woche."
+    },
+    "stillgrund.workshop.pip-tidying": {
+      "speaker": "pip",
+      "text": "Aufräumen? Da haben wir doch gerade erst aufgeräumt! Das kommt auf meine Liste. Und wir gehen nachsehen."
+    },
+    "stillgrund.act1.flick-thumb": {
+      "speaker": "flick",
+      "text": "Fertig! Dein Hut für den Daumen. Falls heute doch noch jemand auf einen Knopf drücken muss."
+    },
+    "stillgrund.workshop.flick-ready": {
+      "speaker": "flick",
+      "text": "Der Sender ist so weit. Der Hut auch."
+    },
+    "stillgrund.deck.ship-nothing-here": {
+      "speaker": "ship",
+      "text": "Oh. Ihr seid schon da. Hier gibt es nichts zu sehen. Vor allem nicht auf dem Schreibtisch."
+    },
+    "stillgrund.deck.pip-who-did-it": {
+      "speaker": "pip",
+      "text": "Moment. Wer hat denn nun die Linse auseinandergebaut?"
+    },
+    "stillgrund.deck.choice-ship": {
+      "speaker": "player",
+      "text": "Das Schiff. Es brauchte eine gute Ausrede."
+    },
     "stillgrund.workshop.ship-missing-suspect": {
       "speaker": "ship",
       "text": "Ja. Pip, auf deiner Liste fehlt jemand."
     },
+    "stillgrund.deck.choice-goat": {
+      "speaker": "player",
+      "text": "War es doch die Ziege?"
+    },
+    "stillgrund.deck.pip-goat-neat": {
+      "speaker": "pip",
+      "text": "So ordentlich schreibt die nicht. Leider."
+    },
+    "stillgrund.deck.choice-flick": {
+      "speaker": "player",
+      "text": "War es vielleicht Flick?"
+    },
+    "stillgrund.deck.pip-flick-hat": {
+      "speaker": "pip",
+      "text": "Flick hätte noch einen Hut dazugemalt."
+    },
     "stillgrund.workshop.ship-confession": {
       "speaker": "ship",
-      "text": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
+      "text": "Ich wollte erst nur nachsehen, ob mit der Linse alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
     },
     "stillgrund.workshop.ship-lines-too": {
       "speaker": "ship",
@@ -691,11 +735,19 @@
     },
     "stillgrund.workshop.ship-stage-fright": {
       "speaker": "ship",
-      "text": "Einen Gruß kann man nicht zurückholen. Was, wenn er ihnen nicht gefällt? Ich bin vierhundert Jahre alt, und ich habe Lampenfieber."
+      "text": "Einen Gruß kann man nicht zurücknehmen. Was, wenn er ihnen nicht gefällt? Ich bin vierhundert Jahre alt, und ich habe Lampenfieber."
     },
     "stillgrund.workshop.pip-goat": {
       "speaker": "pip",
       "text": "Dann war es gar nicht die Ziege? Hm. Ich lasse sie vorsichtshalber noch auf der Liste."
+    },
+    "stillgrund.deck.pip-which-excuse": {
+      "speaker": "pip",
+      "text": "Und welche Ausrede nehmen wir jetzt?"
+    },
+    "stillgrund.deck.ship-no-excuse": {
+      "speaker": "ship",
+      "text": "Keine. Mir sind die guten ausgegangen."
     },
     "stillgrund.workshop.choice-send": {
       "speaker": "player",
@@ -737,21 +789,45 @@
       "speaker": "small-voice",
       "text": "Bleibt ihr da? Während wir es spielen?"
     },
-    "epilogue.pip-shutters": {
+    "stillgrund.deck.pip-staying": {
       "speaker": "pip",
-      "text": "Na klar. Mach die Blenden auf, Schiff. Lass sie dich hören. Mit Wackeln und allem."
+      "text": "Natürlich bleiben wir. Und mach die Blenden auf, Schiff. Sonst verpasst du noch die Antwort."
     },
-    "epilogue.ship-answer": {
+    "stillgrund.act1.choice-off-key": {
+      "speaker": "player",
+      "text": "Das klang ein bisschen schief."
+    },
+    "stillgrund.act1.ship-off-key": {
       "speaker": "ship",
-      "text": "Sie antworten. Ein Akkord. Ein wenig schief, und sehr nervös."
+      "text": "Meins auch. Ohne Aufregung bekommt man das gar nicht so hin."
     },
-    "epilogue.pip-scared": {
-      "speaker": "pip",
-      "text": "Die haben auch Angst! Schiff, die sind genau wie du. Na gut. Ich streiche die Ziege von meiner Liste."
+    "stillgrund.act1.choice-nervous": {
+      "speaker": "player",
+      "text": "Die sind genauso aufgeregt wie du."
+    },
+    "stillgrund.act1.ship-nervous": {
+      "speaker": "ship",
+      "text": "So aufgeregt? Und trotzdem haben sie geantwortet."
+    },
+    "stillgrund.act1.choice-piano": {
+      "speaker": "player",
+      "text": "Ist da jemand auf ein Klavier gefallen?"
+    },
+    "stillgrund.act1.ship-piano": {
+      "speaker": "ship",
+      "text": "Vielleicht vor Schreck. Das wäre mir beinahe auch passiert."
     },
     "stillgrund.act1.ship-same": {
       "speaker": "ship",
       "text": "Dann haben wir ja etwas gemeinsam. Und ich dachte, nur mir geht es so."
+    },
+    "stillgrund.act1.pip-goat-crossed": {
+      "speaker": "pip",
+      "text": "Na gut. Ich streiche die Ziege von meiner Liste."
+    },
+    "stillgrund.act1.pip-hobby": {
+      "speaker": "pip",
+      "text": "Zwei Probleme an einem Tag gelöst. Weißt du was? Ich glaube, du hast ein Hobby gefunden."
     },
     "stillgrund.act1.voice-again": {
       "speaker": "small-voice",
@@ -761,13 +837,9 @@
       "speaker": "ship",
       "text": "Gern. Danke, dass ihr dageblieben seid. Und die Blenden lasse ich jetzt offen."
     },
-    "stillgrund.act1.flick-thumb": {
+    "stillgrund.act1.flick-hat": {
       "speaker": "flick",
-      "text": "Fertig! Dein Hut für den Daumen. Zum Knöpfedrücken brauchst du ihn jetzt ja nicht mehr."
-    },
-    "stillgrund.act1.pip-hobby": {
-      "speaker": "pip",
-      "text": "Zwei Probleme an einem Tag gelöst. Weißt du was? Ich glaube, du hast ein Hobby gefunden."
+      "text": "Na, hat der Hut beim Drücken gut gesessen?"
     },
     "stillgrund.workshop.ship-conduits": {
       "speaker": "ship",
@@ -1842,6 +1914,45 @@
             "stillgrund.deck.pip-wrong"
           ],
           "effect": "Retain item."
+        },
+        {
+          "id": "ship-caught",
+          "trigger": "first entry after the ship has dodged in the Workshop",
+          "lines": [
+            "stillgrund.deck.ship-nothing-here"
+          ],
+          "effect": "The papers on the desk at the front left become clickable. They never were before."
+        },
+        {
+          "id": "confession",
+          "trigger": "tell Pip that the ship took the lens apart",
+          "lines": [
+            "stillgrund.workshop.ship-confession",
+            "stillgrund.workshop.ship-lines-too",
+            "stillgrund.workshop.ship-stage-fright",
+            "stillgrund.workshop.pip-goat",
+            "stillgrund.deck.pip-which-excuse",
+            "stillgrund.deck.ship-no-excuse"
+          ],
+          "effect": "Record confession and offer choice menu. The player already knows who did it; the ship only says why, and names stage fright as the plain and complete reason. Nothing hints at another cause."
+        },
+        {
+          "id": "wind-beetle",
+          "trigger": "after the confession, wind up the beetle with the key in the case, on the Observation Deck",
+          "lines": [
+            "stillgrund.workshop.ship-consent"
+          ],
+          "effect": "The beetle ticks four times, then the ship is ready. Enable the explicit Send control only. Earlier or elsewhere the beetle stops again with pip-beetle-early."
+        },
+        {
+          "id": "send",
+          "trigger": "explicitly activate Send after the beetle has been wound up",
+          "lines": [
+            "epilogue.voice-stay",
+            "stillgrund.deck.pip-staying"
+          ],
+          "effect": "A last hesitation after the press, then the ending starts by itself. Send only once. Afterwards the reply can be heard again without sending or granting progress again.",
+          "stageDirection": "The Send control sits in the big window. The rear shutters roll up at the press."
         }
       ],
       "searches": [
@@ -1904,6 +2015,82 @@
             }
           ],
           "note": "Opens once the bloom lights the corner. All three are required; the prism goes into the case in the conversation afterwards."
+        }
+      ],
+      "conversations": [
+        {
+          "id": "stillgrund.observation-deck.drafts-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "line": "stillgrund.deck.pip-who-did-it",
+              "choices": [
+                {
+                  "id": "ship",
+                  "line": "stillgrund.deck.choice-ship",
+                  "response": [
+                    "stillgrund.workshop.ship-missing-suspect"
+                  ],
+                  "next": null,
+                  "effect": "Close the talk; the confession follows."
+                },
+                {
+                  "id": "goat",
+                  "line": "stillgrund.deck.choice-goat",
+                  "response": [
+                    "stillgrund.deck.pip-goat-neat"
+                  ],
+                  "next": "questions"
+                },
+                {
+                  "id": "flick",
+                  "line": "stillgrund.deck.choice-flick",
+                  "response": [
+                    "stillgrund.deck.pip-flick-hat"
+                  ],
+                  "next": "questions"
+                }
+              ]
+            }
+          },
+          "note": "Opens after the player has read the papers on the desk: three sheets in the ship's hand, all crossed out. (1) „Sehr geehrtes Stillgrund, hiermit bestätigen wir den Eingang Ihrer Melodie.“ (2) „Hallöchen, Stillgrund! Na, auch im Weltall?“ (3) „Liebes Stillgrund, leider kann ich nicht antworten. Meine Linse ist kaputt.“ In the margin of the third, not crossed out: „Nicht vergessen: vorher Linse auseinanderbauen!“ Leaving or reloading costs nothing; the papers can be read again."
+        },
+        {
+          "id": "stillgrund.observation-deck.ready-to-send-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "choices": [
+                {
+                  "id": "send",
+                  "line": "stillgrund.workshop.choice-send",
+                  "response": [
+                    "stillgrund.workshop.ship-needs-beat"
+                  ],
+                  "next": null,
+                  "effect": "No state change. The ship asks for the beetle."
+                },
+                {
+                  "id": "wait",
+                  "line": "stillgrund.workshop.choice-wait",
+                  "response": [
+                    "stillgrund.workshop.ship-wait"
+                  ],
+                  "next": null,
+                  "effect": "Close menu; both repairs remain complete. Return to this menu from the big window with no penalty."
+                },
+                {
+                  "id": "goat",
+                  "line": "stillgrund.workshop.choice-goat",
+                  "response": [
+                    "stillgrund.workshop.pip-goat-answer"
+                  ],
+                  "next": "questions"
+                }
+              ]
+            }
+          },
+          "note": "Available on the deck after the confession, until the beetle ticks. All paths allow the beetle later. No gameplay clock."
         }
       ]
     },
@@ -2036,45 +2223,43 @@
           "lines": [
             "stillgrund.workshop.flick-power"
           ],
-          "effect": "Set sender-ready and enable the before-sending conversation."
+          "effect": "Set sender-ready. The next look at the sender makes the ship dodge."
         },
         {
-          "id": "before-sending",
+          "id": "ship-dodges",
           "trigger": "first inspect/talk at ready sender while both repair flags present",
           "lines": [
             "stillgrund.workshop.pip-return-ready",
-            "stillgrund.workshop.ship-missing-suspect",
-            "stillgrund.workshop.ship-confession",
-            "stillgrund.workshop.ship-lines-too",
-            "stillgrund.workshop.ship-stage-fright",
-            "stillgrund.workshop.pip-goat"
+            "stillgrund.workshop.ship-tidying",
+            "stillgrund.workshop.pip-tidying",
+            "stillgrund.act1.flick-thumb"
           ],
-          "effect": "Record confession and offer choice menu. The ship names stage fright as the plain and complete reason; nothing hints at another cause. If deferred, return to choices without repeating confession."
+          "stageDirection": "Flick takes the finished hat for the thumb out of the printer and shows it.",
+          "effect": "The ship changes the subject and nobody explains anything. Send the player to the Observation Deck on foot. No Send control and no talk with the ship in the Workshop."
+        },
+        {
+          "id": "address-flick-ready",
+          "trigger": "address Flick after the ship has dodged, before the greeting is sent",
+          "lines": [
+            "stillgrund.workshop.flick-ready"
+          ],
+          "effect": "Repeats each time."
+        },
+        {
+          "id": "address-flick-sent",
+          "trigger": "address Flick after the greeting has been sent",
+          "lines": [
+            "stillgrund.act1.flick-hat"
+          ],
+          "effect": "Repeats each time. The visitor has the hat."
         },
         {
           "id": "wind-beetle-early",
-          "trigger": "wind up the beetle before the confession, outside the Workshop or once more",
+          "trigger": "wind up the beetle before the confession, away from the Observation Deck or once more",
           "lines": [
             "stillgrund.workshop.pip-beetle-early"
           ],
           "effect": "Nothing changes. Retain both."
-        },
-        {
-          "id": "wind-beetle",
-          "trigger": "after the confession, wind up the beetle with the key in the case, in the Workshop",
-          "lines": [
-            "stillgrund.workshop.ship-consent"
-          ],
-          "effect": "The beetle ticks four times, then the ship is ready. Enable the explicit Send control only. Earlier or elsewhere the beetle stops again with pip-beetle-early."
-        },
-        {
-          "id": "send",
-          "trigger": "explicitly activate Send after the beetle has been wound up",
-          "lines": [
-            "epilogue.voice-stay",
-            "epilogue.pip-shutters"
-          ],
-          "effect": "A last hesitation after the press, then the ending starts by itself. Send only once. If revisiting after send, allow replaying the ending rather than sending or granting progress again."
         }
       ],
       "searches": [
@@ -2124,45 +2309,6 @@
           ],
           "note": "Flick sorts props and tools after finding them. Actual art grouping and removal patch overlaps need playtest. Reserve blueprint-roll for Act II."
         }
-      ],
-      "conversations": [
-        {
-          "id": "stillgrund.workshop.ready-to-send-talk",
-          "start": "questions",
-          "nodes": {
-            "questions": {
-              "choices": [
-                {
-                  "id": "send",
-                  "line": "stillgrund.workshop.choice-send",
-                  "response": [
-                    "stillgrund.workshop.ship-needs-beat"
-                  ],
-                  "next": null,
-                  "effect": "No state change. The ship asks for the beetle."
-                },
-                {
-                  "id": "wait",
-                  "line": "stillgrund.workshop.choice-wait",
-                  "response": [
-                    "stillgrund.workshop.ship-wait"
-                  ],
-                  "next": null,
-                  "effect": "Close menu; both repairs remain complete. Return to this menu from sender with no penalty."
-                },
-                {
-                  "id": "goat",
-                  "line": "stillgrund.workshop.choice-goat",
-                  "response": [
-                    "stillgrund.workshop.pip-goat-answer"
-                  ],
-                  "next": "questions"
-                }
-              ]
-            }
-          },
-          "note": "Available when both repairs are ready, confession heard, and player has not sent. All paths allow the beetle later. No gameplay clock."
-        }
       ]
     },
     {
@@ -2171,27 +2317,61 @@
       "events": [
         {
           "id": "reply",
-          "trigger": "after stillgrund.workshop event send",
+          "trigger": "after stillgrund.observation-deck event send",
           "lines": [
-            "stillgrund.workshop.pip-sending",
-            "epilogue.ship-answer",
-            "epilogue.pip-scared",
-            "stillgrund.act1.ship-same",
-            "stillgrund.act1.voice-again",
-            "stillgrund.act1.ship-again"
+            "stillgrund.workshop.pip-sending"
           ],
-          "stageDirection": "The picture changes to the lit Observation Deck with the planet in the big window; the shutters in the rear are open. The ship's song plays after Pip's line, then a pause, then the reply: one chord, slightly crooked. Show song and chord visibly too, for muted play. No words come from Stillgrund.",
-          "effect": "Persist the reply once. It can be replayed later."
+          "stageDirection": "The deck with the planet in the big window; the shutters in the rear are open. The ship's song plays after Pip's line, then a pause, then the reply: one chord, slightly crooked. Show song and chord visibly too, for muted play. Then about two quiet seconds in which nobody explains anything. No words come from Stillgrund.",
+          "effect": "Persist the reply once. It can be heard again later from the deck, without a second reaction."
         },
         {
           "id": "farewell",
-          "trigger": "after reply",
+          "trigger": "after the player has said something about the reply",
           "lines": [
-            "stillgrund.act1.flick-thumb",
-            "stillgrund.act1.pip-hobby"
+            "stillgrund.act1.ship-same",
+            "stillgrund.act1.pip-goat-crossed",
+            "stillgrund.act1.pip-hobby",
+            "stillgrund.act1.voice-again",
+            "stillgrund.act1.ship-again"
           ],
-          "stageDirection": "Back in the Workshop, where the visitor pressed Send.",
-          "effect": "Complete Act I and show a clear completion. No new objective and no open question. All rooms stay open to visit."
+          "effect": "Complete Act I and show a clear completion. No new objective and no open question. The player stays on the deck, and all rooms stay open to visit."
+        }
+      ],
+      "conversations": [
+        {
+          "id": "stillgrund.act1.ending.reply-talk",
+          "start": "questions",
+          "nodes": {
+            "questions": {
+              "choices": [
+                {
+                  "id": "off-key",
+                  "line": "stillgrund.act1.choice-off-key",
+                  "response": [
+                    "stillgrund.act1.ship-off-key"
+                  ],
+                  "next": null
+                },
+                {
+                  "id": "nervous",
+                  "line": "stillgrund.act1.choice-nervous",
+                  "response": [
+                    "stillgrund.act1.ship-nervous"
+                  ],
+                  "next": null
+                },
+                {
+                  "id": "piano",
+                  "line": "stillgrund.act1.choice-piano",
+                  "response": [
+                    "stillgrund.act1.ship-piano"
+                  ],
+                  "next": null
+                }
+              ]
+            }
+          },
+          "note": "Opens by itself after the quiet seconds, also after a reload. The player reads the reply before anyone else does. Every answer closes the talk and leads to the farewell."
         }
       ]
     }

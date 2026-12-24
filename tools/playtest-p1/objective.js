@@ -23,11 +23,16 @@ export function factsOf(fixture, { save, upper }) {
     soundDone: Boolean(save.puzzle?.result),
     senderDone: Boolean(save.circuit?.result),
     forkNeeded: story.inspected.includes(goal.interaction),
+    /** The ship has changed the subject in the Workshop, and was found on the deck with its drafts. */
+    dodged: story.heard.includes(beats.dodge),
+    caught: story.heard.includes(beats.caught),
     confessed: story.heard.includes(beats.confession),
     /** The beetle ticks, so the ship dares to begin. */
     wound: story.heard.includes(beats.wind),
     /** Pressing Send cannot be undone. The mission is complete once the reply and the farewell are over. */
     sent: story.heard.includes(beats.send) || [beats.send, beats.reply].includes(story.playing?.id),
+    /** Stillgrund has answered, and the ship waits for what the player says about it. */
+    replied: story.heard.includes(beats.reply),
     complete: story.heard.includes(beats.farewell),
     /** Flick has said that the lens needs a prism, and where something sparkles. */
     prismKnown: story.inspected.includes(circuit.interaction),
@@ -54,9 +59,13 @@ export function factsOf(fixture, { save, upper }) {
 export function objectiveOf(fixture, state) {
   const facts = factsOf(fixture, state);
   const { goal, echo } = fixture;
-  if (facts.sent) return facts.complete ? 'finished' : 'sending';
+  if (facts.sent) return facts.replied ? 'finished' : 'sending';
   // The lens needs the tuned sound, so a sender with power has nothing left to repair.
-  if (facts.senderDone) return facts.wound ? 'send' : facts.confessed ? 'wind' : 'askShip';
+  if (facts.senderDone) {
+    if (!facts.dodged) return 'askShip';
+    if (facts.confessed) return facts.wound ? 'send' : 'wind';
+    return facts.location === fixture.transfer.room ? 'drafts' : 'visitDeck';
+  }
   if (facts.upper) return upperObjective(fixture, facts);
   if (facts.location === echo.room) {
     if (facts.changed) return state.save.searching ? 'resonance' : 'resonanceTalk';
@@ -115,14 +124,18 @@ function missingRing({ circuit, recipe: { inputs } }, facts) {
 }
 
 /** The conversation someone offers in this state, and which of its replies fit. */
-export function storyTalkOf({ goal, echo, garden, circuit, dialogue: { conversations } }, facts) {
+export function storyTalkOf({ goal, echo, garden, transfer, dialogue: { conversations } }, facts) {
   let id = null;
   if (facts.location === goal.room && !facts.soundDone) id = 'core.ship-talk';
   else if (facts.location === echo.room && facts.forkToAsk) id = 'cabinet.register-lend-talk';
   else if (facts.location === echo.room && facts.listClosed) id = 'cabinet.register-talk';
   else if (facts.location === echo.room && facts.changed) id = 'cabinet.register-resonance-talk';
   else if (facts.location === garden.room && facts.searchDone(garden.room) && !facts.watered) id = 'arboretum.ranke-talk';
-  else if (facts.location === circuit.room && facts.confessed && !facts.wound) id = 'workshop.ready-to-send-talk';
+  else if (facts.location === transfer.room && facts.caught) {
+    if (!facts.confessed) id = 'observation-deck.drafts-talk';
+    else if (!facts.wound) id = 'observation-deck.ready-to-send-talk';
+    else if (facts.replied && !facts.complete) id = 'observation-deck.reply-talk';
+  }
   if (!id) return null;
   const known = { ...facts, liftInspected: facts.liftInspected && !facts.liftReady };
   return { id, dialogue: conversations[id], open: choice => !choice.when || known[choice.when] };

@@ -38,6 +38,8 @@ describe('entries from script passages', () => {
       line('deck.pip-garden'), line('workshop.flick-mount'), ...guidance.emptyMount,
       // The run finds the prism before the workshop, so Pip's list begins with the goat.
       line('workshop.pip-list-start'), line('deck.pip-suspect-goat'),
+      // The run ends on the Observation Deck and never returns to Flick.
+      line('act1.flick-hat'),
       // Pairs and answers for items this run never brings together, or never carries to that figure.
       ...['monocle:lift-service-key', 'tuning-fork:lantern-bloom', 'tuning-fork:focusing-prism', 'tuning-fork:watering-can'].map(key => refs.case.pairs[key]),
       ...Object.values(shown).flatMap(answers => answers.default),
@@ -72,9 +74,12 @@ describe('entries from script passages', () => {
     const grille = planOf(refs.story.grille);
     expect(grille.steps).toEqual([{ do: 'open-lift' }, { do: 'inspect', interaction: 'lift-grille' }]);
     expect(openPassage(fixture, trace.events, planOf('stillgrund.upper.pip-arrival')).state).toMatchObject({ upper: true, save: { location: null } });
-    // Consent is given only once its line is over. The reply is heard on the Observation Deck.
+    // Consent is given only once its line is over.
     expect(openPassage(fixture, trace.events, planOf('stillgrund.workshop.ship-needs-beat')).state.save.story.heard).not.toContain(fixture.lowerDeck.beats.wind);
-    expect(openPassage(fixture, trace.events, planOf('epilogue.ship-answer')).state.save.location).toBe(fixture.transfer.room);
+    // The drafts are read again for what the player could have said, and what they say about the reply needs no click before it.
+    expect(planOf('stillgrund.deck.choice-ship').steps).toEqual([{ do: 'inspect', interaction: 'drafts' }, { do: 'choose', lineId: 'stillgrund.deck.choice-ship' }]);
+    expect(planOf('stillgrund.act1.ship-piano').steps).toEqual([{ do: 'choose', lineId: 'stillgrund.act1.choice-piano' }]);
+    expect(openPassage(fixture, trace.events, planOf('stillgrund.act1.pip-goat-crossed')).state.save.location).toBe(fixture.transfer.room);
   });
 
   it('refuses entries after the point where the recorded run no longer fits the game', () => {

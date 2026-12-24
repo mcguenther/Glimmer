@@ -12,7 +12,7 @@ const definition = readDialogueJson(fixtureFile);
 const { fixture, assets } = loadFixture();
 const { lines, refs } = fixture.dialogue;
 /** A line of the published mission with recordings in both languages. */
-const answer = 'epilogue.ship-answer';
+const answer = 'epilogue.voice-stay';
 
 /** Runs with a copy of the mission in which one text file can be changed. */
 function withEditableText(file, run) {
@@ -40,7 +40,7 @@ function atJsonPointer(location) {
 
 describe('P5.2 shared dialogue catalogue', () => {
   it('covers the effective spoken and character-attributed lines in both languages', () => {
-    expect(Object.keys(lines)).toHaveLength(406);
+    expect(Object.keys(lines)).toHaveLength(430);
     expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(55);
     for (const line of Object.values(lines)) {
       expect(lines[line.id]).toBe(line);
@@ -134,9 +134,9 @@ describe('P5.2 shared dialogue catalogue', () => {
       if (events[id]) expect([id, event.lines]).toEqual([id, events[id]]);
       else throw new Error(`${id} is not in the draft`);
     }
-    // The ending reuses four lines of the published mission, text and recordings unchanged.
+    // The ending reuses one line of the published mission, text and recordings unchanged.
     const reused = Object.values(lines).filter(({ id }) => id.startsWith('epilogue.'));
-    expect(reused.map(({ id }) => id).sort()).toEqual([answer, 'epilogue.pip-scared', 'epilogue.pip-shutters', 'epilogue.voice-stay'].sort());
+    expect(reused.map(({ id }) => id)).toEqual([answer]);
     for (const line of reused) {
       expect(line.voice).toEqual(['en', 'de']);
       expect(line.text.de).toBe(draft.lines[line.id].text);
@@ -182,7 +182,7 @@ describe('P5.2 shared dialogue catalogue', () => {
     withEditableText('story.json', (publicDir, source, original) => {
       const id = answer;
       const translated = JSON.parse(original);
-      translated.lines[id].text.en = 'This reply was edited for a local review.';
+      translated.lines[id].text.en = 'This line was edited for a local review.';
       writeFileSync(source, JSON.stringify(translated));
       const { fixture: changed, assets: changedAssets } = loadFixture(publicDir, definition);
       expect(changed.dialogue.lines[id].text.en).toBe(translated.lines[id].text.en);

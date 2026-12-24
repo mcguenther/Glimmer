@@ -402,7 +402,8 @@ export default {
     },
     onSceneClick(e) {
       if (this.completing) return;
-      if (this.bubble) this.closeBubble();
+      const remark = Boolean(this.bubble);
+      if (remark) this.closeBubble();
       const rect = this.$refs.scene.getBoundingClientRect();
       const fx = (e.clientX - rect.left) / rect.width, fy = (e.clientY - rect.top) / rect.height;
       if (fx < 0 || fy < 0 || fx > 1 || fy > 1) return;
@@ -432,7 +433,10 @@ export default {
       if (locked) { this.say(lockingInteraction(this.room, locked.id).lineWithout); return; }
 
       // Once everything is found a click is no longer a wrong guess.
-      if (this.listItems.some(({ found }) => !found)) this.miss(fx, fy);
+      if (!this.listItems.some(({ found }) => !found)) return;
+      this.miss(fx, fy);
+      // A click that also closes a remark may only have been meant for that.
+      if (!remark) this.game.roomSession?.onMiss?.();
     },
 
     collect(id, rect) {

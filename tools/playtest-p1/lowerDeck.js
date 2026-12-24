@@ -1,4 +1,4 @@
-import { giveDialogueItem, laterSearch, visitRoom } from '../../src/engine/roomVisit.js';
+import { giveDialogueItem, laterSearch } from '../../src/engine/roomVisit.js';
 import { allItemsFound } from '../../src/engine/progress.js';
 import { corridor } from './arrival.js';
 
@@ -34,13 +34,12 @@ export function possible(save, rooms, { after = {} }) {
     && (!before || !story.heard.includes(before));
 }
 
-/** Some beats take the player along to another room and back. */
-const move = (save, rooms, room) => (room && save.location && room !== save.location ? visitRoom(save, rooms, room) : save);
-
 export function playBeat(save, { events }, rooms, id, replay = false) {
   const { story } = save;
+  const { room } = events[id];
   if (!story || story.quiet || story.playing || (!replay && story.heard.includes(id)) || !possible(save, rooms, events[id])) return save;
-  return { ...move(save, rooms, events[id].room), story: { ...story, playing: { id, line: 0 } } };
+  if (Object.hasOwn(rooms, room) && save.location !== room) return save;
+  return { ...save, story: { ...story, playing: { id, line: 0 } } };
 }
 
 /** Wind up the beetle for the ship: both things are at hand, in the room of the beat, and the ship has asked for help. */
@@ -50,17 +49,39 @@ export function windBeetle(save, deck, rooms, winding) {
   return playBeat(save, deck, rooms, wind);
 }
 
+/** Until 2026-12-24 the ship confessed and sent in the Workshop. What each of these beats stands for now. */
+const earlierEnding = {
+  'workshop.before-sending': ['dodge', 'caught', 'confession'],
+  'workshop.wind-beetle': ['wind'],
+  'workshop.send': ['send'],
+};
+
 /**
- * Runs from before the beetle had a task (until 2026-12-23): the ship simply agreed, and Register kept key and beetle.
- * Whoever has heard the story of the name gets both, and a given consent counts as wound up.
+ * What was heard then stays heard, and whoever knows the ship's reason skips the drafts. A line that was interrupted goes on
+ * where the ending plays now. The song starts again, so that the player can answer it.
  */
 export function continueEarlierRun(save, { events, beats }) {
-  const { consent, ...story } = save.story;
-  const missing = (events[beats.echo].grants ?? []).filter(({ itemId }) => !save.inventory.some(({ id }) => id === itemId));
-  if (consent === undefined && (!missing.length || !story.heard.includes(beats.echo))) return save;
-  const heard = consent === true && !story.heard.includes(beats.wind) ? [...story.heard, beats.wind] : story.heard;
-  const received = story.heard.includes(beats.echo) ? missing.map(({ itemId }) => ({ room: events[beats.echo].room, id: itemId })) : [];
-  return { ...save, inventory: [...save.inventory, ...received], story: { ...story, heard } };
+  const { story } = save;
+  const { playing } = story;
+  const earlier = id => Object.hasOwn(earlierEnding, id);
+  if (![...story.heard, playing?.id].some(id => id && earlier(id))) return save;
+  const now = id => (earlier(id) ? earlierEnding[id].map(beat => beats[beat]) : [id]);
+  const room = events[beats.farewell].room;
+  const go = (heard, next, onDeck = true) => ({
+    ...save, ...(onDeck && { location: room, searching: true }),
+    story: { ...story, heard, playing: next, inspected: heard.includes(beats.confession) ? [...story.inspected, 'drafts'] : story.inspected },
+  });
+  const heard = story.heard.flatMap(now);
+  const { id, line } = playing ?? {};
+  if (id === 'workshop.before-sending') {
+    return line < 2 ? go(heard, { id: beats.dodge, line: 0 }, false) : go([...heard, ...now(id)], null, false);
+  }
+  if (id === beats.reply) {
+    if (heard.includes(beats.farewell)) return go(heard, null);
+    return line < 3 ? go(heard, { id, line: 0 }) : go([...heard, id], { id: beats.farewell, line: [0, 3, 4][line - 3] });
+  }
+  if (id === beats.farewell) return go(heard, { id, line: line + 1 });
+  return earlier(id) ? go(heard, { id: now(id)[0], line }) : go(heard, playing, false);
 }
 
 /** Start the first beat that belongs to this moment and place. A beat that `blocks` leaves no room for a later one. */
@@ -74,14 +95,11 @@ export function triggerBeat(save, deck, rooms, moment, place) {
   return save;
 }
 
-/**
- * The line is over. Its item grants and the next line are saved in the same step. A beat may lead into another one,
- * `then`, in the room of that one, or back to a room of its own, `returnTo`.
- */
+/** The line is over. Its item grants and the next line are saved in the same step. A beat may lead into another one, `then`. */
 export function advanceBeat(save, { events }, rooms, id, line) {
   const { story } = save;
   if (story?.playing?.id !== id || story.playing.line !== line) return save;
-  const { lines, grants = [], then, returnTo } = events[id];
+  const { lines, grants = [], then } = events[id];
   const next = grants.filter(entry => entry.afterLineId === lines[line])
     .reduce((state, grant) => giveDialogueItem(state, rooms, grant, lines[line]), save);
   const done = line + 1 === lines.length;
@@ -89,10 +107,7 @@ export function advanceBeat(save, { events }, rooms, id, line) {
   const heard = story.heard.includes(id) ? story.heard : [...story.heard, id];
   const over = { ...next, story: { ...story, heard, playing: null } };
   const follows = then && !heard.includes(then) && possible(over, rooms, events[then]);
-  return {
-    ...move(over, rooms, follows ? events[then].room : returnTo),
-    story: { ...over.story, playing: follows ? { id: then, line: 0 } : null },
-  };
+  return follows ? { ...over, story: { ...over.story, playing: { id: then, line: 0 } } } : over;
 }
 
 /** Reject a saved story that claims beats, places or lines the rest of the save does not support. */

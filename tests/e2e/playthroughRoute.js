@@ -4,12 +4,13 @@ import { loadFixture } from '../../tools/playtest-p1/loadFixture.js';
 import { generate, isSolved, rotateTile } from '../../src/engine/minigames/conduits.js';
 import { PARAMS } from '../../src/engine/minigames/tuning.js';
 import { cell, corridor, scanner, vestibule } from '../../tools/playtest-p1/arrival.js';
-import { finishArrivalLines, finishStory } from './arrivalRoute.js';
+import { finishArrivalLines, finishStory, readDrafts } from './arrivalRoute.js';
 
 export const { fixture } = loadFixture();
 const { goal, echo, garden, transfer, circuit, recipe, winding, rooms } = fixture;
+const { beats, events } = fixture.lowerDeck;
 /** The last words of the mission. */
-export const lastLine = fixture.lowerDeck.events[fixture.lowerDeck.beats.farewell].lines.at(-1);
+export const lastLine = events[beats.farewell].lines.at(-1);
 const [resonance] = rooms[echo.room].laterSearches;
 const [light] = rooms[transfer.room].laterSearches;
 const [grille, panel] = fixture.lowerDeck.lift.fixtures;
@@ -91,7 +92,7 @@ export const playthroughRoute = [
   enter(goal.room),
   select(goal.needs),
   spot('use', goal.room, goal.interaction, 'Clear the console cover and take the tuning fork from the case.', { item: goal.needs }),
-  story(fixture.lowerDeck.beats.insert),
+  story(beats.insert),
   spot('open-tuning', goal.room, goal.interaction, 'Install the tuning fork and hear the ship’s request.'),
   ...PARAMS.map((parameter, index) => step('tune', 'Install the tuning fork and open the unsolved tuning panel.', { room: goal.room, parameter, index })),
   step('close-tuning', 'Match the reference wave to enable Continue.', { room: goal.room }),
@@ -103,7 +104,7 @@ export const playthroughRoute = [
   step('choose-reply', 'Ask what was in the back compartments.', { conversation: 'cabinet.register-resonance-talk', choice: 'compartments', number: 1 }),
   step('choose-reply', 'Ask Register for the new list.', { conversation: 'cabinet.register-resonance-talk', choice: 'search', number: 1 }),
   ...finds(echo.room, resonance.items),
-  story(fixture.lowerDeck.beats.echo),
+  story(beats.echo),
   story('cabinet.monocle-return'),
   leave(echo.room),
   step('lift', 'Unlock the lift and return to the corridor.', { to: 'upper' }),
@@ -149,15 +150,25 @@ export const playthroughRoute = [
   ...circuitTurns(),
   story('workshop.sender-powered'),
   spot('inspect', circuit.room, circuit.interaction, 'Connect the circuit, then go to the ready transmitter.'),
-  story('workshop.before-sending'),
-  step('choose-reply', 'Hear the ship’s confession.', { conversation: 'workshop.ready-to-send-talk', choice: 'goat', number: 3 }),
-  step('choose-reply', 'Ask the ship whether it wants to try.', { conversation: 'workshop.ready-to-send-talk', choice: 'send', number: 1 }),
-  step('combine', 'Hear the confession, then open the case in the Workshop.', { room: circuit.room, items: winding }),
-  story(fixture.lowerDeck.beats.wind),
-  step('send', 'Wind up the beetle for the ship.', { room: circuit.room }),
-  story(fixture.lowerDeck.beats.send),
-  story(fixture.lowerDeck.beats.reply),
-  story(fixture.lowerDeck.beats.farewell),
+  story(beats.dodge),
+  step('talk', 'Hear the ship change the subject before addressing Flick.', { room: circuit.room }),
+  leave(circuit.room),
+  enter(transfer.room),
+  story(beats.caught),
+  spot('inspect', transfer.room, 'drafts', 'Let the ship mention its desk on the Observation Deck.'),
+  step('choose-reply', 'Read the excuses and suspect the goat.', { conversation: 'observation-deck.drafts-talk', choice: 'goat', number: 2 }),
+  step('choose-reply', 'Read the excuses and suspect Flick.', { conversation: 'observation-deck.drafts-talk', choice: 'flick', number: 2 }),
+  step('choose-reply', 'Read the excuses and name the ship.', { conversation: 'observation-deck.drafts-talk', choice: 'ship', number: 1 }),
+  story(beats.confession),
+  step('choose-reply', 'Hear the ship’s confession.', { conversation: 'observation-deck.ready-to-send-talk', choice: 'goat', number: 3 }),
+  step('choose-reply', 'Ask the ship whether it wants to try.', { conversation: 'observation-deck.ready-to-send-talk', choice: 'send', number: 1 }),
+  step('combine', 'Hear the confession, then open the case on the Observation Deck.', { room: transfer.room, items: winding }),
+  story(beats.wind),
+  step('send', 'Wind up the beetle for the ship.', { room: transfer.room }),
+  story(beats.send),
+  story(beats.reply),
+  step('choose-reply', 'Hear the reply from Stillgrund.', { conversation: 'observation-deck.reply-talk', choice: 'off-key', number: 1 }),
+  story(beats.farewell),
 ];
 
 export async function collectPlaythroughEvents(page) {
@@ -343,6 +354,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       if (next === null) await expect(card).toHaveCount(0);
     },
     async inspect({ room, interaction }) {
+      if (interaction === 'drafts') return readDrafts(page);
       if (interaction === panel.id) return page.locator('.lift').click();
       if (interaction === grille.id) {
         await page.locator(`[data-spot="${grille.id}"]`).click();
@@ -388,7 +400,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
     async combine({ items }) {
       await openCase();
       for (const item of items) await itemButton(item).click();
-      // The beetle ticks in the room.
+      // The beetle ticks on the deck.
       if (items === winding) return expect(dialog).toHaveCount(0);
       await expect(dialog.locator('.case-success .sr-only')).toHaveText(lineText(dialogue.refs.case.assemblyResult));
       await expect(itemButton(recipe.output)).toBeVisible();

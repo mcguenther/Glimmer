@@ -6,7 +6,7 @@ The catalogue covers the isolated adventure based on [the P5.2 playtest](https:/
 import { loadFixture } from '../tools/playtest-p1/loadFixture.js';
 
 const { fixture: { dialogue } } = loadFixture();
-const reply = dialogue.lines['epilogue.ship-answer'];
+const speech = dialogue.lines['epilogue.voice-stay'];
 ```
 
 - `dialogue.lines` is a read-only index by stable line ID. IDs already used by the mission pack are preserved. Preview IDs use `adventure.` or retain the stable `stillgrund.opening.` IDs from the Stillgrund editorial draft.
@@ -15,7 +15,7 @@ const reply = dialogue.lines['epilogue.ship-answer'];
 - `voice` lists the languages with matching recorded words. The preview uses the new source as unvoiced text when a local edit changes a recording's words. The [published mission checks](../tests/content/missions.test.js) still require matching recordings.
 - `dialogue.refs` gives the effective IDs for preview components. `resolveDialogue(lines, id, lang, values)` in [the engine](../src/engine/dialogue.js) returns the localized playback value.
 - The arrival and lower-corridor opening are authored in [arrival.json](../tools/playtest-p1/arrival.json). Both languages use the same IDs and only the player’s selected numbered reply appears in a run. Their line texts are editable in the reader and have no recordings.
-- The lower deck and the upper corridor are authored in [lowerDeck.json](../tools/playtest-p1/lowerDeck.json), the garden, the Observation Deck, the Workshop and the ending in [upperDeck.json](../tools/playtest-p1/upperDeck.json). Both are joined at loading: `events` hold the lines of a scene in order with the items they hand over, `reactions` and `inspect` the single replies, and `conversations` the optional talks. A scene event plays once per run and is saved line by line. `interludes` name what happens before a line, such as song and reply. These lines have no recordings, except the four `epilogue.*` lines of the published mission. The other English text is a placeholder or a proposal until the German wording is final.
+- The lower deck and the upper corridor are authored in [lowerDeck.json](../tools/playtest-p1/lowerDeck.json), the garden, the Observation Deck, the Workshop and the ending in [upperDeck.json](../tools/playtest-p1/upperDeck.json). Both are joined at loading: `events` hold the lines of a scene in order with the items they hand over, `reactions` and `inspect` the single replies, and `conversations` the optional talks. A scene event plays once per run and is saved line by line. `interludes` name what happens before a line, such as song and reply. These lines have no recordings, except `epilogue.voice-stay` of the published mission. The other English text is a placeholder or a proposal until the German wording is final.
 - Pip's remarks on failed combinations and the answers of figures to a shown item are authored in [reactions.json](../tools/playtest-p1/reactions.json). [Item reactions](ITEM-REACTIONS.md) explains its rules and lists the lines still waiting for their items.
 - `dialogue.examples` contains the scene conversations authored in [dialogues.json](../tools/playtest-p1/dialogues.json). The graph uses catalogue IDs for spoken lines, player choices and farewells. A mission line keeps its existing ID and text source when a scene example reuses it.
 
