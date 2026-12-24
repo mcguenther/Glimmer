@@ -51,6 +51,8 @@ python3 tools/images/relit_patches.py small-misunderstanding observation-deck $D
 - `lit` covers the room's own patches. The prism has a painted patch. Marble and glasses have computed ones: their
   shipped patches with the light around them (2026-12-24, no new picture). A thin rest of the glasses' temple is in the
   shipped patch, too.
+- For later, optional (owner, 2026-12-24): rework the shipped removal patch of the `blanket`. Without the blanket a
+  faint bluish shimmer stays on the armchair and the wall beside it. The rest of the glasses' temple belongs to the same pass.
 
 ## Prompts
 
