@@ -346,16 +346,10 @@ export default {
     place() {
       return this.location ?? (this.inVestibule ? vestibule : this.upper ? upperHall : this.liftClose ? liftCloseup : corridor);
     },
-    /** The room the ending goes to next without a door. */
-    ahead() {
-      const { transfer, circuit, lowerDeck: { beats } } = fixture;
-      if (this.location === circuit.room && this.senderDone) return transfer.room;
-      return this.beat?.id === beats.reply ? circuit.room : null;
-    },
     /** Changes when there is something new to load ahead; null while a room is still opening. */
     preloadKey() {
       if (!this.playing || (this.location && this.readyRoom !== this.location)) return null;
-      return [this.runId, this.place, this.story, this.liftReady, this.ahead].join(' ');
+      return [this.runId, this.place, this.story, this.liftReady].join(' ');
     },
     hallTitle() {
       if (this.inVestibule) return this.arrivalUi.vestibule;
@@ -385,15 +379,20 @@ export default {
       if (this.encounter || this.conversing) return null;
       if (this.location === fixture.garden.room && !this.facts.watered) return { story: true, anchor: 'ranke', speaker: 'ranke' };
       if (this.location === fixture.circuit.room) {
-        if (!this.senderDone || this.facts.sent) return { story: true, anchor: 'flick', speaker: 'flick' };
-        return this.facts.wound ? null : { story: true, anchor: 'sender', speaker: 'ship' };
+        return this.senderDone && !this.facts.dodged ? { story: true, anchor: 'sender', speaker: 'ship' } : { story: true, anchor: 'flick', speaker: 'flick' };
       }
+      // Before the confession the drafts lead to a talk, and after the reply it opens by itself.
+      if (this.location === fixture.transfer.room && this.facts.confessed && !this.facts.wound) return { story: true, anchor: 'window', speaker: 'ship' };
       if (this.location === fixture.echo.room) return { story: true, anchor: 'register', speaker: 'register' };
       if (this.location === fixture.goal.room && !this.soundDone) return { story: true, anchor: 'crystal', speaker: 'ship' };
       return null;
     },
     /** The beetle ticks. Sending is up to the player. */
-    canSend() { return this.facts.wound && !this.facts.sent && !this.conversing && this.location === fixture.circuit.room; },
+    canSend() { return this.facts.wound && !this.facts.sent && !this.conversing && this.location === fixture.transfer.room; },
+    /** The ship has pointed them out itself. */
+    draftsOpen() { return this.location === fixture.transfer.room && this.facts.caught && !this.facts.confessed && !this.conversing; },
+    /** Song and reply are over, and the ship waits for what the player says about them. */
+    replyAwaited() { return this.location === fixture.transfer.room && this.facts.replied && !this.facts.complete && !this.conversing; },
     helpTopic() { return helpTopicOf(fixture, this.session.store.state); },
     /** The open orders for Pip's things. A find makes room for the next one. */
     toolOrders() {
@@ -528,7 +527,7 @@ export default {
         asset: this.asset, rooms, signs, save: store.state.save, liftReady: this.liftReady,
         doorExample: this.encounter === 'door', sizes: `${imgW ?? sceneW}px`,
       };
-      const next = neighbours(this.place, { ...ship, story: this.story, liftReady: this.liftReady, ahead: this.ahead });
+      const next = neighbours(this.place, { ...ship, story: this.story, liftReady: this.liftReady });
       this.preloader.start([this.place, ...next].map(place => placePictures(place, view)));
     },
     recordCue(cue) {
@@ -536,7 +535,7 @@ export default {
     },
     /** Outline and name plate of a door in the painting. */
     paintedDoor(id) { return (this.upper ? upperDoors : doors)[this.roomIds.indexOf(id)]; },
-    stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady', send: 'beforeSending' }[step] ?? step]; },
+    stepName(step) { return this.ui[{ empty: 'emptyConsole', lift: 'liftReady', send: 'beforeSending', deck: 'beforeDrafts' }[step] ?? step]; },
     travel(change, door) {
       travel(change, { element: this.$refs.game?.$el, settle: this.settle, door });
     },
@@ -580,8 +579,8 @@ export default {
       const partner = this.talkPartner;
       if (!partner) return null;
       const talk = storyTalkOf(fixture, this.facts);
-      // The first look at the ready transmitter brings the ship's confession.
-      if (partner.anchor === 'sender' && !this.facts.confessed) {
+      // The first look at the ready transmitter makes the ship change the subject.
+      if (partner.anchor === 'sender') {
         this.session.store.inspect(this.location, fixture.circuit.interaction);
         return null;
       }
@@ -593,34 +592,36 @@ export default {
       this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
       // Once Ranke has answered everything, it repeats what the bloom needs.
       if (partner.speaker === 'ranke' && !openChoices(dialogue, startDialogue(dialogue, this.conversations[id])).length) return reactions.dryPlant;
-      const { questions } = dialogue.nodes;
-      const choices = questions.choices.map(choice => ({ ...choice, hidden: !talk.open(choice) }));
-      this.conversation = {
-        id, key: ++this.conversationKey, story: true, effect: null,
-        // Without a reply that simply leaves, the way out is a plain button.
-        dialogue: { ...dialogue, closeLabel: choices.some(choice => choice.next === null && !choice.effect) ? null : this.deckUi.endTalk,
-          nodes: { questions: { ...questions, choices } } },
-      };
+      this.openTalk(talk);
       return null;
     },
+    openTalk({ id, dialogue, open }) {
+      const { questions } = dialogue.nodes;
+      const choices = questions.choices.map(choice => ({ ...choice, hidden: !open(choice) }));
+      this.conversation = {
+        id, key: ++this.conversationKey, story: true, effect: null,
+        // Without a reply that simply leaves, the way out is a plain button. What the player says about the reply is awaited.
+        dialogue: { ...dialogue, closeLabel: dialogue.opens === 'reply' || choices.some(choice => choice.next === null && !choice.effect) ? null : this.deckUi.endTalk,
+          nodes: { questions: { ...questions, choices } } },
+      };
+    },
+    /** Pip and the player read the ship's drafts on the desk and wonder who wrote them. */
+    readDrafts() {
+      const { store } = this.session;
+      store.select(null);
+      store.inspect(this.location, 'drafts');
+    },
+    discuss() { this.openTalk(storyTalkOf(fixture, this.facts)); },
     /** Flick repeats what matters now. */
     flickLine() {
       const { circuit, recipe, transfer } = fixture;
       if (this.facts.sent) return reactions.flickDone;
+      if (this.senderDone) return reactions.flickReady;
       if (this.facts.used(circuit.room).includes(circuit.interaction)) return reactions.flickPanel;
       if (this.facts.carries(recipe.output)) return fixture.dialogue.refs.shown.flick[recipe.output][0];
       return this.facts.carries(transfer.target) ? reactions.flickMountPrism : reactions.flickMount;
     },
-    /** The ending takes the player to the Observation Deck and back, which is a change of place like any other. */
     finishBeatLine(source) {
-      const { id, line } = this.beat;
-      const { events } = fixture.lowerDeck;
-      const { lines, then, returnTo } = events[id];
-      const next = then && !this.save.story.heard.includes(then) ? events[then].room : returnTo;
-      if (line + 1 === lines.length && next && next !== this.location) this.travel(() => this.advanceBeat(source));
-      else this.advanceBeat(source);
-    },
-    advanceBeat(source) {
       if (!this.beat) return;
       const { id, line } = this.beat;
       const { store } = this.session;
@@ -792,7 +793,8 @@ export default {
       this.conversation = null;
       if (dialogue.scene !== this.location) return;
       if (effect === 'search') this.session.store.search();
-      if (effect === 'lend') this.session.store.playBeat(fixture.lowerDeck.beats.lend);
+      const { beats } = fixture.lowerDeck;
+      if (Object.hasOwn(beats, effect ?? '')) this.session.store.playBeat(beats[effect]);
     },
     /** Continue an example from its own preview key. A missing or unreadable entry starts afresh. */
     resumeEncounter() {

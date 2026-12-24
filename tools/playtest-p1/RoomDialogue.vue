@@ -11,10 +11,17 @@
     <button v-if="talk?.anchor" type="button" class="talk-target talk-place" :style="placeStyle" :aria-label="label" :title="label" @click.stop="address">
       <MessageCircle aria-hidden="true" /><span>{{ talk.story ? label : ui.talk }}</span>
     </button>
-    <button v-if="view.ready && playtest.canSend" type="button" class="talk-target talk-place send-greeting" :style="styleAt('sender')" @click.stop="view.store.send()">
+    <button v-if="view.ready && playtest.canSend" type="button" class="talk-target talk-place send-greeting" :style="styleAt('window')" @click.stop="view.store.send()">
       <Send aria-hidden="true" /><span>{{ playtest.ui.sendButton }}</span>
     </button>
+    <template v-if="view.ready && playtest.draftsOpen">
+      <div class="glimmer-uncovered spot-mark pointer-events-none absolute" :style="view.boxStyle(drafts.bbox)" aria-hidden="true"><SpotShape :spot="drafts" /></div>
+      <button type="button" class="scene-inspect desk-drafts" :style="view.boxStyle(drafts.bbox)" :aria-label="drafts.label[playtest.lang]" @click.stop="readDrafts">
+        <SpotShape :spot="drafts" />
+      </button>
+    </template>
   </Teleport>
+  <DraftsCloseup v-if="reading" :drafts="drafts" @close="closeDrafts" />
   <!-- Whoever has no figure in the room joins its remarks (Room.vue) like a conversation. -->
   <div class="remark" aria-hidden="true">
     <div class="remark-frame">
@@ -22,9 +29,9 @@
       <div class="remark-row"><GuestFigure id="pip" :shown="remarkGuest === 'pip'" :class="remarkState" /></div>
     </div>
   </div>
-  <SignalExchange v-if="interlude === 'signal'" @done="passed = interludeKey" />
-  <BeetleTicks v-else-if="interlude === 'ticking'" :place="styleAt('sender')" @done="passed = interludeKey" />
-  <SceneDialogue v-else-if="beat && !interlude" :key="beat.id + beat.line" :line-id="beat.lineId" :tail="stage.tail" record @close="playtest.finishBeatLine" />
+  <SignalExchange v-if="interlude === 'signal'" @done="playtest.finishBeatLine()" />
+  <BeetleTicks v-else-if="interlude === 'ticking'" :place="styleAt('beetle')" @done="passed = interludeKey" />
+  <SceneDialogue v-else-if="beat && !interlude" :key="beat.id + beat.line" :line-id="beat.lineId" :tail="stage.tail" record @close="finishLine" />
   <SceneDialogue v-else-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :tail="stage.tail" :saved="playtest.conversations[playtest.conversation.id]"
     :record="playtest.conversation.story"
     @progress="playtest.progress(playtest.conversation.id, $event)" @handover="playtest.completeHandover" @reply="playtest.recordReply"
@@ -51,6 +58,8 @@ import SceneDialogue from './SceneDialogue.vue';
 import HandoverFlight from './HandoverFlight.vue';
 import PipPortrait from './PipPortrait.vue';
 import SignalExchange from './SignalExchange.vue';
+import SpotShape from '../../src/game/ui/SpotShape.vue';
+import DraftsCloseup from './DraftsCloseup.vue';
 import BeetleTicks from './BeetleTicks.vue';
 import GuestFigure from './figures/GuestFigure.vue';
 import SceneFigures from './figures/SceneFigures.vue';
@@ -60,9 +69,9 @@ import { places, styleOf } from './figures/stage.js';
 /** Hosts conversations, the figures of the room with their camera, and captioned case flights in the room scene. */
 export default {
   name: 'RoomDialogue',
-  components: { BeetleTicks, GuestFigure, HandoverFlight, MessageCircle, PipPortrait, Radio, SceneDialogue, SceneFigures, Send, SignalExchange },
+  components: { BeetleTicks, DraftsCloseup, GuestFigure, HandoverFlight, MessageCircle, PipPortrait, Radio, SceneDialogue, SceneFigures, Send, SignalExchange, SpotShape },
   inject: { view: 'roomView', playtest: 'playtest' },
-  data() { return { shown: false, scene: null, passed: null }; },
+  data() { return { shown: false, scene: null, passed: null, spoken: null, reading: false }; },
   computed: {
     /** The camera, for the part of the picture that this window shows. */
     stage() {
@@ -106,11 +115,18 @@ export default {
     /** The story line to speak here. It waits while an item flies into the case. */
     beat() { return this.view.ready && !this.flight ? this.playtest.beat : null; },
     interludeKey() { return this.beat && this.beat.id + this.beat.line; },
-    /** What happens before a line talks about it: `signal` (song and reply), `ticking` (the beetle) or `watch`, a moment to see a change in the picture. */
+    event() { return this.beat && this.playtest.session.lowerDeck.events[this.beat.id]; },
+    /**
+     * What happens before a line talks about it: `ticking` (the beetle) or `watch`, a moment to see a change in the picture.
+     * A beat can also end with one, `closing`: `signal` is song and reply. After a reload its line is spoken again first.
+     */
     interlude() {
-      if (!this.beat || this.passed === this.interludeKey) return null;
-      return this.view.game.roomSession.lowerDeck.events[this.beat.id].interludes?.[this.beat.lineId] ?? null;
+      if (!this.beat) return null;
+      if (this.spoken === this.interludeKey) return this.event.closing;
+      return this.passed === this.interludeKey ? null : this.event.interludes?.[this.beat.lineId] ?? null;
     },
+    drafts() { return this.playtest.session.lowerDeck.drafts; },
+    awaited() { return this.view.ready && this.playtest.replyAwaited; },
     held() { return Boolean(this.shown || this.flight || this.beat); },
     /** The conversation belongs to this room. */
     active() {
@@ -144,7 +160,8 @@ export default {
     active: { immediate: true, handler: 'update' },
     'view.bubble': 'update',
     held: 'holdScene',
-    beat: { immediate: true, handler(beat) { if (beat) this.view.closeBubble(); else this.passed = null; } },
+    beat: { immediate: true, handler(beat) { if (beat) this.view.closeBubble(); else this.passed = this.spoken = null; } },
+    awaited: { immediate: true, handler(awaited) { if (awaited) this.playtest.discuss(); } },
     interlude: { immediate: true, handler(kind) { if (kind === 'watch') this.watching = setTimeout(() => { this.passed = this.interludeKey; }, 1900); } },
     remark: { immediate: true, handler(remark) { this.playtest.remark = remark; } },
     remarkPointer: 'pointRemark',
@@ -167,6 +184,20 @@ export default {
     styleAt(anchor) {
       const { box: [left, top, width, height], aim = .35 } = this.sceneAnchors[anchor];
       return { left: left + width / 2 + '%', top: top + height * aim + '%' };
+    },
+    finishLine(source) {
+      const { closing, lines } = this.event;
+      if (closing && this.beat.line === lines.length - 1) this.spoken = this.interludeKey;
+      else this.playtest.finishBeatLine(source);
+    },
+    readDrafts() {
+      this.view.closeBubble();
+      this.playtest.readDrafts();
+      this.reading = true;
+    },
+    closeDrafts() {
+      this.reading = false;
+      this.playtest.discuss();
     },
     address() {
       if (!this.talk.story) return this.playtest.converse();

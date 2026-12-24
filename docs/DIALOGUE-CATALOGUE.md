@@ -6,7 +6,7 @@ The catalogue covers the isolated adventure based on [the P5.2 playtest](https:/
 import { loadFixture } from '../tools/playtest-p1/loadFixture.js';
 
 const { fixture: { dialogue } } = loadFixture();
-const reply = dialogue.lines['epilogue.ship-answer'];
+const speech = dialogue.lines['epilogue.ship-speech'];
 ```
 
 - `dialogue.lines` is a read-only index by stable line ID. IDs already used by the mission pack are preserved. Preview IDs use `adventure.` or retain the stable `stillgrund.opening.` IDs from the Stillgrund editorial draft.

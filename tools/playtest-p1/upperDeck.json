@@ -308,6 +308,83 @@
         "de": "Linse sitzt, Strom ist da, und den Klang haben wir auch eingestellt. Ist noch irgendetwas, Schiff?"
       }
     },
+    "stillgrund.workshop.ship-tidying": {
+      "speaker": "ship",
+      "text": {
+        "en": "No, no. Everything is fine. I just have to tidy up the Observation Deck for a moment. It should take until about next week.",
+        "de": "Nein, nein. Alles bestens. Ich muss nur noch kurz auf dem Aussichtsdeck aufräumen. Das dauert ungefähr bis nächste Woche."
+      }
+    },
+    "stillgrund.workshop.pip-tidying": {
+      "speaker": "pip",
+      "text": {
+        "en": "Tidying up? Voluntarily? That goes on my list. And we are going to take a look.",
+        "de": "Aufräumen? Freiwillig? Das kommt auf meine Liste. Und wir gehen nachsehen."
+      }
+    },
+    "stillgrund.act1.flick-thumb": {
+      "speaker": "flick",
+      "text": {
+        "en": "Finished! Your thumb hat. In case someone does have to press a button today.",
+        "de": "Fertig! Dein Hut für den Daumen. Falls heute doch noch jemand auf einen Knopf drücken muss."
+      }
+    },
+    "stillgrund.workshop.flick-ready": {
+      "speaker": "flick",
+      "text": {
+        "en": "The transmitter is ready. So is the hat.",
+        "de": "Der Sender ist so weit. Der Hut auch."
+      }
+    },
+    "stillgrund.deck.ship-nothing-here": {
+      "speaker": "ship",
+      "text": {
+        "en": "Oh. You are here already. There is nothing to see. Least of all on the desk.",
+        "de": "Oh. Ihr seid schon da. Hier gibt es nichts zu sehen. Vor allem nicht auf dem Schreibtisch."
+      }
+    },
+    "stillgrund.deck.pip-who-writes": {
+      "speaker": "pip",
+      "text": {
+        "en": "Hang on. Who writes a thing like that?",
+        "de": "Moment. Wer schreibt denn so etwas?"
+      }
+    },
+    "stillgrund.deck.choice-ship": {
+      "speaker": "visitor",
+      "text": {
+        "en": "The ship. It took the lens apart itself.",
+        "de": "Das Schiff. Es hat die Linse selbst auseinandergebaut."
+      }
+    },
+    "stillgrund.deck.choice-goat": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Can the goat write?",
+        "de": "Kann die Ziege schreiben?"
+      }
+    },
+    "stillgrund.deck.pip-goat-writes": {
+      "speaker": "pip",
+      "text": {
+        "en": "Only with its horns. This is far too neat.",
+        "de": "Nur mit den Hörnern. Das hier ist viel zu ordentlich."
+      }
+    },
+    "stillgrund.deck.choice-flick": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Could it have been Flick?",
+        "de": "War es vielleicht Flick?"
+      }
+    },
+    "stillgrund.deck.pip-flick-writes": {
+      "speaker": "pip",
+      "text": {
+        "en": "Flick would have added a drawing of a hat.",
+        "de": "Flick hätte noch einen Hut dazugemalt."
+      }
+    },
     "stillgrund.workshop.ship-missing-suspect": {
       "speaker": "ship",
       "text": {
@@ -318,8 +395,8 @@
     "stillgrund.workshop.ship-confession": {
       "speaker": "ship",
       "text": {
-        "en": "I took the lens apart myself. At first I only wanted to check that it was all right. And then I thought: as long as it is lying around in pieces, I don’t have to send the greeting yet.",
-        "de": "Ich habe die Linse selbst auseinandergebaut. Ich wollte erst nur nachsehen, ob mit ihr alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
+        "en": "At first I only wanted to check that the lens was all right. And then I thought: as long as it is lying around in pieces, I don’t have to send the greeting yet.",
+        "de": "Ich wollte erst nur nachsehen, ob mit der Linse alles in Ordnung ist. Und dann dachte ich: Solange sie in Einzelteilen herumliegt, muss ich den Gruß noch nicht senden."
       }
     },
     "stillgrund.workshop.ship-lines-too": {
@@ -341,6 +418,13 @@
       "text": {
         "en": "So it wasn’t the goat at all? Hm. I’ll leave it on the list for now, just to be safe.",
         "de": "Dann war es gar nicht die Ziege? Hm. Ich lasse sie vorsichtshalber noch auf der Liste."
+      }
+    },
+    "stillgrund.deck.pip-last-sheet": {
+      "speaker": "pip",
+      "text": {
+        "en": "And what does the last sheet say? That one isn’t crossed out.",
+        "de": "Und was steht auf dem letzten Zettel? Der ist gar nicht durchgestrichen."
       }
     },
     "stillgrund.workshop.choice-send": {
@@ -406,11 +490,67 @@
         "de": "Unser Gruß ist unterwegs."
       }
     },
+    "stillgrund.act1.choice-off-key": {
+      "speaker": "visitor",
+      "text": {
+        "en": "That sounded a little off-key.",
+        "de": "Das klang ein bisschen schief."
+      }
+    },
+    "stillgrund.act1.ship-off-key": {
+      "speaker": "ship",
+      "text": {
+        "en": "So did mine. You can hardly manage that without being nervous.",
+        "de": "Meins auch. Ohne Aufregung bekommt man das gar nicht so hin."
+      }
+    },
+    "stillgrund.act1.choice-nervous": {
+      "speaker": "visitor",
+      "text": {
+        "en": "They are just as nervous as you.",
+        "de": "Die sind genauso aufgeregt wie du."
+      }
+    },
+    "stillgrund.act1.ship-nervous": {
+      "speaker": "ship",
+      "text": {
+        "en": "That nervous? And they answered anyway.",
+        "de": "So aufgeregt? Und trotzdem haben sie geantwortet."
+      }
+    },
+    "stillgrund.act1.choice-piano": {
+      "speaker": "visitor",
+      "text": {
+        "en": "Did someone fall onto a piano?",
+        "de": "Ist da jemand auf ein Klavier gefallen?"
+      }
+    },
+    "stillgrund.act1.ship-piano": {
+      "speaker": "ship",
+      "text": {
+        "en": "Perhaps out of fright. That very nearly happened to me.",
+        "de": "Vielleicht vor Schreck. Das wäre mir beinahe auch passiert."
+      }
+    },
     "stillgrund.act1.ship-same": {
       "speaker": "ship",
       "text": {
         "en": "Then we have something in common. And I thought it was only me.",
         "de": "Dann haben wir ja etwas gemeinsam. Und ich dachte, nur mir geht es so."
+      }
+    },
+    "stillgrund.act1.pip-goat-crossed": {
+      "speaker": "pip",
+      "text": {
+        "en": "Fine. I am crossing the goat off my list.",
+        "de": "Na gut. Ich streiche die Ziege von meiner Liste."
+      }
+    },
+    "stillgrund.act1.pip-hobby": {
+      "speaker": "pip",
+      "text": {
+        "en": "Two problems solved in one day. You know what? I think you’ve found a hobby.",
+        "de": "Zwei Probleme an einem Tag gelöst. Weißt du was? Ich glaube, du hast ein Hobby gefunden."
       }
     },
     "stillgrund.act1.voice-again": {
@@ -427,18 +567,11 @@
         "de": "Gern. Danke, dass ihr dageblieben seid. Und die Blenden lasse ich jetzt offen."
       }
     },
-    "stillgrund.act1.flick-thumb": {
+    "stillgrund.act1.flick-hat": {
       "speaker": "flick",
       "text": {
-        "en": "Finished! Your thumb hat. Though you won’t need it for pressing buttons any more.",
-        "de": "Fertig! Dein Hut für den Daumen. Zum Knöpfedrücken brauchst du ihn jetzt ja nicht mehr."
-      }
-    },
-    "stillgrund.act1.pip-hobby": {
-      "speaker": "pip",
-      "text": {
-        "en": "Two problems solved in one day. You know what? I think you’ve found a hobby.",
-        "de": "Zwei Probleme an einem Tag gelöst. Weißt du was? Ich glaube, du hast ein Hobby gefunden."
+        "en": "So, did the hat fit well when you pressed?",
+        "de": "Na, hat der Hut beim Drücken gut gesessen?"
       }
     },
     "stillgrund.workshop.ship-conduits": {
@@ -676,7 +809,7 @@
         "stillgrund.workshop.flick-power"
       ]
     },
-    "workshop.before-sending": {
+    "workshop.ship-dodges": {
       "room": "workshop",
       "after": {
         "sound": true,
@@ -684,17 +817,40 @@
       },
       "lines": [
         "stillgrund.workshop.pip-return-ready",
-        "stillgrund.workshop.ship-missing-suspect",
+        "stillgrund.workshop.ship-tidying",
+        "stillgrund.workshop.pip-tidying",
+        "stillgrund.act1.flick-thumb"
+      ]
+    },
+    "observation-deck.ship-caught": {
+      "room": "observation-deck",
+      "after": {
+        "heard": "workshop.ship-dodges"
+      },
+      "lines": [
+        "stillgrund.deck.ship-nothing-here"
+      ]
+    },
+    "observation-deck.confession": {
+      "room": "observation-deck",
+      "after": {
+        "heard": "observation-deck.ship-caught",
+        "inspected": "drafts"
+      },
+      "lines": [
         "stillgrund.workshop.ship-confession",
         "stillgrund.workshop.ship-lines-too",
         "stillgrund.workshop.ship-stage-fright",
-        "stillgrund.workshop.pip-goat"
+        "stillgrund.workshop.pip-goat",
+        "stillgrund.deck.pip-last-sheet",
+        "epilogue.ship-speech",
+        "epilogue.pip-true"
       ]
     },
-    "workshop.wind-beetle": {
-      "room": "workshop",
+    "observation-deck.wind-beetle": {
+      "room": "observation-deck",
       "after": {
-        "heard": "workshop.before-sending"
+        "heard": "observation-deck.confession"
       },
       "interludes": {
         "stillgrund.workshop.ship-consent": "ticking"
@@ -703,10 +859,10 @@
         "stillgrund.workshop.ship-consent"
       ]
     },
-    "workshop.send": {
-      "room": "workshop",
+    "observation-deck.send": {
+      "room": "observation-deck",
       "after": {
-        "heard": "workshop.wind-beetle"
+        "heard": "observation-deck.wind-beetle"
       },
       "lines": [
         "epilogue.voice-stay",
@@ -717,30 +873,24 @@
     "act1.ending.reply": {
       "room": "observation-deck",
       "after": {
-        "heard": "workshop.send"
+        "heard": "observation-deck.send"
       },
       "lines": [
-        "stillgrund.workshop.pip-sending",
-        "epilogue.ship-answer",
-        "epilogue.pip-scared",
-        "stillgrund.act1.ship-same",
-        "stillgrund.act1.voice-again",
-        "stillgrund.act1.ship-again"
+        "stillgrund.workshop.pip-sending"
       ],
-      "interludes": {
-        "epilogue.ship-answer": "signal"
-      },
-      "then": "act1.ending.farewell",
-      "returnTo": "workshop"
+      "closing": "signal"
     },
     "act1.ending.farewell": {
-      "room": "workshop",
+      "room": "observation-deck",
       "after": {
         "heard": "act1.ending.reply"
       },
       "lines": [
-        "stillgrund.act1.flick-thumb",
-        "stillgrund.act1.pip-hobby"
+        "stillgrund.act1.ship-same",
+        "stillgrund.act1.pip-goat-crossed",
+        "stillgrund.act1.pip-hobby",
+        "stillgrund.act1.voice-again",
+        "stillgrund.act1.ship-again"
       ]
     }
   },
@@ -749,6 +899,7 @@
       "arboretum.first-visit",
       "arboretum.return-after-loan",
       "observation-deck.first-visit",
+      "observation-deck.ship-caught",
       "workshop.first-visit",
       "workshop.first-visit-with-list"
     ],
@@ -769,7 +920,7 @@
       "observation-deck.inspect-dark-corner",
       "workshop.inspect-empty-mount-with-prism",
       "workshop.inspect-empty-mount",
-      "workshop.before-sending"
+      "workshop.ship-dodges"
     ],
     "wired": [
       "workshop.sender-powered"
@@ -785,7 +936,8 @@
     "flickMount": "stillgrund.workshop.flick-mount",
     "flickMountPrism": "stillgrund.workshop.flick-mount-prism",
     "flickPanel": "stillgrund.workshop.flick-installed",
-    "flickDone": "stillgrund.act1.flick-thumb",
+    "flickReady": "stillgrund.workshop.flick-ready",
+    "flickDone": "stillgrund.act1.flick-hat",
     "beetleEarly": "stillgrund.workshop.pip-beetle-early",
     "circuitStart": "stillgrund.workshop.ship-conduits"
   },
@@ -810,8 +962,33 @@
         }
       ]
     },
-    "workshop.ready-to-send-talk": {
-      "scene": "workshop",
+    "observation-deck.drafts-talk": {
+      "scene": "observation-deck",
+      "speaker": "pip",
+      "opens": "drafts",
+      "prompt": "stillgrund.deck.pip-who-writes",
+      "choices": [
+        {
+          "id": "ship",
+          "label": "stillgrund.deck.choice-ship",
+          "response": "stillgrund.workshop.ship-missing-suspect",
+          "effect": "confession",
+          "closes": true
+        },
+        {
+          "id": "goat",
+          "label": "stillgrund.deck.choice-goat",
+          "response": "stillgrund.deck.pip-goat-writes"
+        },
+        {
+          "id": "flick",
+          "label": "stillgrund.deck.choice-flick",
+          "response": "stillgrund.deck.pip-flick-writes"
+        }
+      ]
+    },
+    "observation-deck.ready-to-send-talk": {
+      "scene": "observation-deck",
       "speaker": "ship",
       "choices": [
         {
@@ -832,14 +1009,124 @@
           "response": "stillgrund.workshop.pip-goat-answer"
         }
       ]
+    },
+    "observation-deck.reply-talk": {
+      "scene": "observation-deck",
+      "speaker": "ship",
+      "opens": "reply",
+      "choices": [
+        {
+          "id": "off-key",
+          "label": "stillgrund.act1.choice-off-key",
+          "response": "stillgrund.act1.ship-off-key",
+          "effect": "farewell",
+          "closes": true
+        },
+        {
+          "id": "nervous",
+          "label": "stillgrund.act1.choice-nervous",
+          "response": "stillgrund.act1.ship-nervous",
+          "effect": "farewell",
+          "closes": true
+        },
+        {
+          "id": "piano",
+          "label": "stillgrund.act1.choice-piano",
+          "response": "stillgrund.act1.ship-piano",
+          "effect": "farewell",
+          "closes": true
+        }
+      ]
     }
   },
   "beats": {
     "water": "arboretum.water-plant",
-    "confession": "workshop.before-sending",
-    "wind": "workshop.wind-beetle",
-    "send": "workshop.send",
+    "dodge": "workshop.ship-dodges",
+    "caught": "observation-deck.ship-caught",
+    "confession": "observation-deck.confession",
+    "wind": "observation-deck.wind-beetle",
+    "send": "observation-deck.send",
     "reply": "act1.ending.reply",
     "farewell": "act1.ending.farewell"
+  },
+  "drafts": {
+    "bbox": [
+      250,
+      1056,
+      704,
+      1244
+    ],
+    "shape": [
+      [
+        250,
+        1140
+      ],
+      [
+        326,
+        1056
+      ],
+      [
+        424,
+        1054
+      ],
+      [
+        480,
+        1080
+      ],
+      [
+        624,
+        1072
+      ],
+      [
+        704,
+        1122
+      ],
+      [
+        660,
+        1170
+      ],
+      [
+        550,
+        1224
+      ],
+      [
+        464,
+        1244
+      ],
+      [
+        360,
+        1224
+      ],
+      [
+        300,
+        1200
+      ]
+    ],
+    "label": {
+      "en": "Read the papers on the desk",
+      "de": "Papiere auf dem Schreibtisch lesen"
+    },
+    "title": {
+      "en": "Drafts",
+      "de": "Entwürfe"
+    },
+    "sheets": [
+      {
+        "en": "Dear Stillgrund, we hereby confirm receipt of your melody.",
+        "de": "Sehr geehrtes Stillgrund, hiermit bestätigen wir den Eingang Ihrer Melodie."
+      },
+      {
+        "en": "Hi there, Stillgrund! So, you are in space too?",
+        "de": "Hallöchen, Stillgrund! Na, auch im Weltall?"
+      },
+      {
+        "en": "Dear Stillgrund, sadly I cannot reply. My lens is broken.",
+        "de": "Liebes Stillgrund, leider kann ich nicht antworten. Meine Linse ist kaputt."
+      }
+    ],
+    "note": {
+      "en": "Do not forget: take the lens apart first!",
+      "de": "Nicht vergessen: vorher Linse auseinanderbauen!"
+    }
   }
 }

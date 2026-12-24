@@ -214,6 +214,8 @@
       "missingRingSound": "The lens still needs a brass ring. In the meantime, tune the sound in the Core.",
       "water": "Water the lantern bloom.",
       "askShip": "Talk to the ship at the transmitter.",
+      "visitDeck": "Take a look on the Observation Deck.",
+      "drafts": "Have a look at the desk.",
       "wind": "Help the ship with its stage fright.",
       "ticking": "The beetle is ticking.",
       "send": "Press “Send”.",
@@ -221,7 +223,8 @@
       "lookPot": "Inspect the lantern bloom",
       "shipSong": "The ship’s song",
       "reply": "A reply from Stillgrund",
-      "beforeSending": "Transmitter ready, before the last talk"
+      "beforeSending": "Transmitter ready, before the ship’s excuse",
+      "beforeDrafts": "After the excuse, on the way to the Observation Deck"
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -342,6 +345,8 @@
       "missingRingSound": "Für die Linse fehlt noch ein Messingring. Stell solange im Kern den Klang ein.",
       "water": "Gieß die Laternenblüte.",
       "askShip": "Sprich am Sender mit dem Schiff.",
+      "visitDeck": "Sieh auf dem Aussichtsdeck nach.",
+      "drafts": "Sieh dir den Schreibtisch an.",
       "wind": "Hilf dem Schiff gegen sein Lampenfieber.",
       "ticking": "Der Käfer tickt.",
       "send": "Drück auf „Senden“.",
@@ -349,7 +354,8 @@
       "lookPot": "Laternenblüte ansehen",
       "shipSong": "Das Lied des Schiffs",
       "reply": "Antwort aus Stillgrund",
-      "beforeSending": "Sender bereit, vor dem letzten Gespräch"
+      "beforeSending": "Sender bereit, vor der Ausrede des Schiffs",
+      "beforeDrafts": "Nach der Ausrede, auf dem Weg zum Aussichtsdeck"
     }
   },
   "tuning": {

@@ -172,5 +172,19 @@
   "workshop.inspect-empty-mount-with-prism",
   "workshop.first-visit-with-list",
   "observation-deck.find-prism-with-list",
-  "workshop.wind-beetle"
+  "workshop.wind-beetle",
+  "workshop.ship-dodges",
+  "observation-deck.ship-caught",
+  "observation-deck.confession",
+  "observation-deck.wind-beetle",
+  "observation-deck.send",
+  "observation-deck.drafts-talk",
+  "observation-deck.ready-to-send-talk",
+  "observation-deck.reply-talk",
+  "drafts",
+  "ship",
+  "flick",
+  "off-key",
+  "nervous",
+  "piano"
 ]

@@ -58,6 +58,13 @@ Its requirements are gone from this list; Act I is the game.
   ([lines](ITEM-REACTIONS.md), p1-item-reactions.spec.js).
 - In conversations the card sits directly above the numbered replies (scene-dialogue-look.spec.js).
 
+## Ending of Act I (owner decision 2026-12-24)
+- Nobody simply tells the solution. The player walks to the Observation Deck, reads the ship's drafts and names the
+  ship. Only then does the ship say why (upperDeck.test.js, p1-rooms.spec.js).
+- The player presses Send on the deck. No place changes by itself during the ending (p1-travel.spec.js).
+- After the chord it is quiet for about two seconds. Then the player says what the reply sounded like, and no other line
+  explains it before (p1-rooms.spec.js).
+
 ## Menu
 - Continue, start over (asks first) (published-adventure.spec.js).
 - Nothing about restarting is hidden in the settings.

@@ -11,7 +11,7 @@
       <ClipboardList aria-hidden="true" />{{ playtest.deckUi.openList }}</button>
     <button v-else-if="canReplayMemory" type="button" class="memory-replay"
       @click="playMemory"><Music2 aria-hidden="true" />{{ ui.replay }}</button>
-    <button v-else-if="canReplayReply" type="button" class="memory-replay" @click="playtest.travel(() => view.store.playBeat(beats.reply, true))"><Music2 />{{ ui.replayEnd }}</button>
+    <button v-else-if="canReplayReply" type="button" class="memory-replay" @click="view.store.playBeat(beats.reply, true)"><Music2 />{{ ui.replayEnd }}</button>
     <ItemList v-else-if="showList" :class="{ dense: orders.length > 4,}" ref="list" class="finds" :items="orders" :selected="view.selectedItem"
       :hinted="view.hintedItem" @select="view.selectedItem = $event" />
     <template #inventory>
@@ -74,7 +74,7 @@ export default {
     dialogue() { return this.game.roomSession.dialogue.refs; },
     beats() { return this.game.roomSession.lowerDeck.beats; },
     replay() { return Boolean(this.canReplayMemory || this.canReplayReply); },
-    canReplayReply() { return this.inWorkshop && this.playtest.facts.complete; },
+    canReplayReply() { return this.view.room.id === this.game.roomSession.lowerDeck.events[this.beats.farewell].room && this.playtest.facts.complete; },
     canReplayMemory() { return this.view.room.id === this.game.roomSession.echo.room && this.playtest.memoryHeard && !this.view.searching; },
     progress() {
       return (this.showList ? ' · ' + this.foundCount + '/' + this.view.listItems.length : '');
@@ -86,7 +86,6 @@ export default {
       const items = new Map(this.view.listItems.map((item, index) => [item.id, { ...item, next: index >= OPEN_ORDERS }]));
       return openOrders([...items.keys()], this.view.found, OPEN_ORDERS).map(id => items.get(id));
     },
-    inWorkshop() { return this.view.room.id === this.game.roomSession.circuit.room; },
     circuit() { return this.view.store.state.save.circuit; },
     /** A search is over with its last find, in every room. */
     showList() {
@@ -114,8 +113,10 @@ export default {
     playMemory() { this.view.store.playBeat(this.game.roomSession.lowerDeck.beats.echo, true); },
     openCircuit() {
       this.view.closeBubble();
-      if (this.circuit?.result) this.playtest.address();
-      else {
+      if (this.circuit?.result) {
+        const line = this.playtest.address();
+        if (line) this.view.say(line);
+      } else {
         this.playtest.recordCue({ action: 'open-circuit', room: this.view.room.id, interaction: this.game.roomSession.circuit.interaction });
         this.wiring = true;
       }

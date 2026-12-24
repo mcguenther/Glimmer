@@ -37,11 +37,11 @@ const song = melody.map(([freq, at, length], i) => ({ freq, at, length, wobble: 
 /** The reply: one chord. The voices start one after the other, and the middle one is slightly flat. */
 const chord = [{ freq: 294, at: 0 }, { freq: 362, at: .16 }, { freq: 440, at: .27 }].map(note => ({ ...note, length: 2.9, gain: .13, wobble: 7 }));
 const rings = [{ r: 122, tilt: 0, off: 0 }, { r: 158, tilt: -9, off: 13 }, { r: 194, tilt: 2, off: 0 }];
-const steps = [['song', 5400], ['pause', 1700], ['reply', 3400]];
+const steps = [['song', 5400], ['pause', 1700], ['reply', 3400], ['quiet', 2000]];
 
 /**
- * Song, silence and reply before the line about them. Pictures and captions tell it without sound, too: the time never
- * depends on the audio. Emits `done` once.
+ * Song, silence and reply, then a moment in which nobody explains anything. Pictures and captions tell it without
+ * sound, too: the time never depends on the audio. Emits `done` once.
  */
 export default {
   name: 'SignalExchange',

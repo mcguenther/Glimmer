@@ -2,6 +2,7 @@ import { expect, test } from './previewTest.js';
 import { readDialogueJson } from '../../tools/playtest-p1/readDialogueJson.js';
 import { planPassages, readerUrl } from '../../tools/playtest-p1/passages.js';
 import { passageVersion } from '../../tools/playtest-p1/passageVersion.js';
+import { readDrafts } from './arrivalRoute.js';
 import { clickItem, fixture } from './playthroughRoute.js';
 
 const trace = readDialogueJson(new URL('../../tools/playtest-p1/validatedPlaythrough.json', import.meta.url));
@@ -54,7 +55,7 @@ async function followSteps(page, plan, lang = 'en') {
       const room = Object.values(fixture.rooms).find(({ items, laterSearches = [] }) => [{ items }, ...laterSearches].some(search => search.items.some(({ id }) => id === step.item)));
       await clickItem(page, room.id, step.item);
     },
-    inspect: step => spot(step).click(),
+    inspect: step => (step.interaction === 'drafts' ? readDrafts(page) : spot(step).click()),
     hint: () => page.locator('.pip-companion').click(),
     press: step => page.getByRole('button', { name: step.button === 'help' ? ui.helpTitle : ui[step.button], exact: true }).last().click(),
     talk: step => page.locator(plan.example ? '.talk, .talk-target' : partner[step.speaker]).click(),
