@@ -30,7 +30,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Only the published game. Preview and tool tests run before merging into dev.
+      # Only the published game. Preview and tool tests run before a push (CLAUDE.md).
       - run: npm run test:game
       - run: npm run build
       - run: npx playwright install --with-deps chromium

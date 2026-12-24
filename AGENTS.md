@@ -1,27 +1,19 @@
-# Glimmer fork
+# Glimmer – notes for agents
 
-Work in `mcguenther/Glimmer`. Speak German with the owner. Write code, documentation,
-commits and GitHub updates in English. Player-facing text needs English and German.
+Upstream is `wi-wissen/Glimmer`. The adventure (Act I) was developed in the fork `mcguenther/Glimmer`; issue links in
+the docs point there.
 
 ## Start here
 
-- Check the requested task, `git status -sb`, remotes and base revision. Preserve other work.
-- `dev` is the permanent integration branch. Start new issue branches from the current
-  `dev` revision and target pull requests at `dev`. Review and verify each change before
-  integration. Resume existing branches only after checking their relationship to `dev`.
-- `feature/p1-two-room` is a historical development branch, not the base for new work.
-  Integrate relevant existing work through reviewed pull requests; preserve branch history.
-- Never push or merge to `main`, change upstream or dispatch Pages. A push to `main`
-  can publish the site. Release decisions remain with the owner.
-- For feature work, respect [owner requirements](docs/REQUIREMENTS.md) and follow
-  [project structure](docs/STRUCTURE.md). Ask before changing an owner requirement.
-- **Current focus: Act I only.** Start only tickets from the milestone
-  [Act I playable](https://github.com/mcguenther/Glimmer/milestone/1), then from
-  [Act I released](https://github.com/mcguenther/Glimmer/milestone/2). Leave tickets labelled `later` alone. Act I is a
-  complete story: nothing a player sees may hint at Acts II and III
+- Work directly on `main`: no feature branches, no pull requests, unless the owner or the session asks for a branch.
+  Push after each finished, tested step. **A push to `main` publishes the site.**
+- Chat with the owner in German. Everything in the repository is English: code, comments, docs, commit messages.
+  Player-facing text needs English and German.
+- Owner requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md). They are binding; never swap one for your own idea
+  without asking. Folder structure and naming: [docs/STRUCTURE.md](docs/STRUCTURE.md).
+- Check `git status -sb` and the base revision first. Preserve other work.
+- **Current focus: Act I only.** It is a complete story: nothing a player sees may hint at Acts II and III
   ([parked transition](docs/STILLGRUND-ACT-II-TRANSITION.md)). Exceptions only at the owner's request.
-- GitHub holds live status. Only the coordinator edits the parent issue and shared
-  instructions. Do not maintain a shared status file. An issue alone does not authorize work.
 
 ## Read only the guidance your task needs
 
@@ -44,34 +36,21 @@ relevant guides. More specific guidance applies within its directory.
   and landscape tablets. Mission packs supply content. Keep mission IDs out of engine logic.
 - Keep experiments out of production builds and normal storage. Never call AI services
   at runtime or use vision models for QA. Get approval before paid generation.
-- Use `npm ci` for a fresh checkout and `npm run dev` for local work. Before every push run
-  `npm run check`: unit tests, build and the browser tests your changes since `origin/dev` can
-  break. Before merging into `dev` run everything: `npm test`, `npm run build`, `npm run test:e2e`.
-  A change to documentation alone needs only `npm run check`, which then skips the browser tests.
-- Run these checks in the background and never sit waiting for them. Meanwhile inspect screenshots,
-  write the pull request text and the briefing, or read ahead. Leave `src`, `public`, `tools` and
-  `tests` alone until the run has ended, because it reads them live. Push or merge only once it passed.
+- Theming: mission manifests give colours as hex, fonts by display name (loaded from fonts.bunny.net), radii as Tailwind
+  steps (`none` … `full`). The engine turns them into CSS variables that Tailwind utilities read. No Pinia.
+- Language: English default, German if any browser language is German; manual choice is stored.
+- Targets: desktop and tablets (landscape). Phones are out of scope for now.
+- Hidden-object rooms have 10–12 items per room state. Scenes must vary: each room its own viewpoint, palette and light;
+  a motif like a round window at most once per mission.
+- Music is per mission (a few tracks), not per room, with pauses between tracks.
+- Voice recording happens last, once texts are final.
+- Use `npm ci` for a fresh checkout and `npm run dev` for local work. Before every push run `npm test`, `npm run build`
+  and `npm run test:e2e` (Playwright, real window sizes). `npm run check` runs only the browser tests your changes since
+  `origin/main` can break; it is enough while iterating and for changes to documentation alone.
+- Run the browser tests in the background. Leave `src`, `public`, `tools` and `tests` alone until the run has ended,
+  because it reads them live. Push only once it passed.
 - Add a browser test only for an owner requirement, or where a fault would block a player or lose
   a save. Otherwise a screenshot is enough. Inspect screenshots of visible changes and keep
   scratch output outside the checkout.
 - Hand off the exact revision, changes, checks, remaining risks and next decision.
   Distinguish technical checks from actual human feedback.
-
-## Owner briefing
-
-End every substantial piece of work, and every status answer, with a briefing for the owner in
-German. Use natural, complete sentences rather than clipped notes. Say in words what each ticket
-is about; a number alone is not enough. Explain technical terms. Use these sections and leave
-out any that would be empty, except the last:
-
-1. **Was passiert ist:** the results and what they mean for the game, including failed checks.
-2. **Was gerade läuft:** work in progress, and who or what is doing it.
-3. **Was du jetzt tun kannst:** tickets that could start now if there is budget to spare. For
-   each, give the benefit, what it needs (such as a local session) and a suitable model.
-4. **Was danach kommt:** the next steps in order, and what each one waits for.
-5. **Offene Entscheidungen:** each question with its consequences and a recommendation. If there
-   are none, say so.
-
-For every visible change, show before and after screenshots or pictures of what is new. Keep them
-outside Git. Workers who report to a coordinator supply the facts and pictures; the coordinator
-writes the briefing.

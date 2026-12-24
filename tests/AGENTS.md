@@ -4,7 +4,7 @@
 
 - Run commands at the repository root. Use focused tests while iterating, for example
   `npm test -- tests/engine/progress.test.js` or `npm test -- tests/content/missions.test.js`.
-- `npm run check` compares the branch and the worktree with `origin/dev` and runs the browser
+- `npm run check` compares the branch and the worktree with `origin/main` and runs the browser
   tests of the affected groups (`npm run check -- --list` only names them). The published game is
   checked with every change that can reach the browser; the adventure preview and the script reader
   only when they can be affected. Documentation and unit tests alone start no browser test.

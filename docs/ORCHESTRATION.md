@@ -1,5 +1,8 @@
 # Coordinating Glimmer work
 
+> Written for the fork `mcguenther/Glimmer`, its tickets and its `dev` branch. In this repository the workflow in
+> [AGENTS.md](../AGENTS.md) wins: work happens on `main`.
+
 Read this guide when leading a phase or handing one over. Keep live assignments and
 decisions in the parent GitHub issue. The milestones [Act I playable](https://github.com/mcguenther/Glimmer/milestone/1)
 and [Act I released](https://github.com/mcguenther/Glimmer/milestone/2) set the order of work; their descriptions and tickets are the plan.
