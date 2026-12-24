@@ -162,7 +162,7 @@ it('assembles the lens once in either order and restores it before installation'
     expect(store.state.save).toBe(before);
     expect(store.combine(...pair)).toBe(true);
     const next = resume(store);
-    expect(next.state.save.inventory.map(e => e.id).sort()).toEqual(['lodestone', output, fixture.garden.needs].sort());
+    expect(next.state.save.inventory.map(e => e.id).sort()).toEqual(['lodestone', output, fixture.garden.needs, ...fixture.winding].sort());
     expect(next.combine(...pair)).toBe(false);
     const forged = JSON.parse(snapshot(next, 'rev', 'de'));
     forged.save.consumed.pop();

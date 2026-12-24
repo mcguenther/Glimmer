@@ -68,9 +68,9 @@ test('plays the whole adventure in both languages and matches the Workbench trac
     expect.objectContaining({ parameters: { name: fixture.mission.helper.name.en, item: fixture.texts.en.items[fixture.goal.needs] } }),
   ]);
   const { inspectHint, combineHint, assemblyResult } = fixture.dialogue.refs.case;
-  // Six items are taken from the case, each on its own. The seventh time two of them become the lens.
+  // Six items are taken from the case, each on its own. The seventh time two of them become the lens. The last time the key winds up the beetle.
   expect(dialogue.filter(event => [inspectHint, combineHint, assemblyResult].includes(event.lineId)).map(event => event.lineId))
-    .toEqual([...Array(7).fill([inspectHint, combineHint]).flat(), assemblyResult, combineHint]);
+    .toEqual([...Array(7).fill([inspectHint, combineHint]).flat(), assemblyResult, combineHint, inspectHint, combineHint]);
   const ids = dialogue.map(event => event.lineId);
   // The wish for the fork comes before Register hands it over.
   expect(ids.indexOf('stillgrund.cabinet.pip-fork-request')).toBeGreaterThan(-1);

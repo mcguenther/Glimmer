@@ -2,13 +2,15 @@ import { createRoomSession } from '../../src/game/roomSession.js';
 import { roomForVisit } from '../../src/engine/roomVisit.js';
 import { normalizeSettings } from '../../src/engine/save.js';
 import { arrivalAction, beginArrival, replayArrival } from './arrival.js';
-import { advanceBeat, beginStory, giveConsent, placeOf, playBeat, triggerBeat, validStory } from './lowerDeck.js';
+import { advanceBeat, beginStory, continueEarlierRun, placeOf, playBeat, triggerBeat, validStory, windBeetle } from './lowerDeck.js';
 
 const [grille, panel] = ['lift-grille', 'lift-panel'];
 
 function requireStep(ok, step) {
   if (!ok) throw new Error(step);
 }
+
+export const isWinding = ({ winding }, first, second) => first !== second && [first, second].every(id => winding.includes(id));
 
 /** Hear the current story beat to its end, or only up to a saved line of it. */
 export function finishBeat(store, until = null) {
@@ -90,7 +92,7 @@ function openRun(fixture, { handoverId, quiet = false }) {
       return true;
     };
   }
-  const { inspect } = store;
+  const { combine, inspect } = store;
   const settled = () => {
     const { arrival } = state.save;
     return !arrival || (!arrival.inside && arrival.phase === 'settled');
@@ -125,7 +127,11 @@ function openRun(fixture, { handoverId, quiet = false }) {
     },
     playBeat(id, replay) { return apply(playBeat(state.save, deck, rooms, id, replay)); },
     advanceBeat(id, line) { return apply(advanceBeat(state.save, deck, rooms, id, line)); },
-    consent() { return apply(giveConsent(state.save, deck)); },
+    /** The key fits the beetle at any time, but it only keeps ticking for the ship. Both stay in the case. */
+    combine(first, second) {
+      if (!isWinding(fixture, first, second)) return combine(first, second);
+      return apply(windBeetle(state.save, deck, rooms, fixture.winding));
+    },
     /** Sends once. Afterwards only the reply can be heard again. */
     send() { return apply(playBeat(state.save, deck, rooms, deck.beats.send)); },
     takeLift() {
@@ -245,8 +251,8 @@ export function snapshot(store, revision, lang, conversations = {}, finished = f
 export function restore(fixture, revision, raw, handoverId = null) {
   const data = JSON.parse(raw);
   requireStep(data.version === 3 && data.revision === revision && ['en', 'de'].includes(data.lang), 'version');
-  const { save } = data;
-  requireStep(typeof data.upper === 'boolean' && save.story, 'variant');
+  requireStep(typeof data.upper === 'boolean' && data.save.story, 'variant');
+  const save = Array.isArray(data.save.story.heard) && Array.isArray(data.save.inventory) ? continueEarlierRun(data.save, fixture.lowerDeck) : data.save;
   const { goal, echo, garden, transfer, circuit, lowerDeck: deck } = fixture;
   const store = openRun(fixture, { handoverId, quiet: save.story.quiet });
   const { state } = store;

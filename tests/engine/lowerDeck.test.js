@@ -114,7 +114,7 @@ describe('the lower deck', () => {
     player.enter(goal.room, 'core.return-tuned');
     player.leave();
     player.enter(goal.room);
-    expect(carried(player.store)).toEqual([grille.needs, 'monocle']);
+    expect(carried(player.store)).toEqual([grille.needs, ...fixture.winding, 'monocle']);
   });
 
   it('has no dead end when the upper deck comes first, and needs the second search for the lens', () => {
@@ -137,7 +137,7 @@ describe('the lower deck', () => {
     expect(player.store.markFound(transfer.room, { id: transfer.target })).toBe(true);
     player.hear('observation-deck.find-prism');
     player.leave();
-    player.enter(circuit.room, 'workshop.first-visit');
+    player.enter(circuit.room, 'workshop.first-visit-with-list');
     player.search(circuit.room, 'workshop.bench-cleared');
     expect(player.store.combine(...recipe.inputs)).toBe(false);
     expect(player.objective()).toBe('missingRingSound');
@@ -184,6 +184,16 @@ describe('the lower deck', () => {
     expect(beat(next)).toBeNull();
     expect(next.state.save.searching).toBe(true);
     expect(roomForVisit(next.rooms[echo.room], next.state.save).targets).toEqual(resonance.items);
+  });
+
+  it('moves the task on with the last find, before Register has handed over the fork', () => {
+    const player = new Player();
+    parts.clear(player);
+    player.enter(echo.room, 'cabinet.first-visit');
+    expect(player.store.search()).toBe(true);
+    for (const { id } of player.store.rooms[echo.room].items) player.store.markFound(echo.room, { id });
+    expect(carried(player.store)).not.toContain(goal.needs);
+    expect(player.objective()).toBe('returnWith');
   });
 
   it('lends each item once, exactly when its line is over', () => {

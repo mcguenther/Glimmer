@@ -13,6 +13,13 @@ it('has every line in both languages', () => {
   expect(JSON.stringify(fixture.dialogue.refs)).not.toMatch(/placeholder/i);
 });
 
+it('calls the visitor’s case „Koffer“ everywhere; only Pip’s green box is a toolbox', () => {
+  const texts = JSON.stringify([fixture.ui.de, fixture.arrival.ui.de, Object.values(fixture.dialogue.lines).map(({ text }) => text.de)]);
+  expect(texts).not.toContain('Werkzeugkoffer');
+  expect(Object.entries(fixture.dialogue.lines).filter(([, { text }]) => /Werkzeugkasten/.test(text.de)).map(([id]) => id))
+    .toEqual(['stillgrund.opening.pip-search', 'stillgrund.opening.pip-cell-found']);
+});
+
 it('leaves out test entries and everything of a later act', () => {
   expect(fixture.dialogue.examples).toEqual({});
   expect(passages.plans).toEqual([]);

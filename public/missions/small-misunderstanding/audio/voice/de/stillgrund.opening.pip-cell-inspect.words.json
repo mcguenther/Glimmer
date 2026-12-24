@@ -1,0 +1,62 @@
+[
+ {
+  "w": "Das",
+  "start": 0.02,
+  "end": 0.2
+ },
+ {
+  "w": "ist",
+  "start": 0.211,
+  "end": 0.391
+ },
+ {
+  "w": "die",
+  "start": 0.402,
+  "end": 0.582
+ },
+ {
+  "w": "Zelle",
+  "start": 0.593,
+  "end": 0.853
+ },
+ {
+  "w": "für",
+  "start": 0.869,
+  "end": 1.049
+ },
+ {
+  "w": "meinen",
+  "start": 1.06,
+  "end": 1.36
+ },
+ {
+  "w": "Scanner.",
+  "start": 1.379,
+  "end": 1.718
+ },
+ {
+  "w": "Das",
+  "start": 2.02,
+  "end": 2.219
+ },
+ {
+  "w": "Messingende",
+  "start": 2.232,
+  "end": 2.786
+ },
+ {
+  "w": "kommt",
+  "start": 2.821,
+  "end": 3.109
+ },
+ {
+  "w": "zuerst",
+  "start": 3.127,
+  "end": 3.46
+ },
+ {
+  "w": "rein.",
+  "start": 3.481,
+  "end": 3.724
+ }
+]

@@ -23,6 +23,7 @@
     </div>
   </div>
   <SignalExchange v-if="interlude === 'signal'" @done="passed = interludeKey" />
+  <BeetleTicks v-else-if="interlude === 'ticking'" :place="styleAt('sender')" @done="passed = interludeKey" />
   <SceneDialogue v-else-if="beat && !interlude" :key="beat.id + beat.line" :line-id="beat.lineId" :tail="stage.tail" record @close="playtest.finishBeatLine" />
   <SceneDialogue v-else-if="shown" :key="playtest.conversation.key" :dialogue="playtest.conversation.dialogue" :tail="stage.tail" :saved="playtest.conversations[playtest.conversation.id]"
     :record="playtest.conversation.story"
@@ -50,6 +51,7 @@ import SceneDialogue from './SceneDialogue.vue';
 import HandoverFlight from './HandoverFlight.vue';
 import PipPortrait from './PipPortrait.vue';
 import SignalExchange from './SignalExchange.vue';
+import BeetleTicks from './BeetleTicks.vue';
 import GuestFigure from './figures/GuestFigure.vue';
 import SceneFigures from './figures/SceneFigures.vue';
 import { anchors, dialogueUi } from './dialogues.js';
@@ -58,7 +60,7 @@ import { places, styleOf } from './figures/stage.js';
 /** Hosts conversations, the figures of the room with their camera, and captioned case flights in the room scene. */
 export default {
   name: 'RoomDialogue',
-  components: { GuestFigure, HandoverFlight, MessageCircle, PipPortrait, Radio, SceneDialogue, SceneFigures, Send, SignalExchange },
+  components: { BeetleTicks, GuestFigure, HandoverFlight, MessageCircle, PipPortrait, Radio, SceneDialogue, SceneFigures, Send, SignalExchange },
   inject: { view: 'roomView', playtest: 'playtest' },
   data() { return { shown: false, scene: null, passed: null }; },
   computed: {
@@ -104,7 +106,7 @@ export default {
     /** The story line to speak here. It waits while an item flies into the case. */
     beat() { return this.view.ready && !this.flight ? this.playtest.beat : null; },
     interludeKey() { return this.beat && this.beat.id + this.beat.line; },
-    /** What happens before a line talks about it: `signal` (song and reply) or `watch`, a moment to see a change in the picture. */
+    /** What happens before a line talks about it: `signal` (song and reply), `ticking` (the beetle) or `watch`, a moment to see a change in the picture. */
     interlude() {
       if (!this.beat || this.passed === this.interludeKey) return null;
       return this.view.game.roomSession.lowerDeck.events[this.beat.id].interludes?.[this.beat.lineId] ?? null;

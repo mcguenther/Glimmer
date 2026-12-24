@@ -60,19 +60,21 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     return id;
   }
 
+  /** 'current' or 'stale' when a recording exists: after a text change the old one is not played. */
+  function recordingOf(id, text, lang) {
+    if (typeof text[lang] !== 'string' || !mission.voices?.includes(lang)) return undefined;
+    const words = voiceWords(lang, id);
+    if (!words) return undefined;
+    return spokenText(text[lang]) === spokenText(words) ? 'current' : 'stale';
+  }
+
   function recorded(id, event, source, details) {
     const record = localized(lang => texts[lang].lines[id]);
     const locations = localized(lang => `${pack}/text/${lineFile(id, roomIds)}.json#${pointer(['lines', id, 'text', lang])}`);
     if (!recordedIds.has(id) && record.en) {
       recordedIds.add(id);
-      const recording = localized(lang => {
-        const text = record[lang]?.text;
-        if (typeof text !== 'string' || !mission.voices?.includes(lang)) return 'missing';
-        const words = voiceWords(lang, id);
-        if (!words) return 'missing';
-        return spokenText(text) === spokenText(words) ? 'current' : 'stale';
-      });
-      add(id, record.en.speaker, localized(lang => record[lang]?.text), locations, recording);
+      const text = localized(lang => record[lang]?.text);
+      add(id, record.en.speaker, text, locations, localized(lang => recordingOf(id, text, lang) ?? 'missing'));
     }
     if (!record.en && Object.hasOwn(lines, id)) {
       issues.push(`${source}: unresolved recorded line reference ${id}`);
@@ -200,7 +202,8 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   }));
 
   for (const [id, { speaker, text }] of Object.entries(arrival.lines)) {
-    add(id, speaker, text, localized(lang => arrivalAt('lines', id, 'text', lang)));
+    // The arrival is voiced step by step, so a line without a recording is nothing to report.
+    add(id, speaker, text, localized(lang => arrivalAt('lines', id, 'text', lang)), localized(lang => recordingOf(id, text, lang)));
   }
   for (const phase of ['intro', 'found', 'registered', 'welcome']) {
     const ids = arrival.sequences[phase];

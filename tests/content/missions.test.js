@@ -60,6 +60,23 @@ describe.each(missionIds)('mission %s', (id) => {
     }
   });
 
+  it('has recordings of the adventure only for its own lines, in their current words', () => {
+    const { lines } = readJson('tools/playtest-p1/arrival.json');
+    for (const l of mission.voices) {
+      const folder = path.join(dir, 'audio', 'voice', l);
+      for (const lineId of new Set(fs.readdirSync(folder).map((f) => f.replace(/\.(mp3|words\.json)$/, '')))) {
+        if (!Object.hasOwn(lines, lineId)) continue;
+        const files = ['mp3', 'words.json'].map((ending) => `audio/voice/${l}/${lineId}.${ending}`);
+        for (const f of files) {
+          expect(fs.existsSync(path.join(dir, f)), f).toBe(true);
+          referenced.add(f);
+        }
+        const words = readJson(path.join(dir, files[1])).map(({ w }) => w).join(' ');
+        expect(words, `${l}: ${lineId}`).toBe(lines[lineId].text[l]);
+      }
+    }
+  });
+
   it('has no unused files', () => {
     const unused = listFiles(dir).map((f) => path.relative(dir, f).split(path.sep).join('/'))
       .filter((f) => !referenced.has(f));

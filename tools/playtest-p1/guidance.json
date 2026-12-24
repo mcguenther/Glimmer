@@ -75,6 +75,11 @@
       "clue": "Something unusual grows in the Arboretum.",
       "solution": "Find the watering can in the Arboretum and water the lantern bloom. Ranke will lend it to you for the dark corner on the Observation Deck."
     },
+    "emptyMount": {
+      "suggestion": "Where the lens belongs, there is only a hole.",
+      "clue": "The mount is in the middle of the transmitter.",
+      "solution": "In the workshop, click the empty brass ring on the transmitter."
+    },
     "bringLight": {
       "suggestion": "Where would a little light help?",
       "clue": "Something on the Observation Deck is in shadow.",
@@ -114,6 +119,11 @@
       "suggestion": "The transmitter is ready. Only the ship is remarkably quiet.",
       "clue": "Maybe it wants to say something first.",
       "solution": "Talk to the ship at the transmitter in the workshop and ask whether it would like to send."
+    },
+    "wind": {
+      "suggestion": "The ship would love to. It is just terribly nervous.",
+      "clue": "The ticking of the golden beetle calms it down.",
+      "solution": "Open the case in the workshop and wind up the golden beetle with the winding key."
     },
     "send": {
       "suggestion": "Only the press of a button is missing now.",
@@ -197,6 +207,11 @@
       "clue": "Im Arboretum wächst etwas Besonderes.",
       "solution": "Finde im Arboretum die Gießkanne und gieß damit die Laternenblüte. Ranke leiht sie dir dann für die dunkle Ecke auf dem Aussichtsdeck."
     },
+    "emptyMount": {
+      "suggestion": "Wo die Linse hingehört, ist gerade nur ein Loch.",
+      "clue": "Die Fassung sitzt mitten im Sender.",
+      "solution": "Klicke in der Werkstatt auf den leeren Messingring am Sender."
+    },
     "bringLight": {
       "suggestion": "Wo wäre ein wenig Licht willkommen?",
       "clue": "Auf dem Aussichtsdeck liegt etwas im Schatten.",
@@ -237,6 +252,11 @@
       "clue": "Vielleicht möchte es vorher noch etwas sagen.",
       "solution": "Sprich in der Werkstatt am Sender mit dem Schiff und frag, ob es senden möchte."
     },
+    "wind": {
+      "suggestion": "Das Schiff würde ja gern. Es ist nur furchtbar aufgeregt.",
+      "clue": "Wenn der Goldkäfer tickt, wird es ruhiger.",
+      "solution": "Öffne in der Werkstatt den Koffer und zieh den Goldkäfer mit dem Aufziehschlüssel auf."
+    },
     "send": {
       "suggestion": "Jetzt fehlt nur noch ein Knopfdruck.",
       "clue": "Das Schiff wartet auf dich.",
@@ -247,6 +267,8 @@
     "use": "carry",
     "returnWith": "carry",
     "dark": "seekLight",
-    "light": "bringLight"
+    "light": "bringLight",
+    "seekPrism": "seekLight",
+    "fetchPrism": "bringLight"
   }
 }

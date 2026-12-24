@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { findArrivalTools, finishArrivalLines, finishStory, selectScannerCell } from './arrivalRoute.js';
+import { findArrivalTools, finishArrivalLines, finishStory, selectScannerCell, windBeetle } from './arrivalRoute.js';
 import { enter, startSearch } from './p1Helpers.js';
 
 // Owner requirement: the preview changes places calmly, out of a painted door and with a fade everywhere else.
@@ -59,6 +59,7 @@ test('the hatch upstairs is a door too, and the lift leads down with a fade', as
   await expect(page.locator('.hall.upstairs')).toBeVisible();
   expect(await change(page, page.locator('button.hatch'))).toEqual(['new 700', 'old 700']);
   await expect(page.locator('.glimmer-scene')).toBeVisible();
+  await finishStory(page, 'workshop.first-visit');
   expect(await change(page, toCorridor(page))).toEqual(['new 500']);
   expect(await change(page, page.locator('button.lift'))).toEqual(['new 500']);
   await expect(page.locator('.hall:not(.upstairs)')).toBeVisible();
@@ -95,7 +96,8 @@ test('the ending fades to the Observation Deck, which is already loaded, and bac
   await page.locator('.talk-target').click();
   await finishStory(page, 'workshop.before-sending');
   await page.locator('.choices button').first().click();
-  await line('stillgrund.workshop.ship-consent').click();
+  await line('stillgrund.workshop.ship-needs-beat').click();
+  await windBeetle(page);
   await page.waitForLoadState('networkidle');
   const before = asked.length;
   await page.locator('.send-greeting').click();
