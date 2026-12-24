@@ -257,6 +257,9 @@ edits = {}
 for name, part in spec['decor'].items():
     crop = Crop(part['crop'])
     original = send(crop, visit_sent, f'input-decor-{name}.png', part['inputSha256'])
+    if not os.path.exists(os.path.join(HERE, f'decor-{name}.png')):
+        print(f'decor {name}: no picture yet, only its input')
+        continue
     edit = fit(source(f'decor-{name}.png'), original)
     edits[name] = (crop, edit)
     changed = Image.fromarray(((difference(edit, original, 2) > part['threshold']) * 255).astype(np.uint8))
