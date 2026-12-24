@@ -61,8 +61,22 @@ export async function startSearch(page) {
   await expectRoomInsideViewport(page);
 }
 
+/** The camera glides back after a conversation. A player aims at the picture they see, so wait until it stands still. */
+async function restingScene(page) {
+  const scene = page.locator('.glimmer-scene');
+  await scene.evaluate(async element => {
+    const place = () => { const { x, y, width } = element.getBoundingClientRect(); return [x, y, width].join(); };
+    const frame = () => new Promise(requestAnimationFrame);
+    for (let still = 0, last = place(); still < 3; last = place()) {
+      await frame();
+      still = place() === last ? still + 1 : 0;
+    }
+  });
+  return scene.boundingBox();
+}
+
 export async function clickScene(page, x, y, touch = false) {
-  const box = await page.locator('.glimmer-scene').boundingBox();
+  const box = await restingScene(page);
   const point = [box.x + box.width * x, box.y + box.height * y];
   if (touch) await page.touchscreen.tap(...point);
   else await page.mouse.click(...point);
