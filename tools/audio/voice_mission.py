@@ -1,6 +1,9 @@
 """Record every line of a mission with ElevenLabs: mp3 + word timings for the subtitles.
 
-Usage: python3 tools/audio/voice_mission.py <mission-id> [--lang de|en] [--only line-id,...] [--force]
+Usage: python3 tools/audio/voice_mission.py <mission-id> [--adventure] [--lang de|en] [--only line-id,...] [--force] [--dry-run]
+
+--adventure records the lines of Act I (tools/audio/adventureLines.js) instead of the mission's own text files.
+--dry-run only prints how much there is to record.
 
 Speakers are mapped to ElevenLabs voices in assets-src/missions/<mission>/voices.json:
   { "model": "eleven_v3",
@@ -73,6 +76,8 @@ def main():
     ap.add_argument("--lang", choices=["de", "en"])
     ap.add_argument("--only", default="")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--adventure", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
     src = ROOT / "assets-src" / "missions" / args.mission
@@ -85,7 +90,10 @@ def main():
 
     # Same files as src/engine/missionText.js: one per room, plus story.json.
     lines = {}
-    for name in [*mission["rooms"], "story"]:
+    if args.adventure:
+        lines = json.loads(subprocess.run(["node", "tools/audio/adventureLines.js"], cwd=ROOT, check=True,
+                                          capture_output=True, text=True).stdout)
+    for name in [] if args.adventure else [*mission["rooms"], "story"]:
         for line_id, line in json.loads((pub / "text" / f"{name}.json").read_text())["lines"].items():
             if line_id in lines:
                 raise SystemExit(f"text/{name}.json: duplicate line id {line_id}")
@@ -99,7 +107,7 @@ def main():
             if only and line_id not in only:
                 continue
             spk = cfg.get("speakers", {}).get(line["speaker"], {})
-            vkey = spk.get("voice") or mission["cast"][line["speaker"]]["voice"]
+            vkey = spk.get("voice") or mission["cast"].get(line["speaker"], {}).get("voice", line["speaker"])
             v = cfg["voices"][vkey]
             prefix = spk.get("prefix", v.get("prefix", ""))
             text = line["text"][lang]
@@ -112,6 +120,8 @@ def main():
             jobs.append((lang, line_id, text, spoken, v, digest, out_dir))
 
     print(f"{len(jobs)} lines to record, {sum(len(j[3]) for j in jobs)} characters")
+    if args.dry_run:
+        return
 
     def run(job):
         lang, line_id, text, spoken, v, digest, out_dir = job

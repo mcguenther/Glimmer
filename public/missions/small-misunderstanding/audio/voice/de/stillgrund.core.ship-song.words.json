@@ -1,0 +1,112 @@
+[
+ {
+  "w": "Einen",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "Teil",
+  "start": 0.288,
+  "end": 0.48
+ },
+ {
+  "w": "meines",
+  "start": 0.507,
+  "end": 0.72
+ },
+ {
+  "w": "Grußes.",
+  "start": 0.76,
+  "end": 1.2
+ },
+ {
+  "w": "Ich",
+  "start": 1.48,
+  "end": 2.32
+ },
+ {
+  "w": "möchte",
+  "start": 2.354,
+  "end": 2.56
+ },
+ {
+  "w": "nicht",
+  "start": 2.6,
+  "end": 2.8
+ },
+ {
+  "w": "einfach",
+  "start": 2.84,
+  "end": 3.12
+ },
+ {
+  "w": "nur",
+  "start": 3.14,
+  "end": 3.2
+ },
+ {
+  "w": "meinen",
+  "start": 3.246,
+  "end": 3.52
+ },
+ {
+  "w": "Namen",
+  "start": 3.56,
+  "end": 3.76
+ },
+ {
+  "w": "übermitteln.",
+  "start": 3.808,
+  "end": 5.08
+ },
+ {
+  "w": "Musik",
+  "start": 5.207,
+  "end": 5.84
+ },
+ {
+  "w": "sagt",
+  "start": 5.936,
+  "end": 6.32
+ },
+ {
+  "w": "manchmal",
+  "start": 6.36,
+  "end": 6.64
+ },
+ {
+  "w": "schon",
+  "start": 6.68,
+  "end": 6.88
+ },
+ {
+  "w": "etwas",
+  "start": 6.933,
+  "end": 7.2
+ },
+ {
+  "w": "darüber",
+  "start": 7.24,
+  "end": 7.52
+ },
+ {
+  "w": "aus,",
+  "start": 7.6,
+  "end": 8.0
+ },
+ {
+  "w": "wer",
+  "start": 8.04,
+  "end": 8.16
+ },
+ {
+  "w": "man",
+  "start": 8.2,
+  "end": 8.32
+ },
+ {
+  "w": "ist.",
+  "start": 8.38,
+  "end": 8.72
+ }
+]

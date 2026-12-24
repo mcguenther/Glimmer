@@ -1,0 +1,117 @@
+[
+ {
+  "w": "Leg",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "ihn",
+  "start": 0.2,
+  "end": 0.32
+ },
+ {
+  "w": "gern",
+  "start": 0.36,
+  "end": 0.56
+ },
+ {
+  "w": "kurz",
+  "start": 0.608,
+  "end": 0.8
+ },
+ {
+  "w": "ins",
+  "start": 0.84,
+  "end": 0.96
+ },
+ {
+  "w": "Beet.",
+  "start": 1.024,
+  "end": 1.64
+ },
+ {
+  "w": "Da",
+  "start": 1.76,
+  "end": 2.0
+ },
+ {
+  "w": "liegen",
+  "start": 2.02,
+  "end": 2.24
+ },
+ {
+  "w": "noch",
+  "start": 2.272,
+  "end": 2.4
+ },
+ {
+  "w": "drei",
+  "start": 2.448,
+  "end": 2.64
+ },
+ {
+  "w": "Schrauben",
+  "start": 2.68,
+  "end": 3.12
+ },
+ {
+  "w": "von",
+  "start": 3.16,
+  "end": 3.28
+ },
+ {
+  "w": "Flick,",
+  "start": 3.32,
+  "end": 3.88
+ },
+ {
+  "w": "und",
+  "start": 3.95,
+  "end": 4.16
+ },
+ {
+  "w": "ich",
+  "start": 4.18,
+  "end": 4.24
+ },
+ {
+  "w": "finde",
+  "start": 4.28,
+  "end": 4.48
+ },
+ {
+  "w": "sie",
+  "start": 4.52,
+  "end": 4.64
+ },
+ {
+  "w": "sonst",
+  "start": 4.693,
+  "end": 4.96
+ },
+ {
+  "w": "immer",
+  "start": 4.987,
+  "end": 5.12
+ },
+ {
+  "w": "erst",
+  "start": 5.168,
+  "end": 5.36
+ },
+ {
+  "w": "mit",
+  "start": 5.38,
+  "end": 5.44
+ },
+ {
+  "w": "den",
+  "start": 5.48,
+  "end": 5.6
+ },
+ {
+  "w": "Wurzeln.",
+  "start": 5.64,
+  "end": 6.16
+ }
+]

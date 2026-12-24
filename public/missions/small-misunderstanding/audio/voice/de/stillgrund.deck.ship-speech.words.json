@@ -1,0 +1,117 @@
+[
+ {
+  "w": "Ich",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "wollte",
+  "start": 0.194,
+  "end": 0.4
+ },
+ {
+  "w": "vor",
+  "start": 0.44,
+  "end": 0.56
+ },
+ {
+  "w": "meinem",
+  "start": 0.594,
+  "end": 0.8
+ },
+ {
+  "w": "Lied",
+  "start": 0.84,
+  "end": 1.04
+ },
+ {
+  "w": "eigentlich",
+  "start": 1.084,
+  "end": 1.52
+ },
+ {
+  "w": "noch",
+  "start": 1.552,
+  "end": 1.68
+ },
+ {
+  "w": "eine",
+  "start": 1.712,
+  "end": 1.84
+ },
+ {
+  "w": "kleine",
+  "start": 1.886,
+  "end": 2.16
+ },
+ {
+  "w": "Rede",
+  "start": 2.208,
+  "end": 2.4
+ },
+ {
+  "w": "halten.",
+  "start": 2.457,
+  "end": 2.88
+ },
+ {
+  "w": "Nur",
+  "start": 3.08,
+  "end": 3.68
+ },
+ {
+  "w": "drei,",
+  "start": 3.76,
+  "end": 4.2
+ },
+ {
+  "w": "vier",
+  "start": 4.224,
+  "end": 4.32
+ },
+ {
+  "w": "Sätze",
+  "start": 4.36,
+  "end": 4.64
+ },
+ {
+  "w": "zur",
+  "start": 4.68,
+  "end": 4.8
+ },
+ {
+  "w": "Begrüßung.",
+  "start": 4.84,
+  "end": 5.96
+ },
+ {
+  "w": "Davon",
+  "start": 6.09,
+  "end": 6.56
+ },
+ {
+  "w": "gibt",
+  "start": 6.592,
+  "end": 6.72
+ },
+ {
+  "w": "es",
+  "start": 6.773,
+  "end": 6.88
+ },
+ {
+  "w": "inzwischen",
+  "start": 6.933,
+  "end": 7.36
+ },
+ {
+  "w": "siebenundvierzig",
+  "start": 7.4,
+  "end": 8.16
+ },
+ {
+  "w": "Fassungen.",
+  "start": 8.2,
+  "end": 8.8
+ }
+]

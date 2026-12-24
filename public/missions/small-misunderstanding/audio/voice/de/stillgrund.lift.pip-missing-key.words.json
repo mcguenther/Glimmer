@@ -1,0 +1,97 @@
+[
+ {
+  "w": "Das",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "ist",
+  "start": 0.28,
+  "end": 0.4
+ },
+ {
+  "w": "ungünstig.",
+  "start": 0.48,
+  "end": 1.28
+ },
+ {
+  "w": "Ich",
+  "start": 1.36,
+  "end": 1.6
+ },
+ {
+  "w": "sehe",
+  "start": 1.627,
+  "end": 1.76
+ },
+ {
+  "w": "ihn",
+  "start": 1.8,
+  "end": 1.92
+ },
+ {
+  "w": "da",
+  "start": 1.973,
+  "end": 2.08
+ },
+ {
+  "w": "unten",
+  "start": 2.12,
+  "end": 2.32
+ },
+ {
+  "w": "hinter",
+  "start": 2.366,
+  "end": 2.64
+ },
+ {
+  "w": "dem",
+  "start": 2.66,
+  "end": 2.72
+ },
+ {
+  "w": "Gitter",
+  "start": 2.8,
+  "end": 3.04
+ },
+ {
+  "w": "liegen.",
+  "start": 3.1,
+  "end": 3.64
+ },
+ {
+  "w": "Er",
+  "start": 3.707,
+  "end": 3.84
+ },
+ {
+  "w": "ist",
+  "start": 3.88,
+  "end": 4.0
+ },
+ {
+  "w": "wohl",
+  "start": 4.032,
+  "end": 4.16
+ },
+ {
+  "w": "durch",
+  "start": 4.187,
+  "end": 4.32
+ },
+ {
+  "w": "den",
+  "start": 4.34,
+  "end": 4.4
+ },
+ {
+  "w": "Spalt",
+  "start": 4.453,
+  "end": 4.72
+ },
+ {
+  "w": "gerutscht.",
+  "start": 4.78,
+  "end": 5.52
+ }
+]

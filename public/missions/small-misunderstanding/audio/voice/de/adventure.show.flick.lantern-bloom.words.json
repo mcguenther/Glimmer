@@ -1,0 +1,72 @@
+[
+ {
+  "w": "Schau",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "dir",
+  "start": 0.28,
+  "end": 0.4
+ },
+ {
+  "w": "mal",
+  "start": 0.44,
+  "end": 0.56
+ },
+ {
+  "w": "diese",
+  "start": 0.613,
+  "end": 0.88
+ },
+ {
+  "w": "Krempe",
+  "start": 0.96,
+  "end": 1.44
+ },
+ {
+  "w": "an!",
+  "start": 1.52,
+  "end": 1.76
+ },
+ {
+  "w": "Ranke",
+  "start": 1.96,
+  "end": 2.8
+ },
+ {
+  "w": "züchtet",
+  "start": 2.92,
+  "end": 3.36
+ },
+ {
+  "w": "heimlich",
+  "start": 3.387,
+  "end": 3.84
+ },
+ {
+  "w": "Hüte",
+  "start": 3.88,
+  "end": 4.24
+ },
+ {
+  "w": "und",
+  "start": 4.34,
+  "end": 4.64
+ },
+ {
+  "w": "sagt",
+  "start": 4.704,
+  "end": 4.96
+ },
+ {
+  "w": "mir",
+  "start": 5.0,
+  "end": 5.12
+ },
+ {
+  "w": "nichts.",
+  "start": 5.189,
+  "end": 5.84
+ }
+]

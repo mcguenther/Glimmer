@@ -1,0 +1,77 @@
+[
+ {
+  "w": "Maybe",
+  "start": 0.0,
+  "end": 0.4
+ },
+ {
+  "w": "Ranke",
+  "start": 0.46,
+  "end": 0.88
+ },
+ {
+  "w": "has",
+  "start": 0.92,
+  "end": 1.04
+ },
+ {
+  "w": "something",
+  "start": 1.072,
+  "end": 1.36
+ },
+ {
+  "w": "we",
+  "start": 1.413,
+  "end": 1.52
+ },
+ {
+  "w": "could",
+  "start": 1.547,
+  "end": 1.68
+ },
+ {
+  "w": "put",
+  "start": 1.74,
+  "end": 1.92
+ },
+ {
+  "w": "here.",
+  "start": 1.968,
+  "end": 2.4
+ },
+ {
+  "w": "In",
+  "start": 2.533,
+  "end": 2.8
+ },
+ {
+  "w": "the",
+  "start": 2.82,
+  "end": 2.88
+ },
+ {
+  "w": "Arboretum",
+  "start": 2.96,
+  "end": 3.68
+ },
+ {
+  "w": "even",
+  "start": 3.76,
+  "end": 4.08
+ },
+ {
+  "w": "the",
+  "start": 4.12,
+  "end": 4.24
+ },
+ {
+  "w": "greenery",
+  "start": 4.307,
+  "end": 4.8
+ },
+ {
+  "w": "glows.",
+  "start": 4.88,
+  "end": 5.68
+ }
+]

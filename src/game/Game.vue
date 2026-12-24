@@ -12,7 +12,7 @@
         </div>
       </div>
       <template v-else>
-        <slot v-if="roomSession && !renderedRoom" name="hall" />
+        <slot v-if="roomSession && !renderedRoom" name="hall" :layout="layout" />
         <MissionMap v-else-if="screen === 'map'" @start="start" @replay="replay" @restart="resetMission" @settings="settingsOpen = true" />
         <Cutscene v-else-if="screen === 'cutscene' && scene" :key="scene.key" :cutscene="scene.data" @done="onSceneDone" />
         <Room v-else-if="screen === 'room' && renderedRoom" :key="renderedRoom.id + '-' + roomKey" :room="renderedRoom" :index="roomIndex"
@@ -98,7 +98,7 @@ export default {
     /** Room screen: scene + bar, as large as the window allows (engine/layout.js). Other screens: 16:9. */
     layout() {
       const { w, h, coarse } = this.win;
-      return this.screen === 'room' ? roomLayout(w, h, { coarse, bottomOnly: Boolean(this.roomSession), crop: this.roomCrop }) : { mode: 'stage', ...stageLayout(w, h) };
+      return this.screen === 'room' ? roomLayout(w, h, { coarse, fixedBar: Boolean(this.roomSession), crop: this.roomCrop }) : { mode: 'stage', ...stageLayout(w, h) };
     },
     /** Item-free margin at each edge of the scene (minus a safety margin): may be cut off instead of black margins. */
     roomCrop() {

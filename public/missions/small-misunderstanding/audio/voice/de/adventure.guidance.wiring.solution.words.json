@@ -1,0 +1,92 @@
+[
+ {
+  "w": "Verbinde",
+  "start": 0.0,
+  "end": 0.4
+ },
+ {
+  "w": "die",
+  "start": 0.42,
+  "end": 0.48
+ },
+ {
+  "w": "ersten",
+  "start": 0.537,
+  "end": 0.88
+ },
+ {
+  "w": "vier",
+  "start": 0.944,
+  "end": 1.2
+ },
+ {
+  "w": "Felder",
+  "start": 1.248,
+  "end": 1.6
+ },
+ {
+  "w": "oben.",
+  "start": 1.664,
+  "end": 2.16
+ },
+ {
+  "w": "Gehe",
+  "start": 2.267,
+  "end": 2.56
+ },
+ {
+  "w": "eins",
+  "start": 2.608,
+  "end": 2.8
+ },
+ {
+  "w": "nach",
+  "start": 2.832,
+  "end": 2.96
+ },
+ {
+  "w": "unten,",
+  "start": 3.027,
+  "end": 3.68
+ },
+ {
+  "w": "eins",
+  "start": 3.728,
+  "end": 3.92
+ },
+ {
+  "w": "nach",
+  "start": 3.952,
+  "end": 4.08
+ },
+ {
+  "w": "rechts",
+  "start": 4.133,
+  "end": 4.56
+ },
+ {
+  "w": "und",
+  "start": 4.64,
+  "end": 4.88
+ },
+ {
+  "w": "wieder",
+  "start": 4.914,
+  "end": 5.12
+ },
+ {
+  "w": "hoch",
+  "start": 5.168,
+  "end": 5.36
+ },
+ {
+  "w": "zum",
+  "start": 5.4,
+  "end": 5.52
+ },
+ {
+  "w": "Ausgang.",
+  "start": 5.6,
+  "end": 6.32
+ }
+]

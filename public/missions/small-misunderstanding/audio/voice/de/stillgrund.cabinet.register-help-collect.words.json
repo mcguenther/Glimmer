@@ -1,0 +1,47 @@
+[
+ {
+  "w": "Ich",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "habe",
+  "start": 0.192,
+  "end": 0.32
+ },
+ {
+  "w": "schon",
+  "start": 0.347,
+  "end": 0.48
+ },
+ {
+  "w": "einmal",
+  "start": 0.514,
+  "end": 0.72
+ },
+ {
+  "w": "angefangen,",
+  "start": 0.8,
+  "end": 1.36
+ },
+ {
+  "w": "eine",
+  "start": 1.392,
+  "end": 1.52
+ },
+ {
+  "w": "Liste",
+  "start": 1.573,
+  "end": 1.84
+ },
+ {
+  "w": "zu",
+  "start": 1.893,
+  "end": 2.0
+ },
+ {
+  "w": "schreiben.",
+  "start": 2.04,
+  "end": 2.48
+ }
+]

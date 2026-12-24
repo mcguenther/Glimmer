@@ -29,12 +29,13 @@ test('glows above, below and beside the picture and follows the window', async (
     }
   }).toPass({ timeout: 5000 });
 
-  // A wide window leaves the space at the sides instead.
-  await page.setViewportSize({ width: 1920, height: 1080 });
+  // A very wide window leaves the space at the sides instead, between the bar and the picture on the left.
+  await page.setViewportSize({ width: 2560, height: 1080 });
   await expect(async () => {
     const scene = await sceneBox(page);
-    expect(scene.x).toBeGreaterThan(40);
-    for (const [near, far] of [[scene.x - 8, 0], [scene.x + scene.width + 4, 1916]]) {
+    const bar = await page.locator('.instrument-panel').boundingBox();
+    expect(scene.x - bar.width).toBeGreaterThan(40);
+    for (const [near, far] of [[scene.x - 8, bar.width + 2], [scene.x + scene.width + 4, 2556]]) {
       const strip = (x) => colour(page, { x: Math.round(x), y: 300, width: 4, height: 300 });
       const seam = await strip(near), edge = await strip(far);
       expect(light(seam)).toBeGreaterThan(light(edge) + 8);
@@ -44,7 +45,7 @@ test('glows above, below and beside the picture and follows the window', async (
 });
 
 test('stays dark beside the unlit half of the Observation Deck', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.setViewportSize({ width: 2560, height: 1080 });
   await page.goto('/');
   await page.locator('summary').click();
   await page.locator('[data-checkpoint=upper]').click();

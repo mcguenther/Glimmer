@@ -1,62 +1,62 @@
 [
  {
   "w": "Das",
-  "start": 0.02,
-  "end": 0.2
+  "start": 0.0,
+  "end": 0.16
  },
  {
   "w": "ist",
-  "start": 0.211,
-  "end": 0.391
+  "start": 0.2,
+  "end": 0.32
  },
  {
   "w": "die",
-  "start": 0.402,
-  "end": 0.582
+  "start": 0.36,
+  "end": 0.48
  },
  {
   "w": "Zelle",
-  "start": 0.593,
-  "end": 0.853
+  "start": 0.56,
+  "end": 0.8
  },
  {
   "w": "für",
-  "start": 0.869,
-  "end": 1.049
+  "start": 0.84,
+  "end": 0.96
  },
  {
   "w": "meinen",
-  "start": 1.06,
-  "end": 1.36
+  "start": 0.994,
+  "end": 1.2
  },
  {
   "w": "Scanner.",
-  "start": 1.379,
-  "end": 1.718
+  "start": 1.25,
+  "end": 1.92
  },
  {
   "w": "Das",
-  "start": 2.02,
-  "end": 2.219
+  "start": 1.96,
+  "end": 2.08
  },
  {
   "w": "Messingende",
-  "start": 2.232,
-  "end": 2.786
+  "start": 2.144,
+  "end": 2.72
  },
  {
   "w": "kommt",
-  "start": 2.821,
-  "end": 3.109
+  "start": 2.76,
+  "end": 2.96
  },
  {
   "w": "zuerst",
-  "start": 3.127,
-  "end": 3.46
+  "start": 3.04,
+  "end": 3.44
  },
  {
   "w": "rein.",
-  "start": 3.481,
-  "end": 3.724
+  "start": 3.504,
+  "end": 4.0
  }
 ]

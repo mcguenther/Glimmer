@@ -1,0 +1,87 @@
+[
+ {
+  "w": "Das",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "ist",
+  "start": 0.14,
+  "end": 0.32
+ },
+ {
+  "w": "sehr",
+  "start": 0.352,
+  "end": 0.48
+ },
+ {
+  "w": "aufmerksam.",
+  "start": 0.54,
+  "end": 1.6
+ },
+ {
+  "w": "Aber",
+  "start": 1.664,
+  "end": 1.92
+ },
+ {
+  "w": "ich",
+  "start": 1.94,
+  "end": 2.0
+ },
+ {
+  "w": "bin",
+  "start": 2.04,
+  "end": 2.16
+ },
+ {
+  "w": "an",
+  "start": 2.213,
+  "end": 2.32
+ },
+ {
+  "w": "den",
+  "start": 2.34,
+  "end": 2.4
+ },
+ {
+  "w": "meisten",
+  "start": 2.45,
+  "end": 2.8
+ },
+ {
+  "w": "Stellen",
+  "start": 2.853,
+  "end": 3.12
+ },
+ {
+  "w": "wasserdicht",
+  "start": 3.16,
+  "end": 4.0
+ },
+ {
+  "w": "und",
+  "start": 4.04,
+  "end": 4.16
+ },
+ {
+  "w": "an",
+  "start": 4.213,
+  "end": 4.32
+ },
+ {
+  "w": "den",
+  "start": 4.34,
+  "end": 4.4
+ },
+ {
+  "w": "übrigen",
+  "start": 4.48,
+  "end": 5.28
+ },
+ {
+  "w": "empfindlich.",
+  "start": 5.32,
+  "end": 7.36
+ }
+]

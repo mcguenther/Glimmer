@@ -1,0 +1,92 @@
+[
+ {
+  "w": "Certainly.",
+  "start": 0.0,
+  "end": 0.8
+ },
+ {
+  "w": "Do",
+  "start": 0.88,
+  "end": 1.04
+ },
+ {
+  "w": "you",
+  "start": 1.08,
+  "end": 1.2
+ },
+ {
+  "w": "have",
+  "start": 1.232,
+  "end": 1.36
+ },
+ {
+  "w": "an",
+  "start": 1.387,
+  "end": 1.44
+ },
+ {
+  "w": "interesting",
+  "start": 1.487,
+  "end": 2.0
+ },
+ {
+  "w": "provenance?",
+  "start": 2.069,
+  "end": 2.96
+ },
+ {
+  "w": "Being",
+  "start": 3.08,
+  "end": 3.68
+ },
+ {
+  "w": "at",
+  "start": 3.733,
+  "end": 3.84
+ },
+ {
+  "w": "least",
+  "start": 3.907,
+  "end": 4.24
+ },
+ {
+  "w": "three",
+  "start": 4.28,
+  "end": 4.48
+ },
+ {
+  "w": "hundred",
+  "start": 4.53,
+  "end": 4.88
+ },
+ {
+  "w": "years",
+  "start": 4.933,
+  "end": 5.2
+ },
+ {
+  "w": "old",
+  "start": 5.28,
+  "end": 5.52
+ },
+ {
+  "w": "would",
+  "start": 5.56,
+  "end": 5.76
+ },
+ {
+  "w": "be",
+  "start": 5.813,
+  "end": 5.92
+ },
+ {
+  "w": "an",
+  "start": 5.947,
+  "end": 6.0
+ },
+ {
+  "w": "advantage.",
+  "start": 6.08,
+  "end": 6.88
+ }
+]

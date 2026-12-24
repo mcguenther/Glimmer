@@ -1,0 +1,52 @@
+[
+ {
+  "w": "Even",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "the",
+  "start": 0.3,
+  "end": 0.48
+ },
+ {
+  "w": "petals",
+  "start": 0.549,
+  "end": 0.96
+ },
+ {
+  "w": "glow.",
+  "start": 1.024,
+  "end": 1.36
+ },
+ {
+  "w": "A",
+  "start": 1.68,
+  "end": 2.0
+ },
+ {
+  "w": "little",
+  "start": 2.034,
+  "end": 2.24
+ },
+ {
+  "w": "lamp",
+  "start": 2.32,
+  "end": 2.64
+ },
+ {
+  "w": "with",
+  "start": 2.672,
+  "end": 2.8
+ },
+ {
+  "w": "no",
+  "start": 2.853,
+  "end": 2.96
+ },
+ {
+  "w": "batteries!",
+  "start": 3.032,
+  "end": 4.0
+ }
+]

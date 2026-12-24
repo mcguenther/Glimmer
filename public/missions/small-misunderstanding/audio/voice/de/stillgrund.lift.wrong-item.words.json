@@ -1,0 +1,47 @@
+[
+ {
+  "w": "Damit",
+  "start": 0.0,
+  "end": 0.32
+ },
+ {
+  "w": "komme",
+  "start": 0.36,
+  "end": 0.64
+ },
+ {
+  "w": "ich",
+  "start": 0.66,
+  "end": 0.72
+ },
+ {
+  "w": "leider",
+  "start": 0.766,
+  "end": 1.04
+ },
+ {
+  "w": "nicht",
+  "start": 1.08,
+  "end": 1.28
+ },
+ {
+  "w": "an",
+  "start": 1.307,
+  "end": 1.36
+ },
+ {
+  "w": "den",
+  "start": 1.4,
+  "end": 1.52
+ },
+ {
+  "w": "Schlüssel",
+  "start": 1.552,
+  "end": 1.84
+ },
+ {
+  "w": "heran.",
+  "start": 1.9,
+  "end": 2.48
+ }
+]

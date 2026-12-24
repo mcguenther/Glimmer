@@ -1,0 +1,62 @@
+[
+ {
+  "w": "Ich",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "habe",
+  "start": 0.224,
+  "end": 0.48
+ },
+ {
+  "w": "drei",
+  "start": 0.528,
+  "end": 0.72
+ },
+ {
+  "w": "Kühlkreisläufe.",
+  "start": 0.773,
+  "end": 1.84
+ },
+ {
+  "w": "Ich",
+  "start": 2.0,
+  "end": 2.48
+ },
+ {
+  "w": "glaube",
+  "start": 2.507,
+  "end": 2.72
+ },
+ {
+  "w": "nicht,",
+  "start": 2.76,
+  "end": 3.04
+ },
+ {
+  "w": "dass",
+  "start": 3.056,
+  "end": 3.12
+ },
+ {
+  "w": "es",
+  "start": 3.147,
+  "end": 3.2
+ },
+ {
+  "w": "an",
+  "start": 3.253,
+  "end": 3.36
+ },
+ {
+  "w": "Flüssigkeitsmangel",
+  "start": 3.413,
+  "end": 4.24
+ },
+ {
+  "w": "liegt.",
+  "start": 4.293,
+  "end": 4.64
+ }
+]

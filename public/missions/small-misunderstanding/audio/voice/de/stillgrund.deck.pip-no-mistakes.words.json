@@ -1,0 +1,57 @@
+[
+ {
+  "w": "Und",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "auf",
+  "start": 0.2,
+  "end": 0.32
+ },
+ {
+  "w": "einem",
+  "start": 0.347,
+  "end": 0.48
+ },
+ {
+  "w": "leeren",
+  "start": 0.533,
+  "end": 0.88
+ },
+ {
+  "w": "Blatt",
+  "start": 0.907,
+  "end": 1.12
+ },
+ {
+  "w": "kann",
+  "start": 1.152,
+  "end": 1.28
+ },
+ {
+  "w": "man",
+  "start": 1.32,
+  "end": 1.44
+ },
+ {
+  "w": "sich",
+  "start": 1.472,
+  "end": 1.6
+ },
+ {
+  "w": "auch",
+  "start": 1.648,
+  "end": 1.84
+ },
+ {
+  "w": "nicht",
+  "start": 1.867,
+  "end": 2.0
+ },
+ {
+  "w": "verschreiben.",
+  "start": 2.046,
+  "end": 2.96
+ }
+]

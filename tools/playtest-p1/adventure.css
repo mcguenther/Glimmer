@@ -10,6 +10,23 @@
   box-shadow: inset 0 3px #0a161c;
   background: linear-gradient(#1b3943, #0d212b);
 }
+/* On wide windows the panel stands at the left edge (src/engine/layout.js). */
+.instrument-panel.side {
+  order: -1; height: 100%; gap: .6em; padding: .55em;
+  grid-template-areas: 'switches switches place place' 'pip pip case case' 'guide guide guide guide';
+  grid-template-rows: 44px 104px minmax(0, 1fr); grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 0; border-right: 2px solid #bc965c; box-shadow: inset -3px 0 #0a161c;
+}
+/* Its lists run in one column, in two where the window is too low for that. */
+.instrument-panel.side :is(.finds.dense, .finds, .list-tools) {
+  flex: 0 1 auto; align-self: stretch; max-width: none; min-height: 0; align-content: start; gap: .35em;
+  grid-template: none / minmax(0, 1fr) !important;
+}
+.instrument-panel.side .finds button { min-height: 44px; height: 100%; }
+@media (max-height: 600px) {
+  .instrument-panel.side :is(.finds.dense, .finds, .list-tools) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; font-size: .82em; }
+  .instrument-panel.side :is(.finds button, .list-tools li) { padding-inline: .3em; }
+}
 .instrument-panel button:focus-visible, .glimmer-scene button:focus-visible {
   outline: 3px solid #ffdc97;
   outline-offset: -3px;

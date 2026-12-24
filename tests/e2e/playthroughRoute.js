@@ -247,7 +247,8 @@ export async function clickItem(page, room, id, touch = false) {
   else await page.mouse.click(x, y);
   // A target painted into a room change leaves with that change when it was the last one.
   const removed = page.locator(`.glimmer-patch[data-item="${id}"]`);
-  await expect.poll(async () => await removed.count() === 0 || /\bon\b/.test(await removed.getAttribute('class'))).toBe(true);
+  // Read in one go: a patch that leaves between two questions would keep the second one waiting.
+  await expect.poll(() => removed.evaluateAll(patches => patches.every(patch => patch.classList.contains('on')))).toBe(true);
   await finishSearchRewards(page, touch);
 }
 

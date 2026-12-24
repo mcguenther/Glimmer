@@ -1,72 +1,72 @@
 [
  {
   "w": "Zwei",
-  "start": 0.02,
-  "end": 0.3
+  "start": 0.0,
+  "end": 0.32
  },
  {
   "w": "Probleme",
-  "start": 0.317,
-  "end": 0.8
+  "start": 0.377,
+  "end": 0.88
  },
  {
   "w": "auf",
-  "start": 0.831,
-  "end": 1.06
+  "start": 0.94,
+  "end": 1.12
  },
  {
   "w": "einmal!",
-  "start": 1.074,
-  "end": 1.456
+  "start": 1.2,
+  "end": 1.92
  },
  {
   "w": "Das",
-  "start": 1.92,
-  "end": 2.091
+  "start": 1.98,
+  "end": 2.16
  },
  {
   "w": "hat",
-  "start": 2.102,
-  "end": 2.272
+  "start": 2.18,
+  "end": 2.24
  },
  {
   "w": "sich",
-  "start": 2.283,
-  "end": 2.492
+  "start": 2.272,
+  "end": 2.4
  },
  {
   "w": "ja",
-  "start": 2.505,
-  "end": 2.638
+  "start": 2.453,
+  "end": 2.56
  },
  {
   "w": "richtig",
-  "start": 2.646,
-  "end": 2.968
+  "start": 2.61,
+  "end": 2.96
  },
  {
   "w": "gelohnt,",
-  "start": 2.989,
-  "end": 3.311
+  "start": 3.0,
+  "end": 3.36
  },
  {
   "w": "dass",
-  "start": 3.332,
-  "end": 3.54
+  "start": 3.376,
+  "end": 3.44
  },
  {
   "w": "du",
-  "start": 3.554,
-  "end": 3.686
+  "start": 3.493,
+  "end": 3.6
  },
  {
   "w": "gekommen",
-  "start": 3.695,
-  "end": 4.055
+  "start": 3.64,
+  "end": 4.0
  },
  {
   "w": "bist.",
-  "start": 4.078,
-  "end": 4.287
+  "start": 4.048,
+  "end": 4.48
  }
 ]

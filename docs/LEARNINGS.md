@@ -34,22 +34,32 @@ figures and devices. The working recipe and what is known about hidden-object ro
 
 ## Voices
 
-- ElevenLabs for all voices except Pip in Act I (word timestamps give subtitles). The owner rejected `gpt-audio` on quality.
+- ElevenLabs for all voices (word timestamps give subtitles). The owner rejected `gpt-audio` on quality.
 - Model `eleven_v3`, `/with-timestamps`, `language_code`; stability 0.5, similarity 0.75, style 0.3.
 - Ship: design "female 3", voice "HOG Mission 1 Ship" `ZujkRCg6Guf4Gp4mWA7T`, always with the room effect
   `highpass=f=90,aecho=0.8:0.6:23|37:0.25|0.18,aecho=0.8:0.5:90|160|260:0.18|0.12|0.07`.
 - Pip: instant clone "HOG Mission 1 Pip" `D7DbRPhxCvyBXQLXiRNs` of a Seed Audio draft ("raspy, eager apprentice").
-- Pip in Act I (owner decision, 2026-12-24): local Voicebox voice "Pip Original", a clone of `core-leave.pip-goat.mp3`.
-  Engine `qwen` 1.7B, seed 4242, no cost per take. Its `instruct` field has no effect on a clone. It returns no word
-  times, so they are estimated from word lengths and pauses. German arrival lines are the first ones recorded.
+- The fork tried a local Voicebox clone of Pip for the German arrival. That was a test; the owner had all of Act I
+  recorded with ElevenLabs on 2026-12-24.
 - The small voice is the ship voice with `[softly]`. Settings live in
   [voices.json](../assets-src/missions/small-misunderstanding/voices.json).
 - Loudnorm to −18 LUFS. Effect and loudnorm keep word timings valid. Drop `[tags]` from subtitles.
+- Act I: `voice_mission.py small-misunderstanding --adventure`, about 350 lines and 28,000 characters per language. The
+  player's own replies stay silent, and so do the two hint lines with an item name in them.
 - [voice_mission.py](../tools/audio/voice_mission.py) re-records only changed lines. An edited text without a
   new take fails the word-match test.
 - Starter plan: at most 3 concurrent requests (else HTTP 429).
 - Voice design: "intimate, unhurried, raspy" gave slow narration (71–77 words/min); "clear, crisp, brisk,
   not breathy" gave 117–140. Check words/min before presenting drafts. Asking for a female alto gave male voices.
+- Register: design voice "HOG Stillgrund Register" `dkoKONFBLg2J8DBba8eu`, "cheerful, slightly fussy elderly museum
+  curator, light dry tenor, sprightly, hospitable". Chosen by the owner, 2026-12-23.
+- Flick: design voice "HOG Stillgrund Flick" `qLo4JXXDxvtPUpyK620M`, "young flamboyant hat maker, bright clear tenor,
+  quick, melodic, no rasp" (Pip has the rasp). Chosen by the owner, 2026-12-23.
+- Ranke: design voice "HOG Stillgrund Ranke" `SR9ZhTy3wPzZWJi6CrOB`, "quirky comic flower creature, female cartoon
+  voice, light, sweet, slightly nasal, intonation hops up and down". Chosen by the owner, 2026-12-23, who had turned down
+  a calm gardener ("mature woman around fifty, warm low alto").
+- A first Register described as "meticulous, deadpan, precise" came out slow and faintly menacing. Say what makes a
+  dry character likeable ("hospitable, delighted by details"), and rule out "stern" and "deep".
 
 ## Music
 

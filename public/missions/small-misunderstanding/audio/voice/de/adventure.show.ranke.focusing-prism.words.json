@@ -1,0 +1,92 @@
+[
+ {
+  "w": "Halt",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "es",
+  "start": 0.187,
+  "end": 0.24
+ },
+ {
+  "w": "mal",
+  "start": 0.28,
+  "end": 0.4
+ },
+ {
+  "w": "ans",
+  "start": 0.44,
+  "end": 0.56
+ },
+ {
+  "w": "Fenster.",
+  "start": 0.62,
+  "end": 1.12
+ },
+ {
+  "w": "Siehst",
+  "start": 1.32,
+  "end": 2.12
+ },
+ {
+  "w": "du,",
+  "start": 2.16,
+  "end": 2.24
+ },
+ {
+  "w": "jetzt",
+  "start": 2.32,
+  "end": 2.72
+ },
+ {
+  "w": "hat",
+  "start": 2.76,
+  "end": 2.88
+ },
+ {
+  "w": "das",
+  "start": 2.92,
+  "end": 3.04
+ },
+ {
+  "w": "Moos",
+  "start": 3.093,
+  "end": 3.28
+ },
+ {
+  "w": "einen",
+  "start": 3.333,
+  "end": 3.6
+ },
+ {
+  "w": "Regenbogen.",
+  "start": 3.66,
+  "end": 4.56
+ },
+ {
+  "w": "Davon",
+  "start": 4.62,
+  "end": 4.88
+ },
+ {
+  "w": "erzählt",
+  "start": 4.933,
+  "end": 5.28
+ },
+ {
+  "w": "es",
+  "start": 5.307,
+  "end": 5.36
+ },
+ {
+  "w": "noch",
+  "start": 5.408,
+  "end": 5.6
+ },
+ {
+  "w": "wochenlang.",
+  "start": 5.68,
+  "end": 6.48
+ }
+]

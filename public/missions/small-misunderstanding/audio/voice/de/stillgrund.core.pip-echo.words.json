@@ -1,0 +1,97 @@
+[
+ {
+  "w": "Register",
+  "start": 0.0,
+  "end": 0.4
+ },
+ {
+  "w": "hat",
+  "start": 0.44,
+  "end": 0.56
+ },
+ {
+  "w": "gerade",
+  "start": 0.606,
+  "end": 0.88
+ },
+ {
+  "w": "gemeldet,",
+  "start": 0.92,
+  "end": 1.36
+ },
+ {
+  "w": "dass",
+  "start": 1.392,
+  "end": 1.52
+ },
+ {
+  "w": "drüben",
+  "start": 1.547,
+  "end": 1.84
+ },
+ {
+  "w": "im",
+  "start": 1.867,
+  "end": 1.92
+ },
+ {
+  "w": "Kabinett",
+  "start": 1.96,
+  "end": 2.4
+ },
+ {
+  "w": "irgendetwas",
+  "start": 2.453,
+  "end": 2.96
+ },
+ {
+  "w": "mitgescheppert",
+  "start": 3.02,
+  "end": 3.68
+ },
+ {
+  "w": "hat.",
+  "start": 3.74,
+  "end": 4.08
+ },
+ {
+  "w": "Wenn",
+  "start": 4.112,
+  "end": 4.24
+ },
+ {
+  "w": "du",
+  "start": 4.293,
+  "end": 4.4
+ },
+ {
+  "w": "noch",
+  "start": 4.416,
+  "end": 4.48
+ },
+ {
+  "w": "mal",
+  "start": 4.54,
+  "end": 4.72
+ },
+ {
+  "w": "vorbeikommst,",
+  "start": 4.76,
+  "end": 5.36
+ },
+ {
+  "w": "können",
+  "start": 5.383,
+  "end": 5.52
+ },
+ {
+  "w": "wir",
+  "start": 5.56,
+  "end": 5.68
+ },
+ {
+  "w": "nachsehen.",
+  "start": 5.744,
+  "end": 6.48
+ }
+]

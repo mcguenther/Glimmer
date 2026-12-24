@@ -1,7 +1,7 @@
 <template>
   <!-- The small voice tints the whole picture. The crystal stays above the tint. -->
   <div class="voice-tint" :class="{ on: whisper }" aria-hidden="true"></div>
-  <component :is="drawings[id] ?? 'SceneFigure'" v-for="id in figures" :id="id" :key="id" :picture="id === 'crystal' ? picture : null"
+  <component :is="drawings[id] ?? 'SceneFigure'" v-for="id in figures" :id="id" :key="id" v-bind="id === 'crystal' ? { picture, whisper } : null"
     class="placed" :class="{ speaking: speaking === id, talking: speaking === id && playtest.heard.talking, listening: playtest.heard && speaking !== id, whisper, 'is-open': id === 'schwelle' && playtest.doorOpen }"
     :style="style(id)" />
 </template>

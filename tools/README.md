@@ -18,7 +18,7 @@ Requirements: Python 3, `requests`, `Pillow`, `numpy`, `scipy`, `ffmpeg`.
 | `images/diff_mask.py` | Changed region between two images: heatmap, mask, sprite |
 | `text/lines.js` | Print all mission lines of one character: `npm run lines -- --speaker pip [--room cabinet] [--lang de]` |
 | `audio/el_design.py` | ElevenLabs voice design (v3): description → 3 preview voices |
-| `audio/voice_mission.py` | Record every line of a mission (ElevenLabs v3, voices and effects from `assets-src/missions/<mission>/voices.json`); re-records only changed lines (`voices.lock.json`) |
+| `audio/voice_mission.py` | Record every line of a mission (ElevenLabs v3, voices and effects from `assets-src/missions/<mission>/voices.json`); re-records only changed lines (`voices.lock.json`). `--adventure` takes the lines of Act I, `--dry-run` only counts |
 | `audio/el_tts.py` | ElevenLabs speech with word timestamps → mp3 + `.words.json` subtitle cues |
 | `audio/seed_voice.py` | Seed Audio voice design from a description (OpenRouter) |
 | `audio/seed_clone.py` | Seed Audio: new line in the voice of a reference recording |

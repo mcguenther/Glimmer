@@ -1,0 +1,77 @@
+[
+ {
+  "w": "Das",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "passt",
+  "start": 0.2,
+  "end": 0.48
+ },
+ {
+  "w": "nicht",
+  "start": 0.507,
+  "end": 0.64
+ },
+ {
+  "w": "in",
+  "start": 0.667,
+  "end": 0.72
+ },
+ {
+  "w": "die",
+  "start": 0.76,
+  "end": 0.88
+ },
+ {
+  "w": "Fassung.",
+  "start": 0.92,
+  "end": 1.36
+ },
+ {
+  "w": "Für",
+  "start": 1.52,
+  "end": 2.0
+ },
+ {
+  "w": "einen",
+  "start": 2.04,
+  "end": 2.24
+ },
+ {
+  "w": "Hut",
+  "start": 2.34,
+  "end": 2.64
+ },
+ {
+  "w": "könnte",
+  "start": 2.674,
+  "end": 2.88
+ },
+ {
+  "w": "ich",
+  "start": 2.92,
+  "end": 3.04
+ },
+ {
+  "w": "es",
+  "start": 3.093,
+  "end": 3.2
+ },
+ {
+  "w": "mir",
+  "start": 3.24,
+  "end": 3.36
+ },
+ {
+  "w": "allerdings",
+  "start": 3.389,
+  "end": 3.68
+ },
+ {
+  "w": "vorstellen.",
+  "start": 3.76,
+  "end": 4.48
+ }
+]

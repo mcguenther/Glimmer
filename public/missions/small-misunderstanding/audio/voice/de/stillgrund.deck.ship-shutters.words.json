@@ -1,0 +1,97 @@
+[
+ {
+  "w": "Das",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "ist",
+  "start": 0.2,
+  "end": 0.32
+ },
+ {
+  "w": "mein",
+  "start": 0.352,
+  "end": 0.48
+ },
+ {
+  "w": "Aussichtsdeck.",
+  "start": 0.528,
+  "end": 1.52
+ },
+ {
+  "w": "Könnten",
+  "start": 1.68,
+  "end": 2.08
+ },
+ {
+  "w": "die",
+  "start": 2.1,
+  "end": 2.16
+ },
+ {
+  "w": "Blenden",
+  "start": 2.213,
+  "end": 2.56
+ },
+ {
+  "w": "da",
+  "start": 2.587,
+  "end": 2.64
+ },
+ {
+  "w": "hinten",
+  "start": 2.688,
+  "end": 2.96
+ },
+ {
+  "w": "bitte",
+  "start": 3.0,
+  "end": 3.2
+ },
+ {
+  "w": "unten",
+  "start": 3.253,
+  "end": 3.52
+ },
+ {
+  "w": "bleiben?",
+  "start": 3.57,
+  "end": 4.16
+ },
+ {
+  "w": "Ich",
+  "start": 4.22,
+  "end": 4.4
+ },
+ {
+  "w": "habe",
+  "start": 4.448,
+  "end": 4.64
+ },
+ {
+  "w": "heute",
+  "start": 4.68,
+  "end": 4.88
+ },
+ {
+  "w": "schon",
+  "start": 4.907,
+  "end": 5.04
+ },
+ {
+  "w": "lange",
+  "start": 5.08,
+  "end": 5.28
+ },
+ {
+  "w": "genug",
+  "start": 5.34,
+  "end": 5.6
+ },
+ {
+  "w": "hinausgeschaut.",
+  "start": 5.64,
+  "end": 6.4
+ }
+]

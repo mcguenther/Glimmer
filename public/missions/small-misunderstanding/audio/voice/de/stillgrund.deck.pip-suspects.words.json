@@ -1,0 +1,102 @@
+[
+ {
+  "w": "Und",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "jemand",
+  "start": 0.137,
+  "end": 0.48
+ },
+ {
+  "w": "hat",
+  "start": 0.52,
+  "end": 0.64
+ },
+ {
+  "w": "es",
+  "start": 0.693,
+  "end": 0.8
+ },
+ {
+  "w": "im",
+  "start": 0.853,
+  "end": 0.96
+ },
+ {
+  "w": "Dunkeln",
+  "start": 1.008,
+  "end": 1.36
+ },
+ {
+  "w": "versteckt.",
+  "start": 1.42,
+  "end": 2.16
+ },
+ {
+  "w": "Ich",
+  "start": 2.24,
+  "end": 2.48
+ },
+ {
+  "w": "führe",
+  "start": 2.52,
+  "end": 2.72
+ },
+ {
+  "w": "ab",
+  "start": 2.8,
+  "end": 2.96
+ },
+ {
+  "w": "sofort",
+  "start": 3.017,
+  "end": 3.36
+ },
+ {
+  "w": "eine",
+  "start": 3.392,
+  "end": 3.52
+ },
+ {
+  "w": "Liste",
+  "start": 3.573,
+  "end": 3.84
+ },
+ {
+  "w": "mit",
+  "start": 3.88,
+  "end": 4.0
+ },
+ {
+  "w": "Verdächtigen.",
+  "start": 4.032,
+  "end": 4.8
+ },
+ {
+  "w": "Ganz",
+  "start": 4.88,
+  "end": 5.2
+ },
+ {
+  "w": "oben",
+  "start": 5.264,
+  "end": 5.52
+ },
+ {
+  "w": "steht",
+  "start": 5.587,
+  "end": 5.92
+ },
+ {
+  "w": "die",
+  "start": 6.04,
+  "end": 6.4
+ },
+ {
+  "w": "Ziege.",
+  "start": 6.52,
+  "end": 7.36
+ }
+]

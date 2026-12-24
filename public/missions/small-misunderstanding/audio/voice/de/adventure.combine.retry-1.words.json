@@ -1,0 +1,47 @@
+[
+ {
+  "w": "Mein",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "Scanner",
+  "start": 0.29,
+  "end": 0.64
+ },
+ {
+  "w": "sagt,",
+  "start": 0.688,
+  "end": 0.96
+ },
+ {
+  "w": "das",
+  "start": 0.98,
+  "end": 1.04
+ },
+ {
+  "w": "sind",
+  "start": 1.072,
+  "end": 1.2
+ },
+ {
+  "w": "immer",
+  "start": 1.24,
+  "end": 1.44
+ },
+ {
+  "w": "noch",
+  "start": 1.488,
+  "end": 1.68
+ },
+ {
+  "w": "zwei",
+  "start": 1.744,
+  "end": 2.0
+ },
+ {
+  "w": "Sachen.",
+  "start": 2.048,
+  "end": 2.72
+ }
+]

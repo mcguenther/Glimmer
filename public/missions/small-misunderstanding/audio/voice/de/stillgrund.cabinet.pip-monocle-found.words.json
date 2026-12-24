@@ -1,0 +1,82 @@
+[
+ {
+  "w": "Mein",
+  "start": 0.0,
+  "end": 0.16
+ },
+ {
+  "w": "Monokel!",
+  "start": 0.22,
+  "end": 0.8
+ },
+ {
+  "w": "Ich",
+  "start": 0.9,
+  "end": 1.2
+ },
+ {
+  "w": "habe",
+  "start": 1.232,
+  "end": 1.36
+ },
+ {
+  "w": "es",
+  "start": 1.387,
+  "end": 1.44
+ },
+ {
+  "w": "doch",
+  "start": 1.472,
+  "end": 1.6
+ },
+ {
+  "w": "wirklich",
+  "start": 1.644,
+  "end": 2.0
+ },
+ {
+  "w": "überall",
+  "start": 2.064,
+  "end": 2.4
+ },
+ {
+  "w": "gesucht.",
+  "start": 2.46,
+  "end": 3.04
+ },
+ {
+  "w": "Überall,",
+  "start": 3.104,
+  "end": 3.68
+ },
+ {
+  "w": "nur",
+  "start": 3.72,
+  "end": 3.84
+ },
+ {
+  "w": "nicht",
+  "start": 3.88,
+  "end": 4.08
+ },
+ {
+  "w": "in",
+  "start": 4.107,
+  "end": 4.16
+ },
+ {
+  "w": "den",
+  "start": 4.2,
+  "end": 4.32
+ },
+ {
+  "w": "hinteren",
+  "start": 4.366,
+  "end": 4.72
+ },
+ {
+  "w": "Fächern.",
+  "start": 4.8,
+  "end": 5.6
+ }
+]

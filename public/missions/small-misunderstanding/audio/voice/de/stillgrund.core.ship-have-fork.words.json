@@ -1,0 +1,102 @@
+[
+ {
+  "w": "Die",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "Konsole",
+  "start": 0.14,
+  "end": 0.48
+ },
+ {
+  "w": "braucht",
+  "start": 0.52,
+  "end": 0.8
+ },
+ {
+  "w": "einen",
+  "start": 0.827,
+  "end": 0.96
+ },
+ {
+  "w": "Referenzton.",
+  "start": 1.013,
+  "end": 2.401
+ },
+ {
+  "w": "Du",
+  "start": 2.427,
+  "end": 2.48
+ },
+ {
+  "w": "hast",
+  "start": 2.528,
+  "end": 2.72
+ },
+ {
+  "w": "die",
+  "start": 2.74,
+  "end": 2.8
+ },
+ {
+  "w": "passende",
+  "start": 2.848,
+  "end": 3.2
+ },
+ {
+  "w": "Stimmgabel",
+  "start": 3.248,
+  "end": 3.68
+ },
+ {
+  "w": "ja",
+  "start": 3.733,
+  "end": 3.84
+ },
+ {
+  "w": "schon",
+  "start": 3.867,
+  "end": 4.0
+ },
+ {
+  "w": "dabei.",
+  "start": 4.08,
+  "end": 5.0
+ },
+ {
+  "w": "Sie",
+  "start": 5.13,
+  "end": 5.52
+ },
+ {
+  "w": "kommt",
+  "start": 5.56,
+  "end": 5.76
+ },
+ {
+  "w": "in",
+  "start": 5.787,
+  "end": 5.84
+ },
+ {
+  "w": "die",
+  "start": 5.86,
+  "end": 5.92
+ },
+ {
+  "w": "kleine",
+  "start": 5.966,
+  "end": 6.24
+ },
+ {
+  "w": "Halterung",
+  "start": 6.28,
+  "end": 6.64
+ },
+ {
+  "w": "hier.",
+  "start": 6.704,
+  "end": 6.96
+ }
+]

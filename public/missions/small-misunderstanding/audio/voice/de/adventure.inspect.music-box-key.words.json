@@ -1,0 +1,67 @@
+[
+ {
+  "w": "Der",
+  "start": 0.0,
+  "end": 0.08
+ },
+ {
+  "w": "Griff",
+  "start": 0.133,
+  "end": 0.4
+ },
+ {
+  "w": "sieht",
+  "start": 0.427,
+  "end": 0.56
+ },
+ {
+  "w": "aus",
+  "start": 0.64,
+  "end": 0.88
+ },
+ {
+  "w": "wie",
+  "start": 0.9,
+  "end": 0.96
+ },
+ {
+  "w": "ein",
+  "start": 1.0,
+  "end": 1.12
+ },
+ {
+  "w": "Schmetterling.",
+  "start": 1.16,
+  "end": 1.76
+ },
+ {
+  "w": "Damit",
+  "start": 1.86,
+  "end": 2.24
+ },
+ {
+  "w": "zieht",
+  "start": 2.26,
+  "end": 2.4
+ },
+ {
+  "w": "man",
+  "start": 2.44,
+  "end": 2.56
+ },
+ {
+  "w": "den",
+  "start": 2.58,
+  "end": 2.64
+ },
+ {
+  "w": "Käfer",
+  "start": 2.68,
+  "end": 3.04
+ },
+ {
+  "w": "auf.",
+  "start": 3.12,
+  "end": 3.52
+ }
+]

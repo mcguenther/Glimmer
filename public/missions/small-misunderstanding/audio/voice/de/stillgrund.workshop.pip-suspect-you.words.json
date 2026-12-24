@@ -1,0 +1,57 @@
+[
+ {
+  "w": "Eintrag",
+  "start": 0.0,
+  "end": 0.48
+ },
+ {
+  "w": "drei:",
+  "start": 0.528,
+  "end": 0.88
+ },
+ {
+  "w": "du.",
+  "start": 1.12,
+  "end": 1.68
+ },
+ {
+  "w": "Nein.",
+  "start": 1.947,
+  "end": 3.04
+ },
+ {
+  "w": "Entschuldige.",
+  "start": 3.14,
+  "end": 3.92
+ },
+ {
+  "w": "Durchgestrichen.",
+  "start": 4.013,
+  "end": 5.28
+ },
+ {
+  "w": "Du",
+  "start": 5.387,
+  "end": 5.6
+ },
+ {
+  "w": "hast",
+  "start": 5.68,
+  "end": 6.0
+ },
+ {
+  "w": "sehr",
+  "start": 6.08,
+  "end": 6.4
+ },
+ {
+  "w": "ehrliche",
+  "start": 6.56,
+  "end": 7.04
+ },
+ {
+  "w": "Ellbogen.",
+  "start": 7.12,
+  "end": 8.0
+ }
+]
