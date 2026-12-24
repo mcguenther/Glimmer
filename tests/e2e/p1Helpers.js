@@ -63,13 +63,13 @@ export async function startSearch(page) {
 
 export async function clickScene(page, x, y, touch = false) {
   // After a conversation the camera moves back for a moment. A point measured meanwhile would miss.
-  let box;
-  await expect(async () => {
-    const before = await page.locator('.glimmer-scene').boundingBox();
-    await page.waitForTimeout(50);
-    box = await page.locator('.glimmer-scene').boundingBox();
-    expect(box).toEqual(before);
-  }).toPass({ intervals: [0], timeout: 5000 });
+  const scene = page.locator('.glimmer-scene');
+  await expect(page.locator('.scene-dialogue')).toHaveCount(0);
+  await expect.poll(() => scene.evaluate((element) => {
+    const { transform } = getComputedStyle(element);
+    return transform === 'none' || new DOMMatrixReadOnly(transform).isIdentity;
+  })).toBe(true);
+  const box = await scene.boundingBox();
   const point = [box.x + box.width * x, box.y + box.height * y];
   if (touch) await page.touchscreen.tap(...point);
   else await page.mouse.click(...point);
