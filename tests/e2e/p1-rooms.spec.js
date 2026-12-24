@@ -120,7 +120,7 @@ test('the watering can alone brings the bloom, its light stays, and the prism is
   await takeItem(page, 'watering-can');
   await page.locator('.dark-area').click();
   await says(page, story.wrongCorner);
-  await page.locator('.pip-help').click();
+  await page.locator('.pip-companion').click();
   const advice = page.locator('.pip-advice[open]');
   await expect(advice).toContainText('Where would a little light help');
   await advice.locator('.more').click();

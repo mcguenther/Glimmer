@@ -35,7 +35,7 @@
       <Radio aria-hidden="true" /><span>{{ ui.intercom }}</span>
     </button>
     <button v-else-if="talk.kind === 'companion'" type="button" class="talk-target talk-companion" :aria-label="label" :title="label" @click="playtest.converse()">
-      <img :src="playtest.portrait" alt="" />
+      <PipPortrait />
     </button>
   </template>
   <HandoverFlight v-if="view.ready && flight && reward" :key="flight.itemId" :entry="reward" :caption="flightCaption"
@@ -49,6 +49,7 @@ import { MessageCircle, Radio, Send } from 'lucide-vue-next';
 import { markRaw } from 'vue';
 import SceneDialogue from './SceneDialogue.vue';
 import HandoverFlight from './HandoverFlight.vue';
+import PipPortrait from './PipPortrait.vue';
 import SignalExchange from './SignalExchange.vue';
 import BeetleTicks from './BeetleTicks.vue';
 import GuestFigure from './figures/GuestFigure.vue';
@@ -59,7 +60,7 @@ import { places, styleOf } from './figures/stage.js';
 /** Hosts conversations, the figures of the room with their camera, and captioned case flights in the room scene. */
 export default {
   name: 'RoomDialogue',
-  components: { BeetleTicks, GuestFigure, HandoverFlight, MessageCircle, Radio, SceneDialogue, SceneFigures, Send, SignalExchange },
+  components: { BeetleTicks, GuestFigure, HandoverFlight, MessageCircle, PipPortrait, Radio, SceneDialogue, SceneFigures, Send, SignalExchange },
   inject: { view: 'roomView', playtest: 'playtest' },
   data() { return { shown: false, scene: null, passed: null }; },
   computed: {
@@ -246,5 +247,5 @@ export default {
   right: 2%; bottom: 4%; justify-content: center; width: 3.6em; height: 3.6em; padding: 0; border-radius: 50%;
   border: 2px solid #6fe0cb; background: radial-gradient(circle at 40% 35%, #1f6d6a, #0a2c32 72%);
 }
-.talk-companion img { width: 72%; height: 72%; object-fit: contain; }
+.talk-companion .pip-portrait { width: 78%; height: auto; }
 </style>

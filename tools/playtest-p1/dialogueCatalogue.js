@@ -13,7 +13,7 @@ const arrivalAt = (...parts) => 'tools/playtest-p1/arrival.json#' + pointer(part
 const reactionAt = (...parts) => 'tools/playtest-p1/reactions.json#' + pointer(parts);
 const roomView = 'src/game/screens/Room.vue#';
 const toolCase = 'tools/playtest-p1/ToolCase.vue#';
-const help = 'tools/playtest-p1/PipHelp.vue';
+const help = 'tools/playtest-p1/PipAdvice.vue';
 const kebab = (key) => key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
 const spokenText = (text) => text.trim().replace(/\s+/g, ' ');
 const params = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, key]) => key))].sort();

@@ -134,11 +134,7 @@
           <DebugSkip v-if="showTools" search :inert="conversing || null" @skip="skipTools" />
           <PanelFrame class="briefing" :title="hallTitle" :spotlight="spotlight"
             :listing="showTools" :progress="showTools ? ' · ' + arrival.found.length + '/' + session.arrival.tools.length : ''"
-            @companion="talkToPip">
-            <template v-if="inVestibule" #help>
-              <button v-if="showTools" type="button" class="arrival-hint" :aria-label="arrivalUi.searchHint"
-                @click="hintTool">{{ ui.help }}</button>
-            </template>
+            :pip="showTools ? 'search' : inVestibule ? 'talk' : 'tips'" @hint="hintTool" @companion="talkToPip">
             <ul v-if="showTools" ref="orders" class="list-tools" :aria-label="arrivalUi.search">
               <li v-for="{ id, sorted, next } in toolOrders" :key="id" :data-order="id" :class="{ sorted, 'next-order': next }">{{ text.items[id] }}</li>
             </ul>
@@ -463,7 +459,6 @@ export default {
     hallStage() { return this.stage(); },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
     text() { return fixture.texts[this.lang]; },
-    portrait() { return this.asset(fixture.mission.helper.image); },
     inventory() {
       return this.session.store.state.save.inventory.map(({ room, id }) => ({
         id, name: this.text.items[id],
@@ -725,14 +720,13 @@ export default {
       }
       return retry[this.mismatches.repeats++ % retry.length];
     },
+    /** Without an item only the airlock asks for this; everywhere else Pip gives a hint. */
     pipReaction() {
       const { store } = this.session;
       const item = store.state.selected;
-      const { unpowered, registered, companion } = fixture.arrival.reactions;
+      const { unpowered, registered } = fixture.arrival.reactions;
       if (!item) {
-        if (this.inVestibule && this.arrival.phase === 'carry') return [fixture.arrival.sequences.found.at(-1)];
-        if (this.inVestibule && this.registered) return [registered];
-        return [companion];
+        return [this.arrival.phase === 'carry' ? fixture.arrival.sequences.found.at(-1) : registered];
       }
       if (this.inVestibule && store.arrival({ type: 'install', item })) {
         this.recordCue({ action: 'use', room: vestibule, interaction: scanner, item });

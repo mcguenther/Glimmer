@@ -42,7 +42,7 @@
         </div>
 
         <div v-if="entries.length" class="case-pip" :class="{ 'case-success': combinationSucceeded }" role="status">
-          <img :src="playtest.portrait" alt="" />
+          <PipPortrait />
           <p><strong>{{ playtest.session.mission.helper.name[playtest.lang] }}</strong>
             <template v-if="combinationSucceeded">
               <span class="sr-only">{{ feedback }}</span>
@@ -66,9 +66,11 @@
 
 <script>
 import { useId } from 'vue';
+import PipPortrait from './PipPortrait.vue';
 
 export default {
   name: 'ToolCase',
+  components: { PipPortrait },
   inject: ['playtest', 'game'],
   props: {
     ui: { type: Object, required: true },
@@ -428,7 +430,7 @@ export default {
   background: #0e2429;
   line-height: 1.3;
 }
-.case-pip img { width: 3rem; flex: none; }
+.case-pip .pip-portrait { width: 3.2rem; }
 .case-pip strong { color: #b6f3e5; margin-right: .25rem; }
 .case-success {
   box-shadow: inset 0 0 0 1px #be9355;

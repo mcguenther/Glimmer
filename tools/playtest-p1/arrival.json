@@ -161,13 +161,6 @@
         "de": "Guter Fund. Heb ihn im Koffer auf."
       }
     },
-    "stillgrund.opening.pip-around": {
-      "speaker": "pip",
-      "text": {
-        "en": "I’m right here if you need a hint.",
-        "de": "Wenn du einen Hinweis brauchst, bin ich gleich hier."
-      }
-    },
     "stillgrund.opening.pip-cell-inspect": {
       "speaker": "pip",
       "text": {
@@ -203,8 +196,7 @@
   },
   "reactions": {
     "unpowered": "stillgrund.opening.pip-wrong-item",
-    "registered": "stillgrund.opening.pip-registered",
-    "companion": "stillgrund.opening.pip-around"
+    "registered": "stillgrund.opening.pip-registered"
   },
   "questions": {
     "prompt": "stillgrund.opening.ship-questions",
@@ -329,7 +321,6 @@
       "sound": "Tune the sound",
       "console": "Find the sound console in the Core.",
       "transmitter": "Repair the transmitter",
-      "searchHint": "Show a tool",
       "vestibule": "Vestibule",
       "back": "Arrival vestibule"
     },
@@ -344,7 +335,6 @@
       "sound": "Klang einstellen",
       "console": "Finde die Klangkonsole im Kern.",
       "transmitter": "Sender reparieren",
-      "searchHint": "Werkzeug zeigen",
       "vestibule": "Schleuse",
       "back": "Ankunftsschleuse"
     }

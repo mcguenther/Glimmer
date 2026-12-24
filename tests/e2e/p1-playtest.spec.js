@@ -28,7 +28,7 @@ test.describe('landscape touch in German', () => {
     await page.getByRole('button', { name: /Einstellungen/ }).click();
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: /Schließen/ }).click();
-    await page.locator('.glimmer-bar .pip').tap();
+    await page.locator('.pip-companion').tap();
     await expect(page.getByText(/Pip sucht:.*Stimmgabel/)).toBeVisible();
     for (const id of cabinetFinds) await clickItem(page, id, true);
     await hear('cabinet.catalogue-complete-early');
@@ -175,7 +175,7 @@ test('the controls keep their place in the corridor, in rooms and during a searc
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/');
   await start(page, 'Start fresh');
-  const controls = page.locator('.switches button, .instrument-panel .pip-help, .tool-case, .location-control');
+  const controls = page.locator('.switches button, .pip-companion, .tool-case, .location-control');
   const positions = () => controls.evaluateAll(nodes => nodes.map(el => {
     const { x, y, width, height } = el.getBoundingClientRect();
     return [x, y, width, height];

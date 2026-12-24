@@ -55,7 +55,7 @@ async function followSteps(page, plan, lang = 'en') {
       await clickItem(page, room.id, step.item);
     },
     inspect: step => spot(step).click(),
-    hint: () => page.locator('.pip').click(),
+    hint: () => page.locator('.pip-companion').click(),
     press: step => page.getByRole('button', { name: step.button === 'help' ? ui.helpTitle : ui[step.button], exact: true }).last().click(),
     talk: step => page.locator(plan.example ? '.talk, .talk-target' : partner[step.speaker]).click(),
     async choose(step) {

@@ -325,7 +325,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       await bubble(rooms[room].interactions[0].lineWithout);
     },
     async hint() {
-      await page.locator('.pip').click();
+      await page.locator('.pip-companion').click();
       await expect(page.locator('.objective')).toContainText(text.items[goal.needs]);
     },
     async take({ item }) {
