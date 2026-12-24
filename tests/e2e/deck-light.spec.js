@@ -1,5 +1,5 @@
 import { finishStory } from './arrivalRoute.js';
-import { borrowBloom, clickScene, deck, enter, leave, toolCase } from './p1Helpers.js';
+import { borrowBloom, clickScene, deck, enter, leave, tidyDeck, toolCase } from './p1Helpers.js';
 import { expect, test } from './previewTest.js';
 import { fixture } from './playthroughRoute.js';
 
@@ -35,6 +35,7 @@ async function fetchBloom(page, lang, touch = false) {
   await borrowBloom(page, lang, touch);
   await leave(page);
   await enter(page, texts[lang].rooms['observation-deck'], 'observation-deck.first-visit');
+  await tidyDeck(page, touch);
   await expect(dark(page)).toBeVisible();
 }
 

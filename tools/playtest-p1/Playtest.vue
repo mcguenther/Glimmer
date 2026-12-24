@@ -418,7 +418,6 @@ export default {
     soundDone() { return Boolean(this.session.store.state.save.puzzle?.result); },
     senderDone() { return Boolean(this.session.store.state.save.circuit?.result); },
     upper() { return this.session.store.state.upper; },
-    hasPrism() { return this.session.store.found(fixture.transfer.room).includes(fixture.transfer.target); },
     roomIds() { return this.upper ? ship.upper : ship.lower; },
     ui() { return fixture.ui[this.lang]; },
     passageUi() { return passageUi[this.lang]; },

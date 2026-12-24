@@ -40,7 +40,7 @@ function atJsonPointer(location) {
 
 describe('P5.2 shared dialogue catalogue', () => {
   it('covers the effective spoken and character-attributed lines in both languages', () => {
-    expect(Object.keys(lines)).toHaveLength(390);
+    expect(Object.keys(lines)).toHaveLength(406);
     expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(55);
     for (const line of Object.values(lines)) {
       expect(lines[line.id]).toBe(line);
@@ -67,7 +67,8 @@ describe('P5.2 shared dialogue catalogue', () => {
     const { examples, handovers } = fixture.dialogue;
     expect(Object.keys(handovers).sort()).toEqual([
       'arboretum.bloom-loan', 'arboretum.water-plant', 'cabinet.fork-loan', 'cabinet.fork-loan-later', 'cabinet.lodestone-loan', 'cabinet.lodestone-loan-early',
-      'cabinet.monocle-return', 'cabinet.winding-key', 'cabinet.beetle'].sort());
+      'cabinet.monocle-return', 'cabinet.winding-key', 'cabinet.beetle',
+      'observation-deck.find-prism', 'observation-deck.find-prism-with-list'].sort());
     const reply = examples['ranke-handover'].nodes.bloom.choices[0].response;
     expect(reply.handoverId).toBe('arboretum.bloom-loan');
     for (const [eventId, lineId, speaker, itemId, searchRequired, room] of [
@@ -80,6 +81,8 @@ describe('P5.2 shared dialogue catalogue', () => {
       ['cabinet.winding-key', 'stillgrund.cabinet.echo-register-beetle', 'register', 'music-box-key', true, 'cabinet'],
       ['cabinet.beetle', 'stillgrund.cabinet.echo-register-beetle', 'register', 'clockwork-beetle', true, 'cabinet'],
       ['cabinet.monocle-return', 'stillgrund.cabinet.register-monocle-handover', 'register', 'monocle', true, 'cabinet'],
+      ['observation-deck.find-prism', 'stillgrund.deck.pip-prism', 'pip', 'focusing-prism', true, 'observation-deck'],
+      ['observation-deck.find-prism-with-list', 'stillgrund.deck.pip-prism', 'pip', 'focusing-prism', true, 'observation-deck'],
     ]) {
       const handover = handovers[eventId];
       expect(handover).toMatchObject({ eventId, afterLineId: lineId, sourceSpeakerId: speaker, itemId, room, searchRequired });

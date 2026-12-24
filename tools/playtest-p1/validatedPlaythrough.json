@@ -1382,6 +1382,17 @@
       "delivery": "speech"
     },
     {
+      "type": "dialogue",
+      "room": "arboretum",
+      "lineId": "stillgrund.garden.ranke-housemates",
+      "speaker": "ranke",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
       "type": "cue",
       "action": "find",
       "room": "arboretum",
@@ -1421,6 +1432,18 @@
       "action": "find",
       "room": "arboretum",
       "item": "goat-bell"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arboretum",
+      "item": "painted-snail"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "arboretum",
+      "item": "dragonfly"
     },
     {
       "type": "dialogue",
@@ -1546,6 +1569,220 @@
       "delivery": "speech"
     },
     {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.pip-papers",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.ship-speech",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.pip-versions",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.ship-help",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "inspect",
+      "room": "observation-deck",
+      "interaction": "dark-corner"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.pip-glint",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.ship-tidy-first",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "speech-draft"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "star-chart"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "telescope-eyepiece"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "blanket"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "cold-tea"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.pip-tea",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.ship-tea",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "paper-crane"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "binoculars"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "crumpled-draft"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.pip-crumpled",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.ship-crumpled",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "brass-bell"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.pip-blank",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.ship-blank",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.pip-no-mistakes",
+      "speaker": "pip",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
+      "type": "dialogue",
+      "room": "observation-deck",
+      "lineId": "stillgrund.deck.ship-brighter",
+      "speaker": "ship",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
       "type": "cue",
       "action": "inspect",
       "room": "observation-deck",
@@ -1639,6 +1876,18 @@
         "de": {}
       },
       "delivery": "speech"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "constellation-marble"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "observation-deck",
+      "item": "reading-glasses"
     },
     {
       "type": "cue",
@@ -1757,6 +2006,17 @@
       "delivery": "speech"
     },
     {
+      "type": "dialogue",
+      "room": "workshop",
+      "lineId": "stillgrund.workshop.flick-teacup",
+      "speaker": "flick",
+      "parameters": {
+        "en": {},
+        "de": {}
+      },
+      "delivery": "speech"
+    },
+    {
       "type": "cue",
       "action": "find",
       "room": "workshop",
@@ -1797,6 +2057,24 @@
       "action": "find",
       "room": "workshop",
       "item": "soldering-iron"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "workshop",
+      "item": "spirit-level"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "workshop",
+      "item": "chipped-teacup"
+    },
+    {
+      "type": "cue",
+      "action": "find",
+      "room": "workshop",
+      "item": "door-shim"
     },
     {
       "type": "dialogue",

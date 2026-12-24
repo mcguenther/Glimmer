@@ -21,6 +21,20 @@ function hear(store, id) {
   return store;
 }
 
+const [light] = fixture.rooms[transfer.room].laterSearches;
+const findAll = (store, room, items = store.rooms[room].items) => {
+  for (const { id } of items) { expect(store.markFound(room, { id }), id).toBe(true); finishBeat(store); }
+};
+/** Everything in the garden up to the loan of the bloom. */
+function borrowBloom(store) {
+  store.visit(garden.room);
+  finishBeat(store);
+  findAll(store, garden.room);
+  store.useInteraction(garden.room, { id: garden.interaction }, garden.needs);
+  finishBeat(store);
+  store.leave();
+}
+
 describe('what the player already carries', () => {
   const [corner, mount] = ['observation-deck.inspect-dark-corner', 'workshop.inspect-empty-mount'];
   const look = (store, room, spot) => { store.inspect(room, spot); return store.state.save.story.playing?.id; };
@@ -29,15 +43,11 @@ describe('what the player already carries', () => {
   it('sends nobody for a light or a prism that is in the case, and says it only once', () => {
     let store = checkpoint(fixture, 'upper');
     visit(store, transfer.room);
+    findAll(store, transfer.room);
     expect(look(store, transfer.room, transfer.interaction)).toBe(corner);
     finishBeat(store);
     store.leave();
-    visit(store, garden.room);
-    store.markFound(garden.room, { id: garden.needs });
-    finishBeat(store);
-    store.useInteraction(garden.room, { id: garden.interaction }, garden.needs);
-    finishBeat(store);
-    store.leave();
+    borrowBloom(store);
     visit(store, transfer.room);
     expect(look(store, transfer.room, transfer.interaction)).toBeUndefined();
 
@@ -58,18 +68,15 @@ describe('Pip’s list of suspects', () => {
   const [flick, goat] = ['stillgrund.workshop.pip-list-start', 'stillgrund.deck.pip-suspect-goat'];
   const workshop = (store) => { store.visit(circuit.room); store = hear(store, store.state.save.story.playing.id); store.leave(); return store; };
   function prism(store) {
-    store.visit(garden.room);
-    finishBeat(store);
-    store.markFound(garden.room, { id: garden.needs });
-    finishBeat(store);
-    store.useInteraction(garden.room, { id: garden.interaction }, garden.needs);
-    finishBeat(store);
-    store.leave();
+    borrowBloom(store);
     store.visit(transfer.room);
     finishBeat(store);
+    findAll(store, transfer.room);
     store.useInteraction(transfer.room, { id: transfer.interaction }, transfer.needs);
     finishBeat(store);
-    store.markFound(transfer.room, { id: transfer.target });
+    for (const { id } of light.items) store.markFound(transfer.room, { id });
+    expect(carried(store)).not.toContain(transfer.target);
+    // Reloads in front of every line, also before Pip has handed over the prism.
     store = hear(store, store.state.save.story.playing.id);
     store.leave();
     return store;
@@ -100,14 +107,16 @@ describe('the task when the workshop comes first', () => {
     expect(objective(store)).toBe('seekPrism');
     store.leave();
     expect(objective(store)).toBe('seekPrism');
-    at(transfer.room, 'dark');
+    at(transfer.room, 'tidyDeck');
+    findAll(store, transfer.room);
+    expect(objective(store)).toBe('dark');
     store.inspect(transfer.room, transfer.interaction);
     finishBeat(store);
     store.leave();
     expect(objective(store)).toBe('seekLight');
     at(garden.room, 'garden');
-    store.markFound(garden.room, { id: garden.needs });
-    finishBeat(store);
+    findAll(store, garden.room);
+    expect(objective(store)).toBe('water');
     store.useInteraction(garden.room, { id: garden.interaction }, garden.needs);
     finishBeat(store);
     store.leave();
@@ -126,9 +135,15 @@ describe('the garden', () => {
 
   it('hands over the bloom once, after Ranke has said so, and keeps the can', () => {
     let store = enter();
-    store.markFound(garden.room, { id: garden.needs });
-    finishBeat(store);
-    expect(store.useInteraction(garden.room, { id: garden.interaction }, garden.needs)).toBe(true);
+    const water = () => store.useInteraction(garden.room, { id: garden.interaction }, garden.needs);
+    const [can, ...rest] = store.rooms[garden.room].items;
+    findAll(store, garden.room, [can]);
+    // With the can in the case the bloom still waits for the rest of the list.
+    expect(water()).toBe(false);
+    findAll(store, garden.room, rest);
+    store = resume(store);
+    expect(carried(store)).toEqual(expect.arrayContaining([garden.needs]));
+    expect(water()).toBe(true);
     expect(carried(store)).not.toContain(transfer.needs);
     expect(store.leave()).toBe(false);
     store = hear(store, beats.water);
@@ -136,12 +151,7 @@ describe('the garden', () => {
     expect(carried(store)).toContain(garden.needs);
     store.leave();
     store.visit(garden.room);
-    store = hear(store, 'arboretum.return-after-loan');
-    // The rest of the list is still open and brings nothing for the case.
-    const before = carried(store);
-    for (const { id } of store.rooms[garden.room].items.slice(1)) expect(store.markFound(garden.room, { id })).toBe(true);
-    store = hear(store, 'arboretum.search-complete');
-    expect(carried(store)).toEqual(before);
+    hear(store, 'arboretum.return-after-loan');
   });
 
   it('thanks for the tidying, too, when the can is found last', () => {
@@ -156,6 +166,57 @@ describe('the garden', () => {
     const collectable = Object.values(fixture.rooms).flatMap(({ items, handoverItem, laterSearches = [] }) =>
       [...items, handoverItem, ...laterSearches.flatMap(search => search.items)]).filter(Boolean).map(({ id }) => id);
     for (const id of ['garden-gnome', 'blueprint-roll', 'thank-you-letter']) expect(collectable).not.toContain(id);
+  });
+});
+
+describe('the Observation Deck', () => {
+  const lamp = store => store.useInteraction(transfer.room, { id: transfer.interaction }, transfer.needs);
+
+  it('is tidied before the light, and everything in the light is found before the prism goes into the case', () => {
+    let store = checkpoint(fixture, 'upper');
+    borrowBloom(store);
+    store.visit(transfer.room);
+    finishBeat(store);
+    const { items } = store.rooms[transfer.room];
+    expect([items.length, light.items.length]).toEqual([9, 3]);
+    findAll(store, transfer.room, items.slice(0, 4));
+    // The ship asks for patience once as a scene. The things in the dark cannot be taken yet.
+    store.inspect(transfer.room, transfer.interaction);
+    store = hear(store, 'observation-deck.inspect-untidy-corner');
+    store.inspect(transfer.room, transfer.interaction);
+    expect(store.state.save.story.playing).toBeNull();
+    expect(lamp(store)).toBe(false);
+    for (const { id } of light.items) expect(store.markFound(transfer.room, { id }), id).toBe(false);
+    // Leaving in the middle keeps every find.
+    store.leave();
+    store = resume(store);
+    store.visit(transfer.room);
+    for (const { id } of items.slice(4)) expect(store.markFound(transfer.room, { id })).toBe(true);
+    store = hear(store, 'observation-deck.tidied');
+    expect(objective(store)).toBe('light');
+    expect(lamp(store)).toBe(true);
+    store = hear(store, 'observation-deck.place-bloom');
+    // The prism first: it stays in the picture's list until the marble and the glasses are found, too.
+    for (const { id } of [...light.items].reverse()) {
+      expect(objective(store)).toBe('prism');
+      expect(store.markFound(transfer.room, { id })).toBe(true);
+      expect(carried(store)).not.toContain(transfer.target);
+      store = resume(store);
+    }
+    expect(store.leave()).toBe(false);
+    store = hear(store, 'observation-deck.find-prism');
+    expect(carried(store).filter(id => id === transfer.target)).toHaveLength(1);
+    expect(objective(store)).toBe('transferDone');
+  });
+
+  it('puts nothing from the floor of the Workshop into the case', () => {
+    const store = checkpoint(fixture, 'workshop');
+    store.visit(circuit.room);
+    finishBeat(store);
+    const before = carried(store);
+    findAll(store, circuit.room);
+    expect(store.found(circuit.room)).toContain('door-shim');
+    expect(carried(store)).toEqual(before);
   });
 });
 
@@ -267,7 +328,8 @@ describe('runs from before the beetle had a task', () => {
 
 /**
  * Random runs over the whole ship: whatever fits is tried, in any order, with a reload after every action. The lens
- * needs the monocle from the second Cabinet search, so the sender is never ready before the sound.
+ * needs the monocle from the second Cabinet search, so the sender is never ready before the sound. A run takes some
+ * seconds on a busy machine.
  */
 describe('any order', () => {
   const { goal, echo, tuning, recipe, lowerDeck: { lift } } = fixture;
@@ -310,5 +372,5 @@ describe('any order', () => {
     }
     expect(heard(store, beats.farewell)).toBe(true);
     expect(objective(store)).toBe('finished');
-  });
+  }, 20_000);
 });

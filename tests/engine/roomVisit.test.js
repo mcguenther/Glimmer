@@ -190,6 +190,12 @@ describe('a later search in the same room', () => {
     expect(shown(solved(state))).toEqual({ targets: ['c', 'gift'], hidden: ['d'], change: 'storm' });
   });
 
+  it('leaves things in the picture that can be seen from the start', () => {
+    const [storm, calm] = attic.laterSearches;
+    const { hidden } = roomForVisit({ ...attic, laterSearches: [{ ...storm, inView: true }, calm] }, emptyRoomVisit());
+    expect(ids(hidden)).toEqual(['d']);
+  });
+
   it('waits for a request, continues after leaving midway and hands over its item once', () => {
     const loan = { room: 'attic', itemId: 'gift', searchRequired: true, afterLineId: 'line' };
     let state = solved(collect(enterSearch(enter(emptyRoomVisit()), all), 'a', 'b'));

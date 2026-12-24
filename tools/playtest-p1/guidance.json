@@ -73,7 +73,7 @@
     "seekLight": {
       "suggestion": "There’s a clue on the upper deck.",
       "clue": "Something unusual grows in the Arboretum.",
-      "solution": "Find the watering can in the Arboretum and water the lantern bloom. Ranke will lend it to you for the dark corner on the Observation Deck."
+      "solution": "Find everything on the list in the Arboretum and use the can to water the lantern bloom. Ranke will lend it to you for the dark corner on the Observation Deck."
     },
     "emptyMount": {
       "suggestion": "Where the lens belongs, there is only a hole.",
@@ -83,12 +83,12 @@
     "bringLight": {
       "suggestion": "Where would a little light help?",
       "clue": "Something on the Observation Deck is in shadow.",
-      "solution": "Go to the Observation Deck. Take the lantern bloom from the case and click the dark corner on the right."
+      "solution": "Go to the Observation Deck. Once it is tidy there, take the lantern bloom from the case and click the dark corner on the right."
     },
     "prism": {
       "suggestion": "The light revealed something.",
       "clue": "Something sparkles on the Observation Deck.",
-      "solution": "Look below the bloom on the right of the Observation Deck for the prism."
+      "solution": "Find everything on the new list on the right of the Observation Deck. The prism is just below the bloom."
     },
     "cabinetChanged": {
       "suggestion": "Something rattled in the Cabinet earlier.",
@@ -205,7 +205,7 @@
     "seekLight": {
       "suggestion": "Auf dem Oberdeck gibt es eine Spur.",
       "clue": "Im Arboretum wächst etwas Besonderes.",
-      "solution": "Finde im Arboretum die Gießkanne und gieß damit die Laternenblüte. Ranke leiht sie dir dann für die dunkle Ecke auf dem Aussichtsdeck."
+      "solution": "Finde im Arboretum alles auf der Liste und gieß mit der Kanne die Laternenblüte. Ranke leiht sie dir dann für die dunkle Ecke auf dem Aussichtsdeck."
     },
     "emptyMount": {
       "suggestion": "Wo die Linse hingehört, ist gerade nur ein Loch.",
@@ -215,12 +215,12 @@
     "bringLight": {
       "suggestion": "Wo wäre ein wenig Licht willkommen?",
       "clue": "Auf dem Aussichtsdeck liegt etwas im Schatten.",
-      "solution": "Geh zum Aussichtsdeck. Nimm die Laternenblüte aus dem Koffer und klicke rechts in die dunkle Ecke."
+      "solution": "Geh zum Aussichtsdeck. Wenn dort aufgeräumt ist, nimm die Laternenblüte aus dem Koffer und klicke rechts in die dunkle Ecke."
     },
     "prism": {
       "suggestion": "Das Licht hat etwas sichtbar gemacht.",
       "clue": "Auf dem Aussichtsdeck funkelt etwas.",
-      "solution": "Suche auf dem Aussichtsdeck rechts unterhalb der Blüte nach dem Prisma."
+      "solution": "Finde rechts auf dem Aussichtsdeck alles, was auf der neuen Liste steht. Das Prisma liegt gleich unterhalb der Blüte."
     },
     "cabinetChanged": {
       "suggestion": "Im Kabinett hat vorhin etwas gescheppert.",
