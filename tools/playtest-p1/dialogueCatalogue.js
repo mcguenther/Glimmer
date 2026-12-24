@@ -32,7 +32,7 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     return `tools/playtest-p1/${file}#${pointer([section, id, ...parts])}`;
   };
   const refs = {
-    guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, story: {}, shown: {},
+    guidance: {}, inspect: {}, mismatch: {}, case: {}, room: {}, hint: {}, story: {}, shown: {}, finds: {},
   };
 
   function add(id, speaker, text, source, recording = {}) {
@@ -246,6 +246,13 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   for (const [reaction, id] of Object.entries(lowerDeck.reactions)) {
     refs.story[reaction] = bind(id, 'story-reaction', deckAt('reactions', reaction), { key: reaction });
   }
+  // Said about a find while the search goes on. Nothing waits for it.
+  const foundIn = item => Object.keys(definition.rooms).find(room => [definition.rooms[room], ...definition.rooms[room].laterSearches ?? []].some(({ items }) => items.includes(item)));
+  for (const [item, ids] of Object.entries(lowerDeck.finds)) {
+    const room = foundIn(item);
+    if (!room) issues.push(`${deckAt('finds', item)}: nobody searches for ${item}`);
+    refs.finds[item] = ids.map((id, index) => bind(id, 'find-remark', deckAt('finds', item, index), { room, item }));
+  }
   refs.case.assemblyResult = refs.story.assembled;
   for (const [key, id] of Object.entries(lowerDeck.mismatches)) {
     const [item, interaction] = key.split(':');
@@ -259,10 +266,10 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   }
   refs.guidance.liftKey = [bind(lowerDeck.inspect[lowerDeck.lift.fixtures[1].needs], 'ask-pip', help, { topic: 'liftKey', level: 0 })];
   refs.guidance.liftLocked = [bind(refs.guidance.ascend[0], 'ask-pip', help, { topic: 'liftLocked', level: 0 })];
-  const conversations = Object.fromEntries(Object.entries(lowerDeck.conversations).map(([id, { scene, speaker, prompt, choices }]) => {
+  const conversations = Object.fromEntries(Object.entries(lowerDeck.conversations).map(([id, { scene, speaker, opens, prompt, choices }]) => {
     const line = (lineId, ...path) => ({ speaker: lines[lineId]?.speaker, lineId: bind(lineId, 'story-questions', deckAt('conversations', id, ...path), { room: scene, key: id }) });
     return [id, {
-      scene, speaker, start: 'questions',
+      scene, speaker, start: 'questions', ...(opens && { opens }),
       nodes: {
         questions: {
           // Without a prompt the replies appear at once.

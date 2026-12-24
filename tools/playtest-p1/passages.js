@@ -1,7 +1,7 @@
 import { chooseReply, finishLine, openChoices, startDialogue } from '../../src/engine/dialogue.js';
 import { interactionsAvailable, roomForVisit } from '../../src/engine/roomVisit.js';
 import { cell, corridor, vestibule } from './arrival.js';
-import { factsOf, helpTopicOf, objectiveOf, storyTalkOf } from './objective.js';
+import { factsOf, helpTopicOf, storyTalkOf } from './objective.js';
 import { checkpoint, exampleRun } from './runs.js';
 
 /**
@@ -37,8 +37,17 @@ function hear(fixture, store, lineId) {
   }
   if (!location && fixture.arrival.sequences[arrival.phase]?.[arrival.line] === lineId) {
     store.arrival({ type: 'advance', phase: arrival.phase, line: arrival.line });
+    return;
   }
+  // The answer to some replies leads into a story beat.
+  const { beats } = fixture.lowerDeck;
+  const replies = storyTalkOf(fixture, factsOf(fixture, state))?.dialogue.nodes.questions.choices ?? [];
+  const { effect } = replies.find(({ response }) => response?.lineId === lineId) ?? {};
+  if (Object.hasOwn(beats, effect ?? '')) store.playBeat(beats[effect]);
 }
+
+/** What the player does before the replies appear. After the reply from Stillgrund they come by themselves. */
+const opening = ({ opens, speaker }) => (opens === 'reply' ? [] : [opens ? { do: 'inspect', interaction: opens } : { do: 'talk', speaker }]);
 
 /** Repeat one recorded action. False when the game no longer accepts it. */
 function perform(fixture, store, cue) {
@@ -107,9 +116,9 @@ function stepsFor(fixture, cue, lineId) {
     case 'combine': return [{ do: 'open-case' }, { do: 'combine', items: cue.items }];
     case 'choose-reply': {
       const { questions, conversations } = fixture.dialogue;
-      for (const { scene, speaker, nodes } of [...Object.values(conversations), { ...questions, scene: corridor, speaker: 'ship' }]) {
-        const choice = scene === cue.room && nodes.questions.choices.find(({ id, labelId }) => id === cue.choice && labelId === lineId);
-        if (choice) return [{ do: 'talk', speaker }, { do: 'choose', lineId: choice.labelId }];
+      for (const talk of [...Object.values(conversations), { ...questions, scene: corridor, speaker: 'ship' }]) {
+        const choice = talk.scene === cue.room && talk.nodes.questions.choices.find(({ id, labelId }) => id === cue.choice && labelId === lineId);
+        if (choice) return [...opening(talk), { do: 'choose', lineId: choice.labelId }];
       }
       return null;
     }
@@ -134,7 +143,7 @@ function planRun(fixture, events, states) {
     const trigger = events[index - 1];
     // The state after the trigger exists only if the game accepted it.
     // What a find makes someone say follows from the new state.
-    const live = trigger.action !== 'find';
+    const live = trigger.action !== 'find' || fixture.dialogue.refs.finds[trigger.item]?.includes(lineId);
     const steps = trigger.type === 'cue' && live && states[index] ? stepsFor(fixture, trigger, lineId) : null;
     if (until > previous) plans.push({ lineId, parameters, until, steps: [] });
     // Without an action in between, the line follows the one before it.
@@ -156,6 +165,11 @@ function situations(fixture, trigger, line) {
   const inCorridor = state => settled(state) && !state.save.location && !state.save.arrival.inside && !state.upper;
   const unusedSpot = (state, room, interaction) => state.save.location === room
     && interactionsAvailable(fixture.rooms[room], state.save.found[room]) && !state.save.used[room]?.includes(interaction);
+  /** A spot that waits until its room is tidy. */
+  const tooEarly = ({ room, interaction }) => ({
+    when: ({ save }) => save.location === room && !interactionsAvailable(fixture.rooms[room], save.found[room]),
+    steps: () => [{ do: 'inspect', interaction }],
+  });
   const inspectSpot = [{ do: 'inspect', interaction: circuit.interaction }];
   /** Using any item which the spot rejects with this line. */
   const wrongItem = (room, interaction, only) => ({
@@ -189,6 +203,9 @@ function situations(fixture, trigger, line) {
     registerReturn: () => ({
       when: state => inCabinet(state) && !storyTalkOf(fixture, factsOf(fixture, state)), steps: () => [{ do: 'talk', speaker: 'register' }],
     }),
+    flickReady: () => ({
+      when: state => state.save.location === circuit.room && factsOf(fixture, state).dodged, steps: () => [{ do: 'talk', speaker: 'flick' }],
+    }),
     pipLodestoneAfterInspection: () => showing('pip', state => inCorridor(state) && magnetExplained(state), carried(grille.needs)),
     wrongGrille: () => wrongAtLift(grille),
     wrongPanel: () => wrongAtLift(panel),
@@ -197,12 +214,14 @@ function situations(fixture, trigger, line) {
       steps: () => [{ do: 'inspect', interaction: goal.interaction }],
     }),
     wrongSlot: () => wrongItem(goal.room, goal.interaction),
+    untidyGarden: () => tooEarly(garden),
+    untidyDeck: () => tooEarly(transfer),
     dryPlant: () => ({ when: state => unusedSpot(state, garden.room, garden.interaction), steps: () => [{ do: 'inspect', interaction: garden.interaction }] }),
     wrongCorner: () => wrongItem(transfer.room, transfer.interaction),
     wrongMount: () => wrongItem(circuit.room, circuit.interaction),
     beetleEarly: () => ({
       when: state => settled(state) && fixture.winding.every(id => holds(state.save, id))
-        && !(state.save.location === circuit.room && factsOf(fixture, state).confessed),
+        && !(state.save.location === transfer.room && factsOf(fixture, state).confessed),
       steps: () => [{ do: 'open-case' }, { do: 'combine', items: fixture.winding }],
     }),
   };
@@ -212,22 +231,25 @@ function situations(fixture, trigger, line) {
     if (!settled(state) || save.arrival.inside && !save.location) return false;
     if (!save.location || !save.searching) return true;
     const room = roomForVisit(fixture.rooms[save.location], save);
-    const locked = room.interactions.some(spot => spot.unlocks && !save.used[room.id]?.includes(spot.id));
-    const listed = objectiveOf(fixture, state) !== 'water';
-    return locked || !listed || (room.targets ?? room.items).every(item => save.found[room.id]?.includes(item.id));
+    return (room.targets ?? room.items).every(item => save.found[room.id]?.includes(item.id));
   };
   const { event, item, topic, level } = trigger;
   const ask = ['help', 'nextHint', 'solution'].slice(0, (level ?? 0) + 1).map(button => ({ do: 'press', button }));
   switch (event) {
     case 'story-reaction': return reactions[trigger.key]?.() ?? null;
+    case 'find-remark': return {
+      when: ({ save }) => save.location === trigger.room && save.searching && !save.found[trigger.room]?.includes(item),
+      steps: () => [{ do: 'find', item }],
+    };
     case 'story-questions': return {
       when: state => storyTalkOf(fixture, factsOf(fixture, state))?.id === trigger.key,
       steps(state) {
-        const { dialogue: { speaker, nodes: { questions } }, open } = storyTalkOf(fixture, factsOf(fixture, state));
-        const talk = { do: 'talk', speaker };
-        if (questions.line?.lineId === line.id) return [talk];
+        const { dialogue, open } = storyTalkOf(fixture, factsOf(fixture, state));
+        const { questions } = dialogue.nodes;
+        const talk = opening(dialogue);
+        if (questions.line?.lineId === line.id) return talk;
         const choice = questions.choices.find(entry => [entry.labelId, entry.response?.lineId].includes(line.id));
-        return open(choice) && [talk, { do: 'choose', lineId: choice.labelId }];
+        return open(choice) && [...talk, { do: 'choose', lineId: choice.labelId }];
       },
     };
     case 'wrong-item-alternate': return wrongItem(

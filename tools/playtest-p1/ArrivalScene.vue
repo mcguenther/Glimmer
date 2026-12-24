@@ -2,7 +2,8 @@
   <section class="vestibule" :aria-label="playtest.text.rooms[room]">
     <AmbientLight :src="painting" />
     <div ref="view" class="vestibule-view">
-      <img class="painting" :src="painting" alt="" draggable="false" />
+      <!-- What can be clicked lies above the picture, so a click on the picture itself has hit nothing. -->
+      <img class="painting" :src="painting" alt="" draggable="false" @click="phase === 'search' && $emit('miss')" />
       <!-- Painted states (`arrival/`); lamp, sign and the glow of the cell come from here. -->
       <!-- As in the other rooms every patch is there from the start: a find fades in, a later visit shows it at once. -->
       <img v-for="(place, id) in places" :key="id" class="part gone" :class="{ on: found.includes(id) }" :src="place.gone" :style="place.patch"
@@ -66,7 +67,7 @@ export default {
     /** Screen rectangle of the order for a thing. */
     orderSlot: Function,
   },
-  emits: ['find', 'enter'],
+  emits: ['find', 'miss', 'enter'],
   expose: ['cellRect'],
   data: () => ({ room: vestibule, corridor, painting, cell, hatchOpen, boxOpen, hatch, parts, places: tools }),
   computed: {

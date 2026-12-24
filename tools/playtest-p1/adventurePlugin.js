@@ -26,7 +26,7 @@ export function adventureModule({ fixture, passages, revision, released = false 
  * Saves of the published game carry this instead of a Git revision, so an update keeps them.
  * Raise it only when older saves can no longer be continued.
  */
-export const SAVE_REVISION = 'act-1';
+export const SAVE_REVISION = 'act-1b';
 
 /** What players get: the story without speaker examples, their lines and the script entries. */
 export function releasedStory({ fixture }) {

@@ -11,7 +11,11 @@
         "fossil-shell"
       ],
       "interactions": [],
+      "keep": [
+        "lodestone"
+      ],
       "searchOnRequest": true,
+      "painted": "cabinet/items.json",
       "laterSearches": [
         {
           "id": "stillgrund.cabinet.resonance",
@@ -20,10 +24,17 @@
           },
           "items": [
             "monocle",
+            "nesting-doll",
             "music-box-key",
+            "hourglass",
             "starflower",
+            "violin",
+            "spinning-top",
             "pocket-orrery",
-            "ship-in-bottle"
+            "tin-soldier",
+            "wooden-elephant",
+            "ship-in-bottle",
+            "toy-drum"
           ]
         }
       ]
@@ -51,8 +62,11 @@
         "trowel",
         "lost-sandal",
         "fallen-pear",
-        "goat-bell"
+        "goat-bell",
+        "painted-snail",
+        "dragonfly"
       ],
+      "searchFirst": true,
       "interactions": [],
       "keep": [
         "watering-can"
@@ -60,14 +74,35 @@
       "handover": "lantern-bloom"
     },
     "observation-deck": {
+      "searchFirst": true,
       "items": [
-        "focusing-prism"
+        "speech-draft",
+        "star-chart",
+        "telescope-eyepiece",
+        "blanket",
+        "cold-tea",
+        "paper-crane",
+        "binoculars",
+        "crumpled-draft",
+        "brass-bell"
       ],
       "interactions": [
         "dark-corner"
       ],
-      "keep": [
-        "focusing-prism"
+      "laterSearches": [
+        {
+          "id": "stillgrund.deck.light",
+          "after": {
+            "room": "observation-deck",
+            "interaction": "dark-corner"
+          },
+          "inView": true,
+          "items": [
+            "constellation-marble",
+            "reading-glasses",
+            "focusing-prism"
+          ]
+        }
       ]
     },
     "workshop": {
@@ -78,7 +113,10 @@
         "oil-can",
         "spanner",
         "measuring-tape",
-        "soldering-iron"
+        "soldering-iron",
+        "spirit-level",
+        "chipped-teacup",
+        "door-shim"
       ],
       "hidden": [
         "sorry-card"
@@ -172,12 +210,12 @@
       "emptyMount": "Inspect the empty mount.",
       "seekPrism": "Look for the prism on the Observation Deck.",
       "fetchPrism": "Look for the prism on the Observation Deck.",
+      "tidyDeck": "Help the ship tidy up.",
       "dark": "Investigate the dark corner.",
       "bringLight": "Explore the upper deck.",
       "light": "Investigate the dark corner.",
-      "prism": "Find the focusing prism on the Observation Deck.",
+      "prism": "Collect what now lies in the light on the Observation Deck.",
       "transferDone": "Visit the workshop on the upper deck.",
-      "end": "Mission complete",
       "nextHint": "Another hint",
       "solution": "Show solution",
       "helpTitle": "Ask Pip",
@@ -185,7 +223,7 @@
         "monocle:dark-corner": "Ah, yes. Now I can see the darkness in exquisite detail."
       },
       "workshop": "Test only · Workshop with prism and monocle",
-      "clearBench": "Clear the workbench.",
+      "clearBench": "Tidy up the workshop.",
       "socket": "Fit the lens into the transmitter.",
       "connect": "Open the panel below the lens.",
       "circuitTitle": "Resonance lens",
@@ -193,7 +231,6 @@
       "powered": "The transmitter has power again.",
       "sending": "Our greeting is on its way.",
       "finished": "Greeting sent, reply received.",
-      "replayEnd": "Replay ending",
       "mount": "Lens mount",
       "upperHall": "Upper deck",
       "skipSearch": "Test · Skip search",
@@ -214,6 +251,8 @@
       "missingRingSound": "The lens still needs a brass ring. In the meantime, tune the sound in the Core.",
       "water": "Water the lantern bloom.",
       "askShip": "Talk to the ship at the transmitter.",
+      "visitDeck": "Take a look on the Observation Deck.",
+      "drafts": "Have a look at the desk.",
       "wind": "Help the ship with its stage fright.",
       "ticking": "The beetle is ticking.",
       "send": "Press “Send”.",
@@ -221,7 +260,10 @@
       "lookPot": "Inspect the lantern bloom",
       "shipSong": "The ship’s song",
       "reply": "A reply from Stillgrund",
-      "beforeSending": "Transmitter ready, before the last talk"
+      "beforeSending": "Transmitter ready, before the ship’s excuse",
+      "beforeDrafts": "After the excuse, on the way to the Observation Deck",
+      "beforeGreeting": "On the deck, before pressing Send",
+      "beforeEnding": "Last line before the closing screen"
     },
     "de": {
       "title": "Glimmer-Spieltest",
@@ -300,12 +342,12 @@
       "emptyMount": "Untersuche die leere Fassung.",
       "seekPrism": "Such das Prisma auf dem Aussichtsdeck.",
       "fetchPrism": "Such das Prisma auf dem Aussichtsdeck.",
+      "tidyDeck": "Hilf dem Schiff beim Aufräumen.",
       "dark": "Untersuche die dunkle Ecke.",
       "bringLight": "Erkunde das Oberdeck.",
       "light": "Untersuche die dunkle Ecke.",
-      "prism": "Finde das Prisma auf dem Aussichtsdeck.",
+      "prism": "Sammle auf dem Aussichtsdeck ein, was jetzt im Licht liegt.",
       "transferDone": "Besuche die Werkstatt auf dem Oberdeck.",
-      "end": "Mission erfüllt",
       "nextHint": "Noch ein Tipp",
       "solution": "Lösung zeigen",
       "helpTitle": "Pip fragen",
@@ -313,7 +355,7 @@
         "monocle:dark-corner": "Ah, ja. Jetzt erkenne ich die Dunkelheit in allen Einzelheiten."
       },
       "workshop": "Nur Test · Werkstatt mit Prisma und Monokel",
-      "clearBench": "Räume die Werkbank frei.",
+      "clearBench": "Räume die Werkstatt auf.",
       "socket": "Setze die Linse in den Sender ein.",
       "connect": "Öffne das Schaltfeld unter der Linse.",
       "circuitTitle": "Resonanzlinse",
@@ -321,7 +363,6 @@
       "powered": "Der Sender hat wieder Strom.",
       "sending": "Unser Gruß ist unterwegs.",
       "finished": "Gruß gesendet, Antwort erhalten.",
-      "replayEnd": "Schluss anhören",
       "mount": "Linsenfassung",
       "upperHall": "Oberdeck",
       "skipSearch": "Test · Wimmelbild überspringen",
@@ -342,6 +383,8 @@
       "missingRingSound": "Für die Linse fehlt noch ein Messingring. Stell solange im Kern den Klang ein.",
       "water": "Gieß die Laternenblüte.",
       "askShip": "Sprich am Sender mit dem Schiff.",
+      "visitDeck": "Sieh auf dem Aussichtsdeck nach.",
+      "drafts": "Sieh dir den Schreibtisch an.",
       "wind": "Hilf dem Schiff gegen sein Lampenfieber.",
       "ticking": "Der Käfer tickt.",
       "send": "Drück auf „Senden“.",
@@ -349,7 +392,10 @@
       "lookPot": "Laternenblüte ansehen",
       "shipSong": "Das Lied des Schiffs",
       "reply": "Antwort aus Stillgrund",
-      "beforeSending": "Sender bereit, vor dem letzten Gespräch"
+      "beforeSending": "Sender bereit, vor der Ausrede des Schiffs",
+      "beforeDrafts": "Nach der Ausrede, auf dem Weg zum Aussichtsdeck",
+      "beforeGreeting": "Auf dem Deck, vor dem Senden",
+      "beforeEnding": "Letzter Satz vor dem Abschluss"
     }
   },
   "tuning": {

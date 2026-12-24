@@ -7,9 +7,10 @@
       "scenes": ["stillgrund.core", "stillgrund.observation-deck", "stillgrund.workshop", "stillgrund.act1.ending"],
       "summary": [
         "Kern: Nach dem Einstellen klingt das Lied sauber, wackelt aber noch ein bisschen.",
-        "Aussichtsdeck: Das Schiff möchte die hinteren Blenden geschlossen lassen. Pip setzt die Ziege auf seine Liste.",
-        "Werkstatt: Das Schiff gesteht sein Lampenfieber. Vor dem Senden gehen die Blenden auf.",
-        "Abschluss: Stillgrund antwortet nur mit Musik. Vier Zeilen stammen unverändert aus der veröffentlichten Mission und sind schon vertont.",
+        "Werkstatt: Das Schiff weicht aus und will auf dem Aussichtsdeck aufräumen. Niemand verrät die Auflösung.",
+        "Aussichtsdeck, erster Besuch: Das Schiff möchte die hinteren Blenden geschlossen lassen. Pip setzt die Ziege auf seine Liste.",
+        "Aussichtsdeck, Finale: Auf dem Schreibtisch liegen Ausreden für Stillgrund. Der Spieler nennt das Schiff, erst dann gesteht es sein Lampenfieber. Gesendet wird hier, dabei gehen die Blenden auf.",
+        "Abschluss: Stillgrund antwortet nur mit Musik. Nach einer kurzen Stille sagt der Spieler, wie die Antwort klang. Vier Zeilen stammen unverändert aus der veröffentlichten Mission und sind schon vertont.",
         "Nichts deutet auf Akt II und III hin."
       ]
     }

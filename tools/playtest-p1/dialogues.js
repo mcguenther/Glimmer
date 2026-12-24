@@ -57,5 +57,7 @@ export const anchors = {
   // On Ranke's skirt of leaves, clear of the watering can.
   arboretum: { ranke: { bbox: [1174, 615, 1734, 1456], aim: .7 } },
   // Above Flick's hood, and below the lens of the transmitter.
+  // On the glass left of the planet and well above the speech card. The beetle ticks on the table.
+  'observation-deck': { window: { bbox: [620, 250, 1020, 550], aim: .5 }, beetle: { bbox: [1180, 1050, 1400, 1130], aim: .5 } },
   workshop: { flick: { bbox: [1876, 470, 2052, 830], aim: -.3 }, sender: { bbox: [1187, 675, 1571, 878], aim: 1.3 } },
 };

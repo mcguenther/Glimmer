@@ -33,7 +33,8 @@ class Player {
   leave() { expect(this.store.leave()).toBe(true); }
   search(room, ...beats) {
     if (!this.store.state.save.searching) expect(this.store.search()).toBe(true);
-    for (const item of this.store.rooms[room].items) expect(this.store.markFound(room, item)).toBe(true);
+    const found = this.store.found(room);
+    for (const item of this.store.rooms[room].items.filter(({ id }) => !found.includes(id))) expect(this.store.markFound(room, item)).toBe(true);
     this.hear(...beats);
   }
   /** The second search, on request like the first. A reload after each find must not lose or repeat one. */
@@ -127,14 +128,16 @@ describe('the lower deck', () => {
     expect(player.objective()).toBe('garden');
     expect(player.store.markFound(garden.room, { id: garden.needs })).toBe(true);
     player.hear('arboretum.can-found');
+    player.search(garden.room, 'arboretum.search-complete');
     expect(player.objective()).toBe('water');
     expect(player.store.useInteraction(garden.room, { id: garden.interaction }, garden.needs)).toBe(true);
     player.hear('arboretum.water-plant');
     player.leave();
     player.enter(transfer.room, 'observation-deck.first-visit');
+    player.search(transfer.room, 'observation-deck.tidied');
     expect(player.store.useInteraction(transfer.room, { id: transfer.interaction }, transfer.needs)).toBe(true);
     player.hear('observation-deck.place-bloom');
-    expect(player.store.markFound(transfer.room, { id: transfer.target })).toBe(true);
+    for (const item of fixture.rooms[transfer.room].laterSearches[0].items) expect(player.store.markFound(transfer.room, item)).toBe(true);
     player.hear('observation-deck.find-prism');
     player.leave();
     player.enter(circuit.room, 'workshop.first-visit-with-list');
@@ -166,6 +169,20 @@ describe('the lower deck', () => {
     expect(player.store.wire('assist')).toBe(true);
     player.hear('workshop.sender-powered');
     expect(player.store.state.save.circuit.result).toBe('assisted');
+  });
+
+  it('changes the Cabinet into a search of twelve, seven of them painted into the change (owner decision)', () => {
+    expect(resonance.items).toHaveLength(12);
+    const painted = resonance.items.filter(item => item.sign);
+    expect(painted).toHaveLength(7);
+    const { width, height } = fixture.rooms[echo.room].scene;
+    for (const { bbox, patch } of painted) {
+      expect(bbox[0] >= 0 && bbox[1] >= 0 && bbox[2] < width && bbox[3] < height).toBe(true);
+      expect(patch[0] >= 0 && patch[1] >= 0 && patch[2] < width && patch[3] < height).toBe(true);
+    }
+    // Before the change they belong to the hidden targets; the room draws their patches only with the change (Room.vue).
+    const first = roomForVisit(fixture.rooms[echo.room], checkpoint(fixture, 'start').state.save);
+    expect(first.hidden.filter(item => item.sign)).toEqual(painted);
   });
 
   it('keeps the second search after leaving midway and never lists an earlier find', () => {

@@ -95,14 +95,15 @@ These sizes are editorial guidance, not release requirements.
 | **Two searches in one room, separated by a visible change** | **Recommended.** Each list stays short, and the change gives the return a purpose. |
 
 **Spare painted targets.** Counts compare the shipped rooms with the [Act I draft](stillgrund-script/act-i.de.json).
+The three upper rooms are up to date since [#91](https://github.com/mcguenther/Glimmer/issues/91).
 
 | Room | Painted | Used in Act I | Spare, after known reservations |
 | --- | --- | --- | --- |
 | Cabinet | 12 | 7 | `starflower`, `pocket-orrery`, `chess-knight`, `ship-in-bottle`. `brass-bezel` is left out because it is the old mission's lens part. |
 | Core | 10 | 3 | `toy-rocket`, `polishing-cloth`, `beach-pebble`, `childs-drawing`, `old-name-plate`. `thank-you-letter` and `mounting-ring` stay reserved. |
-| Arboretum | 11 | 5, plus the bloom as a gift | `painted-snail`, `birds-nest`, `dragonfly`. `garden-gnome` is reserved and `seed-crystal` is locked. |
-| Workshop | 12 | 7 | `spirit-level`, `sorry-card`, `chipped-teacup`. `blueprint-roll` is reserved. `door-shim` is left out because it belongs to the old mission's Core door. |
-| Observation Deck | 12 | 1 | Eleven, but this scene is meant to stay a single targeted find. |
+| Arboretum | 11 | 7, plus the bloom as a gift | `birds-nest` stays decoration. `garden-gnome` is reserved and `seed-crystal` is locked. |
+| Workshop | 12 | 10 | None. `blueprint-roll` is reserved and `sorry-card` stays hidden (owner decision 2026-12-24). `door-shim` is tidied away and never goes into the case. |
+| Observation Deck | 12 | 12 | None. Nine come before the light, three in it. |
 
 ## Persistent room changes
 
@@ -120,10 +121,10 @@ Option B composites only the changed region onto the original scene. The pipelin
 This is built in the preview, except for the artwork ([`stillgrund.expansion.cabinet-resonance`](stillgrund-script/act-i.de.json)).
 
 - **Trigger.** The sound is calibrated, whether solved or assisted, **and** the first Cabinet search is complete. The second condition always holds on the drafted route because Register lends the tuning fork only after that search. State it anyway to protect rewards.
-- **Appearance.** The five targets are patched out of the picture until the change, so they really turn up. Until the search is done, a painted layer shows open drawers, a sprung secret door in the niche and Register's index cards on the floor ([#44](https://github.com/mcguenther/Glimmer/issues/44), [note](../assets-src/stillgrund/cabinet-resonance.md)). It replaced the drawn cards of #42.
-- **Targets.** `monocle`, `music-box-key`, `starflower`, `pocket-orrery` and `ship-in-bottle`. `chess-knight` belongs to the first catalogue. With art, some targets may be replaced by new ones in the drawers.
+- **Appearance.** The five story targets are patched out of the picture until the change, so they really turn up. Until the search is done, a painted layer shows the desk door and drawers sprung open and filled, a secret door in the niche, seven toys and Register's index cards on the floor ([#44](https://github.com/mcguenther/Glimmer/issues/44), [note](../assets-src/stillgrund/cabinet-resonance.md)). It replaced the drawn cards of #42.
+- **Targets.** Twelve (owner decision, 2026-12-23): `monocle`, `music-box-key`, `starflower`, `pocket-orrery` and `ship-in-bottle`, plus seven toys painted into the change: `nesting-doll`, `hourglass`, `violin`, `spinning-top`, `tin-soldier`, `wooden-elephant`, `toy-drum`. `chess-knight` belongs to the first catalogue. The pale decor of the whole room is repainted, so it no longer gives away what is not a target.
 - **Start.** Like the first search: talk to Register or open the inventory list.
-- **Reuse.** Any preview room can have `laterSearches: [{ id, after, items }]` in [fixture.json](../tools/playtest-p1/fixture.json), with `after` as `{ puzzle: true }`, `{ room, interaction }` or `{ room, item }`. Its gate has to open while the player is elsewhere. The rules are in [roomVisit.js](../src/engine/roomVisit.js); story beats refer to a search with `opened`, `unfinished` and `finished`.
+- **Reuse.** Any preview room can have `laterSearches: [{ id, after, items }]` in [fixture.json](../tools/playtest-p1/fixture.json), with `after` as `{ puzzle: true }`, `{ room, interaction }` or `{ room, item }`. `inView: true` leaves its things in the picture before that, as in the dark half of the Observation Deck; without it they are patched out until the search begins. The rules are in [roomVisit.js](../src/engine/roomVisit.js); story beats refer to a search with `opened`, `unfinished` and `finished`.
 - **Story need.** The monocle is no longer lent after the first search. Pip already says he has looked for it everywhere. It turns up in the disorder, and Register hands it over once the player has helped. Combined with the prism it makes the lens, without which the greeting cannot be sent.
 - **Anecdote.** The winding key still brings the existing name anecdote. It plays when the search is complete, not on the find, so no dialogue interrupts the search. Register hands over the key and the beetle, which the ship needs before sending. The monocle handover follows directly.
 - **Order.** Lift repair and calibration stay independent. The upper deck can be explored first, but the lens now needs calibration. There is no dead end, because calibration only needs the fork and the Core search.
@@ -151,7 +152,8 @@ This replaces the former optional echo and the monocle loan after the first sear
 {
   "searches": [
     { "id": "stillgrund.cabinet.catalogue", "targets": ["tuning-fork", "lodestone", "chess-knight", "quill", "clockwork-beetle", "fossil-shell"] },
-    { "id": "stillgrund.cabinet.resonance", "targets": ["monocle", "music-box-key", "starflower", "pocket-orrery", "ship-in-bottle"],
+    { "id": "stillgrund.cabinet.resonance", "targets": ["monocle", "nesting-doll", "music-box-key", "hourglass", "starflower", "violin",
+      "spinning-top", "pocket-orrery", "tin-soldier", "wooden-elephant", "ship-in-bottle", "toy-drum"],
       "after": { "search": "stillgrund.cabinet.catalogue", "puzzle": "solved-or-assisted" } }
   ]
 }
@@ -235,7 +237,7 @@ GitHub holds the current scope, dependencies and acceptance criteria.
 | Painted room change | `stillgrund.expansion.cabinet-resonance` | Painted in the preview (#44) |
 | Longer Cabinet catalogue | `stillgrund.expansion.cabinet-catalogue` | Planned. Competes for the same spare targets. |
 | Larger Core search | `stillgrund.expansion.core-search` | Planned |
-| Picture layer | `tools/playtest-p1/cabinet/resonance.webp` | Painted in #44, preview only |
+| Picture layers | `tools/playtest-p1/cabinet/resonance.webp`, `decor.webp`, `items.json` | Painted in #44, preview only |
 
 A concept stays **planned** until its search exists in the game data. It becomes **implemented** then, and **verified** only when a recorded legal run has passed through it. The Workbench should derive the last two from game data and traces, not from a hand-set label.
 
