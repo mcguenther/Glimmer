@@ -8,7 +8,7 @@ const liftSpots = fixture => Object.fromEntries(fixture.lowerDeck.lift.fixtures.
 
 /** What the preview knows about a run: the facts its next task, its helpers and its script entries depend on. */
 export function factsOf(fixture, { save, upper }) {
-  const { goal, echo, garden, lowerDeck: { lift, beats } } = fixture;
+  const { goal, echo, garden, transfer, circuit, lowerDeck: { lift, beats } } = fixture;
   const { story } = save;
   const { 'lift-grille': grille, 'lift-panel': panel } = liftSpots(fixture);
   const owned = [...save.inventory, ...save.consumed].map(({ id }) => id);
@@ -29,6 +29,9 @@ export function factsOf(fixture, { save, upper }) {
     /** Pressing Send cannot be undone. The mission is complete once the reply and the farewell are over. */
     sent: story.heard.includes(beats.send) || [beats.send, beats.reply].includes(story.playing?.id),
     complete: story.heard.includes(beats.farewell),
+    /** Flick has said that the lens needs a prism, and where something sparkles. */
+    prismKnown: story.inspected.includes(circuit.interaction),
+    darknessKnown: story.inspected.includes(transfer.interaction),
     watered: Boolean(save.used[garden.room]?.includes(garden.interaction)),
     liftInspected: lift.fixtures.some(({ id }) => story.inspected.includes(id)),
   };
@@ -93,10 +96,13 @@ function upperObjective(fixture, facts) {
   if (facts.found(transfer.room).includes(transfer.target)) {
     return location !== circuit.room ? 'transferDone' : facts.carries(recipe.output) ? 'socket' : 'assemble';
   }
+  if (location === circuit.room && !facts.prismKnown) return 'emptyMount';
   if (facts.used(transfer.room).includes(transfer.interaction)) return 'prism';
-  if (facts.carries(transfer.needs)) return location === transfer.room ? 'light' : 'bringLight';
+  if (facts.carries(transfer.needs)) return location === transfer.room ? 'light' : facts.prismKnown ? 'fetchPrism' : 'bringLight';
   if (location === garden.room) return facts.carries(garden.needs) ? 'water' : 'garden';
-  return location === transfer.room ? 'dark' : 'seekLight';
+  if (location === transfer.room) return 'dark';
+  // Whoever has seen the dark corner knows that the prism needs light first.
+  return facts.prismKnown && !facts.darknessKnown ? 'seekPrism' : 'seekLight';
 }
 
 /** Everything else for the lens is ready. The ring turns up in the Cabinet, once the sound has shaken it. */

@@ -87,6 +87,35 @@ describe('Pip’s list of suspects', () => {
   });
 });
 
+describe('the task when the workshop comes first', () => {
+  it('names the empty mount, then the prism, and light once the dark corner is known', () => {
+    const store = checkpoint(fixture, 'upper');
+    const at = (room, task) => { store.visit(room); finishBeat(store); expect(objective(store), room).toBe(task); };
+    expect(objective(store)).toBe('seekLight');
+    at(circuit.room, 'clearBench');
+    for (const { id } of store.rooms[circuit.room].items) { store.markFound(circuit.room, { id }); finishBeat(store); }
+    expect(objective(store)).toBe('emptyMount');
+    store.inspect(circuit.room, circuit.interaction);
+    finishBeat(store);
+    expect(objective(store)).toBe('seekPrism');
+    store.leave();
+    expect(objective(store)).toBe('seekPrism');
+    at(transfer.room, 'dark');
+    store.inspect(transfer.room, transfer.interaction);
+    finishBeat(store);
+    store.leave();
+    expect(objective(store)).toBe('seekLight');
+    at(garden.room, 'garden');
+    store.markFound(garden.room, { id: garden.needs });
+    finishBeat(store);
+    store.useInteraction(garden.room, { id: garden.interaction }, garden.needs);
+    finishBeat(store);
+    store.leave();
+    expect(objective(store)).toBe('fetchPrism');
+    at(transfer.room, 'light');
+  });
+});
+
 describe('the garden', () => {
   function enter() {
     const store = checkpoint(fixture, 'upper');

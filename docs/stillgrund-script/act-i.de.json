@@ -551,7 +551,7 @@
     },
     "stillgrund.workshop.flick-mount": {
       "speaker": "flick",
-      "text": "Zur Linse gehören ein Prisma und ein Ring. Das Prisma lag zuletzt auf dem Aussichtsdeck, und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
+      "text": "Zur Linse gehören ein Prisma und ein Ring. Auf dem Aussichtsdeck hat vorhin etwas gefunkelt. Vielleicht ist das unser Prisma. Und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
     },
     "stillgrund.workshop.flick-mount-prism": {
       "speaker": "flick",
@@ -583,7 +583,7 @@
     },
     "stillgrund.workshop.pip-assemble": {
       "speaker": "pip",
-      "text": "Klack! Mein Monokel war schon immer vielseitig. Das Glas leg ich weg, bis wir den Ring irgendwann wieder brauchen."
+      "text": "Klack! Mein Monokel war schon immer vielseitig. Das Glas hebe ich auf, bis ich den Ring zurückbekomme."
     },
     "stillgrund.workshop.pip-missing-prism": {
       "speaker": "pip",

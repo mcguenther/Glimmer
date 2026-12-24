@@ -75,6 +75,11 @@
       "clue": "Something unusual grows in the Arboretum.",
       "solution": "Find the watering can in the Arboretum and water the lantern bloom. Ranke will lend it to you for the dark corner on the Observation Deck."
     },
+    "emptyMount": {
+      "suggestion": "Where the lens belongs, there is only a hole.",
+      "clue": "The mount is in the middle of the transmitter.",
+      "solution": "In the workshop, click the empty brass ring on the transmitter."
+    },
     "bringLight": {
       "suggestion": "Where would a little light help?",
       "clue": "Something on the Observation Deck is in shadow.",
@@ -202,6 +207,11 @@
       "clue": "Im Arboretum wächst etwas Besonderes.",
       "solution": "Finde im Arboretum die Gießkanne und gieß damit die Laternenblüte. Ranke leiht sie dir dann für die dunkle Ecke auf dem Aussichtsdeck."
     },
+    "emptyMount": {
+      "suggestion": "Wo die Linse hingehört, ist gerade nur ein Loch.",
+      "clue": "Die Fassung sitzt mitten im Sender.",
+      "solution": "Klicke in der Werkstatt auf den leeren Messingring am Sender."
+    },
     "bringLight": {
       "suggestion": "Wo wäre ein wenig Licht willkommen?",
       "clue": "Auf dem Aussichtsdeck liegt etwas im Schatten.",
@@ -257,6 +267,8 @@
     "use": "carry",
     "returnWith": "carry",
     "dark": "seekLight",
-    "light": "bringLight"
+    "light": "bringLight",
+    "seekPrism": "seekLight",
+    "fetchPrism": "bringLight"
   }
 }

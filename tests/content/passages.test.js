@@ -35,7 +35,7 @@ describe('entries from script passages', () => {
       // The run leaves the garden with everything found.
       line('garden.ranke-return'),
       // The run already carries the bloom to the dark corner and the prism to the empty mount.
-      line('deck.pip-garden'), line('workshop.flick-mount'),
+      line('deck.pip-garden'), line('workshop.flick-mount'), ...guidance.emptyMount,
       // The run finds the prism before the workshop, so Pip's list begins with the goat.
       line('workshop.pip-list-start'), line('deck.pip-suspect-goat'),
       // Pairs and answers for items this run never brings together, or never carries to that figure.

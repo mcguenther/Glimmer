@@ -199,8 +199,8 @@
     "stillgrund.workshop.flick-mount": {
       "speaker": "flick",
       "text": {
-        "en": "The lens is a prism and a ring. The prism was last seen on the Observation Deck, and the old ring is so bent that it would sooner fit a potato.",
-        "de": "Zur Linse gehören ein Prisma und ein Ring. Das Prisma lag zuletzt auf dem Aussichtsdeck, und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
+        "en": "The lens is made of a prism and a ring. Something sparkled on the Observation Deck earlier. Maybe that is our prism. And the old ring is so bent, it would sooner fit a potato.",
+        "de": "Zur Linse gehören ein Prisma und ein Ring. Auf dem Aussichtsdeck hat vorhin etwas gefunkelt. Vielleicht ist das unser Prisma. Und der alte Ring ist so verbogen, dass er eher auf eine Kartoffel passen würde."
       }
     },
     "stillgrund.workshop.flick-mount-prism": {
@@ -255,8 +255,8 @@
     "stillgrund.workshop.pip-assemble": {
       "speaker": "pip",
       "text": {
-        "en": "Click! My monocle has always been versatile. I’ll keep the glass until we need the ring back some day.",
-        "de": "Klack! Mein Monokel war schon immer vielseitig. Das Glas leg ich weg, bis wir den Ring irgendwann wieder brauchen."
+        "en": "Clack! My monocle has always been versatile. I will keep the glass until I get the ring back.",
+        "de": "Klack! Mein Monokel war schon immer vielseitig. Das Glas hebe ich auf, bis ich den Ring zurückbekomme."
       }
     },
     "stillgrund.workshop.pip-missing-prism": {
