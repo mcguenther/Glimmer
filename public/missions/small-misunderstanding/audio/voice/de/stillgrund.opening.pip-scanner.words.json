@@ -1,0 +1,127 @@
+[
+ {
+  "w": "Ich",
+  "start": 0.34,
+  "end": 0.516
+ },
+ {
+  "w": "müsste",
+  "start": 0.527,
+  "end": 0.819
+ },
+ {
+  "w": "dich",
+  "start": 0.838,
+  "end": 1.053
+ },
+ {
+  "w": "eigentlich",
+  "start": 1.066,
+  "end": 1.515
+ },
+ {
+  "w": "noch",
+  "start": 1.544,
+  "end": 1.758
+ },
+ {
+  "w": "an",
+  "start": 1.772,
+  "end": 1.909
+ },
+ {
+  "w": "Bord",
+  "start": 1.917,
+  "end": 2.132
+ },
+ {
+  "w": "anmelden.",
+  "start": 2.146,
+  "end": 2.516
+ },
+ {
+  "w": "Aber",
+  "start": 2.92,
+  "end": 3.13
+ },
+ {
+  "w": "ich",
+  "start": 3.144,
+  "end": 3.316
+ },
+ {
+  "w": "habe",
+  "start": 3.327,
+  "end": 3.537
+ },
+ {
+  "w": "vorhin",
+  "start": 3.551,
+  "end": 3.838
+ },
+ {
+  "w": "die",
+  "start": 3.856,
+  "end": 4.028
+ },
+ {
+  "w": "Batteriezelle",
+  "start": 4.039,
+  "end": 4.594
+ },
+ {
+  "w": "aus",
+  "start": 4.63,
+  "end": 4.802
+ },
+ {
+  "w": "meinem",
+  "start": 4.813,
+  "end": 5.1
+ },
+ {
+  "w": "Scanner",
+  "start": 5.118,
+  "end": 5.443
+ },
+ {
+  "w": "genommen",
+  "start": 5.464,
+  "end": 5.828
+ },
+ {
+  "w": "und",
+  "start": 5.851,
+  "end": 6.023
+ },
+ {
+  "w": "finde",
+  "start": 6.034,
+  "end": 6.283
+ },
+ {
+  "w": "sie",
+  "start": 6.299,
+  "end": 6.471
+ },
+ {
+  "w": "jetzt",
+  "start": 6.482,
+  "end": 6.73
+ },
+ {
+  "w": "nicht",
+  "start": 6.746,
+  "end": 6.995
+ },
+ {
+  "w": "mehr",
+  "start": 7.011,
+  "end": 7.221
+ },
+ {
+  "w": "wieder.",
+  "start": 7.235,
+  "end": 7.522
+ }
+]
