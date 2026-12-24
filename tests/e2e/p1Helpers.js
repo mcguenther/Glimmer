@@ -62,7 +62,14 @@ export async function startSearch(page) {
 }
 
 export async function clickScene(page, x, y, touch = false) {
-  const box = await page.locator('.glimmer-scene').boundingBox();
+  // After a conversation the camera moves back for a moment. A point measured meanwhile would miss.
+  const scene = page.locator('.glimmer-scene');
+  await expect(page.locator('.scene-dialogue')).toHaveCount(0);
+  await expect.poll(() => scene.evaluate((element) => {
+    const { transform } = getComputedStyle(element);
+    return transform === 'none' || new DOMMatrixReadOnly(transform).isIdentity;
+  })).toBe(true);
+  const box = await scene.boundingBox();
   const point = [box.x + box.width * x, box.y + box.height * y];
   if (touch) await page.touchscreen.tap(...point);
   else await page.mouse.click(...point);
@@ -182,16 +189,24 @@ export async function repairLift(page, { lang = 'en', input = 'click', unlock = 
   await finishStory(page, unlock, input);
 }
 
-/** Find the can, water the bloom and receive it from Ranke. Starts in the upper corridor and stays in the garden. */
+/** Tidy the garden, water the bloom and receive it from Ranke. Starts in the upper corridor and stays in the garden. */
 export async function borrowBloom(page, lang = 'en', touch = false) {
   const input = touch ? 'tap' : 'click';
   await enter(page, fixture.texts[lang].rooms.arboretum);
   await finishStory(page, 'arboretum.first-visit', input);
   await clickItem(page, fixture.garden.needs, touch);
   await finishStory(page, 'arboretum.can-found', input);
+  for (const { id } of fixture.rooms.arboretum.items) if (id !== fixture.garden.needs) await clickItem(page, id, touch);
+  await finishStory(page, 'arboretum.search-complete', input);
   await takeItem(page, fixture.garden.needs, lang, input);
   await page.locator('.plant')[input]();
   await finishStory(page, 'arboretum.water-plant', input);
+}
+
+/** Put the ship's papers and things away, so that the dark corner accepts a light. */
+export async function tidyDeck(page, touch = false) {
+  for (const { id } of fixture.rooms['observation-deck'].items) await clickItem(page, id, touch);
+  await finishStory(page, 'observation-deck.tidied', touch ? 'tap' : 'click');
 }
 
 /** Open Register's list from the bar. */

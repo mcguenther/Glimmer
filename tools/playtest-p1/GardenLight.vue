@@ -18,7 +18,7 @@ export default {
   inject: { view: 'roomView', playtest: 'playtest' },
   data: () => ({ box, unlit }),
   computed: {
-    spot() { return this.view.room.interactions.find(({ keep }) => keep); },
+    spot() { return [...this.view.room.interactions, ...this.view.room.covered ?? []].find(({ keep }) => keep); },
     /** In Ranke's isolated example the bloom is ready to be handed over. */
     lit() { return this.view.used.includes(this.spot.id) || Boolean(this.playtest.encounter); },
   },

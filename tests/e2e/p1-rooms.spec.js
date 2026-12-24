@@ -1,7 +1,7 @@
 import { expect, test } from './previewTest.js';
 import { finishStory, windBeetle } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
-import { assembleLens, clickItem, clickSpot, enter, garden, leave, patch, spoken, start, story, takeItem, toolCase } from './p1Helpers.js';
+import { assembleLens, clickItem, clickSpot, enter, garden, leave, patch, spoken, start, story, takeItem, tidyDeck, toolCase } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -67,30 +67,44 @@ const resume = async (page) => {
 };
 const says = (page, id) => expect(page.locator('.glimmer-subs')).toContainText(spoken(id));
 
-test('the watering can alone brings the bloom, its light stays, and the prism is ready for the workshop', async ({ page }) => {
+test('garden and deck are tidied first, then the bloom lights the deck and everything in the light brings the prism', async ({ page }) => {
+  test.setTimeout(60_000);
   await openStep(page, 'upper');
   await page.locator('.lift').click();
   await expect(page.locator('.door')).toContainText(['Cabinet', 'Core']);
   await page.locator('.lift').click();
   await enter(page, 'Observation Deck', 'observation-deck.first-visit');
-  await expect(page.locator('.finds')).toHaveCount(0);
+  await expect(page.locator('.finds button')).toHaveCount(6);
+  await expect(page.locator('.guide')).toContainText('0/9');
+  // What lies in the dark cannot be taken, and the ship asks for patience.
   await clickItem(page, 'focusing-prism');
-  await finishStory(page, 'observation-deck.inspect-dark-corner');
-  await expect(page.locator('.dark-area')).toBeVisible();
+  await finishStory(page, 'observation-deck.inspect-untidy-corner');
+  await clickItem(page, 'constellation-marble');
+  await says(page, story.untidyDeck);
+  await expect(page.locator('.guide')).toContainText('0/9');
   await leave(page);
   await page.setViewportSize({ width: 960, height: 720 });
   await enter(page, 'Arboretum', 'arboretum.first-visit');
-  await expect(page.locator('.finds button')).toHaveCount(5);
+  await expect(page.locator('.finds button')).toHaveCount(6);
   // The gnome is painted, but nobody looks for it.
   await expect(page.locator('.finds')).not.toContainText(/gnome/i);
   await clickSpot(page, garden.items.find(({ id }) => id === 'garden-gnome').bbox);
-  await expect(page.locator('.guide')).toContainText('0/5');
+  await expect(page.locator('.guide')).toContainText('0/7');
   await expect(page.locator('.talk-place')).toHaveCount(0);
-  await page.locator('.plant').click();
-  await says(page, story.dryPlant);
   await clickItem(page, 'watering-can');
   await finishStory(page, 'arboretum.can-found');
+  // With the can in hand the bloom still waits until the garden is tidy.
+  await takeItem(page, 'watering-can');
+  await page.locator('.plant').click();
+  await says(page, story.untidyGarden);
+  await expect(page.locator('.case-count')).toHaveText('2');
+  // The last find ends the search, and a click is no longer a wrong guess.
+  for (const id of ['trowel', 'lost-sandal', 'fallen-pear', 'goat-bell', 'painted-snail', 'dragonfly']) await clickItem(page, id);
+  await finishStory(page, 'arboretum.search-complete');
+  await expect(page.locator('.finds')).toHaveCount(0);
   await expect(page.locator('.objective')).toHaveText('Water the lantern bloom.');
+  await clickSpot(page, garden.items.find(({ id }) => id === 'birds-nest').bbox);
+  await expect(page.locator('.glimmer-miss')).toHaveCount(0);
   await takeItem(page, 'lodestone');
   await page.locator('.plant').click();
   await says(page, story.dryPlant);
@@ -101,22 +115,16 @@ test('the watering can alone brings the bloom, its light stays, and the prism is
   await expect(page.locator('.case-count')).toHaveText('3');
   await expect(page.locator('.objective')).not.toContainText('Observation Deck');
   await leave(page);
-  // The rest of the list waits, and the empty spot stays empty.
   await enter(page, 'Arboretum', 'arboretum.return-after-loan');
-  await expect(page.locator('.guide')).toContainText('1/5');
+  await expect(page.locator('.finds')).toHaveCount(0);
   await expect(patch(page, 'lantern-bloom')).toHaveClass(/\bon\b/);
-  // The last find ends the search, on return too, and a click is no longer a wrong guess.
-  for (const id of ['trowel', 'lost-sandal', 'fallen-pear', 'goat-bell']) await clickItem(page, id);
-  await finishStory(page, 'arboretum.search-complete');
-  await expect(page.locator('.finds')).toHaveCount(0);
-  await expect(page.locator('.guide')).not.toContainText('5/5');
-  await clickSpot(page, garden.items.find(({ id }) => id === 'birds-nest').bbox);
-  await expect(page.locator('.glimmer-miss')).toHaveCount(0);
-  await leave(page);
-  await enter(page, 'Arboretum');
-  await expect(page.locator('.finds')).toHaveCount(0);
   await leave(page);
   await enter(page, 'Observation Deck');
+  await takeItem(page, 'lantern-bloom');
+  await page.locator('.dark-area').click();
+  await says(page, story.untidyDeck);
+  await tidyDeck(page);
+  await expect(page.locator('.finds')).toHaveCount(0);
   await takeItem(page, 'watering-can');
   await page.locator('.dark-area').click();
   await says(page, story.wrongCorner);
@@ -126,17 +134,24 @@ test('the watering can alone brings the bloom, its light stays, and the prism is
   await advice.locator('.more').click();
   await expect(advice).not.toContainText('lantern bloom');
   await advice.getByRole('button', { name: 'Show solution' }).click();
-  await expect(advice).toContainText('Take the lantern bloom');
+  await expect(advice).toContainText('take the lantern bloom');
   await page.keyboard.press('Escape');
   await takeItem(page, 'lantern-bloom');
   await expect(page.locator('.glimmer-target')).toHaveCount(0);
   await page.locator('.dark-area').click();
   await expect(page.locator('.deck-light.lit .lantern')).toHaveCSS('opacity', '1');
   await finishStory(page, 'observation-deck.place-bloom');
+  await clickItem(page, 'reading-glasses');
+  await expect(page.locator('.deck-light .gone.on')).toHaveCount(1);
   await resume(page);
   await expect(page.locator('.deck-light.lit .lantern')).toHaveAttribute('alt', 'Lantern bloom');
+  await expect(page.locator('.deck-light .gone.on')).toHaveCount(1);
+  await expect(page.locator('.guide')).toContainText('1/3');
   await expect(page.locator('.case-count')).toHaveText('2');
   await clickItem(page, 'focusing-prism');
+  await expect(page.locator('.guide')).toContainText('2/3');
+  await expect(page.locator('.case-count')).toHaveText('2');
+  await clickItem(page, 'constellation-marble');
   await finishStory(page, 'observation-deck.find-prism');
   await expect(page.locator('.objective')).toContainText('workshop');
   await expect(page.locator('.case-count')).toHaveText('3');
@@ -148,7 +163,7 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
   await enter(page, 'Workshop and Fabricator', 'workshop.first-visit-with-list');
   await expect(page.locator('.lens-socket')).toHaveCount(0);
   await expect(page.locator('.finds button')).toHaveCount(6);
-  await expect(page.locator('.guide')).toContainText('0/7');
+  await expect(page.locator('.guide')).toContainText('0/10');
   await expect(page.locator('.talk-place')).toHaveCount(0);
   await takeItem(page, 'monocle');
   await page.getByRole('button', { name: 'Flick: Show Monocle' }).click();

@@ -35,7 +35,7 @@ it('refers only to lines it has', () => {
 });
 
 it('continues a save from every part of the story, whatever build wrote it', () => {
-  expect(revision).toBe('act-1');
+  expect(revision).toBe('act-1b');
   for (const step of steps) {
     const raw = snapshot(checkpoint(fixture, step), revision, 'de');
     expect(restore(fixture, revision, raw).store.state.save, step).toEqual(JSON.parse(raw).save);
