@@ -219,7 +219,7 @@ export async function leave(page) {
 }
 
 export async function expectCenteredGuide(page) {
-  await expect(page.locator('.instrument-panel .mascot')).toBeVisible();
+  await expect(page.locator('.pip-companion')).toBeVisible();
   await expect.poll(() => page.locator('.guide [role=status]').evaluate(el => {
     const rect = el.getBoundingClientRect();
     return Math.abs(rect.left + rect.width / 2 - innerWidth / 2);

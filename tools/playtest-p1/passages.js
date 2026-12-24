@@ -254,7 +254,6 @@ function situations(fixture, trigger, line) {
       ({ save }) => save.inventory.map(entry => entry.id).find(id => (item ? id === item : !refs.shown[trigger.speaker][id])));
     case 'arrival-reaction': return {
       registered: { when: ({ save }) => save.arrival.phase === 'hatch', steps: () => [{ do: 'talk', speaker: 'pip' }] },
-      companion: { when: inCorridor, steps: () => [{ do: 'talk', speaker: 'pip' }] },
     }[trigger.key] ?? null;
     case 'ask-pip':
       if (topic === 'sliders') return {

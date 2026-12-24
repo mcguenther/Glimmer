@@ -40,7 +40,7 @@ function atJsonPointer(location) {
 
 describe('P5.2 shared dialogue catalogue', () => {
   it('covers the effective spoken and character-attributed lines in both languages', () => {
-    expect(Object.keys(lines)).toHaveLength(365);
+    expect(Object.keys(lines)).toHaveLength(364);
     expect(Object.values(lines).filter(line => line.triggers.some(({ event }) => event === 'speaker-example'))).toHaveLength(55);
     for (const line of Object.values(lines)) {
       expect(lines[line.id]).toBe(line);
