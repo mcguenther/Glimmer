@@ -46,6 +46,8 @@ figures and devices. The working recipe and what is known about hidden-object ro
   `adventure.combine.retry-3`, `.lodestone.watering-can` and `.watering-can.lantern-bloom` in German, 0.35 s apart.
   Repeat a take with another seed when its pace, pitch or ending is off. Voicebox gives no word timings; estimated from
   pauses and word lengths they are 0.1 s off (median). It needs about 10 GB of free disk space on a Mac with 16 GB.
+  This way Pip's help conversation (131 lines) is spoken in German. In English it stays text for now, except for one line
+  that reuses an older recording (owner decision 2026-12-25).
 - The small voice is the ship voice with `[softly]`. Settings live in
   [voices.json](../assets-src/missions/small-misunderstanding/voices.json).
 - Loudnorm to −18 LUFS. Effect and loudnorm keep word timings valid. Drop `[tags]` from subtitles.

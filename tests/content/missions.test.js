@@ -67,7 +67,7 @@ describe.each(missionIds)('mission %s', (id) => {
       const { id: lineId, text } = line;
       for (const l of mission.voices) {
         const files = ['mp3', 'words.json'].map((ending) => `audio/voice/${l}/${lineId}.${ending}`);
-        if (awaitsRecording(line) && !files.some((f) => fs.existsSync(path.join(dir, f)))) continue;
+        if (awaitsRecording(line, l) && !files.some((f) => fs.existsSync(path.join(dir, f)))) continue;
         for (const f of files) {
           expect(fs.existsSync(path.join(dir, f)), f).toBe(true);
           referenced.add(f);
