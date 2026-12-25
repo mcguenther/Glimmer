@@ -64,7 +64,7 @@ export function factsOf(fixture, { save, upper }) {
   return facts;
 }
 
-/** What the player should do next. It picks the task in the bar, Pip's help and the line on entering a room. */
+/** What the player should do next. It picks the task in the bar. Pip helps with every open one (pipTalk.js). */
 export function objectiveOf(fixture, state) {
   const facts = factsOf(fixture, state);
   const { goal, echo } = fixture;
@@ -86,12 +86,6 @@ export function objectiveOf(fixture, state) {
   if (atLift || (facts.soundDone && !facts.liftReady)) return facts.carries(liftSpots(fixture)['lift-panel'].needs) ? 'liftKey' : facts.liftInspected ? 'lift' : 'liftLocked';
   if (facts.soundDone) return 'ascend';
   return soundObjective(fixture, facts, state.save.searching);
-}
-
-/** Without the magnet, the hints for the lift end differently. */
-export function helpTopicOf(fixture, state) {
-  const objective = objectiveOf(fixture, state);
-  return objective === 'lift' && !factsOf(fixture, state).carries(liftSpots(fixture)['lift-grille'].needs) ? 'liftNoMagnet' : objective;
 }
 
 function soundObjective({ goal: { room, interaction, needs } }, facts, searching) {

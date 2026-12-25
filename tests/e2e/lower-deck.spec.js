@@ -1,7 +1,7 @@
 import { expect, test } from './previewTest.js';
 import { endLine, finishStory } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
-import { askForFork, borrowLodestone, learnAboutFork, enter, leave, spoken, start, story, takeItem } from './p1Helpers.js';
+import { answer, askForFork, askPip, borrowLodestone, learnAboutFork, enter, leave, offered, spoken, start, story, takeItem } from './p1Helpers.js';
 
 /** Issue 28: Register's loans, the lift repair and the sound, in either order. */
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -146,6 +146,8 @@ test('Register and the ship answer questions, and neither talk is needed', async
   await expect(page.locator('.talk-place')).toHaveCount(0);
 });
 
+const { shared, recaps, stages } = fixture.dialogue.pipTalk;
+
 test.describe('landscape touch in German', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, locale: 'de-DE' });
 
@@ -157,14 +159,16 @@ test.describe('landscape touch in German', () => {
     await finishStory(page, 'lift.first-inspection', 'tap');
     await expect(page.locator('.objective')).toHaveText(fixture.ui.de.lift);
     await page.screenshot({ path: testInfo.outputPath('lift-early-de.png') });
-    await page.locator('.pip-companion').tap();
-    const advice = page.locator('.pip-advice[open]');
-    for (const id of fixture.dialogue.refs.guidance.liftNoMagnet) {
-      await expect(advice).toContainText(spoken(id, 'de'));
-      if (await advice.locator('.more').count()) await advice.locator('.more').tap();
-      else if (id !== fixture.dialogue.refs.guidance.liftNoMagnet.at(-1)) await advice.getByRole('button', { name: fixture.ui.de.solution }).tap();
-    }
-    await page.keyboard.press('Escape');
+    // Pip sums up, names what is open and offers exactly that. The lodestone is not in the case yet.
+    const [sound, lift] = ['sound.cover', 'lift.search-magnet'].map(id => stages.find(stage => stage.id === id));
+    expect(await askPip(page, 'tap')).toEqual([recaps.registered, sound.problem, lift.problem, shared.which]);
+    expect(await offered(page)).toEqual([sound.ask, lift.ask, shared.leave].map(id => spoken(id, 'de')));
+    await page.screenshot({ path: testInfo.outputPath('pip-asks-de.png') });
+    for (const [index, reply] of [lift.ask, shared.more, shared.solution].entries()) await answer(page, reply, lift.tips[index], 'de', 'tap');
+    expect(await offered(page)).toEqual([sound.ask, shared.thanks].map(id => spoken(id, 'de')));
+    await page.screenshot({ path: testInfo.outputPath('pip-solution-de.png') });
+    await page.locator('.farewell').tap();
+    await expect(page.locator('.scene-dialogue')).toHaveCount(0);
     await page.locator('.step-back').tap();
     await borrowLodestone(page, 'Kuriositätenkabinett');
     await page.screenshot({ path: testInfo.outputPath('cabinet-de.png') });
@@ -186,9 +190,10 @@ test.describe('landscape touch in German', () => {
     await learnAboutFork(page, 'Der Kern', 'de');
     await leave(page);
     await page.screenshot({ path: testInfo.outputPath('objective-ask-fork-de.png') });
-    await page.locator('.pip-companion').tap();
-    await expect(advice).toContainText(spoken(fixture.dialogue.refs.guidance.askFork[0], 'de'));
-    await page.keyboard.press('Escape');
+    const [askFork, bench] = ['sound.ask-fork', 'sender.bench'].map(id => stages.find(stage => stage.id === id));
+    expect(await askPip(page, 'tap')).toEqual([recaps['core.console-cleared'], askFork.problem, bench.problem, shared.which]);
+    await answer(page, askFork.ask, askFork.tips[0], 'de', 'tap');
+    await page.locator('.farewell').tap();
     await enter(page, 'Kuriositätenkabinett');
     await finishStory(page, 'cabinet.return', 'tap');
     await page.locator('.talk-place').tap();

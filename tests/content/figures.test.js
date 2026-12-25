@@ -87,7 +87,7 @@ describe('moods', () => {
     const story = [
       ...Object.values(arrival.sequences).flat(), ...Object.values(lowerDeck.events).flatMap(event => event.lines),
       ...Object.values(dialogue.refs.finds).flat(), ...Object.values(dialogue.refs.story).filter(id => typeof id === 'string'),
-      ...Object.keys(lines).filter(id => conversations.includes(`"${id}"`) || id.startsWith('adventure.show.')),
+      ...Object.keys(lines).filter(id => conversations.includes(`"${id}"`) || /^adventure\.(show|pip-talk)\./.test(id)),
     ].filter(id => lines[id].speaker !== 'visitor');
     expect(story.length).toBeGreaterThan(150);
     expect([...new Set(story)].filter(id => !scripted.includes(id))).toEqual([]);

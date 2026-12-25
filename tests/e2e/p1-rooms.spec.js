@@ -2,7 +2,7 @@ import { expect, test } from './previewTest.js';
 import closing from '../../tools/playtest-p1/closing/closing.json' with { type: 'json' };
 import { endLine, finishStory, readDrafts, windBeetle } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
-import { assembleLens, clickItem, clickSpot, enter, garden, leave, patch, spoken, start, story, takeItem, tidyDeck, toolCase } from './p1Helpers.js';
+import { answer, askPip, assembleLens, clickItem, clickSpot, enter, garden, leave, patch, spoken, start, story, takeItem, tidyDeck, toolCase } from './p1Helpers.js';
 
 test.use({ baseURL: 'http://localhost:4401', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 
@@ -129,14 +129,11 @@ test('garden and deck are tidied first, then the bloom lights the deck and every
   await takeItem(page, 'watering-can');
   await page.locator('.dark-area').click();
   await says(page, story.wrongCorner);
-  await page.locator('.pip-companion').click();
-  const advice = page.locator('.pip-advice[open]');
-  await expect(advice).toContainText('Where would a little light help');
-  await advice.locator('.more').click();
-  await expect(advice).not.toContainText('lantern bloom');
-  await advice.getByRole('button', { name: 'Show solution' }).click();
-  await expect(advice).toContainText('take the lantern bloom');
-  await page.keyboard.press('Escape');
+  const { shared, stages } = fixture.dialogue.pipTalk;
+  const { problem, ask, tips } = stages.find(({ id }) => id === 'prism.light');
+  expect(await askPip(page)).toContain(problem.seen);
+  for (const [index, reply] of [ask.seen, shared.more, shared.solution].entries()) await answer(page, reply, tips[index]);
+  await page.locator('.farewell').click();
   await takeItem(page, 'lantern-bloom');
   await expect(page.locator('.glimmer-target')).toHaveCount(0);
   await page.locator('.dark-area').click();
