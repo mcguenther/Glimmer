@@ -24,7 +24,7 @@
             <g :clip-path="url('lens')"><g class="eye"><g class="pose" :style="look">
               <g class="joint pose" :style="turned(495, 618, `scale(${pose.iris})`)"><circle cx="495" cy="618" r="88" :fill="url('eye')" :filter="url('soft')" /><circle cx="495" cy="618" r="80" fill="none" stroke="#2c5488" stroke-width="5" opacity=".7" /></g>
               <circle cx="495" cy="618" r="37" fill="#0a1422" class="joint pose" :style="turned(495, 618, `scale(${pose.pupil})`)" /><circle cx="465" cy="588" r="19" fill="#fff" opacity=".95" /><circle cx="522" cy="648" r="8" fill="#fff" opacity=".6" />
-            </g></g><EyeLids :at="[495, 614]" :size="[166, 124]" color="#a8742a" edge="#3c1f08" v-bind="lids" /></g>
+            </g></g><EyeLids figure="register" :at="[495, 614]" :size="[166, 124]" v-bind="lids" /></g>
           </g></g>
         </g>
       </g>
@@ -53,7 +53,7 @@
       <g :clip-path="url('lens')"><g class="eye"><g class="pose" :style="look">
         <g class="joint pose" :style="turned(757, 578, `scale(${pose.iris})`)"><circle cx="757" cy="578" r="112" :fill="url('eye')" :filter="url('soft')" /><circle cx="757" cy="578" r="102" fill="none" stroke="#14605e" stroke-width="6" opacity=".7" /></g>
         <circle cx="757" cy="578" r="47" fill="#07111c" class="joint pose" :style="turned(757, 578, `scale(${pose.pupil})`)" /><circle cx="720" cy="540" r="25" fill="#fff" opacity=".95" /><circle cx="792" cy="616" r="10" fill="#fff" opacity=".6" />
-      </g></g><EyeLids :at="[757, 576]" :size="[153, 153]" color="#214b5c" edge="#071720" v-bind="lids" /></g>
+      </g></g><EyeLids figure="pip" :at="[757, 576]" :size="[153, 153]" v-bind="lids" /></g>
       <g class="mouth" fill="#c9fff6" :filter="url('soft')"><rect v-for="([x, y], i) in [[676, 788], [742, 793], [810, 788]]" :key="x" :x="x" :y="y" width="30" height="14" rx="7" class="joint pose"
         :style="turned(x + 15, y + 7, `translateY(${(i === 1 ? 7 : -7) * pose.smile}px) rotate(${(1 - i) * 14 * pose.smile}deg) scaleY(${pose.open})`)" /></g>
     </g></g>
