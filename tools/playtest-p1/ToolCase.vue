@@ -215,7 +215,7 @@ export default {
           { transform: 'rotateX(76deg)', offset: 0.26 },
           { transform: 'rotateX(76deg)', offset: 0.8 },
           { transform: 'rotateX(0)' },
-        ], { duration: 530, delay: arrival - 290, easing: 'ease-in-out' }),
+        ], { duration: 800, delay: arrival - 420, easing: 'ease-in-out' }),
       ];
     },
   },
