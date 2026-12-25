@@ -20,15 +20,14 @@ export default {
 
 <style scoped>
 .guest {
-  --gap: 1.3em;
+  --gap: .8em;
   --room: calc(50cqw - var(--card) / 2 - var(--gap) - .2em);
   position: absolute; z-index: 1; filter: drop-shadow(0 .5em .8em #000b);
 }
-/* --guest-size: how large guests may be, 1 in a conversation. */
-.pip-guest { right: calc(100% + var(--gap)); bottom: .2em; height: calc(var(--guest-size, 1) * min(33cqh, var(--room) / 1.36)); aspect-ratio: 960 / 730; }
+.pip-guest { right: calc(100% + var(--gap)); bottom: .2em; height: calc(.72 * min(22cqh, var(--room) / 1.315)); aspect-ratio: 960 / 730; }
 .pip-guest.right { right: auto; left: calc(100% + var(--gap)); }
 /* The bell nods towards the card. */
-.horn-guest { right: calc(50% + var(--card) / 2 + var(--gap)); bottom: 0; height: calc(var(--guest-size, 1) * min(46cqh, var(--room) / .637)); aspect-ratio: 905 / 1420; }
+.horn-guest { --gap: 1.3em; right: calc(50% + var(--card) / 2 + var(--gap)); bottom: 0; height: min(37cqh, var(--room) / .637); aspect-ratio: 905 / 1420; }
 @media (prefers-reduced-motion: no-preference) {
   .guest-enter-active { transition: opacity .45s, translate .45s cubic-bezier(.2, .8, .3, 1); }
   .guest-leave-active { transition: opacity .35s, translate .35s ease-in; }
