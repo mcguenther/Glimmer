@@ -172,8 +172,8 @@ test('Flick, the lens and the circuit: wrong parts are harmless and progress sur
   await expect(page.locator('.case-count')).toHaveText('6');
   for (const { id } of fixture.rooms.workshop.items) await clickItem(page, id);
   await finishStory(page, 'workshop.bench-cleared');
-  await expect(page.locator('.talk-place')).toBeVisible();
-  await page.locator('.lens-socket').click();
+  // Flick explains the empty mount like a first look at it would, so nobody hears it twice.
+  await page.locator('.talk-place').click();
   await finishStory(page, 'workshop.inspect-empty-mount-with-prism');
   await page.locator('.lens-socket').click();
   await says(page, story.flickMountPrism);

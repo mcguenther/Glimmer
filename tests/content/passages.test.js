@@ -22,7 +22,7 @@ describe('entries from script passages', () => {
       else expect(() => openPassage(fixture, trace.events, plan)).toThrow();
     }
     // Lines which this run can never reach. A new one here needs a look.
-    const { guidance, story, shown } = refs;
+    const { guidance, shown } = refs;
     const line = id => `stillgrund.${id}`;
     expect(plans.filter(plan => plan.reason).map(plan => plan.lineId).sort()).toEqual([
       // Reaching the upper deck without the monocle.
@@ -32,8 +32,6 @@ describe('entries from script passages', () => {
       line('cabinet.register-magnet-loan'), line('cabinet.register-more'), line('cabinet.choice.borrow-fork'),
       line('cabinet.register-fork-found'), line('cabinet.register-fork-lent'), line('lift.pip-unlocked-sound-ready'),
       line('core.pip-return'),
-      // The run leaves the garden with everything found.
-      line('garden.ranke-return'),
       // The run already carries the bloom to the dark corner and the prism to the empty mount.
       line('deck.pip-garden'), line('workshop.flick-mount'), ...guidance.emptyMount,
       // The run finds the prism before the workshop, so Pip's list begins with the goat.
@@ -51,7 +49,7 @@ describe('entries from script passages', () => {
     ].sort());
     // Register offers a list twice. Each entry leads to its own reply.
     expect(planOf(line('cabinet.choice.help-collect')).steps.at(-1)).toEqual({ do: 'choose', lineId: line('cabinet.choice.help-collect') });
-    expect(planOf(story.registerReturn).steps).toEqual([{ do: 'talk', speaker: 'register' }]);
+    expect(planOf(line('cabinet.register-return')).steps).toEqual([{ do: 'talk', speaker: 'register' }]);
   });
 
   it('stops right before the line with the state the player would have', () => {

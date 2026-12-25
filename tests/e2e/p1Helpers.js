@@ -170,7 +170,7 @@ export async function learnAboutFork(page, label = 'The Core', lang = 'en') {
 /** Ask Register for the fork that was filed before anyone knew what it is for. */
 export async function askForFork(page, input = 'click') {
   await page.locator('.talk-place')[input]();
-  await page.locator('.choices button').first()[input]();
+  await page.locator('.choices button').filter({ hasText: /tuning fork|Stimmgabel/i })[input]();
   const found = page.locator('.scene-dialogue[data-line="stillgrund.cabinet.register-fork-found"] .speech-bubble');
   await expect(found).toBeVisible();
   // A tap close to the chosen reply right after it counts as a double tap and leaves the answer alone.
