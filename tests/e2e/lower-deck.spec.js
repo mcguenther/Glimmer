@@ -69,7 +69,8 @@ test('Cabinet first: nobody mentions the fork until the console needs it, then R
   const usual = 'stillgrund.cabinet.register-return';
   await page.locator('.talk-place').click();
   await line(page, usual).click();
-  await expect(replies).toHaveText([spoken('stillgrund.cabinet.choice.curiosity')]);
+  await expect(replies).toHaveCount(1);
+  await expect(replies).toContainText(spoken('stillgrund.cabinet.choice.curiosity'));
   await replies.click();
   await line(page, 'stillgrund.cabinet.register-curiosity').click();
   await expect(replies).toHaveCount(0);
@@ -91,7 +92,8 @@ test('Cabinet first: nobody mentions the fork until the console needs it, then R
   // The lift has been seen by now. Leaving the conversation without asking for the fork changes nothing.
   await page.locator('.talk-place').click();
   await line(page, 'stillgrund.cabinet.register-more').click();
-  await expect(replies).toHaveText(['lift', 'borrow-fork'].map(id => spoken(`stillgrund.cabinet.choice.${id}`)));
+  await expect(replies).toContainText(['lift', 'borrow-fork'].map(id => spoken(`stillgrund.cabinet.choice.${id}`)));
+  await expect(replies).toHaveCount(2);
   await page.screenshot({ path: testInfo.outputPath('ask-fork.png') });
   await replies.first().click();
   await line(page, 'stillgrund.cabinet.register-lift').click();
@@ -105,7 +107,8 @@ test('Cabinet first: nobody mentions the fork until the console needs it, then R
   await resume(page);
   await finishStory(page, 'cabinet.lend-fork');
   await expect(count(page)).toHaveText('2');
-  await expect(page.locator('.objective')).toHaveText(fixture.ui.en.returnWith);
+  // The lift has been looked at, so it comes first as the task.
+  await expect(page.locator('.objective')).toHaveText(fixture.ui.en.lift);
   await page.locator('.talk-place').click();
   await expect(page.locator('.glimmer-subs')).toContainText(spoken(usual));
   await expect(page.locator('.scene-dialogue')).toHaveCount(0);

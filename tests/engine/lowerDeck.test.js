@@ -104,6 +104,14 @@ describe('what the player can say', () => {
   const inCabinet = (player, ...beats) => { player.enter(echo.room, ...beats); const said = talk(player); player.leave(); return said; };
   const lookAtLift = (player) => { player.store.inspect(lowerDeck.lift.place, panel.id); player.hear('lift.first-inspection'); };
 
+  it('knows every fact that a reply or an opening line waits for', () => {
+    const known = Object.keys(facts(new Player()));
+    const talks = [fixture.dialogue.questions, ...Object.values(fixture.dialogue.conversations)];
+    for (const { prompts = {}, nodes } of talks) {
+      expect(known).toEqual(expect.arrayContaining([...Object.keys(prompts), ...nodes.questions.choices.flatMap(({ when }) => when ?? [])]));
+    }
+  });
+
   it('mentions the fork and the lift to Register only once they are known, and as long as they are missing', () => {
     let player = new Player();
     expect(inCabinet(player, 'cabinet.first-visit')).toEqual(['register-questions', ['curiosity', 'search']]);
