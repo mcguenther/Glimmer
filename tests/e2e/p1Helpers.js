@@ -15,6 +15,37 @@ export const cabinet = readRoom('cabinet');
 export const coreTargets = ['prototype-wing', 'folded-map', 'origami-star', 'toy-rocket',
   'polishing-cloth', 'beach-pebble', 'childs-drawing', 'old-name-plate'];
 export const consoleBox = core.interactions.find((spot) => spot.id === 'song-console').bbox;
+/** Ask Pip for a hint and skip to his question. Returns the lines he said on the way, the question last. */
+export async function askPip(page, input = 'click') {
+  await page.locator('.pip-companion')[input]();
+  const scene = page.locator('.scene-dialogue');
+  const said = [];
+  await expect(async () => {
+    const line = await scene.getAttribute('data-line', { timeout: 500 });
+    if (said.at(-1) !== line) said.push(line);
+    if (await scene.getAttribute('data-phase', { timeout: 500 }) !== 'choices') await scene.locator('.speech-card')[input]({ timeout: 500 });
+    await expect(page.locator('.choices button').first()).toBeVisible({ timeout: 100 });
+  }).toPass({ intervals: [50] });
+  const last = await scene.getAttribute('data-line');
+  return said.at(-1) === last ? said : [...said, last];
+}
+/** The replies on offer, without their numbers. */
+export const offered = page => page.locator('.choices button > span:last-child').allTextContents();
+/** Choose a reply and skip to the end of its answer. */
+export async function answer(page, labelId, lineId, lang = 'en', input = 'click') {
+  const scene = page.locator('.scene-dialogue');
+  // Two quick presses on the same spot count as a double click, and the second is ignored on purpose.
+  await expect(async () => {
+    if (await scene.getAttribute('data-line') !== lineId) await page.locator('.choices button').filter({ hasText: spoken(labelId, lang) })[input]({ timeout: 500 });
+    await expect(scene).toHaveAttribute('data-line', lineId, { timeout: 300 });
+  }).toPass({ intervals: [600] });
+  await expect(async () => {
+    if (!await page.locator('.choices button').count()) await page.locator('.scene-dialogue .speech-card')[input]({ timeout: 500 });
+    await expect(page.locator('.choices button').first()).toBeVisible({ timeout: 100 });
+  }).toPass({ intervals: [50] });
+  await expect(page.locator('.scene-dialogue .glimmer-subs')).toContainText(spoken(lineId, lang));
+}
+
 /** The catalogue text of a line. */
 export const spoken = (id, lang = 'en') => fixture.dialogue.lines[id].text[lang];
 export const { story } = fixture.dialogue.refs;

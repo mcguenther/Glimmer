@@ -17,6 +17,11 @@ Its requirements are gone from this list; Act I is the game.
   turns his rotors, and he does not blink during a conversation or with reduced motion (owner choice 2026-12-23).
 - Adventure preview only: Pip and the hint are one button. Without an item in hand it gives a hint, with one it gives or
   shows Pip the item (owner decision 2026-12-23, arrival.spec.js, p1-rooms.spec.js).
+- Adventure preview only: outside a search the hint is a conversation with Pip. He sums up the last success in one line,
+  names at most two open problems and asks what to help with; the replies are exactly the open problems. With a single
+  one he asks whether the player would like a hint. Each problem has three tips, one step more helpful each time. A tip
+  always fits the state of the game, so it never sends the player for something they do not have or are done with
+  (owner decision 2026-12-25, pipTalk.test.js, p1-rooms.spec.js, lower-deck.spec.js).
 - Helper says which item it points at ("Pip sucht: …") (p1-playtest.spec.js).
 - Selecting an inventory item shows where it belongs (glowing spot) (p1-playtest.spec.js).
 - Music is quiet background music, pauses during spoken lines and when the tab is hidden.

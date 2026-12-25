@@ -94,7 +94,8 @@ export default {
     offered() {
       const offered = openChoices(this.dialogue, this.state).filter(({ choice }) => !choice.hidden)
         .map(({ index, choice }) => ({ index, choice, text: this.game.line(choice.labelId).text }));
-      if (this.dialogue.farewellId) offered.push({ farewell: true, text: this.game.line(this.dialogue.farewellId).text });
+      const farewellId = this.dialogue.nodes[this.state.node].farewellId ?? this.dialogue.farewellId;
+      if (farewellId) offered.push({ farewell: true, text: this.game.line(farewellId).text });
       else if (this.dialogue.closeLabel) offered.push({ farewell: true, text: this.dialogue.closeLabel });
       return offered;
     },
@@ -177,7 +178,7 @@ export default {
       const { dialogue, state } = this;
       if (!continuesAfterLine(dialogue, state)) return true;
       const next = finishLine(dialogue, state);
-      return state.reply !== null && next.node === state.node && !continuesAfterLine(dialogue, next);
+      return state.reply !== null && (next.node === state.node || !dialogue.nodes[next.node].line) && !continuesAfterLine(dialogue, next);
     },
     /** Stop the line's timers; the recording too, unless its last word has simply been spoken. */
     silence(keepVoice = false) {
@@ -214,8 +215,8 @@ export default {
         const before = this.state;
         this.setState(finishLine(this.dialogue, before), handover);
         // A reply that loops back to the same question keeps the response on screen and offers the
-        // remaining replies at once instead of repeating the question.
-        const looped = before.reply !== null && this.state.node === before.node && !continuesAfterLine(this.dialogue, this.state);
+        // remaining replies at once instead of repeating the question. So does one that leads to replies without a line.
+        const looped = before.reply !== null && (this.state.node === before.node || this.silent) && !continuesAfterLine(this.dialogue, this.state);
         if (looped) this.showChoices();
         else this.speak();
       } else this.showChoices(handover);

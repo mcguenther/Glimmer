@@ -231,34 +231,6 @@
         "de": "Da ist er. Aus Metall, und zu weit weg für meine Greifzange."
       }
     },
-    "stillgrund.lift.hint-one": {
-      "speaker": "pip",
-      "text": {
-        "en": "We need something that can pull the key out through the grille.",
-        "de": "Wir brauchen etwas, mit dem wir den Schlüssel durch das Gitter ziehen können."
-      }
-    },
-    "stillgrund.lift.hint-two": {
-      "speaker": "pip",
-      "text": {
-        "en": "Maybe something that attracts metal? Register collects all sorts of things in the Cabinet.",
-        "de": "Vielleicht etwas, das Metall anzieht? Im Kabinett sammelt Register wirklich alles Mögliche."
-      }
-    },
-    "stillgrund.lift.hint-three": {
-      "speaker": "pip",
-      "text": {
-        "en": "Try holding the lodestone from the case up to the grille.",
-        "de": "Versuch mal, den Magnetstein aus dem Koffer an das Gitter zu halten."
-      }
-    },
-    "stillgrund.lift.hint-three-no-magnet": {
-      "speaker": "pip",
-      "text": {
-        "en": "Register should have a lodestone in the collection. Let’s have a look in the Cabinet.",
-        "de": "Register müsste einen Magnetstein in der Sammlung haben. Lass uns mal im Kabinett nachsehen."
-      }
-    },
     "stillgrund.lift.pip-key-retrieved": {
       "speaker": "pip",
       "text": {
@@ -921,18 +893,6 @@
   "inspect": {
     "lodestone": "stillgrund.cabinet.pip-magnet-shown",
     "lift-service-key": "stillgrund.lift.pip-key-inspect"
-  },
-  "hints": {
-    "lift": [
-      "stillgrund.lift.hint-one",
-      "stillgrund.lift.hint-two",
-      "stillgrund.lift.hint-three"
-    ],
-    "liftNoMagnet": [
-      "stillgrund.lift.hint-one",
-      "stillgrund.lift.hint-two",
-      "stillgrund.lift.hint-three-no-magnet"
-    ]
   },
   "conversations": {
     "cabinet.register-talk": {
