@@ -111,7 +111,7 @@
               <span><LockKeyhole aria-hidden="true" />{{ deckUi.inspectLift }}</span>
             </button>
             <div v-if="story && !upper && !conversing" class="ship-station">
-              <button type="button" class="ship-talk" @click="askShip"><span><MessageCircle aria-hidden="true" />{{ heldItem ? talkUi.showItem(heldItem.name) : arrivalUi.talkShip }}</span></button>
+              <button v-if="heldItem || shipHasAnswers" type="button" class="ship-talk" @click="askShip"><span><MessageCircle aria-hidden="true" />{{ heldItem ? talkUi.showItem(heldItem.name) : arrivalUi.talkShip }}</span></button>
               <ul :aria-label="ui.objective" class="ship-objectives">
                 <li><span :class="{ complete: soundDone }" aria-hidden="true"></span>{{ arrivalUi.sound }}</li>
                 <li><span :class="{ complete: senderDone }" aria-hidden="true"></span>{{ arrivalUi.transmitter }}</li>
@@ -207,14 +207,14 @@ import AdventureBar from './AdventureBar.vue';
 import { devices } from './devices/devices.js';
 import ToolCase from './ToolCase.vue';
 import Game from '../../src/game/Game.vue';
-import { openChoices, resolveDialogue, startDialogue } from '../../src/engine/dialogue.js';
+import { resolveDialogue } from '../../src/engine/dialogue.js';
 import { openOrders } from '../../src/engine/progress.js';
 import { HINT_LEVELS, helperCharge } from '../../src/engine/hints.js';
 import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
 import { createPreloader, liftCloseup, neighbours, shipOf, upperHall } from './preload.js';
 import { travel } from './travel.js';
 import { placePictures } from './placePictures.js';
-import { OPEN_ORDERS, factsOf, helpTopicOf, objectiveOf, storyTalkOf } from './objective.js';
+import { OPEN_ORDERS, factsOf, helpTopicOf, knownReplies, objectiveOf, repliesLeft, storyTalkOf } from './objective.js';
 import { openPassage, readerUrl } from './passages.js';
 import { describeSteps, passageUi } from './passageText.js';
 import { checkpoint, exampleRun, isWinding, restore, snapshot, steps } from './runs.js';
@@ -396,7 +396,7 @@ export default {
     /** Who can be addressed in the current room, next to the timed story lines. Nobody is while the picture is being searched (RoomDialogue.vue). */
     talkPartner() {
       if (this.encounter || this.conversing) return null;
-      if (this.location === fixture.garden.room && !this.facts.watered) return { story: true, anchor: 'ranke', speaker: 'ranke' };
+      if (this.location === fixture.garden.room) return { story: true, anchor: 'ranke', speaker: 'ranke' };
       if (this.location === fixture.circuit.room) {
         return this.senderDone && !this.facts.dodged ? { story: true, anchor: 'sender', speaker: 'ship' } : { story: true, anchor: 'flick', speaker: 'flick' };
       }
@@ -406,6 +406,9 @@ export default {
       if (this.location === fixture.goal.room && !this.soundDone) return { story: true, anchor: 'crystal', speaker: 'ship' };
       return null;
     },
+    /** What the player can ask the ship in the lower corridor. */
+    shipQuestions() { return knownReplies(fixture.dialogue.questions, this.facts); },
+    shipHasAnswers() { return repliesLeft(this.shipQuestions, this.conversations['arrival-questions']); },
     /** The beetle ticks. Sending is up to the player. */
     canSend() { return this.facts.wound && !this.facts.sent && !this.conversing && this.location === fixture.transfer.room; },
     /** The ship has pointed them out itself. */
@@ -619,32 +622,28 @@ export default {
     address() {
       const partner = this.talkPartner;
       if (!partner) return null;
-      const talk = storyTalkOf(fixture, this.facts);
       // The first look at the ready transmitter makes the ship change the subject.
       if (partner.anchor === 'sender') {
         this.session.store.inspect(this.location, fixture.circuit.interaction);
         return null;
       }
-      if (!talk) {
-        this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
-        return partner.speaker === 'flick' ? this.flickLine() : reactions.registerReturn;
-      }
-      const { id, dialogue } = talk;
       this.recordCue({ action: 'talk', room: this.location, speaker: partner.speaker });
-      // Once Ranke has answered everything, it repeats what the bloom needs.
-      if (partner.speaker === 'ranke' && !openChoices(dialogue, startDialogue(dialogue, this.conversations[id])).length) return reactions.dryPlant;
+      if (partner.speaker === 'flick') return this.flickLine();
+      const talk = storyTalkOf(fixture, this.facts);
+      if (!talk) return null;
+      const { id, dialogue } = talk;
+      // Once everything has been answered, only the usual line is left. Before the watering Ranke repeats what the bloom needs.
+      if (!repliesLeft(dialogue, this.conversations[id])) return dialogue.nodes.questions.line?.lineId ?? reactions.dryPlant;
       this.openTalk(talk);
       return null;
     },
-    openTalk({ id, dialogue, open }) {
-      const { questions } = dialogue.nodes;
-      const choices = questions.choices.map(choice => ({ ...choice, hidden: !open(choice) }));
-      this.conversation = {
-        id, key: ++this.conversationKey, story: true, effect: null,
-        // Without a reply that simply leaves, the way out is a plain button. What the player says about the reply is awaited.
-        dialogue: { ...dialogue, closeLabel: dialogue.opens === 'reply' || choices.some(choice => choice.next === null && !choice.effect) ? null : this.deckUi.endTalk,
-          nodes: { questions: { ...questions, choices } } },
-      };
+    openTalk({ id, dialogue }) {
+      this.conversation = { id, key: ++this.conversationKey, story: true, effect: null, dialogue: this.withWayOut(dialogue) };
+    },
+    /** Without a reply that simply leaves, the way out is a plain button. What the player says about the reply is awaited. */
+    withWayOut(dialogue) {
+      const leaves = dialogue.nodes.questions.choices.some(({ next, effect, hidden }) => next === null && !effect && !hidden);
+      return { ...dialogue, closeLabel: dialogue.opens === 'reply' || leaves ? null : this.deckUi.endTalk };
     },
     /** Pip and the player read the ship's drafts on the desk and wonder who wrote them. */
     readDrafts() {
@@ -656,6 +655,11 @@ export default {
     /** Flick repeats what matters now. */
     flickLine() {
       const { circuit, recipe, transfer } = fixture;
+      // The first time Flick explains the empty mount, it counts as looked at. Otherwise the player would hear it all twice.
+      if (!this.facts.prismKnown && !this.facts.used(circuit.room).includes(circuit.interaction) && !this.facts.carries(recipe.output)) {
+        this.session.store.inspect(this.location, circuit.interaction);
+        return null;
+      }
       if (this.facts.sent) return reactions.flickDone;
       if (this.senderDone) return reactions.flickReady;
       if (this.facts.used(circuit.room).includes(circuit.interaction)) return reactions.flickPanel;
@@ -806,7 +810,7 @@ export default {
       this.recordCue({ action: 'talk-ship', room: corridor });
       this.conversation = {
         id: 'arrival-questions', key: ++this.conversationKey,
-        dialogue: { ...fixture.dialogue.questions, scene: 'hall' },
+        dialogue: { ...this.withWayOut(this.shipQuestions), scene: 'hall' },
       };
     },
     recordReply(choice) {
