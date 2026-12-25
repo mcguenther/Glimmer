@@ -2,8 +2,8 @@ import { wordCues } from '../../src/engine/subtitles.js';
 import { speakLine } from '../../src/game/speech.js';
 
 /**
- * Plays the recording of a line which a panel shows. The whole text is readable from the start and nothing waits for the
- * sound; `panelCues` and `panelActive` let a card light up the words. A line without a recording stays silent.
+ * Plays the recording of a line which a panel shows. As in a conversation its words are greyed out at first and light up
+ * as they are spoken (`panelCues`, `panelActive`). Nothing waits for the sound. A line which is not heard is lit at once.
  */
 export const panelVoice = {
   data() { return { panelCues: null, panelActive: Infinity }; },
@@ -16,6 +16,7 @@ export const panelVoice = {
       const token = this.voiceToken;
       this.panelCues = wordCues(line.text, []);
       if (!line.voiced) return;
+      this.panelActive = -1;
       game.audio?.hold('panel');
       const speech = await speakLine({
         base: game.base, lang: game.lang, lineId, text: line.text, audio: game.audio,
@@ -35,6 +36,7 @@ export const panelVoice = {
       this.voiceToken = (this.voiceToken ?? 0) + 1;
       this.panelSpeech?.stop();
       this.panelSpeech = null;
+      this.panelCues = null;
       this.panelActive = Infinity;
       this.game.audio?.hold('panel', false);
     },

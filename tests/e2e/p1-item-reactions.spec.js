@@ -62,6 +62,8 @@ test('a failed combination gets its own remark with its recording, then a differ
     await caseItem(page, 'Laternenblüte').click();
     await expect(page.locator('.case-pip')).toContainText(said(id, 'de'));
     await expect.poll(lastVoice).toEqual({ file: `${id}.mp3`, paused: false });
+    // The words light up as they are spoken, so the end of the line is still greyed out.
+    await expect(page.locator('.case-pip .spoken-words span').last()).not.toHaveClass('on');
     await expect(page.locator('.case-item')).toHaveCount(2);
   }
   await page.keyboard.press('Escape');
