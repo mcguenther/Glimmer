@@ -105,7 +105,7 @@ describe('moods', () => {
     }
   });
 
-  // The gap beside the card is 63 units of Pip's painting and 88 of the horn's at every size; they also sway a little.
+  // The gap beside the card is 81 units of Pip's painting and 109 of the horn's at every size; they also sway a little.
   test.each([['pip', ['pip-body', 'pip-rotor-left', 'pip-rotor-right'], [757, 540], 45], ['horn', ['horn'], [321, 1500], 70]])(
     'no mood moves %s against the card', async (id, pictures, [ox, oy], room) => {
       const outline = [];

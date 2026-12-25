@@ -260,8 +260,7 @@ export default {
 <style scoped>
 /* The same measures as a conversation's card (SceneDialogue.vue), just behind the remark's card. */
 .remark { position: absolute; inset: 0; z-index: 19; container-type: size; pointer-events: none; }
-/* Smaller than in a conversation, because the search goes on behind them. */
-.remark-frame { --guest-size: .66; --card: min(42em, 95cqw); position: absolute; inset: 0; font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); }
+.remark-frame { --card: min(42em, 95cqw); position: absolute; inset: 0; font-size: clamp(16px, min(1.25vw, 2.2vh), 32px); }
 .remark-row { position: absolute; left: calc(50% - var(--card) / 2); bottom: clamp(.75rem, 2.2vh, 1.75rem); width: var(--card); }
 /* The whole figure is the button; its label sits in the middle. */
 .show-target {
