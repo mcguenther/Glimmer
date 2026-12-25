@@ -67,10 +67,15 @@
 <script>
 import { useId } from 'vue';
 import PipPortrait from './PipPortrait.vue';
+import { panelVoice } from './panelVoice.js';
+
+/** General hints which have been spoken since the page was opened. The case shows them each time, but Pip says them once. */
+const spokenHints = new Set();
 
 export default {
   name: 'ToolCase',
   components: { PipPortrait },
+  mixins: [panelVoice],
   inject: ['playtest', 'game'],
   props: {
     ui: { type: Object, required: true },
@@ -116,9 +121,11 @@ export default {
   methods: {
     recordFeedback() {
       this.$nextTick(() => {
-        if (this.$refs.dialog?.open && this.entries.length) {
-          this.game.roomSession.onDialogue?.(this.game.line(this.feedbackId), {}, 'text');
-        }
+        if (!this.$refs.dialog?.open || !this.entries.length) return;
+        this.game.roomSession.onDialogue?.(this.game.line(this.feedbackId), {}, 'text');
+        if (!this.comment && spokenHints.has(this.feedbackId)) return this.hush();
+        if (!this.comment) spokenHints.add(this.feedbackId);
+        this.voice(this.feedbackId);
       });
     },
     clearComment() {
@@ -133,12 +140,14 @@ export default {
       this.recordFeedback();
     },
     close() {
+      this.hush();
       this.clearComment();
       this.opened = false;
       this.$refs.dialog.close();
       this.playtest.recordCue({ action: 'close-case', room: this.playtest.storyRoom });
     },
     returnFocus() {
+      this.hush();
       this.clearComment();
       this.opened = false;
       // The close event only arrives with the next frame. By then the focus may have moved on; leave it there.

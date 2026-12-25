@@ -55,6 +55,9 @@ Its requirements are gone from this list; Act I is the game.
 - No dialogue card has buttons (no Next, Listen again or Skip). The whole line is there from the start, greyed out, and
   its words light up as they are spoken. A click while they still run lights them all and ends the recording; a click on
   a complete line moves on to the next one. Replies follow a complete line at once (scene-dialogue.spec.js).
+- Wherever a line with a matching recording is shown, it is heard: also Pip's remarks in the tool case and his tips inside
+  a puzzle (owner decision 2026-12-25, p1-item-reactions.spec.js). Closing the panel or showing another line ends it.
+  The two general notes of the case are spoken once per page visit and only shown after that.
 - Adventure preview only: a found or received item has no button either; a click anywhere sends it to the tool case
   (p1-case.spec.js).
 - Adventure preview only: whoever speaks is visible, so the card has no round symbol. A figure of the room stays in its
