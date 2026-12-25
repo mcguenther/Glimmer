@@ -76,7 +76,9 @@
           </ArrivalScene>
           <LiftCloseup v-else-if="liftClose" ref="lift" :ready="liftReady" :key-visible="keyTrapped || Boolean(caseFlights.length && !hallFlight)"
             @inspect="useLift" @ride="takeLift" @back="leaveCloseup">
-            <SceneDialogue v-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
+            <SceneDialogue v-if="hallConversation" :key="conversation.key" :dialogue="conversation.dialogue"
+              @close="endConversation" @reply="recordReply" />
+            <SceneDialogue v-else-if="hallLine" :key="hallKey" :line-id="hallLine" record @close="finishHallLine" />
           </LiftCloseup>
           <CorridorScene v-else :label="upper ? ui.upperHall : ui.hall" :upper="upper" :lift-open="liftReady" :camera="hallStage.transform">
             <template v-for="id in roomIds" :key="id">
@@ -214,7 +216,8 @@ import { detectLanguage, resolveLanguage } from '../../src/engine/language.js';
 import { createPreloader, liftCloseup, neighbours, shipOf, upperHall } from './preload.js';
 import { travel } from './travel.js';
 import { placePictures } from './placePictures.js';
-import { OPEN_ORDERS, factsOf, helpTopicOf, knownReplies, objectiveOf, repliesLeft, storyTalkOf } from './objective.js';
+import { OPEN_ORDERS, factsOf, knownReplies, objectiveOf, repliesLeft, storyTalkOf } from './objective.js';
+import { PIP_TALK, pipTalkOf } from './pipTalk.js';
 import { openPassage, readerUrl } from './passages.js';
 import { describeSteps, passageUi } from './passageText.js';
 import { checkpoint, exampleRun, isWinding, restore, snapshot, steps } from './runs.js';
@@ -293,6 +296,8 @@ export default {
       toolHint: null, toolHintAt: null, now: Date.now(), closeup: false, remarks: [],
       // Pairs which got their own remark, and how often another failed attempt got a varied one.
       mismatches: { tried: [], repeats: 0 },
+      // The success Pip has already summed up. Without a new one he only says hello.
+      pipTold: null,
       // What the closing log counts (closing/counts.js), or null in a run from before there were counts.
       counts: null,
       // Who has the word in the conversation on screen: `{ speaker, talking, lineId }`. The figures and the camera follow it.
@@ -415,7 +420,8 @@ export default {
     draftsOpen() { return this.location === fixture.transfer.room && this.facts.caught && !this.facts.confessed && !this.conversing; },
     /** Song and reply are over, and the ship waits for what the player says about them. */
     replyAwaited() { return this.location === fixture.transfer.room && this.facts.replied && !this.facts.complete && !this.conversing; },
-    helpTopic() { return helpTopicOf(fixture, this.session.store.state); },
+    /** What Pip says and offers when he is asked for a hint, or null while nothing is left to do. */
+    pipTalk() { return pipTalkOf(fixture, this.session.store.state, this.pipTold); },
     /** The open orders for Pip's things. A find makes room for the next one. */
     toolCharge() { return helperCharge(this.now, this.toolHintAt); },
     toolOrders() {
@@ -813,7 +819,19 @@ export default {
         dialogue: { ...this.withWayOut(this.shipQuestions), scene: 'hall' },
       };
     },
+    /** Pip sums up, names what is open and asks what to help with. */
+    askPip() {
+      if (this.conversing || !this.pipTalk) return;
+      const { success, dialogue } = this.pipTalk;
+      this.conversation = { id: PIP_TALK, key: ++this.conversationKey, dialogue, advised: false };
+      this.pipTold = success;
+    },
     recordReply(choice) {
+      // Every reply to Pip gets a tip. The closing log counts how often the player came for advice, not each tip.
+      if (this.conversation?.id === PIP_TALK && !this.conversation.advised) {
+        this.conversation.advised = true;
+        this.count('hints');
+      }
       if (!this.conversation?.story && this.conversation?.id !== 'arrival-questions') return;
       this.conversation.effect = choice.effect;
       this.recordCue({ action: 'choose-reply', room: this.storyRoom ?? corridor, choice: choice.id });
@@ -835,6 +853,7 @@ export default {
       this.conversation = { id, dialogue, key: ++this.conversationKey };
     },
     progress(id, saved) {
+      if (id === PIP_TALK) return;
       this.conversations = { ...this.conversations, [id]: saved };
       this.persist();
     },
@@ -899,6 +918,7 @@ export default {
       this.remarks = [];
       this.mismatches = { tried: [], repeats: 0 };
       this.counts = newCounts();
+      this.pipTold = null;
       this.closeup = false;
       this.toolHint = this.toolHintAt = null;
       this.conversations = {};
@@ -937,6 +957,7 @@ export default {
       this.conversation = null;
       this.conversations = savedConversations(this.saved.conversations);
       this.counts = this.saved.counts;
+      this.pipTold = null;
       this.playing = true;
       this.persist();
     },

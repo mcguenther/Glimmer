@@ -87,7 +87,7 @@ describe('moods', () => {
     const story = [
       ...Object.values(arrival.sequences).flat(), ...Object.values(lowerDeck.events).flatMap(event => event.lines),
       ...Object.values(dialogue.refs.finds).flat(), ...Object.values(dialogue.refs.story).filter(id => typeof id === 'string'),
-      ...Object.keys(lines).filter(id => conversations.includes(`"${id}"`) || id.startsWith('adventure.show.')),
+      ...Object.keys(lines).filter(id => conversations.includes(`"${id}"`) || /^adventure\.(show|pip-talk)\./.test(id)),
     ].filter(id => lines[id].speaker !== 'visitor');
     expect(story.length).toBeGreaterThan(150);
     expect([...new Set(story)].filter(id => !scripted.includes(id))).toEqual([]);
@@ -105,7 +105,7 @@ describe('moods', () => {
     }
   });
 
-  // The gap beside the card is 63 units of Pip's painting and 88 of the horn's at every size; they also sway a little.
+  // The gap beside the card is 81 units of Pip's painting and 109 of the horn's at every size; they also sway a little.
   test.each([['pip', ['pip-body', 'pip-rotor-left', 'pip-rotor-right'], [757, 540], 45], ['horn', ['horn'], [321, 1500], 70]])(
     'no mood moves %s against the card', async (id, pictures, [ox, oy], room) => {
       const outline = [];

@@ -229,22 +229,6 @@
       "speaker": "pip",
       "text": "Da ist er. Aus Metall, und zu weit weg für meine Greifzange."
     },
-    "stillgrund.lift.hint-one": {
-      "speaker": "pip",
-      "text": "Wir brauchen etwas, mit dem wir den Schlüssel durch das Gitter ziehen können."
-    },
-    "stillgrund.lift.hint-two": {
-      "speaker": "pip",
-      "text": "Vielleicht etwas, das Metall anzieht? Im Kabinett sammelt Register wirklich alles Mögliche."
-    },
-    "stillgrund.lift.hint-three": {
-      "speaker": "pip",
-      "text": "Versuch mal, den Magnetstein aus dem Koffer an das Gitter zu halten."
-    },
-    "stillgrund.lift.hint-three-no-magnet": {
-      "speaker": "pip",
-      "text": "Register müsste einen Magnetstein in der Sammlung haben. Lass uns mal im Kabinett nachsehen."
-    },
     "stillgrund.lift.pip-key-retrieved": {
       "speaker": "pip",
       "text": "Da kommt er! Als hätte er nur darauf gewartet, dass mal jemand fragt."
@@ -1481,26 +1465,6 @@
             "stillgrund.lift.pip-magnet-shown-after-inspection"
           ],
           "effect": "Retain item; only explicit show/hint reveals solution, not default dialogue."
-        }
-      ],
-      "hints": [
-        {
-          "id": "stillgrund.lift.retrieve",
-          "when": "key behind grille and lift locked, lodestone in case",
-          "lines": [
-            "stillgrund.lift.hint-one",
-            "stillgrund.lift.hint-two",
-            "stillgrund.lift.hint-three"
-          ]
-        },
-        {
-          "id": "stillgrund.lift.retrieve-without-magnet",
-          "when": "key behind grille and lift locked, lodestone not lent yet",
-          "lines": [
-            "stillgrund.lift.hint-one",
-            "stillgrund.lift.hint-two",
-            "stillgrund.lift.hint-three-no-magnet"
-          ]
         }
       ],
       "note": "Draft lift-service-key is a new quest object distinct from music-box-key. Visible key beneath grille and in case are one physical object; after insertion leave installed at panel. Revisit/reload must preserve three states: trapped, carried, installed. No repeated awards."
