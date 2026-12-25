@@ -192,6 +192,7 @@ import PanelFrame from './PanelFrame.vue';
 import RoomDialogue from './RoomDialogue.vue';
 import SceneDialogue from './SceneDialogue.vue';
 import SceneFigures from './figures/SceneFigures.vue';
+import { companyOf } from './figures/moods.js';
 import { guests, places, residents, shot, transformOf } from './figures/stage.js';
 import { ArrowLeft, ChevronsUp, ChevronsDown, LockKeyhole, MessageCircle, RotateCcw } from 'lucide-vue-next';
 import { markRaw } from 'vue';
@@ -378,7 +379,12 @@ export default {
     },
     hallBeat() { return this.location ? null : this.beat; },
     hallLine() { return this.hallFlight ? null : this.arrivalLine ?? this.hallBeat?.lineId ?? this.remarks[0] ?? null; },
-    hallKey() { return this.hallBeat && !this.arrivalLine ? this.hallBeat.id + this.hallBeat.line : this.hallLine; },
+    hallKey() { return this.hallBeat && !this.arrivalLine ? this.hallBeat.id : this.arrivalLine ? this.arrival.phase : this.hallLine; },
+    /** Everyone who takes part in the story scene on screen. */
+    company() {
+      const ids = this.arrivalLine ? fixture.arrival.sequences[this.arrival.phase] : this.beat ? fixture.lowerDeck.events[this.beat.id].lines : [];
+      return companyOf(ids.map(id => fixture.dialogue.lines[id]));
+    },
     deckUi() { return deckUi[this.lang]; },
     save() { return this.session.store.state.save; },
     facts() { return factsOf(fixture, this.session.store.state); },
@@ -469,8 +475,7 @@ export default {
     },
     /** Whoever of the room has a word in the story line on screen, even while someone else speaks. */
     beatSubject() {
-      const speakers = fixture.lowerDeck.events[this.beat.id].lines.map(id => fixture.dialogue.lines[id].speaker);
-      return Object.keys(this.residents).find(speaker => speakers.includes(speaker));
+      return Object.keys(this.residents).find(speaker => this.company.includes(speaker));
     },
     hallStage() { return this.stage(); },
     hallConversation() { return this.conversation?.dialogue.scene === 'hall' && !this.location ? this.conversation : null; },
