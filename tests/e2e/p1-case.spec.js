@@ -1,4 +1,5 @@
 import { expect, test } from './previewTest.js';
+import { endLine } from './arrivalRoute.js';
 import { fixture, searchReward } from './playthroughRoute.js';
 import { learnAboutFork, cabinetFinds, openList, toolCase, clickItem, start, enter, leave } from './p1Helpers.js';
 
@@ -12,7 +13,7 @@ const savedItems = page => page.evaluate(() => {
 /** Hear the lines of a story beat until the given one has been said. */
 async function hearUntil(page, lines, last) {
   for (const id of lines.slice(0, lines.indexOf(last) + 1)) {
-    await page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`).click();
+    await endLine(page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`));
   }
 }
 
@@ -51,8 +52,13 @@ test('Register’s loans wait in the scene and fly into the actual case only aft
     // No button to look at: the one for keyboard and screen reader takes no room.
     const hidden = flight(page).locator('.handover-continue');
     expect((await hidden.boundingBox()).width).toBeLessThanOrEqual(1);
-    if (index) await flight(page).click();
-    else await hidden.press('Space');
+    if (index) {
+      // The bar stands on the left again. A click on the case itself counts as well.
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await expect(page.locator('.instrument-panel.side.receiving .case-action')).toHaveCSS('opacity', '1');
+      const { x, y } = await toolCase(page).boundingBox();
+      await page.mouse.click(x + 40, y + 40);
+    } else await hidden.press('Space');
     await expect(flight(page)).toHaveAttribute('data-phase', 'landing');
     const distance = await flight(page).locator('.handover-item').evaluate(element => {
       const animation = element.getAnimations().at(-1);

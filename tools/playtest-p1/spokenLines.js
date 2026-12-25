@@ -4,3 +4,6 @@
  */
 export const spokenLines = (lines) => Object.values(lines).filter(({ speaker, parameters, triggers }) =>
   speaker !== 'visitor' && !parameters.length && !triggers.some(({ event }) => event === 'speaker-example'));
+
+/** Approved lines which stay silent until the next recording session (issue #55). Remove them here once they are recorded. */
+export const awaitsRecording = ({ id }) => id.startsWith('adventure.pip-talk.');
