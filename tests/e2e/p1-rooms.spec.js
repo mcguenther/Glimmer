@@ -1,6 +1,6 @@
 import { expect, test } from './previewTest.js';
 import closing from '../../tools/playtest-p1/closing/closing.json' with { type: 'json' };
-import { finishStory, readDrafts, windBeetle } from './arrivalRoute.js';
+import { endLine, finishStory, readDrafts, windBeetle } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
 import { assembleLens, clickItem, clickSpot, enter, garden, leave, patch, spoken, start, story, takeItem, tidyDeck, toolCase } from './p1Helpers.js';
 
@@ -35,13 +35,13 @@ test('tuning resumes after travel and reload, including success before Continue'
   await page.getByRole('button', { name: 'Resume' }).click();
   const [first, second] = ['stillgrund.core.ship-tuned', 'stillgrund.core.small-voice-tuned'];
   const line = id => page.locator(`.scene-dialogue[data-line="${id}"] .speech-bubble`);
-  await line(first).click();
+  await endLine(line(first));
   await expect(line(second)).toBeVisible();
   // A conversation goes on with the line that was interrupted, and is over once it was heard.
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
-  await line(second).click();
-  await line('stillgrund.core.pip-echo').click();
+  await endLine(line(second));
+  await endLine(line('stillgrund.core.pip-echo'));
   await page.reload();
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(page.locator('.glimmer-scene')).toBeVisible();
@@ -225,7 +225,7 @@ test.describe('the ending with a finger while muted, in German', () => {
     const hear = async (id) => {
       await expect(line(id)).toBeVisible();
       await page.waitForTimeout(600);
-      await line(id).tap();
+      await endLine(line(id), 'tap');
     };
     const send = page.locator('.send-greeting');
     const desk = page.getByRole('button', { name: drafts.label.de });

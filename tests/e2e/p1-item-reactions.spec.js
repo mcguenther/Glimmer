@@ -1,4 +1,5 @@
 import { expect, test } from './previewTest.js';
+import { endLine } from './arrivalRoute.js';
 import { borrowLodestone, enter, leave, spoken as said, start, takeItem, toolCase } from './p1Helpers.js';
 import { fixture } from './playthroughRoute.js';
 
@@ -26,7 +27,7 @@ test('figures answer to an item they are shown, and the player keeps it', async 
   await expect(page.locator('.ship-talk')).toHaveText('Show Lodestone');
   await page.locator('.ship-talk').click();
   await expect(page.locator('.scene-dialogue')).toContainText(said(refs.shown.ship.lodestone[0]));
-  await page.locator('.scene-dialogue .speech-bubble').click();
+  await endLine(page.locator('.scene-dialogue .speech-bubble'));
   await expect(page.locator('.ship-talk')).toHaveText('Talk to the ship');
   await expect(page.locator('.case-count')).toHaveText('1');
 
@@ -40,9 +41,9 @@ test('figures answer to an item they are shown, and the player keeps it', async 
 test('a failed combination gets its own remark, then a different one each time', async ({ page }) => {
   await page.goto('/?encounter=ranke-handover&lang=de');
   await page.locator('.talk-target').click();
-  await page.locator('.scene-dialogue .speech-bubble').click();
+  await endLine(page.locator('.scene-dialogue .speech-bubble'));
   await page.locator('.choices button').first().click();
-  await page.locator('.scene-dialogue .speech-bubble').click();
+  await endLine(page.locator('.scene-dialogue .speech-bubble'));
   await page.locator('.handover-flight[data-phase=waiting]').click();
   await expect(page.locator('.case-count')).toHaveText('2');
 
