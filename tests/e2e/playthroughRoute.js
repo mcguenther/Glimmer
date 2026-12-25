@@ -402,7 +402,7 @@ export async function runPlaythrough(page, route = playthroughRoute, lang = 'en'
       for (const item of items) await itemButton(item).click();
       // The beetle ticks on the deck.
       if (items === winding) return expect(dialog).toHaveCount(0);
-      await expect(dialog.locator('.case-success .sr-only')).toHaveText(lineText(dialogue.refs.case.assemblyResult));
+      await expect(dialog.locator('.case-success .spoken-words')).toHaveText(lineText(dialogue.refs.case.assemblyResult));
       await expect(itemButton(recipe.output)).toBeVisible();
     },
     async 'open-circuit'({ room }) {
