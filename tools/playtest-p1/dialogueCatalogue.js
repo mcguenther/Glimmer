@@ -269,10 +269,12 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
   for (const [item, id] of Object.entries(lowerDeck.inspect)) {
     refs.inspect[item] = bind(id, 'inspect-case-item', toolCase + 'inspect', { item });
   }
-  const conversations = Object.fromEntries(Object.entries(lowerDeck.conversations).map(([id, { scene, speaker, opens, prompt, choices }]) => {
+  const conversations = Object.fromEntries(Object.entries(lowerDeck.conversations).map(([id, { scene, speaker, opens, prompt, prompts, choices }]) => {
     const line = (lineId, ...path) => ({ speaker: lines[lineId]?.speaker, lineId: bind(lineId, 'story-questions', deckAt('conversations', id, ...path), { room: scene, key: id }) });
     return [id, {
       scene, speaker, start: 'questions', ...(opens && { opens }),
+      // What is said instead of the prompt once a fact is true (`knownReplies`). The first one counts.
+      ...(prompts && { prompts: Object.fromEntries(Object.entries(prompts).map(([fact, lineId]) => [fact, line(lineId, 'prompts', fact)])) }),
       nodes: {
         questions: {
           // Without a prompt the replies appear at once.
@@ -337,11 +339,11 @@ export function createDialogueCatalogue({ definition, mission, roomIds, texts, u
     nodes: {
       questions: {
         line: questionLine(prompt, ['questions', 'prompt']),
-        choices: choices.map(({ id, label, response }, index) => {
+        choices: choices.map(({ id, label, response, when }, index) => {
           const labelLine = questionLine(label, ['questions', 'choices', index, 'label']);
           if (labelLine.speaker !== 'visitor') issues.push(`${arrivalAt('questions', 'choices', index)}: expected visitor reply`);
           return {
-            id, labelId: labelLine.lineId,
+            id, when, labelId: labelLine.lineId,
             response: questionLine(response, ['questions', 'choices', index, 'response']),
             next: id === 'start' ? null : 'questions',
             repeat: id === 'start',

@@ -207,7 +207,6 @@ function situations(fixture, trigger, line) {
     const facts = factsOf(fixture, state);
     return facts.liftInspected && facts.keyTrapped;
   };
-  const inCabinet = state => state.save.location === fixture.echo.room;
   /** Try an item at the lift where it does not belong. */
   const wrongAtLift = ({ id, needs }) => {
     const itemOf = ({ save }) => save.inventory.map(entry => entry.id).find(item => item !== needs);
@@ -217,9 +216,6 @@ function situations(fixture, trigger, line) {
     };
   };
   const reactions = {
-    registerReturn: () => ({
-      when: state => inCabinet(state) && !storyTalkOf(fixture, factsOf(fixture, state)), steps: () => [{ do: 'talk', speaker: 'register' }],
-    }),
     flickReady: () => ({
       when: state => state.save.location === circuit.room && factsOf(fixture, state).dodged, steps: () => [{ do: 'talk', speaker: 'flick' }],
     }),
@@ -271,12 +267,12 @@ function situations(fixture, trigger, line) {
     case 'story-questions': return {
       when: state => storyTalkOf(fixture, factsOf(fixture, state))?.id === trigger.key,
       steps(state) {
-        const { dialogue, open } = storyTalkOf(fixture, factsOf(fixture, state));
+        const { dialogue } = storyTalkOf(fixture, factsOf(fixture, state));
         const { questions } = dialogue.nodes;
         const talk = opening(dialogue);
         if (questions.line?.lineId === line.id) return talk;
         const choice = questions.choices.find(entry => [entry.labelId, entry.response?.lineId].includes(line.id));
-        return open(choice) && [...talk, { do: 'choose', lineId: choice.labelId }];
+        return choice && !choice.hidden && [...talk, { do: 'choose', lineId: choice.labelId }];
       },
     };
     case 'wrong-item-alternate': return wrongItem(

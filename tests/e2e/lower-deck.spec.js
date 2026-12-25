@@ -1,5 +1,5 @@
 import { expect, test } from './previewTest.js';
-import { finishStory } from './arrivalRoute.js';
+import { endLine, finishStory } from './arrivalRoute.js';
 import { fixture } from './playthroughRoute.js';
 import { answer, askForFork, askPip, borrowLodestone, learnAboutFork, enter, leave, offered, spoken, start, story, takeItem } from './p1Helpers.js';
 
@@ -14,7 +14,7 @@ const resume = async (page, label = 'Resume') => {
   await page.getByRole('button', { name: label, exact: true }).click();
 };
 async function say(page, id, input = 'click') {
-  await line(page, id)[input]();
+  await endLine(line(page, id), input);
   await expect(page.locator('.scene-dialogue')).toHaveCount(0);
 }
 
@@ -26,7 +26,7 @@ test('the lift before the sound: wrong items change nothing, and every step surv
   await leave(page);
   await page.locator('.lift').click();
   // Reload in the middle of the first inspection.
-  await line(page, 'stillgrund.lift.ship-locked').click();
+  await endLine(line(page, 'stillgrund.lift.ship-locked'));
   await expect(line(page, 'stillgrund.lift.pip-missing-key')).toBeVisible();
   await resume(page);
   await say(page, 'stillgrund.lift.pip-missing-key');
@@ -64,34 +64,54 @@ test('Cabinet first: nobody mentions the fork until the console needs it, then R
   await start(page, 'Start fresh');
   await borrowLodestone(page);
   await expect(page.locator('.objective')).toHaveText(fixture.ui.en.intro);
-  // Register has nothing to offer yet, so a click brings a single remark instead of a conversation.
+  // After the usual line only the joke can be asked: neither the fork nor the lift is known yet.
+  const replies = page.locator('.choices button:not(.farewell)');
+  const usual = 'stillgrund.cabinet.register-return';
   await page.locator('.talk-place').click();
-  await expect(page.locator('.glimmer-subs')).toContainText(spoken(story.registerReturn));
-  await expect(page.locator('.choices')).toHaveCount(0);
+  await line(page, usual).click();
+  await expect(replies).toHaveCount(1);
+  await expect(replies).toContainText(spoken('stillgrund.cabinet.choice.curiosity'));
+  await replies.click();
+  await line(page, 'stillgrund.cabinet.register-curiosity').click();
+  await expect(replies).toHaveCount(0);
+  await page.locator('.farewell').click();
+  // With everything asked, a click brings a single remark instead of a conversation.
+  await page.locator('.talk-place').click();
+  await expect(page.locator('.glimmer-subs')).toContainText(spoken(usual));
+  await expect(page.locator('.scene-dialogue')).toHaveCount(0);
   await leave(page);
   await learnAboutFork(page);
   await expect(page.locator('.objective')).toHaveText(fixture.ui.en.askFork);
   await leave(page);
   await expect(page.locator('.objective')).toHaveText(fixture.ui.en.askFork);
+  await page.locator('.lift').click();
+  await finishStory(page, 'lift.first-inspection');
+  await page.locator('.step-back').click();
   await enter(page, 'Cabinet of Curiosities', 'cabinet.return');
 
-  // Leaving the conversation without asking changes nothing.
+  // The lift has been seen by now. Leaving the conversation without asking for the fork changes nothing.
   await page.locator('.talk-place').click();
-  await expect(page.locator('.choices button:not(.farewell)')).toHaveCount(2);
+  await line(page, 'stillgrund.cabinet.register-more').click();
+  await expect(replies).toContainText(['lift', 'borrow-fork'].map(id => spoken(`stillgrund.cabinet.choice.${id}`)));
+  await expect(replies).toHaveCount(2);
   await page.screenshot({ path: testInfo.outputPath('ask-fork.png') });
+  await replies.first().click();
+  await line(page, 'stillgrund.cabinet.register-lift').click();
   await page.locator('.farewell').click();
   await expect(count(page)).toHaveText('1');
   // A reload between the reply and the handover keeps the request open.
   await page.locator('.talk-place').click();
   await page.locator('.choices button').first().click();
-  await line(page, 'stillgrund.cabinet.register-fork-found').click();
+  await endLine(line(page, 'stillgrund.cabinet.register-fork-found'));
   await expect(line(page, 'stillgrund.cabinet.register-fork-lent')).toBeVisible();
   await resume(page);
   await finishStory(page, 'cabinet.lend-fork');
   await expect(count(page)).toHaveText('2');
-  await expect(page.locator('.objective')).toHaveText(fixture.ui.en.returnWith);
+  // The lift has been looked at, so it comes first as the task.
+  await expect(page.locator('.objective')).toHaveText(fixture.ui.en.lift);
   await page.locator('.talk-place').click();
-  await expect(page.locator('.choices')).toHaveCount(0);
+  await expect(page.locator('.glimmer-subs')).toContainText(spoken(usual));
+  await expect(page.locator('.scene-dialogue')).toHaveCount(0);
   await resume(page);
   await expect(count(page)).toHaveText('2');
 });
@@ -103,16 +123,16 @@ test('Register and the ship answer questions, and neither talk is needed', async
   await page.locator('.talk-place').click();
   // Nothing is offered that the player cannot know yet: neither the fork nor the lift.
   const { choices } = fixture.dialogue.conversations['cabinet.register-talk'].nodes.questions;
-  const asked = choices.filter(choice => !['fork', 'lift'].includes(choice.id));
+  const asked = choices.filter(choice => ['curiosity', 'search'].includes(choice.id));
   await expect(page.locator('.choices button:not(.farewell)')).toHaveCount(asked.length);
   await page.locator('.choices button').first().click();
-  await line(page, 'stillgrund.cabinet.register-curiosity').click();
+  await endLine(line(page, 'stillgrund.cabinet.register-curiosity'));
   await page.locator('.farewell').click();
   await expect(page.locator('.scene-dialogue')).toHaveCount(0);
   await expect(page.locator('.finds')).toHaveCount(0);
   await page.locator('.talk-place').click();
   await page.locator('.choices button').first().click();
-  await line(page, 'stillgrund.cabinet.register-search').click();
+  await endLine(line(page, 'stillgrund.cabinet.register-search'));
   await expect(page.locator('.finds button')).toHaveCount(6);
   // Nobody has a talk button while the room is being searched.
   await expect(page.locator('.talk-place')).toHaveCount(0);

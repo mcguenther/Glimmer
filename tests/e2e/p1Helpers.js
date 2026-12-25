@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { MISSION } from './helpers.js';
-import { finishStory, skipArrival } from './arrivalRoute.js';
+import { endLine, finishStory, skipArrival } from './arrivalRoute.js';
 import { finishSearchRewards, fixture, maskSource } from './playthroughRoute.js';
 
 /** Shared by the p1-*.spec.js files (the local playtest). */
@@ -201,12 +201,12 @@ export async function learnAboutFork(page, label = 'The Core', lang = 'en') {
 /** Ask Register for the fork that was filed before anyone knew what it is for. */
 export async function askForFork(page, input = 'click') {
   await page.locator('.talk-place')[input]();
-  await page.locator('.choices button').first()[input]();
+  await page.locator('.choices button').filter({ hasText: /tuning fork|Stimmgabel/i })[input]();
   const found = page.locator('.scene-dialogue[data-line="stillgrund.cabinet.register-fork-found"] .speech-bubble');
   await expect(found).toBeVisible();
   // A tap close to the chosen reply right after it counts as a double tap and leaves the answer alone.
   await page.waitForTimeout(600);
-  await found[input]();
+  await endLine(found, input);
   await finishStory(page, 'cabinet.lend-fork', input);
 }
 

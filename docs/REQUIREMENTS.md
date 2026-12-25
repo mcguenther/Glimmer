@@ -52,15 +52,21 @@ Its requirements are gone from this list; Act I is the game.
 - Lines before and after a search run in the room's own picture, without a separate dimmed screen. The search
   rests until the last line is over (scene-dialogue-look.spec.js).
 - Lines triggered by a click during a search have no controls and never block the search (p1-playtest.spec.js).
-- No dialogue card has buttons (no Next, Listen again or Skip): a click moves on to the next line
-  (scene-dialogue.spec.js).
+- No dialogue card has buttons (no Next, Listen again or Skip). The whole line is there from the start, greyed out, and
+  its words light up as they are spoken. A click while they still run lights them all and ends the recording; a click on
+  a complete line moves on to the next one. Replies follow a complete line at once (scene-dialogue.spec.js).
 - Adventure preview only: a found or received item has no button either; a click anywhere sends it to the tool case
   (p1-case.spec.js).
 - Adventure preview only: whoever speaks is visible, so the card has no round symbol. A figure of the room stays in its
   place and the camera comes close while it speaks. Everyone else (Pip, the ship) joins at the left of the card, and the
-  camera widens for them. In the Core the crystal speaks for the ship and rests while others speak.
+  camera widens for them. Whoever takes part stays visible until the end, also while listening; when the ship's horn and
+  Pip are both there, Pip is at the right. In the Core the crystal speaks for the ship and rests while others speak.
   The small voice tints the picture. Remarks in a room show the same figures, but the camera stays still.
   No guest touches the card (scene-figures.spec.js, scene-dialogue-look.spec.js).
+- Adventure preview only: the figures show moods that fit each sentence and react to what others say, the same in both
+  languages ([moods.js](../tools/playtest-p1/figures/moods.js), figures.test.js). It stays subtle: no camera shakes,
+  flashes, darkening, extra sounds or props. With reduced motion the moods change without movement (owner decision
+  2026-12-25).
 - Adventure preview only: a button for a figure or a way out belongs to its place in the picture and moves and grows with
   it while the camera comes close or draws back (scene-figures.spec.js). Nobody has such a button while their room is being
   searched; it returns with the last find (p1-rooms.spec.js, lower-deck.spec.js).

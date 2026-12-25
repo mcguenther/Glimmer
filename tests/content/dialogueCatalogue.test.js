@@ -109,8 +109,8 @@ describe('P5.2 shared dialogue catalogue', () => {
     expect(before.grants.map(({ itemId }) => itemId)).toEqual(['lodestone']);
     expect(before.lines.map(id => lines[id].text.de).join(' ')).not.toMatch(/Stimmgabel/);
     expect(fixture.lowerDeck.events[lend].grants.map(({ itemId }) => itemId)).toEqual(['tuning-fork']);
-    const [ask] = fixture.dialogue.conversations['cabinet.register-lend-talk'].nodes.questions.choices;
-    expect(ask).toMatchObject({ effect: 'lend', next: null });
+    const ask = fixture.dialogue.conversations['cabinet.register-talk'].nodes.questions.choices.find(({ id }) => id === 'borrow-fork');
+    expect(ask).toMatchObject({ when: 'forkToAsk', effect: 'lend', next: null });
     expect(lines[ask.labelId].text.de).toMatch(/Stimmgabel/);
     const { cabinet } = fixture.rooms;
     expect(cabinet.items.map(({ id }) => id)).not.toContain('monocle');
