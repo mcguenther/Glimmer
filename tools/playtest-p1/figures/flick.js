@@ -61,8 +61,8 @@ export const poses = Object.fromEntries(Object.entries({
   surprised: { right: [-92, 48], left: [-94, 46], lift: -30, tilt: -2, gx: -.1, gy: 0, pupil: .58, glow: .9 },
   // His own claw gives him away: he looks at it and pulls both arms in.
   caught: { right: [-26, 118], left: [-20, 118], lift: 12, tilt: 8, gx: .34, gy: .3, pupil: .72, lid: .24, slant: -14, glow: .15 },
-  proud: { right: [-40, 126], left: [-96, 36], lift: -22, tilt: -6, gx: -.06, gy: -.2, pupil: 1.05, lid: .4, low: .16, glow: .95 },
-  earnest: { right: [-42, 116], left: [-40, 114], lift: -4, tilt: 2, gx: -.05, gy: 0, pupil: 1.22, lid: .16, slant: 6, glow: .5 },
+  proud: { right: [-40, 126], left: [-96, 36], lift: -22, tilt: -6, gx: -.06, gy: -.2, pupil: 1.05, lid: .28, low: .28, glow: .95 },
+  earnest: { right: [-42, 116], left: [-40, 114], lift: -4, tilt: 2, gx: -.05, gy: 0, pupil: 1.22, lid: .12, slant: 3, glow: .5 },
 }).map(([pose, values]) => [pose, { ...face, ...values }]));
 /** What he does with the hat is no mood. */
 export const acts = ['rest', 'reach', 'show'];

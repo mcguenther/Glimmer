@@ -29,7 +29,7 @@
         <g class="pose" :style="{ transform: `translate(${gaze}px, ${pose.gy}px)` }"><g class="look"><g class="blink">
           <circle r=".78" :fill="url('eye')" /><circle r=".33" fill="#1c1004" class="pose" :style="{ transform: `scale(${pose.pupil})` }" /><circle cx="-.27" cy="-.27" r=".17" fill="#fff" opacity=".95" />
         </g></g></g>
-        <EyeLids color="#a9712c" edge="#4a2a0b" :lid="Math.max(0, pose.lid + (i ? 1 : -1) * pose.odd)" :low="pose.low" :slant="(i ? -1 : 1) * pose.slant" />
+        <EyeLids figure="flick" :lid="Math.max(0, pose.lid + (i ? 1 : -1) * pose.odd)" :low="pose.low" :slant="(i ? -1 : 1) * pose.slant" />
       </g>
       <image v-if="wearsHat" :href="topHat" x="572" y="-30" width="302" height="171" preserveAspectRatio="none" transform="rotate(-9 723 141)" />
     </g></g></g>
