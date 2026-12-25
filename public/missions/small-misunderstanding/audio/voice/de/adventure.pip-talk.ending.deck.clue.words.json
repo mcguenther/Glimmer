@@ -1,0 +1,47 @@
+[
+ {
+  "w": "Was",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "gibt",
+  "start": 0.288,
+  "end": 0.48
+ },
+ {
+  "w": "es",
+  "start": 0.507,
+  "end": 0.56
+ },
+ {
+  "w": "auf",
+  "start": 0.6,
+  "end": 0.72
+ },
+ {
+  "w": "dem",
+  "start": 0.76,
+  "end": 0.88
+ },
+ {
+  "w": "Aussichtsdeck",
+  "start": 0.944,
+  "end": 1.52
+ },
+ {
+  "w": "wohl",
+  "start": 1.552,
+  "end": 1.68
+ },
+ {
+  "w": "zu",
+  "start": 1.733,
+  "end": 1.84
+ },
+ {
+  "w": "verstecken?",
+  "start": 1.9,
+  "end": 2.88
+ }
+]
