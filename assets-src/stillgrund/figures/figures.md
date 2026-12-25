@@ -95,7 +95,8 @@ done
 
 - Joints, eyes, mouth lights and motion: `SceneFigure.vue`. Places in the rooms and the camera: `stage.js`.
 - The lids slide over the eyes in `EyeLids.vue`, which also draws their soft shadow. How far they close is part of each
-  mood (`poses.js`, `flick.js`).
+  mood (`poses.js`, `flick.js`). An upper lid that hangs low or tilts steeply towards the card looks grim. Keep it above the pupil
+  and let the lower lid smile instead: the figures should look funny rather than stern (owner, 2026-12-25).
 - Schwelle is the painted Core door. Only her eyes and her handle are drawn in code.
 - The horn in the lower corridor covers the painted one. Its foot fades into the painting just above the armrest, because
   the painted foot already stands behind the armrest with the right shadow.
