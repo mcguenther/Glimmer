@@ -116,4 +116,4 @@ walk stays exact. Whether it looks alive enough is what step 7 has to show.
 
 A wide scene needs about 3850×1536 pixels to match the sharpness target of Act I. Codex delivers about 1672×941, so wide
 pictures are painted in overlapping parts or enlarged ([recipe](../tools/images/codex.md)). Try that with one picture before
-planning a whole game around it.
+planning a whole game around it: the [paint test](PAINT-TEST.md) is ready.
