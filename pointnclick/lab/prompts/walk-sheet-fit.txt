@@ -1,0 +1,11 @@
+Landscape picture, 3:2. A sprite sheet with 8 frames of one hand-drawn walk cycle for a 2D cartoon adventure game, in 2 rows of 4 equal cells.
+
+FIRST attached picture: the FINISHED sheet with every second frame of this walk cycle. The new sheet holds the frames that belong BETWEEN them: when the walk is played, the frame in each new cell comes directly after the finished frame in the same cell and directly before the one in the next cell. Both sheets are played alternately, so any difference in size, proportion, line or colour would flicker.
+SECOND attached picture: the 8 new POSES. A simple jointed dummy that walks to the right, seen exactly from the side. Take only the pose of the legs, feet and arms from it. ORANGE is the arm and the leg NEAR to us, BLUE is the arm and the leg on the FAR side, partly hidden behind the body. The horizontal lines are the floor.
+
+Paint the figure of the FIRST picture eight times, once in each cell, with legs, feet and arms in the pose of the dummy in the same cell.
+Copy from the first picture without any change: the size and the place of the head in the cell, hair, face, headband, the length of neck, jacket, arms and legs, the height of the hem of the jacket, the size of the shoes, the floor height of each row, the thickness of the dark brown outline, every colour, and the way the shading is painted: the same number of tones, the same soft folds in the trousers at the same places on each leg.
+
+All eight poses are different: look closely at how high each foot is. In the upper row the near leg carries the weight while the far leg swings forward, in the lower row the far leg carries the weight while the near leg swings forward. Do not repeat a pose of the first picture, do not swap near and far limbs. Do not paint the dummy, its colours, the lines or the crosses.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, floor, cell borders, gradient or texture. A clear gap between the figures. No magenta, pink or violet in the figures. No lettering, no numbers, no frame.

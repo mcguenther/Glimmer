@@ -10,6 +10,8 @@ Order and questions: [ANIMATION-LAB.md](../ANIMATION-LAB.md). Pictures made with
 - `node pointnclick/lab/tools/paint-walk.mjs`: single frames of a walk with Codex. `guides-saw.mjs`: guides for sawing.
 - `python3 pointnclick/lab/tools/align.py|parts.py|work.py` with a file from `plans/`: frames, puppet pieces and phases of work
   from the painted pictures. They need Pillow, numpy and scipy. The line to call each of them is at its top.
+- `python3 pointnclick/lab/tools/head.py`: one head for all frames of a walk, with hair that swings. `contact.py`: lays
+  finished frames out as a sheet to be repainted.
 - `rig.js` holds the mannequin's geometry as pure functions for a figure of any build. Guides, grey frames and painted
   joints all come from it. `SpriteFigure.vue` plays frames and keeps the mannequin's contract (`pose`, `step`).
 
@@ -53,8 +55,10 @@ its longer stride, 57 px and 29 px. Whether such a slide disturbs is for the own
 | 26 | [Saw, out](prompts/saw-out.txt) | pose, side view, 24 | a third hand below the belly; head about 6 % smaller | yes, after erasing |
 | 27 | [Saw, pulled](prompts/saw-pulled.txt) | pose, side view, 24 | clean | yes, first attempt |
 | 28 | [Saw, between](prompts/saw-between.txt) | pose, side view, 27 | head within 1 px of 27 | yes, first attempt |
+| 29 | [Sheet, fitted](prompts/walk-sheet-fit.txt), phases 2, 4 … 16 | 5, pose sheet | size, colours and shading like 5, but its poses copied too: feet moved half as far as needed or not at all | no |
+| 30 | [Sheet, repainted](prompts/walk-sheet-repaint.txt), phases 2, 4 … 16 | frames of 7–22 laid out by `contact.py`, 5 | all eight poses right, painted like 5 | yes, first attempt |
 
-28 of about 30 used, no failed call. codex-cli 0.180.0. All 28 together took about 5 % of the weekly allowance; a picture takes about
+30 of 30 used, no failed call. codex-cli 0.180.0. All 30 together took about 5 % of the weekly allowance; a picture takes about
 50 s, and up to five calls ran at the same time. Originals: `assets-src/pointnclick/raw/` on the owner's laptop, outside Git.
 A transparent background was not tried: the cut from magenta was clean every time.
 
@@ -80,5 +84,18 @@ Only the movements in use may be loaded. Codex's allowance is enough: 150 pictur
   asks never to attach another frame; for the walk that rule held.
 - Look at every picture of hands in full size: a third hand does not show in a thumbnail.
 - Everything that stands still comes from one picture (`still` in `plans/saw.json`), so bench and standing leg never flicker.
+
+- The owner liked the sheet best (2026-12-29), asked for 16 frames, less flicker and hair that moves. The hair was stiff because
+  of us: the guides draw it as one fixed ellipse, the prompts ask for the same hair in every frame, and `align.py` lays all heads
+  on each other.
+- Two sheets do fit together if the second is a repaint: painted figures in the right poses and in the proportions of the first
+  sheet as the drawing, the first sheet as the manner. With a grey dummy for the poses Codex copies the poses of the first sheet.
+- Hair painted anew in each frame flickers. `head.py` takes one painted head and bends its hair by up to about 6 px, later the
+  further out it is, twice in a double step as the body rises and falls.
+- What flickers shows when the mean of the even frames is taken from that of the odd ones. That way we found the button 4 px, the
+  collar 5 px and the hem 5 px off; the rest is 1 to 2 px at the chest and small differences in the folds.
+
+Sheet of 16 (`compare/traveller-sheet-16`, plans `walk-16.json` and `head-16.json`): a flat foot slides 25 px at most. It is painted
+at 1.06 pixels for each pixel of the figure and sharpened, so on a tablet with double density it is softer than the single frames.
 
 Not tried: front and back, turning, standing, blinking, speaking, `SpriteFigure` in the game's own stage, a real tablet.

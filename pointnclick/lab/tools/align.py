@@ -9,7 +9,11 @@ pictures.json: {"pictures": [{"file": "sheet.png", "cells": [4, 2], "frames": [1
    with "size": "height" as tall as the reference instead;
 3. put with its lowest point on the floor line and with the head above the anchor;
    `bob` brings back the rise and fall of the body that a painter leaves out: the legs are shortened by up to so many pixels;
-4. colours moved to those of the reference, measured on the head alone.
+4. colours moved to those of the reference, measured on the head alone; with "colour": "own" they stay, except where a picture
+   names "colours": [[from, to], ...], pairs of RGB that lay a line through each channel.
+A picture may also have "shift": [x, y], pixels of the figure, if its painter set the body a little aside,
+and "rows": [[from, to], ...], heights to be moved, such as collar and hem;
+or {"all": [...], "8": [...]} with others for single frames.
 Prints what was corrected and what remains, and writes <name>-<frame>.webp and <name>.json.
 """
 import json
@@ -55,6 +59,7 @@ patch = on_grey(head)
 print(f'{"frame":>5} {"size":>6} {"alike":>6} {"head x":>7} {"head y":>7}  colour R G B')
 
 cells = []
+origin = {}
 for entry in plan['pictures']:
     picture = Image.open(entry['file']).convert('RGB')
     columns, rows = entry.get('cells', [1, 1])
@@ -62,6 +67,7 @@ for entry in plan['pictures']:
     for i, frame in enumerate(entry['frames']):
         x, y = i % columns * w, i // columns * h
         rgba = cut(picture.crop((round(x), round(y), round(x + w), round(y + h))))
+        origin[frame] = entry
         cells.append((frame, rgba, 420 / (reference.shape[0]) if columns == 1 else None, h))
 
 frames = []
@@ -97,15 +103,35 @@ for f in frames:
     face = face[face[..., 3] > 250][:, :3].astype(float)
     shift = target.mean(0) - face.mean(0)
     gain = np.clip(target.std(0) / face.std(0), .9, 1.1)
-    big[..., :3] = np.clip((big[..., :3] - face.mean(0)) * gain + target.mean(0), 0, 255).astype('uint8')
+    pairs = np.array(origin[f['frame']].get('colours', []), dtype=float)
+    if len(pairs):
+        lines = [np.polyfit(pairs[:, 0, k], pairs[:, 1, k], 1) for k in range(3)]
+        big[..., :3] = np.clip(np.dstack([np.polyval(lines[k], big[..., k].astype(float)) for k in range(3)]), 0, 255).round().astype('uint8')
+    elif plan.get('colour') != 'own':
+        big[..., :3] = np.clip((big[..., :3] - face.mean(0)) * gain + target.mean(0), 0, 255).astype('uint8')
     canvas = np.zeros((H, W, 4), 'uint8')
     left = round((plan['head'][0] - LEFT) * density) - round((f['x'] + hw / 2) * density)
     top = round(-TOP * density) - big.shape[0]
+    dx, dy = origin[f['frame']].get('shift', [0, 0])
+    left, top = left + round(dx * density), top + round(dy * density)
     a, b = max(0, -left), max(0, -top)
     piece = big[b:b + H - max(0, top), a:a + W - max(0, left)]
     canvas[max(0, top):max(0, top) + piece.shape[0], max(0, left):max(0, left) + piece.shape[1]] = piece
     if piece.shape[1] < big.shape[1] or piece.shape[0] < big.shape[0]:
         print('  cut off at the box:', f['frame'])
+    moves = origin[f['frame']].get('rows', [])
+    if isinstance(moves, dict):
+        moves = moves.get(str(f['frame']), moves['all'])
+    if moves:
+        # Heights that this painter put elsewhere, moved to where the other pictures have them; what lies between is stretched.
+        marks = [(y0, y1) for y0, y1 in ([TOP, TOP], *moves, [0, 0], [TOP + HEIGHT, TOP + HEIGHT])]
+        ys = np.arange(H) / density + TOP
+        rows = (np.interp(ys, [m[1] for m in marks], [m[0] for m in marks]) - TOP) * density
+        c = canvas.astype(float)
+        c[..., :3] *= c[..., 3:] / 255
+        c = np.dstack([ndimage.map_coordinates(c[..., k], np.meshgrid(rows, np.arange(W), indexing='ij'), order=1, mode='nearest') for k in range(4)])
+        c[..., :3] = c[..., :3] / np.maximum(c[..., 3:], 1) * 255
+        canvas = np.clip(c, 0, 255).round().astype('uint8')
     if plan.get('bob'):
         # Highest over the leg that carries the body, as core/gait.js has it.
         rise = (1 - np.cos(4 * np.pi * ((f['frame'] - 1) / plan['count'] - plan['planted'] / 2 + .25))) / 2

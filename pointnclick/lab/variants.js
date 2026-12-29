@@ -30,7 +30,7 @@ const sprite = (id, name, figure) => ({ id, name, component: markRaw(SpriteFigur
 const painted = Object.entries(data).flatMap(([path, raw]) => {
   const figure = load(path, raw);
   const count = figure.movements.walk.side.frames.length;
-  if (count < 16) return [sprite(figure.id, figure.name, figure)];
+  if (path.startsWith('./compare/')) return [sprite(figure.id, figure.name, figure)];
   return [
     sprite(figure.id, `Einzelbilder, ${count}`, figure),
     sprite(`${figure.id}-half`, `Einzelbilder, ${count / 2}`, halved(figure)),
