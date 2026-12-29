@@ -17,7 +17,7 @@ function closestOn([a, b], p) {
   return between(a, b, Math.min(1, Math.max(0, t)));
 }
 
-function insideShape(points, [x, y]) {
+export function insideShape(points, [x, y]) {
   let inside = false;
   for (const [[ax, ay], [bx, by]] of edgesOf(points)) {
     if (ay > y !== by > y && x < ax + (bx - ax) * (y - ay) / (by - ay)) inside = !inside;

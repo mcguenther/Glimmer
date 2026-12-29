@@ -2,7 +2,6 @@
 <defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b89568" stop-opacity="1"/><stop offset="1" stop-color="#8e6f4c" stop-opacity="1"/></linearGradient><linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a98660" stop-opacity="1"/><stop offset="1" stop-color="#806344" stop-opacity="1"/></linearGradient><radialGradient id="sh"><stop offset="0" stop-color="#161d28" stop-opacity="0.55"/><stop offset="1" stop-color="#161d28" stop-opacity="0"/></radialGradient></defs>
 <g transform="translate(-1105 -445)">
 <ellipse cx="1264" cy="640" rx="136" ry="14" fill="url(#sh)" />
-<polygon points="1136.5,475.8 1249.7,475.8 1272,500 1150,500" fill="#d0b085" />
 <polygon points="1272,650 1249.7,615 1249.7,475.8 1272,500" fill="#6e553a" />
 <polygon points="1150,650 1272,650 1272,500 1150,500" fill="url(#f)" />
 <polygon points="1150,650 1136.5,615 1136.5,475.8 1150,500" fill="#6e553a" />
@@ -14,7 +13,7 @@
 <polygon points="1276,650 1253.5,615 1253.5,505.5 1276,532" fill="#6e553a" />
 <rect x="1286" y="542" width="94" height="98" rx="3" fill="none" stroke="#6e553a" stroke-opacity="0.75" stroke-width="7"/>
 <path d="M1290 636L1376 546" stroke="#6e553a" stroke-opacity="0.6" stroke-width="9"/>
-<rect x="1190" y="458" width="30" height="38" rx="6" fill="#7d94a0" />
-<ellipse cx="1205" cy="458" rx="15" ry="5" fill="#b9cad3" />
+<rect x="1318" y="490" width="30" height="38" rx="6" fill="#7d94a0" />
+<ellipse cx="1333" cy="490" rx="15" ry="5" fill="#b9cad3" />
 </g>
 </svg>

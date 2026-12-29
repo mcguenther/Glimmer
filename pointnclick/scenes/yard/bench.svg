@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 160" width="280" height="160">
+<defs><radialGradient id="sh"><stop offset="0" stop-color="#2a1c2c" stop-opacity="0.5"/><stop offset="1" stop-color="#2a1c2c" stop-opacity="0"/></radialGradient></defs>
+<g transform="translate(-520 -440)">
+<ellipse cx="658" cy="574" rx="132" ry="18" fill="url(#sh)"/>
+<path d="M552 570Q540 520 546 458M764 570Q778 522 770 456" fill="none" stroke="#3f4c55" stroke-width="10" stroke-linecap="round"/>
+<path d="M530 462Q658 440 788 458L786 482Q658 466 532 486Z" fill="#4f8a86"/>
+<path d="M534 496Q658 480 784 492L782 512Q658 502 536 516Z" fill="#437a78"/>
+<path d="M532 530Q658 516 786 528L796 548Q660 538 524 552Z" fill="#62a39b"/>
+<path d="M524 552Q660 538 796 548L794 562Q660 554 527 566Z" fill="#356462"/>
+<path d="M546 562L534 584M582 560L586 580M736 558L732 580M772 558L784 582" stroke="#3f4c55" stroke-width="9" stroke-linecap="round"/>
+</g>
+</svg>

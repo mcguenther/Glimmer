@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 244" width="112" height="244">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc3dc"/><stop offset="0.45" stop-color="#f6dcae"/><stop offset="1" stop-color="#f2b98a"/></linearGradient><radialGradient id="warm"><stop offset="0" stop-color="#ffd49a" stop-opacity="0.6"/><stop offset="1" stop-color="#ffd49a" stop-opacity="0"/></radialGradient></defs>
+<g transform="translate(-1574 -188)">
+<rect x="1574" y="188" width="112" height="244" fill="url(#sky)"/>
+<path d="M1574 342Q1590 322 1608 336Q1624 310 1646 330Q1668 314 1686 328V398H1574Z" fill="#6f8f5e"/>
+<path d="M1574 364Q1600 348 1624 362Q1650 346 1686 358V398H1574Z" fill="#567a50"/>
+<path d="M1574 390Q1630 384 1686 392V432H1574Z" fill="#d7b58c"/>
+<path d="M1602 432L1622 390M1660 432L1650 390M1574 410Q1630 404 1686 412" fill="none" stroke="#b5946f" stroke-width="2"/>
+<polygon points="1574,188 1592,200 1592,420 1574,432" fill="#8c4f3e"/>
+<circle cx="1588" cy="316" r="3" fill="#e8c586"/>
+<ellipse cx="1630" cy="200" rx="100" ry="80" fill="url(#warm)"/>
+</g>
+</svg>

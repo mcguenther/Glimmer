@@ -14,7 +14,6 @@
 <polygon points="528.5,501.1 577,463.4 577,424.5 528.5,457.3" fill="#74463a" />
 <polygon points="317.7,501.1 528.5,501.1 528.5,457.3 317.7,457.3" fill="url(#f)" />
 <path d="M423.1 457.3L423.1 499.1" stroke="#6b3f34" stroke-width="3"/>
-<polygon points="400.3,422.7 471.4,422.7 466.1,376.4 405.7,376.4" fill="#d3ab6f" stroke="#d3ab6f" stroke-width="12" stroke-linejoin="round"/>
 <polygon points="577,396.3 607.1,396.3 560,427 526,427" fill="url(#t)" />
 <polygon points="560,503 607.1,463.4 607.1,396.3 560,427" fill="#6f4236" />
 <polygon points="526,503 560,503 560,427 526,427" fill="url(#f)" />

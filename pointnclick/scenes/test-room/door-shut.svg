@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 244" width="112" height="244">
+<defs><linearGradient id="door" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5604b"/><stop offset="1" stop-color="#7f4638"/></linearGradient><radialGradient id="warm"><stop offset="0" stop-color="#ffd49a" stop-opacity="0.6"/><stop offset="1" stop-color="#ffd49a" stop-opacity="0"/></radialGradient></defs>
+<g transform="translate(-1574 -188)">
+<rect x="1574" y="188" width="112" height="244" fill="url(#door)"/>
+<rect x="1590" y="204" width="80" height="84" rx="4" fill="#00000022"/><rect x="1594" y="208" width="72" height="76" rx="3" fill="#ffffff14"/>
+<rect x="1590" y="304" width="80" height="108" rx="4" fill="#00000022"/><rect x="1594" y="308" width="72" height="100" rx="3" fill="#ffffff14"/>
+<circle cx="1672" cy="318" r="6" fill="#e8c586"/>
+<ellipse cx="1630" cy="200" rx="100" ry="80" fill="url(#warm)"/>
+</g>
+</svg>

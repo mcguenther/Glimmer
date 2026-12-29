@@ -1,6 +1,7 @@
 import { scaleAt } from './perspective.js';
 import { createWalkArea } from './walkArea.js';
 
+const FACINGS = ['left', 'right', 'toward', 'away'];
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const isShape = (points) => Array.isArray(points) && points.length >= 3 && points.every(isPoint);
 
@@ -59,6 +60,17 @@ export function checkScene(scene) {
     if (baseline < Math.min(...ys) || baseline > Math.max(...ys)) problems.push(`${id}: the baseline must lie within the footprint`);
   }
   if (problems.length) return problems;
-  if (!isPoint(start?.at) || !walkAreaOf(scene).contains(start.at)) problems.push('the start is not on the floor');
+  const area = walkAreaOf(scene);
+  if (!isPoint(start?.at) || !area.contains(start.at)) return ['the start is not on the floor'];
+  const { hotspots = [], exits = [], entries = {} } = scene;
+  const reachable = (at) => isPoint(at) && area.contains(at) && area.nearest(at) === at
+    && (area.findPath(start.at, at).at(-1) ?? at).every((value, i) => Math.abs(value - at[i]) < .01);
+  for (const { target, to, shape, stand, facing } of [...hotspots, ...exits]) {
+    const name = target ?? `exit to ${to}`;
+    if (!isShape(shape)) problems.push(`${name}: the shape needs at least three points`);
+    if (!reachable(stand)) problems.push(`${name}: nobody can walk to where it is used`);
+    if (!FACINGS.includes(facing)) problems.push(`${name}: facing must be one of ${FACINGS.join(', ')}`);
+  }
+  for (const [from, { at }] of Object.entries(entries)) if (!reachable(at)) problems.push(`entry from ${from}: not on the floor`);
   return problems;
 }

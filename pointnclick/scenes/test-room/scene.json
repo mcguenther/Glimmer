@@ -6,10 +6,30 @@
   "floor": [[40, 503], [135, 470], [1545, 470], [1545, 450], [1715, 450], [1740, 470], [1793, 470], [1886, 503], [1886, 745], [40, 745]],
   "start": {"at": [430, 640], "facing": "right"},
   "pieces": [
+    {"id": "clock-stopped", "src": "clock-stopped.svg", "box": [1270, 132, 1344, 240], "baseline": 440, "when": {"clock": "stopped"}},
+    {"id": "clock-running", "src": "clock-running.svg", "box": [1270, 132, 1344, 240], "baseline": 440, "when": {"clock": "running"}},
+    {"id": "door-shut", "src": "door-shut.svg", "box": [1574, 188, 1686, 432], "baseline": 430, "when": {"door": "shut"}},
+    {"id": "door-open", "src": "door-open.svg", "box": [1574, 188, 1686, 432], "baseline": 430, "when": {"door": "open"}},
     {"id": "wall-corner", "src": "wall-corner.svg", "box": [1335, 68, 1557, 557], "baseline": 545, "footprint": [[1310, 440], [1400, 440], [1545, 545], [1440, 545]]},
     {"id": "sofa", "src": "sofa.svg", "box": [270, 315, 640, 528], "baseline": 515, "footprint": [[391, 450], [660, 450], [592, 515], [280, 515]]},
+    {"id": "cushion-flat", "src": "cushion-flat.svg", "box": [375, 375, 540, 468], "baseline": 515, "when": {"cushion": "flat"}},
+    {"id": "cushion-lifted", "src": "cushion-lifted.svg", "box": [375, 375, 540, 468], "baseline": 515, "when": {"cushion": "lifted"}},
     {"id": "pillar", "src": "pillar.svg", "box": [834, 40, 1026, 612], "baseline": 600, "footprint": [[855, 586], [875, 573], [905, 570], [955, 570], [985, 573], [1005, 586], [985, 600], [955, 604], [905, 604], [875, 600]]},
     {"id": "crates", "src": "crates.svg", "box": [1105, 445, 1405, 664], "baseline": 650, "footprint": [[1105, 615], [1361, 615], [1392, 650], [1118, 650]]},
+    {"id": "crate-shut", "src": "crate-shut.svg", "box": [1130, 405, 1285, 505], "baseline": 650, "when": {"crate": "shut"}},
+    {"id": "crate-open", "src": "crate-open.svg", "box": [1130, 405, 1285, 505], "baseline": 650, "when": {"crate": "open"}},
     {"id": "foreground-plant", "src": "foreground-plant.svg", "box": [580, 630, 910, 768], "baseline": 900}
+  ],
+  "entries": {"yard": {"at": [1630, 492], "facing": "toward"}},
+  "hotspots": [
+    {"target": "window", "shape": [[210, 130], [670, 130], [670, 360], [210, 360]], "stand": [722, 492], "facing": "left"},
+    {"target": "pillar", "shape": [[862, 60], [998, 60], [998, 590], [862, 590]], "stand": [774, 598], "facing": "right"},
+    {"target": "cushion", "shape": [[385, 385], [535, 385], [535, 465], [385, 465]], "stand": [592, 566], "facing": "left"},
+    {"target": "crate", "shape": [[1138, 420], [1272, 420], [1272, 605], [1138, 605]], "stand": [1032, 640], "facing": "right"},
+    {"target": "clock", "shape": [[1274, 132], [1344, 132], [1344, 240], [1274, 240]], "stand": [1278, 480], "facing": "away"},
+    {"target": "door", "shape": [[1566, 180], [1694, 180], [1694, 450], [1566, 450]], "stand": [1630, 468], "facing": "away", "when": {"door": "shut"}}
+  ],
+  "exits": [
+    {"to": "yard", "shape": [[1566, 180], [1694, 180], [1694, 450], [1566, 450]], "stand": [1630, 468], "facing": "away", "when": {"door": "open"}}
   ]
 }

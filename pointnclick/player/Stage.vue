@@ -1,47 +1,41 @@
 <template>
-  <div ref="root" class="stage" @click="click">
+  <div ref="root" class="stage">
     <div ref="world" class="world" :style="{ width: `${scene.width}px`, height: `${scene.height}px` }">
       <img class="background" :src="pictures[scene.background]" alt="" draggable="false">
-      <img v-for="piece in scene.pieces" :key="piece.id" class="piece" :src="pictures[piece.src]" :style="pieceStyle(piece)" alt="" draggable="false">
+      <img v-for="piece in pieces" :key="piece.id" class="piece" :src="pictures[piece.src]" :style="pieceStyle(piece)" alt="" draggable="false">
       <div ref="ring" class="ring" />
       <div ref="figure" class="figure">
         <Mannequin ref="mannequin" />
       </div>
       <svg v-show="overlay" class="overlay" :width="scene.width" :height="scene.height">
         <polygon class="floor" :points="points(scene.floor)" />
-        <template v-for="piece in scene.pieces" :key="piece.id">
+        <template v-for="piece in pieces" :key="piece.id">
           <polygon v-if="piece.footprint" class="clearance" :points="points(blockedBy(piece.footprint, scene.depth))" />
           <polygon v-if="piece.footprint" class="footprint" :points="points(piece.footprint)" />
         </template>
         <polyline ref="path" class="path" />
       </svg>
+      <!-- Things pinned to the scene; `.pinned` keeps them at their size on screen. -->
+      <slot />
     </div>
-    <button type="button" class="guides" :aria-pressed="overlay" @click.stop="toggleOverlay">{{ text.guides }}</button>
-    <p v-if="hint" class="hint">{{ text.hint }}</p>
   </div>
 </template>
 
 <script>
-import { detectLanguage } from '../../src/engine/language.js';
 import { cameraTarget, centred, follow, topOf, viewOf } from '../core/camera.js';
 import { blockedBy, walkAreaOf } from '../core/checkScene.js';
 import { layerAmong, pieceLayer } from '../core/order.js';
 import { scaleAt } from '../core/perspective.js';
+import { holds } from '../core/story.js';
+import { insideShape } from '../core/walkArea.js';
 import { advance, createWalker, isWalking, walkTo } from '../core/walker.js';
 import Mannequin from './Mannequin.vue';
 
-const TEXT = {
-  en: { guides: 'Guides', hint: 'Click on the floor. Click twice to run.' },
-  de: { guides: 'Hilfslinien', hint: 'Klick auf den Boden. Doppelklick zum Rennen.' },
-};
 const MAX_FRAME_MS = 100;
 /** Width of the target ring at full size. */
 const RING = 90;
 /** What a figure covers at full size: half its width and its height. */
 const FIGURE = [90, 430];
-/** Two clicks this close in time and place make the figure run. */
-const DOUBLE_MS = 400;
-const DOUBLE_PX = 40;
 
 export default {
   name: 'PointClickStage',
@@ -49,27 +43,36 @@ export default {
   props: {
     scene: { type: Object, required: true },
     pictures: { type: Object, required: true },
+    /** State of the story; it decides which pieces and hotspots there are. */
+    state: { type: Object, required: true },
+    /** Where the figure appears: `{ at, facing }`. */
+    entry: { type: Object, required: true },
+    overlay: Boolean,
   },
-  data() {
-    const language = detectLanguage(navigator.languages);
-    return { language, overlay: false, hint: true };
-  },
+  /** `settle`: the figure has arrived where it was sent, or was there already. */
+  emits: ['settle'],
   computed: {
-    text() { return TEXT[this.language]; },
+    pieces() { return this.scene.pieces.filter((piece) => holds(this.state, piece.when)); },
+    area() { return walkAreaOf({ ...this.scene, pieces: this.pieces }); },
+    /** What can be clicked now, topmost first. */
+    targets() {
+      return [...this.scene.hotspots ?? [], ...this.scene.exits ?? []].filter((spot) => holds(this.state, spot.when)).reverse();
+    },
+  },
+  watch: {
+    pieces() { this.$nextTick(this.draw); },
+    overlay(on) { if (on) this.drawPath(); },
   },
   created() {
     // Per-frame state stays outside Vue's reactivity.
     this.instant = new URLSearchParams(window.location.search).has('instant');
-    this.area = walkAreaOf(this.scene);
-    this.walker = createWalker(this.scene.start.at, this.scene.start.facing);
+    this.walker = createWalker(this.entry.at, this.entry.facing);
     this.view = null;
     this.camera = 0;
     this.frameId = 0;
     this.last = null;
-    this.clicked = null;
   },
   mounted() {
-    document.documentElement.lang = this.language;
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(this.$refs.root);
     this.resize();
@@ -94,44 +97,66 @@ export default {
         : cameraTarget(this.camera, this.walker.x, this.view, this.scene);
       this.draw();
     },
-    click(event) {
-      if (!this.view) return;
-      this.hint = false;
+    /** The point of the scene under a point of the window. */
+    toScene({ clientX, clientY }) {
       const bounds = this.$refs.root.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / this.view.zoom + this.camera;
-      const y = (event.clientY - bounds.top) / this.view.zoom + topOf(this.view, this.scene);
-      this.walker = walkTo(this.walker, this.area, [x, y], this.isDouble(event));
-      this.showRing(this.walker.path.at(-1) ?? [this.walker.x, this.walker.y]);
+      return [(clientX - bounds.left) / this.view.zoom + this.camera, (clientY - bounds.top) / this.view.zoom + topOf(this.view, this.scene)];
+    },
+    targetAt(event) {
+      const point = this.toScene(event);
+      return this.targets.find(({ shape }) => insideShape(shape, point)) ?? null;
+    },
+    /** Moves `x` so that something `width` pixels wide on screen stays in the picture once the camera rests. */
+    keepVisible(x, width) {
+      const camera = cameraTarget(this.camera, this.walker.path.at(-1)?.[0] ?? this.walker.x, this.view, this.scene);
+      const half = width / 2 / this.view.zoom;
+      const { clientWidth } = this.$refs.root;
+      return Math.min(camera + clientWidth / this.view.zoom - half, Math.max(camera + half, x));
+    },
+    /** The point above the figure's head. */
+    head() {
+      const { x, y } = this.walker;
+      return [x, y - FIGURE[1] * scaleAt(this.scene.depth, y)];
+    },
+    walk(point, run = false) {
+      this.walker = walkTo(this.walker, this.area, point, run);
+      if (!isWalking(this.walker)) { this.$emit('settle'); return; }
       if (this.instant) {
         this.walker = advance(this.walker, this.scene.depth, 1e6);
         this.camera = cameraTarget(this.camera, this.walker.x, this.view, this.scene);
         this.draw();
-      } else if (!this.frameId) {
-        this.last = null;
-        this.frameId = requestAnimationFrame(this.frame);
-      }
+        this.$emit('settle');
+      } else this.animate();
     },
-    /** Whether this click follows another one closely. Touch screens don't count clicks reliably themselves. */
-    isDouble({ timeStamp, clientX, clientY }) {
-      const before = this.clicked;
-      this.clicked = { timeStamp, clientX, clientY };
-      return Boolean(before) && timeStamp - before.timeStamp < DOUBLE_MS
-        && Math.hypot(clientX - before.clientX, clientY - before.clientY) < DOUBLE_PX;
+    /** Shows where the figure is going. */
+    mark() { this.showRing(this.walker.path.at(-1) ?? [this.walker.x, this.walker.y]); },
+    turn(facing) {
+      this.walker = { ...this.walker, facing };
+      this.draw();
+    },
+    animate() {
+      if (this.frameId) return;
+      this.last = null;
+      this.frameId = requestAnimationFrame(this.frame);
     },
     frame(now) {
       const ms = this.last === null ? 16 : Math.min(now - this.last, MAX_FRAME_MS);
       this.last = now;
+      const wasWalking = isWalking(this.walker);
       this.walker = advance(this.walker, this.scene.depth, ms);
       this.camera = follow(this.camera, cameraTarget(this.camera, this.walker.x, this.view, this.scene), ms);
       const blending = this.draw();
       const moving = isWalking(this.walker) || this.camera !== cameraTarget(this.camera, this.walker.x, this.view, this.scene);
       this.frameId = moving || blending ? requestAnimationFrame(this.frame) : 0;
+      if (wasWalking && !isWalking(this.walker)) this.$emit('settle');
     },
     /** Writes the current state to the page. True while the figure still blends into standing. */
     draw() {
+      if (!this.view) return false;
       const { walker, camera, view, scene } = this;
       const { x, y, facing, travelled, running } = walker;
       const walking = isWalking(walker);
+      this.$refs.world.style.setProperty('--unzoom', 1 / view.zoom);
       this.$refs.world.style.transform = `scale(${view.zoom}) translate3d(${-camera}px, ${-topOf(view, scene)}px, 0)`;
       const figure = this.$refs.figure.style;
       const scale = scaleAt(scene.depth, y);
@@ -142,7 +167,7 @@ export default {
       return this.$refs.mannequin.pose({ facing, travelled, walking, running });
     },
     layerAt(x, y, halfWidth, height) {
-      return layerAmong(this.scene.pieces, [x, y], [x - halfWidth, y - height, x + halfWidth, y]);
+      return layerAmong(this.pieces, [x, y], [x - halfWidth, y - height, x + halfWidth, y]);
     },
     drawPath() {
       const { x, y, path } = this.walker;
@@ -164,10 +189,6 @@ export default {
       ring.getAnimations().forEach((animation) => animation.cancel());
       ring.animate([{ opacity: 1, transform: 'scale(.6)' }, { opacity: 0, transform: 'scale(1.2)' }], { duration: 650, easing: 'ease-out' });
     },
-    toggleOverlay() {
-      this.overlay = !this.overlay;
-      if (this.overlay) this.drawPath();
-    },
   },
 };
 </script>
@@ -178,7 +199,6 @@ export default {
   width: 100%;
   height: 100dvh;
   overflow: hidden;
-  cursor: pointer;
   touch-action: manipulation;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -193,31 +213,5 @@ export default {
 .footprint { fill: #ff5a5a40; stroke: #ff5a5a; }
 .clearance { stroke: #ffd23f; stroke-dasharray: 14 8; }
 .path { stroke: #4fc3ff; stroke-width: 5; }
-.guides {
-  position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid #fff6;
-  border-radius: 22px;
-  background: #14161acc;
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-}
-.guides[aria-pressed='true'] { background: #fff; color: #14161a; }
-.hint {
-  position: absolute;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 10px 18px;
-  border-radius: 22px;
-  background: #14161acc;
-  white-space: nowrap;
-  pointer-events: none;
-}
+.world :slotted(.pinned) { position: absolute; z-index: 100001; transform: translate(-50%, -100%) scale(var(--unzoom)); transform-origin: 50% 100%; }
 </style>

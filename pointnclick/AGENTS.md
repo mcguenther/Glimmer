@@ -7,8 +7,15 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
 - The [plan](DESIGN.md) says what comes next and how logic, controls and look are meant to work.
 - After every finished step or interim result show the owner screenshots and, where it takes little extra work, a private
   link to the prototype (owner decision, 2026-12-29).
+- Work on alone as far as possible. Collect decisions and put them to the owner in the briefing
+  (owner decision, 2026-12-29).
 - `core/`: rules as pure functions, without Vue, DOM or names from a game. `player/`: what is on screen.
   `scenes/<id>/`: data and pictures only, never code. `checkScene.js` is the contract for `scene.json`.
+- `stories/<id>/`: `story.json` is the logic, `texts.json` every word in both languages, `items/` the pictures of the items.
+  `checkStory` checks the logic, `checkGame` whether story, texts and scenes fit together. A place has the name of its scene.
+  `node pointnclick/tools/check-story.mjs` prints findings with an example route.
+- After every new or changed scene run `node pointnclick/tools/check-layers.mjs`: it finds places where a figure would
+  jump in front of a picture. Split what hangs over people, such as a tree's crown, into a piece of its own.
 - Nothing in the site imports from here. From the rest of the project the kit uses only what `KIT_SHARED` in
   [groups.js](../tests/groups.js) lists; a test guards that.
 - `npm run dev:pnc` starts the preview on port 4403, `npm run build:pnc` makes one HTML file for a private link. `npm run test:pnc` runs all tests of the kit; `npm run check` runs

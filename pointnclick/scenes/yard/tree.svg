@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 520" width="350" height="520">
+<defs><radialGradient id="sh"><stop offset="0" stop-color="#2a1c2c" stop-opacity="0.5"/><stop offset="1" stop-color="#2a1c2c" stop-opacity="0"/></radialGradient></defs>
+<g transform="translate(-1210 -60)">
+<ellipse cx="1388" cy="552" rx="90" ry="16" fill="url(#sh)"/>
+<path d="M1362 554Q1384 540 1376 470Q1362 380 1396 290L1420 296Q1398 380 1410 468Q1412 532 1428 552Q1396 562 1362 554Z" fill="#70493f"/>
+</g>
+</svg>

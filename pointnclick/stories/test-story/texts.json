@@ -1,0 +1,63 @@
+{
+  "places": {
+    "test-room": { "de": "Ins Zimmer gehen", "en": "Go inside" },
+    "yard": { "de": "In den Hof gehen", "en": "Go to the yard" }
+  },
+  "targets": {
+    "cushion": { "name": { "de": "Kissen", "en": "Cushion" }, "action": { "de": "Kissen anheben", "en": "Lift the cushion" },
+      "refuse": [{ "de": "Darunter ist nichts mehr. Außer Krümeln.", "en": "Nothing left under there. Except crumbs." }] },
+    "crate": { "name": { "de": "Kiste", "en": "Crate" }, "action": { "de": "Kiste öffnen", "en": "Open the crate" },
+      "refuse": [{ "de": "Der Deckel ist verschraubt. Mit bloßen Fingern wird das nichts.", "en": "The lid is screwed down. Bare fingers won't do." }] },
+    "clock": { "name": { "de": "Uhr", "en": "Clock" }, "action": { "de": "Uhr anstupsen", "en": "Nudge the clock" },
+      "refuse": [{ "de": "Gutes Zureden hilft ihr nicht.", "en": "Kind words don't help it." }] },
+    "door": { "name": { "de": "Tür", "en": "Door" }, "action": { "de": "Tür öffnen", "en": "Open the door" } },
+    "window": { "name": { "de": "Fenster", "en": "Window" }, "action": { "de": "Fenster öffnen", "en": "Open the window" },
+      "refuse": [{ "de": "Klemmt. Und die Tür ist ja nicht weit.", "en": "It's stuck. And the door isn't far." }] },
+    "pillar": { "name": { "de": "Säule", "en": "Pillar" }, "action": { "de": "Säule umarmen", "en": "Hug the pillar" },
+      "refuse": [{ "de": "Wir kennen uns noch nicht gut genug.", "en": "We don't know each other well enough yet." }] },
+    "neighbour": { "name": { "de": "Nachbarin", "en": "Neighbour" }, "action": { "de": "Mit der Nachbarin reden", "en": "Talk to the neighbour" },
+      "refuse": [{ "de": "Das behalte ich lieber für mich.", "en": "I'd rather keep that to myself." }] },
+    "bench": { "name": { "de": "Bank", "en": "Bench" }, "action": { "de": "Hinsetzen", "en": "Sit down" },
+      "refuse": [{ "de": "Wenn ich jetzt sitze, stehe ich heute nicht mehr auf.", "en": "If I sit down now, I won't get up again today." }] }
+  },
+  "items": {
+    "screwdriver": { "name": { "de": "Schraubenzieher", "en": "Screwdriver" },
+      "look": [{ "de": "Kreuzschlitz. Riecht nach Sofa.", "en": "A crosshead. It smells of sofa." }] },
+    "battery": { "name": { "de": "Batterie", "en": "Battery" },
+      "look": [{ "de": "Laut Aufdruck hält sie ewig. Mal sehen.", "en": "The label says it lasts for ever. We'll see." }] }
+  },
+  "general": {
+    "look": [{ "de": "Nichts Besonderes.", "en": "Nothing special." }],
+    "use": [{ "de": "Das lasse ich lieber.", "en": "I'd better not." }],
+    "with": [
+      [{ "de": "Das passt nicht zusammen.", "en": "Those two don't go together." }],
+      [{ "de": "Nette Idee. Aber nein.", "en": "Nice idea. But no." }],
+      [{ "de": "Dafür ist es nicht gemacht.", "en": "It isn't made for that." }]
+    ],
+    "exit": [{ "de": "Da ist noch zu.", "en": "It's still closed." }],
+    "end": { "de": "Geschafft! Hier endet der Prototyp.", "en": "Done! This is where the prototype ends." }
+  },
+  "steps": {
+    "lift-cushion": { "lines": [{ "de": "Sieh an, ein Schraubenzieher. Wer verliert so etwas im Sofa?", "en": "Look at that, a screwdriver. Who loses one in a sofa?" }] },
+    "open-crate": { "lines": [{ "de": "Vier Schrauben, ein Deckel, eine Batterie.", "en": "Four screws, one lid, one battery." }] },
+    "repair-clock": { "lines": [{ "de": "Tick. Tack. Sie läuft wieder!", "en": "Tick. Tock. It's running again!" }] },
+    "open-door": { "lines": [{ "de": "Offen. Sie war nicht einmal abgeschlossen.", "en": "Open. It wasn't even locked." }] },
+    "look-cushion": { "lines": [{ "de": "Eine Ecke steht hoch. Da liegt etwas drunter.", "en": "One corner sticks up. There's something under it." }] },
+    "look-lifted-cushion": { "lines": [{ "de": "Endlich liegt es bequem.", "en": "Comfortable at last." }] },
+    "look-crate": { "lines": [{ "de": "Vier Schrauben halten den Deckel. Kreuzschlitz.", "en": "Four screws hold the lid. Crossheads." }] },
+    "look-open-crate": { "lines": [{ "de": "Nur noch Holzwolle und ein Hauch von Abenteuer.", "en": "Just wood shavings now, and a whiff of adventure." }] },
+    "look-clock": { "lines": [{ "de": "Stehen geblieben. Hinten ist ein leeres Batteriefach.", "en": "It has stopped. There's an empty battery slot at the back." }] },
+    "look-running-clock": { "lines": [{ "de": "Zehn nach acht. Stolz bin ich trotzdem auf mich.", "en": "Ten past eight. I'm rather proud of myself." }] },
+    "look-door": { "lines": [{ "de": "Dahinter liegt der Hof.", "en": "The yard is behind it." }] },
+    "look-window": { "lines": [{ "de": "Hügel, Sonne, keine Eile.", "en": "Hills, sunshine, no hurry." }] },
+    "look-pillar": { "lines": [{ "de": "Sie trägt das Dach und beschwert sich nie.", "en": "It carries the roof and never complains." }] },
+    "ask-time": { "action": { "de": "Mit der Nachbarin reden", "en": "Talk to the neighbour" }, "lines": [
+      { "who": "neighbour", "de": "Guten Abend! Weißt du zufällig, wie spät es ist?", "en": "Good evening! Do you happen to know what time it is?" },
+      { "de": "Laut meiner Uhr seit Wochen halb acht.", "en": "By my clock it has been half past seven for weeks." },
+      { "who": "neighbour", "de": "Dann warte ich, bis sie es sich anders überlegt.", "en": "Then I'll wait until it changes its mind." }] },
+    "tell-time": { "action": { "de": "Der Nachbarin die Uhrzeit sagen", "en": "Tell the neighbour the time" }, "lines": [
+      { "de": "Meine Uhr läuft wieder! Es ist zehn nach acht.", "en": "My clock is running again! It's ten past eight." },
+      { "who": "neighbour", "de": "Zehn nach acht? Dann ist die Suppe seit einer Stunde fertig!", "en": "Ten past eight? Then the soup has been ready for an hour!" },
+      { "who": "neighbour", "de": "Komm mit, sie reicht für zwei.", "en": "Come along, there's enough for two." }] }
+  }
+}

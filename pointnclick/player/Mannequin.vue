@@ -54,6 +54,8 @@ const ANKLE = 12;
 /** Height of the hip above the ankles when lowest; `BOB` more when highest, and when standing. */
 const HIP = 188;
 const BOB = 11;
+/** Standing still, the legs are nearly straight. */
+const STRETCH = 4;
 const HEM = -124;
 /** How much shorter a step into the picture looks. */
 const DEPTH = 1 / 2.2;
@@ -114,7 +116,7 @@ export default {
       const rise = 1 + (mix(walk.rise, run.rise, h) - 1) * w + run.rise * h * w * JUMP / BOB;
       const arms = mix(walk.arms, run.arms, h) * w;
       const view = facing === 'left' || facing === 'right' ? 'side' : facing;
-      const hipY = -ANKLE - HIP - BOB * rise;
+      const hipY = -ANKLE - HIP - BOB * rise - STRETCH * (1 - w);
       const bob = -ANKLE - HIP - BOB - hipY;
 
       this.$refs.body.setAttribute('transform', facing === 'left' ? 'scale(-1 1)' : '');

@@ -1,0 +1,22 @@
+{
+  "width": 1600,
+  "height": 768,
+  "background": "background.svg",
+  "depth": {"far": {"y": 470, "scale": 0.53}, "near": {"y": 740, "scale": 1}, "foreshortening": 1.6},
+  "floor": [[40, 515], [110, 480], [1525, 480], [1560, 515], [1560, 745], [40, 745]],
+  "start": {"at": [196, 510], "facing": "toward"},
+  "entries": {"test-room": {"at": [196, 510], "facing": "toward"}},
+  "pieces": [
+    {"id": "bench", "src": "bench.svg", "box": [520, 440, 800, 600], "baseline": 578, "footprint": [[540, 546], [784, 546], [798, 582], [524, 582]]},
+    {"id": "tree", "src": "tree.svg", "box": [1210, 60, 1560, 580], "baseline": 550, "footprint": [[1362, 536], [1420, 536], [1430, 556], [1358, 556]]},
+    {"id": "tree-crown", "src": "tree-crown.svg", "box": [1210, 60, 1560, 400], "baseline": 900},
+    {"id": "neighbour", "src": "neighbour.svg", "box": [965, 300, 1135, 602], "baseline": 590, "footprint": [[984, 574], [1122, 574], [1130, 594], [972, 594]]}
+  ],
+  "hotspots": [
+    {"target": "bench", "shape": [[524, 442], [796, 442], [796, 582], [524, 582]], "stand": [446, 578], "facing": "right"},
+    {"target": "neighbour", "shape": [[975, 305], [1127, 305], [1127, 595], [975, 595]], "stand": [892, 592], "facing": "right"}
+  ],
+  "exits": [
+    {"to": "test-room", "shape": [[124, 215], [272, 215], [272, 484], [124, 484]], "stand": [196, 492], "facing": "away"}
+  ]
+}

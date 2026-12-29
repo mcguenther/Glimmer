@@ -1,0 +1,47 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { checkStory } from '../core/checkStory.js';
+import { createStory } from '../core/story.js';
+
+const testStory = () => JSON.parse(readFileSync('pointnclick/stories/test-story/story.json', 'utf8'));
+
+test('the test story can be played to the end and has no faults', () => {
+  const data = testStory();
+  expect(checkStory(data)).toMatchObject({ complete: true, findings: [] });
+  const story = createStory(data);
+  let state = story.start();
+  for (const action of [{ use: 'cushion' }, { use: 'crate', with: 'screwdriver' }, { use: 'clock', with: 'battery' }, { use: 'door' }]) {
+    state = story.perform(state, action).state;
+  }
+  state = story.go(state, 'yard');
+  expect(story.actions(state)).toEqual([{ step: 'tell-time', do: { talk: 'neighbour' } }]);
+  expect(story.isEnd(story.perform(state, { talk: 'neighbour' }).state)).toBe(true);
+});
+
+// One small story with one of each fault: a coin that can be thrown away, and a bell that needs no hammer.
+const faulty = {
+  start: { place: 'hall', things: { bell: 'still' }, items: ['coin'] },
+  places: { hall: {}, attic: {} },
+  things: { bell: ['still', 'rung', 'cracked'] },
+  items: ['coin', 'hammer'],
+  steps: {
+    'throw-coin': { do: { use: 'well', with: 'coin' }, then: { lose: ['coin'] } },
+    ring: { do: { use: 'bell' }, when: { bell: 'still', has: ['coin'] }, then: { bell: 'rung' } },
+    knock: { do: { use: 'bell' }, when: { bell: 'still' } },
+    oil: { do: { use: 'hinge' }, required: true },
+    bow: { do: { talk: 'crowd' }, when: { bell: 'rung' } },
+  },
+  order: [['oil', 'bow']],
+  end: { done: ['bow'] },
+};
+
+test('every kind of fault is found', () => {
+  const found = ({ findings }) => findings.map(({ kind, subject }) => `${kind} ${subject}`).sort();
+  expect(found(checkStory(faulty))).toEqual([
+    'ambiguous ring', 'dead-end throw-coin', 'skipped oil', 'unreachable attic', 'unreachable bell',
+    'unreachable hammer', 'useless hammer', 'wrong-order bow',
+  ]);
+  expect(checkStory(faulty).findings.find(({ kind }) => kind === 'dead-end').route).toEqual([{ step: 'throw-coin' }]);
+  expect(found(checkStory({ ...faulty, end: { bell: 'gone' } }))).toEqual(['broken-link end']);
+  expect(checkStory(faulty, { limit: 1 })).toMatchObject({ complete: false });
+});

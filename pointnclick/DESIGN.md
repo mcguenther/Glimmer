@@ -7,26 +7,27 @@ Status: 2026-12-29. Sections marked *proposed* wait for the owner. Live status i
 | Step | Result to try | State |
 | --- | --- | --- |
 | 1 Own area | Separate preview, tests and base branch | built |
-| 2 Walk and scroll, 3 depth | Grey room, placeholder figure, camera | built, waits for the owner's playtest |
-| 4 Game logic | `story.json`, the rules that run it, the checker | next |
-| 5 Logic viewer | Web page: chart, findings, playing through states | after 4 |
-| 6 Acting | Hotspots, inventory, mouse and touch, run by the logic | after 4 |
+| 2 Walk and scroll, 3 depth | Grey room, placeholder figure, camera, running | built |
+| 4 Game logic | `story.json`, the rules that run it, the checker | built, a small test story uses it |
+| 5 Logic viewer | Web page: chart, findings, playing through states | in progress |
+| 6 Acting | Hotspots, inventory, mouse and touch, run by the logic | built, waits for the owner's playtest |
 | 7 Humanoid figure | Walk, turn, take, in the chosen style | needs the style decision |
-| 8 Second scene and saves | Exits, arrival, restore | after 6 |
+| 8 Second scene and saves | Exits, arrival, restore | built |
 | 9 Staging and dialogue | Short skippable scene with a second figure | after 8 |
 | 10 Life and sound | Weather, light, foreground, footsteps | after 9 |
 | 11 Painted scene | First real picture and figure, made with Codex | needs the game's setting |
 
 After every step the owner gets screenshots and, where it helps, a private link to the prototype.
 
-## Game logic (step 4) — proposed
+## Game logic (step 4)
 
 One file, `story.json`, says what can happen. The game runs it, the checker explores it and the viewer draws it.
 There is no second description that could disagree.
 
 ```json
 {
-  "start": { "place": "workshop", "radio": "broken" },
+  "start": { "place": "workshop", "things": { "radio": "broken", "drawer": "shut" }, "items": [] },
+  "places": { "workshop": { "exits": { "harbour": {} } }, "harbour": { "exits": { "workshop": {} } } },
   "things": { "radio": ["broken", "repaired"], "drawer": ["shut", "open"] },
   "items": ["solder"],
   "steps": {
@@ -39,6 +40,8 @@ There is no second description that could disagree.
 }
 ```
 
+- Conditions (`when`, `end`, and in a scene the `when` of pieces, hotspots and exits) name things with a state or a list of
+  states, and `has`, `lacks`, `done`, `undone`. Effects (`then`) name things with their new state, and `gain`, `lose`, `go`.
 - A **thing** is in exactly one of its named states. Pictures, hotspots, walk areas and exits follow that state.
 - A **step** is one action of the player: where, under which conditions, with what effect. A dialogue is a step or belongs
   to one; its replies can have conditions and effects too.
@@ -56,11 +59,12 @@ It plays every possible order from the start and names the shortest list of step
 | Skipped | The end can be reached without a `required` step |
 | Wrong order | A pair in `order` can happen the other way round |
 | Ambiguous | One action fits two steps at the same time |
-| Useless | An item that is never needed, a state nothing depends on (a hint, not an error) |
+| Useless | An item no step needs, a thing nothing asks about (a hint, not an error) |
 | Broken link | An unknown ID, a missing text, a hotspot that no figure can walk to |
 
-Independent puzzles multiply the number of states. Things that never influence each other are explored separately, and
-long games act by act. If a limit is reached all the same, the result says "not fully checked" and never "fine".
+Independent puzzles multiply the number of states: eleven of two steps each, all open at once, make 177,000 states and
+take about a second, twelve pass the limit of 200,000. Then the result says "not fully checked" and never "fine".
+Exploring unrelated things separately, or a long game act by act, is not built yet; do it once a story needs it.
 What it cannot judge is whether a puzzle is fun or its solution makes sense to people.
 
 ### Viewer (step 5)
@@ -70,13 +74,13 @@ A page made from the same file, usable as a private link: a dependency chart fro
 findings in different colours, the example route for a finding, and a mode for clicking through a run that shows inventory,
 states and open actions. From any state the prototype can start there.
 
-## Controls (step 6) — proposed
+## Controls (step 6) — built as proposed, open to change
 
 One main action and *look*. No verb list. The figure says in its own words what it is about to do.
 
 | | Mouse | Touch |
 | --- | --- | --- |
-| Walk | Click the floor | Tap the floor |
+| Walk, run | Click, double click the floor | Tap, double tap the floor |
 | What is this? | Hover: name and intended action beside the pointer | Tap: the same text with two buttons, action and look |
 | Main action | Left click | Tap the action, or the thing a second time |
 | Look | Right click | Tap look |

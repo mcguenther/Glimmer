@@ -343,9 +343,6 @@
 <rect x="1215" y="213" width="56" height="72" rx="0" fill="#d3d7da" />
 <ellipse cx="1239.5" cy="253.3" rx="16.8" ry="17.2" fill="#c4a678" />
 <rect x="1222" y="264.5" width="42" height="10.3" rx="0" fill="#66788a" />
-<ellipse cx="1310" cy="168" rx="30" ry="30" fill="#3f4a59" />
-<ellipse cx="1310" cy="168" rx="24" ry="24" fill="#dde1e2" />
-<path d="M1310 168V152M1310 168L1322 175" stroke="#3f4a59" stroke-width="3" stroke-linecap="round"/>
 <rect x="742" y="346" width="118" height="9" rx="2" fill="#4b586b" />
 <rect x="756" y="316" width="16" height="30" rx="0" fill="#a9705c" />
 <rect x="774" y="322" width="13" height="24" rx="0" fill="#7d94a0" />
@@ -359,12 +356,6 @@
 <rect x="1541" y="158" width="231" height="14" rx="3" fill="#c9d2da" />
 <rect x="1760" y="170" width="12" height="280" rx="0" fill="#c9d2da" />
 <rect x="1566" y="180" width="128" height="252" rx="4" fill="#c9d2da" />
-<rect x="1574" y="188" width="112" height="244" rx="0" fill="url(#door)" />
-<rect x="1590" y="204" width="80" height="84" rx="4" fill="#00000022" />
-<rect x="1594" y="208" width="72" height="76" rx="3" fill="#ffffff14" />
-<rect x="1590" y="304" width="80" height="108" rx="4" fill="#00000022" />
-<rect x="1594" y="308" width="72" height="100" rx="3" fill="#ffffff14" />
-<ellipse cx="1672" cy="318" rx="6" ry="6" fill="#e8c586" />
 <ellipse cx="1630" cy="200" rx="100" ry="80" fill="url(#warm)" />
 <ellipse cx="1630" cy="177" rx="13" ry="8" fill="#ffdca6" />
 <polygon points="1574,431 1686,431 1716,450 1564,450" fill="#e8c08e" fill-opacity="0.28"/>

@@ -16,3 +16,17 @@ test('the figure walks where the player clicks, and the picture follows it', asy
   await expect(stage).toHaveAttribute('data-running', 'true');
   expect(errors).toEqual([]);
 });
+
+test.describe('on a tablet', () => {
+  test.use({ hasTouch: true, viewport: { width: 1180, height: 820 } });
+
+  test('a tap offers what can be done, and progress survives a reload', async ({ page }) => {
+    await page.goto('/?instant');
+    await page.touchscreen.tap(480, 460);
+    await page.locator('.menu .main').tap();
+    await expect(page.locator('.speech')).toBeVisible();
+    await expect(page.locator('[data-item=screwdriver]')).toBeVisible();
+    await page.reload();
+    await expect(page.locator('[data-item=screwdriver]')).toBeVisible();
+  });
+});
