@@ -264,7 +264,6 @@ export default {
     /** Looking works from where the figure stands. */
     lookTo(spot) {
       this.menu = null;
-      this.intent = null;
       this.act({ look: spot.target });
     },
     key(event) {
@@ -377,7 +376,11 @@ export default {
     restart() { this.jump(this.rules.start()); },
 
     // Speech
-    say(lines) { this.lines = [...lines]; },
+    say(lines) {
+      this.intent = null;
+      this.$refs.stage?.stop();
+      this.lines = [...lines];
+    },
     showLine(line) {
       clearTimeout(this.speechTimer);
       if (!line) return;

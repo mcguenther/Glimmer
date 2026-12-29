@@ -130,6 +130,7 @@ export default {
     },
     /** Shows where the figure is going. */
     mark() { this.showRing(this.walker.path.at(-1) ?? [this.walker.x, this.walker.y]); },
+    stop() { this.walker = { ...this.walker, path: [] }; },
     turn(facing) {
       this.walker = { ...this.walker, facing };
       this.draw();
