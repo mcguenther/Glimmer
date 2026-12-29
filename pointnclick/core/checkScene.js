@@ -1,10 +1,40 @@
+import { scaleAt } from './perspective.js';
 import { createWalkArea } from './walkArea.js';
 
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const isShape = (points) => Array.isArray(points) && points.length >= 3 && points.every(isPoint);
 
-/** The walk area of a scene: its floor without the footprints of what stands on it. */
-export const walkAreaOf = ({ floor, pieces }) => createWalkArea(floor, pieces.filter((piece) => piece.footprint).map((piece) => piece.footprint));
+/** Half the width of a walking figure at full size. Nobody comes closer to a footprint than that. */
+const CLEARANCE = 80;
+const ROUND = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);
+
+/** The smallest convex shape round the points. */
+function hull(points) {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (list) => {
+    const chain = [];
+    for (const p of list) {
+      while (chain.length > 1) {
+        const [a, b] = chain.slice(-2);
+        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break;
+        chain.pop();
+      }
+      chain.push(p);
+    }
+    return chain.slice(0, -1);
+  };
+  return [...half(sorted), ...half(sorted.reverse())];
+}
+
+/** The ground a piece takes away from walking: its footprint and the room a figure needs beside it. */
+export const blockedBy = (footprint, depth) => hull(footprint.flatMap(([x, y]) => {
+  const room = CLEARANCE * scaleAt(depth, y);
+  return ROUND.map(([dx, dy]) => [x + dx * room, y + dy * room / depth.foreshortening]);
+}));
+
+/** The walk area of a scene: its floor without what stands on it. Footprints are taken as convex. */
+export const walkAreaOf = ({ floor, depth, pieces }) => createWalkArea(floor, pieces
+  .filter((piece) => piece.footprint).map((piece) => blockedBy(piece.footprint, depth)));
 
 /** Everything that is wrong with the data of a scene, as a list of sentences. */
 export function checkScene(scene) {

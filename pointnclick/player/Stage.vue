@@ -10,8 +10,8 @@
       <svg v-show="overlay" class="overlay" :width="scene.width" :height="scene.height">
         <polygon class="floor" :points="points(scene.floor)" />
         <template v-for="piece in scene.pieces" :key="piece.id">
+          <polygon v-if="piece.footprint" class="clearance" :points="points(blockedBy(piece.footprint, scene.depth))" />
           <polygon v-if="piece.footprint" class="footprint" :points="points(piece.footprint)" />
-          <line class="baseline" :x1="piece.box[0]" :x2="piece.box[2]" :y1="piece.baseline" :y2="piece.baseline" />
         </template>
         <polyline ref="path" class="path" />
       </svg>
@@ -24,18 +24,24 @@
 <script>
 import { detectLanguage } from '../../src/engine/language.js';
 import { cameraTarget, centred, follow, topOf, viewOf } from '../core/camera.js';
-import { walkAreaOf } from '../core/checkScene.js';
-import { figureLayer, layerOf, scaleAt } from '../core/perspective.js';
+import { blockedBy, walkAreaOf } from '../core/checkScene.js';
+import { layerAmong, pieceLayer } from '../core/order.js';
+import { scaleAt } from '../core/perspective.js';
 import { advance, createWalker, isWalking, walkTo } from '../core/walker.js';
 import Mannequin from './Mannequin.vue';
 
 const TEXT = {
-  en: { guides: 'Guides', hint: 'Click on the floor.' },
-  de: { guides: 'Hilfslinien', hint: 'Klick auf den Boden.' },
+  en: { guides: 'Guides', hint: 'Click on the floor. Click twice to run.' },
+  de: { guides: 'Hilfslinien', hint: 'Klick auf den Boden. Doppelklick zum Rennen.' },
 };
 const MAX_FRAME_MS = 100;
 /** Width of the target ring at full size. */
 const RING = 90;
+/** What a figure covers at full size: half its width and its height. */
+const FIGURE = [90, 430];
+/** Two clicks this close in time and place make the figure run. */
+const DOUBLE_MS = 400;
+const DOUBLE_PX = 40;
 
 export default {
   name: 'PointClickStage',
@@ -60,6 +66,7 @@ export default {
     this.camera = 0;
     this.frameId = 0;
     this.last = null;
+    this.clicked = null;
   },
   mounted() {
     document.documentElement.lang = this.language;
@@ -72,8 +79,9 @@ export default {
     cancelAnimationFrame(this.frameId);
   },
   methods: {
+    blockedBy,
     pieceStyle({ box: [left, top, right, bottom], baseline }) {
-      return { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, zIndex: layerOf(baseline) };
+      return { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, zIndex: pieceLayer({ baseline }) };
     },
     points: (list) => list.map((point) => point.join(',')).join(' '),
     resize() {
@@ -92,7 +100,7 @@ export default {
       const bounds = this.$refs.root.getBoundingClientRect();
       const x = (event.clientX - bounds.left) / this.view.zoom + this.camera;
       const y = (event.clientY - bounds.top) / this.view.zoom + topOf(this.view, this.scene);
-      this.walker = walkTo(this.walker, this.area, [x, y]);
+      this.walker = walkTo(this.walker, this.area, [x, y], this.isDouble(event));
       this.showRing(this.walker.path.at(-1) ?? [this.walker.x, this.walker.y]);
       if (this.instant) {
         this.walker = advance(this.walker, this.scene.depth, 1e6);
@@ -102,6 +110,13 @@ export default {
         this.last = null;
         this.frameId = requestAnimationFrame(this.frame);
       }
+    },
+    /** Whether this click follows another one closely. Touch screens don't count clicks reliably themselves. */
+    isDouble({ timeStamp, clientX, clientY }) {
+      const before = this.clicked;
+      this.clicked = { timeStamp, clientX, clientY };
+      return Boolean(before) && timeStamp - before.timeStamp < DOUBLE_MS
+        && Math.hypot(clientX - before.clientX, clientY - before.clientY) < DOUBLE_PX;
     },
     frame(now) {
       const ms = this.last === null ? 16 : Math.min(now - this.last, MAX_FRAME_MS);
@@ -115,15 +130,19 @@ export default {
     /** Writes the current state to the page. True while the figure still blends into standing. */
     draw() {
       const { walker, camera, view, scene } = this;
-      const { x, y, facing, travelled } = walker;
+      const { x, y, facing, travelled, running } = walker;
       const walking = isWalking(walker);
       this.$refs.world.style.transform = `scale(${view.zoom}) translate3d(${-camera}px, ${-topOf(view, scene)}px, 0)`;
       const figure = this.$refs.figure.style;
-      figure.transform = `translate(${x}px, ${y}px) scale(${scaleAt(scene.depth, y)})`;
-      figure.zIndex = figureLayer(y);
+      const scale = scaleAt(scene.depth, y);
+      figure.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      figure.zIndex = this.layerAt(x, y, ...FIGURE.map((size) => size * scale));
       if (this.overlay) this.drawPath();
-      this.report({ walking, x: Math.round(x), y: Math.round(y), facing, camera: Math.round(camera) });
-      return this.$refs.mannequin.pose({ facing, travelled, walking });
+      this.report({ walking, running: walking && running, x: Math.round(x), y: Math.round(y), facing, camera: Math.round(camera) });
+      return this.$refs.mannequin.pose({ facing, travelled, walking, running });
+    },
+    layerAt(x, y, halfWidth, height) {
+      return layerAmong(this.scene.pieces, [x, y], [x - halfWidth, y - height, x + halfWidth, y]);
     },
     drawPath() {
       const { x, y, path } = this.walker;
@@ -140,7 +159,7 @@ export default {
       const width = RING * scaleAt(this.scene.depth, y);
       const height = width / this.scene.depth.foreshortening;
       Object.assign(ring.style, {
-        left: `${x - width / 2}px`, top: `${y - height / 2}px`, width: `${width}px`, height: `${height}px`, zIndex: layerOf(y),
+        left: `${x - width / 2}px`, top: `${y - height / 2}px`, width: `${width}px`, height: `${height}px`, zIndex: this.layerAt(x, y, width / 2, height),
       });
       ring.getAnimations().forEach((animation) => animation.cancel());
       ring.animate([{ opacity: 1, transform: 'scale(.6)' }, { opacity: 0, transform: 'scale(1.2)' }], { duration: 650, easing: 'ease-out' });
@@ -172,7 +191,7 @@ export default {
 .overlay { left: 0; top: 0; z-index: 100000; pointer-events: none; fill: none; stroke-width: 3; }
 .floor { fill: #3ad07a26; stroke: #3ad07a; }
 .footprint { fill: #ff5a5a40; stroke: #ff5a5a; }
-.baseline { stroke: #ffd23f; stroke-dasharray: 14 8; }
+.clearance { stroke: #ffd23f; stroke-dasharray: 14 8; }
 .path { stroke: #4fc3ff; stroke-width: 5; }
 .guides {
   position: absolute;

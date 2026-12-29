@@ -12,5 +12,7 @@ test('the figure walks where the player clicks, and the picture follows it', asy
   await expect(stage).toHaveAttribute('data-walking', 'false', { timeout: 15000 });
   expect(await read('x')).toBeGreaterThan(x + 200);
   await expect.poll(() => read('camera')).toBeGreaterThan(camera);
+  await page.mouse.dblclick(200, 700);
+  await expect(stage).toHaveAttribute('data-running', 'true');
   expect(errors).toEqual([]);
 });

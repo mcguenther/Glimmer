@@ -40,9 +40,13 @@
 <script>
 import { gaitAt, kneeOf } from '../core/gait.js';
 
-const GAIT = { stride: 260, lift: 26 };
+const WALK = { stride: 260, lift: 26, planted: .6 };
+const RUN = { stride: 460, lift: 78, planted: .35 };
 /** The stride starts as one foot passes the other, so the planted foot starts where it stood. */
-const START = .3 * GAIT.stride;
+const START = WALK.planted / 2;
+/** How far a running body leans, in degrees, and how high it jumps. */
+const LEAN = 9;
+const JUMP = 12;
 const BLEND_MS = 150;
 const THIGH = 102;
 const SHIN = 102;
@@ -59,6 +63,7 @@ const SHOE = {
   away: 'M-11-5H11L13 12H-13Z',
 };
 
+const mix = (a, b, share) => a + (b - a) * share;
 const at = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
 function limb(element, root, joint, end) {
@@ -75,45 +80,53 @@ function limb(element, root, joint, end) {
 export default {
   name: 'PointClickMannequin',
   created() {
+    /** Shares of walking against standing and of running against walking. */
     this.weight = 0;
+    this.haste = 0;
+    this.phase = START;
     this.time = null;
-    this.origin = 0;
     this.travelled = 0;
-    this.walking = false;
   },
   mounted() {
-    this.pose({ facing: 'right', travelled: 0, walking: false });
+    this.pose({ facing: 'right', travelled: 0, walking: false, running: false });
   },
   methods: {
-    /** Draws the figure. True while it is still blending between walking and standing. */
-    pose({ facing, travelled, walking }) {
-      if (walking && !this.walking && !this.weight) this.origin = this.travelled;
-      this.walking = walking;
+    /** Draws the figure. True while it is still blending between standing, walking and running. */
+    pose({ facing, travelled, walking, running }) {
+      if (!this.weight) this.phase = START;
+      this.phase += (travelled - this.travelled) / mix(WALK.stride, RUN.stride, this.haste);
       this.travelled = travelled;
 
-      const goal = walking ? 1 : 0;
       const now = performance.now();
       const step = this.time === null ? 0 : Math.min(now - this.time, 100) / BLEND_MS;
-      this.weight = goal ? Math.min(1, this.weight + step) : Math.max(0, this.weight - step);
-      const blending = this.weight !== goal;
+      const towards = (value, goal) => (value < goal ? Math.min(goal, value + step) : Math.max(goal, value - step));
+      this.weight = towards(this.weight, walking ? 1 : 0);
+      this.haste = towards(this.haste, walking && running ? 1 : 0);
+      const blending = this.weight !== (walking ? 1 : 0) || this.haste !== (walking && running ? 1 : 0);
       this.time = blending || walking ? now : null;
 
       const w = this.weight;
-      const gait = gaitAt(travelled - this.origin + START, GAIT);
-      const feet = gait.feet.map(({ ahead, up }) => ({ ahead: ahead * w, up: up * w }));
-      const rise = 1 + (gait.rise - 1) * w;
+      const h = this.haste;
+      const [walk, run] = [gaitAt(this.phase, WALK), gaitAt(this.phase, RUN)];
+      const feet = walk.feet.map(({ ahead, up }, i) => ({
+        ahead: mix(ahead, run.feet[i].ahead, h) * w, up: mix(up, run.feet[i].up, h) * w,
+      }));
+      const rise = 1 + (mix(walk.rise, run.rise, h) - 1) * w + run.rise * h * w * JUMP / BOB;
+      const arms = mix(walk.arms, run.arms, h) * w;
       const view = facing === 'left' || facing === 'right' ? 'side' : facing;
       const hipY = -ANKLE - HIP - BOB * rise;
       const bob = -ANKLE - HIP - BOB - hipY;
 
       this.$refs.body.setAttribute('transform', facing === 'left' ? 'scale(-1 1)' : '');
-      this.$refs.trunk.setAttribute('transform', `translate(0 ${bob.toFixed(1)})`);
+      const lean = `rotate(${(view === 'side' ? LEAN * h * w : 0).toFixed(2)} 0 ${hipY.toFixed(1)})`;
+      this.$refs.trunk.setAttribute('transform', `${lean} translate(0 ${bob.toFixed(1)})`);
+      for (const arm of [this.$refs.nearArm, this.$refs.farArm]) arm.setAttribute('transform', lean);
       for (const name of ['side', 'toward', 'away']) this.$refs[name].style.display = name === view ? '' : 'none';
-      if (view === 'side') this.poseSide(feet, gait.arms * w, hipY, bob);
-      else this.poseDeep(view, feet, gait.arms * w, hipY, bob);
+      if (view === 'side') this.poseSide(feet, arms, hipY, bob, h * w);
+      else this.poseDeep(view, feet, arms, hipY, bob, h * w);
       return blending;
     },
-    poseSide(feet, swing, hipY, bob) {
+    poseSide(feet, swing, hipY, bob, haste) {
       const { nearLeg, farLeg, nearArm, farArm, coat, seam } = this.$refs;
       const hemY = HEM + bob;
       let back = -28;
@@ -132,8 +145,8 @@ export default {
         front = Math.max(front, x + 15);
       });
       [nearArm, farArm].forEach((arm, i) => {
-        const upper = (i ? 1 : -1) * swing * .4;
-        const lower = upper + .22 + Math.max(0, upper) * .5;
+        const upper = (i ? 1 : -1) * swing * mix(.4, .8, haste);
+        const lower = upper + mix(.22 + Math.max(0, upper) * .5, 1.4, haste);
         const shoulder = [-2, -326 + bob];
         const elbow = [shoulder[0] + 68 * Math.sin(upper), shoulder[1] + 68 * Math.cos(upper)];
         const hand = [elbow[0] + 62 * Math.sin(lower), elbow[1] + 62 * Math.cos(lower)];
@@ -145,7 +158,7 @@ export default {
       coat.setAttribute('d', `M-16-350Q2-358 18-348Q30-330 27-296L23-235L${front.toFixed(1)} ${HEM}Q0 ${HEM + 7} ${back.toFixed(1)} ${HEM}L-23-235L-27-305Q-29-340-16-350Z`);
       seam.setAttribute('d', 'M-23-235Q0-230 23-235');
     },
-    poseDeep(view, feet, swing, hipY, bob) {
+    poseDeep(view, feet, swing, hipY, bob, haste) {
       const { nearLeg, farLeg, nearArm, farArm, coat, seam } = this.$refs;
       // Towards the viewer, ahead is down in the picture.
       const sign = view === 'toward' ? 1 : -1;
@@ -165,7 +178,7 @@ export default {
         const forward = (i ? 1 : -1) * swing;
         const shoulder = [34 * side, -328 + bob];
         const elbow = [46 * side, -263 + bob - Math.abs(forward) * 3];
-        const hand = [47 * side, -204 + bob - Math.abs(forward) * 9 + sign * forward * 8];
+        const hand = [mix(47, 38, haste) * side, -204 + bob - Math.abs(forward) * 9 + sign * forward * 8 - haste * 46];
         const tip = limb(arm, shoulder, elbow, hand);
         tip.setAttribute('cx', hand[0].toFixed(1));
         tip.setAttribute('cy', hand[1].toFixed(1));

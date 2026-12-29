@@ -16,6 +16,9 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
   easy to break, one browser walk. Look at screenshots for the rest.
 - Figures walk by distance, not by time, so a planted foot never slides. Values that change with every frame stay
   outside Vue's reactivity, and the frame loop runs only while something moves.
+- `core/order.js` decides what is in front of a figure, along the front edge of a footprint and not by a single line.
+  `walkAreaOf` keeps half a figure's width free round every footprint, so nobody touches a picture while changing sides.
+  A picture may therefore not be wider at the floor than its footprint.
 - Every text a player sees exists in German and English.
 - Painted pictures are made with Codex on the owner's laptop. Until then scenes are simple shapes.
   A painted scene needs an empty background and one transparent picture for each thing a figure can walk behind.
