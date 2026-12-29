@@ -20,6 +20,8 @@ commits and GitHub updates in English. Player-facing text needs English and Germ
   [Act I released](https://github.com/mcguenther/Glimmer/milestone/2). Leave tickets labelled `later` alone. Act I is a
   complete story: nothing a player sees may hint at Acts II and III
   ([parked transition](docs/STILLGRUND-ACT-II-TRANSITION.md)). Exceptions only at the owner's request.
+- One such exception is the [point-and-click kit](pointnclick/AGENTS.md). It has its own base branch, `dev-pointnclick`,
+  which takes over `dev` now and then but is not merged into it until the owner decides so.
 - GitHub holds live status. Only the coordinator edits the parent issue and shared
   instructions. Do not maintain a shared status file. An issue alone does not authorize work.
 
@@ -36,6 +38,7 @@ relevant guides. More specific guidance applies within its directory.
 | Game screens, UI, story and navigation | [Game](src/game/AGENTS.md) |
 | Engine, content contracts, saves and progress islands | [Engine](src/engine/AGENTS.md) |
 | Mission content, artwork, audio and asset tools | [Content](tools/AGENTS.md) |
+| Point-and-click kit | [Kit](pointnclick/AGENTS.md) |
 | Workbench, isolated previews, test automation and QA | [Workbench and tests](tests/AGENTS.md) |
 
 ## Shared constraints

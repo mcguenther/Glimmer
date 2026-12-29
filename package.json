@@ -17,6 +17,8 @@
     "test:e2e:game": "node tests/check.js game-e2e",
     "dev:p1": "vite --config tools/playtest-p1/vite.config.js",
     "build:p1": "vite build --config tools/playtest-p1/vite.config.js",
+    "dev:pnc": "vite --config pointnclick/vite.config.js",
+    "test:pnc": "vitest run --config pointnclick/vitest.config.js && playwright test --config pointnclick/playwright.config.js",
     "dev:reader": "node tools/script-reader/dev.js",
     "build:reader": "vite build --config tools/script-reader/vite.config.js",
     "preview:reader": "vite preview --config tools/script-reader/vite.config.js",

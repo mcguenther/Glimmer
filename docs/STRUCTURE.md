@@ -19,6 +19,7 @@ Every page is static HTML; only the game and the progress widgets run in the bro
 | `tools/images/`, `audio/`, `check/`, `lib/` | Offline asset pipeline (Python) |
 | `tools/playtest-p1/` | Act I. The site plays it through `Adventure.vue` and `adventurePlugin.js`; the preview (`npm run dev:p1`) adds test entries, which `releasedStory()` leaves out of the site |
 | `tools/script-reader/` | Dialogue reader and editor, with entries into the adventure preview (`npm run dev:reader` starts both) |
+| `pointnclick/` | Story-independent point-and-click kit with its own preview and tests; not part of the site ([guide](../pointnclick/AGENTS.md)) |
 | `tests/e2e/` | Playwright browser tests |
 | `docs/` | Design, requirements, story drafts; `archive/` is history, not guidance |
 

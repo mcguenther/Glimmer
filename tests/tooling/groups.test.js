@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { FULL_ONLY, TOOL_TESTS, affectedSpecs, specs } from '../groups.js';
+import { FULL_ONLY, TOOL_TESTS, affectedParts, affectedSpecs, specs } from '../groups.js';
 
 // A wrong rule would skip browser tests without anyone noticing.
 const all = [
@@ -16,6 +16,7 @@ const slow = 'scene-figures.spec.js';
 test.each([
   [[], []],
   [['README.md', 'docs/DESIGN.md', 'tests/engine/save.test.js', 'tools/images/export.py'], []],
+  [['pointnclick/core/camera.js'], []],
   [['docs/DESIGN.md', 'src/game/Game.vue'], [game, preview]],
   [['docs/stillgrund-script/act-i.de.json'], [game, reader]],
   [['tools/script-reader/reader.js'], [game, reader]],
@@ -31,6 +32,16 @@ test.each([
   [['tests/e2e/scene-figures.spec.js'], [game, slow]],
 ])('%j runs %j', (changed, expected) => {
   expect(affectedSpecs(changed, all)).toEqual(expected);
+});
+
+test.each([
+  [['pointnclick/core/camera.js'], { site: false, kit: true }],
+  [['pointnclick/core/camera.js', 'src/game/Game.vue'], { site: true, kit: true }],
+  [['src/engine/language.js'], { site: true, kit: true }],
+  [['src/game/Game.vue'], { site: true, kit: false }],
+  [[], { site: true, kit: false }],
+])('%j checks %j', (changed, expected) => {
+  expect(affectedParts(changed)).toEqual(expected);
 });
 
 test('every listed test file exists and every group has specs', () => {

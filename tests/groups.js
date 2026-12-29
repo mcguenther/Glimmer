@@ -32,6 +32,16 @@ export const TOOL_TESTS = [
   'tests/engine/upperDeck.test.js',
 ];
 
+/** What the point-and-click kit (pointnclick/) uses from the rest of the project. A change to it is checked on both sides. */
+export const KIT_SHARED = ['src/engine/language.js'];
+const KIT = 'pointnclick/';
+
+/** Which halves of the project these changes can break. Without changes the site is checked, as ever. */
+export const affectedParts = changed => ({
+  site: !changed.length || changed.some(file => !file.startsWith(KIT)),
+  kit: changed.some(file => file.startsWith(KIT) || KIT_SHARED.includes(file)),
+});
+
 const e2e = new URL('./e2e/', import.meta.url);
 
 /** A browser spec belongs to the part whose server it talks to. */
@@ -45,6 +55,7 @@ export const specs = () => readdirSync(e2e).filter(name => name.endsWith('.spec.
 const ALL = ['game', 'preview', 'reader'];
 // First match wins. A path without a rule affects everything.
 const RULES = [
+  [/^pointnclick\//, []],
   [/^docs\/stillgrund-script\//, ['reader']],
   [/\.md$|^(docs|assets-src|\.github|\.claude)\/|^(LICENSE|\.gitignore)$/, []],
   [/^tests\/(engine|content)\//, []],

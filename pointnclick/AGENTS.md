@@ -1,0 +1,18 @@
+# Point-and-click kit
+
+The mechanics of a classic point-and-click adventure, independent of any story and of Act I. A new game will bring its
+own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes back to it, never to `dev`
+(owner decision, 2026-12-29).
+
+- `core/`: rules as pure functions, without Vue, DOM or names from a game. `player/`: what is on screen.
+  `scenes/<id>/`: data and pictures only, never code. `checkScene.js` is the contract for `scene.json`.
+- Nothing in the site imports from here. From the rest of the project the kit uses only what `KIT_SHARED` in
+  [groups.js](../tests/groups.js) lists; a test guards that.
+- `npm run dev:pnc` starts the preview on port 4403. `npm run test:pnc` runs all tests of the kit; `npm run check` runs
+  only these when nothing else has changed. Keep tests few for now (owner decision, 2026-12-29): one for a rule that is
+  easy to break, one browser walk. Look at screenshots for the rest.
+- Figures walk by distance, not by time, so a planted foot never slides. Values that change with every frame stay
+  outside Vue's reactivity, and the frame loop runs only while something moves.
+- Every text a player sees exists in German and English.
+- Painted pictures are made with Codex on the owner's laptop. Until then scenes are simple shapes.
+  A painted scene needs an empty background and one transparent picture for each thing a figure can walk behind.

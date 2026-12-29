@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The point-and-click kit is not part of the site and uses no utilities. */
+@source not "../../pointnclick";
 
 /*
  * Collection theme (logo "find the sparkle"): plum, cream and gold; Fraunces + Figtree (bundled).
