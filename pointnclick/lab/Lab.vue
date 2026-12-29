@@ -43,10 +43,14 @@
           <p v-if="slot.facts">
             {{ slot.facts.rate }} Bilder je Sekunde · {{ slot.facts.fault }} · {{ slot.facts.memory }} MB für diese Bewegung
           </p>
-          <p v-else>Zum Vergleich: bewegt sich ohne Stufen, kein Bild.</p>
+          <p v-else>Bewegt sich ohne Stufen, kein Fuß rutscht.</p>
         </article>
       </section>
       <YardWalk ref="yard" :slots="slots" />
+      <section v-for="worker in workers" :key="worker.id" class="work" :class="ground">
+        <div class="bench"><component :is="worker.component" ref="workers" :figure="worker.figure" /></div>
+        <p>Sägen mit der Japansäge: {{ worker.figure.movements.saw.side.frames.length }} gemalte Phasen, geschnitten wird beim Ziehen. Das Tempo folgt dem Regler.</p>
+      </section>
       <section v-if="strip.length" class="strip" :class="ground">
         <figure v-for="(src, i) in strip" :key="i"><img :src="src" alt=""><figcaption>{{ i + 1 }}</figcaption></figure>
       </section>
@@ -57,7 +61,7 @@
 <script>
 import { RUN_SPEED, WALK_SPEED } from '../core/walker.js';
 import OnTheSpot from './OnTheSpot.vue';
-import { variants } from './variants.js';
+import { variants, workers } from './variants.js';
 import YardWalk from './YardWalk.vue';
 
 const MAX_FRAME_MS = 100;
@@ -72,8 +76,8 @@ export default {
   name: 'AnimationLab',
   components: { OnTheSpot, YardWalk },
   data: () => ({
-    variants,
-    chosen: [{ id: 'grey-8', stepped: false }, { id: 'grey-16', stepped: false }, { id: 'mannequin', stepped: false }],
+    variants, workers,
+    chosen: [{ id: 'traveller-sheet', stepped: false }, { id: 'traveller', stepped: false }, { id: 'traveller-joints', stepped: false }],
     /** Counts up whenever all figures have to set off anew, together. */
     start: 0,
     running: false, playing: true, left: false, speed: 100, size: 1, ground: 'light', ghost: false, anchor: false,
@@ -87,7 +91,7 @@ export default {
         const { figure } = variant;
         return [{
           key: `${this.start}-${i}-${id}`, variant, facts: figure && this.factsOf(this.movementOf(figure), stepped),
-          options: figure ? { figure, stepped, ghost: this.ghost } : {},
+          options: figure ? { figure, stepped, ghost: this.ghost } : variant.puppet ? { figure: variant.puppet } : {},
         }];
       });
     },
@@ -105,6 +109,7 @@ export default {
   },
   created() {
     this.travelled = 0;
+    this.worked = 0;
     this.last = null;
     this.frameId = 0;
   },
@@ -122,10 +127,10 @@ export default {
     },
     variantOf: (id) => variants.find((variant) => variant.id === id),
     movementOf(figure) { return ((this.running && figure.movements.run) || figure.movements.walk).side; },
-    factsOf({ stride, frames, box }, stepped) {
+    factsOf({ stride, frames, box, slide }, stepped) {
       const way = stride / frames.length;
       return {
-        rate: german(this.pixelsPerSecond / way, 1), fault: stepped ? `Körper springt um ${german(way)} px` : `Fuß rutscht bis ${german(way)} px`, memory: german(box[2] * box[3] * BYTES * frames.length / 1e6),
+        rate: german(this.pixelsPerSecond / way, 1), fault: stepped ? `Körper springt um ${german(way)} px` : `Fuß rutscht bis ${german(slide?.[frames.length] ?? way)} px`, memory: german(box[2] * box[3] * BYTES * frames.length / 1e6),
       };
     },
     /** To the next or the previous frame of the first figure that has frames. */
@@ -137,8 +142,9 @@ export default {
       this.seek(Math.max(0, (Math.round(this.travelled / way) + direction) * way));
     },
     /** Shows the moment after so many pixels of walking. */
-    seek(travelled) {
+    seek(travelled, worked = this.worked) {
       this.travelled = travelled;
+      this.worked = worked;
       this.draw();
     },
     animate() {
@@ -152,11 +158,13 @@ export default {
       // Nobody sets off before the live mannequin has faded from standing into its first step.
       const waiting = this.travelled === 0 && this.draw();
       if (this.playing && !waiting) this.travelled += this.pixelsPerSecond * ms / 1000;
+      if (this.playing) this.worked += ms * this.speed / 100;
       const fading = this.draw();
       if (this.playing || fading) this.frameId = requestAnimationFrame(this.frame);
     },
     draw() {
       const state = { facing: this.left ? 'left' : 'right', travelled: this.travelled, walking: true, running: this.running };
+      this.$refs.workers?.forEach((worker) => worker.work('saw', this.worked));
       const fading = (this.$refs.spots ?? []).map((spot) => spot.pose(state)).some(Boolean);
       return Boolean(this.$refs.yard?.pose(state)) || fading;
     },
@@ -183,6 +191,12 @@ main { flex: 1; min-width: 0; }
 article { flex: 1; min-width: 0; }
 h2 { margin: 10px 12px 2px; font-size: 16px; }
 p { margin: 0 12px 14px; color: #a9b0bd; font-size: 14px; }
+.work { position: relative; height: 480px; overflow: hidden; color: #a9b0bd; }
+.work.light { background: #e9e4da; color: #5b5347; }
+.work.dark { background: #272b33; }
+.work.colour { background: linear-gradient(#f0a878, #c78295); color: #fff; }
+.work p { position: absolute; right: 0; bottom: 12px; width: 34%; color: inherit; }
+.bench { position: absolute; left: 38%; bottom: 24px; width: 0; height: 0; }
 .strip { display: flex; overflow-x: auto; }
 .strip.light { background: #e9e4da; color: #3b352c; }
 .strip.dark { background: #272b33; }

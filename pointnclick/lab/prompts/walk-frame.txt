@@ -1,0 +1,14 @@
+Upright picture, 2:3. One single frame of a hand-drawn walk cycle for a 2D cartoon adventure game.
+
+FIRST attached picture: the POSE. A simple jointed dummy that walks to the right, seen exactly from the side. It gives only the pose, the size and the position in the picture. ORANGE is the arm and the leg NEAR to us, BLUE is the arm and the leg on the FAR side, partly hidden behind the body. The horizontal line is the floor.
+SECOND attached picture: the CHARACTER, finished and approved, in the same size and at the same place.
+
+Paint the character of the second picture in exactly the pose of the first picture:
+{pose}
+The head stays upright in pure profile and looks to the right, same face, same expression, as in the second picture.
+
+Match the dummy: feet, knees, hips, hands and head at the same places in the picture, the same total height, the soles on the same floor height. Do not paint the dummy, its colours, the floor line or the cross.
+
+Keep everything of the character unchanged: outline of the hair cloud, orange headband, moss-green short jacket with stand-up collar and rolled-up cuffs, brown skin, very wide sand-coloured trousers whose legs hang like two bells around the pose's legs and swing a little behind the movement, brown shoes. The same colours for both legs and both arms; the far ones only slightly darker. Same clean dark brown outline of varying width, same soft light from the upper left, same two or three calm tones for each area. Add no detail, leave none out.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, floor, gradient, line or texture. No magenta, pink or violet in the figure. No lettering, no frame, no second figure.

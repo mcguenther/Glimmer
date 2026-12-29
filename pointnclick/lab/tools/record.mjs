@@ -35,7 +35,7 @@ if (out.endsWith('.png')) {
   const folder = mkdtempSync(join(tmpdir(), 'lab-'));
   const speed = await page.evaluate(() => window.lab.pixelsPerSecond);
   for (let i = 0; i < Number(seconds) * FPS; i += 1) {
-    await page.evaluate((way) => window.lab.seek(way), i * speed / FPS);
+    await page.evaluate(([way, ms]) => window.lab.seek(way, ms), [i * speed / FPS, i * 1000 / FPS]);
     await target.screenshot({ path: join(folder, `${String(i).padStart(4, '0')}.png`) });
   }
   const filter = out.endsWith('.gif') ? "scale=960:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" : 'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p';

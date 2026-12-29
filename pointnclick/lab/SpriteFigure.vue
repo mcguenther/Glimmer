@@ -2,7 +2,7 @@
   <!-- Takes the mannequin's place: origin between the feet, `height` pixels tall, same `pose` and `step`. -->
   <div class="sprite">
     <div ref="body" class="body">
-      <div class="shadow" />
+      <div ref="shadow" class="shadow" />
       <template v-for="{ key, box, frames } in sets" :key="key">
         <img v-for="(src, i) in frames" :key="i" :ref="`${key}-${i}`" :src="src" :style="place(box)" alt="" draggable="false">
       </template>
@@ -11,6 +11,8 @@
 </template>
 
 <script>
+import { createStride } from './stride.js';
+
 /** Kept before the frame changes, so that rounding never shows the frame before. */
 const EPSILON = 1e-6;
 
@@ -38,8 +40,7 @@ export default {
     ghost() { this.redraw(); },
   },
   created() {
-    /** Double steps walked since the figure set off. It runs on when the pace changes, so the legs never jump. */
-    this.phase = null;
+    this.stride = createStride(0);
     this.shown = [];
     this.last = null;
   },
@@ -48,30 +49,34 @@ export default {
     place: ([left, top, width, height]) => ({ left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` }),
     reset() {
       this.shown = [];
-      this.phase = null;
+      this.stride.reset();
       this.redraw();
     },
     redraw() { this.pose(this.last ?? { facing: 'right', travelled: 0, walking: false, running: false }); },
+    /** A piece of work runs by the clock, unlike a walk. `loop` lists frames and how long each of them stays, in milliseconds. */
+    work(name, ms) {
+      const { loop } = this.figure.movements[name].side;
+      let left = ms % loop.reduce((sum, [, stay]) => sum + stay, 0);
+      const [frame] = loop.find(([, stay]) => (left -= stay) < 0);
+      this.$refs.shadow.style.opacity = 0;
+      this.show([[`${name}-side`, frame, 1]]);
+    },
     /** Shows the frame for the way walked. False: nothing here changes by itself. */
     pose(state) {
-      const { facing, travelled, walking, running } = state;
+      const { facing, walking, running } = state;
       const { movements } = this.figure;
       const name = !walking && movements.stand ? 'stand' : running && movements.run ? 'run' : 'walk';
       const view = facing === 'left' || facing === 'right' || !movements[name][facing] ? 'side' : facing;
       const key = `${name}-${view}`;
       const { stride, frames } = movements[name][view];
       const size = frames.length;
-      const before = this.phase;
-      if (before === null || !walking) {
-        const { start = 0, frames: { length } } = movements.walk[view] ?? movements.walk.side;
-        // Moving in steps, a figure must set off with a whole frame, or it would jump at once.
-        this.phase = this.stepped ? Math.round(start * length) / length : start;
-      } else this.phase += (travelled - this.last.travelled) / stride;
-      // The feet come down at the start and in the middle of each double step.
-      if (walking && before !== null && Math.floor(this.phase * 2) > Math.floor(before * 2)) this.$emit('step', { running });
+      const { start = 0, frames: { length } } = movements.walk[view] ?? movements.walk.side;
+      // Moving in steps, a figure must set off with a whole frame, or it would jump at once.
+      const { phase, landed } = this.stride.advance(state, stride, this.stepped ? Math.round(start * length) / length : start);
+      if (landed) this.$emit('step', { running });
       this.last = state;
 
-      const way = name === 'stand' ? 0 : this.phase * size;
+      const way = name === 'stand' ? 0 : phase * size;
       // Moving evenly, a frame fits best in the middle of its time; moving in steps, at its beginning.
       const count = Math.floor(way + (this.stepped ? EPSILON : .5));
       const wrap = (i) => (i % size + size) % size;

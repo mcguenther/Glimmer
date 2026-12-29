@@ -1,0 +1,110 @@
+{
+  "id": "traveller",
+  "name": "Wandergesellin",
+  "height": 420,
+  "build": {
+    "height": 420,
+    "ankle": 22,
+    "thigh": 82,
+    "shin": 82,
+    "hip": 149,
+    "bob": 13,
+    "jump": 12,
+    "lean": 9,
+    "roll": 24,
+    "swing": 0.5,
+    "gait": {
+      "walk": {
+        "stride": 220,
+        "lift": 24,
+        "planted": 0.6
+      }
+    },
+    "shoulder": [-2, -266],
+    "upperArm": 54,
+    "foreArm": 60,
+    "hand": 16,
+    "torso": {
+      "top": -284,
+      "chest": -250,
+      "waist": -206,
+      "hem": -190,
+      "half": [22, 32, 25, 29]
+    },
+    "head": {
+      "at": [10, -336],
+      "radius": [36, 42]
+    },
+    "hair": {
+      "at": [-32, -6],
+      "radius": [92, 78]
+    },
+    "width": {
+      "thigh": 40,
+      "shin": 34,
+      "upperArm": 26,
+      "foreArm": 20
+    },
+    "shoe": [-30, 54]
+  },
+  "movements": {
+    "walk": {
+      "side": {
+        "stride": 232,
+        "slide": { "8": 35, "16": 26 },
+        "start": 0.3,
+        "box": [-128, -432, 256, 436],
+        "frames": ["walk/walk-1.webp", "walk/walk-2.webp", "walk/walk-3.webp", "walk/walk-4.webp", "walk/walk-5.webp", "walk/walk-6.webp", "walk/walk-7.webp", "walk/walk-8.webp", "walk/walk-9.webp", "walk/walk-10.webp", "walk/walk-11.webp", "walk/walk-12.webp", "walk/walk-13.webp", "walk/walk-14.webp", "walk/walk-15.webp", "walk/walk-16.webp"]
+      }
+    },
+    "saw": {
+      "side": {
+        "box": [-140, -446, 340, 450],
+        "frames": ["saw/set.webp", "saw/out.webp", "saw/between.webp", "saw/pulled.webp"],
+        "loop": [[1, 150], [2, 90], [3, 190], [2, 90]]
+      }
+    }
+  },
+  "joints": {
+    "head": {
+      "file": "parts/head.webp",
+      "size": [187.1, 167.7],
+      "pivot": [127.3, 82.6]
+    },
+    "jacket": {
+      "file": "parts/jacket.webp",
+      "size": [67.5, 101.2],
+      "pivot": [34.6, 7.7]
+    },
+    "seat": {
+      "file": "parts/seat.webp",
+      "size": [67.5, 40.5],
+      "pivot": [32.4, 7.2]
+    },
+    "upper-arm": {
+      "file": "parts/upper-arm.webp",
+      "size": [57.2, 94.6],
+      "pivot": [37.0, 16.7]
+    },
+    "forearm": {
+      "file": "parts/forearm.webp",
+      "size": [48.6, 99.5],
+      "pivot": [19.8, 10.8]
+    },
+    "thigh": {
+      "file": "parts/thigh.webp",
+      "size": [71.8, 112.3],
+      "pivot": [35.6, 24.8]
+    },
+    "lower-leg": {
+      "file": "parts/lower-leg.webp",
+      "size": [104.0, 113.4],
+      "pivot": [59.3, 16.8]
+    },
+    "shoe": {
+      "file": "parts/shoe.webp",
+      "size": [91.2, 46.1],
+      "pivot": [30.5, 19.7]
+    }
+  }
+}

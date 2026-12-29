@@ -10,7 +10,7 @@ export const RUN = { stride: 460, lift: 78, planted: .35 };
 
 /** The mannequin's own build. `roll` is how far the foot tips when it lands and pushes off, in degrees; its shoes stay flat. */
 export const MANNEQUIN = {
-  height: 420, ankle: 12, thigh: 102, shin: 102, hip: 188, bob: 11, jump: 12, lean: 9, roll: 0,
+  height: 420, ankle: 12, thigh: 102, shin: 102, hip: 188, bob: 11, jump: 12, lean: 9, roll: 0, swing: .4,
   shoulder: [-2, -326], upperArm: 68, foreArm: 62, hand: 10,
   torso: { top: -352, chest: -300, waist: -235, hem: -124, half: [17, 28, 23, 28] },
   head: { at: [2, -388], radius: [25, 29] },
@@ -46,13 +46,13 @@ export function strideAt(phase, build = MANNEQUIN, running = false) {
   const legs = feet.map(({ ahead, up: lift }, i) => {
     const roll = rollAt(phase + i / 2, own.planted, build.roll);
     // The foot tips over its heel or its ball, so the ankle moves with it and the shoe never sinks into the floor.
-    const pivot = roll < 0 ? [build.shoe[0], 0] : [build.shoe[1] * .55, 0];
+    const pivot = roll < 0 ? [build.shoe[0], 0] : [build.shoe[1] * .8, 0];
     const [dx, dy] = rotate([0, -build.ankle], roll, pivot);
     const foot = [ahead + dx, dy - lift];
     return { hip, knee: kneeOf(hip, foot, build.thigh, build.shin), foot, roll };
   });
   const arms = [-1, 1].map((side) => {
-    const upper = side * swing * (running ? .8 : .4);
+    const upper = side * swing * (running ? .8 : build.swing);
     const lower = upper + (running ? 1.4 : .22 + Math.max(0, upper) * .5);
     const [x, y] = [build.shoulder[0], build.shoulder[1] + bob];
     const elbow = [x + build.upperArm * Math.sin(upper), y + build.upperArm * Math.cos(upper)];
@@ -75,8 +75,8 @@ export const GUIDE = {
 const n = (value) => value.toFixed(1);
 const at = ([x, y]) => `${n(x)} ${n(y)}`;
 
-/** One pose as SVG elements. */
-export function drawPose({ hip, bob, lean, legs, arms, head }, build = MANNEQUIN, colours = GREY) {
+/** One pose as SVG elements. `behind` lies between the legs, such as a bench; `held` lies in the near hand. */
+export function drawPose({ hip, bob, lean, legs, arms, head, gaze = lean }, build = MANNEQUIN, colours = GREY, { behind = '', held = '' } = {}) {
   const { torso, width, shoe, line = 5 } = build;
   const bone = (from, to, thick, colour) => `<path d="M${at(from)}L${at(to)}" stroke="${colour}" stroke-width="${thick}"/>`;
   /** Two bones; both outlines lie below both fillings, so the joint shows no seam. */
@@ -105,13 +105,16 @@ export function drawPose({ hip, bob, lean, legs, arms, head }, build = MANNEQUIN
   const coat = `M${-top} ${torso.top}H${top}Q${chest + 2} ${torso.top + 20} ${chest} ${torso.chest}L${waist} ${torso.waist}`
     + `L${n(front)} ${torso.hem}Q0 ${torso.hem + 7} ${n(back)} ${torso.hem}L${-waist} ${torso.waist}L${-chest} ${torso.chest}Q${-chest - 2} ${torso.top + 20} ${-top} ${torso.top}Z`;
   const [rx, ry] = build.head.radius;
-  const face = `<g transform="translate(${at(head)}) rotate(${n(lean)})" stroke="${colours.line}" stroke-width="2.5">`
+  const { hair } = build;
+  const cloud = hair ? `<ellipse cx="${hair.at[0]}" cy="${hair.at[1]}" rx="${hair.radius[0]}" ry="${hair.radius[1]}" fill="${colours.cap}"/>` : '';
+  const cap = `<path d="M${n(-rx)} ${n(-ry * .15)}C${n(-rx * 1.1)} ${n(-ry * 1.4)} ${n(rx * 1.1)} ${n(-ry * 1.4)} ${n(rx)} ${n(-ry * .3)}L${n(rx * 1.6)} ${n(-ry * .2)}L${n(rx * .2)} ${n(-ry * .1)}Z" fill="${colours.cap}"/>`;
+  const face = `<g transform="translate(${at(head)}) rotate(${n(gaze)})" stroke="${colours.line}" stroke-width="2.5">${cloud}`
     + `<rect x="${n(-rx * .35)}" y="${n(ry * .7)}" width="${n(rx * .7)}" height="${n(ry * .7)}" fill="${colours.head}"/>`
     + `<ellipse rx="${rx}" ry="${ry}" fill="${colours.head}"/>`
     + `<path d="M${n(rx * .93)} ${n(-ry * .1)}L${n(rx * 1.3)} ${n(ry * .22)}L${n(rx * .9)} ${n(ry * .3)}" fill="${colours.head}"/>`
-    + `<path d="M${n(-rx)} ${n(-ry * .15)}C${n(-rx * 1.1)} ${n(-ry * 1.4)} ${n(rx * 1.1)} ${n(-ry * 1.4)} ${n(rx)} ${n(-ry * .3)}L${n(rx * 1.6)} ${n(-ry * .2)}L${n(rx * .2)} ${n(-ry * .1)}Z" fill="${colours.cap}"/></g>`;
-  const trunk = `<g transform="rotate(${n(lean)} 0 ${n(hip[1])}) translate(0 ${n(bob)})"><path d="${coat}" fill="${colours.torso}" stroke="${colours.line}" stroke-width="3"/></g>`;
-  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${arm(1)}${leg(1)}${leg(0)}${trunk}${face}${arm(0)}</g>`;
+    + `${hair ? '' : cap}</g>`;
+  const trunk = `<g transform="rotate(${n(lean)} ${at(hip)}) translate(${n(hip[0])} 0) translate(0 ${n(bob)})"><path d="${coat}" fill="${colours.torso}" stroke="${colours.line}" stroke-width="3"/></g>`;
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${arm(1)}${leg(1)}${behind}${leg(0)}${trunk}${face}${held}${arm(0)}</g>`;
 }
 
 /** What a frame of a walking figure covers: left, top, width, height around the anchor. */

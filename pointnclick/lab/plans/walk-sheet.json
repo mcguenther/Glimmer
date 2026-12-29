@@ -1,0 +1,46 @@
+{
+ "head": [
+  10,
+  -336
+ ],
+ "headBox": [
+  83,
+  32,
+  79,
+  101
+ ],
+ "box": [
+  -128,
+  -432,
+  256,
+  436
+ ],
+ "planted": 0.6,
+ "bob": 10,
+ "legs": [
+  -180,
+  -34
+ ],
+ "stride": 232,
+ "count": 8,
+ "size": "height",
+ "pictures": [
+  {
+   "file": "assets-src/pointnclick/raw/sheet-1.png",
+   "cells": [
+    4,
+    2
+   ],
+   "frames": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  }
+ ]
+}
