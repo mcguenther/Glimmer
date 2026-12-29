@@ -103,7 +103,8 @@ between *examine* and one fitting action. We take the sequel's choice because a 
 ## The game
 
 A young wizard at a school of magic, in a world of our own; names can be changed; no carpentry for now (owner, 2026-12-29).
-The [plot](STORY.md) is a draft. The kit stays free of it: a game lives in `stories/` and `scenes/` only.
+The [plot](STORY.md) is the owner's; chapter 1 is `stories/black-umbrella/`. The preview starts it, and `?story=test-story` the small test story.
+Players can change names with *Names* (`core/names.js`). The kit stays free of the plot: a game lives in `stories/` and `scenes/` only.
 
 ## Look (steps 7 and 11) — proposed
 

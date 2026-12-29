@@ -4,7 +4,8 @@ import { checkScene } from './core/checkScene.js';
 import { checkStory, describe } from './core/checkStory.js';
 import App from './App.vue';
 
-const NAME = 'test-story';
+/** `?story=test-story` plays the small story of the tests. */
+const NAME = new URLSearchParams(window.location.search).get('story') ?? 'black-umbrella';
 
 const data = import.meta.glob(['./scenes/*/scene.json', './stories/*/*.json'], { eager: true, import: 'default' });
 const files = import.meta.glob(['./scenes/*/*.{svg,webp}', './stories/*/items/*.{svg,webp}'], { eager: true, query: '?url', import: 'default' });

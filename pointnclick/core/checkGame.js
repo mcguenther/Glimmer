@@ -1,3 +1,5 @@
+import { checkNames } from './names.js';
+
 const LANGUAGES = ['de', 'en'];
 const VERBS = ['use', 'talk', 'look'];
 const FACINGS = ['left', 'right', 'toward', 'away'];
@@ -26,12 +28,14 @@ function unknownIn({ pieces = [], hotspots = [], exits = [], effects = {}, tick 
  * has its own check (`checkStory`, `checkScene`); this one finds what is missing between them.
  */
 export function checkGame({ story, texts, scenes, staging = {} }) {
-  const problems = [];
+  const problems = checkNames(texts);
   const text = (name, value) => {
     for (const language of LANGUAGES) if (!value?.[language]?.trim()) problems.push(`${name}: no text in "${language}"`);
   };
   const lines = (name, value) => (value?.length ? value.forEach((line) => text(name, line)) : problems.push(`${name}: nothing to say`));
 
+  text('title', texts.title);
+  for (const [id, name] of Object.entries(texts.names ?? {})) { text(id, name); text(`${id}, label`, name.label); }
   for (const place of Object.keys(story.places)) {
     if (!scenes[place]) { problems.push(`${place}: no scene`); continue; }
     for (const name of unknownIn(scenes[place], story)) problems.push(`${place}: a condition names "${name}", which the story does not know`);

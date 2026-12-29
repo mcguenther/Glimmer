@@ -309,7 +309,7 @@ export default {
       this.act({ look: spot.target });
     },
     /** A button clicked by hand gives the keyboard back, so that Tab shows the targets again. */
-    letGo({ detail }) { if (detail) document.activeElement?.blur(); },
+    letGo({ detail, target }) { if (detail) target.closest('button')?.blur(); },
     key(event) {
       if (this.$el.inert) return;
       if (event.type === 'keydown') this.keyboard = true;

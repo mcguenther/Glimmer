@@ -1,0 +1,71 @@
+{
+  "width": 1900,
+  "height": 768,
+  "background": "background.svg",
+  "floorSound": "wood",
+  "ambience": "room",
+  "depth": {
+    "far": {"y": 470, "scale": 0.53},
+    "near": {"y": 740, "scale": 1},
+    "foreshortening": 1.6
+  },
+  "zoom": {
+    "along": "x",
+    "stops": [[350, 1.14], [1150, 1]]
+  },
+  "floor": [[40, 510], [105, 486], [350, 486], [376, 500], [476, 500], [500, 486], [1860, 486], [1876, 505], [1876, 748], [40, 748]],
+  "start": {
+    "at": [250, 560],
+    "facing": "right"
+  },
+  "entries": {
+    "bedroom": {"at": [210, 512], "facing": "toward"}
+  },
+  "pieces": [
+    {"id": "cabinet-shut", "src": "cabinet-shut.svg", "box": [1070, 192, 1206, 492], "baseline": 483, "when": {"cabinet": "shut"}},
+    {"id": "cabinet-open", "src": "cabinet-open.svg", "box": [1070, 192, 1206, 492], "baseline": 483, "when": {"cabinet": "open"}},
+    {"id": "parasol", "src": "parasol.svg", "box": [1482, 208, 1644, 452], "baseline": 470, "when": {"undone": ["take-parasol"]}},
+    {"id": "rain", "src": "rain.svg", "box": [366, 150, 478, 372], "baseline": 472, "when": {"undone": ["take-rain"]}},
+    {"id": "rack", "src": "rack.svg", "box": [550, 320, 742, 584], "baseline": 562, "footprint": [[582, 544], [702, 544], [714, 566], [574, 566]]},
+    {"id": "hook", "src": "hook.svg", "box": [622, 288, 772, 484], "baseline": 563, "footprint": [[582, 544], [746, 544], [756, 566], [574, 566]], "when": {"undone": ["take-hook"]}},
+    {"id": "counter", "src": "counter.svg", "box": [858, 286, 1120, 608], "baseline": 588, "footprint": [[876, 556], [1114, 556], [1122, 590], [866, 590]]},
+    {"id": "vase-sunk", "src": "vase-sunk.svg", "box": [1284, 370, 1396, 646], "baseline": 630, "footprint": [[1304, 612], [1376, 612], [1382, 634], [1298, 634]], "when": {"key": "sunk"}},
+    {"id": "vase-afloat", "src": "vase-afloat.svg", "box": [1284, 370, 1396, 646], "baseline": 630, "footprint": [[1304, 612], [1376, 612], [1382, 634], [1298, 634]], "when": {"key": "afloat"}},
+    {"id": "vase-taken", "src": "vase-taken.svg", "box": [1284, 370, 1396, 646], "baseline": 630, "footprint": [[1304, 612], [1376, 612], [1382, 634], [1298, 634]], "when": {"key": "taken"}},
+    {"id": "table", "src": "table.svg", "box": [1700, 484, 1828, 616], "baseline": 598, "footprint": [[1714, 582], [1818, 582], [1824, 602], [1708, 602]]},
+    {"id": "nervous", "src": "nervous.svg", "box": [1696, 380, 1832, 516], "baseline": 599, "footprint": [[1714, 582], [1818, 582], [1824, 602], [1708, 602]]},
+    {"id": "foreground", "src": "foreground.svg", "box": [344, 640, 612, 768], "baseline": 900}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "drops", "box": [399, 326, 447, 336], "count": 11, "size": [5, 8], "colors": ["#aee0ff", "#dff3ff"], "drift": [0, 128], "life": 0.8, "baseline": 473, "when": {"undone": ["take-rain"]}},
+      {"id": "stars", "box": [1350, 120, 1650, 270], "count": 8, "size": 2.4, "colors": ["#eef6ff"], "shape": "glow", "drift": [0, 0], "sway": 1, "life": 9},
+      {"id": "dust", "box": [1180, 200, 1700, 600], "count": 18, "size": [2, 4], "colors": ["#cfe4ff", "#e8f2ff"], "drift": [-5, 6], "sway": 8, "life": 13, "opacity": 0.55, "baseline": 500}
+    ],
+    "light": [
+      {"at": [932, 368], "radius": [190, 160], "color": "#ffbe5e", "strength": 0.45, "motion": "flicker", "baseline": 589},
+      {"at": [950, 610], "radius": [300, 95], "color": "#ffae52", "strength": 0.26, "motion": "flicker"},
+      {"at": [170, 250], "radius": [110, 130], "color": "#ffc070", "strength": 0.3, "motion": "pulse", "period": 9},
+      {"at": [1720, 180], "radius": [130, 130], "color": "#b8d4ff", "strength": 0.3, "motion": "pulse", "period": 12}
+    ],
+    "sway": [
+      {"piece": "nervous", "pivot": [1764, 508], "angle": 2.4, "period": 0.24}
+    ],
+    "figureLight": [
+      {"along": "x", "stops": [[60, 0.76, 0.04], [420, 0.82, 0], [900, 1, 0.14], [1300, 0.92, -0.1], [1600, 1, -0.3], [1876, 0.82, -0.28]]},
+      {"at": [960, 540], "radius": [330, 170], "brightness": 1.18, "warmth": 0.3},
+      {"at": [190, 500], "radius": [150, 90], "brightness": 1.2, "warmth": 0.2}
+    ]
+  },
+  "hotspots": [
+    {"target": "rack", "shape": [[570, 300], [765, 300], [765, 570], [570, 570]], "stand": [522, 578], "facing": "right"},
+    {"target": "rail", "shape": [[372, 150], [474, 150], [474, 350], [372, 350]], "stand": [512, 522], "facing": "left", "when": {"undone": ["take-rain"]}},
+    {"target": "parasol", "shape": [[1504, 214], [1626, 214], [1626, 444], [1504, 444]], "stand": [1454, 512], "facing": "right", "when": {"undone": ["take-parasol"]}},
+    {"target": "cabinet", "shape": [[1078, 200], [1182, 200], [1182, 430], [1078, 430]], "stand": [1222, 508], "facing": "left"},
+    {"target": "vase", "shape": [[1298, 385], [1384, 385], [1384, 636], [1298, 636]], "stand": [1214, 636], "facing": "right"},
+    {"target": "nervous", "shape": [[1712, 378], [1818, 378], [1818, 600], [1712, 600]], "stand": [1632, 602], "facing": "right"}
+  ],
+  "exits": [
+    {"to": "bedroom", "shape": [[96, 155], [295, 155], [295, 476], [96, 476]], "stand": [200, 500], "facing": "away"}
+  ]
+}

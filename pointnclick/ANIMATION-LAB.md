@@ -26,7 +26,7 @@ Do not decide this from single pictures. Build a small lab in which the owner se
 
 Changed by the owner on 2026-12-29: no carpenter any more. The new game is about a pupil of about eleven at a school of light
 magic, see the [plot](STORY.md). The figure carries a small, vain lantern. The clothes are plain and our own: no robes with
-badges, no round glasses, no scar, no wand, no pointed hat. The late shadow is code, not paint. Offer three clearly different
+badges, no round glasses, no scar, no wand, no pointed hat. Shadows are code, not paint. Offer three clearly different
 silhouettes. World and figure are our own: describe the style in words, never name games, studios or artists in a prompt,
 and attach no pictures from other games.
 

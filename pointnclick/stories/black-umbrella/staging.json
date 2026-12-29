@@ -1,0 +1,8 @@
+{
+  "open-window": ["line", { "sound": "open" }, { "then": true }, "line", "line", "line"],
+  "take-rain": [{ "sound": "take" }, "line"],
+  "fill-vase": [{ "sound": "open" }, "line", { "then": true }, "line", "line"],
+  "open-cabinet": [{ "sound": "door" }, "line", "line"],
+  "dust-beam": [{ "sound": "open" }, "line", { "then": true }, "line", "line"],
+  "step-out": ["line", { "then": true }]
+}

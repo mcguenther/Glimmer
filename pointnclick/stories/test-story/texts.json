@@ -1,4 +1,5 @@
 {
+  "title": { "de": "Testgeschichte", "en": "Test story" },
   "places": {
     "test-room": { "name": { "de": "Zimmer", "en": "Room" }, "action": { "de": "Ins Zimmer gehen", "en": "Go inside" } },
     "yard": { "name": { "de": "Hof", "en": "Yard" }, "action": { "de": "In den Hof gehen", "en": "Go to the yard" } }

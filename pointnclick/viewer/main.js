@@ -1,14 +1,12 @@
 import { createApp, h } from 'vue';
 import { detectLanguage } from '../../src/engine/language.js';
-import data from '../stories/test-story/story.json';
-import texts from '../stories/test-story/texts.json';
-import faulty from './faulty-story.json';
+import { fillNames } from '../core/names.js';
+import data from '../stories/black-umbrella/story.json';
+import texts from '../stories/black-umbrella/texts.json';
 import LogicView from './LogicView.vue';
+import { faultyStory, testStory } from './samples.js';
 
-const stories = [
-  { id: 'test-story', name: { de: 'Testgeschichte', en: 'Test story' }, data, texts },
-  { id: 'faulty-story', name: faulty.name, data: faulty.data, texts: { ...texts, steps: { ...texts.steps, ...faulty.texts.steps }, items: { ...texts.items, ...faulty.texts.items } } },
-];
+const stories = [{ id: 'black-umbrella', name: texts.title, data, texts: fillNames(texts) }, testStory, faultyStory];
 const language = detectLanguage(navigator.languages);
 document.documentElement.lang = language;
 

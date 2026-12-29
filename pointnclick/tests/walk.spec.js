@@ -9,7 +9,7 @@ const at = (page, x, y) => page.evaluate((point) => {
 test('the figure walks where the player clicks, and the picture follows it', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/?story=test-story');
   const stage = page.locator('[data-walking]');
   const read = async (name) => Number(await stage.getAttribute(`data-${name}`));
   const [x, camera] = [await read('x'), await read('camera')];
@@ -27,7 +27,7 @@ test.describe('on a tablet', () => {
   test.use({ hasTouch: true, viewport: { width: 1180, height: 820 } });
 
   test('a tap offers what can be done, and progress survives a reload', async ({ page }) => {
-    await page.goto('/?instant');
+    await page.goto('/?story=test-story&instant');
     await page.touchscreen.tap(...await at(page, 460, 430));
     await page.locator('.menu .main').tap();
     await expect(page.locator('.speech')).toBeVisible();
@@ -37,7 +37,7 @@ test.describe('on a tablet', () => {
   });
 
   test('a reply can be chosen, and the finale skipped to the end screen', async ({ page }) => {
-    await page.goto('/?instant');
+    await page.goto('/?story=test-story&instant');
     const yard = async (clock) => {
       await page.evaluate((state) => localStorage.setItem('pointnclick:test-story', JSON.stringify(state)),
         { place: 'yard', things: { cushion: 'lifted', crate: 'open', clock, door: 'open' }, items: [], done: ['ask-time'] });
