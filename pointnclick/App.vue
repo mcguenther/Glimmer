@@ -1,5 +1,5 @@
 <template>
-  <Game v-bind="game">
+  <Game v-bind="game" :inert="Boolean(open)">
     <template #tools="{ state, jump, language }">
       <button type="button" class="tool" @click="open = { state, jump, language }">{{ language === 'de' ? 'Logik' : 'Logic' }}</button>
     </template>

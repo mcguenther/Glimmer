@@ -1,5 +1,5 @@
 <template>
-  <div class="game" :class="{ aiming: hover || dragging }">
+  <div class="game" :class="{ aiming: hover || dragging }" @click="letGo">
     <Stage
       ref="stage" :key="visit" :scene="scene" :pictures="pictures[state.place]" :state="state" :entry="entry" :overlay="guides"
       @settle="settle" @click="click" @contextmenu.prevent="look" @pointerdown="press" @pointermove="move" @pointerup="release"
@@ -267,9 +267,12 @@ export default {
       this.menu = null;
       this.act({ look: spot.target });
     },
+    /** A button clicked by hand gives the keyboard back, so that Tab shows the targets again. */
+    letGo({ detail }) { if (detail) document.activeElement?.blur(); },
     key(event) {
-      // Whoever moves through the buttons by keyboard keeps doing so; a button merely clicked does not count.
-      if (event.key === 'Tab' && document.activeElement?.matches('button:focus-visible')) return;
+      if (this.$el.inert) return;
+      // Whoever moves through the buttons by keyboard keeps doing so.
+      if (event.key === 'Tab' && document.activeElement?.matches('button')) return;
       if (event.key === 'Tab') {
         event.preventDefault();
         this.revealed = event.type === 'keydown';
