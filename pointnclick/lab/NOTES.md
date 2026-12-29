@@ -30,9 +30,8 @@ its longer stride, 57 px and 29 px. Whether such a slide disturbs is for the own
 
 ## For the coordinator
 
-- `player/Mannequin.vue`: the upper body moves against the hips. `bob` has the wrong sign, so with the hips at their lowest
-  the trunk rises by 11 px, and with them at their highest while running it sinks by 12 px. `rig.js` moves both together.
-  Not changed here, because `player/` is outside this task.
+- `player/Mannequin.vue`: the upper body moved against the hips, by up to 12 px, because `bob` had the wrong sign. Changed on
+  this branch with the owner's yes (2026-12-29); it is the one line outside the lab's folders.
 
 ## Codex pictures
 

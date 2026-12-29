@@ -122,7 +122,8 @@ export default {
       const arms = mix(walk.arms, run.arms, h) * w;
       const view = facing === 'left' || facing === 'right' ? 'side' : facing;
       const hipY = -ANKLE - HIP - BOB * rise - STRETCH * (1 - w);
-      const bob = -ANKLE - HIP - BOB - hipY;
+      // The upper body goes up and down with the hips; down is positive.
+      const bob = hipY + ANKLE + HIP + BOB;
 
       this.$refs.body.setAttribute('transform', facing === 'left' ? 'scale(-1 1)' : '');
       const lean = `rotate(${(view === 'side' ? LEAN * h * w : 0).toFixed(2)} 0 ${hipY.toFixed(1)})`;
