@@ -118,8 +118,8 @@ its backgrounds:
 - The strongest contrast where the action is. Figures stand out from the background by brightness.
 - Large heads, expressive faces and hands, clear outlines of varying width.
 
-Figures are jointed and swap whole drawings for hands, heads and mouths. That is less work than drawing every frame, and a
-walk stays exact. Whether it looks alive enough is what step 7 has to show.
+The owner prefers figures drawn frame by frame; joints with swapped hands, heads and mouths are the fallback (2026-12-29).
+Whether Codex can draw steady frames is open. The [animation lab](ANIMATION-LAB.md) finds out in a chat of its own.
 
 A wide scene needs about 3850×1536 pixels to match the sharpness target of Act I. Codex delivers about 1672×941, so wide
 pictures are painted in overlapping parts or enlarged ([recipe](../tools/images/codex.md)). Try that with one picture before
