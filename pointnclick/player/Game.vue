@@ -222,7 +222,7 @@ export default {
       this.hint = false;
       const { stage } = this.$refs;
       const spot = stage.targetAt(event);
-      if (this.held) {
+      if (this.held && !spot?.to) {
         const item = this.held;
         this.held = null;
         if (spot?.target) this.approach(spot, twice, () => this.act({ use: spot.target, with: item }));
@@ -233,6 +233,7 @@ export default {
         stage.mark();
       } else if (spot.to) {
         this.menu = null;
+        this.held = null;
         if (twice) this.leave(spot);
         else this.approach(spot, false, () => this.leave(spot));
       } else if (this.pointer === 'mouse' || this.menu === spot) this.doMain(spot, twice);
@@ -280,6 +281,7 @@ export default {
     // Items
     pick(item) {
       if (this.wasDragged) { this.wasDragged = false; return; }
+      if (this.line) { this.lines.shift(); return; }
       this.menu = null;
       if (this.held && this.held !== item) { this.act({ use: item, with: this.held }); this.held = null; return; }
       this.held = this.held === item ? null : item;
