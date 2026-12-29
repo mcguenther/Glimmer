@@ -9,7 +9,7 @@
           <option v-if="i" value="">keine</option>
           <option v-for="variant in variants" :key="variant.id" :value="variant.id">{{ variant.name }}</option>
         </select>
-        <label v-if="variantOf(slot.id)?.figure"><input v-model="slot.stepped" type="checkbox"> Körper ruckt mit dem Bild</label>
+        <label v-if="variantOf(slot.id)?.figure"><input v-model="slot.stepped" type="checkbox"> Körper springt von Bild zu Bild</label>
       </fieldset>
       <fieldset>
         <legend>Bewegung</legend>
@@ -41,7 +41,7 @@
           <OnTheSpot ref="spots" :variant="slot.variant" :options="slot.options" :size="size" :ground="ground" :anchor="anchor" />
           <h2>{{ slot.variant.name }}</h2>
           <p v-if="slot.facts">
-            {{ slot.facts.rate }} Bilder je Sekunde · Fuß rutscht bis {{ slot.facts.slide }} px · {{ slot.facts.memory }} MB für diese Bewegung
+            {{ slot.facts.rate }} Bilder je Sekunde · {{ slot.facts.fault }} · {{ slot.facts.memory }} MB für diese Bewegung
           </p>
           <p v-else>Zum Vergleich: bewegt sich ohne Stufen, kein Bild.</p>
         </article>
@@ -73,7 +73,9 @@ export default {
   components: { OnTheSpot, YardWalk },
   data: () => ({
     variants,
-    chosen: [{ id: 'grey-8', stepped: false }, { id: 'grey-8', stepped: true }, { id: 'mannequin', stepped: false }],
+    chosen: [{ id: 'grey-8', stepped: false }, { id: 'grey-16', stepped: false }, { id: 'mannequin', stepped: false }],
+    /** Counts up whenever all figures have to set off anew, together. */
+    start: 0,
     running: false, playing: true, left: false, speed: 100, size: 1, ground: 'light', ghost: false, anchor: false,
     grounds: { light: 'Hell', dark: 'Dunkel', colour: 'Farbig' },
   }),
@@ -84,7 +86,7 @@ export default {
         if (!variant) return [];
         const { figure } = variant;
         return [{
-          key: `${i}-${id}`, variant, facts: figure && this.factsOf(this.movementOf(figure), stepped),
+          key: `${this.start}-${i}-${id}`, variant, facts: figure && this.factsOf(this.movementOf(figure), stepped),
           options: figure ? { figure, stepped, ghost: this.ghost } : {},
         }];
       });
@@ -93,10 +95,12 @@ export default {
       const first = this.slots.find(({ variant }) => variant.figure);
       return first ? this.movementOf(first.variant.figure).frames : [];
     },
+    cast() { return JSON.stringify([this.chosen.map(({ id }) => id), this.running]); },
     pixelsPerSecond() { return (this.running ? RUN_SPEED : WALK_SPEED) * this.speed / 100; },
   },
   watch: {
     playing: 'animate',
+    cast: 'restart',
     $data: { deep: true, handler() { this.$nextTick(this.draw); } },
   },
   created() {
@@ -110,12 +114,18 @@ export default {
   },
   beforeUnmount() { cancelAnimationFrame(this.frameId); },
   methods: {
+    /** Figures compare only in step, so a change to one of them starts all of them over. */
+    restart() {
+      this.start += 1;
+      this.travelled = 0;
+      this.$nextTick(this.animate);
+    },
     variantOf: (id) => variants.find((variant) => variant.id === id),
     movementOf(figure) { return ((this.running && figure.movements.run) || figure.movements.walk).side; },
     factsOf({ stride, frames, box }, stepped) {
       const way = stride / frames.length;
       return {
-        rate: german(this.pixelsPerSecond / way, 1), slide: stepped ? 0 : german(way), memory: german(box[2] * box[3] * BYTES * frames.length / 1e6),
+        rate: german(this.pixelsPerSecond / way, 1), fault: stepped ? `Körper springt um ${german(way)} px` : `Fuß rutscht bis ${german(way)} px`, memory: german(box[2] * box[3] * BYTES * frames.length / 1e6),
       };
     },
     /** To the next or the previous frame of the first figure that has frames. */
@@ -134,19 +144,21 @@ export default {
     animate() {
       cancelAnimationFrame(this.frameId);
       this.last = null;
-      if (this.playing) this.frameId = requestAnimationFrame(this.frame);
+      this.frameId = requestAnimationFrame(this.frame);
     },
     frame(now) {
       const ms = this.last === null ? 0 : Math.min(now - this.last, MAX_FRAME_MS);
       this.last = now;
-      this.travelled += this.pixelsPerSecond * ms / 1000;
-      this.draw();
-      this.frameId = requestAnimationFrame(this.frame);
+      // Nobody sets off before the live mannequin has faded from standing into its first step.
+      const waiting = this.travelled === 0 && this.draw();
+      if (this.playing && !waiting) this.travelled += this.pixelsPerSecond * ms / 1000;
+      const fading = this.draw();
+      if (this.playing || fading) this.frameId = requestAnimationFrame(this.frame);
     },
     draw() {
       const state = { facing: this.left ? 'left' : 'right', travelled: this.travelled, walking: true, running: this.running };
-      this.$refs.spots?.forEach((spot) => spot.pose(state));
-      this.$refs.yard?.pose(state);
+      const fading = (this.$refs.spots ?? []).map((spot) => spot.pose(state)).some(Boolean);
+      return Boolean(this.$refs.yard?.pose(state)) || fading;
     },
   },
 };

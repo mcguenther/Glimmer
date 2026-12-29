@@ -23,11 +23,12 @@ export default {
     anchor: Boolean,
   },
   methods: {
+    /** True while the figure still fades from standing into walking. */
     pose(state) {
       const way = (state.facing === 'left' ? 1 : -1) * state.travelled * this.size;
       const mark = MARK * this.size;
       this.$refs.marks.style.transform = `translateX(${(way % mark).toFixed(2)}px)`;
-      this.$refs.figure.pose(state);
+      return this.$refs.figure.pose(state);
     },
   },
 };

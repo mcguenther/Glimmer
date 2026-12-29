@@ -38,8 +38,8 @@ export default {
     ghost() { this.redraw(); },
   },
   created() {
-    this.from = null;
-    this.count = 0;
+    /** Double steps walked since the figure set off. It runs on when the pace changes, so the legs never jump. */
+    this.phase = null;
     this.shown = [];
     this.last = null;
   },
@@ -48,7 +48,7 @@ export default {
     place: ([left, top, width, height]) => ({ left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` }),
     reset() {
       this.shown = [];
-      this.from = null;
+      this.phase = null;
       this.redraw();
     },
     redraw() { this.pose(this.last ?? { facing: 'right', travelled: 0, walking: false, running: false }); },
@@ -59,21 +59,24 @@ export default {
       const name = !walking && movements.stand ? 'stand' : running && movements.run ? 'run' : 'walk';
       const view = facing === 'left' || facing === 'right' || !movements[name][facing] ? 'side' : facing;
       const key = `${name}-${view}`;
-      const { stride, start = 0, steps = [], frames } = movements[name][view];
+      const { stride, frames } = movements[name][view];
       const size = frames.length;
-      // The way counts from the start of this walk; stopping or changing pace begins a new one.
-      if (this.from === null || this.key !== key || walking !== this.last?.walking) {
-        this.from = travelled;
-        this.count = 0;
-      }
-      const way = stride && walking ? (travelled - this.from) / stride * size : 0;
+      const before = this.phase;
+      if (before === null || !walking) {
+        const { start = 0, frames: { length } } = movements.walk[view] ?? movements.walk.side;
+        // Moving in steps, a figure must set off with a whole frame, or it would jump at once.
+        this.phase = this.stepped ? Math.round(start * length) / length : start;
+      } else this.phase += (travelled - this.last.travelled) / stride;
+      // The feet come down at the start and in the middle of each double step.
+      if (walking && before !== null && Math.floor(this.phase * 2) > Math.floor(before * 2)) this.$emit('step', { running });
+      this.last = state;
+
+      const way = name === 'stand' ? 0 : this.phase * size;
       // Moving evenly, a frame fits best in the middle of its time; moving in steps, at its beginning.
       const count = Math.floor(way + (this.stepped ? EPSILON : .5));
-      const wrap = (i) => ((start + i) % size + size) % size;
-      if (walking) for (let i = this.count + 1; i <= count; i += 1) if (steps.includes(wrap(i))) this.$emit('step', { running });
-      Object.assign(this, { key, count, last: state });
+      const wrap = (i) => (i % size + size) % size;
 
-      const behind = this.stepped ? (count - way) * stride / size : 0;
+      const behind = this.stepped && walking ? (count - way) * stride / size : 0;
       this.$refs.body.style.transform = `${facing === 'left' ? 'scaleX(-1) ' : ''}translateX(${(behind || 0).toFixed(2)}px)`;
       this.show([[key, wrap(count), 1], ...(this.ghost && walking ? [[key, wrap(count - 1), .3]] : [])]);
       return false;

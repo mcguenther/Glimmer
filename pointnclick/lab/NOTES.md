@@ -22,7 +22,17 @@ while the body moves evenly. If the body moves only with the frame, the foot nev
 | 12 | 15.2 | 22 px |
 | 16 | 20.3 | 16 px |
 
-The owner judges which one looks right.
+The owner judges which one looks right. First answer (2026-12-29): a body that jumps with the frame looks jerky even with 16
+frames, so all figures now move evenly from the start; the jump stays as a checkbox.
+
+Measured in the page on 2026-12-29, walking: a planted foot moves at most 32 px with 8 frames and 16 px with 16. Running, with
+its longer stride, 57 px and 29 px. Whether such a slide disturbs is for the owner's eye.
+
+## For the coordinator
+
+- `player/Mannequin.vue`: the upper body moves against the hips. `bob` has the wrong sign, so with the hips at their lowest
+  the trunk rises by 11 px, and with them at their highest while running it sinks by 12 px. `rig.js` moves both together.
+  Not changed here, because `player/` is outside this task.
 
 ## Codex pictures
 

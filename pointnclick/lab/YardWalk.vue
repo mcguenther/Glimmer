@@ -4,8 +4,8 @@
     <div class="world" :style="{ width: `${scene.width}px`, height: `${scene.height}px`, transform: `scale(${zoom})` }">
       <img class="full" :src="pictures[scene.background]" alt="">
       <img v-for="piece in scene.pieces" :key="piece.id" :src="pictures[piece.src]" :style="pieceStyle(piece)" alt="">
-      <div v-for="slot in slots" :key="slot.key" ref="places" class="place">
-        <component :is="slot.variant.component" ref="figures" v-bind="slot.options" />
+      <div v-for="(slot, i) in slots" :key="slot.key" :ref="`place-${i}`" class="place">
+        <component :is="slot.variant.component" :ref="`figure-${i}`" v-bind="slot.options" />
       </div>
     </div>
   </div>
@@ -42,14 +42,15 @@ export default {
       const way = state.travelled * scale;
       const back = Math.floor(way / range) % 2 !== 0;
       const along = way - Math.floor(way / range) * range;
-      this.slots.forEach((_, i) => {
+      // Named one by one: Vue does not keep a list of references in the order of the slots.
+      return this.slots.map((_, i) => {
         const x = LANE.from + LANE.apart * i + (back ? range - along : along);
-        const { style } = this.$refs.places[i];
+        const { style } = this.$refs[`place-${i}`][0];
         style.transform = `translate(${x}px, ${LANE.y}px) scale(${scale})`;
         style.zIndex = layerAmong(scene.pieces, [x, LANE.y], [x - 90 * scale, LANE.y - 430 * scale, x + 90 * scale, LANE.y]);
         style.filter = lightFilter(lightAt(scene.effects.figureLight, [x, LANE.y]));
-        this.$refs.figures[i].pose({ ...state, facing: back ? 'left' : 'right' });
-      });
+        return this.$refs[`figure-${i}`][0].pose({ ...state, facing: back ? 'left' : 'right' });
+      }).some(Boolean);
     },
   },
 };

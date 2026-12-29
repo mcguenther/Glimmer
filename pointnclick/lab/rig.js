@@ -126,7 +126,9 @@ export function drawnFigure(count, build = MANNEQUIN, colours = GREY) {
     const { stride, planted } = { ...(running ? RUN : WALK), ...build.gait?.[running ? 'run' : 'walk'] };
     const poses = Array.from({ length: count }, (_, i) => drawPose(strideAt(i / count, build, running), build, colours));
     return {
-      stride, box: BOX, start: Math.round(planted / 2 * count) % count, steps: [0, count / 2],
+      stride, box: BOX,
+      // Setting off, the planted foot is under the body: the share of the double step at which that is so.
+      ...(!running && { start: planted / 2 }),
       frames: poses.map((pose) => `data:image/svg+xml,${encodeURIComponent(svg(pose))}`),
     };
   };
