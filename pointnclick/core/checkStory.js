@@ -316,11 +316,12 @@ function useless(data) {
 
 /**
  * Plays every possible order of a story and reports what can go wrong. `complete: false` means the limit was hit:
- * then only findings proven by a route are listed, and no finding does not mean that all is well.
+ * then only findings proven by a route are listed, and no finding does not mean that all is well. `needed` lists the steps
+ * that every way to the end contains.
  */
 export function checkStory(data, { limit = 200000 } = {}) {
   const broken = brokenLinks(data);
-  if (broken.length) return { complete: true, states: 0, findings: broken };
+  if (broken.length) return { complete: true, states: 0, findings: broken, needed: [] };
 
   const story = compile(data);
   const number = (id) => story.ids.indexOf(id);
@@ -389,10 +390,12 @@ export function checkStory(data, { limit = 200000 } = {}) {
     }
   }
   findings.push(...useless(data));
-  return { complete, states: states.length, findings };
+  // A step the end cannot do without, whether or not the author marked it as required.
+  const needed = complete ? story.ids.filter((id) => graph.performed.has(number(id)) && !search(graph, number(id), (isEnd) => isEnd)) : [];
+  return { complete, states: states.length, findings, needed };
 }
 
-const needed = (part) => {
+const demand = (part) => {
   if (part.need === 'at') return `being at ${part.places.join(' or ')}`;
   if (part.need === 'thing') return `${part.thing} being ${part.states.join(' or ')}`;
   if (part.need === 'has') return `holding ${part.item}`;
@@ -416,6 +419,6 @@ export function describe({ kind, subject, detail = {} }) {
   }
   if (detail.type === 'end') return 'The end can never be reached.';
   if (detail.type === 'state') return `${subject} is never ${detail.state}.`;
-  const never = detail.never ? ` (never possible: ${detail.never.map(needed).join(', ')})` : '';
+  const never = detail.never ? ` (never possible: ${detail.never.map(demand).join(', ')})` : '';
   return `The ${detail.type} ${subject} is never reached${never}.`;
 }

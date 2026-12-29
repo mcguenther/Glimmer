@@ -1,7 +1,13 @@
 {
   "places": {
-    "test-room": { "de": "Ins Zimmer gehen", "en": "Go inside" },
-    "yard": { "de": "In den Hof gehen", "en": "Go to the yard" }
+    "test-room": { "name": { "de": "Zimmer", "en": "Room" }, "action": { "de": "Ins Zimmer gehen", "en": "Go inside" } },
+    "yard": { "name": { "de": "Hof", "en": "Yard" }, "action": { "de": "In den Hof gehen", "en": "Go to the yard" } }
+  },
+  "things": {
+    "cushion": { "states": { "flat": { "de": "liegt flach", "en": "flat" }, "lifted": { "de": "angehoben", "en": "lifted" } } },
+    "crate": { "states": { "shut": { "de": "zu", "en": "shut" }, "open": { "de": "offen", "en": "open" } } },
+    "clock": { "states": { "stopped": { "de": "steht", "en": "stopped" }, "running": { "de": "läuft", "en": "running" } } },
+    "door": { "states": { "shut": { "de": "zu", "en": "shut" }, "open": { "de": "offen", "en": "open" } } }
   },
   "targets": {
     "cushion": { "name": { "de": "Kissen", "en": "Cushion" }, "action": { "de": "Kissen anheben", "en": "Lift the cushion" },
@@ -39,8 +45,8 @@
   },
   "steps": {
     "lift-cushion": { "lines": [{ "de": "Sieh an, ein Schraubenzieher. Wer verliert so etwas im Sofa?", "en": "Look at that, a screwdriver. Who loses one in a sofa?" }] },
-    "open-crate": { "lines": [{ "de": "Vier Schrauben, ein Deckel, eine Batterie.", "en": "Four screws, one lid, one battery." }] },
-    "repair-clock": { "lines": [{ "de": "Tick. Tack. Sie läuft wieder!", "en": "Tick. Tock. It's running again!" }] },
+    "open-crate": { "action": { "de": "Kiste aufschrauben", "en": "Unscrew the crate" }, "lines": [{ "de": "Vier Schrauben, ein Deckel, eine Batterie.", "en": "Four screws, one lid, one battery." }] },
+    "repair-clock": { "action": { "de": "Uhr reparieren", "en": "Repair the clock" }, "lines": [{ "de": "Tick. Tack. Sie läuft wieder!", "en": "Tick. Tock. It's running again!" }] },
     "open-door": { "lines": [{ "de": "Offen. Sie war nicht einmal abgeschlossen.", "en": "Open. It wasn't even locked." }] },
     "look-cushion": { "lines": [{ "de": "Eine Ecke steht hoch. Da liegt etwas drunter.", "en": "One corner sticks up. There's something under it." }] },
     "look-lifted-cushion": { "lines": [{ "de": "Endlich liegt es bequem.", "en": "Comfortable at last." }] },

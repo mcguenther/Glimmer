@@ -10,6 +10,7 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
 - Work on alone as far as possible. Collect decisions and put them to the owner in the briefing
   (owner decision, 2026-12-29).
 - `core/`: rules as pure functions, without Vue, DOM or names from a game. `player/`: what is on screen.
+  `viewer/`: the view of a story's logic. `App.vue` puts both together.
   `scenes/<id>/`: data and pictures only, never code. `checkScene.js` is the contract for `scene.json`.
 - `stories/<id>/`: `story.json` is the logic, `texts.json` every word in both languages, `items/` the pictures of the items.
   `checkStory` checks the logic, `checkGame` whether story, texts and scenes fit together. A place has the name of its scene.

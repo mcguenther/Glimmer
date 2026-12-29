@@ -9,7 +9,7 @@ Status: 2026-12-29. Sections marked *proposed* wait for the owner. Live status i
 | 1 Own area | Separate preview, tests and base branch | built |
 | 2 Walk and scroll, 3 depth | Grey room, placeholder figure, camera, running | built |
 | 4 Game logic | `story.json`, the rules that run it, the checker | built, a small test story uses it |
-| 5 Logic viewer | Web page: chart, findings, playing through states | in progress |
+| 5 Logic viewer | Web page: chart, findings, playing through states | built, opens with *Logic* in the preview |
 | 6 Acting | Hotspots, inventory, mouse and touch, run by the logic | built, waits for the owner's playtest |
 | 7 Humanoid figure | Walk, turn, take, in the chosen style | needs the style decision |
 | 8 Second scene and saves | Exits, arrival, restore | built |
@@ -69,10 +69,11 @@ What it cannot judge is whether a puzzle is fun or its solution makes sense to p
 
 ### Viewer (step 5)
 
-A page made from the same file, usable as a private link: a dependency chart from left to right (steps as nodes, lines for
-"needs", as [Ron Gilbert](https://grumpygamer.com/puzzle_dependency_charts) draws them), required and optional steps and
-findings in different colours, the example route for a finding, and a mode for clicking through a run that shows inventory,
-states and open actions. From any state the prototype can start there.
+The button *Logic* in the preview opens it on top of the running game (`viewer/LogicView.vue`): a dependency chart from
+left to right, as [Ron Gilbert](https://grumpygamer.com/puzzle_dependency_charts) draws them, the findings with an example
+route each, and a run to click through. The game can start from any state reached there. A second story with deliberate
+faults shows what findings look like. A step is marked *required* (the author says so), *needed* (no way to the end
+without it) or *optional*.
 
 ## Controls (step 6) — built as proposed, open to change
 

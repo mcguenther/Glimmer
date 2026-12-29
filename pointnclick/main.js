@@ -2,7 +2,7 @@ import { createApp, h } from 'vue';
 import { checkGame } from './core/checkGame.js';
 import { checkScene } from './core/checkScene.js';
 import { checkStory, describe } from './core/checkStory.js';
-import Game from './player/Game.vue';
+import App from './App.vue';
 
 const NAME = 'test-story';
 
@@ -26,8 +26,9 @@ const problems = [
   ...checkGame({ story, texts, scenes }),
 ];
 
-createApp({
-  render: () => (problems.length
-    ? h('ul', problems.map((problem) => h('li', problem)))
-    : h(Game, { saveKey: `pointnclick:${NAME}`, story, texts, scenes, pictures: byPlace((place) => picturesIn(`./scenes/${place}/`, '')), icons: picturesIn(`./stories/${NAME}/items/`, /\.\w+$/) })),
-}).mount('#app');
+const game = {
+  saveKey: `pointnclick:${NAME}`, story, texts, scenes,
+  pictures: byPlace((place) => picturesIn(`./scenes/${place}/`, '')), icons: picturesIn(`./stories/${NAME}/items/`, /\.\w+$/),
+};
+
+createApp(problems.length ? { render: () => h('ul', problems.map((problem) => h('li', problem))) } : App, problems.length ? {} : { game }).mount('#app');

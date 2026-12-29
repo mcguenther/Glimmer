@@ -158,7 +158,7 @@ export default {
     // Words
     nameOf({ target, to, item }) {
       if (item) return this.texts.items[item].name[this.language];
-      return (to ? this.texts.places[to] : this.texts.targets[target].name)[this.language];
+      return (to ? this.texts.places[to].action : this.texts.targets[target].name)[this.language];
     },
     /** What the main action would do now. */
     phraseOf(spot) {
@@ -387,8 +387,10 @@ export default {
       this.$nextTick(() => {
         const { stage } = this.$refs;
         const speaker = line.who && stage.targets.find(({ target }) => target === line.who);
-        const [x, y] = speaker ? [this.centreOf(speaker)[0], this.topOf(speaker.shape)] : stage.head();
-        this.speechAt = [stage.keepVisible(x, 360), Math.max(y - 12, stage.toScene({ clientX: 0, clientY: 150 })[1])];
+        // Above both heads, so that nobody is covered; the tail shows who speaks.
+        const head = stage.head();
+        const [x, y] = speaker ? [this.centreOf(speaker)[0], Math.min(head[1], this.topOf(speaker.shape))] : head;
+        this.speechAt = [stage.keepVisible(x, 360), Math.max(y - 16, stage.toScene({ clientX: 0, clientY: 150 })[1])];
       });
       this.speechTimer = setTimeout(() => this.lines.shift(), readingTime(line[this.language]));
     },
@@ -399,7 +401,7 @@ export default {
 <style scoped>
 .game { position: relative; height: 100dvh; overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-size: 17px; }
 .aiming { cursor: pointer; }
-button {
+button, .tools :slotted(button) {
   min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid #fff5; border-radius: 22px;
   background: #14161ad9; color: #fff; font: inherit; cursor: pointer;
 }
@@ -420,7 +422,11 @@ p { margin: 0; }
   box-sizing: border-box; width: max-content; max-width: 360px; padding: 12px 18px; border-radius: 20px; background: #fffdf6; color: #23222b;
   font-size: 19px; line-height: 1.35; text-align: center; pointer-events: none; box-shadow: 0 4px 14px #0006;
 }
+.speech::after {
+  content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -10px; border: solid transparent; border-width: 10px 10px 0; border-top-color: #fffdf6;
+}
 .speech.other { background: #fbe3c4; }
+.speech.other::after { border-top-color: #fbe3c4; }
 .inventory {
   position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px;
 }

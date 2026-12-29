@@ -1,0 +1,68 @@
+{
+  "name": { "de": "Beispiel mit Fehlern", "en": "Example with faults" },
+  "data": {
+    "start": {"place":"test-room","things":{"cushion":"flat","crate":"shut","clock":"stopped","door":"shut"},"items":[]},
+    "places": {"test-room":{"exits":{"yard":{"when":{"door":"open"}}}},"yard":{"exits":{"test-room":{}}}},
+    "things": {"cushion":["flat","lifted"],"crate":["shut","open"],"clock":["stopped","running"],"door":["shut","open"]},
+    "items": ["screwdriver","battery","oilcan"],
+    "order": [["repair-clock","tell-time"]],
+    "end": {"done":["tell-time"]},
+    "steps": {
+      "lift-cushion": {"do":{"use":"cushion"},"at":"test-room","when":{"cushion":"flat"},"then":{"cushion":"lifted","gain":["screwdriver"]}},
+      "open-crate": {"do":{"use":"crate","with":"screwdriver"},"at":"test-room","when":{"crate":"shut"},"then":{"crate":"open","gain":["battery"]}},
+      "repair-clock": {"do":{"use":"clock","with":"battery"},"at":"test-room","when":{"clock":"stopped"},"then":{"clock":"running","lose":["battery"]},"required":true},
+      "turn-hands": {"do":{"use":"clock","with":"screwdriver"},"at":"test-room","when":{"clock":"stopped"},"then":{"clock":"running"}},
+      "jam-window": {"do":{"use":"window","with":"screwdriver"},"at":"test-room","then":{"lose":["screwdriver"]}},
+      "open-door": {"do":{"use":"door"},"at":"test-room","when":{"door":"shut"},"then":{"door":"open"}},
+      "knock-door": {"do":{"use":"door"},"at":"test-room","when":{"clock":"running"}},
+      "oil-door": {"do":{"use":"door","with":"oilcan"},"at":"test-room","then":{"door":"open"}},
+      "ask-time": {"do":{"talk":"neighbour"},"at":"yard","when":{"clock":"stopped"}},
+      "tell-time": {"do":{"talk":"neighbour"},"at":"yard","when":{"clock":"running"},"once":true,"required":true},
+      "look-cushion": {"do":{"look":"cushion"},"at":"test-room","when":{"cushion":"flat"}},
+      "look-lifted-cushion": {"do":{"look":"cushion"},"at":"test-room","when":{"cushion":"lifted"}},
+      "look-crate": {"do":{"look":"crate"},"at":"test-room","when":{"crate":"shut"}},
+      "look-open-crate": {"do":{"look":"crate"},"at":"test-room","when":{"crate":"open"}},
+      "look-clock": {"do":{"look":"clock"},"at":"test-room","when":{"clock":"stopped"}},
+      "look-running-clock": {"do":{"look":"clock"},"at":"test-room","when":{"clock":"running"}},
+      "look-door": {"do":{"look":"door"},"at":"test-room"},
+      "look-window": {"do":{"look":"window"},"at":"test-room"},
+      "look-pillar": {"do":{"look":"pillar"},"at":"test-room"}
+    }
+  },
+  "texts": {
+    "items": {
+      "oilcan": {
+        "name": {
+          "de": "Ölkännchen",
+          "en": "Oil can"
+        }
+      }
+    },
+    "steps": {
+      "turn-hands": {
+        "action": {
+          "de": "Uhrzeiger weiterdrehen",
+          "en": "Turn the hands"
+        }
+      },
+      "jam-window": {
+        "action": {
+          "de": "Fenster aufhebeln",
+          "en": "Pry open the window"
+        }
+      },
+      "knock-door": {
+        "action": {
+          "de": "An die Tür klopfen",
+          "en": "Knock on the door"
+        }
+      },
+      "oil-door": {
+        "action": {
+          "de": "Tür ölen",
+          "en": "Oil the door"
+        }
+      }
+    }
+  }
+}

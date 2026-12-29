@@ -14,7 +14,8 @@ export function checkGame({ story, texts, scenes }) {
 
   for (const place of Object.keys(story.places)) {
     if (!scenes[place]) { problems.push(`${place}: no scene`); continue; }
-    text(place, texts.places[place]);
+    text(place, texts.places[place]?.name);
+    text(`${place}, action`, texts.places[place]?.action);
     const { hotspots = [], exits = [], entries = {} } = scenes[place];
     const ways = Object.keys(story.places[place].exits ?? {});
     for (const { target } of hotspots) {
@@ -33,6 +34,10 @@ export function checkGame({ story, texts, scenes }) {
     text(target, name);
     text(`${target}, action`, action);
     if (refuse) lines(target, refuse);
+  }
+  // Only the view of the logic shows these.
+  for (const [thing, states] of Object.entries(story.things)) {
+    for (const state of states) text(`${thing}, ${state}`, texts.things[thing]?.states[state]);
   }
   for (const item of story.items) {
     text(item, texts.items[item]?.name);

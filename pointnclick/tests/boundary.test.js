@@ -6,7 +6,7 @@ import { checkGame } from '../core/checkGame.js';
 import { checkScene } from '../core/checkScene.js';
 
 test('the kit uses only what is listed as shared from the rest of the project', () => {
-  const outside = globSync('pointnclick/{core,player,scenes,viewer}/**/*.{js,vue}').concat('pointnclick/main.js').flatMap((file) =>
+  const outside = globSync('pointnclick/{core,player,scenes,viewer}/**/*.{js,vue}').concat('pointnclick/main.js', 'pointnclick/App.vue').flatMap((file) =>
     [...readFileSync(file, 'utf8').matchAll(/(?:from\s+|import\s*\(?\s*)['"](\.[^'"]+)['"]/g)]
       .map(([, path]) => relative('.', resolve(dirname(file), path)).replaceAll('\\', '/')))
     .filter((path) => !path.startsWith('pointnclick/'));
