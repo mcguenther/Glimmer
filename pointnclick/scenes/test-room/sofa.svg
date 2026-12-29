@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 213" width="370" height="213">
+<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b0705f" stop-opacity="1"/><stop offset="1" stop-color="#83503f" stop-opacity="1"/></linearGradient><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c88a76" stop-opacity="1"/><stop offset="1" stop-color="#b97866" stop-opacity="1"/></linearGradient><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bd7d6a" stop-opacity="1"/><stop offset="1" stop-color="#8f584a" stop-opacity="1"/></linearGradient><radialGradient id="sh"><stop offset="0" stop-color="#161d28" stop-opacity="0.55"/><stop offset="1" stop-color="#161d28" stop-opacity="0"/></radialGradient></defs>
+<g transform="translate(-270 -315)">
+<ellipse cx="455" cy="502" rx="170" ry="24" fill="url(#sh)" />
+<rect x="293.7" y="498" width="12" height="14" rx="0" fill="#2f2a2c" />
+<rect x="543.6" y="498" width="12" height="14" rx="0" fill="#2f2a2c" />
+<polygon points="390.9,340.7 625.4,340.7 607.1,350.4 359.8,350.4" fill="#cf9480" />
+<polygon points="607.1,463.4 625.4,447.9 625.4,340.7 607.1,350.4" fill="#74463a" />
+<polygon points="359.8,463.4 607.1,463.4 607.1,350.4 359.8,350.4" fill="url(#bk)" />
+<polygon points="359.8,396.3 389.8,396.3 314,427 280,427" fill="url(#t)" />
+<polygon points="314,503 389.8,463.4 389.8,396.3 314,427" fill="#74463a" />
+<polygon points="280,503 314,503 314,427 280,427" fill="url(#f)" />
+<polygon points="389.8,424.5 577,424.5 528.5,457.3 317.7,457.3" fill="url(#t)" />
+<polygon points="528.5,501.1 577,463.4 577,424.5 528.5,457.3" fill="#74463a" />
+<polygon points="317.7,501.1 528.5,501.1 528.5,457.3 317.7,457.3" fill="url(#f)" />
+<path d="M423.1 457.3L423.1 499.1" stroke="#6b3f34" stroke-width="3"/>
+<polygon points="400.3,422.7 471.4,422.7 466.1,376.4 405.7,376.4" fill="#d3ab6f" stroke="#d3ab6f" stroke-width="12" stroke-linejoin="round"/>
+<polygon points="577,396.3 607.1,396.3 560,427 526,427" fill="url(#t)" />
+<polygon points="560,503 607.1,463.4 607.1,396.3 560,427" fill="#6f4236" />
+<polygon points="526,503 560,503 560,427 526,427" fill="url(#f)" />
+</g>
+</svg>

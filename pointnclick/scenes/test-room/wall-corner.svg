@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 222 489" width="222" height="489">
+<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77879c" stop-opacity="1"/><stop offset="1" stop-color="#96a5b6" stop-opacity="1"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a576a" stop-opacity="1"/><stop offset="1" stop-color="#647389" stop-opacity="1"/></linearGradient><radialGradient id="sh"><stop offset="0" stop-color="#161d28" stop-opacity="0.5"/><stop offset="1" stop-color="#161d28" stop-opacity="0"/></radialGradient></defs>
+<g transform="translate(-1335 -68)">
+<ellipse cx="1507.5" cy="544" rx="46" ry="9" fill="url(#sh)" />
+<polygon points="1343.6,94 1470,70.7 1470,545 1343.6,450" fill="url(#s)" />
+<rect x="1470" y="70.7" width="75" height="474.3" rx="0" fill="url(#f)" />
+<polygon points="1343.6,438 1470,529 1470,545 1343.6,450" fill="#3b4657" />
+<rect x="1470" y="529" width="75" height="16" rx="0" fill="#4b586b" />
+<rect x="1470" y="70.7" width="4" height="474.3" rx="0" fill="#b3c0cd" />
+</g>
+</svg>
