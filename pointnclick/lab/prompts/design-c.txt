@@ -1,0 +1,11 @@
+Upright picture, 2:3. Character design for the player figure of a 2D cartoon adventure game: a carpenter on a planet covered by one huge forest, who builds things from wood by hand.
+
+THE CHARACTER: a travelling carpenter of about 35 years, a woman, small and compact with a top-heavy silhouette: an enormous round cloud of dark curly hair wider than her shoulders, held back by a plain orange headband, above a narrow waist. Dark brown skin, strong eyebrows, wide mouth with a crooked smile, strong shoulders. Short moss-green jacket with a stand-up collar ending at the waist, very wide sand-coloured carpenter's trousers that flare like two bells over the shoes. Mood: bold, quick-witted, stubborn.
+
+VIEW: the whole figure once, standing relaxed, turned three quarters to the right, head to soles complete with a little room around it. Both arms hang free of the body, both hands are empty and fully visible, both legs and both shoes are clearly separate and visible.
+
+STYLE: modern, high resolution, hand-painted, lovingly playful. Large head, about a quarter of the whole height; expressive face and large expressive hands with four fingers and a thumb. Bent, exaggerated shapes, hardly a straight line, a silhouette one recognises as a black shape. Clean dark brown outline of varying width around every shape. Soft light from the upper left, two or three calm tones of paint for each area, light visible brushwork.
+
+BUILT FOR ANIMATION: this figure will be redrawn in many poses, so every detail must be easy to repeat. Large plain areas of colour, no patterns, no loose straps, no bag, no tools, no jewellery, no more than two buttons or pockets in all. Left and right side of the clothes look the same.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, floor, gradient or texture. No magenta, pink or violet in the figure. No lettering, no frame, no second figure, no logo.

@@ -1,0 +1,184 @@
+<template>
+  <!-- A workbench for the owner, not for players: in German only. -->
+  <div class="lab">
+    <aside>
+      <h1>Animationslabor</h1>
+      <fieldset v-for="(slot, i) in chosen" :key="i">
+        <legend>Figur {{ i + 1 }}</legend>
+        <select v-model="slot.id" :aria-label="`Figur ${i + 1}`">
+          <option v-if="i" value="">keine</option>
+          <option v-for="variant in variants" :key="variant.id" :value="variant.id">{{ variant.name }}</option>
+        </select>
+        <label v-if="variantOf(slot.id)?.figure"><input v-model="slot.stepped" type="checkbox"> Körper ruckt mit dem Bild</label>
+      </fieldset>
+      <fieldset>
+        <legend>Bewegung</legend>
+        <div class="row">
+          <button type="button" :aria-pressed="!running" @click="running = false">Gehen</button>
+          <button type="button" :aria-pressed="running" @click="running = true">Laufen</button>
+        </div>
+        <label class="wide">Tempo {{ speed }} %<input v-model.number="speed" type="range" min="5" max="150" step="5"></label>
+        <div class="row">
+          <button type="button" aria-label="Ein Bild zurück" @click="step(-1)">◀</button>
+          <button type="button" class="play" @click="playing = !playing">{{ playing ? 'Anhalten' : 'Abspielen' }}</button>
+          <button type="button" aria-label="Ein Bild weiter" @click="step(1)">▶</button>
+        </div>
+        <label><input v-model="left" type="checkbox"> Nach links (gespiegelt)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Ansicht</legend>
+        <div class="row">
+          <button v-for="(name, id) in grounds" :key="id" type="button" :aria-pressed="ground === id" @click="ground = id">{{ name }}</button>
+        </div>
+        <label class="wide">Größe {{ Math.round(size * 100) }} %<input v-model.number="size" type="range" min=".5" max="2" step=".1"></label>
+        <label><input v-model="ghost" type="checkbox"> Voriges Bild durchscheinen</label>
+        <label><input v-model="anchor" type="checkbox"> Ankerpunkt</label>
+      </fieldset>
+    </aside>
+    <main>
+      <section class="spots">
+        <article v-for="slot in slots" :key="slot.key">
+          <OnTheSpot ref="spots" :variant="slot.variant" :options="slot.options" :size="size" :ground="ground" :anchor="anchor" />
+          <h2>{{ slot.variant.name }}</h2>
+          <p v-if="slot.facts">
+            {{ slot.facts.rate }} Bilder je Sekunde · Fuß rutscht bis {{ slot.facts.slide }} px · {{ slot.facts.memory }} MB für diese Bewegung
+          </p>
+          <p v-else>Zum Vergleich: bewegt sich ohne Stufen, kein Bild.</p>
+        </article>
+      </section>
+      <YardWalk ref="yard" :slots="slots" />
+      <section v-if="strip.length" class="strip" :class="ground">
+        <figure v-for="(src, i) in strip" :key="i"><img :src="src" alt=""><figcaption>{{ i + 1 }}</figcaption></figure>
+      </section>
+    </main>
+  </div>
+</template>
+
+<script>
+import { RUN_SPEED, WALK_SPEED } from '../core/walker.js';
+import OnTheSpot from './OnTheSpot.vue';
+import { variants } from './variants.js';
+import YardWalk from './YardWalk.vue';
+
+const MAX_FRAME_MS = 100;
+/** Pictures are shown at up to twice the density; unpacked, a pixel takes four bytes. */
+const BYTES = 2 * 2 * 4;
+/** What one press moves a figure without frames, in pixels. */
+const SMOOTH_STEP = 16;
+
+const german = (value, digits = 0) => value.toLocaleString('de', { maximumFractionDigits: digits, minimumFractionDigits: digits });
+
+export default {
+  name: 'AnimationLab',
+  components: { OnTheSpot, YardWalk },
+  data: () => ({
+    variants,
+    chosen: [{ id: 'grey-8', stepped: false }, { id: 'grey-8', stepped: true }, { id: 'mannequin', stepped: false }],
+    running: false, playing: true, left: false, speed: 100, size: 1, ground: 'light', ghost: false, anchor: false,
+    grounds: { light: 'Hell', dark: 'Dunkel', colour: 'Farbig' },
+  }),
+  computed: {
+    slots() {
+      return this.chosen.flatMap(({ id, stepped }, i) => {
+        const variant = this.variantOf(id);
+        if (!variant) return [];
+        const { figure } = variant;
+        return [{
+          key: `${i}-${id}`, variant, facts: figure && this.factsOf(this.movementOf(figure), stepped),
+          options: figure ? { figure, stepped, ghost: this.ghost } : {},
+        }];
+      });
+    },
+    strip() {
+      const first = this.slots.find(({ variant }) => variant.figure);
+      return first ? this.movementOf(first.variant.figure).frames : [];
+    },
+    pixelsPerSecond() { return (this.running ? RUN_SPEED : WALK_SPEED) * this.speed / 100; },
+  },
+  watch: {
+    playing: 'animate',
+    $data: { deep: true, handler() { this.$nextTick(this.draw); } },
+  },
+  created() {
+    this.travelled = 0;
+    this.last = null;
+    this.frameId = 0;
+  },
+  mounted() {
+    this.draw();
+    this.animate();
+  },
+  beforeUnmount() { cancelAnimationFrame(this.frameId); },
+  methods: {
+    variantOf: (id) => variants.find((variant) => variant.id === id),
+    movementOf(figure) { return ((this.running && figure.movements.run) || figure.movements.walk).side; },
+    factsOf({ stride, frames, box }, stepped) {
+      const way = stride / frames.length;
+      return {
+        rate: german(this.pixelsPerSecond / way, 1), slide: stepped ? 0 : german(way), memory: german(box[2] * box[3] * BYTES * frames.length / 1e6),
+      };
+    },
+    /** To the next or the previous frame of the first figure that has frames. */
+    step(direction) {
+      this.playing = false;
+      const first = this.slots.find(({ variant }) => variant.figure);
+      const movement = first && this.movementOf(first.variant.figure);
+      const way = movement ? movement.stride / movement.frames.length : SMOOTH_STEP;
+      this.seek(Math.max(0, (Math.round(this.travelled / way) + direction) * way));
+    },
+    /** Shows the moment after so many pixels of walking. */
+    seek(travelled) {
+      this.travelled = travelled;
+      this.draw();
+    },
+    animate() {
+      cancelAnimationFrame(this.frameId);
+      this.last = null;
+      if (this.playing) this.frameId = requestAnimationFrame(this.frame);
+    },
+    frame(now) {
+      const ms = this.last === null ? 0 : Math.min(now - this.last, MAX_FRAME_MS);
+      this.last = now;
+      this.travelled += this.pixelsPerSecond * ms / 1000;
+      this.draw();
+      this.frameId = requestAnimationFrame(this.frame);
+    },
+    draw() {
+      const state = { facing: this.left ? 'left' : 'right', travelled: this.travelled, walking: true, running: this.running };
+      this.$refs.spots?.forEach((spot) => spot.pose(state));
+      this.$refs.yard?.pose(state);
+    },
+  },
+};
+</script>
+
+<style scoped>
+.lab { display: flex; min-height: 100vh; }
+aside { position: sticky; top: 0; box-sizing: border-box; width: 270px; height: 100vh; flex: none; overflow: auto; padding: 16px; background: #14161a; }
+h1 { margin: 0 0 12px; font-size: 19px; }
+fieldset { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; border: 0; }
+legend { padding: 0 0 6px; color: #a9b0bd; font-size: 13px; }
+label { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 14px; }
+.wide { flex-direction: column; align-items: stretch; gap: 2px; }
+.row { display: flex; gap: 6px; }
+button, select { flex: 1; min-width: 0; min-height: 40px; padding: 0 8px; border: 1px solid #4a515e; border-radius: 8px; background: #23272f; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+button[aria-pressed='true'], .play { border-color: #f0a94b; }
+.play { flex: 2; }
+input { accent-color: #f0a94b; }
+input[type='checkbox'] { width: 18px; height: 18px; }
+main { flex: 1; min-width: 0; }
+.spots { display: flex; gap: 2px; }
+article { flex: 1; min-width: 0; }
+h2 { margin: 10px 12px 2px; font-size: 16px; }
+p { margin: 0 12px 14px; color: #a9b0bd; font-size: 14px; }
+.strip { display: flex; overflow-x: auto; }
+.strip.light { background: #e9e4da; color: #3b352c; }
+.strip.dark { background: #272b33; }
+.strip.colour { background: #c78295; }
+figure { flex: 1; min-width: 90px; margin: 0; padding: 8px 0; text-align: center; font-size: 13px; }
+figure img { width: 100%; }
+@media (max-width: 800px) {
+  .lab { flex-direction: column; }
+  aside { position: static; width: auto; height: auto; }
+}
+</style>
