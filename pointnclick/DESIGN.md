@@ -100,6 +100,12 @@ Models: *Return to Monkey Island* has a main and a secondary mouse button, a key
 dragging](https://adventuregamers.com/article/gamescom_round-up_the_raven_and_the_inner_world); its sequel lets a tap choose
 between *examine* and one fitting action. We take the sequel's choice because a finger cannot hover.
 
+## The game — first direction from the owner (2026-12-29)
+
+A planet covered by one huge forest. The player is a carpenter who builds things from wood, with tools such as a Japanese
+saw; much of the play is about woodwork: collecting, combining and working materials. Place, main figure, conflict and tone
+are still open. The kit stays free of all this: it lives in `stories/` and `scenes/` only.
+
 ## Look (steps 7 and 11) — proposed
 
 High resolution, hand-painted, warm and playful, in the spirit of *The Curse of Monkey Island*, with a world and figures of

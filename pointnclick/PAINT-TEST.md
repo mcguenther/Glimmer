@@ -1,7 +1,7 @@
 # Paint test: one scene with Codex
 
-Status: prepared, not started. It needs a local session on the owner's laptop and the owner's go-ahead for the number of
-pictures (suggested: 6). Method, limits and commands: [Painting with Codex](../tools/images/codex.md).
+Status: prepared, not started. It needs a local session on the owner's laptop. The owner allows about 30 Codex pictures for
+each chat (2026-12-29); this test needs about 6. Method, limits and commands: [Painting with Codex](../tools/images/codex.md).
 
 **Question to answer:** can we get wide pictures in the spirit of the great hand-painted cartoon adventures of the
 nineties that are sharp enough, and does the figure walk in them convincingly? The yard is the test scene, because the

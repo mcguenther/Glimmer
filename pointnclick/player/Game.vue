@@ -55,12 +55,12 @@ const TEXT = {
   en: {
     look: 'Look at', reveal: 'Show targets', guides: 'Guides', restart: 'Start again',
     useWith: (item) => `Use ${item} with …`, combine: (item, target) => `Use ${item} with ${target}`,
-    hint: { mouse: 'Click: walk and act · Double click: run · Right click: look', touch: 'Tap: walk and act · Double tap: run · Hold: show targets' },
+    hint: { mouse: 'Click: walk and act · Double click: run · Right click: look · Hold Tab: show targets', touch: 'Tap: walk and act · Double tap: run · Hold: show targets' },
   },
   de: {
     look: 'Ansehen', reveal: 'Ziele zeigen', guides: 'Hilfslinien', restart: 'Von vorn',
     useWith: (item) => `${item} benutzen mit …`, combine: (item, target) => `${item} mit ${target} benutzen`,
-    hint: { mouse: 'Klick: gehen und handeln · Doppelklick: rennen · Rechtsklick: ansehen', touch: 'Tippen: gehen und handeln · Doppelt tippen: rennen · Halten: Ziele zeigen' },
+    hint: { mouse: 'Klick: gehen und handeln · Doppelklick: rennen · Rechtsklick: ansehen · Tab halten: Ziele zeigen', touch: 'Tippen: gehen und handeln · Doppelt tippen: rennen · Halten: Ziele zeigen' },
   },
 };
 /** Two clicks this close in time and place are a double click. Touch screens don't count clicks reliably themselves. */
@@ -268,7 +268,8 @@ export default {
       this.act({ look: spot.target });
     },
     key(event) {
-      if (event.key === 'Tab' && this.$el.contains(document.activeElement) && document.activeElement !== document.body) return;
+      // Whoever moves through the buttons by keyboard keeps doing so; a button merely clicked does not count.
+      if (event.key === 'Tab' && document.activeElement?.matches('button:focus-visible')) return;
       if (event.key === 'Tab') {
         event.preventDefault();
         this.revealed = event.type === 'keydown';

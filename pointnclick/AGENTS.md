@@ -28,5 +28,6 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
   `walkAreaOf` keeps half a figure's width free round every footprint, so nobody touches a picture while changing sides.
   A picture may therefore not be wider at the floor than its footprint.
 - Every text a player sees exists in German and English.
-- Painted pictures are made with Codex on the owner's laptop. Until then scenes are simple shapes.
+- Painted pictures are made with Codex on the owner's laptop, up to about 30 for each chat without asking (owner decision,
+  2026-12-29). Until then scenes are simple shapes.
   A painted scene needs an empty background and one transparent picture for each thing a figure can walk behind.
