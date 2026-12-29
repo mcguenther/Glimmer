@@ -2,6 +2,9 @@ import { scaleAt } from './perspective.js';
 import { createWalkArea } from './walkArea.js';
 
 const FACINGS = ['left', 'right', 'toward', 'away'];
+/** What `player/sound.js` can make. */
+const SURFACES = ['wood', 'stone', 'grass'];
+const AMBIENCES = ['room', 'evening'];
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const isShape = (points) => Array.isArray(points) && points.length >= 3 && points.every(isPoint);
 
@@ -37,6 +40,60 @@ export const blockedBy = (footprint, depth) => hull(footprint.flatMap(([x, y]) =
 export const walkAreaOf = ({ floor, depth, pieces }) => createWalkArea(floor, pieces
   .filter((piece) => piece.footprint).map((piece) => blockedBy(piece.footprint, depth)));
 
+const isBox = (box) => Array.isArray(box) && box.length === 4 && box[0] < box[2] && box[1] < box[3];
+const isPair = (value) => isPoint(value) && value.every((part) => part > 0);
+const isSize = (value) => value > 0 || isPair(value);
+
+/** What each kind of effect needs, as `[test, sentence]`. */
+const EFFECTS = {
+  particles: [
+    [({ box }) => isBox(box), 'the box must be [left, top, right, bottom]'],
+    [({ count }) => Number.isInteger(count) && count > 0 && count <= 60, 'count must be 1 to 60'],
+    [({ size }) => isSize(size), 'needs a size'],
+    [({ colors }) => Array.isArray(colors) && colors.length > 0, 'needs colors'],
+    [({ drift }) => drift === undefined || isPoint(drift), 'drift must be [x, y] per second'],
+    [({ shape }) => [undefined, 'dot', 'leaf', 'glow'].includes(shape), 'shape must be dot, leaf or glow'],
+  ],
+  light: [
+    [({ at }) => isPoint(at), 'needs a position'],
+    [({ radius }) => isSize(radius), 'needs a radius'],
+    // The fade is made by adding the transparency to the colour.
+    [({ color }) => /^#[0-9a-f]{6}$/i.test(color), 'the color must be written like #ffcc88'],
+    [({ strength }) => strength > 0 && strength <= 1, 'strength must be between 0 and 1'],
+    [({ motion }) => [undefined, 'pulse', 'flicker'].includes(motion), 'motion must be pulse or flicker'],
+    [({ blend }) => [undefined, 'screen', 'soft-light'].includes(blend), 'blend must be screen or soft-light'],
+  ],
+  sway: [
+    [({ pivot }) => isPoint(pivot), 'needs a pivot'],
+    [({ angle }) => angle > 0 && angle <= 45, 'the angle must be up to 45 degrees'],
+    [({ period }) => period > 0, 'needs a period'],
+  ],
+  figureLight: [
+    [({ stops, along, at, radius, box }) => (stops
+      ? ['x', 'y'].includes(along) && stops.length > 0 && stops.every((stop, i) => stop.length === 3
+        && stop.every(Number.isFinite) && (i === 0 || stop[0] > stops[i - 1][0]))
+      : (isPoint(at) && isPair(radius)) || isBox(box)), 'needs rising stops along x or y, a spot with a radius, or a box'],
+  ],
+};
+
+function checkEffects({ effects = {}, pieces = [], floorSound, ambience, tick }) {
+  const problems = [];
+  for (const [kind, list] of Object.entries(effects)) {
+    if (!EFFECTS[kind]) { problems.push(`effects: there is no ${kind}`); continue; }
+    list.forEach((effect, i) => {
+      const name = `${kind} ${effect.id ?? effect.piece ?? i + 1}`;
+      for (const [fits, sentence] of EFFECTS[kind]) if (!fits(effect)) problems.push(`${name}: ${sentence}`);
+      if (effect.when !== undefined && typeof effect.when !== 'object') problems.push(`${name}: when must be a condition`);
+      if (effect.baseline !== undefined && !Number.isFinite(effect.baseline)) problems.push(`${name}: the baseline must be a number`);
+      if (kind === 'sway' && !pieces.some(({ id }) => id === effect.piece)) problems.push(`${name}: there is no such piece`);
+    });
+  }
+  if (floorSound !== undefined && !SURFACES.includes(floorSound)) problems.push(`floorSound must be one of ${SURFACES.join(', ')}`);
+  if (ambience !== undefined && !AMBIENCES.includes(ambience)) problems.push(`ambience must be one of ${AMBIENCES.join(', ')}`);
+  if (tick !== undefined && typeof tick.when !== 'object') problems.push('tick: needs a condition in when');
+  return problems;
+}
+
 /** Everything that is wrong with the data of a scene, as a list of sentences. */
 export function checkScene(scene) {
   const problems = [];
@@ -59,6 +116,7 @@ export function checkScene(scene) {
     const ys = footprint.map(([, y]) => y);
     if (baseline < Math.min(...ys) || baseline > Math.max(...ys)) problems.push(`${id}: the baseline must lie within the footprint`);
   }
+  problems.push(...checkEffects(scene));
   if (problems.length) return problems;
   const area = walkAreaOf(scene);
   if (!isPoint(start?.at) || !area.contains(start.at)) return ['the start is not on the floor'];

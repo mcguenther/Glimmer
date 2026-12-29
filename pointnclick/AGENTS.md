@@ -28,6 +28,9 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
 - `core/order.js` decides what is in front of a figure, along the front edge of a footprint and not by a single line.
   `walkAreaOf` keeps half a figure's width free round every footprint, so nobody touches a picture while changing sides.
   A picture may therefore not be wider at the floor than its footprint.
+- `effects` in `scene.json` bring a scene to life: `particles`, `light`, `sway` and `figureLight`, which tints whoever stands
+  there. They run in CSS alone. Every drawing of a figure owes the event `step` when a foot lands; the sound hangs on it.
+- `player/synth.js` computes all sounds; there are no sound files. New names also go into `checkScene` or `checkGame`.
 - Every text a player sees exists in German and English.
 - Painted pictures are made with Codex on the owner's laptop, up to about 30 for each chat without asking (owner decision,
   2026-12-29). Until then scenes are simple shapes.

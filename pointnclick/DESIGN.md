@@ -14,7 +14,7 @@ Status: 2026-12-29. Sections marked *proposed* wait for the owner. Live status i
 | 7 Humanoid figure | Walk, turn, take, in the chosen style | [animation lab](ANIMATION-LAB.md) ready to start |
 | 8 Second scene and saves | Exits, arrival, restore | built |
 | 9 Staging and dialogue | Replies to choose from, short skippable scenes | built |
-| 10 Life and sound | Weather, light, foreground, footsteps | after 9 |
+| 10 Life and sound | Light, drifting things, swaying, footsteps, ambience | built, nobody has listened to it yet |
 | 11 Painted scene | First real picture and figure, made with Codex | needs the game's setting |
 
 After every step the owner gets screenshots and, where it helps, a private link to the prototype.

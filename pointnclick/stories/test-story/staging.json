@@ -1,4 +1,7 @@
 {
+  "open-crate": [{ "sound": "open" }, "line"],
+  "repair-clock": [{ "sound": "repair" }, "line"],
+  "open-door": [{ "sound": "door" }, "line"],
   "tell-time": [
     "line",
     "line",

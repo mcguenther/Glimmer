@@ -1,6 +1,8 @@
 const LANGUAGES = ['de', 'en'];
 const VERBS = ['use', 'talk', 'look'];
 const FACINGS = ['left', 'right', 'toward', 'away'];
+/** What `player/sound.js` can play. */
+const SOUNDS = ['take', 'open', 'repair', 'refuse', 'reply', 'door'];
 
 /** What each stage direction accepts. */
 const DIRECTIONS = {
@@ -8,7 +10,15 @@ const DIRECTIONS = {
   turn: (facing) => FACINGS.includes(facing),
   wait: (ms) => Number.isFinite(ms) && ms > 0,
   then: (value) => value === true,
+  sound: (name) => SOUNDS.includes(name),
 };
+
+/** Names in the conditions of a scene that the story does not know. They would hide something without a word. */
+function unknownIn({ pieces = [], hotspots = [], exits = [], effects = {}, tick }, { items, steps, things }) {
+  const known = { has: items, lacks: items, done: Object.keys(steps), undone: Object.keys(steps) };
+  return [...pieces, ...hotspots, ...exits, ...Object.values(effects).flat(), tick ?? {}].flatMap(({ when = {} }) => Object.entries(when)
+    .flatMap(([key, value]) => (known[key] || things[key] ? [value].flat().filter((name) => !(known[key] ?? things[key]).includes(name)) : [key])));
+}
 
 /**
  * Whether story, texts, staging and scenes fit together, as a list of sentences. `scenes` maps a place to its scene,
@@ -24,6 +34,7 @@ export function checkGame({ story, texts, scenes, staging = {} }) {
 
   for (const place of Object.keys(story.places)) {
     if (!scenes[place]) { problems.push(`${place}: no scene`); continue; }
+    for (const name of unknownIn(scenes[place], story)) problems.push(`${place}: a condition names "${name}", which the story does not know`);
     text(place, texts.places[place]?.name);
     text(`${place}, action`, texts.places[place]?.action);
     const { hotspots = [], exits = [], entries = {} } = scenes[place];

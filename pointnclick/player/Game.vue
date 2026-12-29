@@ -34,6 +34,7 @@
       <button type="button" :aria-pressed="revealed" @click="revealed = !revealed">{{ text.reveal }}</button>
       <button type="button" :aria-pressed="guides" @click="guides = !guides">{{ text.guides }}</button>
       <slot name="tools" :state="state" :jump="jump" :language="language" />
+      <SoundButton :language="language" />
       <button type="button" @click="restart">{{ text.restart }}</button>
     </div>
     <Replies v-if="replies.length" :replies="replies" :goodbye="texts.general.goodbye[language]" :focus="keyboard" @choose="reply" @bye="bye" />
@@ -52,8 +53,9 @@ import { detectLanguage } from '../../src/engine/language.js';
 import { restore } from '../core/save.js';
 import { createStory } from '../core/story.js';
 import { insideShape } from '../core/walkArea.js';
-import { advance } from '../core/walker.js';
 import Replies from './Replies.vue';
+import { sound } from './sound.js';
+import SoundButton from './SoundButton.vue';
 import Stage from './Stage.vue';
 
 const TEXT = {
@@ -80,7 +82,7 @@ const readingTime = (words) => 1400 + words.length * 60;
 
 export default {
   name: 'PointClickGame',
-  components: { Replies, Stage },
+  components: { Replies, SoundButton, Stage },
   props: {
     story: { type: Object, required: true },
     texts: { type: Object, required: true },
@@ -388,9 +390,15 @@ export default {
     },
     act(action) {
       const result = this.rules.perform(this.state, action);
-      if (!result) { this.say(this.refusal(action)); return; }
+      if (!result) {
+        if (!action.look) sound.play('refuse');
+        this.say(this.refusal(action));
+        return;
+      }
       const lines = [...this.texts.steps[result.step].lines];
-      this.play(this.staging[result.step]?.map((cue) => (cue === 'line' ? lines.shift() : cue)) ?? lines, result);
+      const staged = this.staging[result.step];
+      if (!staged && result.state.items.some((item) => !this.state.items.includes(item))) sound.play('take');
+      this.play(staged?.map((cue) => (cue === 'line' ? lines.shift() : cue)) ?? lines, result);
     },
 
     // Talking
@@ -409,7 +417,9 @@ export default {
       if (greets) this.act({ talk: target });
     },
     reply(id, event) {
-      if (!this.tapped(event)) this.act(this.story.steps[id].do);
+      if (this.tapped(event)) return;
+      sound.play('reply');
+      this.act(this.story.steps[id].do);
     },
     bye(event) {
       if (event && this.tapped(event)) return;
@@ -477,8 +487,8 @@ export default {
       this.cues = cues;
       this.pending = result;
       this.busy = true;
-      const directions = cues.filter((cue) => !cue.de).length;
-      this.skippable = directions > 1 || cues.length - directions > 3;
+      const directions = cues.filter((cue) => !cue.de && !cue.sound).length;
+      this.skippable = directions > 1 || cues.filter((cue) => cue.de).length > 3;
       if (!cues.some((cue) => cue.then) && this.commit()) this.later(this.next);
       else this.next();
     },
@@ -496,6 +506,9 @@ export default {
       } else if (cue.turn) {
         this.$refs.stage.turn(cue.turn);
         this.next();
+      } else if (cue.sound) {
+        sound.play(cue.sound);
+        this.next();
       } else if (cue.wait) {
         this.waiting = true;
         this.cueTimer = setTimeout(this.next, cue.wait);
@@ -506,14 +519,14 @@ export default {
     },
     /** One click: on to the next line, or to the end of the walk or wait. */
     hurry() {
-      if (this.walking) this.arrive();
+      if (this.walking) this.$refs.stage.finish();
       if (this.walking || this.line || this.waiting) this.next();
     },
     /** Everything that is left happens at once, so the scene ends exactly as if it had been watched. */
     skip() {
       if (!this.busy || !this.skippable) return;
       this.skippable = false;
-      if (this.walking) this.arrive();
+      if (this.walking) this.$refs.stage.finish();
       this.halt();
       this.line = null;
       this.rush();
@@ -524,15 +537,9 @@ export default {
       if (cue.then) { this.commit(); this.later(this.rush); return; }
       if (cue.walk) {
         this.$refs.stage.walk(cue.walk);
-        this.arrive();
+        this.$refs.stage.finish();
       } else if (cue.turn) this.$refs.stage.turn(cue.turn);
       this.rush();
-    },
-    /** Puts the figure where its walk ends. */
-    arrive() {
-      const { stage } = this.$refs;
-      stage.walker = advance(stage.walker, this.scene.depth, 1e6);
-      stage.draw();
     },
     /** Once the page is up to date; not if the scene has been dropped in the meantime. */
     later(then) {

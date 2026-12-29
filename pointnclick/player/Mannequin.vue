@@ -81,6 +81,8 @@ function limb(element, root, joint, end) {
 
 export default {
   name: 'PointClickMannequin',
+  /** `step`: a foot has touched the floor. Every figure drawing owes this event. */
+  emits: ['step'],
   created() {
     /** Shares of walking against standing and of running against walking. */
     this.weight = 0;
@@ -96,7 +98,10 @@ export default {
     /** Draws the figure. True while it is still blending between standing, walking and running. */
     pose({ facing, travelled, walking, running }) {
       if (!this.weight) this.phase = START;
+      const before = this.phase;
       this.phase += (travelled - this.travelled) / mix(WALK.stride, RUN.stride, this.haste);
+      // The feet come down at the start and in the middle of each double step.
+      if (walking && Math.floor(this.phase * 2) > Math.floor(before * 2)) this.$emit('step', { running });
       this.travelled = travelled;
 
       const now = performance.now();

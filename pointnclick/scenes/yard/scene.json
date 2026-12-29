@@ -2,6 +2,8 @@
   "width": 1600,
   "height": 768,
   "background": "background.svg",
+  "floorSound": "stone",
+  "ambience": "evening",
   "depth": {"far": {"y": 470, "scale": 0.53}, "near": {"y": 740, "scale": 1}, "foreshortening": 1.6},
   "floor": [[40, 515], [110, 480], [1525, 480], [1560, 515], [1560, 745], [40, 745]],
   "start": {"at": [196, 510], "facing": "toward"},
@@ -12,6 +14,25 @@
     {"id": "tree-crown", "src": "tree-crown.svg", "box": [1210, 60, 1560, 400], "baseline": 900},
     {"id": "neighbour", "src": "neighbour.svg", "box": [965, 300, 1135, 602], "baseline": 590, "footprint": [[984, 574], [1122, 574], [1130, 594], [972, 594]]}
   ],
+  "effects": {
+    "particles": [
+      {"id": "leaves", "box": [1250, 290, 1520, 350], "count": 5, "size": [11, 15], "colors": ["#769150", "#54703f", "#c9a14f"], "shape": "leaf", "drift": [-12, 26], "sway": 16, "life": 9, "baseline": 560},
+      {"id": "fireflies", "box": [620, 400, 1180, 465], "count": 7, "size": 3.5, "colors": ["#ffeaa0"], "shape": "glow", "drift": [2, -3], "sway": 18, "life": 14, "opacity": 0.8}
+    ],
+    "light": [
+      {"at": [292, 256], "radius": 95, "color": "#ffc870", "strength": 0.6, "motion": "flicker"},
+      {"at": [262, 500], "radius": [170, 48], "color": "#ffbe6a", "strength": 0.28, "motion": "flicker"},
+      {"at": [1180, 170], "radius": 190, "color": "#ffd9a0", "strength": 0.25, "motion": "pulse", "period": 11}
+    ],
+    "sway": [
+      {"piece": "tree-crown", "pivot": [1394, 390], "angle": 0.7, "period": 6.5}
+    ],
+    "figureLight": [
+      {"along": "x", "stops": [[60, 0.86, 0.08], [700, 0.96, 0.18], [1180, 1.08, 0.34], [1560, 1, 0.24]]},
+      {"at": [290, 505], "radius": [220, 130], "brightness": 1.16, "warmth": 0.24},
+      {"at": [1390, 540], "radius": [190, 85], "brightness": 0.7, "warmth": -0.2}
+    ]
+  },
   "hotspots": [
     {"target": "bench", "shape": [[524, 442], [796, 442], [796, 582], [524, 582]], "stand": [446, 578], "facing": "right"},
     {"target": "neighbour", "shape": [[975, 305], [1127, 305], [1127, 595], [975, 595]], "stand": [892, 592], "facing": "right"}

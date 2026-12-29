@@ -2,11 +2,15 @@
   "width": 1926,
   "height": 768,
   "background": "background.svg",
+  "floorSound": "wood",
+  "ambience": "room",
+  "tick": {"when": {"clock": "running"}},
   "depth": {"far": {"y": 470, "scale": 0.53}, "near": {"y": 740, "scale": 1}, "foreshortening": 1.6},
   "floor": [[40, 503], [135, 470], [1545, 470], [1545, 450], [1715, 450], [1740, 470], [1793, 470], [1886, 503], [1886, 745], [40, 745]],
   "start": {"at": [430, 640], "facing": "right"},
   "pieces": [
     {"id": "clock-stopped", "src": "clock-stopped.svg", "box": [1270, 132, 1344, 240], "baseline": 440, "when": {"clock": "stopped"}},
+    {"id": "pendulum", "src": "pendulum.svg", "box": [1298, 188, 1322, 236], "baseline": 439, "when": {"clock": "running"}},
     {"id": "clock-running", "src": "clock-running.svg", "box": [1270, 132, 1344, 240], "baseline": 440, "when": {"clock": "running"}},
     {"id": "door-shut", "src": "door-shut.svg", "box": [1574, 188, 1686, 432], "baseline": 430, "when": {"door": "shut"}},
     {"id": "door-open", "src": "door-open.svg", "box": [1574, 188, 1686, 432], "baseline": 430, "when": {"door": "open"}},
@@ -20,6 +24,26 @@
     {"id": "crate-open", "src": "crate-open.svg", "box": [1130, 405, 1285, 505], "baseline": 650, "when": {"crate": "open"}},
     {"id": "foreground-plant", "src": "foreground-plant.svg", "box": [580, 630, 910, 768], "baseline": 900}
   ],
+  "effects": {
+    "particles": [
+      {"id": "dust", "box": [250, 230, 700, 500], "count": 26, "size": [2, 4.5], "colors": ["#fff3d2", "#ffe6b4"], "drift": [5, 3], "sway": 9, "life": 12, "opacity": 0.75, "baseline": 520}
+    ],
+    "light": [
+      {"at": [1630, 184], "radius": [150, 120], "color": "#ffbe6a", "strength": 0.5, "motion": "pulse", "period": 7, "baseline": 435},
+      {"at": [1630, 470], "radius": [140, 44], "color": "#ffb866", "strength": 0.22, "motion": "pulse", "period": 7},
+      {"at": [1850, 232], "radius": [120, 130], "color": "#ffbe6a", "strength": 0.35, "motion": "pulse", "period": 9},
+      {"at": [440, 560], "radius": [300, 105], "color": "#ffe2ae", "strength": 0.2, "blend": "soft-light"}
+    ],
+    "sway": [
+      {"piece": "pendulum", "pivot": [1310, 190], "angle": 20, "period": 2}
+    ],
+    "figureLight": [
+      {"at": [450, 540], "radius": [420, 240], "brightness": 1.14, "warmth": 0.14},
+      {"box": [1340, 400, 1570, 535], "feather": 90, "brightness": 0.68, "warmth": -0.16},
+      {"at": [1650, 480], "radius": [200, 120], "brightness": 1.14, "warmth": 0.28},
+      {"along": "x", "stops": [[700, 1, 0], [1000, 0.9, -0.06], [1500, 0.92, -0.04], [1886, 1, 0.04]]}
+    ]
+  },
   "entries": {"yard": {"at": [1630, 492], "facing": "toward"}},
   "hotspots": [
     {"target": "window", "shape": [[210, 130], [670, 130], [670, 360], [210, 360]], "stand": [722, 492], "facing": "left"},

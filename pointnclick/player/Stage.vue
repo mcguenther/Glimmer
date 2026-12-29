@@ -2,10 +2,14 @@
   <div ref="root" class="stage">
     <div ref="world" class="world" :style="{ width: `${scene.width}px`, height: `${scene.height}px` }">
       <img class="background" :src="pictures[scene.background]" alt="" draggable="false">
-      <img v-for="piece in pieces" :key="piece.id" class="piece" :src="pictures[piece.src]" :style="pieceStyle(piece)" alt="" draggable="false">
+      <img
+        v-for="piece in pieces" :key="piece.id" class="piece" :class="{ swaying: sways[piece.id] }" :src="pictures[piece.src]"
+        :style="pieceStyle(piece)" alt="" draggable="false"
+      >
+      <Effects :lights="lights" :particles="particles" />
       <div ref="ring" class="ring" />
       <div ref="figure" class="figure">
-        <Mannequin ref="mannequin" />
+        <Mannequin ref="mannequin" @step="footfall" />
       </div>
       <svg v-show="overlay" class="overlay" :width="scene.width" :height="scene.height">
         <polygon class="floor" :points="points(scene.floor)" />
@@ -24,12 +28,15 @@
 <script>
 import { cameraTarget, centred, follow, topOf, viewOf } from '../core/camera.js';
 import { blockedBy, walkAreaOf } from '../core/checkScene.js';
+import { lightAt, lightFilter } from '../core/light.js';
 import { layerAmong, pieceLayer } from '../core/order.js';
 import { scaleAt } from '../core/perspective.js';
 import { holds } from '../core/story.js';
 import { insideShape } from '../core/walkArea.js';
 import { advance, createWalker, isWalking, walkTo } from '../core/walker.js';
+import Effects from './Effects.vue';
 import Mannequin from './Mannequin.vue';
+import { sound } from './sound.js';
 
 const MAX_FRAME_MS = 100;
 /** Width of the target ring at full size. */
@@ -39,7 +46,7 @@ const FIGURE = [90, 430];
 
 export default {
   name: 'PointClickStage',
-  components: { Mannequin },
+  components: { Effects, Mannequin },
   props: {
     scene: { type: Object, required: true },
     pictures: { type: Object, required: true },
@@ -58,10 +65,22 @@ export default {
     targets() {
       return [...this.scene.hotspots ?? [], ...this.scene.exits ?? []].filter((spot) => holds(this.state, spot.when)).reverse();
     },
+    lights() { return this.current('light'); },
+    particles() { return this.current('particles'); },
+    figureLight() { return this.current('figureLight'); },
+    sways() { return Object.fromEntries(this.current('sway').map((sway) => [sway.piece, sway])); },
+    /** Glows and swarms with a baseline; a figure nearer than that is drawn over them. */
+    backdrops() {
+      return [...this.lights, ...this.particles].filter(({ baseline }) => baseline !== undefined)
+        .map(({ baseline }) => ({ baseline, box: [0, 0, this.scene.width, this.scene.height] }));
+    },
+    ticks() { return Boolean(this.scene.tick) && holds(this.state, this.scene.tick.when); },
   },
   watch: {
     pieces() { this.$nextTick(this.draw); },
     overlay(on) { if (on) this.drawPath(); },
+    figureLight() { this.draw(); },
+    ticks() { this.listen(); },
   },
   created() {
     // Per-frame state stays outside Vue's reactivity.
@@ -76,15 +95,38 @@ export default {
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(this.$refs.root);
     this.resize();
+    document.addEventListener('visibilitychange', this.rest);
+    this.rest();
+    this.listen();
   },
   beforeUnmount() {
     this.observer.disconnect();
+    document.removeEventListener('visibilitychange', this.rest);
     cancelAnimationFrame(this.frameId);
   },
   methods: {
     blockedBy,
-    pieceStyle({ box: [left, top, right, bottom], baseline }) {
-      return { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, zIndex: pieceLayer({ baseline }) };
+    current(kind) { return (this.scene.effects?.[kind] ?? []).filter((effect) => holds(this.state, effect.when)); },
+    pieceStyle({ id, box: [left, top, right, bottom], baseline }) {
+      const style = { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, zIndex: pieceLayer({ baseline }) };
+      const sway = this.sways[id];
+      if (!sway) return style;
+      const [x, y] = sway.pivot;
+      return { ...style, transformOrigin: `${x - left}px ${y - top}px`, '--angle': `${sway.angle}deg`, '--period': `${sway.period}s` };
+    },
+    /** Nothing moves while nobody looks. */
+    rest() { this.$refs.world.classList.toggle('paused', document.hidden); },
+    listen() { sound.ambience(this.scene.ambience, { tick: this.ticks }); },
+    footfall({ running }) {
+      const { x, y } = this.walker;
+      sound.footstep(this.scene.floorSound, {
+        size: scaleAt(this.scene.depth, y), running, pan: this.view ? ((x - this.camera) / this.view.width - .5) * 1.2 : 0,
+      });
+    },
+    /** Puts the figure where its walk ends. */
+    finish() {
+      this.walker = advance(this.walker, this.scene.depth, 1e6);
+      this.draw();
     },
     points: (list) => list.map((point) => point.join(',')).join(' '),
     resize() {
@@ -163,12 +205,14 @@ export default {
       const scale = scaleAt(scene.depth, y);
       figure.transform = `translate(${x}px, ${y}px) scale(${scale})`;
       figure.zIndex = this.layerAt(x, y, ...FIGURE.map((size) => size * scale));
+      figure.filter = lightFilter(lightAt(this.figureLight, [x, y]));
       if (this.overlay) this.drawPath();
       this.report({ walking, running: walking && running, x: Math.round(x), y: Math.round(y), facing, camera: Math.round(camera) });
       return this.$refs.mannequin.pose({ facing, travelled, walking, running });
     },
     layerAt(x, y, halfWidth, height) {
-      return layerAmong(this.pieces, [x, y], [x - halfWidth, y - height, x + halfWidth, y]);
+      const behind = this.backdrops.filter(({ baseline }) => y >= baseline);
+      return layerAmong([...this.pieces, ...behind], [x, y], [x - halfWidth, y - height, x + halfWidth, y]);
     },
     drawPath() {
       const { x, y, path } = this.walker;
@@ -208,6 +252,10 @@ export default {
 .background, .piece, .figure, .ring, .overlay { position: absolute; display: block; }
 .background { left: 0; top: 0; width: 100%; height: 100%; }
 .figure { left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.swaying { animation: swing calc(var(--period) / 2) ease-in-out infinite alternate; }
+.world.paused :deep(*) { animation-play-state: paused; }
+@keyframes swing { from { transform: rotate(calc(-1 * var(--angle))); } to { transform: rotate(var(--angle)); } }
+@media (prefers-reduced-motion: reduce) { .swaying { animation: none; } }
 .ring { box-sizing: border-box; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 0 6px #000a; opacity: 0; }
 .overlay { left: 0; top: 0; z-index: 100000; pointer-events: none; fill: none; stroke-width: 3; }
 .floor { fill: #3ad07a26; stroke: #3ad07a; }
