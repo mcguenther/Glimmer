@@ -1,18 +1,11 @@
+import { between } from './stops.js';
+
 /**
  * How the light falls on a figure, from its place in the picture alone, so it changes smoothly as the figure walks.
  * Each entry of `figureLight` is a gradient along `x` or `y` (`stops: [[position, brightness, warmth], …]`), a soft
  * spot (`at`, `radius: [x, y]`) or an area (`box`, `feather`). Brightness multiplies, warmth (-1 cool … 1 warm) adds.
  */
 const smooth = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
-
-function between(stops, position) {
-  const next = stops.findIndex(([at]) => at >= position);
-  if (next === 0) return stops[0].slice(1);
-  if (next < 0) return stops.at(-1).slice(1);
-  const [from, to] = [stops[next - 1], stops[next]];
-  const share = (position - from[0]) / (to[0] - from[0]);
-  return [1, 2].map((i) => from[i] + (to[i] - from[i]) * share);
-}
 
 /** How much of a spot or an area reaches the point, 0 to 1. */
 function reach({ at, radius, box, feather = 40 }, [x, y]) {

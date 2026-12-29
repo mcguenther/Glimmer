@@ -6,6 +6,7 @@
   "ambience": "room",
   "tick": {"when": {"clock": "running"}},
   "depth": {"far": {"y": 470, "scale": 0.53}, "near": {"y": 740, "scale": 1}, "foreshortening": 1.6},
+  "zoom": {"along": "x", "stops": [[450, 1.3], [1050, 1]]},
   "floor": [[40, 503], [135, 470], [1545, 470], [1545, 450], [1715, 450], [1740, 470], [1793, 470], [1886, 503], [1886, 745], [40, 745]],
   "start": {"at": [430, 640], "facing": "right"},
   "pieces": [

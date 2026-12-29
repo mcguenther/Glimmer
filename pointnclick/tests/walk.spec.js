@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+/** Where a point of the scene is on screen now, wherever the camera is. */
+const at = (page, x, y) => page.evaluate((point) => {
+  const { a, e, f } = new DOMMatrix(getComputedStyle(document.querySelector('.world')).transform);
+  return [point[0] * a + e, point[1] * a + f];
+}, [x, y]);
+
 test('the figure walks where the player clicks, and the picture follows it', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -22,7 +28,7 @@ test.describe('on a tablet', () => {
 
   test('a tap offers what can be done, and progress survives a reload', async ({ page }) => {
     await page.goto('/?instant');
-    await page.touchscreen.tap(480, 460);
+    await page.touchscreen.tap(...await at(page, 460, 430));
     await page.locator('.menu .main').tap();
     await expect(page.locator('.speech')).toBeVisible();
     await expect(page.locator('[data-item=screwdriver]')).toBeVisible();
@@ -36,14 +42,14 @@ test.describe('on a tablet', () => {
       await page.evaluate((state) => localStorage.setItem('pointnclick:test-story', JSON.stringify(state)),
         { place: 'yard', things: { cushion: 'lifted', crate: 'open', clock, door: 'open' }, items: [], done: ['ask-time'] });
       await page.reload();
-      await page.touchscreen.tap(1120, 450);
+      await page.touchscreen.tap(...await at(page, 1050, 450));
       await page.locator('.menu .main').tap();
     };
     await yard('stopped');
     await page.locator('[data-reply=ask-soup]').tap();
     await expect(page.locator('.speech')).toBeVisible();
     // Far enough apart that two taps never count as a double tap.
-    for (const x of [600, 700, 800]) await page.touchscreen.tap(x, 250);
+    for (const x of [600, 700, 800]) await page.touchscreen.tap(x, 120);
     await expect(page.locator('[data-reply=ask-recipe]')).toBeVisible();
 
     await yard('running');

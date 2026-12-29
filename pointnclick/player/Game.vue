@@ -1,7 +1,7 @@
 <template>
   <div class="game" :class="{ aiming: (hover && !busy && !replies.length) || dragging }" @click="letGo" @pointerdown.capture="keyboard = false">
     <Stage
-      ref="stage" :key="visit" :scene="scene" :pictures="pictures[state.place]" :state="state" :entry="entry" :overlay="guides"
+      ref="stage" :key="visit" :scene="scene" :pictures="pictures[state.place]" :state="state" :entry="entry" :overlay="guides" :talking="talking"
       @settle="settle" @click="click" @contextmenu.prevent="look" @pointerdown="press" @pointermove="move" @pointerup="release"
       @pointercancel="release" @pointerleave="hover = null"
     >
@@ -287,7 +287,7 @@ export default {
     offer(spot) {
       const { stage } = this.$refs;
       const [x] = this.centreOf(spot);
-      this.menuAt = [stage.keepVisible(x, 330), Math.max(this.topOf(spot.shape), stage.toScene({ clientX: 0, clientY: 130 })[1])];
+      this.menuAt = stage.keepVisible([x, this.topOf(spot.shape)], 330, 130);
       this.menu = spot;
     },
     choose(what, event) {
@@ -581,7 +581,7 @@ export default {
         // Above both heads, so that nobody is covered; the tail shows who speaks.
         const head = stage.head();
         const [x, y] = speaker ? [this.centreOf(speaker)[0], Math.min(head[1], this.topOf(speaker.shape))] : head;
-        this.speechAt = [stage.keepVisible(x, 360), Math.max(y - 16, stage.toScene({ clientX: 0, clientY: 150 })[1])];
+        this.speechAt = stage.keepVisible([x, y - 16], 360, 150);
       });
     },
   },

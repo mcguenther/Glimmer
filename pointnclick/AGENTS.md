@@ -31,6 +31,8 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
 - `effects` in `scene.json` bring a scene to life: `particles`, `light`, `sway` and `figureLight`, which tints whoever stands
   there. They run in CSS alone. Every drawing of a figure owes the event `step` when a foot lands; the sound hangs on it.
 - `player/synth.js` computes all sounds; there are no sound files. New names also go into `checkScene` or `checkGame`.
+- `zoom` in `scene.json` brings the camera nearer depending on where the figure is: 1 shows the whole height, 1.3 is near.
+  In conversations it comes nearer by itself. A picture shown at 1.3 needs 1.3 times the pixels to stay sharp.
 - Every text a player sees exists in German and English.
 - Painted pictures are made with Codex on the owner's laptop, up to about 30 for each chat without asking (owner decision,
   2026-12-29). Until then scenes are simple shapes.

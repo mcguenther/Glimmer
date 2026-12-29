@@ -7,7 +7,7 @@ Status: 2026-12-29. Sections marked *proposed* wait for the owner. Live status i
 | Step | Result to try | State |
 | --- | --- | --- |
 | 1 Own area | Separate preview, tests and base branch | built |
-| 2 Walk and scroll, 3 depth | Grey room, placeholder figure, camera, running | built |
+| 2 Walk and scroll, 3 depth | Grey room, placeholder figure, camera with zoom by place, running | built |
 | 4 Game logic | `story.json`, the rules that run it, the checker | built, a small test story uses it |
 | 5 Logic viewer | Web page: chart, findings, playing through states | built, opens with *Logic* in the preview |
 | 6 Acting | Hotspots, inventory, mouse and touch, run by the logic | built, waits for the owner's playtest |

@@ -94,6 +94,10 @@ function checkEffects({ effects = {}, pieces = [], floorSound, ambience, tick })
   return problems;
 }
 
+/** The camera comes nearer, from 1 (the whole scene) to 2, depending on where the figure is. */
+const isZoom = ({ along, stops }) => ['x', 'y'].includes(along) && Array.isArray(stops) && stops.length > 0
+  && stops.every((stop, i) => isPoint(stop) && stop[1] >= 1 && stop[1] <= 2 && (i === 0 || stop[0] > stops[i - 1][0]));
+
 /** Everything that is wrong with the data of a scene, as a list of sentences. */
 export function checkScene(scene) {
   const problems = [];
@@ -116,6 +120,7 @@ export function checkScene(scene) {
     const ys = footprint.map(([, y]) => y);
     if (baseline < Math.min(...ys) || baseline > Math.max(...ys)) problems.push(`${id}: the baseline must lie within the footprint`);
   }
+  if (scene.zoom !== undefined && !isZoom(scene.zoom)) problems.push('zoom needs rising stops along x or y, each from 1 to 2');
   problems.push(...checkEffects(scene));
   if (problems.length) return problems;
   const area = walkAreaOf(scene);

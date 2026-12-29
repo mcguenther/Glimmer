@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import { cameraTarget, centred, follow, topOf, viewOf } from '../core/camera.js';
+import { aim, aimAtBoth, follow, sameShot, viewOf } from '../core/camera.js';
 import { blockedBy, walkAreaOf } from '../core/checkScene.js';
 import { lightAt, lightFilter } from '../core/light.js';
 import { layerAmong, pieceLayer } from '../core/order.js';
@@ -55,6 +55,8 @@ export default {
     /** Where the figure appears: `{ at, facing }`. */
     entry: { type: Object, required: true },
     overlay: Boolean,
+    /** Whom the figure is talking to: the camera comes nearer and shows both. */
+    talking: { type: String, default: null },
   },
   /** `settle`: the figure has arrived where it was sent, or was there already. */
   emits: ['settle'],
@@ -81,13 +83,20 @@ export default {
     overlay(on) { if (on) this.drawPath(); },
     figureLight() { this.draw(); },
     ticks() { this.listen(); },
+    talking() {
+      if (this.instant) this.cut();
+      else this.animate();
+    },
   },
   created() {
     // Per-frame state stays outside Vue's reactivity.
     this.instant = new URLSearchParams(window.location.search).has('instant');
     this.walker = createWalker(this.entry.at, this.entry.facing);
     this.view = null;
-    this.camera = 0;
+    this.window = null;
+    this.camera = { close: 1, x: this.walker.x, y: this.walker.y };
+    // Coming nearer and backing off can make people dizzy.
+    this.steady = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.frameId = 0;
     this.last = null;
   },
@@ -120,7 +129,7 @@ export default {
     footfall({ running }) {
       const { x, y } = this.walker;
       sound.footstep(this.scene.floorSound, {
-        size: scaleAt(this.scene.depth, y), running, pan: this.view ? ((x - this.camera) / this.view.width - .5) * 1.2 : 0,
+        size: scaleAt(this.scene.depth, y), running, pan: this.view ? ((x - this.view.left) / this.view.width - .5) * 1.2 : 0,
       });
     },
     /** Puts the figure where its walk ends. */
@@ -132,41 +141,53 @@ export default {
     resize() {
       const { clientWidth, clientHeight } = this.$refs.root;
       if (!clientWidth || !clientHeight) return;
-      const first = !this.view;
-      this.view = viewOf(this.scene, clientWidth, clientHeight);
-      this.camera = first
-        ? centred(this.walker.x, this.view, this.scene)
-        : cameraTarget(this.camera, this.walker.x, this.view, this.scene);
+      this.window = [clientWidth, clientHeight];
+      this.cut();
+    },
+    /** Where the camera would like to be when the figure is at `point`. */
+    shot([x, y] = [this.walker.x, this.walker.y]) {
+      const scene = this.steady ? { ...this.scene, zoom: null } : this.scene;
+      const figure = { x, y, head: this.headAt(x, y) };
+      const other = !this.steady && !isWalking(this.walker) && this.talking && this.targets.find(({ target }) => target === this.talking);
+      if (!other) return aim(this.camera, figure, this.window, scene);
+      const xs = other.shape.map((point) => point[0]);
+      return aimAtBoth(figure, { x: (Math.min(...xs) + Math.max(...xs)) / 2, head: Math.min(...other.shape.map((point) => point[1])) }, this.window, scene);
+    },
+    /** Puts the camera where it wants to be at once. */
+    cut() {
+      this.camera = this.shot();
       this.draw();
     },
     /** The point of the scene under a point of the window. */
     toScene({ clientX, clientY }) {
       const bounds = this.$refs.root.getBoundingClientRect();
-      return [(clientX - bounds.left) / this.view.zoom + this.camera, (clientY - bounds.top) / this.view.zoom + topOf(this.view, this.scene)];
+      return [(clientX - bounds.left) / this.view.zoom + this.view.left, (clientY - bounds.top) / this.view.zoom + this.view.top];
     },
     targetAt(event) {
       const point = this.toScene(event);
       return this.targets.find(({ shape }) => insideShape(shape, point)) ?? null;
     },
-    /** Moves `x` so that something `width` pixels wide on screen stays in the picture once the camera rests. */
-    keepVisible(x, width) {
-      const camera = cameraTarget(this.camera, this.walker.path.at(-1)?.[0] ?? this.walker.x, this.view, this.scene);
-      const half = width / 2 / this.view.zoom;
-      const { clientWidth } = this.$refs.root;
-      return Math.min(camera + clientWidth / this.view.zoom - half, Math.max(camera + half, x));
+    /**
+     * Moves a point so that something `width` pixels wide standing on it stays in the picture once the camera rests, and
+     * at least `room` pixels below the upper edge.
+     */
+    keepVisible([x, y], width, room) {
+      const { zoom, left, top, width: across } = viewOf(this.shot(this.walker.path.at(-1)), this.window, this.scene);
+      const half = width / 2 / zoom;
+      return [Math.min(left + across - half, Math.max(left + half, x)), Math.max(y, top + room / zoom)];
     },
+    headAt(x, y) { return y - FIGURE[1] * scaleAt(this.scene.depth, y); },
     /** The point above the figure's head. */
     head() {
       const { x, y } = this.walker;
-      return [x, y - FIGURE[1] * scaleAt(this.scene.depth, y)];
+      return [x, this.headAt(x, y)];
     },
     walk(point, run = false) {
       this.walker = walkTo(this.walker, this.area, point, run);
       if (!isWalking(this.walker)) { this.$emit('settle'); return; }
       if (this.instant) {
         this.walker = advance(this.walker, this.scene.depth, 1e6);
-        this.camera = cameraTarget(this.camera, this.walker.x, this.view, this.scene);
-        this.draw();
+        this.cut();
         this.$emit('settle');
       } else this.animate();
     },
@@ -187,27 +208,33 @@ export default {
       this.last = now;
       const wasWalking = isWalking(this.walker);
       this.walker = advance(this.walker, this.scene.depth, ms);
-      this.camera = follow(this.camera, cameraTarget(this.camera, this.walker.x, this.view, this.scene), ms);
+      const { close } = this.camera;
+      this.camera = follow(this.camera, this.shot(), ms);
+      // While the size changes, the browser scales what it has painted; at rest it paints everything sharp.
+      this.$refs.world.classList.toggle('zooming', this.camera.close !== close);
       const blending = this.draw();
-      const moving = isWalking(this.walker) || this.camera !== cameraTarget(this.camera, this.walker.x, this.view, this.scene);
+      const moving = isWalking(this.walker) || !sameShot(this.camera, this.shot()) || this.camera.close !== close;
       this.frameId = moving || blending ? requestAnimationFrame(this.frame) : 0;
       if (wasWalking && !isWalking(this.walker)) this.$emit('settle');
     },
     /** Writes the current state to the page. True while the figure still blends into standing. */
     draw() {
-      if (!this.view) return false;
-      const { walker, camera, view, scene } = this;
+      if (!this.window) return false;
+      const { walker, scene } = this;
+      const zoomed = this.view?.zoom;
+      const view = viewOf(this.camera, this.window, scene);
+      this.view = view;
       const { x, y, facing, travelled, running } = walker;
       const walking = isWalking(walker);
-      this.$refs.world.style.setProperty('--unzoom', 1 / view.zoom);
-      this.$refs.world.style.transform = `scale(${view.zoom}) translate3d(${-camera}px, ${-topOf(view, scene)}px, 0)`;
+      if (view.zoom !== zoomed) this.$refs.world.style.setProperty('--unzoom', 1 / view.zoom);
+      this.$refs.world.style.transform = `scale(${view.zoom}) translate3d(${-view.left}px, ${-view.top}px, 0)`;
       const figure = this.$refs.figure.style;
       const scale = scaleAt(scene.depth, y);
       figure.transform = `translate(${x}px, ${y}px) scale(${scale})`;
       figure.zIndex = this.layerAt(x, y, ...FIGURE.map((size) => size * scale));
       figure.filter = lightFilter(lightAt(this.figureLight, [x, y]));
       if (this.overlay) this.drawPath();
-      this.report({ walking, running: walking && running, x: Math.round(x), y: Math.round(y), facing, camera: Math.round(camera) });
+      this.report({ walking, running: walking && running, x: Math.round(x), y: Math.round(y), facing, camera: Math.round(view.left), zoom: this.camera.close.toFixed(2) });
       return this.$refs.mannequin.pose({ facing, travelled, walking, running });
     },
     layerAt(x, y, halfWidth, height) {
@@ -249,6 +276,7 @@ export default {
   -webkit-tap-highlight-color: transparent;
 }
 .world { position: absolute; left: 0; top: 0; transform-origin: 0 0; isolation: isolate; }
+.zooming { will-change: transform; }
 .background, .piece, .figure, .ring, .overlay { position: absolute; display: block; }
 .background { left: 0; top: 0; width: 100%; height: 100%; }
 .figure { left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
