@@ -11,7 +11,7 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
   `scenes/<id>/`: data and pictures only, never code. `checkScene.js` is the contract for `scene.json`.
 - Nothing in the site imports from here. From the rest of the project the kit uses only what `KIT_SHARED` in
   [groups.js](../tests/groups.js) lists; a test guards that.
-- `npm run dev:pnc` starts the preview on port 4403. `npm run test:pnc` runs all tests of the kit; `npm run check` runs
+- `npm run dev:pnc` starts the preview on port 4403, `npm run build:pnc` makes one HTML file for a private link. `npm run test:pnc` runs all tests of the kit; `npm run check` runs
   only these when nothing else has changed. Keep tests few for now (owner decision, 2026-12-29): one for a rule that is
   easy to break, one browser walk. Look at screenshots for the rest.
 - Figures walk by distance, not by time, so a planted foot never slides. Values that change with every frame stay

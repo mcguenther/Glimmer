@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-pnc/
 .astro/
 coverage/
 .DS_Store
