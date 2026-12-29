@@ -29,4 +29,25 @@ test.describe('on a tablet', () => {
     await page.reload();
     await expect(page.locator('[data-item=screwdriver]')).toBeVisible();
   });
+
+  test('a reply can be chosen, and the finale skipped to the end screen', async ({ page }) => {
+    await page.goto('/?instant');
+    const yard = async (clock) => {
+      await page.evaluate((state) => localStorage.setItem('pointnclick:test-story', JSON.stringify(state)),
+        { place: 'yard', things: { cushion: 'lifted', crate: 'open', clock, door: 'open' }, items: [], done: ['ask-time'] });
+      await page.reload();
+      await page.touchscreen.tap(1120, 450);
+      await page.locator('.menu .main').tap();
+    };
+    await yard('stopped');
+    await page.locator('[data-reply=ask-soup]').tap();
+    await expect(page.locator('.speech')).toBeVisible();
+    // Far enough apart that two taps never count as a double tap.
+    for (const x of [600, 700, 800]) await page.touchscreen.tap(x, 250);
+    await expect(page.locator('[data-reply=ask-recipe]')).toBeVisible();
+
+    await yard('running');
+    await page.locator('.skip').tap();
+    await expect(page.locator('.end')).toBeVisible();
+  });
 });

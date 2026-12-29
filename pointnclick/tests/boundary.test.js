@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { relative, resolve, dirname } from 'node:path';
 import { expect, test } from 'vitest';
 import { KIT_SHARED } from '../../tests/groups.js';
@@ -21,5 +21,6 @@ test.each(globSync('pointnclick/stories/*/'))('%s: story, texts and scenes fit t
   const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
   const story = read(`${folder}/story.json`);
   const scenes = Object.fromEntries(Object.keys(story.places).map((place) => [place, read(`pointnclick/scenes/${place}/scene.json`)]));
-  expect(checkGame({ story, texts: read(`${folder}/texts.json`), scenes })).toEqual([]);
+  const staging = existsSync(`${folder}/staging.json`) ? read(`${folder}/staging.json`) : {};
+  expect(checkGame({ story, texts: read(`${folder}/texts.json`), staging, scenes })).toEqual([]);
 });

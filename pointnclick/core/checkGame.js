@@ -1,11 +1,21 @@
 const LANGUAGES = ['de', 'en'];
 const VERBS = ['use', 'talk', 'look'];
+const FACINGS = ['left', 'right', 'toward', 'away'];
+
+/** What each stage direction accepts. */
+const DIRECTIONS = {
+  walk: (to) => Array.isArray(to) && to.length === 2 && to.every(Number.isFinite),
+  turn: (facing) => FACINGS.includes(facing),
+  wait: (ms) => Number.isFinite(ms) && ms > 0,
+  then: (value) => value === true,
+};
 
 /**
- * Whether story, texts and scenes fit together, as a list of sentences. `scenes` maps a place to its scene. Each part
+ * Whether story, texts, staging and scenes fit together, as a list of sentences. `scenes` maps a place to its scene,
+ * `staging` a step to its running order: `"line"` for the next line of its texts, or a stage direction. Each part
  * has its own check (`checkStory`, `checkScene`); this one finds what is missing between them.
  */
-export function checkGame({ story, texts, scenes }) {
+export function checkGame({ story, texts, scenes, staging = {} }) {
   const problems = [];
   const text = (name, value) => {
     for (const language of LANGUAGES) if (!value?.[language]?.trim()) problems.push(`${name}: no text in "${language}"`);
@@ -43,7 +53,23 @@ export function checkGame({ story, texts, scenes }) {
     text(item, texts.items[item]?.name);
     lines(`${item}, look`, texts.items[item]?.look);
   }
-  for (const id of Object.keys(story.steps)) lines(id, texts.steps[id]?.lines);
+  for (const [id, step] of Object.entries(story.steps)) {
+    lines(id, texts.steps[id]?.lines);
+    if (step.do.say !== undefined) text(`${id}, reply`, texts.steps[id]?.reply);
+  }
+  if (Object.values(story.steps).some((step) => step.do.say !== undefined)) text('goodbye', texts.general.goodbye);
+  for (const [id, cues] of Object.entries(staging)) {
+    if (!story.steps[id]) { problems.push(`${id}: staging for a step that does not exist`); continue; }
+    if (!Array.isArray(cues)) { problems.push(`${id}: staging must be a list`); continue; }
+    for (const cue of cues) {
+      const [key, ...more] = Object.keys(cue ?? {});
+      if (cue !== 'line' && (more.length || !DIRECTIONS[key]?.(cue[key]))) problems.push(`${id}: unknown stage direction ${JSON.stringify(cue)}`);
+    }
+    const staged = cues.filter((cue) => cue === 'line').length;
+    const written = texts.steps[id]?.lines?.length ?? 0;
+    if (staged !== written) problems.push(`${id}: staging has ${staged} lines, the texts have ${written}`);
+    if (cues.filter((cue) => cue?.then).length > 1) problems.push(`${id}: the effect can only happen once`);
+  }
   for (const id of Object.keys(texts.steps)) if (!story.steps[id]) problems.push(`${id}: text for a step that does not exist`);
   return problems;
 }

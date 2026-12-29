@@ -41,6 +41,7 @@
       [{ "de": "Dafür ist es nicht gemacht.", "en": "It isn't made for that." }]
     ],
     "exit": [{ "de": "Da ist noch zu.", "en": "It's still closed." }],
+    "goodbye": { "de": "Ich muss dann mal weiter.", "en": "I'd better get on." },
     "end": { "de": "Geschafft! Hier endet der Prototyp.", "en": "Done! This is where the prototype ends." }
   },
   "steps": {
@@ -61,9 +62,27 @@
       { "who": "neighbour", "de": "Guten Abend! Weißt du zufällig, wie spät es ist?", "en": "Good evening! Do you happen to know what time it is?" },
       { "de": "Laut meiner Uhr seit Wochen halb acht.", "en": "By my clock it has been half past seven for weeks." },
       { "who": "neighbour", "de": "Dann warte ich, bis sie es sich anders überlegt.", "en": "Then I'll wait until it changes its mind." }] },
+    "ask-battery": { "reply": { "de": "Weißt du, wo ich eine Batterie finde?", "en": "Do you know where I could find a battery?" }, "lines": [
+      { "de": "Weißt du, wo ich eine Batterie finde?", "en": "Do you know where I could find a battery?" },
+      { "who": "neighbour", "de": "In meiner alten Kiste, drinnen bei dir. Ich habe sie gut zugeschraubt.", "en": "In my old crate, inside your place. I screwed it shut properly." },
+      { "who": "neighbour", "de": "Den Schraubenzieher hatte zuletzt mein Neffe. Auf deinem Sofa.", "en": "My nephew had the screwdriver last. On your sofa." }] },
+    "praise-hat": { "reply": { "de": "Schöner Hut.", "en": "Nice hat." }, "lines": [
+      { "de": "Schöner Hut.", "en": "Nice hat." },
+      { "who": "neighbour", "de": "Danke. Seit der Sache mit dem Eichhörnchen gehe ich nicht mehr ohne.", "en": "Thank you. Since that business with the squirrel I don't go out without it." }] },
+    "ask-soup": { "reply": { "de": "Was riecht hier so gut?", "en": "What smells so good?" }, "lines": [
+      { "de": "Was riecht hier so gut?", "en": "What smells so good?" },
+      { "who": "neighbour", "de": "Linsensuppe. Sie muss genau bis sieben ziehen.", "en": "Lentil soup. It has to simmer until exactly seven." },
+      { "who": "neighbour", "de": "Das Schwierige ist zu wissen, wann das ist.", "en": "The tricky part is knowing when that is." }] },
+    "ask-recipe": { "reply": { "de": "Und was ist in der Suppe?", "en": "And what's in the soup?" }, "lines": [
+      { "de": "Und was ist in der Suppe?", "en": "And what's in the soup?" },
+      { "who": "neighbour", "de": "Linsen, Zwiebeln, ein Lorbeerblatt und ein Geheimnis.", "en": "Lentils, onions, a bay leaf and a secret." },
+      { "de": "Was für ein Geheimnis?", "en": "What secret?" },
+      { "who": "neighbour", "de": "Ein zweites Lorbeerblatt.", "en": "A second bay leaf." }] },
     "tell-time": { "action": { "de": "Der Nachbarin die Uhrzeit sagen", "en": "Tell the neighbour the time" }, "lines": [
       { "de": "Meine Uhr läuft wieder! Es ist zehn nach acht.", "en": "My clock is running again! It's ten past eight." },
-      { "who": "neighbour", "de": "Zehn nach acht? Dann ist die Suppe seit einer Stunde fertig!", "en": "Ten past eight? Then the soup has been ready for an hour!" },
-      { "who": "neighbour", "de": "Komm mit, sie reicht für zwei.", "en": "Come along, there's enough for two." }] }
+      { "who": "neighbour", "de": "Zehn nach acht? Dann zieht die Suppe seit über einer Stunde!", "en": "Ten past eight? Then the soup has been simmering for over an hour!" },
+      { "who": "neighbour", "de": "Sie reicht für zwei. Hast du Löffel?", "en": "There's enough for two. Have you got spoons?" },
+      { "de": "Zwei. Einer davon ist sogar sauber.", "en": "Two. One of them is even clean." },
+      { "who": "neighbour", "de": "Bring beide. Ich bin nicht wählerisch.", "en": "Bring both. I'm not fussy." }] }
   }
 }

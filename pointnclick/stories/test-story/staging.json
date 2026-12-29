@@ -1,0 +1,13 @@
+{
+  "tell-time": [
+    "line",
+    "line",
+    "line",
+    "line",
+    { "wait": 300 },
+    { "walk": [420, 530] },
+    { "turn": "right" },
+    { "then": true },
+    "line"
+  ]
+}

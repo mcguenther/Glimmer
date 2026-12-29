@@ -60,6 +60,9 @@ export function namer(data, texts = {}, language = 'de') {
   const state = (of, id) => said(texts.things?.[of]?.states?.[id]) ?? id;
   const action = (id) => {
     const step = data.steps?.[id];
+    // A reply is named by what the player says.
+    const reply = step?.do?.say !== undefined && said(texts.steps?.[id]?.reply);
+    if (reply) return language === 'de' ? `„${reply}“` : `“${reply}”`;
     const own = said(texts.steps?.[id]?.action);
     if (own || !step?.do) return own ?? id;
     if (step.do.look) return language === 'de' ? `${target(step.do.look)} ansehen` : `Look at: ${target(step.do.look)}`;

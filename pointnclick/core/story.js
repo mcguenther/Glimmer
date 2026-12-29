@@ -24,8 +24,9 @@ export function createStory(data) {
     && (!step.do.with || state.items.includes(step.do.with))
     && !(step.once && state.done.includes(id))
     && holds(state, step.when);
+  // `say` tells the replies of a conversation apart, so it has to match exactly as well.
   const stepsFor = (state, action) => steps
-    .filter(([id, step]) => VERBS.every((verb) => step.do[verb] === action[verb]) && step.do.with === action.with && isOpen(state, id, step))
+    .filter(([id, step]) => [...VERBS, 'with', 'say'].every((key) => step.do[key] === action[key]) && isOpen(state, id, step))
     .map(([id]) => id);
 
   function perform(state, action) {

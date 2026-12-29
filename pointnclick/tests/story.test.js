@@ -14,7 +14,7 @@ test('the test story can be played to the end and has no faults', () => {
     state = story.perform(state, action).state;
   }
   state = story.go(state, 'yard');
-  expect(story.actions(state)).toEqual([{ step: 'tell-time', do: { talk: 'neighbour' } }]);
+  expect(story.actions(state).map(({ step }) => step)).toEqual(['praise-hat', 'ask-soup', 'tell-time']);
   expect(story.isEnd(story.perform(state, { talk: 'neighbour' }).state)).toBe(true);
 });
 
@@ -44,4 +44,25 @@ test('every kind of fault is found', () => {
   expect(checkStory(faulty).findings.find(({ kind }) => kind === 'dead-end').route).toEqual([{ step: 'throw-coin' }]);
   expect(found(checkStory({ ...faulty, end: { bell: 'gone' } }))).toEqual(['broken-link end']);
   expect(checkStory(faulty, { limit: 1 })).toMatchObject({ complete: false });
+});
+
+test('a reply is a step of its own, and the checker sees through it', () => {
+  const data = {
+    start: { place: 'hall', things: {}, items: ['coin'] },
+    places: { hall: {} },
+    things: {},
+    items: ['coin'],
+    steps: {
+      pay: { do: { talk: 'guard', say: 'bribe' }, when: { has: ['coin'] }, then: { lose: ['coin'] } },
+      ask: { do: { talk: 'guard', say: 'ask' }, when: { has: ['coin'] } },
+      pass: { do: { talk: 'guard', say: 'pass' }, when: { done: ['ask'] } },
+      never: { do: { talk: 'guard', say: 'never' }, when: { done: ['pay', 'pass'], has: ['coin'] } },
+    },
+    end: { done: ['pass'] },
+  };
+  const story = createStory(data);
+  expect(story.stepsFor(story.start(), { talk: 'guard' })).toEqual([]);
+  expect(story.stepsFor(story.start(), { talk: 'guard', say: 'ask' })).toEqual(['ask']);
+  const found = checkStory(data).findings.filter(({ level }) => level === 'error').map(({ kind, subject }) => `${kind} ${subject}`);
+  expect(found).toEqual(['unreachable never', 'dead-end pay']);
 });

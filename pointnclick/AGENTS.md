@@ -12,7 +12,8 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
 - `core/`: rules as pure functions, without Vue, DOM or names from a game. `player/`: what is on screen.
   `viewer/`: the view of a story's logic. `App.vue` puts both together.
   `scenes/<id>/`: data and pictures only, never code. `checkScene.js` is the contract for `scene.json`.
-- `stories/<id>/`: `story.json` is the logic, `texts.json` every word in both languages, `items/` the pictures of the items.
+- `stories/<id>/`: `story.json` is the logic, `texts.json` every word in both languages, `items/` the pictures of the items,
+  `staging.json` (optional) when figures walk, turn or wait between the lines of a step, and when its effect shows.
   `checkStory` checks the logic, `checkGame` whether story, texts and scenes fit together. A place has the name of its scene.
   `node pointnclick/tools/check-story.mjs` prints findings with an example route.
 - After every new or changed scene run `node pointnclick/tools/check-layers.mjs`: it finds places where a figure would

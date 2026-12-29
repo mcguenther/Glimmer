@@ -1,5 +1,5 @@
 <template>
-  <div class="game" :class="{ aiming: hover || dragging }" @click="letGo">
+  <div class="game" :class="{ aiming: (hover && !busy && !replies.length) || dragging }" @click="letGo" @pointerdown.capture="keyboard = false">
     <Stage
       ref="stage" :key="visit" :scene="scene" :pictures="pictures[state.place]" :state="state" :entry="entry" :overlay="guides"
       @settle="settle" @click="click" @contextmenu.prevent="look" @pointerdown="press" @pointermove="move" @pointerup="release"
@@ -9,16 +9,16 @@
         <i /><b v-if="revealed">{{ nameOf(spot) }}</b>
       </span>
       <div v-if="menu" class="pinned menu" :style="pin(menuAt)">
-        <button type="button" class="main" @click.stop="choose('main')">{{ phraseOf(menu) }}</button>
-        <button v-if="menu.target" type="button" @click.stop="choose('look')">{{ text.look }}</button>
+        <button type="button" class="main" @click.stop="choose('main', $event)">{{ phraseOf(menu) }}</button>
+        <button v-if="menu.target" type="button" @click.stop="choose('look', $event)">{{ text.look }}</button>
       </div>
       <p v-if="line" class="pinned speech" :class="{ other: line.who }" :style="pin(speechAt)" aria-live="polite">{{ line[language] }}</p>
     </Stage>
 
-    <p v-show="hover && pointer === 'mouse' && !line" ref="label" class="label">{{ hover && phraseOf(hover) }}</p>
+    <p v-show="hover && pointer === 'mouse' && !busy && !replies.length" ref="label" class="label">{{ hover && phraseOf(hover) }}</p>
     <img v-if="dragging" ref="ghost" class="ghost" :src="icons[dragging]" alt="">
 
-    <div v-if="state.items.length" class="inventory">
+    <div v-if="state.items.length" v-show="!replies.length" class="inventory">
       <button
         v-for="item in state.items" :key="item" type="button" :data-item="item" :aria-pressed="held === item" :aria-label="nameOf({ item })"
         @pointerdown="grab($event, item)" @pointermove="drag" @pointerup="drop" @pointercancel="dragging = null"
@@ -30,15 +30,17 @@
       </div>
     </div>
 
-    <div class="tools">
+    <div v-show="!replies.length" class="tools">
       <button type="button" :aria-pressed="revealed" @click="revealed = !revealed">{{ text.reveal }}</button>
       <button type="button" :aria-pressed="guides" @click="guides = !guides">{{ text.guides }}</button>
       <slot name="tools" :state="state" :jump="jump" :language="language" />
       <button type="button" @click="restart">{{ text.restart }}</button>
     </div>
+    <Replies v-if="replies.length" :replies="replies" :goodbye="texts.general.goodbye[language]" :focus="keyboard" @choose="reply" @bye="bye" />
+    <button v-if="busy && skippable" type="button" class="skip" @click="tapped($event); skip()">{{ text.skip }}</button>
     <p v-if="hint" class="hint">{{ text.hint[pointer === 'mouse' ? 'mouse' : 'touch'] }}</p>
     <div class="curtain" :class="{ closed: fading }" />
-    <div v-if="ended && !line" class="end">
+    <div v-if="ended && !busy" class="end">
       <p>{{ texts.general.end[language] }}</p>
       <button type="button" @click="restart">{{ text.restart }}</button>
     </div>
@@ -49,17 +51,20 @@
 import { detectLanguage } from '../../src/engine/language.js';
 import { restore } from '../core/save.js';
 import { createStory } from '../core/story.js';
+import { insideShape } from '../core/walkArea.js';
+import { advance } from '../core/walker.js';
+import Replies from './Replies.vue';
 import Stage from './Stage.vue';
 
 const TEXT = {
   en: {
     look: 'Look at', reveal: 'Show targets', guides: 'Guides', restart: 'Start again',
-    useWith: (item) => `Use ${item} with …`, combine: (item, target) => `Use ${item} with ${target}`,
+    skip: 'Skip', useWith: (item) => `Use ${item} with …`, combine: (item, target) => `Use ${item} with ${target}`,
     hint: { mouse: 'Click: walk and act · Double click: run · Right click: look · Hold Tab: show targets', touch: 'Tap: walk and act · Double tap: run · Hold: show targets' },
   },
   de: {
     look: 'Ansehen', reveal: 'Ziele zeigen', guides: 'Hilfslinien', restart: 'Von vorn',
-    useWith: (item) => `${item} benutzen mit …`, combine: (item, target) => `${item} mit ${target} benutzen`,
+    skip: 'Überspringen', useWith: (item) => `${item} benutzen mit …`, combine: (item, target) => `${item} mit ${target} benutzen`,
     hint: { mouse: 'Klick: gehen und handeln · Doppelklick: rennen · Rechtsklick: ansehen · Tab halten: Ziele zeigen', touch: 'Tippen: gehen und handeln · Doppelt tippen: rennen · Halten: Ziele zeigen' },
   },
 };
@@ -75,10 +80,12 @@ const readingTime = (words) => 1400 + words.length * 60;
 
 export default {
   name: 'PointClickGame',
-  components: { Stage },
+  components: { Replies, Stage },
   props: {
     story: { type: Object, required: true },
     texts: { type: Object, required: true },
+    /** Running order of the steps that are more than lines, see `checkGame`. */
+    staging: { type: Object, default: () => ({}) },
     /** Scenes and their pictures by place, pictures of the items by name. */
     scenes: { type: Object, required: true },
     pictures: { type: Object, required: true },
@@ -103,7 +110,15 @@ export default {
       dragging: null,
       revealed: false,
       guides: false,
-      lines: [],
+      /** The line being spoken. */
+      line: null,
+      /** A step is being acted out: lines and stage directions one after another. */
+      busy: false,
+      skippable: false,
+      /** Whom the player is talking to. Not saved: after a reload the figures just stand there. */
+      talking: null,
+      /** The last thing used was the keyboard. */
+      keyboard: false,
       speechAt: [0, 0],
       fading: false,
       ended: createStory(this.story).isEnd(state),
@@ -114,8 +129,13 @@ export default {
     text() { return TEXT[this.language]; },
     rules() { return createStory(this.story); },
     scene() { return this.scenes[this.state.place]; },
-    line() { return this.lines[0] ?? null; },
+    replies() {
+      if (!this.talking || this.busy) return [];
+      return this.repliesTo(this.talking)
+        .map(({ step }) => ({ id: step, label: this.texts.steps[step].reply[this.language], said: this.state.done.includes(step) }));
+    },
     marks() {
+      if (this.replies.length) return [];
       if (this.revealed) return this.$refs.stage?.targets ?? [];
       return [this.menu ?? (this.held || this.dragging ? this.hover : null)].filter(Boolean);
     },
@@ -131,6 +151,12 @@ export default {
     this.clicked = null;
     this.pressed = null;
     this.misfits = 0;
+    // The scene being played: what is left of it, the state it leads to and what it waits for.
+    this.cues = [];
+    this.pending = null;
+    this.walking = false;
+    this.waiting = false;
+    this.run = 0;
   },
   mounted() {
     document.documentElement.lang = this.language;
@@ -140,7 +166,7 @@ export default {
   beforeUnmount() {
     window.removeEventListener('keydown', this.key);
     window.removeEventListener('keyup', this.key);
-    clearTimeout(this.speechTimer);
+    this.halt();
     clearTimeout(this.holdTimer);
   },
   methods: {
@@ -179,6 +205,7 @@ export default {
       this.pressed = { x: event.clientX, y: event.clientY, held: false };
       if (this.pointer === 'mouse') return;
       this.hover = null;
+      if (this.replies.length) return;
       clearTimeout(this.holdTimer);
       this.holdTimer = setTimeout(() => {
         this.pressed.held = true;
@@ -213,14 +240,21 @@ export default {
     },
     click(event) {
       if (this.fading || this.pressed?.held) return;
+      const onButton = this.clicked?.ui;
       const twice = this.isDouble(event);
-      if (this.line) {
+      // A double click on a button must not also count for the picture behind it.
+      if (twice && onButton) return;
+      if (this.busy) {
         // The second half of a double click must not swallow what the first one brought up.
-        if (!twice) this.lines.shift();
+        if (!twice) this.hurry();
         return;
       }
       this.hint = false;
       const { stage } = this.$refs;
+      if (this.replies.length) {
+        if (!twice && insideShape(this.scene.floor, stage.toScene(event))) this.bye();
+        return;
+      }
       const spot = stage.targetAt(event);
       if (this.held && !spot?.to) {
         const item = this.held;
@@ -241,7 +275,11 @@ export default {
     },
     doMain(spot, run = false) {
       this.menu = null;
-      this.approach(spot, run, () => this.act(this.mainAction(spot.target)));
+      this.approach(spot, run, () => {
+        const action = this.mainAction(spot.target);
+        if (action.talk) this.converse(spot.target);
+        else this.act(action);
+      });
     },
     /** Touch: say what it is and let the player choose, since a finger cannot hover. */
     offer(spot) {
@@ -250,13 +288,14 @@ export default {
       this.menuAt = [stage.keepVisible(x, 330), Math.max(this.topOf(spot.shape), stage.toScene({ clientX: 0, clientY: 130 })[1])];
       this.menu = spot;
     },
-    choose(what) {
+    choose(what, event) {
+      this.tapped(event);
       const spot = this.menu;
       if (what === 'main') this.doMain(spot);
       else this.lookTo(spot);
     },
     look(event) {
-      if (event.pointerType === 'touch' || this.pointer !== 'mouse' || this.line || this.fading) return;
+      if (event.pointerType === 'touch' || this.pointer !== 'mouse' || this.busy || this.replies.length || this.fading) return;
       this.hint = false;
       if (this.held) { this.held = null; return; }
       const spot = this.$refs.stage.targetAt(event);
@@ -271,6 +310,13 @@ export default {
     letGo({ detail }) { if (detail) document.activeElement?.blur(); },
     key(event) {
       if (this.$el.inert) return;
+      if (event.type === 'keydown') this.keyboard = true;
+      if (event.key === 'Escape' && event.type === 'keydown') {
+        if (this.busy && this.skippable) { this.skip(); return; }
+        if (this.replies.length) { this.bye(); return; }
+      }
+      // Among the replies Tab moves from one to the next.
+      if (event.key === 'Tab' && this.replies.length) return;
       // Whoever moves through the buttons by keyboard keeps doing so.
       if (event.key === 'Tab' && document.activeElement?.matches('button')) return;
       if (event.key === 'Tab') {
@@ -285,13 +331,13 @@ export default {
     // Items
     pick(item) {
       if (this.wasDragged) { this.wasDragged = false; return; }
-      if (this.line) { this.lines.shift(); return; }
+      if (this.busy) { this.hurry(); return; }
       this.menu = null;
       if (this.held && this.held !== item) { this.act({ use: item, with: this.held }); this.held = null; return; }
       this.held = this.held === item ? null : item;
     },
     grab(event, item) {
-      if (event.button) return;
+      if (event.button || this.busy) return;
       this.pointer = event.pointerType === 'mouse' ? 'mouse' : 'touch';
       event.currentTarget.setPointerCapture(event.pointerId);
       this.wasDragged = false;
@@ -322,6 +368,7 @@ export default {
       else if (spot?.target) this.approach(spot, false, () => this.act({ use: spot.target, with: item }));
     },
     lookAt(item) {
+      if (this.busy) return;
       this.held = null;
       this.say(this.texts.items[item].look);
     },
@@ -332,6 +379,7 @@ export default {
       this.$refs.stage.walk(spot.stand, run);
     },
     settle() {
+      if (this.walking) { this.next(); return; }
       const { intent } = this;
       this.intent = null;
       if (!intent) return;
@@ -341,11 +389,39 @@ export default {
     act(action) {
       const result = this.rules.perform(this.state, action);
       if (!result) { this.say(this.refusal(action)); return; }
-      const { place } = this.state;
-      this.state = result.state;
-      if (result.state.place !== place) this.enter(place);
-      this.say(this.texts.steps[result.step].lines);
-      this.ended = this.rules.isEnd(this.state);
+      const lines = [...this.texts.steps[result.step].lines];
+      this.play(this.staging[result.step]?.map((cue) => (cue === 'line' ? lines.shift() : cue)) ?? lines, result);
+    },
+
+    // Talking
+    repliesTo(target) {
+      if (this.rules.isEnd(this.state)) return [];
+      return this.rules.actions(this.state).filter(({ do: action }) => action.talk === target && action.say !== undefined);
+    },
+    /** A greeting if there is one, then the replies for as long as there are any. */
+    converse(target) {
+      const greets = this.rules.stepsFor(this.state, { talk: target }).length > 0;
+      if (!greets && !this.repliesTo(target).length) { this.say(this.refusal({ talk: target })); return; }
+      this.held = null;
+      this.hover = null;
+      this.revealed = false;
+      this.talking = target;
+      if (greets) this.act({ talk: target });
+    },
+    reply(id, event) {
+      if (!this.tapped(event)) this.act(this.story.steps[id].do);
+    },
+    bye(event) {
+      if (event && this.tapped(event)) return;
+      this.talking = null;
+      this.say([this.texts.general.goodbye]);
+    },
+    /** Notes a click on a button; true for the second half of a double click, which must not choose anything. */
+    tapped(event) {
+      if (!event.detail) return false;
+      const twice = this.isDouble(event);
+      this.clicked.ui = true;
+      return twice;
     },
     refusal({ use, talk, look, with: item }) {
       const { general, targets } = this.texts;
@@ -356,6 +432,7 @@ export default {
       const next = this.rules.go(this.state, to);
       if (!next) { this.say(this.texts.general.exit); return; }
       this.intent = null;
+      this.talking = null;
       this.fading = true;
       setTimeout(() => {
         const { place } = this.state;
@@ -372,7 +449,12 @@ export default {
     },
     /** Starts anywhere in the story, as if the player had come this far. */
     jump(state) {
-      this.lines = [];
+      this.halt();
+      this.cues = [];
+      this.pending = null;
+      this.line = null;
+      this.busy = false;
+      this.talking = null;
       this.intent = null;
       this.held = null;
       this.state = state;
@@ -381,14 +463,110 @@ export default {
     },
     restart() { this.jump(this.rules.start()); },
 
-    // Speech
-    say(lines) {
+    // Scenes
+    say(lines) { this.play([...lines]); },
+    /**
+     * Acts out lines and stage directions. The effect of `result` shows at once, or at the `then` direction; the saved
+     * state follows it, so it is always the one before or after the step.
+     */
+    play(cues, result = null) {
+      this.halt();
       this.intent = null;
+      this.menu = null;
       this.$refs.stage?.stop();
-      this.lines = [...lines];
+      this.cues = cues;
+      this.pending = result;
+      this.busy = true;
+      const directions = cues.filter((cue) => !cue.de).length;
+      this.skippable = directions > 1 || cues.length - directions > 3;
+      if (!cues.some((cue) => cue.then) && this.commit()) this.later(this.next);
+      else this.next();
     },
+    next() {
+      clearTimeout(this.cueTimer);
+      this.walking = false;
+      this.waiting = false;
+      const cue = this.cues.shift();
+      this.line = cue?.de ? cue : null;
+      if (!cue) this.finish();
+      else if (cue.de) this.cueTimer = setTimeout(this.next, readingTime(cue[this.language]));
+      else if (cue.walk) {
+        this.walking = true;
+        this.$refs.stage.walk(cue.walk);
+      } else if (cue.turn) {
+        this.$refs.stage.turn(cue.turn);
+        this.next();
+      } else if (cue.wait) {
+        this.waiting = true;
+        this.cueTimer = setTimeout(this.next, cue.wait);
+      } else {
+        this.commit();
+        this.later(this.next);
+      }
+    },
+    /** One click: on to the next line, or to the end of the walk or wait. */
+    hurry() {
+      if (this.walking) this.arrive();
+      if (this.walking || this.line || this.waiting) this.next();
+    },
+    /** Everything that is left happens at once, so the scene ends exactly as if it had been watched. */
+    skip() {
+      if (!this.busy || !this.skippable) return;
+      this.skippable = false;
+      if (this.walking) this.arrive();
+      this.halt();
+      this.line = null;
+      this.rush();
+    },
+    rush() {
+      const cue = this.cues.shift();
+      if (!cue) { this.finish(); return; }
+      if (cue.then) { this.commit(); this.later(this.rush); return; }
+      if (cue.walk) {
+        this.$refs.stage.walk(cue.walk);
+        this.arrive();
+      } else if (cue.turn) this.$refs.stage.turn(cue.turn);
+      this.rush();
+    },
+    /** Puts the figure where its walk ends. */
+    arrive() {
+      const { stage } = this.$refs;
+      stage.walker = advance(stage.walker, this.scene.depth, 1e6);
+      stage.draw();
+    },
+    /** Once the page is up to date; not if the scene has been dropped in the meantime. */
+    later(then) {
+      const { run } = this;
+      this.$nextTick(() => { if (run === this.run) then(); });
+    },
+    halt() {
+      this.run += 1;
+      clearTimeout(this.cueTimer);
+      this.walking = false;
+      this.waiting = false;
+    },
+    /** The effect of the step. True when it leads to another place. */
+    commit() {
+      if (!this.pending) return false;
+      const { state } = this.pending;
+      const { place } = this.state;
+      this.pending = null;
+      this.state = state;
+      this.ended = this.rules.isEnd(state);
+      if (state.place === place) return false;
+      this.talking = null;
+      this.enter(place);
+      return true;
+    },
+    finish() {
+      this.commit();
+      this.busy = false;
+      this.skippable = false;
+      if (this.talking && !this.replies.length) this.talking = null;
+    },
+
+    // Speech
     showLine(line) {
-      clearTimeout(this.speechTimer);
       if (!line) return;
       this.$nextTick(() => {
         const { stage } = this.$refs;
@@ -398,7 +576,6 @@ export default {
         const [x, y] = speaker ? [this.centreOf(speaker)[0], Math.min(head[1], this.topOf(speaker.shape))] : head;
         this.speechAt = [stage.keepVisible(x, 360), Math.max(y - 16, stage.toScene({ clientX: 0, clientY: 150 })[1])];
       });
-      this.speechTimer = setTimeout(() => this.lines.shift(), readingTime(line[this.language]));
     },
   },
 };
@@ -447,6 +624,7 @@ p { margin: 0; }
   position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 22px;
   background: #14161ad9; white-space: nowrap; pointer-events: none;
 }
+.skip { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); min-height: 52px; border-radius: 26px; }
 .curtain { position: absolute; inset: 0; background: #0c0d10; opacity: 0; transition: opacity .26s; pointer-events: none; }
 .curtain.closed { opacity: 1; }
 .end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; background: #0c0d10b3; font-size: 26px; }

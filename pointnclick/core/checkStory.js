@@ -73,8 +73,9 @@ function brokenLinks(data) {
     for (const key of Object.keys(value)) if (!['do', 'at', 'when', 'then', 'once', 'required'].includes(key)) report(id, 'unknown-key', key);
     for (const key of ['once', 'required']) if (value[key] !== undefined && typeof value[key] !== 'boolean') report(id, 'malformed', key);
     const action = isObject(value.do) ? value.do : {};
-    const verbs = Object.keys(action).filter((key) => key !== 'with');
-    if (verbs.length !== 1 || !VERBS.includes(verbs[0]) || !isName(action[verbs[0]]) || ('with' in action && verbs[0] !== 'use')) report(id, 'malformed', 'do');
+    const verbs = Object.keys(action).filter((key) => key !== 'with' && key !== 'say');
+    if (verbs.length !== 1 || !VERBS.includes(verbs[0]) || !isName(action[verbs[0]]) || ('with' in action && verbs[0] !== 'use')
+      || ('say' in action && (verbs[0] !== 'talk' || !isName(action.say)))) report(id, 'malformed', 'do');
     else if ('with' in action) item(id, action.with);
     if (value.at !== undefined) {
       if (Array.isArray(value.at) && !value.at.length) report(id, 'malformed', 'at');
@@ -162,7 +163,7 @@ function compile(data) {
       for (const [at, mask] of off) next[at] &= ~mask;
       return next;
     };
-    const key = JSON.stringify([...VERBS.map((verb) => step.do[verb]), step.do.with]);
+    const key = JSON.stringify([...VERBS, 'with', 'say'].map((part) => step.do[part]));
     if (!actions.has(key)) actions.set(key, []);
     actions.get(key).push(index);
     return { demands, open, apply };

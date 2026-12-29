@@ -11,9 +11,9 @@ Status: 2026-12-29. Sections marked *proposed* wait for the owner. Live status i
 | 4 Game logic | `story.json`, the rules that run it, the checker | built, a small test story uses it |
 | 5 Logic viewer | Web page: chart, findings, playing through states | built, opens with *Logic* in the preview |
 | 6 Acting | Hotspots, inventory, mouse and touch, run by the logic | built, waits for the owner's playtest |
-| 7 Humanoid figure | Walk, turn, take, in the chosen style | needs the style decision |
+| 7 Humanoid figure | Walk, turn, take, in the chosen style | [animation lab](ANIMATION-LAB.md) ready to start |
 | 8 Second scene and saves | Exits, arrival, restore | built |
-| 9 Staging and dialogue | Short skippable scene with a second figure | after 8 |
+| 9 Staging and dialogue | Replies to choose from, short skippable scenes | built |
 | 10 Life and sound | Weather, light, foreground, footsteps | after 9 |
 | 11 Painted scene | First real picture and figure, made with Codex | needs the game's setting |
 
@@ -43,8 +43,8 @@ There is no second description that could disagree.
 - Conditions (`when`, `end`, and in a scene the `when` of pieces, hotspots and exits) name things with a state or a list of
   states, and `has`, `lacks`, `done`, `undone`. Effects (`then`) name things with their new state, and `gain`, `lose`, `go`.
 - A **thing** is in exactly one of its named states. Pictures, hotspots, walk areas and exits follow that state.
-- A **step** is one action of the player: where, under which conditions, with what effect. A dialogue is a step or belongs
-  to one; its replies can have conditions and effects too.
+- A **step** is one action of the player: where, under which conditions, with what effect. Each reply of a
+  conversation is a step too: `{ "talk": "neighbour", "say": "soup" }`. The step without `say` is the greeting.
 - `required` marks what the story must not lose. `order` lists steps that may never happen the other way round.
 - Texts, positions and animations live elsewhere and refer to the step's ID.
 
