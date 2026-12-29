@@ -24,8 +24,9 @@ Do not decide this from single pictures. Build a small lab in which the owner se
 
 ## The test figure
 
-The new game takes place on a planet covered by one huge forest. The player is a carpenter who builds things from wood,
-with tools such as a Japanese pull saw. Name, age, gender and character are open: offer three clearly different
+Changed by the owner on 2026-12-29: no carpenter any more. The new game is about a pupil of about eleven at a school of light
+magic, see the [plot](STORY.md). The figure carries a small, vain lantern. The clothes are plain and our own: no robes with
+badges, no round glasses, no scar, no wand, no pointed hat. The late shadow is code, not paint. Offer three clearly different
 silhouettes. World and figure are our own: describe the style in words, never name games, studios or artists in a prompt,
 and attach no pictures from other games.
 
@@ -60,8 +61,8 @@ every detail has to look the same in every frame.
    - A sheet of 8 phases in one picture, with the pose sheet and the figure attached; at most two attempts.
    - The same 8 phases, one call each, with one pose and the figure attached.
    - Joints: one or two pictures with separated parts, cut and moved by the mannequin's geometry.
-5. **One piece of work (about 5 pictures)** with the better method: kneel or bend, set the pull saw on a plank, two or three
-   phases of sawing. Tools and hands are the hard part, and this game is full of them.
+5. **One piece of work (about 5 pictures)** with the better method: raise the lantern, two or three phases
+   of casting light, lower it again. Hands holding things are the hard part.
 6. **Compare and recommend.** What remains is reserve.
 
 ## Making frames usable
@@ -71,7 +72,7 @@ every detail has to look the same in every frame.
 - **Feet must not slide.** The frame follows the distance walked, never the time: `phase = travelled / stride`. With few
   frames a planted foot still slides between two of them, because the body moves on evenly. Compare: moving the body only when
   the frame changes, as the classics did, against moving it evenly with more frames.
-- **Left and right:** mirror the side view first. A saw or bag that changes sides may be acceptable; show it to the owner.
+- **Left and right:** mirror the side view first. A lantern that changes sides may be acceptable; show it to the owner.
 - **Memory on a tablet:** a picture takes width × height × 4 bytes once it is unpacked, whatever its file size. Add it up for
   all movements in the list below, and keep only the needed ones loaded.
 
@@ -96,6 +97,6 @@ One table and one moving preview for the owner:
 | Pictures and memory for the whole list | | | |
 
 The whole list: standing with a blink; walking and running to the side, towards us and away; turning; reaching high, level
-and low; taking and showing something; speaking and listening with three moods; sawing, planing, hammering and assembling.
+and low; taking and showing something; speaking and listening with three moods; casting light with the lantern, picking up, being startled, sneaking.
 
 The owner judges how lively it looks. Agents report measurements and do not declare a winner on looks.

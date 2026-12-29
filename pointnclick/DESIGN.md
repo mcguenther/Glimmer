@@ -100,11 +100,10 @@ Models: *Return to Monkey Island* has a main and a secondary mouse button, a key
 dragging](https://adventuregamers.com/article/gamescom_round-up_the_raven_and_the_inner_world); its sequel lets a tap choose
 between *examine* and one fitting action. We take the sequel's choice because a finger cannot hover.
 
-## The game — first direction from the owner (2026-12-29)
+## The game
 
-A planet covered by one huge forest. The player is a carpenter who builds things from wood, with tools such as a Japanese
-saw; much of the play is about woodwork: collecting, combining and working materials. Place, main figure, conflict and tone
-are still open. The kit stays free of all this: it lives in `stories/` and `scenes/` only.
+A young wizard at a school of magic, in a world of our own; names can be changed; no carpentry for now (owner, 2026-12-29).
+The [plot](STORY.md) is a draft. The kit stays free of it: a game lives in `stories/` and `scenes/` only.
 
 ## Look (steps 7 and 11) — proposed
 
