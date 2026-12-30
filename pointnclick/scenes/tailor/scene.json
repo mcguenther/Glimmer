@@ -17,7 +17,7 @@
     {"id": "foreground", "src": "foreground.svg", "box": [874, 632, 1074, 768], "baseline": 900}
   ],
   "signs": [
-    {"id": "coat", "at": [1152, 329], "width": 118, "size": 22, "color": "#4a2440", "angle": 1, "baseline": 487}
+    {"id": "coat", "at": [1152, 329], "width": 118, "size": 15, "color": "#4a2440", "angle": 1, "baseline": 487}
   ],
   "effects": {
     "particles": [

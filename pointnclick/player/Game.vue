@@ -44,7 +44,7 @@
     />
     <Replies v-if="replies.length" :replies="replies" :goodbye="texts.general.goodbye[language]" :focus="keyboard" @choose="reply" @bye="bye" />
     <button v-if="busy && skippable" type="button" class="skip" @click="tapped($event); skip()">{{ text.skip }}</button>
-    <p v-if="hint && !busy && !replies.length" class="hint">{{ text.hint[pointer === 'mouse' ? 'mouse' : 'touch'] }}</p>
+    <p v-if="hint && !busy && !replies.length && !state.items.length" class="hint">{{ text.hint[pointer === 'mouse' ? 'mouse' : 'touch'] }}</p>
     <div class="curtain" :class="{ closed: fading }" />
     <div v-if="ended && !busy" class="end">
       <p>{{ texts.general.end[language] }}</p>
