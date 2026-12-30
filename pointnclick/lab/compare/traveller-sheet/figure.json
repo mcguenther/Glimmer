@@ -1,0 +1,1 @@
+{"id": "traveller-sheet", "name": "Bogen, 8 Bilder", "height": 420, "movements": {"walk": {"side": {"stride": 219, "slide": {"8": 31}, "start": 0.3, "box": [-128, -432, 256, 436], "frames": ["walk-1.webp", "walk-2.webp", "walk-3.webp", "walk-4.webp", "walk-5.webp", "walk-6.webp", "walk-7.webp", "walk-8.webp"]}}}}

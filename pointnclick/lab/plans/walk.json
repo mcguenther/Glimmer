@@ -1,0 +1,124 @@
+{
+ "head": [
+  10,
+  -336
+ ],
+ "headBox": [
+  83,
+  32,
+  79,
+  101
+ ],
+ "box": [
+  -128,
+  -432,
+  256,
+  436
+ ],
+ "planted": 0.6,
+ "bob": 10,
+ "legs": [
+  -180,
+  -34
+ ],
+ "stride": 232,
+ "count": 16,
+ "pictures": [
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-1.png",
+   "frames": [
+    1
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-2.png",
+   "frames": [
+    2
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-3.png",
+   "frames": [
+    3
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-4.png",
+   "frames": [
+    4
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-5.png",
+   "frames": [
+    5
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-6.png",
+   "frames": [
+    6
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-7.png",
+   "frames": [
+    7
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-8.png",
+   "frames": [
+    8
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-9.png",
+   "frames": [
+    9
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-10.png",
+   "frames": [
+    10
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-11.png",
+   "frames": [
+    11
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-12.png",
+   "frames": [
+    12
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-13.png",
+   "frames": [
+    13
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-14.png",
+   "frames": [
+    14
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-15.png",
+   "frames": [
+    15
+   ]
+  },
+  {
+   "file": "assets-src/pointnclick/raw/walk/frame-16.png",
+   "frames": [
+    16
+   ]
+  }
+ ]
+}

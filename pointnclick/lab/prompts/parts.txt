@@ -1,0 +1,16 @@
+Landscape picture, 16:9. The attached picture shows a finished, approved character of a hand-painted 2D cartoon adventure game, from the side, facing right. Paint this character taken apart into the separate pieces of a paper puppet, so that code can turn the pieces at the joints. Every piece is seen from the same exact side, facing right, in the same size as all the others, complete, also where another piece will cover it, and upright as in the relaxed standing figure.
+
+Nine pieces in one row of generous distances, none touching another, from left to right:
+1. the HEAD with the whole hair cloud, orange headband and the full neck, which ends in a round stub below;
+2. the TRUNK: the moss-green jacket with stand-up collar and button, without any arm, closed and painted where the arm was, and below it a short round piece of the sand-coloured trousers' seat;
+3. the UPPER ARM: green sleeve from the round shoulder to the elbow with the rolled-up cuff at its lower end;
+4. the FOREARM with the relaxed hand: brown skin, a round stub at the elbow end;
+5. the THIGH: upper half of one wide sand-coloured trouser leg, from the hip to the knee, round at both ends;
+6. the LOWER LEG: lower half of one wide trouser leg, from the knee, round above, flaring like a bell to the hem;
+7. one brown SHOE with a short round ankle stub above;
+8. a second FOREARM with the hand closed as if it holds a round wooden handle;
+9. a second FOREARM with the open hand, fingers spread a little, palm down.
+
+Same character, unchanged: same proportions, same colours, same clean dark brown outline of varying width around every piece, same soft light from the upper left, same two or three calm tones. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, gradient or texture. No magenta, pink or violet in the pieces. No lettering, no numbers, no lines, no frame.

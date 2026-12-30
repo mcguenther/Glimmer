@@ -1,0 +1,10 @@
+Landscape picture, 3:2. Repaint a sprite sheet: 8 frames of one hand-drawn walk cycle for a 2D cartoon adventure game, in 2 rows of 4 equal cells.
+
+FIRST attached picture: the 8 DRAWINGS to repaint. Their poses are final. Keep in every cell exactly the outline of the figure: where each foot, knee, hand, sleeve and hem is, how high each foot is lifted, how each shoe is tipped, the place and size of the head, the floor height.
+SECOND attached picture: the FINISHED sheet with the other frames of the same walk cycle. It shows ONLY how the figure is painted. Its poses are different on purpose: never copy a leg, a foot or an arm from it.
+
+Repaint the eight drawings of the first picture in the manner of the second, so that nobody can tell the two sheets apart when their frames are played alternately: the same thickness of the dark brown outline, the same colours of hair, skin, headband, moss-green jacket, sand-coloured trousers and brown shoes, the same few soft tones, the same simple folds at the same places of the trousers and the jacket, the same shape of collar, sleeves, button and shoes. Within the new sheet, too, folds and shadows stay in the same places from cell to cell and move only with the limb they lie on. Repair ragged edges.
+
+The cells differ from the finished sheet above all here: in the third cell of each row the swinging foot has already passed the standing leg and is in FRONT of it, to the right; in the fourth cell it is far in front with the toes up, about to land on its heel.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, floor, cell borders, gradient or texture. No magenta, pink or violet in the figures. No lettering, no numbers, no frame.

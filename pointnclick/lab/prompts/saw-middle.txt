@@ -1,0 +1,18 @@
+Landscape picture, 3:2. One single frame of a hand-drawn animation for a 2D cartoon adventure game: a carpenter saws a plank with a Japanese pull saw.
+
+FIRST attached picture: the POSE. A simple jointed dummy, seen exactly from the side, facing right, with a plank on two trestles and a saw. It gives the pose, the size and the position of everything in the picture. ORANGE is the arm and the leg NEAR to us, BLUE is the arm and the leg on the FAR side.
+SECOND attached picture: the CHARACTER, finished and approved, standing.
+
+Paint the character of the second picture in exactly the pose of the first picture:
+- She kneels with the NEAR knee and shin on the left end of the plank to hold it down, the near shoe hangs over its end. The FAR leg stands on the floor behind the plank.
+- The upper body leans far forward over the plank. The head is turned with it a little downwards, in pure profile to the right; her eyes follow the saw. Concentrated, a small confident smile with closed lips.
+- Both hands hold the long straight handle of the saw, one behind the other, fists closed around it: the NEAR hand at the rear end, the FAR hand close to the blade.
+- The saw is in the MIDDLE of its stroke: the plank crosses the blade halfway, half of the blade is above the plank, half has gone through it and shows below. Elbows bent.
+- The saw: a Japanese pull saw, one straight line of a long thin round handle of pale wood and, after it, a thin straight steel blade a little wider than the handle, with fine teeth on its lower edge. No bow, no frame, no pistol grip.
+- Plank and trestles: plain light wood, exactly where the dummy picture has them, two or three calm tones, no pattern.
+
+Match the dummy picture: knees, hips, shoulders, hands, head, saw, plank and trestles at the same places and in the same size, everything standing on the same floor height. Do not paint the dummy, its colours or the floor line.
+
+Keep everything of the character unchanged: round cloud of dark brown curly hair, orange headband, moss-green short jacket with stand-up collar and rolled-up cuffs, brown skin, very wide sand-coloured trousers, brown shoes. Same clean dark brown outline of varying width around every shape, same soft light from the upper left, same two or three calm tones. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, floor, gradient or texture, also between the legs of the trestles. No magenta, pink or violet in the picture otherwise. No sawdust, no lettering, no frame.
