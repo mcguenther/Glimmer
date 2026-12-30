@@ -22,6 +22,9 @@ way to begin with; figures drawn frame by frame may come later. Plot and script 
 
 ## Packages
 
+**First a prototype** (owner decision, 2026-12-30): from the opening to the bridge of light, that is `rooftops`, `bedroom`, `umbrella-shop` and
+`light-beam`. Then the owner tries changes of style. Do not paint anything else before that.
+
 | # | Scenes | Figures | Pictures, estimated | State |
 | --- | --- | --- | --- | --- |
 | 1 | Bedroom, the roofs of the opening | Mika in all views, Bette, the man at the window | 28 | look chosen, Mika and bedroom done; roofs, Bette and the man in work |
@@ -164,8 +167,15 @@ a scene, such as bed, casements and items lying about, are painted like the scen
 | 15 | 1 | [Bedroom, things](painting/prompts/bedroom-things.txt): bed, bag, moth, cord | 13, model of the pieces | clean; a little too bright for the night, darkened by code | yes, first attempt |
 | 16 | 1 | [Bedroom, doorway](painting/prompts/bedroom-doorway.txt) alone, enlarged | the doorway cut from 13 | the arch sits exactly where it was; "no steps visible, light from below" reads as stairs going down | yes |
 | 17 | 1 | the same once more | the same | just as good | spare |
+| 18 | 3 | [Umbrella shop, background](painting/prompts/shop-background.txt) | 13, `scene.png` empty | every place kept; a tap although forbidden, removed by code | yes, first attempt |
+| 19 | 3 | [Shop, furniture](painting/prompts/shop-furniture.txt): cabinet shut and open, counter | 13, model of the pieces | both cabinets match in size and shape | yes, first attempt |
+| 20 | 3 | [Shop, umbrellas](painting/prompts/shop-umbrellas.txt): tub, hook, rain, parasol, bowl, nervous one, table | 13, model of the pieces | violet and pink things need `cut_violet` in [sheets.py](painting/sheets.py) | yes, first attempt |
+| 21 | 3 | [Shop, vase](painting/prompts/shop-vase.txt), flowers twice, cork with key | 13, model of the pieces | the tube in one flat colour lets code fill in water and cork: three states from one picture | yes, first attempt |
+| 22 | 3 | [Black umbrella](painting/prompts/shop-black.txt) for the bag | 19 | matches the one in the cabinet | yes, first attempt |
 
 The bedrooms were painted after the empty background instead of `scene.png`, so that the chosen one can serve as the background itself.
+
+**Items for the bag** are cut from the same sheets by [shop.py](painting/shop.py), so that they look like the thing that was taken.
 
 **Repairing a part:** cut it out, enlarge it, have only that part painted again and set it in with [bedroom.py](painting/bedroom.py), the seam
 running through something wooden. That kept the rest of the picture. The same script cuts, darkens and glazes the pieces and paints their
