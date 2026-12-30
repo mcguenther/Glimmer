@@ -1,101 +1,10 @@
-"""Build Mika's figure in pieces from the painted sheets (needs Pillow, numpy and scipy).
-
-Usage: python3 pointnclick/painting/mika.py [folder with the sheets]
-Every piece is laid out in the figure's own pixels: origin between the feet, up is negative, 420 tall. At a joint the
-lower piece ends round and with its outline; the upper one lies on top and ends round without, so no line crosses.
-"""
-import json
-import sys
-from functools import lru_cache
-from pathlib import Path
-
+"""Build Mika's figure in pieces from the painted sheets in `assets-src/pointnclick/raw/mika/`: python3 pointnclick/painting/mika.py"""
 import numpy as np
-from PIL import Image
-from scipy import ndimage
 
-kit = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(kit / 'lab/tools'))
-from cutting import cut  # noqa: E402
+from workshop import Workshop
 
-sheets = Path(sys.argv[1]) if len(sys.argv) > 1 else kit.parent / 'assets-src/pointnclick/raw/mika'
-out = kit / 'figures/mika'
-DENSITY = 2.6
-LEFT, TOP, WIDTH, HEIGHT = -130, -450, 260, 480
-LINE = 2
-SIZE = round(WIDTH * DENSITY), round(HEIGHT * DENSITY)
-xs, ys = np.meshgrid((np.arange(SIZE[0]) + .5) / DENSITY + LEFT, (np.arange(SIZE[1]) + .5) / DENSITY + TOP)
-
-
-@lru_cache(None)
-def source(sheet, box):
-    """Colours weighted by alpha, or the magenta would come back at the edges."""
-    rgba = cut(Image.open(sheets / f'{sheet}.png').convert('RGB').crop(box), every_shape=True).astype(float)
-    # Nothing on Mika is pink: what is, is ground shining through a narrow gap.
-    pink = (rgba[..., 2] > rgba[..., 1]) & (rgba[..., 0] > rgba[..., 2])
-    rgba[..., 2] = np.where(pink, rgba[..., 1], rgba[..., 2])
-    rgba[..., :3] *= rgba[..., 3:] / 255
-    return rgba
-
-
-def paint(sheet, box, pin, at, scale, angle=0, flip=False, keep=None):
-    """The part of a sheet inside `box`, with its pixel `pin` at `at`. `scale` may differ across and along; `keep` is a mask by pixels."""
-    rgba = source(sheet, box)
-    if keep:
-        rows, columns = np.mgrid[0:rgba.shape[0], 0:rgba.shape[1]]
-        rgba = rgba * ndimage.gaussian_filter(keep(columns + box[0], rows + box[1]).astype(float), .8)[..., None]
-    across, along = scale if isinstance(scale, tuple) else (scale, scale)
-    a = np.radians(angle)
-    dx, dy = xs - at[0], ys - at[1]
-    u = (dx * np.cos(a) + dy * np.sin(a)) * (-1 if flip else 1) / across + pin[0] - box[0]
-    v = (-dx * np.sin(a) + dy * np.cos(a)) / along + pin[1] - box[1]
-    # Blurred first, so that making it smaller leaves no jagged edges.
-    soft = [max(0, .42 * (1 / (s * DENSITY) - 1)) for s in (along, across)]
-    planes = [ndimage.map_coordinates(ndimage.gaussian_filter(rgba[..., c], soft), [v - .5, u - .5], order=1, cval=0) for c in range(4)]
-    return np.dstack(planes)
-
-
-def over(*layers):
-    """From back to front."""
-    result = np.zeros((SIZE[1], SIZE[0], 4))
-    for layer in layers:
-        result = layer + result * (1 - layer[..., 3:] / 255)
-    return result
-
-
-def ramp(distance):
-    return np.clip(distance * DENSITY + .5, 0, 1)
-
-
-def end(layer, at, towards, radius, outlined):
-    """Cut a tube at the joint `at`. The rest lies in the direction `towards` (degrees, 0 is down, clockwise like the pieces); the end is round."""
-    a = np.radians(towards)
-    along = -(xs - at[0]) * np.sin(a) + (ys - at[1]) * np.cos(a)
-    distance = np.hypot(xs - at[0], ys - at[1])
-    disc = ramp((radius if outlined else radius - LINE) - distance)
-    result = layer * np.maximum(ramp(along), disc)[..., None]
-    if outlined:
-        ring = ramp(distance - radius + LINE) * disc * ramp(-along) * layer[..., 3] / 255
-        dark = np.array([74, 24, 8, 255.])
-        result = result * (1 - ring[..., None]) + dark * ring[..., None] * (result[..., 3:] / 255)
-    return result
-
-
-joints = {}
-
-
-def save(name, layer, at):
-    alpha = layer[..., 3]
-    rows, columns = np.where(alpha > 2)
-    left, top, right, bottom = max(0, columns.min() - 1), max(0, rows.min() - 1), min(SIZE[0], columns.max() + 2), min(SIZE[1], rows.max() + 2)
-    piece = layer[top:bottom, left:right].copy()
-    piece[..., :3] = piece[..., :3] / np.maximum(piece[..., 3:], 1) * 255
-    (out / 'parts').mkdir(parents=True, exist_ok=True)
-    Image.fromarray(np.clip(piece, 0, 255).round().astype('uint8')).save(out / f'parts/{name}.webp', quality=88, method=6)
-    joints[name] = {
-        'file': f'parts/{name}.webp', 'size': [round((right - left) / DENSITY, 2), round((bottom - top) / DENSITY, 2)],
-        'pivot': [round(at[0] - LEFT - left / DENSITY, 2), round(at[1] - TOP - top / DENSITY, 2)],
-    }
-
+shop = Workshop('mika')
+paint, over, end, save = shop.paint, shop.over, shop.end, shop.save
 
 # --- arms: shared by all views, hanging straight down from the shoulder at 0, 0 of a scratch place ----------------
 ARM = (1495, 40, 1625, 530)
@@ -310,7 +219,4 @@ HANDS_SHOWN = ('relaxed', 'hold', 'open', 'point')
 joint_offsets = {}
 
 if __name__ == '__main__':
-    figure = {'id': 'mika', 'name': 'Mika', 'height': 420, 'player': True, 'joints': joints, 'views': {'side': side(), 'toward': front_back('toward'), 'away': front_back('away')}}
-    text = json.dumps(figure, indent=1, ensure_ascii=False)
-    (out / 'figure.json').write_text(text + '\n')
-    print(len(joints), 'pieces,', sum(f.stat().st_size for f in (out / 'parts').glob('*.webp')) // 1024, 'kB')
+    shop.write({'side': side(), 'toward': front_back('toward'), 'away': front_back('away')}, name='Mika', player=True)
