@@ -1,7 +1,7 @@
 {
   "width": 1700,
   "height": 768,
-  "background": "background.svg",
+  "background": "background.webp",
   "floorSound": "wood",
   "ambience": "room",
   "depth": {"far": {"y": 500, "scale": 0.68}, "near": {"y": 740, "scale": 0.98}, "foreshortening": 1.6},
@@ -13,15 +13,15 @@
     {"id": "beam-far-firm", "src": "beam-far-firm.svg", "box": [660, 150, 1060, 450], "baseline": 429, "when": {"beam": "firm"}},
     {"id": "man-outside", "src": "man-outside.svg", "box": [665, 165, 865, 450], "baseline": 430, "when": {"window": "stuck", "evening": "knocked"}},
     {"id": "greeting", "src": "greeting.svg", "box": [864, 320, 1064, 426], "baseline": 431, "when": {"window": "stuck", "evening": "knocked"}},
-    {"id": "window-shut", "src": "window-shut.svg", "box": [645, 65, 1080, 460], "baseline": 440, "when": {"window": "stuck"}},
-    {"id": "window-open", "src": "window-open.svg", "box": [555, 65, 1170, 495], "baseline": 440, "when": {"window": "open"}},
+    {"id": "window-shut", "src": "window-shut.webp", "box": [628, 44, 1076, 462], "baseline": 440, "when": {"window": "stuck"}},
+    {"id": "window-open", "src": "window-open.webp", "box": [520, 40, 1186, 500], "baseline": 440, "when": {"window": "open"}},
     {"id": "shaft", "src": "shaft.svg", "box": [600, 430, 1070, 725], "baseline": 450},
     {"id": "beam-thin", "src": "beam-thin.svg", "box": [560, 425, 1060, 745], "baseline": 460, "when": {"beam": "thin"}},
     {"id": "beam-firm", "src": "beam-firm.svg", "box": [500, 420, 1100, 760], "baseline": 460, "when": {"beam": "firm"}},
-    {"id": "bag", "src": "bag.svg", "box": [620, 385, 706, 460], "baseline": 465, "when": {"window": "open"}},
-    {"id": "cord", "src": "cord.svg", "box": [912, 436, 1026, 468], "baseline": 466, "when": {"beam": "thin"}},
-    {"id": "moth", "src": "moth.svg", "box": [925, 95, 1035, 200], "baseline": 470},
-    {"id": "bed", "src": "bed.svg", "box": [20, 395, 465, 668], "baseline": 640, "footprint": [[40, 590], [448, 590], [462, 640], [40, 640]]},
+    {"id": "bag", "src": "bag.webp", "box": [617, 382, 711, 467], "baseline": 465, "when": {"window": "open"}},
+    {"id": "cord", "src": "cord.webp", "box": [912, 441, 1026, 467], "baseline": 466, "when": {"beam": "thin"}},
+    {"id": "moth", "src": "moth.webp", "box": [922, 111, 1036, 196], "baseline": 470},
+    {"id": "bed", "src": "bed.webp", "box": [10, 356, 466, 682], "baseline": 640, "footprint": [[40, 590], [448, 590], [462, 640], [40, 640]]},
     {"id": "man-inside", "src": "man-inside.svg", "box": [1060, 335, 1220, 580], "baseline": 566, "footprint": [[1080, 558], [1214, 558], [1218, 570], [1076, 570]], "when": {"window": "open"}},
     {"id": "bette", "src": "bette.svg", "box": [1295, 200, 1440, 580], "baseline": 565, "footprint": [[1298, 556], [1424, 556], [1428, 570], [1294, 570]], "when": {"bette": "awake"}}
   ],
@@ -32,11 +32,11 @@
       {"id": "motes-firm", "box": [610, 480, 940, 700], "count": 16, "size": [2, 3.5], "colors": ["#fff3c0"], "shape": "glow", "drift": [2, -12], "sway": 8, "life": 7, "opacity": 0.9, "when": {"beam": "firm"}}
     ],
     "light": [
-      {"at": [930, 215], "radius": [300, 260], "color": "#ffe9ae", "strength": 0.42, "motion": "pulse", "period": 8, "baseline": 465},
+      {"at": [965, 190], "radius": [290, 250], "color": "#ffe9ae", "strength": 0.42, "motion": "pulse", "period": 8, "baseline": 465},
       {"at": [790, 620], "radius": [330, 130], "color": "#ffd58a", "strength": 0.16, "motion": "pulse", "period": 8, "when": {"beam": "thin"}},
       {"at": [800, 610], "radius": [380, 170], "color": "#ffc966", "strength": 0.34, "motion": "pulse", "period": 6, "when": {"beam": "firm"}},
-      {"at": [868, 147], "radius": [52, 52], "color": "#ffd257", "strength": 0.6, "motion": "pulse", "period": 3, "baseline": 465, "when": {"window": "stuck"}},
-      {"at": [354, 226], "radius": [90, 90], "color": "#ffc27a", "strength": 0.45, "motion": "flicker"},
+      {"at": [856, 130], "radius": [52, 52], "color": "#ffd257", "strength": 0.6, "motion": "pulse", "period": 3, "baseline": 465, "when": {"window": "stuck"}},
+      {"at": [349, 227], "radius": [90, 90], "color": "#ffc27a", "strength": 0.45, "motion": "flicker"},
       {"at": [1556, 480], "radius": [130, 80], "color": "#ffb066", "strength": 0.3, "motion": "flicker"}
     ],
     "sway": [
@@ -50,11 +50,11 @@
     ]
   },
   "hotspots": [
-    {"target": "bed", "shape": [[50, 420], [440, 420], [455, 645], [50, 645]], "stand": [548, 620], "facing": "left"},
+    {"target": "bed", "shape": [[26, 360], [140, 360], [280, 385], [450, 420], [450, 672], [30, 645]], "stand": [548, 620], "facing": "left"},
     {"target": "beam", "shape": [[665, 500], [985, 500], [930, 725], [590, 725]], "stand": [545, 668], "facing": "right"},
-    {"target": "window", "shape": [[650, 75], [1074, 75], [1074, 455], [650, 455]], "stand": [930, 518], "facing": "away"},
+    {"target": "window", "shape": [[636, 130], [740, 56], [950, 50], [1062, 130], [1070, 462], [636, 462]], "stand": [930, 518], "facing": "away"},
     {"target": "man", "shape": [[682, 200], [828, 200], [828, 425], [682, 425]], "stand": [636, 528], "facing": "away", "when": {"window": "stuck", "evening": "knocked"}},
-    {"target": "moth", "shape": [[928, 100], [1034, 100], [1034, 200], [928, 200]], "stand": [1010, 516], "facing": "away"},
+    {"target": "moth", "shape": [[922, 111], [1036, 111], [1036, 196], [922, 196]], "stand": [1010, 516], "facing": "away"},
     {"target": "man", "shape": [[1074, 345], [1198, 345], [1198, 575], [1074, 575]], "stand": [990, 580], "facing": "right", "when": {"window": "open"}},
     {"target": "bette", "shape": [[1305, 205], [1432, 205], [1432, 575], [1305, 575]], "stand": [1222, 616], "facing": "right", "when": {"bette": "awake"}}
   ],

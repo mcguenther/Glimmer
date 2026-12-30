@@ -24,7 +24,7 @@ way to begin with; figures drawn frame by frame may come later. Plot and script 
 
 | # | Scenes | Figures | Pictures, estimated | State |
 | --- | --- | --- | --- | --- |
-| 1 | Bedroom, the roofs of the opening | Mika in all views, Bette, the man at the window | 28 | look chosen, Mika done; bedroom, roofs, Bette and the man open |
+| 1 | Bedroom, the roofs of the opening | Mika in all views, Bette, the man at the window | 28 | look chosen, Mika and bedroom done; roofs, Bette and the man in work |
 | 2 | Fountain square | Nell, Juno, Tavi (also sitting and holding), conductor, presser | 30 | open |
 | 3 | Umbrella shop, light beam, bakery lane, dark stairs | Baker, the man in the shop | 25 | open |
 | 4 | Lamp bridge, night bazaar, tailor, winter cabin | Tailor, trader | 25 | open |
@@ -159,5 +159,14 @@ a scene, such as bed, casements and items lying about, are painted like the scen
 | 10 | 1 | [Mika's head, side](painting/prompts/mika-parts-head-side.txt): bare face, hair in two pieces, eyes, three mouths, neck | head cut from 5 and enlarged, 5 | all nine pieces clean; the face is larger than the hair, evened out by code | yes, first attempt |
 | 11 | 1 | [Mika's head, front](painting/prompts/mika-parts-head-front.txt), likewise | head cut from 5 and enlarged, 5 | all eight pieces clean | yes, first attempt |
 | 12 | 1 | [Mika, front and back](painting/prompts/mika-parts-front-back.txt): trunks, back of the head, hips, boots, pointing arm | 5 | clean; the sleeve has no bulge and matches the jacket, so all arms use it | yes, first attempt |
+| 13 | 1 | [Bedroom, background](painting/prompts/bedroom-background.txt) | 9 | boards and crooked shapes as wished; every place kept; the stairs still climb | yes, without the doorway |
+| 14 | 1 | [Bedroom, window](painting/prompts/bedroom-window.txt) shut and both casements open | 13, model of the pieces | empty panes, clean holes; pulled into the painted opening by code | yes, first attempt |
+| 15 | 1 | [Bedroom, things](painting/prompts/bedroom-things.txt): bed, bag, moth, cord | 13, model of the pieces | clean; a little too bright for the night, darkened by code | yes, first attempt |
+| 16 | 1 | [Bedroom, doorway](painting/prompts/bedroom-doorway.txt) alone, enlarged | the doorway cut from 13 | the arch sits exactly where it was; "no steps visible, light from below" reads as stairs going down | yes |
+| 17 | 1 | the same once more | the same | just as good | spare |
 
 The bedrooms were painted after the empty background instead of `scene.png`, so that the chosen one can serve as the background itself.
+
+**Repairing a part:** cut it out, enlarge it, have only that part painted again and set it in with [bedroom.py](painting/bedroom.py), the seam
+running through something wooden. That kept the rest of the picture. The same script cuts, darkens and glazes the pieces and paints their
+shadows. The background is stored at its painted size, 1672 wide, without the enlarging model.

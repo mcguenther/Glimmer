@@ -60,7 +60,7 @@ export default {
     /** State of the story; it decides which pieces and hotspots there are. */
     state: { type: Object, required: true },
     /** Where the figure appears: `{ at, facing }`. */
-    entry: { type: Object, required: true },
+    entry: { type: Object, default: undefined },
     overlay: Boolean,
     /** What the signs in the scene say. */
     words: { type: Object, default: () => ({}) },

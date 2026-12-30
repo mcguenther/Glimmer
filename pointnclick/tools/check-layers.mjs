@@ -1,6 +1,6 @@
 /**
  * Looks for places where a figure would jump in front of a picture or behind it while still touching it.
- * `node pointnclick/tools/check-layers.mjs [scene folder ...]`; needs the installed Chromium to read the pictures.
+ * `node pointnclick/tools/check-layers.mjs [scene folder ...]`; needs Chromium or Chrome to read the pictures.
  */
 import { globSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
@@ -38,7 +38,8 @@ function touched(mask, { box: [left, top, right, bottom] }, [x, y], scale) {
   return count;
 }
 
-const browser = await chromium.launch();
+// Without Playwright's own browser the installed Chrome will do.
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 const page = await browser.newPage();
 for (const folder of folders) {
   const scene = JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
