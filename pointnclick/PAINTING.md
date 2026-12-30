@@ -1,0 +1,136 @@
+# Painting chapter 1
+
+The order for a chat in a **local session on the owner's laptop**, because Codex runs only there. One chat paints one package from
+the table below. Read the kit's [AGENTS.md](AGENTS.md), [Painting with Codex](../tools/images/codex.md) and the lab's
+[notes](lab/NOTES.md) first. The [scenes](CHAPTER-1.md) and the [plot](STORY.md) say what everything is for.
+
+**Decided by the owner (2026-12-30):** paint now, and make all figures from many pieces that turn at joints. That is the most reliable
+way to begin with; figures drawn frame by frame may come later. Plot and script are the owner's own and may be public.
+
+## Rules
+
+- Branch `pnc/painting` from `dev-pointnclick`, or continue it after merging `dev-pointnclick` into it. Push only there; the coordinator takes it over.
+- About **30 Codex pictures for each chat**, failed calls included. No API key, no credits. Stop and ask before going beyond.
+- Note every picture in the [log](#log): number, prompt file, result, usable or not. Prompts go to `painting/prompts/`, raw pictures to
+  `assets-src/pointnclick/raw/`, which stays outside Git. Only finished WebP files are committed.
+- Describe the style in words. Never name games, studios or artists in a prompt, and attach only our own pictures.
+- **No words in pictures.** Signs stay empty plates; the words come from `texts.json` through `signs`.
+- Light beams, glows, particles, shadows and darkness are code (`effects`) or stay SVG on top. Paint things, not light effects.
+- Whatever the story changes is a piece of its own, never part of the background. `layout.json` lists the pieces and their conditions.
+- Look at every picture in full size, above all at hands. Agents check facts; **the owner judges the looks**.
+- Speak German with the owner. End with the briefing from the root [AGENTS.md](../AGENTS.md), with pictures before and after.
+
+## Packages
+
+| # | Scenes | Figures | Pictures, estimated | State |
+| --- | --- | --- | --- | --- |
+| 1 | Bedroom | Mika in all views, Bette, the man at the window | 25 | open |
+| 2 | Fountain square | Nell, Juno, Tavi (also sitting and holding), conductor, presser | 30 | open |
+| 3 | Umbrella shop, light beam, bakery lane, dark stairs | Baker, the man in the shop | 25 | open |
+| 4 | Lamp bridge, night bazaar, tailor, winter cabin | Tailor, trader | 25 | open |
+| 5 | Workshop, lantern shelf, lost office, cable car | Master, clerk, Funzel | 25 | open |
+| 6 | Observatory door, observatory, roof, 14 items, map | none | 25 | open |
+
+## Order in package 1
+
+1. **Models.** `node pointnclick/tools/layout.mjs <drafts> bedroom` writes the scene, the empty background and every piece as PNG.
+2. **Look, 5 pictures.** Three clearly different silhouettes for Mika (prompt C), and the bedroom twice (prompt A): once with the
+   dark outline our figures have, once without outlines, soft and painterly. **Show all five to the owner and wait for the choice.** Everything
+   later follows it. Write the choice down here as *The look*.
+3. **Mika.** The chosen design from the side, front and back in one picture, then the pieces (prompt D). Build the figure as below.
+4. **Bedroom.** Background, then pieces on magenta sheets (prompt B). Put them into the scene.
+5. **Bette and the man** as figures in pieces, one view each.
+6. Checks, before and after pictures, a short film of Mika walking, briefing.
+
+Later packages start with step 1 and attach the bedroom and Mika for the manner. Show one finished scene before painting the rest.
+
+## Scenes
+
+- The model is 16:9 with magenta above the scene; ask for sky, ceiling or beams there and cut them off afterwards (`top` and
+  `density` in `layout.json`). Keep the floor line, doors and all places where pieces stand.
+- Up to a width of 1700 one picture is enough, enlarged with [upscale.py](../tools/images/upscale.py) to twice the width of the scene. The fountain
+  square and the light beam are wider: paint the whole as a draft first, then the left and the right part (each 16:9 at scene height)
+  with that draft attached, overlapping by a quarter, and blend them where little happens.
+- Pieces that belong together fit on one magenta sheet with generous distances, the largest at least as large as it is shown at double
+  density. Keep silhouettes close to the model, or adjust `box`, `baseline`, `footprint`, `shape` and `stand` to what was painted.
+- Two states of one thing, such as a window shut and open, come from the same picture: attach the first to paint the second.
+- Save as WebP next to `scene.json`, change `src`, delete the SVG that is no longer used. Then run
+  `node pointnclick/tools/check-layers.mjs pointnclick/scenes/<scene>` and look at the scene in `npm run dev:pnc`.
+- The whole game becomes one HTML file for the private link. Aim at 500 kB for a scene with its pieces.
+
+## Figures in pieces
+
+`figures/<id>/figure.json` describes a figure, `core/puppet.js` moves it, `player/Puppet.vue` draws it. No code is needed for a new one.
+`figures/nell` is a complete drawn example of somebody who stands and talks, `figures/traveller` a painted one who walks and runs.
+
+```json
+{ "id": "mika", "name": "Mika", "height": 420, "player": true,
+  "joints": { "thigh": { "file": "parts/thigh.webp", "size": [72, 112], "pivot": [36, 25] } },
+  "views": { "side": { "parts": [
+    { "id": "thigh-far", "picture": "thigh", "at": [0, -188], "shade": 0.82 },
+    { "id": "head", "picture": "head", "at": [8, -330], "on": "neck" } ] } } }
+```
+
+- **`joints`** are the pictures: size as shown and the turning point in it. `lab/tools/parts.py` cuts them from a sheet by a plan and prints this
+  block; [its plan for the traveller](lab/plans/parts.json) is the example. Density 2.
+- **`parts`** lie from back to front in the resting pose. `at` is where the joint lies: origin between the feet, up is negative, 420
+  tall, the side view facing right. `on` is the piece it hangs from. Thighs, shins and feet hang from nothing.
+- **Names the code moves:** `thigh-`, `shin-`, `foot-`, `upper-arm-`, `forearm-`, `hand-` each with `near` and `far`, and `chest`, `neck`, `head`.
+  Bones are measured from the joints. Near and far may share a picture; `shade` darkens the far one. `hang` below 1 lets a wide
+  trouser leg hang.
+- **`sway`** in degrees for what swings after the steps: hair, hem, scarf, lantern on a belt.
+- **`show`** chooses one piece of a group: `eyes:open`, `eyes:shut`, `mouth:shut`, `mouth:small`, `mouth:open`, `hand-near:relaxed`, `hand-near:point`.
+  The first of a group is the usual one. Blinking and speaking happen by themselves.
+- **`poses`** name degrees for pieces and states for groups (`{"forearm-near": 44, "hand-near": "point"}`); positive is clockwise.
+  `talk` lists the poses that take turns while the figure speaks.
+- **Views** of the player: `side`, `toward`, `away`. For people a view stands for a fixed picture: `replaces` names it
+  (`"people/nell-sit.svg"` or `"bedroom/bette.svg"`), `frame` is that picture's outline in the figure's own pixels. The scenes stay as they are.
+- `gait.walk.stride`, `lift` and `roll` are optional; without them the length of the leg decides.
+
+**Pieces of Mika, side view:** head without eyes and mouth, eyes open and shut, three mouths, hair in two pieces that swing, neck, chest, hips
+with the hem in front and behind, upper arm, forearm, four hands (relaxed, holding, open, pointing), thigh, shin, foot. Front and back likewise, with
+both legs and arms.
+
+**What makes joints look good** (from the lab): every end round and painted complete under what covers it; upper arm and thigh overlap the next
+piece by half their width; no knobs or balls at the joints; the same width on both sides of a joint; folds and pockets away from joints; long
+hair, coats and scarves as pieces of their own. The knee seam of the traveller shows where the widths differ: avoid that.
+
+`npm run dev:pnc:lab` shows every figure walking, running, standing and speaking; `?figure=<id>` in the game puts any figure that can walk in the
+player's place. `lab/tools/record.mjs` makes films.
+
+## Prompts
+
+Adapt them, keep the structure, and say what each attached picture is for.
+
+**A, scene.** Attached: `scene.png`.
+
+> Hand-painted background for a 2D cartoon adventure game, landscape 16:9, high resolution, warm and lovingly playful. *(What the place is, who
+> lives there, what they left lying about, time of day, where the light comes from.)* The attached picture gives the layout: keep the floor
+> line, the doors and windows and the empty floor where they are; the magenta strip above becomes more of the ceiling. Bent, leaning,
+> exaggerated shapes, hardly any straight line, every object readable as a silhouette. *(With a clean dark brown outline of varying width, two
+> or three calm tones for each area. / Without outlines, soft visible brushwork.)* Related colours for most of the picture, small accents of the
+> complementary colour. Strongest contrast where the player acts. The floor is quiet, evenly lit and empty. Leave out: *(all pieces from
+> `layout.json`)*. No people, no lettering, empty sign plates, no frame, no logo.
+
+**B, pieces.** Attached: the painted background, the pieces' models.
+
+> The same world, brushwork, outline and light as in the first attached picture. Paint only these objects, each complete and uncropped, seen as in
+> the second attached picture, side by side with wide gaps: *(list)*. One completely flat, pure magenta (#FF00FF) background without shadow, gradient
+> or texture; no magenta, pink or violet in the objects. No lettering.
+
+**C, figure.** For people attach the model from `layout.mjs <folder> people/<id>.svg`: clothes, colours and hair stay as they are there.
+The lab's [design prompt](lab/prompts/design-c.txt) worked at the first attempt; the owner liked its manner. Mika: about eleven, lives above an umbrella
+shop, curious, quick, a little out of place; neither clearly a girl nor a boy; plain clothes of our own with one feature one
+recognises from afar. No robe, no badge, no round glasses, no scar, no wand, no pointed hat. Hands free; a small lantern can hang from the belt.
+
+**D, pieces of a figure.** Attached: the approved views. Start from the lab's [prompt for pieces](lab/prompts/parts.txt), with the list above and the
+rules for good joints. Head, eyes, mouths and hands go on a sheet of their own, painted larger.
+
+## The look
+
+*Open: the owner chooses in package 1.*
+
+## Log
+
+| # | Package | Picture | Attached | Result | Usable |
+| --- | --- | --- | --- | --- | --- |

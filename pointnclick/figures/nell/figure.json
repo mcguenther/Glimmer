@@ -1,0 +1,82 @@
+{
+ "id": "nell",
+ "name": "Nell",
+ "height": 420,
+ "joints": {
+  "leg-near": { "file": "parts/leg-near.svg", "size": [220, 450], "pivot": [88, 368] },
+  "leg-far": { "file": "parts/leg-far.svg", "size": [220, 450], "pivot": [132, 368] },
+  "forearm-far": { "file": "parts/forearm-far.svg", "size": [220, 450], "pivot": [176, 258] },
+  "hand-far": { "file": "parts/hand-far.svg", "size": [220, 450], "pivot": [179, 304] },
+  "upper-arm-far": { "file": "parts/upper-arm-far.svg", "size": [220, 450], "pivot": [150, 222] },
+  "neck": { "file": "parts/neck.svg", "size": [220, 450], "pivot": [110, 206] },
+  "chest": { "file": "parts/chest.svg", "size": [220, 450], "pivot": [110, 372] },
+  "forearm-near": { "file": "parts/forearm-near.svg", "size": [220, 450], "pivot": [42, 260] },
+  "hand-near": { "file": "parts/hand-near.svg", "size": [220, 450], "pivot": [39, 304] },
+  "upper-arm-near": { "file": "parts/upper-arm-near.svg", "size": [220, 450], "pivot": [68, 224] },
+  "hair-back": { "file": "parts/hair-back.svg", "size": [220, 450], "pivot": [110, 150] },
+  "head": { "file": "parts/head.svg", "size": [220, 450], "pivot": [110, 188] },
+  "eyes-open": { "file": "parts/eyes-open.svg", "size": [220, 450], "pivot": [110, 188] },
+  "eyes-shut": { "file": "parts/eyes-shut.svg", "size": [220, 450], "pivot": [110, 188] },
+  "mouth-shut": { "file": "parts/mouth-shut.svg", "size": [220, 450], "pivot": [110, 188] },
+  "mouth-open": { "file": "parts/mouth-open.svg", "size": [220, 450], "pivot": [110, 188] },
+  "mouth-small": { "file": "parts/mouth-small.svg", "size": [220, 450], "pivot": [110, 188] },
+  "hair": { "file": "parts/hair.svg", "size": [220, 450], "pivot": [110, 100] }
+ },
+ "views": {
+  "stand": {
+   "replaces": "people/nell.svg",
+   "frame": [-110, -442, 110, 8],
+   "parts": [
+    { "id": "leg-near", "picture": "leg-near", "at": [-22, -74] },
+    { "id": "leg-far", "picture": "leg-far", "at": [22, -74] },
+    { "id": "forearm-far", "picture": "forearm-far", "at": [66, -184], "on": "upper-arm-far" },
+    { "id": "hand-far", "picture": "hand-far", "at": [69, -138], "on": "forearm-far" },
+    { "id": "upper-arm-far", "picture": "upper-arm-far", "at": [40, -220], "on": "chest" },
+    { "id": "neck", "picture": "neck", "at": [0, -236], "on": "chest" },
+    { "id": "chest", "picture": "chest", "at": [0, -70] },
+    { "id": "forearm-near", "picture": "forearm-near", "at": [-68, -182], "on": "upper-arm-near" },
+    { "id": "hand-near", "picture": "hand-near", "at": [-71, -138], "on": "forearm-near" },
+    { "id": "upper-arm-near", "picture": "upper-arm-near", "at": [-42, -218], "on": "chest" },
+    { "id": "hair-back", "picture": "hair-back", "at": [0, -292], "on": "head", "sway": 1.2 },
+    { "id": "head", "picture": "head", "at": [0, -254], "on": "neck" },
+    { "id": "eyes-open", "picture": "eyes-open", "at": [0, -254], "on": "head", "show": "eyes:open" },
+    { "id": "eyes-shut", "picture": "eyes-shut", "at": [0, -254], "on": "head", "show": "eyes:shut" },
+    { "id": "mouth-shut", "picture": "mouth-shut", "at": [0, -254], "on": "head", "show": "mouth:smile" },
+    { "id": "mouth-open", "picture": "mouth-open", "at": [0, -254], "on": "head", "show": "mouth:open" },
+    { "id": "mouth-small", "picture": "mouth-small", "at": [0, -254], "on": "head", "show": "mouth:small" },
+    { "id": "hair", "picture": "hair", "at": [0, -342], "on": "head", "sway": 1.5 }
+   ],
+   "poses": {
+    "rest": {},
+    "point": {
+     "upper-arm-far": -10,
+     "forearm-far": -48,
+     "hand-far": -14,
+     "head": 3,
+     "chest": 1
+    },
+    "both": {
+     "upper-arm-near": 8,
+     "forearm-near": 44,
+     "hand-near": 16,
+     "upper-arm-far": -8,
+     "forearm-far": -40,
+     "hand-far": -16,
+     "head": -2
+    },
+    "shrug": {
+     "upper-arm-near": 5,
+     "forearm-near": 26,
+     "head": 5,
+     "chest": -1
+    }
+   },
+   "talk": [
+    "rest",
+    "point",
+    "both",
+    "shrug"
+   ]
+  }
+ }
+}

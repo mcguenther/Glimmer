@@ -2,15 +2,20 @@
   <div ref="root" class="stage">
     <div ref="world" class="world" :style="{ width: `${scene.width}px`, height: `${scene.height}px` }">
       <img class="background" :src="pictures[scene.background]" alt="" draggable="false">
-      <img
-        v-for="piece in pieces" :key="piece.id" class="piece" :class="{ swaying: sways[piece.id] }" :src="pictures[piece.src]"
-        :style="pieceStyle(piece)" alt="" draggable="false"
-      >
+      <template v-for="piece in pieces" :key="piece.id">
+        <div v-if="puppets[piece.id]" class="piece" :class="{ swaying: sways[piece.id] }" :style="pieceStyle(piece)">
+          <div class="figure" :style="{ transform: puppets[piece.id].transform }">
+            <Puppet :figure="puppets[piece.id].figure" :view="puppets[piece.id].view" :talking="speaker === piece.id || speaker === puppets[piece.id].figure.id" />
+          </div>
+        </div>
+        <img v-else class="piece" :class="{ swaying: sways[piece.id] }" :src="pictures[piece.src]" :style="pieceStyle(piece)" alt="" draggable="false">
+      </template>
       <p v-for="sign in signs" :key="sign.id" class="sign" :style="signStyle(sign)">{{ words[sign.id]?.[language] }}</p>
       <Effects :lights="lights" :particles="particles" />
       <div ref="ring" class="ring" />
       <div v-show="!scene.closeup" ref="figure" class="figure">
-        <Mannequin ref="mannequin" @step="footfall" />
+        <Puppet v-if="figures.hero" ref="hero" :figure="figures.hero" :talking="speaker === ''" shadow @step="footfall" />
+        <Mannequin v-else ref="hero" @step="footfall" />
       </div>
       <svg v-show="overlay" class="overlay" :width="scene.width" :height="scene.height">
         <polygon v-if="scene.floor" class="floor" :points="points(scene.floor)" />
@@ -37,6 +42,7 @@ import { insideShape } from '../core/walkArea.js';
 import { advance, createWalker, isWalking, walkTo } from '../core/walker.js';
 import Effects from './Effects.vue';
 import Mannequin from './Mannequin.vue';
+import Puppet from './Puppet.vue';
 import { sound } from './sound.js';
 
 const MAX_FRAME_MS = 100;
@@ -47,7 +53,7 @@ const FIGURE = [90, 430];
 
 export default {
   name: 'PointClickStage',
-  components: { Effects, Mannequin },
+  components: { Effects, Mannequin, Puppet },
   props: {
     scene: { type: Object, required: true },
     pictures: { type: Object, required: true },
@@ -61,11 +67,25 @@ export default {
     language: { type: String, default: 'de' },
     /** Whom the figure is talking to: the camera comes nearer and shows both. */
     talking: { type: String, default: null },
+    /** Who is speaking now; empty for the player's figure, null for nobody. */
+    speaker: { type: String, default: null },
+    /** Figures in moving pieces, as `castOf` sorts them. */
+    figures: { type: Object, default: () => ({ hero: null, people: {} }) },
   },
   /** `settle`: the figure has arrived where it was sent, or was there already. */
   emits: ['settle'],
   computed: {
     pieces() { return this.scene.pieces.filter((piece) => holds(this.state, piece.when)); },
+    /** Pieces that are figures in moving pieces, laid into the box of the fixed picture they replace. */
+    puppets() {
+      return Object.fromEntries(this.pieces.flatMap(({ id, src, box: [left, , right] }) => {
+        const cast = this.figures.people[src] ?? this.figures.people[`${this.state.place}/${src}`];
+        if (!cast) return [];
+        const [x, y, end] = cast.frame;
+        const size = (right - left) / (end - x);
+        return [[id, { ...cast, transform: `translate(${-x * size}px, ${-y * size}px) scale(${size})` }]];
+      }));
+    },
     signs() { return (this.scene.signs ?? []).filter((sign) => holds(this.state, sign.when)); },
     area() { return walkAreaOf({ ...this.scene, pieces: this.pieces }); },
     /** What can be clicked now, topmost first. */
@@ -248,7 +268,7 @@ export default {
       figure.filter = lightFilter(lightAt(this.figureLight, [x, y]));
       if (this.overlay) this.drawPath();
       this.report({ walking, running: walking && running, x: Math.round(x), y: Math.round(y), facing, camera: Math.round(view.left), zoom: this.camera.close.toFixed(2) });
-      return this.$refs.mannequin.pose({ facing, travelled, walking, running });
+      return this.$refs.hero.pose({ facing, travelled, walking, running });
     },
     layerAt(x, y, halfWidth, height) {
       const behind = this.backdrops.filter(({ baseline }) => y >= baseline);

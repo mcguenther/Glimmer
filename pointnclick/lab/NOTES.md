@@ -1,6 +1,7 @@
 # Animation lab: notes
 
-Order and questions: [ANIMATION-LAB.md](../ANIMATION-LAB.md). Pictures made with Codex are counted at the end.
+Which way gives the most lively figure for work we can afford: frames, joints or both? Pictures made with Codex are counted at the end.
+Owner's decision (2026-12-30): joints first, for all figures. The game draws them now (`player/Puppet.vue`); see [PAINTING.md](../PAINTING.md).
 
 ## Tools
 

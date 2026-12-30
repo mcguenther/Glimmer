@@ -39,7 +39,7 @@ brass holder and the wheel on the star → light over four beds, and the hatch t
 
 ## Decisions taken while building
 
-- Letting a bun cool by itself by walking about is left out; the two cold places do the same.
+- A bun never cools by itself, only at the two cold places (confirmed by the owner, 2026-12-30).
 - The checker finds no dead end: 134, 128,498 and 65,538 states. The large parts take about twenty seconds, so the preview checks them
   only in part and `tools/check-story.mjs` in full.
 
@@ -52,6 +52,6 @@ brass holder and the wheel on the star → light over four beds, and the hatch t
 
 ## Still to do
 
-- Painted pictures: 17 places, the people and 19 items. The people are shared by all scenes (`people/`).
-- Mika as a figure; the grey doll stands in.
+- Painted pictures: 17 places, the people and 19 items, in six [packages](PAINTING.md). The people are shared by all scenes (`people/`).
+- Mika as a figure of moving pieces; the grey doll stands in. Nell already moves while standing; the others are fixed pictures.
 - `pins: tomorrow` promises pins before breakfast. Chapter 2 has to keep that promise.

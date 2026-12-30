@@ -2,7 +2,7 @@
   <div class="game" :class="{ aiming: (hover && !busy && !replies.length) || dragging }" @click="letGo" @pointerdown.capture="keyboard = false">
     <Stage
       ref="stage" :key="visit" :scene="scene" :pictures="pictures[state.place]" :state="state" :entry="entry" :overlay="guides" :talking="talking"
-      :words="texts.signs" :language="language" @settle="settle" @click="click" @contextmenu.prevent="look" @pointerdown="press" @pointermove="move" @pointerup="release"
+      :words="texts.signs" :language="language" :figures="figures" :speaker="line ? line.who ?? '' : null" @settle="settle" @click="click" @contextmenu.prevent="look" @pointerdown="press" @pointermove="move" @pointerup="release"
       @pointercancel="release" @pointerleave="hover = null"
     >
       <span v-for="spot in marks" :key="keyOf(spot)" class="pinned mark" :class="{ strong: spot === menu || spot === hover }" :style="pin(centreOf(spot))">
@@ -97,6 +97,8 @@ export default {
     texts: { type: Object, required: true },
     /** Running order of the steps that are more than lines, see `checkGame`. */
     staging: { type: Object, default: () => ({}) },
+    /** Figures in moving pieces, as `castOf` sorts them. */
+    figures: { type: Object, default: undefined },
     /** Scenes and their pictures by place, pictures of the items by name. */
     scenes: { type: Object, required: true },
     pictures: { type: Object, required: true },

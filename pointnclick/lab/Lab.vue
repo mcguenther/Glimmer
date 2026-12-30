@@ -33,6 +33,7 @@
         <label class="wide">Größe {{ Math.round(size * 100) }} %<input v-model.number="size" type="range" min=".5" max="2" step=".1"></label>
         <label><input v-model="ghost" type="checkbox"> Voriges Bild durchscheinen</label>
         <label><input v-model="anchor" type="checkbox"> Ankerpunkt</label>
+        <label><input v-model="speaking" type="checkbox"> Alle Gelenkfiguren sprechen</label>
       </fieldset>
     </aside>
     <main>
@@ -51,6 +52,12 @@
         <div class="bench"><component :is="worker.component" ref="workers" :figure="worker.figure" /></div>
         <p>Sägen mit der Japansäge: {{ worker.figure.movements.saw.side.frames.length }} gemalte Phasen, geschnitten wird beim Ziehen. Das Tempo folgt dem Regler.</p>
       </section>
+      <section class="people" :class="ground">
+        <figure v-for="{ key, name, figure, view } in people" :key="key">
+          <div class="feet"><Puppet :figure="figure" :view="view" :talking="speaking" shadow /></div>
+          <figcaption>{{ name }}</figcaption>
+        </figure>
+      </section>
       <section v-if="strip.length" class="strip" :class="ground">
         <figure v-for="(src, i) in strip" :key="i"><img :src="src" alt=""><figcaption>{{ i + 1 }}</figcaption></figure>
       </section>
@@ -60,8 +67,9 @@
 
 <script>
 import { RUN_SPEED, WALK_SPEED } from '../core/walker.js';
+import Puppet from '../player/Puppet.vue';
 import OnTheSpot from './OnTheSpot.vue';
-import { variants, workers } from './variants.js';
+import { people, variants, workers } from './variants.js';
 import YardWalk from './YardWalk.vue';
 
 const MAX_FRAME_MS = 100;
@@ -74,9 +82,9 @@ const german = (value, digits = 0) => value.toLocaleString('de', { maximumFracti
 
 export default {
   name: 'AnimationLab',
-  components: { OnTheSpot, YardWalk },
+  components: { OnTheSpot, Puppet, YardWalk },
   data: () => ({
-    variants, workers,
+    variants, workers, people, speaking: true,
     chosen: [{ id: 'traveller-sheet', stepped: false }, { id: 'traveller-sheet-16', stepped: false }, { id: 'traveller', stepped: false }],
     /** Counts up whenever all figures have to set off anew, together. */
     start: 0,
@@ -197,6 +205,12 @@ p { margin: 0 12px 14px; color: #a9b0bd; font-size: 14px; }
 .work.colour { background: linear-gradient(#f0a878, #c78295); color: #fff; }
 .work p { position: absolute; right: 0; bottom: 12px; width: 34%; color: inherit; }
 .bench { position: absolute; left: 38%; bottom: 24px; width: 0; height: 0; }
+.people { display: flex; flex-wrap: wrap; }
+.people.light { background: #e9e4da; color: #3b352c; }
+.people.dark { background: #272b33; }
+.people.colour { background: #c78295; }
+.people figure { flex: none; width: 300px; }
+.feet { position: relative; left: 50%; width: 0; height: 0; margin: 470px 0 24px; }
 .strip { display: flex; overflow-x: auto; }
 .strip.light { background: #e9e4da; color: #3b352c; }
 .strip.dark { background: #272b33; }

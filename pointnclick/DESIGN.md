@@ -11,11 +11,11 @@ Status: 2026-12-29. Sections marked *proposed* wait for the owner. Live status i
 | 4 Game logic | `story.json`, the rules that run it, the checker | built, a small test story uses it |
 | 5 Logic viewer | Web page: chart, findings, playing through states | built, opens with *Logic* in the preview |
 | 6 Acting | Hotspots, inventory, mouse and touch, run by the logic | built, waits for the owner's playtest |
-| 7 Humanoid figure | Walk, turn, take, in the chosen style | [animation lab](ANIMATION-LAB.md) ready to start |
+| 7 Humanoid figure | Walk, turn, talk, in the chosen style | figures in moving pieces built; [Mika's pictures](PAINTING.md) to be painted |
 | 8 Second scene and saves | Exits, arrival, restore | built |
 | 9 Staging and dialogue | Replies to choose from, short skippable scenes | built |
 | 10 Life and sound | Light, drifting things, swaying, footsteps, ambience | built, nobody has listened to it yet |
-| 11 Painted scene | First real picture and figure, made with Codex | needs the game's setting |
+| 11 Painted scene | First real picture and figure, made with Codex | [painting](PAINTING.md) ready to start |
 
 After every step the owner gets screenshots and, where it helps, a private link to the prototype.
 
@@ -118,9 +118,9 @@ its backgrounds:
 - The strongest contrast where the action is. Figures stand out from the background by brightness.
 - Large heads, expressive faces and hands, clear outlines of varying width.
 
-The owner prefers figures drawn frame by frame; joints with swapped hands, heads and mouths are the fallback (2026-12-29).
-Whether Codex can draw steady frames is open. The [animation lab](ANIMATION-LAB.md) finds out in a chat of its own.
+All figures begin as painted pieces that turn at many joints, with hands, eyes and mouths to swap, because that is the most reliable way
+(owner, 2026-12-30). Figures drawn frame by frame, which Codex can do ([notes of the animation lab](lab/NOTES.md)), may follow later.
 
 A wide scene needs about 3850×1536 pixels to match the sharpness target of Act I. Codex delivers about 1672×941, so wide
-pictures are painted in overlapping parts or enlarged ([recipe](../tools/images/codex.md)). Try that with one picture before
-planning a whole game around it: the [paint test](PAINT-TEST.md) is ready.
+pictures are painted in overlapping parts or enlarged ([recipe](../tools/images/codex.md)). The order
+and the prompts are in [PAINTING.md](PAINTING.md).
