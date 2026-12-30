@@ -85,7 +85,7 @@ export default {
   components: { OnTheSpot, Puppet, YardWalk },
   data: () => ({
     variants, workers, people, speaking: true,
-    chosen: [{ id: 'traveller-sheet', stepped: false }, { id: 'traveller-sheet-16', stepped: false }, { id: 'traveller', stepped: false }],
+    chosen: [{ id: 'mika-joints', stepped: false }, { id: 'traveller-joints', stepped: false }, { id: 'traveller-sheet-16', stepped: false }],
     /** Counts up whenever all figures have to set off anew, together. */
     start: 0,
     running: false, playing: true, left: false, speed: 100, size: 1, ground: 'light', ghost: false, anchor: false,

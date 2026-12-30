@@ -1,0 +1,17 @@
+Wide picture, 16:9. The first attached picture shows the head of a finished, approved character of a hand-painted 2D cartoon adventure game from the front; the second one the whole character. Paint this head taken apart into separate pieces like a paper puppet, so that code can lay them on top of each other, let the hair swing and change eyes and mouth. All pieces share one scale and are seen exactly from the front. Generous gaps, none touching another or the edge.
+
+Upper row, three large pieces from left to right:
+1. the FACE: the whole bare head from the front without any hair, a smooth round skull in skin colour, with both ears, nose and freckles, but WITHOUT eyes, WITHOUT eyebrows and WITHOUT mouth: there is only plain skin. No neck;
+2. the BACK HAIR: the big copper-red flame of hair that is seen behind the head, with all its tips to the left, upwards and to the right as in the attached picture, complete and closed in the middle, where the face will cover it;
+3. the FRONT HAIR: the copper-red hair that lies on the skull and falls over the forehead with its one long lock in the middle, as one cap that covers the top of the bare skull down to just above the ears and leaves the face free.
+
+Lower row, five small pieces from left to right:
+4. both open EYES together at their right distance, each with its eyebrow: white, big grey iris, dark upper lid line, looking at us;
+5. the same two eyes SHUT, the lids in skin colour closed with calm curved dark lash lines, with the same eyebrows;
+6. the MOUTH, closed, friendly: one curved dark line;
+7. the mouth a little open, small and round, dark red-brown inside;
+8. the mouth wide open while speaking, dark red-brown inside with a bit of tongue.
+
+Same character, unchanged: same proportions, same colours, same slim dark brown outline of varying width around every piece, same soft light from the upper left, same two or three calm tones, light visible brushwork. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, gradient or texture. No magenta, pink or violet in the pieces. No lettering, no numbers, no lines, no frame.

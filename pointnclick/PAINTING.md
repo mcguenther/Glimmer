@@ -24,7 +24,7 @@ way to begin with; figures drawn frame by frame may come later. Plot and script 
 
 | # | Scenes | Figures | Pictures, estimated | State |
 | --- | --- | --- | --- | --- |
-| 1 | Bedroom | Mika in all views, Bette, the man at the window | 25 | open |
+| 1 | Bedroom | Mika in all views, Bette, the man at the window | 25 | look chosen, Mika done; bedroom, Bette and the man open |
 | 2 | Fountain square | Nell, Juno, Tavi (also sitting and holding), conductor, presser | 30 | open |
 | 3 | Umbrella shop, light beam, bakery lane, dark stairs | Baker, the man in the shop | 25 | open |
 | 4 | Lamp bridge, night bazaar, tailor, winter cabin | Tailor, trader | 25 | open |
@@ -61,7 +61,8 @@ Later packages start with step 1 and attach the bedroom and Mika for the manner.
 ## Figures in pieces
 
 `figures/<id>/figure.json` describes a figure, `core/puppet.js` moves it, `player/Puppet.vue` draws it. No code is needed for a new one.
-`figures/nell` is a complete drawn example of somebody who stands and talks, `figures/traveller` a painted one who walks and runs.
+`figures/nell` is a complete drawn example of somebody who stands and talks, `figures/traveller` a painted one who walks and runs,
+`figures/mika` a painted one with three views, faces, hands and gestures, built by [mika.py](painting/mika.py) from the sheets.
 
 ```json
 { "id": "mika", "name": "Mika", "height": 420, "player": true,
@@ -94,6 +95,9 @@ both legs and arms.
 **What makes joints look good** (from the lab): every end round and painted complete under what covers it; upper arm and thigh overlap the next
 piece by half their width; no knobs or balls at the joints; the same width on both sides of a joint; folds and pockets away from joints; long
 hair, coats and scarves as pieces of their own. The knee seam of the traveller shows where the widths differ: avoid that.
+Mika's joints show no seam: arm and leg are painted as **one straight tube each** and cut by code. The lower piece ends in a circle with
+its outline, the upper one lies on top and ends in a circle without. Measure the painted width at the joint; half a pixel shows.
+The shaft of a boot belongs to the shin, so that the boot bends at the ankle. In the resting pose the bones hang exactly as painted.
 
 `npm run dev:pnc:lab` shows every figure walking, running, standing and speaking; `?figure=<id>` in the game puts any figure that can walk in the
 player's place. `lab/tools/record.mjs` makes films.
@@ -132,7 +136,10 @@ rules for good joints. Head, eyes, mouths and hands go on a sheet of their own, 
 narrow dark brown trousers, far too big mustard-yellow rubber boots. The lantern is Funzel, who only joins Mika at the lantern shelf, so she
 is a piece of her own and both hands stay free until then.
 
-*Open: the manner of the scenes, with the dark outline or without. Both bedrooms are painted; the owner chooses.*
+**Scenes are painted softly, without outlines; figures keep their slim dark outline** (owner decision, 2026-12-30): shapes in a scene part by
+light, colour and brushwork, and a figure stands out from them at once. The thick outline of the first bedroom looked too heavy. Pieces of
+a scene, such as bed, casements and items lying about, are painted like the scene. The bedroom of
+[this prompt](painting/prompts/bedroom-painterly.txt) is the base; its stairs should lead down, its floor look like boards.
 
 ## Log
 
@@ -145,7 +152,12 @@ is a piece of her own and both hands stay free until then.
 | 5 | 1 | [Mika's views](painting/prompts/mika-views.txt), side, front, back | 1 | 1672×941, all three equally tall and true to the design | yes |
 | 6 | 1 | [Mika's body](painting/prompts/mika-parts-body.txt): head, trunk, one trouser leg, boot | 5 | plain tubes without knobs; eye and mouth are painted into the head, which the figure needs apart | partly |
 | 7 | 1 | [Mika's arms](painting/prompts/mika-parts-arms.txt): fist, relaxed and open hand, lantern lit and out | 5 | sleeves greener than the jacket and bulging at the shoulder, both to be corrected while cutting; pointing hand missing | partly |
-| 8 | 1 | [Bedroom with outline](painting/prompts/bedroom-outlined.txt) | `background.png` of the model, 5 | layout kept, outline thicker than Mika's | the owner chooses |
-| 9 | 1 | [Bedroom without outline](painting/prompts/bedroom-painterly.txt) | `background.png` of the model | layout kept, stairs clearly lead up although the shop lies below | the owner chooses |
+| 8 | 1 | [Bedroom with outline](painting/prompts/bedroom-outlined.txt) | `background.png` of the model, 5 | layout kept, outline thicker than Mika's | not chosen, too heavy |
+| 9 | 1 | [Bedroom without outline](painting/prompts/bedroom-painterly.txt) | `background.png` of the model | layout kept, stairs clearly lead up although the shop lies below | yes, **chosen**, to be revised |
+| 10 | 1 | [Mika's head, side](painting/prompts/mika-parts-head-side.txt): bare face, hair in two pieces, eyes, three mouths, neck | head cut from 5 and enlarged, 5 | all nine pieces clean; the face is larger than the hair, evened out by code | yes, first attempt |
+| 11 | 1 | [Mika's head, front](painting/prompts/mika-parts-head-front.txt), likewise | head cut from 5 and enlarged, 5 | all eight pieces clean | yes, first attempt |
+| 12 | 1 | [Mika, front and back](painting/prompts/mika-parts-front-back.txt): trunks, back of the head, hips, boots, pointing arm | 5 | clean; the sleeve has no bulge and matches the jacket, so all arms use it | yes, first attempt |
 
 The bedrooms were painted after the empty background instead of `scene.png`, so that the chosen one can serve as the background itself.
+**Hands:** all of Mika's have three fingers and a thumb, in the chosen design as in the pieces, although the prompts asked for four. The owner
+has not decided yet whether that stays; the same then holds for all figures.

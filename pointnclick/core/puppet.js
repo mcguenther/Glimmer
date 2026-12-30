@@ -112,13 +112,12 @@ export function posePuppet(view, { kind = 'side', phase = 0, weight = 0, haste =
         fixed[`shin-${side}`] = { at: knee, angle: (turnOf(knee, foot) - turnOf(kneeAt, ankleAt)) * hang };
         fixed[`foot-${side}`] = { at: foot, angle: roll };
       } else {
-        // Seen from the front, a bending leg only looks shorter.
+        // Seen from the front, a bending leg only looks shorter. A slanting one gets its new slant from being squeezed.
         const foot = [ankleAt[0], ankleAt[1] - up + (kind === 'toward' ? 1 : -1) * ahead * DEPTH];
-        const stretch = lengthOf(hip, foot) / lengthOf(hipAt, ankleAt);
-        const angle = turnOf(hip, foot) - turnOf(hipAt, ankleAt);
-        const knee = [hip[0] + (kneeAt[0] - hipAt[0]), hip[1] + (kneeAt[1] - hipAt[1]) * stretch];
-        fixed[`thigh-${side}`] = { at: hip, angle, stretch };
-        fixed[`shin-${side}`] = { at: knee, angle, stretch };
+        const stretch = (foot[1] - hip[1]) / (ankleAt[1] - hipAt[1]);
+        const knee = [kneeAt[0], hip[1] + (kneeAt[1] - hipAt[1]) * stretch];
+        fixed[`thigh-${side}`] = { at: hip, angle: 0, stretch };
+        fixed[`shin-${side}`] = { at: knee, angle: 0, stretch };
         fixed[`foot-${side}`] = { at: foot, angle: 0 };
       }
     });
@@ -127,7 +126,7 @@ export function posePuppet(view, { kind = 'side', phase = 0, weight = 0, haste =
       if (kind === 'side') {
         own[`upper-arm-${side}`] = back * mix(23, 46, haste);
         own[`forearm-${side}`] = -(Math.max(0, -back) * 14 + 78 * haste * weight + 8 * weight);
-      } else own[`forearm-${side}`] = 0;
+      } else own[`upper-arm-${side}`] = back * mix(4, 8, haste);
     }
     own.chest = kind === 'side' ? 0 : swing * 1.5;
     own.head = -lean * .6;

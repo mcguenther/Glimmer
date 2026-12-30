@@ -4,8 +4,8 @@ from PIL import Image
 from scipy import ndimage
 
 
-def cut(picture):
-    """RGBA from a magenta ground, as tools/images/codex_cutout.py does it."""
+def cut(picture, every_shape=False):
+    """RGBA from a magenta ground, as tools/images/codex_cutout.py does it. Keeps the largest shape, or all of them."""
     a = np.asarray(picture.convert('RGB')).astype(float)
     spill = np.clip(np.minimum(a[..., 0], a[..., 2]) - a[..., 1], 0, 255)
     full = np.percentile(spill, 99)
@@ -17,7 +17,7 @@ def cut(picture):
         rgb[..., c] -= extra * near
     alpha = np.minimum(alpha, ndimage.gaussian_filter(ndimage.minimum_filter(alpha, 3), .7))
     shapes, number = ndimage.label(alpha > .1)
-    if number > 1:
+    if number > 1 and not every_shape:
         largest = 1 + np.argmax(ndimage.sum(alpha > .1, shapes, range(1, number + 1)))
         alpha = np.where((shapes == largest) | (shapes == 0), alpha, 0)
     return np.dstack([rgb, alpha * 255]).astype('uint8')

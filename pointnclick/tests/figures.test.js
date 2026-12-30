@@ -18,10 +18,10 @@ test.each(figures.filter(([, { views }]) => views?.side))('%s stands as laid out
   const resting = posePuppet(side, {});
   for (const { id, at } of side.parts) at.forEach((value, i) => expect(resting[id].at[i]).toBeCloseTo(value));
   const { stride, planted } = gaitsOf(side).walk;
-  const floor = side.parts.find(({ id }) => id === 'foot-near').at[1];
+  const [under, floor] = side.parts.find(({ id }) => id === 'foot-near').at;
   for (let phase = .02; phase < planted; phase += .02) {
     const [x, y] = posePuppet(side, { phase, weight: 1 })['foot-near'].at;
-    expect(x + phase * stride).toBeCloseTo(planted * stride / 2);
+    expect(x - under + phase * stride).toBeCloseTo(planted * stride / 2);
     expect(floor - y).toBeLessThan(20);
   }
 });

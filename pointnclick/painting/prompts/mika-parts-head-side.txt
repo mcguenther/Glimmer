@@ -1,0 +1,18 @@
+Wide picture, 16:9. The first attached picture shows the head of a finished, approved character of a hand-painted 2D cartoon adventure game in exact profile, facing right; the second one the whole character. Paint this head taken apart into separate pieces like a paper puppet, so that code can lay them on top of each other, let the hair swing and change eyes and mouth. All pieces share one scale, about twice as large as in the first attached picture's figure, and are seen from exactly the same side, facing right. Generous gaps, none touching another or the edge.
+
+Upper row, three large pieces from left to right:
+1. the FACE: the whole bare head in profile without any hair, a smooth round skull in skin colour, with ear, nose, chin and freckles, but WITHOUT eye, WITHOUT eyebrow and WITHOUT mouth: there is only plain skin. No neck;
+2. the BACK HAIR: the big copper-red flame that blows back to the left from the crown and the back of the head, all its tips as in the attached picture, complete and closed on its right side, where the face will cover it;
+3. the FRONT HAIR: the copper-red hair that lies on the skull and falls over forehead and temple, with the curls at the front, as one cap that covers the top of the bare skull down to just above the ear and leaves the face free.
+
+Lower row, six small pieces from left to right:
+4. the open EYE in profile with its eyebrow above it: white, big grey iris, dark upper lid line, the eyebrow as a separate short stroke at its right distance above;
+5. the same eye SHUT, the lid in skin colour closed with one calm curved dark lash line, with the same eyebrow;
+6. the MOUTH in profile, closed, friendly: one short curved dark line;
+7. the mouth in profile, a little open, small and round, dark red-brown inside;
+8. the mouth in profile, wide open while speaking, dark red-brown inside with a bit of tongue;
+9. the plain NECK, a short upright tube in skin colour, round at both ends.
+
+Same character, unchanged: same proportions, same colours, same slim dark brown outline of varying width around every piece, same soft light from the upper left, same two or three calm tones, light visible brushwork. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, gradient or texture. No magenta, pink or violet in the pieces. No lettering, no numbers, no lines, no frame.

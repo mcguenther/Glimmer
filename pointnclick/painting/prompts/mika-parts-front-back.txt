@@ -1,0 +1,18 @@
+Wide picture, 16:9. The attached picture shows a finished, approved character of a hand-painted 2D cartoon adventure game from the side, the front and the back. Paint separate pieces of the FRONT view and the BACK view, taken apart like a paper puppet, so that code can move them. All pieces share one scale: about one and a half times as large as in the attached picture. Each piece is complete, also where another piece covered it. Generous gaps, none touching another or the edge.
+
+Upper row, five pieces from left to right:
+1. the TRUNK from the front: the short teal jacket with stand-up collar, the small open neckline and two brass buttons, WITHOUT any arm, sleeve or armhole; plain closed cloth at both sides, rounded shoulders;
+2. the same TRUNK from the back, without buttons, without arms;
+3. the whole HEAD from the back without neck: only the copper-red flame of hair and the two ears, as in the right figure;
+4. the HIPS from the front: only the short uppermost part of the dark brown trousers, from the waist to the crotch, with the beginnings of both legs, each ending round;
+5. one whole ARM from the side, hanging straight down and exactly upright: teal sleeve as one smooth tube of even width without a bulge at the shoulder, plain wide cuff, bare forearm, and the hand POINTING: the index finger stretched straight down in line with the forearm, the other fingers folded in, the thumb beside them.
+
+Lower row, two pieces:
+6. one mustard-yellow rubber BOOT from the front, the left one of the front view, toe towards us and a little to the left, with shaft, wide opening and brown sole;
+7. one mustard-yellow rubber BOOT from the back, the left one of the back view, heel towards us, with shaft, wide opening and brown sole.
+
+Four fingers and a thumb. No balls, knobs, pins or holes at the ends of the pieces.
+
+Same character, unchanged: same proportions, same colours, same slim dark brown outline of varying width around every piece, same soft light from the upper left, same two or three calm tones, light visible brushwork. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, gradient or texture. No magenta, pink or violet in the pieces. No lettering, no numbers, no lines, no frame.
