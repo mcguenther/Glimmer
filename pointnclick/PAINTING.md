@@ -136,6 +136,8 @@ rules for good joints. Head, eyes, mouths and hands go on a sheet of their own, 
 narrow dark brown trousers, far too big mustard-yellow rubber boots. The lantern is Funzel, who only joins Mika at the lantern shelf, so she
 is a piece of her own and both hands stay free until then.
 
+**Every figure has three fingers and a thumb** (owner decision, 2026-12-30), as Mika has in the chosen design. Say so in every prompt with hands.
+
 **Scenes are painted softly, without outlines; figures keep their slim dark outline** (owner decision, 2026-12-30): shapes in a scene part by
 light, colour and brushwork, and a figure stands out from them at once. The thick outline of the first bedroom looked too heavy. Pieces of
 a scene, such as bed, casements and items lying about, are painted like the scene. The bedroom of
@@ -159,5 +161,3 @@ a scene, such as bed, casements and items lying about, are painted like the scen
 | 12 | 1 | [Mika, front and back](painting/prompts/mika-parts-front-back.txt): trunks, back of the head, hips, boots, pointing arm | 5 | clean; the sleeve has no bulge and matches the jacket, so all arms use it | yes, first attempt |
 
 The bedrooms were painted after the empty background instead of `scene.png`, so that the chosen one can serve as the background itself.
-**Hands:** all of Mika's have three fingers and a thumb, in the chosen design as in the pieces, although the prompts asked for four. The owner
-has not decided yet whether that stays; the same then holds for all figures.
