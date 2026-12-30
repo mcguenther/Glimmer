@@ -128,9 +128,24 @@ rules for good joints. Head, eyes, mouths and hands go on a sheet of their own, 
 
 ## The look
 
-*Open: the owner chooses in package 1.*
+**Mika is design A** (owner decision, 2026-12-30): lanky, copper-red hair like a flame, freckles, short teal jacket with two brass buttons,
+narrow dark brown trousers, far too big mustard-yellow rubber boots. The lantern is Funzel, who only joins Mika at the lantern shelf, so she
+is a piece of her own and both hands stay free until then.
+
+*Open: the manner of the scenes, with the dark outline or without. Both bedrooms are painted; the owner chooses.*
 
 ## Log
 
 | # | Package | Picture | Attached | Result | Usable |
 | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | [Mika A](painting/prompts/mika-design-a.txt), painted in the lab | none | 1024×1536, clean cut | yes, **chosen** |
+| 2 | 1 | [Mika B](painting/prompts/mika-design-b.txt), painted in the lab | none | same | not chosen |
+| 3 | 1 | [Mika C](painting/prompts/mika-design-c.txt), painted in the lab | none | same | not chosen |
+| 4 | 1 | [Mika's views](painting/prompts/mika-views.txt) | 1, by a relative path | no picture: Codex wants absolute paths | failed |
+| 5 | 1 | [Mika's views](painting/prompts/mika-views.txt), side, front, back | 1 | 1672×941, all three equally tall and true to the design | yes |
+| 6 | 1 | [Mika's body](painting/prompts/mika-parts-body.txt): head, trunk, one trouser leg, boot | 5 | plain tubes without knobs; eye and mouth are painted into the head, which the figure needs apart | partly |
+| 7 | 1 | [Mika's arms](painting/prompts/mika-parts-arms.txt): fist, relaxed and open hand, lantern lit and out | 5 | sleeves greener than the jacket and bulging at the shoulder, both to be corrected while cutting; pointing hand missing | partly |
+| 8 | 1 | [Bedroom with outline](painting/prompts/bedroom-outlined.txt) | `background.png` of the model, 5 | layout kept, outline thicker than Mika's | the owner chooses |
+| 9 | 1 | [Bedroom without outline](painting/prompts/bedroom-painterly.txt) | `background.png` of the model | layout kept, stairs clearly lead up although the shop lies below | the owner chooses |
+
+The bedrooms were painted after the empty background instead of `scene.png`, so that the chosen one can serve as the background itself.

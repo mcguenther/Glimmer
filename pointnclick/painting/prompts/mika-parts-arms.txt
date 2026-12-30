@@ -1,0 +1,14 @@
+Wide picture, 16:9. The attached picture shows a finished, approved character of a hand-painted 2D cartoon adventure game from the side, the front and the back. Only the LEFT one, the exact side view facing right, matters here. Paint five separate pieces of that side view, taken apart like a paper puppet, so that code can move them. All five are seen from exactly the same side and share one scale: about twice as large as in the attached picture. Each piece is complete, also where another piece covered it.
+
+Five pieces side by side with generous gaps, none touching another or the edge, from left to right:
+1. one whole ARM, the near one, hanging straight down and exactly upright: teal sleeve with a round shoulder at the top, the plain wide cuff, bare forearm and the hand closed in a loose fist as it carries the ring of a lantern, but WITHOUT the lantern and without the ring. The sleeve is one smooth tube without an elbow and without folds;
+2. the same whole ARM, same length and same sleeve, with the hand hanging relaxed and empty, fingers lightly curled, thumb in front;
+3. the same whole ARM, same length and same sleeve, with the hand stretched open to take something, fingers pointing down, a little apart;
+4. the brass LANTERN alone, upright: dented, dull brass, round glass belly with a dim warm flame, the lid a little askew, and above it the complete round ring, fully visible;
+5. the same brass LANTERN once more, the same in everything, but the flame inside is out and the glass is dull.
+
+Each hand has four fingers and a thumb. No balls, knobs, pins or holes at the ends of the pieces.
+
+Same character, unchanged: same proportions, same colours, same clean dark brown outline of varying width around every piece, same soft light from the upper left, same two or three calm tones, light visible brushwork. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, gradient or texture. No magenta, pink or violet in the pieces. No lettering, no numbers, no lines, no frame, no whole figure.

@@ -1,0 +1,13 @@
+Wide picture, 16:9. The attached picture shows a finished, approved character of a hand-painted 2D cartoon adventure game from the side, the front and the back. Only the LEFT one, the exact side view facing right, matters here. Paint four separate pieces of that side view, taken apart like a paper puppet, so that code can move them. All four are seen from exactly the same side, facing right, and share one scale: about one and a half times as large as in the attached picture. Each piece is complete, also where another piece covered it.
+
+Four pieces side by side with generous gaps, none touching another or the edge, from left to right:
+1. the HEAD in profile with the whole flame of copper-red hair blowing back to the left, ear, freckles, one big grey eye, friendly closed mouth, and a long plain neck below it that is longer than one sees in the figure;
+2. the TRUNK: the short teal jacket with its stand-up collar and the two brass buttons at the front edge, WITHOUT any arm and without a sleeve or an armhole: the side is plain, closed teal cloth;
+3. one whole TROUSER LEG, straight and exactly upright: one single long, narrow, plain dark brown tube from the hip down to the ankle, almost the same width all the way, without a knee, without folds, without a foot;
+4. one mustard-yellow rubber BOOT, empty, standing flat, toe to the right, with its upright shaft, wide opening at the top and brown sole.
+
+No balls, knobs, pins or holes at the ends of the pieces.
+
+Same character, unchanged: same proportions, same colours, same clean dark brown outline of varying width around every piece, same soft light from the upper left, same two or three calm tones, light visible brushwork. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, gradient or texture. No magenta, pink or violet in the pieces. No lettering, no numbers, no lines, no frame, no whole figure.

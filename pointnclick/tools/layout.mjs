@@ -22,7 +22,8 @@ if (!what) throw new Error('Name a folder and a scene, or pictures of people.');
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const url = (file) => `data:${TYPES[extname(file)]};base64,${readFileSync(file, 'base64')}`;
-const browser = await chromium.launch();
+// Without Playwright's own browser the installed Chrome will do.
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 async function picture(file, [width, height], density, content) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: density });
   await page.setContent(`<body style="margin:0;background:${MAGENTA};overflow:hidden;position:relative;height:${height}px">${content}`);
