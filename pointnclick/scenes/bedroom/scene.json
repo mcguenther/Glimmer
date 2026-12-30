@@ -11,8 +11,8 @@
   "pieces": [
     {"id": "beam-far-thin", "src": "beam-far-thin.svg", "box": [660, 150, 1060, 450], "baseline": 429, "when": {"beam": "thin"}},
     {"id": "beam-far-firm", "src": "beam-far-firm.svg", "box": [660, 150, 1060, 450], "baseline": 429, "when": {"beam": "firm"}},
-    {"id": "man-outside", "src": "man-outside.svg", "box": [665, 165, 865, 450], "baseline": 430, "when": {"window": "stuck"}},
-    {"id": "greeting", "src": "greeting.svg", "box": [864, 320, 1064, 426], "baseline": 431, "when": {"window": "stuck"}},
+    {"id": "man-outside", "src": "man-outside.svg", "box": [665, 165, 865, 450], "baseline": 430, "when": {"window": "stuck", "evening": "knocked"}},
+    {"id": "greeting", "src": "greeting.svg", "box": [864, 320, 1064, 426], "baseline": 431, "when": {"window": "stuck", "evening": "knocked"}},
     {"id": "window-shut", "src": "window-shut.svg", "box": [645, 65, 1080, 460], "baseline": 440, "when": {"window": "stuck"}},
     {"id": "window-open", "src": "window-open.svg", "box": [555, 65, 1170, 495], "baseline": 440, "when": {"window": "open"}},
     {"id": "shaft", "src": "shaft.svg", "box": [600, 430, 1070, 725], "baseline": 450},
@@ -53,7 +53,7 @@
     {"target": "bed", "shape": [[50, 420], [440, 420], [455, 645], [50, 645]], "stand": [548, 620], "facing": "left"},
     {"target": "beam", "shape": [[665, 500], [985, 500], [930, 725], [590, 725]], "stand": [545, 668], "facing": "right"},
     {"target": "window", "shape": [[650, 75], [1074, 75], [1074, 455], [650, 455]], "stand": [930, 518], "facing": "away"},
-    {"target": "man", "shape": [[682, 200], [828, 200], [828, 425], [682, 425]], "stand": [636, 528], "facing": "away", "when": {"window": "stuck"}},
+    {"target": "man", "shape": [[682, 200], [828, 200], [828, 425], [682, 425]], "stand": [636, 528], "facing": "away", "when": {"window": "stuck", "evening": "knocked"}},
     {"target": "moth", "shape": [[928, 100], [1034, 100], [1034, 200], [928, 200]], "stand": [1010, 516], "facing": "away"},
     {"target": "man", "shape": [[1074, 345], [1198, 345], [1198, 575], [1074, 575]], "stand": [990, 580], "facing": "right", "when": {"window": "open"}},
     {"target": "bette", "shape": [[1305, 205], [1432, 205], [1432, 575], [1305, 575]], "stand": [1222, 616], "facing": "right", "when": {"bette": "awake"}}
@@ -62,6 +62,6 @@
     {"to": "umbrella-shop", "shape": [[1462, 170], [1652, 170], [1652, 508], [1462, 508]], "stand": [1556, 520], "facing": "away"}
   ],
   "signs": [
-    {"id": "greeting", "at": [964, 371], "width": 150, "size": 24, "color": "#33506e", "angle": -4, "font": "\"Segoe Print\", \"Bradley Hand\", \"Chalkboard SE\", cursive", "baseline": 431, "when": {"window": "stuck"}}
+    {"id": "greeting", "at": [964, 371], "width": 150, "size": 24, "color": "#33506e", "angle": -4, "font": "\"Segoe Print\", \"Bradley Hand\", \"Chalkboard SE\", cursive", "baseline": 431, "when": {"window": "stuck", "evening": "knocked"}}
   ]
 }

@@ -121,6 +121,9 @@ export default {
     this.view = null;
     this.window = null;
     this.camera = { close: 1, x: this.walker.x, y: this.walker.y };
+    /** Where the camera of a close-up looks, and the ride that takes it there. */
+    this.focus = this.scene.view ? { close: this.scene.view.close, x: this.scene.view.at[0], y: this.scene.view.at[1] } : { close: 1, x: width / 2, y: height / 2 };
+    this.ride = null;
     // Coming nearer and backing off can make people dizzy.
     this.steady = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.frameId = 0;
@@ -176,7 +179,7 @@ export default {
     },
     /** Where the camera would like to be when the figure is at `point`. */
     shot([x, y] = [this.walker.x, this.walker.y]) {
-      if (this.scene.closeup) return { close: 1, x: this.scene.width / 2, y: this.scene.height / 2 };
+      if (this.scene.closeup) return this.focus;
       const scene = this.steady ? { ...this.scene, zoom: null } : this.scene;
       const figure = { x, y, head: this.headAt(x, y) };
       const other = !this.steady && !isWalking(this.walker) && this.talking && this.targets.find(({ target }) => target === this.talking);
@@ -184,8 +187,24 @@ export default {
       const xs = other.shape.map((point) => point[0]);
       return aimAtBoth(figure, { x: (Math.min(...xs) + Math.max(...xs)) / 2, head: Math.min(...other.shape.map((point) => point[1])) }, this.window, scene);
     },
+    /** Takes the camera of a close-up somewhere else, evenly and in `ms`. */
+    film({ at: [x, y], close = 1, ms }) {
+      this.focus = { close, x, y };
+      if (this.instant || this.steady) { this.cut(); return; }
+      this.ride = { from: this.camera, ms, gone: 0 };
+      this.animate();
+    },
+    /** The camera of the ride, `ms` later. */
+    along(ms) {
+      const { ride, focus } = this;
+      ride.gone = Math.min(ride.ms, ride.gone + ms);
+      const share = (1 - Math.cos(Math.PI * ride.gone / ride.ms)) / 2;
+      if (ride.gone === ride.ms) this.ride = null;
+      return Object.fromEntries(Object.keys(focus).map((key) => [key, ride.from[key] + (focus[key] - ride.from[key]) * share]));
+    },
     /** Puts the camera where it wants to be at once. */
     cut() {
+      this.ride = null;
       this.camera = this.shot();
       this.draw();
     },
@@ -208,8 +227,9 @@ export default {
       return [Math.min(left + across - half, Math.max(left + half, x)), Math.max(y, top + room / zoom)];
     },
     headAt(x, y) { return this.scene.closeup ? this.scene.height - 90 : y - FIGURE[1] * scaleAt(this.scene.depth, y); },
-    /** The point above the figure's head. */
+    /** The point above the figure's head. In a close-up `voice` says where the player's figure is heard. */
     head() {
+      if (this.scene.voice) return this.scene.voice;
       const { x, y } = this.walker;
       return [x, this.headAt(x, y)];
     },
@@ -241,11 +261,11 @@ export default {
       const wasWalking = isWalking(this.walker);
       this.walker = advance(this.walker, this.scene.depth, ms);
       const { close } = this.camera;
-      this.camera = follow(this.camera, this.shot(), ms);
+      this.camera = this.ride ? this.along(ms) : follow(this.camera, this.shot(), ms);
       // While the size changes, the browser scales what it has painted; at rest it paints everything sharp.
       this.$refs.world.classList.toggle('zooming', this.camera.close !== close);
       const blending = this.draw();
-      const moving = isWalking(this.walker) || !sameShot(this.camera, this.shot()) || this.camera.close !== close;
+      const moving = isWalking(this.walker) || this.ride || !sameShot(this.camera, this.shot()) || this.camera.close !== close;
       this.frameId = moving || blending ? requestAnimationFrame(this.frame) : 0;
       if (wasWalking && !isWalking(this.walker)) this.$emit('settle');
     },

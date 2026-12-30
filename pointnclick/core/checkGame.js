@@ -5,7 +5,7 @@ const LANGUAGES = ['de', 'en'];
 const VERBS = ['use', 'talk', 'look'];
 const FACINGS = ['left', 'right', 'toward', 'away'];
 /** What `player/sound.js` can play. */
-const SOUNDS = ['take', 'open', 'repair', 'refuse', 'reply', 'door'];
+const SOUNDS = ['take', 'open', 'repair', 'refuse', 'reply', 'door', 'knock'];
 
 /** What each stage direction accepts. */
 const DIRECTIONS = {
@@ -14,6 +14,10 @@ const DIRECTIONS = {
   wait: (ms) => Number.isFinite(ms) && ms > 0,
   then: (value) => value === true,
   sound: (name) => SOUNDS.includes(name),
+  /** Moves the camera of a close-up; the next cue follows at once. */
+  film: ({ at, close = 1, ms }) => Array.isArray(at) && at.length === 2 && at.every(Number.isFinite) && close >= 1 && ms > 0,
+  /** Skipping this step skips the one that follows by itself, too. */
+  on: (value) => value === true,
 };
 
 /** Names in the conditions of a scene that the story does not know. They would hide something without a word. */
@@ -94,7 +98,8 @@ export function checkGame({ story, texts, scenes, staging = {} }) {
     lines(`${item}, look`, texts.items[item]?.look);
   }
   for (const [id, step] of Object.entries(story.steps)) {
-    lines(id, texts.steps[id]?.lines);
+    // Something may happen without a word, if there is anything to see.
+    if (texts.steps[id]?.lines?.length || !step.do.auto || !staging[id]) lines(id, texts.steps[id]?.lines);
     if (step.do.say !== undefined) text(`${id}, reply`, texts.steps[id]?.reply);
   }
   if (Object.values(story.steps).some((step) => step.do.say !== undefined)) text('goodbye', texts.general.goodbye);

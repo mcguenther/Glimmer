@@ -17,10 +17,12 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
   `checkStory` checks the logic, `checkGame` whether story, texts and scenes fit together. A place has the name of its scene.
   `node pointnclick/tools/check-story.mjs [story.json]` prints findings with an example route. It takes up to half a minute.
 - Steps with `do: { auto: true }` happen by themselves, once, as soon as their condition holds in their place. `use`, `talk` and `with` may be lists.
+  Such a step may have no lines if `staging.json` shows something. `on` lets *Skip* run on into the next step.
   A line with `when` is only said if the condition held before the step. `tasks` and `map` fill the notes the player can open.
 - A chapter is a chain of stories: `next` names the following part, `start.carry` the things and items it takes over.
 - In `scene.json`, `signs` are places for words from `texts.json` (never paint words into a picture), `closeup` is a view without a figure,
-  and `whole` shows the entire scene even if bars remain. Pictures of people are shared and lie in `people/`.
+  and `whole` shows the entire scene even if bars remain. A close-up can have a camera: `view` is where it looks first, the stage direction `film`
+  moves it, and `voice` is where the player's figure is heard. Pictures of people are shared and lie in `people/`.
 - After every new or changed scene run `node pointnclick/tools/check-layers.mjs`: it finds places where a figure would
   jump in front of a picture. Split what hangs over people, such as a tree's crown, into a piece of its own.
 - `figures/<id>/figure.json`: people made of pieces that turn at their joints (`core/puppet.js`, `player/Puppet.vue`). They stand in for the
