@@ -70,6 +70,8 @@ export default {
   animation: sway var(--swing) ease-in-out var(--delay) infinite alternate;
 }
 .leaf { height: calc(var(--size) * .6); border-radius: 100% 0; animation-name: tumble; }
+/* Thin streaks along their fall. */
+.rain { height: calc(var(--size) * 13); border-radius: 50%; rotate: 7deg; animation: none; }
 .glow { box-shadow: 0 0 var(--size) calc(var(--size) / 2) var(--color); animation: sway var(--swing) ease-in-out var(--delay) infinite alternate, blink var(--swing) ease-in-out var(--delay) infinite alternate; }
 
 @keyframes drift {

@@ -15,7 +15,7 @@
   "signs": {
     "title": {"de": "Funkelfels\nund das vierte Licht", "en": "Funkelfels\nand the Fourth Light"},
     "chapter": {"de": "Kapitel 1 · Der schwarze Schirm", "en": "Chapter 1 · The Black Umbrella"},
-    "shop": {"de": "Schirme", "en": "Umbrellas"},
+    "shop": {"de": "Schirme · Verkauf und Reparatur", "en": "Umbrellas · Sales and Repairs"},
     "greeting": {"de": "GUTEN\nABEND", "en": "GOOD\nEVENING"}
   },
   "things": {
@@ -53,7 +53,7 @@
     "black": {"name": {"de": "Schwarzer Schirm", "en": "Black umbrella"}, "look": [{"de": "Wenn ich ihn halte, wird das Licht um meine Hand ein bisschen leiser.", "en": "When I hold it, the light around my hand gets a little quieter."}]}
   },
   "tasks": {
-    "visitor": {"name": {"de": "Draußen klopft jemand", "en": "Somebody is knocking outside"}, "hint": {"de": "Ein kleiner Mann steht vor deinem Dachfenster. Geh hin und frag ihn, was er will.", "en": "A little man is standing outside your attic window. Go over and ask him what he wants."}},
+    "visitor": {"name": {"de": "Besuch am Dachfenster", "en": "A visitor at the attic window"}, "hint": {"de": "Sprich mit dem kleinen Mann vor dem Fenster.", "en": "Speak to the little man outside the window."}, "more": [{"when": {"skipped": ["evening"]}, "de": "Morgen ist mein erster Tag an der neuen Schule. In der Pause wartet Großtante {bette} am Tor. Eben hat ein Lichtstrahl unser Dachfenster über dem Schirmladen gesucht.", "en": "Tomorrow is my first day at the new school. Great-aunt {bette} will be waiting at the gate at break. Just now a beam of light was looking for our attic window above the umbrella shop."}]},
     "window": {"name": {"de": "Das Fenster klemmt oben am Riegel", "en": "The window is stuck at the top bolt"}, "hint": {"de": "Im Schirmständer im Laden steckt ein Schirm mit gebogenem Griff. Damit lässt sich der Ring am Fenster ziehen.", "en": "In the rack in the shop there is an umbrella with a curved handle. Use it to pull the ring at the window."}},
     "cabinet": {"name": {"de": "Der schwarze Schirm steht im Schrank", "en": "The black umbrella is in the cabinet"}, "hint": {"de": "Der Schlüssel hängt am Korken in der Vase. Angle mit dem Krückschirm den Regenschirm von der Stange und lass es in die Vase regnen.", "en": "The key hangs on the cork in the vase. Use the crook umbrella to get the rain umbrella off the rail and let it rain into the vase."}},
     "path": {"name": {"de": "Dem Lichtweg fehlt Staub", "en": "The path of light needs dust"}, "hint": {"de": "Der gelbe Sonnenschirm im Schaufenster ist voller Staub. Spann ihn oben im Licht auf.", "en": "The yellow parasol in the shop window is full of dust. Open it upstairs in the light."}},
@@ -70,38 +70,37 @@
   "steps": {
     "evening": {
       "lines": [
-        {"who": "bette", "de": "{mika}? Ist die Schultasche gepackt?", "en": "{mika}? Is your school bag packed?"},
-        {"de": "Fast!", "en": "Nearly!"},
-        {"who": "bette", "de": "Morgen ist dein erster Tag an der neuen Schule. Fast reicht da nicht.", "en": "Tomorrow is your first day at the new school. Nearly won't do."},
-        {"de": "Großtante {bette}? Was mach ich, wenn mich da keiner mag?", "en": "Great-aunt {bette}? What do I do if nobody there likes me?"},
-        {"who": "bette", "de": "Dann kommst du heim und hilfst mir im Laden. Die Schirme mögen dich alle.", "en": "Then you come home and help me in the shop. The umbrellas all like you."},
-        {"who": "bette", "de": "So. Und jetzt Licht aus.", "en": "Right. And now, lights out."}
+        {"de": "Großtante {bette}? Kannst du mich morgen von der Schule abholen?", "en": "Great-aunt {bette}? Can you pick me up from school tomorrow?"},
+        {"who": "bette", "de": "Natürlich. Wann hast du denn aus?", "en": "Of course. When do you finish?"},
+        {"de": "Ich dachte eher so um zehn. Zur großen Pause.", "en": "I was thinking more like ten. At break."},
+        {"who": "bette", "de": "Und hinterher bring ich dich wieder hin?", "en": "And then I take you back again?"},
+        {"de": "Ja.", "en": "Yes."},
+        {"de": "In der neuen Schule kenn ich doch keinen. Wo soll ich mich denn dazustellen?", "en": "I don't know anybody at the new school. Who am I supposed to stand with?"},
+        {"who": "bette", "de": "Ach, {mika}. Daran hab ich gar nicht gedacht.", "en": "Oh, {mika}. I hadn't thought of that at all."},
+        {"who": "bette", "de": "Weißt du was? Ich warte um zehn am Schultor. Dann gehen wir ein Stück.", "en": "You know what? I'll be at the school gate at ten. Then we'll walk for a bit."},
+        {"de": "Und wenn ich doch jemanden finde?", "en": "And what if I do find somebody?"},
+        {"who": "bette", "de": "Dann winkst du mir kurz. Ich muss sowieso noch zur Post.", "en": "Then you just give me a wave. I have to go to the post office anyway."}
       ]
     },
     "search": {
       "lines": [
-
       ]
     },
     "find": {
       "lines": [
-        {"de": "Großtante {bette}? Hast du das Licht wieder angemacht?", "en": "Great-aunt {bette}? Did you turn the light back on?"},
-        {"who": "bette", "de": "Nein! Und du schläfst jetzt!", "en": "No! And you go to sleep now!"}
       ]
     },
     "indoors": {
       "lines": [
-
       ]
     },
     "knock": {
       "lines": [
-        {"de": "Das ist keine Straßenlaterne.", "en": "That's not a street lamp."},
-        {"de": "Da steht ein Mann. Draußen. Vor meinem Dachfenster!", "en": "There's a man. Outside. At my attic window!"},
-        {"de": "Er sieht eigentlich ganz höflich aus. Ich geh mal hin und frag, was er will.", "en": "He does look rather polite. I'll go over and ask what he wants."}
+        {"de": "Ich geh mal ans Fenster und frag ihn, was er will.", "en": "I'll go over to the window and ask him what he wants."}
       ]
     },
     "hello": {
+      "action": {"de": "Ansprechen", "en": "Speak to him"},
       "lines": [
         {"de": "Wer sind Sie?", "en": "Who are you?"}
       ]
@@ -259,6 +258,8 @@
     },
     "farewell": {
       "lines": [
+        {"de": "Du musst morgen um zehn nicht extra zum Schultor gehen.", "en": "You needn't go to the school gate at ten tomorrow just for me."},
+        {"who": "bette", "de": "Ich weiß. Und wenn du morgen zurückkommst, gehen wir trotzdem ein Stück.", "en": "I know. And if you come back tomorrow, we'll go for a walk all the same."},
         {"de": "… gehst du dann am Montag allein zum Wochenmarkt?", "en": "… will you go to the Monday market on your own?"},
         {"who": "bette", "de": "Ja. Das werde ich wohl schaffen.", "en": "Yes. I dare say I'll manage."},
         {"de": "Du kaufst immer zu viele Birnen.", "en": "You always buy too many pears."},

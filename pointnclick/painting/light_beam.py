@@ -1,6 +1,6 @@
 """Build the light beam's pictures: python3 pointnclick/painting/light_beam.py
 
-The background comes from two painted sheets in `assets-src/pointnclick/raw/light-beam/`. Each is as tall as the scene; `draft` is the right
+The background comes from two painted sheets in `assets-src/pointnclick/raw/light-beam-clear/`. Each is as tall as the scene; `draft` is the right
 part, `left` was painted on from it. The bridge, the rays and the far window are light, so they are drawn here. The bridge follows one
 perspective, the scene's `depth`: width, railing and lamps shrink like the figure. Prints the walk area for `scene.json`.
 """
@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 kit = Path(__file__).resolve().parent.parent
-RAW, OUT = kit.parent / 'assets-src/pointnclick/raw/light-beam', kit / 'scenes/light-beam'
+RAW, OUT = kit.parent / 'assets-src/pointnclick/raw/light-beam-clear', kit / 'scenes/light-beam'
 JOIN, UNIT = 1023, 768 / 941
 FAR, NEAR = (538, .22), (680, .832)
 # The middle of the bridge; it ends on the painted landing in front of the gate.
@@ -66,7 +66,7 @@ def spaced(start, stop, gap):
 
 
 FILTERS = ''.join(f'<filter id="s{n}" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="{d}"/></filter>'
-                  for n, d in ((1, 1.1), (2, 3), (3, 10)))
+                  for n, d in ((1, .45), (2, 3), (3, 10)))
 
 
 def svg(name, box, defs, body):
@@ -84,7 +84,7 @@ def bridge():
     half, rail = 68, 118
     band = line(-half) + 'L' + 'L'.join(line(half)[1:].split('L')[::-1]) + 'Z'
     side = line(half - 2) + 'L' + 'L'.join(line(half + 26)[1:].split('L')[::-1]) + 'Z'
-    defs = '''<linearGradient id="way" x1="0" y1="560" x2="0" y2="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3c0"/><stop offset="0.5" stop-color="#ffd978"/><stop offset="1" stop-color="#f2a94e"/></linearGradient>
+    defs = '''<linearGradient id="way" x1="0" y1="560" x2="0" y2="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe794"/><stop offset="0.5" stop-color="#ffc857"/><stop offset="1" stop-color="#f9a136"/></linearGradient>
 <linearGradient id="fade" x1="1610" y1="0" x2="1735" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="arrive" maskUnits="userSpaceOnUse" x="-40" y="380" width="1900" height="400"><rect x="-40" y="380" width="1900" height="400" fill="url(#fade)"/></mask>
 <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>'''
@@ -93,17 +93,11 @@ def bridge():
             f'<path d="{band}" fill="#ffcf72" opacity="0.6" filter="url(#s3)"/>',
             f'<path d="{side}" fill="#c0672f" opacity="0.8" filter="url(#s1)"/>',
             f'<path d="{band}" fill="url(#way)" filter="url(#s1)"/>']
-    # Planks of light, a little bent.
-    planks = []
-    for x in spaced(-30, END, 96):
-        (x0, y0), (x1, y1) = beside(x, -half + 3), beside(x - 6, half - 3)
-        bend = 34 * scale(middle(x))
-        planks.append(f'M{x0:.0f} {y0:.1f}Q{x0 + bend:.0f} {(y0 + y1) / 2:.1f} {x1:.0f} {y1:.1f}')
-    planks = ''.join(planks)
-    body += [stroke(planks, '#d07c34', 6, .36, 2), stroke(planks, '#c9762f', 2, .45, 1), stroke(planks, '#fffbe4', 3, .7, 1, ' transform="translate(4 0)"')]
-    for off, width, opacity in (((lambda x: -20 + 14 * np.sin(x / 130)), 11, .4), ((lambda x: 24 + 12 * np.sin(x / 170 + 2)), 9, .35)):
-        body.append(stroke(line(off, 10, 1600), '#fffbe4', width, opacity, 2))
-    for off, width in ((-half, 4), (half, 3.4)):
+    # Soft streaks along the way, like light that has come from afar.
+    for off, wide, opacity in ((-44, 9, .75), (-26, 4, .55), (-4, 15, .8), (22, 5, .5), (44, 8, .6)):
+        streak = line(off - wide) + 'L' + 'L'.join(line(off + wide)[1:].split('L')[::-1]) + 'Z'
+        body.append(f'<path d="{streak}" fill="#fff3bc" opacity="{opacity}" filter="url(#s2)"/>')
+    for off, width in ((-half, 4), (half, 4)):
         body += [stroke(line(off), '#fff3c4', width * 3, .6, 2), stroke(line(off), '#fffdf0', width, 1, 1)]
     body.append('</g>')
     # The railing of light.
@@ -153,15 +147,17 @@ def home():
     """The attic window far behind, with somebody waving a yellow parasol in the second state."""
     defs = '''<radialGradient id="hh"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.75"/><stop offset="0.5" stop-color="#ffb45c" stop-opacity="0.25"/><stop offset="1" stop-color="#ffb45c" stop-opacity="0"/></radialGradient>
 <radialGradient id="hw" cy="0.75"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ee8d3c"/></radialGradient>'''
-    house = ('<circle cx="400" cy="474" r="43" fill="url(#hh)"/><path d="M366 516Q372 488 374 470L368 470Q390 452 398 434Q410 454 434 468L427 470Q428 492 436 516Z" fill="#1b1a4c" filter="url(#s1)"/>'
-             '<path d="M368 470Q390 452 398 434Q410 454 434 468" fill="none" stroke="#37337a" stroke-width="3.4" stroke-linecap="round" filter="url(#s1)"/>'
-             '<path d="M383 502V478Q400 456 418 478V502Z" fill="url(#hw)"/>')
-    curtains = '<path d="M383 502V478Q387 471 392 468Q392 488 387 502ZM418 502V478Q413 471 409 468Q409 488 414 502Z" fill="#a93565"/><path d="M380 503H421" stroke="#a8663f" stroke-width="4" stroke-linecap="round"/>'
+    fir = lambda x, y, k: f'M{x} {y}l{5 * k} {9 * k}h{-2 * k}l{5 * k} {8 * k}h{-2.4 * k}l{5 * k} {10 * k}h{-21.2 * k}l{5 * k} {-10 * k}h{-2.4 * k}l{5 * k} {-8 * k}h{-2 * k}Z'
+    house = ('<circle cx="400" cy="478" r="43" fill="url(#hh)"/><path d="M371 470H429L432 514H368Z" fill="#5d2f7c"/><path d="M400 470H429L432 514H400Z" fill="#40205f" opacity=".6"/>'
+             '<path d="M359 474Q382 455 400 432Q418 455 441 474Q420 470 400 471Q380 470 359 474Z" fill="#b3214f"/><path d="M359 474Q382 455 400 432" fill="none" stroke="#7f8dff" stroke-width="2" stroke-linecap="round"/>'
+             '<path d="M383 502V481Q400 464 418 481V502Z" fill="url(#hw)"/>')
+    trees = f'<path d="{fir(368, 492, .95)}{fir(385, 501, .6)}{fir(414, 500, .62)}{fir(433, 490, 1)}M356 510H444V518H356Z" fill="#071a63"/>'
+    curtains = '<path d="M383 502V481Q387 476 392 473Q392 488 387 502ZM418 502V481Q413 476 409 473Q409 488 414 502Z" fill="#a93565"/><path d="M380 503H421" stroke="#a8663f" stroke-width="4" stroke-linecap="round"/>'
     shut, wide = 'M397 487C397 476 399 471 400 470C401 471 403 476 403 487Q401 485 400 488Q399 485 397 487Z', 'M387 483C387 467 413 467 413 483Q406 479 400 484Q394 479 387 483Z'
     waving = (f'<path d="M400 476V499" stroke="#7a3f22" stroke-width="1.8" stroke-linecap="round"/><path d="M396 502Q396 494 401 494Q406 494 406 502Z" fill="#5b2a3c"/><circle cx="401" cy="491" r="3.4" fill="#5b2a3c"/>'
               f'<path d="{wide}" fill="#ffe032" stroke="#c98a12" stroke-width="0.8"><animate attributeName="d" values="{";".join([shut, wide] * 4)}" dur="6s" begin="0s" fill="freeze"/></path>')
-    svg('home-still', (356, 430, 444, 518), defs, house + curtains)
-    svg('home', (356, 430, 444, 518), defs, house + waving + curtains)
+    svg('home-still', (356, 430, 444, 518), defs, house + curtains + trees)
+    svg('home', (356, 430, 444, 518), defs, house + waving + curtains + trees)
 
 
 if __name__ == '__main__':

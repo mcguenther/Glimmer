@@ -22,7 +22,11 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
 - A chapter is a chain of stories: `next` names the following part, `start.carry` the things and items it takes over.
 - In `scene.json`, `signs` are places for words from `texts.json` (never paint words into a picture), `closeup` is a view without a figure,
   and `whole` shows the entire scene even if bars remain. A close-up can have a camera: `view` is where it looks first, the stage direction `film`
-  moves it, and `voice` is where the player's figure is heard. Pictures of people are shared and lie in `people/`.
+  moves it, `voice` is where the player's figure is heard, and `voices` where others are who cannot be seen. Pictures of people are shared and lie in `people/`.
+- A stage direction `moment` names something passing, such as a lamp that goes on: pieces, effects and signs ask for it with
+  `when: { moment: … }`, and it is never saved. `pose` gives figures a gesture; `wave` and `wave-2` swing, `idle` lists what somebody does while
+  waiting. A piece may `appear` slowly and has a `blend`; the effect `turn` swings it once. A sign with `written` is written by finger
+  (`core/handwriting.js` has the letters). A hotspot with `direct` acts at the first tap. `skipped: [step]` in a condition knows what was skipped.
 - After every new or changed scene run `node pointnclick/tools/check-layers.mjs`: it finds places where a figure would
   jump in front of a picture. Split what hangs over people, such as a tree's crown, into a piece of its own.
 - `figures/<id>/figure.json`: people made of pieces that turn at their joints (`core/puppet.js`, `player/Puppet.vue`). They stand in for the

@@ -14,6 +14,7 @@
         <li v-for="task in tasks" :key="task.id">
           <button type="button" :aria-expanded="open === task.id" @click="open = open === task.id ? null : task.id">{{ texts.tasks[task.id].name[language] }}</button>
           <p v-if="open === task.id">{{ texts.tasks[task.id].hint[language] }}</p>
+          <template v-if="open === task.id"><p v-for="(more, i) in moreOf(task.id)" :key="i">{{ more[language] }}</p></template>
         </li>
         <li v-if="!tasks.length"><p>{{ text.nothing }}</p></li>
       </ul>
@@ -49,6 +50,9 @@ export default {
     places() { return Object.fromEntries(Object.entries(this.story.map.places).filter(([place]) => this.rules.route(this.state, place))); },
   },
   mounted() { this.$refs.box.focus(); },
+  methods: {
+    moreOf(id) { return (this.texts.tasks[id].more ?? []).filter(({ when }) => this.rules.holds(this.state, when)); },
+  },
 };
 </script>
 

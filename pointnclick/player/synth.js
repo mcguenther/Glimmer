@@ -120,6 +120,38 @@ const SHORT = {
     bar(out, rate, { at: .13, hz: 174.6, level: .8, decay: .09 });
   }],
   knock: [.75, .5, (out, rate) => { for (const at of [0, .19, .38]) { bar(out, rate, { at, hz: 210, level: .9, decay: .05 }); hiss(out, rate, { at, to: 1800, decay: .012, level: .5 }); } }],
+  // Things in a drawer that is pulled and shaken.
+  rattle: [1.1, .16, (out, rate) => {
+    hiss(out, rate, { from: 180, to: 800, attack: .25, decay: .06, level: .5, seed: 41 });
+    [0, .09, .21, .27, .42, .55, .63].forEach((at, i) => {
+      tone(out, rate, { at, hz: [620, 840, 510, 930, 700, 560, 880][i], decay: .011, level: .3 });
+      tone(out, rate, { at: at + .01, hz: 170, decay: .02, level: .45 });
+    });
+  }],
+  // It glides shut and meets the wood.
+  drawer: [.9, .18, (out, rate) => {
+    hiss(out, rate, { from: 150, to: 700, attack: .38, decay: .035, level: 1, seed: 44 });
+    tone(out, rate, { at: .42, hz: 118, slide: 1.5, decay: .05, level: .9 });
+    tone(out, rate, { at: .42, hz: 260, decay: .03, level: .3 });
+  }],
+  switch: [.16, .14, (out, rate) => {
+    tone(out, rate, { hz: 1250, decay: .005, level: .6, attack: .001 });
+    tone(out, rate, { at: .035, hz: 760, decay: .008, level: .7, attack: .001 });
+    hiss(out, rate, { at: .035, from: 900, to: 3000, decay: .004, level: .3, seed: 46 });
+  }],
+  // A finger on wet glass.
+  squeak: [1.9, .05, (out, rate) => {
+    [0, .16, .34, .5, .72, .95, 1.12, 1.3, 1.5].forEach((at, i) => {
+      tone(out, rate, { at, hz: 900 + (i * 370) % 520, slide: 1.2, decay: .022, level: .5, attack: .02 });
+      hiss(out, rate, { at, from: 700, to: 2200, attack: .05, decay: .02, level: .5, seed: 50 + i });
+    });
+  }],
+  // Three steps on a wooden stair, coming nearer.
+  stairs: [1.3, .2, (out, rate) => [0, .4, .8].forEach((at, i) => {
+    tone(out, rate, { at, hz: 110, slide: 1.6, decay: .035, level: .5 + i * .2 });
+    tone(out, rate, { at, hz: 235, decay: .026, level: .4 + i * .15 });
+    hiss(out, rate, { at, to: 1000, decay: .012, level: .3 + i * .15, seed: 60 + i });
+  })],
   reply: [.22, .09, (out, rate) => bar(out, rate, { hz: 330, level: .8, decay: .04 })],
   door: [.8, .22, (out, rate) => {
     tone(out, rate, { hz: 420, decay: .012, level: .25 });
@@ -161,6 +193,20 @@ function bed(rate, seconds, { to, peak, seed, deep = 0 }) {
 
 export const roomTone = (rate) => bed(rate, 7, { to: 260, deep: 45, peak: .022, seed: 21 });
 export const wind = (rate) => bed(rate, 9, { to: 520, deep: 90, peak: .04, seed: 22 });
+
+/** Soft rain, and single drops in a tin gutter. */
+export function rain(rate) {
+  const out = bed(rate, 11, { to: 2600, deep: 420, peak: .035, seed: 24 });
+  const drops = buffer(rate, 11);
+  const chance = noiseFrom(77);
+  for (let at = .2; at < 10.6; at += .12 + .34 * Math.abs(chance())) {
+    const hz = 1150 + 900 * Math.abs(chance());
+    tone(drops, rate, { at, hz, decay: .012, level: .3 + .7 * Math.abs(chance()), attack: .002 });
+    tone(drops, rate, { at, hz: hz * .41, decay: .03, level: .35, attack: .002 });
+  }
+  finish(drops, rate, .028);
+  return out.map((value, i) => value + drops[i]);
+}
 
 /** A pendulum: tick and tock, a second each. */
 export function clock(rate) {

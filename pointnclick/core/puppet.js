@@ -14,6 +14,10 @@ const JUMP = .06;
 const BLINK = { every: 4300, lasts: 130 };
 const SYLLABLE_MS = 115;
 const GESTURE_MS = 1500;
+/** Standing about is calmer than talking. */
+const IDLE_MS = 2600;
+/** Half a wave of the hand. */
+const SWING_MS = 330;
 
 const mix = (a, b, share) => a + (b - a) * share;
 /** How far a bone is turned away from hanging straight down, clockwise. */
@@ -52,8 +56,10 @@ function rollAt(phase, planted, most) {
 }
 
 /** The pose the figure should take now: degrees for pieces, and a state for each group of pieces to choose from. */
-export function gestureAt({ poses = {}, talk = [] }, { time = 0, talking = false, pose, seed = 0 }) {
-  if (pose && poses[pose]) return poses[pose];
+export function gestureAt({ poses = {}, talk = [], idle = [] }, { time = 0, talking = false, pose, seed = 0 }) {
+  // A pose with a second half, such as `wave` and `wave-2`, swings between the two.
+  if (pose && poses[pose]) return (Math.floor(time / SWING_MS) % 2 && poses[`${pose}-2`]) || poses[pose];
+  if (!talking && idle.length && time) return poses[idle[Math.floor(time / IDLE_MS) % idle.length]] ?? {};
   if (!talking || !talk.length) return poses.rest ?? {};
   return poses[talk[Math.floor(chance(Math.floor(time / GESTURE_MS) + seed) * talk.length)]] ?? {};
 }
@@ -172,7 +178,7 @@ export function checkFigure({ height, joints = {}, views = {} }) {
   for (const [name, { size, pivot, file }] of Object.entries(joints)) {
     if (!file || !isPoint(size) || !isPoint(pivot)) problems.push(`joints ${name}: needs file, size and pivot`);
   }
-  for (const [name, { parts = [], poses = {}, talk = [], replaces, frame }] of Object.entries(views)) {
+  for (const [name, { parts = [], poses = {}, talk = [], idle = [], replaces, frame }] of Object.entries(views)) {
     const say = (sentence) => problems.push(`${name}: ${sentence}`);
     const ids = parts.map(({ id }) => id);
     const groups = new Set(parts.flatMap(({ show }) => (show ? [show.split(':')[0]] : [])));
@@ -185,9 +191,10 @@ export function checkFigure({ height, joints = {}, views = {} }) {
       for (let up = on, steps = 0; up; up = parts.find((part) => part.id === up)?.on) if ((steps += 1) > ids.length) { say(`${id}: hangs from itself`); break; }
     }
     for (const [pose, turns] of Object.entries(poses)) {
-      for (const [id, value] of Object.entries(turns)) if (typeof value === 'number' ? !ids.includes(id) : !groups.has(id)) say(`pose ${pose}: there is no ${id}`);
+      // `move` takes the whole figure aside.
+      for (const [id, value] of Object.entries(turns)) if (id === 'move') { if (!isPoint(value)) say(`pose ${pose}: move must be [x, y]`); } else if (typeof value === 'number' ? !ids.includes(id) : !groups.has(id)) say(`pose ${pose}: there is no ${id}`);
     }
-    for (const pose of talk) if (!poses[pose]) say(`talk: there is no pose ${pose}`);
+    for (const pose of [...talk, ...idle]) if (!poses[pose]) say(`talk or idle: there is no pose ${pose}`);
     if (replaces && !(frame?.length === 4 && frame[0] < frame[2] && frame[1] < frame[3])) say('what replaces a picture needs a frame [left, top, right, bottom]');
   }
   return problems;

@@ -2,12 +2,12 @@
  * The speakers. Sound starts with the first gesture, rests while the page is hidden or muted, and stays silent
  * without complaint where the browser has no audio.
  */
-import { SURFACES, clock, crickets, roomTone, short, step, wind } from './synth.js';
+import { SURFACES, clock, crickets, rain, roomTone, short, step, wind } from './synth.js';
 
 const KEY = 'pointnclick:muted';
 const FADE = 1.2;
 const VARIANTS = 4;
-const AMBIENCES = { room: [roomTone], evening: [wind, crickets] };
+const AMBIENCES = { room: [roomTone], evening: [wind, crickets], rain: [rain, wind] };
 
 const read = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 
@@ -143,7 +143,7 @@ if (typeof window !== 'undefined') {
 const audible = () => context && !muted && context.state === 'running';
 
 export const sound = {
-  /** `take`, `open`, `repair`, `refuse`, `reply`, `door` or `knock`. */
+  /** One of the names in `synth.js`, such as `take`, `door` or `knock`. */
   play(name) {
     if (audible()) quietly(() => once(bufferOf(name, (rate) => short(rate, name))));
   },
@@ -159,7 +159,7 @@ export const sound = {
       });
     });
   },
-  /** The sound of the place (`room`, `evening` or nothing) and whether a clock ticks in it. */
+  /** The sound of the place (`room`, `evening`, `rain` or nothing) and whether a clock ticks in it. */
   ambience(name, { tick = false } = {}) {
     wanted = { name: name ?? null, tick };
     quietly(settle);

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkStory } from '../core/checkStory.js';
+import { restore } from '../core/save.js';
 import { createStory } from '../core/story.js';
 
 const testStory = () => JSON.parse(readFileSync('pointnclick/stories/test-story/story.json', 'utf8'));
@@ -88,4 +89,15 @@ test('some steps happen by themselves, may take one of several things, and a lat
   const opened = story.perform(greeted, { use: 'lock', with: 'pin' }).state;
   expect(story.auto(story.go(opened, 'attic'))).toBe('marvel');
   expect(story.start({ ...opened, items: ['key'] })).toMatchObject({ things: { door: 'open' }, items: ['key'] });
+});
+
+test('the notes know what was skipped, even after a reload and further steps', () => {
+  const data = testStory();
+  const story = createStory(data);
+  const [id] = Object.keys(data.steps);
+  const saved = restore(data, JSON.stringify({ ...story.start(), skipped: [id] }));
+  expect(story.holds(saved, { skipped: [id] })).toBe(true);
+  expect(story.holds(story.start(), { skipped: [id] })).toBe(false);
+  // A save from before remembers nothing and still fits.
+  expect(restore(data, JSON.stringify(story.start()))).toEqual(story.start());
 });

@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 kit = Path(__file__).resolve().parent.parent
@@ -80,6 +80,23 @@ def cut_violet(picture):
     rgb = np.where(solid[..., None], a, a[nearest[0], nearest[1]])
     alpha = np.minimum(alpha, ndimage.gaussian_filter(ndimage.minimum_filter(alpha, 3), .7))
     return np.dstack([rgb, np.where(solid, 1, alpha) * 255]).astype('uint8')
+
+
+def without(picture, outlines):
+    """Take painted things off a plain wall: inside each outline the colours of its edge flow together."""
+    a = np.asarray(picture.convert('RGB')).astype(float)
+    for outline in outlines:
+        mask = Image.new('L', picture.size)
+        ImageDraw.Draw(mask).polygon(outline, fill=255)
+        hole = np.asarray(mask) > 0
+        r, c = np.where(hole)
+        part = slice(r.min() - 2, r.max() + 3), slice(c.min() - 2, c.max() + 3)
+        inside, f = hole[part][..., None], a[part].copy()
+        f = np.where(inside, f[~hole[part]].mean(0), f)
+        for _ in range(2500):
+            f = np.where(inside, (np.roll(f, 1, 0) + np.roll(f, -1, 0) + np.roll(f, 1, 1) + np.roll(f, -1, 1)) / 4, f)
+        a[part] = f
+    return Image.fromarray(a.round().astype('uint8'))
 
 
 class Scene:

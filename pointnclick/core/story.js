@@ -20,6 +20,7 @@ export function holds(state, condition = {}) {
     if (key === 'lacks') return want.every((item) => !state.items.includes(item));
     if (key === 'done') return want.every((id) => state.done.includes(id));
     if (key === 'undone') return want.every((id) => !state.done.includes(id));
+    if (key === 'skipped') return want.every((id) => state.skipped?.includes(id));
     return list(want).includes(state.things[key]);
   });
 }
@@ -54,7 +55,7 @@ export function createStory(data) {
     const { gain = [], lose = [], go: place = state.place, ...changes } = then;
     const items = [...new Set([...state.items, ...gain])].filter((item) => !lose.includes(item));
     const done = state.done.includes(id) ? [...state.done] : [...state.done, id];
-    return { state: { place, things: { ...state.things, ...changes }, items, done }, step: id };
+    return { state: { ...state, place, things: { ...state.things, ...changes }, items, done }, step: id };
   }
 
   // Of several steps that fit one action only the first can ever happen, so only that one is open.

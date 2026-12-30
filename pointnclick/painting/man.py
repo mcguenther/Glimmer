@@ -60,7 +60,7 @@ def head_parts():
     for mouth, up in (('shut', 0), ('small', 1.2), ('open', 2.4)):
         yield piece(f'mouth-{mouth}', f'mouth-{mouth}', CHIN, show=f'mouth:{mouth}', **on)
         yield piece(f'moustache-{mouth}', 'moustache', (CHIN[0], CHIN[1] - up), show=f'mouth:{mouth}', **on)
-    yield piece('cap', 'cap', CHIN, **on)
+    yield piece('cap', 'cap', CHIN, show='cap:on', **on)
 
 
 def closed_fist(sheet, box, pin, at, scale, centre, radius, fingers, rest):
@@ -97,16 +97,15 @@ def views():
     # The fist lies in front of the cuff.
     with_list = sleeve + [piece('hand-near', 'hand-list', wrist, on='forearm-near')]
 
-    fist, carrying, wrist = arm('bag', 'far', right, -24, -16, {'fist': ((1145, 115, 1312, 412), (1226, 235), HAND, -6, lambda x, y: y > 190)})
-    grip = below(wrist, 40, -10)
-    save('bag', paint(B, (632, 482, 992, 855), (820, 510), grip, .3), grip)
-    bag = piece('bag', 'bag', grip, on='hand-far', sway=2)
-
     hands = {
         'relaxed': ((712, 115, 872, 425), (796, 235), HAND, -10, lambda x, y: y > 190),
         'open': ((903, 115, 1094, 432), (1008, 235), HAND, -10, lambda x, y: y > 190),
     }
-    free, loose, _ = arm('free', 'far', right, -24, -16, hands)
+    free, loose, loose_wrist = arm('free', 'far', right, -24, -16, hands)
+
+    # The cap when he takes it off: its brim in the free hand.
+    in_hand = below(loose_wrist, 30, -16)
+    held = {**piece('cap-held', 'cap', (in_hand[0] + 6, in_hand[1] + 116), on='hand-far'), 'show': 'cap:off'}
 
     # Reading: both hands and the long list are one piece, the sleeves reach up to it.
     top = place(462, 800)
@@ -123,8 +122,11 @@ def views():
     show = {'upper-arm-near': 4, 'forearm-near': 10, 'hand-near': -8, 'head': 3}
     return {
         'outside': {
-            'replaces': 'bedroom/man-outside.svg', 'frame': [-209, -507, 197, 71.5], 'parts': bones + face + with_list + [bag] + fist + carrying,
-            'poses': {'rest': {}, 'list': show, 'nod': {'head': 3, 'chest': .8}, 'lift': {'forearm-far': -5, 'bag': 5, 'head': -2}}, 'talk': ['rest', 'list', 'nod', 'lift'],
+            # His bag stands beside him, a piece of the scene. The panes keep him apart from Mika, so he talks with his free hand.
+            'replaces': ['bedroom/man-outside.svg', 'rooftops/visitor.webp'], 'frame': [-209, -507, 197, 71.5], 'parts': bones + face + with_list + free + [held] + loose,
+            'poses': {'rest': {}, 'list': show, 'nod': {'head': 3, 'chest': .8}, **talk, **WINDOW}, 'talk': ['rest', 'list', 'nod', 'offer'],
+            # Now and then he touches up the last letter.
+            'idle': ['rest', 'rest', 'nod', 'rest', 'touch', 'rest', 'list', 'rest'],
         },
         'inside': {
             'replaces': 'bedroom/man-inside.svg', 'frame': [-135, -441, 168, 23], 'parts': bones + face + with_list + free + loose,
@@ -137,6 +139,28 @@ def views():
     }
 
 
+LAST = [330, 0]  # from where he reaches the last letter
+RAISED = {'upper-arm-far': -46, 'forearm-far': -118}
+WINDOW = {
+    'bend': {'chest': -7, 'head': -7}, 'stoop': {'chest': 3, 'head': 6}, 'upright': {},
+    'knock': {**RAISED, 'head': 2}, 'knock-2': {'upper-arm-far': -46, 'forearm-far': -98, 'head': 2},
+    'bare': {'cap': 'off', 'upper-arm-far': -34, 'forearm-far': -74, 'head': 4},
+    'wave': {**RAISED, 'hand-far': 'open', 'head': 3}, 'wave-2': {**RAISED, 'forearm-far': -84, 'hand-far': 'open', 'head': 3},
+    'breathe': {'mouth': 'open', 'head': 5, 'chest': 2, 'move': [170, 0]},
+    'write': {'upper-arm-far': -52, 'forearm-far': -96, 'head': 4, 'move': LAST}, 'write-2': {'upper-arm-far': -40, 'forearm-far': -72, 'head': 4, 'move': LAST},
+    'touch': {'upper-arm-far': -44, 'forearm-far': -80, 'head': 5, 'move': LAST},
+}
+
+def luggage():
+    """What stands about without him is a piece of the scenes: his bag, and at first only his shoes."""
+    grip = 0, -150
+    save('bag', paint(B, (632, 482, 992, 855), (820, 510), grip, .3), grip)
+    bag = shop.out / shop.joints.pop('bag')['file']
+    for scene, name, source in (('bedroom', 'case', bag), ('rooftops', 'visitor-bag', bag), ('rooftops', 'visitor-shoes', shop.out / 'parts/legs.webp')):
+        (shop.out.parent.parent / 'scenes' / scene / f'{name}.webp').write_bytes(source.read_bytes())
+    bag.unlink()
+
+
 # The drawn man in `light-beam/man.svg` stands with his soles at 437 of 462 and is 400 tall, two pixels for each of the scene.
 FRAME_READING = [-129, -459, 123, 26]
 
@@ -144,4 +168,5 @@ FRAME_READING = [-129, -459, 123, 26]
 if __name__ == '__main__':
     body()
     head()
+    luggage()
     shop.write(views(), name='Kleiner Mann')

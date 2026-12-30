@@ -41,7 +41,7 @@ way to begin with; figures drawn frame by frame may come later. Plot and script 
    dark outline our figures have, once without outlines, soft and painterly. **Show all five to the owner and wait for the choice.** Everything
    later follows it. Write the choice down here as *The look*.
 3. **Mika.** The chosen design from the side, front and back in one picture, then the pieces (prompt D). Build the figure as below.
-4. **Bedroom, then `rooftops`.** Background, then pieces on magenta sheets (prompt B). Put them into the scenes. The beams stay SVG.
+4. **Bedroom, then `rooftops`.** Background, then pieces on magenta sheets (prompt B). Put them into the scenes. The beams stay SVG ([light.py](painting/light.py)).
 5. **Bette and the man** as figures in pieces, one view each.
 6. Checks, before and after pictures, a short film of Mika walking, briefing.
 
@@ -141,10 +141,16 @@ is a piece of her own and both hands stay free until then.
 
 **Every figure has three fingers and a thumb** (owner decision, 2026-12-30), as Mika has in the chosen design. Say so in every prompt with hands.
 
-**Scenes are painted softly, without outlines; figures keep their slim dark outline** (owner decision, 2026-12-30): shapes in a scene part by
-light, colour and brushwork, and a figure stands out from them at once. The thick outline of the first bedroom looked too heavy. Pieces of
-a scene, such as bed, casements and items lying about, are painted like the scene. The bedroom of
-[this prompt](painting/prompts/bedroom-painterly.txt) is the base; its stairs should lead down, its floor look like boards.
+**Scenes are painted in clear shapes, without outlines; figures keep their slim dark outline** (owner decisions, 2026-12-30). The first
+painted version had soft visible brushwork; the owner found the many strokes mushy. Now every shape is big and has a crisp edge, and its
+colour runs smoothly from light to shadow like airbrush, with a thin cool rim of light. No strokes, grain or paper. Night is told by two
+lights: warm from lamps and doorways, cool from the sky. Pieces of a scene are painted like the scene.
+[This bedroom](painting/prompts/clear/bedroom-background.txt) is the base: attach it first, for the manner, to every further scene. An older
+picture of the same scene goes second, for the drawing. The prompts in `painting/prompts/clear/` are the valid ones.
+
+**Light is never painted into a background.** Where it falls on something, that thing is shown brighter inside a crisp shape; the beam itself is
+drawn. [light.py](painting/light.py) does both. Laid over the night in one half-transparent colour, a golden beam turns grey: take the blue
+away first (`blend: "multiply"`), then add gold (`"screen"`). Words on a pane are strokes of a finger, never a font (`written` in `signs`).
 
 ## Log
 
@@ -187,6 +193,19 @@ a scene, such as bed, casements and items lying about, are painted like the scen
 | 35 | 1 | [Bette's head](painting/prompts/bette-parts-head.txt): face, hair in two pieces, bun, eyes, spectacles, three mouths, neck | head cut from 31 and enlarged, 31 | clean; scales differ a little, evened out by code | yes, first attempt |
 | 36 | 1 | [The man's head](painting/prompts/man-parts-head.txt): face, hair, cap, moustache, eyes, three mouths | head cut from 32 and enlarged, 32 | clean; scales differ a little, evened out by code | yes, first attempt |
 | 37 | 1 | [The long list](painting/prompts/man-parts-scroll.txt) in both hands, for the light beam | 32, `man.png` | clean; the wrists are cut off by code | yes, first attempt |
+| 38 | 1 | [Bedroom, plain](painting/prompts/clear/bedroom-plain.txt), trial | 13 | strokes gone, but flat | not chosen |
+| 39 | 1 | [Bedroom, lined](painting/prompts/clear/bedroom-lined.txt), trial | 13 | lines make the room heavy again | not chosen |
+| 40 | 1 | [Bedroom, clear](painting/prompts/clear/bedroom-background.txt): lamp off with a cord, stairs with a handrail | 38 | crisp and calm, every place kept | yes, **chosen**, base of all others |
+| 41 | 1 | [Window](painting/prompts/clear/bedroom-window.txt) | 40, 14 | clean holes | yes, first attempt |
+| 42 | 1 | [Things](painting/prompts/clear/bedroom-things.txt), with a school satchel | 40, 15 | clean | yes, first attempt |
+| 43 | 3 | [Shop](painting/prompts/clear/shop-background.txt): seven steps seen from the front, no tap | 40, 18 | stairs read at once; two umbrellas half hidden by a lamp, removed by code | yes, first attempt |
+| 44 | 1 | [Roofs](painting/prompts/clear/rooftops-background.txt): moon behind a cloud, long sign, yellow parasol | 40, 23 | every place kept | yes, first attempt |
+| 45 | 3 | [Light beam, right part](painting/prompts/clear/light-beam.txt) | 40, 28 | clean | yes, first attempt |
+| 46–48 | 3 | [Furniture](painting/prompts/clear/shop-furniture.txt), [umbrellas](painting/prompts/clear/shop-umbrellas.txt), [vase](painting/prompts/clear/shop-vase.txt) | 40 and 19, 20, 21 | clean; the tube's colour is new in the script | yes, first attempts |
+| 49 | 3 | [Light beam, left part](painting/prompts/clear/light-beam-left.txt) | left strip of 45 on magenta | no seam | yes, first attempt |
+| 50 | 1 | [The shop from nearer](painting/prompts/clear/rooftops-shop.txt) | cut from 44 and enlarged | lies on the original | yes, first attempt |
+| 51 | 3 | [Black umbrella](painting/prompts/clear/shop-black.txt) for the bag | 46 | clean | yes, first attempt |
+| 52–54 | 1 | Attic [lit](painting/prompts/clear/attic-lit.txt), [dark](painting/prompts/clear/attic-dark.txt), [found](painting/prompts/clear/attic-found.txt) | cut from 50 and enlarged; 52; 52 | all three lie on each other | yes, first attempts |
 
 The bedrooms were painted after the empty background instead of `scene.png`, so that the chosen one can serve as the background itself.
 

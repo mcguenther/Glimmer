@@ -4,7 +4,7 @@ import { createWalkArea } from './walkArea.js';
 const FACINGS = ['left', 'right', 'toward', 'away'];
 /** What `player/sound.js` can make. */
 const SURFACES = ['wood', 'stone', 'grass'];
-const AMBIENCES = ['room', 'evening'];
+const AMBIENCES = ['room', 'evening', 'rain'];
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const isShape = (points) => Array.isArray(points) && points.length >= 3 && points.every(isPoint);
 
@@ -52,7 +52,7 @@ const EFFECTS = {
     [({ size }) => isSize(size), 'needs a size'],
     [({ colors }) => Array.isArray(colors) && colors.length > 0, 'needs colors'],
     [({ drift }) => drift === undefined || isPoint(drift), 'drift must be [x, y] per second'],
-    [({ shape }) => [undefined, 'dot', 'leaf', 'glow'].includes(shape), 'shape must be dot, leaf or glow'],
+    [({ shape }) => [undefined, 'dot', 'leaf', 'glow', 'rain'].includes(shape), 'shape must be dot, leaf, glow or rain'],
   ],
   light: [
     [({ at }) => isPoint(at), 'needs a position'],
@@ -67,6 +67,11 @@ const EFFECTS = {
     [({ pivot }) => isPoint(pivot), 'needs a pivot'],
     [({ angle }) => angle > 0 && angle <= 45, 'the angle must be up to 45 degrees'],
     [({ period }) => period > 0, 'needs a period'],
+  ],
+  /** One turn when the piece appears: `turns` lists `[ms, degrees]`. */
+  turn: [
+    [({ pivot }) => isPoint(pivot), 'needs a pivot'],
+    [({ turns }) => Array.isArray(turns) && turns.length > 1 && turns.every(isPoint) && turns[0][0] === 0 && turns.every(([ms], i) => i === 0 || ms > turns[i - 1][0]), 'needs turns: [ms, degrees], beginning at 0'],
   ],
   figureLight: [
     [({ stops, along, at, radius, box }) => (stops
@@ -85,7 +90,7 @@ function checkEffects({ effects = {}, pieces = [], floorSound, ambience, tick })
       for (const [fits, sentence] of EFFECTS[kind]) if (!fits(effect)) problems.push(`${name}: ${sentence}`);
       if (effect.when !== undefined && typeof effect.when !== 'object') problems.push(`${name}: when must be a condition`);
       if (effect.baseline !== undefined && !Number.isFinite(effect.baseline)) problems.push(`${name}: the baseline must be a number`);
-      if (kind === 'sway' && !pieces.some(({ id }) => id === effect.piece)) problems.push(`${name}: there is no such piece`);
+      if (['sway', 'turn'].includes(kind) && !pieces.some(({ id }) => id === effect.piece)) problems.push(`${name}: there is no such piece`);
     });
   }
   if (floorSound !== undefined && !SURFACES.includes(floorSound)) problems.push(`floorSound must be one of ${SURFACES.join(', ')}`);
@@ -99,8 +104,8 @@ const isZoom = ({ along, stops }) => ['x', 'y'].includes(along) && Array.isArray
   && stops.every((stop, i) => isPoint(stop) && stop[1] >= 1 && stop[1] <= 2 && (i === 0 || stop[0] > stops[i - 1][0]));
 
 /** Writing in the picture; the words are in the texts, so that they exist in every language. */
-const checkSigns = (signs) => signs.filter(({ id, at, width, size, color, baseline }) => !(id && isPoint(at) && width > 0 && size > 0 && color && Number.isFinite(baseline)))
-  .map(({ id }) => `sign ${id}: needs id, at (its centre), width, size, color and baseline`);
+const checkSigns = (signs) => signs.filter(({ id, at, width, height, size, color, baseline, written }) => !(id && isPoint(at) && width > 0 && Number.isFinite(baseline) && (written ? height > 0 : size > 0 && color)))
+  .map(({ id }) => `sign ${id}: needs id, at (its centre), width, baseline, and size and color, or height if it is written by hand`);
 
 /** Everything that is wrong with the data of a scene, as a list of sentences. A `closeup` has no figure and so no floor. */
 export function checkScene(scene) {

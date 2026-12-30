@@ -1,7 +1,7 @@
 <template>
   <div class="game" :class="{ aiming: (hover && !busy && !replies.length) || dragging }" @click="letGo" @pointerdown.capture="keyboard = false">
     <Stage
-      ref="stage" :key="visit" :scene="scene" :pictures="pictures[state.place]" :state="state" :entry="entry" :overlay="guides" :talking="talking"
+      ref="stage" :key="visit" :scene="scene" :pictures="pictures[state.place]" :state="shown" :gestures="gestures" :entry="entry" :overlay="guides" :talking="talking"
       :words="texts.signs" :language="language" :figures="figures" :speaker="line ? line.who ?? '' : null" @settle="settle" @click="click" @contextmenu.prevent="look" @pointerdown="press" @pointermove="move" @pointerup="release"
       @pointercancel="release" @pointerleave="hover = null"
     >
@@ -142,6 +142,10 @@ export default {
       /** A step is being acted out: lines and stage directions one after another. */
       busy: false,
       skippable: false,
+      /** Something that only happens while a step is acted out, such as a lamp that goes on: scenes ask for it as `moment`. */
+      moment: '',
+      /** Poses the figures hold meanwhile. */
+      gestures: {},
       /** Whom the player is talking to. Not saved: after a reload the figures just stand there. */
       talking: null,
       /** The last thing used was the keyboard. */
@@ -155,6 +159,7 @@ export default {
   computed: {
     text() { return TEXT[this.language]; },
     rules() { return createStory(this.story); },
+    shown() { return { ...this.state, things: { ...this.state.things, moment: this.moment } }; },
     scene() { return this.scenes[this.state.place]; },
     openTasks() { return Object.entries(this.story.tasks ?? {}).filter(([, { when }]) => this.rules.holds(this.state, when)).map(([id]) => id); },
     announced() { return Boolean(this.news) && !this.busy && !this.replies.length; },
@@ -308,7 +313,7 @@ export default {
         this.held = null;
         if (twice) this.leave(spot);
         else this.approach(spot, false, () => this.leave(spot));
-      } else if (this.pointer === 'mouse' || this.menu === spot) this.doMain(spot, twice);
+      } else if (this.pointer === 'mouse' || this.menu === spot || (spot.direct && this.rules.holds(this.state, spot.direct))) this.doMain(spot, twice);
       else this.offer(spot);
     },
     doMain(spot, run = false) {
@@ -541,6 +546,8 @@ export default {
       this.pending = null;
       this.line = null;
       this.busy = false;
+      this.moment = '';
+      this.gestures = {};
       this.skipping = false;
       this.talking = null;
       this.intent = null;
@@ -595,6 +602,12 @@ export default {
       } else if (cue.film) {
         this.$refs.stage.film(cue.film);
         this.next();
+      } else if (cue.moment !== undefined) {
+        this.moment = cue.moment;
+        this.later(this.next);
+      } else if (cue.pose) {
+        this.gestures = { ...this.gestures, ...cue.pose };
+        this.next();
       } else if (cue.on) {
         this.next();
       } else if (cue.wait) {
@@ -614,6 +627,8 @@ export default {
     skip() {
       if (!this.busy || !this.skippable) return;
       this.skippable = false;
+      // The notes may add what somebody has missed.
+      if (this.pending) this.pending.state.skipped = [...new Set([...this.state.skipped ?? [], this.pending.step])];
       if (this.walking) this.$refs.stage.finish();
       this.halt();
       this.line = null;
@@ -648,7 +663,9 @@ export default {
       const { state } = this.pending;
       const { place } = this.state;
       this.pending = null;
-      this.state = state;
+      const skipped = state.skipped ?? this.state.skipped;
+      this.state = skipped ? { ...state, skipped } : state;
+      if (this.state.place !== place) { this.moment = ''; this.gestures = {}; }
       this.ended = this.rules.isEnd(state);
       if (state.place === place) return false;
       this.talking = null;
@@ -672,7 +689,9 @@ export default {
         this.unseen = line.who && !speaker ? (this.texts.targets[line.who] ?? this.texts.items[line.who]).name[this.language] : '';
         // Above both heads, so that nobody is covered; the tail shows who speaks.
         const head = stage.head();
-        const [x, y] = speaker ? [this.centreOf(speaker)[0], this.scene.voice ? this.topOf(speaker.shape) : Math.min(head[1], this.topOf(speaker.shape))] : head;
+        // `voices` says where somebody is heard who is not in the picture.
+        const elsewhere = this.scene.voices?.[line.who];
+        const [x, y] = elsewhere ?? (speaker ? [this.centreOf(speaker)[0], this.scene.voice ? this.topOf(speaker.shape) : Math.min(head[1], this.topOf(speaker.shape))] : head);
         this.speechAt = stage.keepVisible([x, y - 16], 360, 150);
         // Somebody who speaks from beyond the edge of the picture is named, too.
         if (speaker && Math.abs(this.speechAt[0] - x) > FAR) this.unseen = this.texts.targets[line.who].name[this.language];

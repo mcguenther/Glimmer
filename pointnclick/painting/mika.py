@@ -121,6 +121,10 @@ def side():
         'offer': {'upper-arm-near': -18, 'forearm-near': -58, 'hand-near': 'open', 'head': -3},
         'both': {'upper-arm-near': -14, 'forearm-near': -62, 'hand-near': 'open', 'upper-arm-far': -26, 'forearm-far': -54, 'hand-far': 'open', 'chest': -1},
         'reach': {'upper-arm-near': -132, 'forearm-near': -14, 'hand-near': 'open', 'head': -9},
+        'pull': {'upper-arm-near': -138, 'forearm-near': -16, 'hand-near': 'hold', 'head': -8},
+        'squint': {'eyes': 'shut', 'head': 5, 'upper-arm-far': -96, 'forearm-far': -44, 'hand-far': 'open'},
+        'wave': {'upper-arm-near': -92, 'forearm-near': -66, 'hand-near': 'open', 'head': -2},
+        'wave-2': {'upper-arm-near': -92, 'forearm-near': -34, 'hand-near': 'open', 'head': -2},
     }
     return {'parts': parts, 'poses': poses, 'talk': ['rest', 'offer', 'rest', 'both']}
 
@@ -211,6 +215,9 @@ def front_back(kind):
         'offer': {'upper-arm-near': 8, 'forearm-near': 62, 'hand-near': 'open', 'head': -3},
         'both': {'upper-arm-near': 6, 'forearm-near': 56, 'hand-near': 'open', 'upper-arm-far': -6, 'forearm-far': -56, 'hand-far': 'open'},
         'reach': {'upper-arm-far': -118, 'forearm-far': -20, 'hand-far': 'open', 'head': 3},
+        'squint': {'head': 4, **({'eyes': 'shut'} if toward else {})},
+        'wave': {'upper-arm-far': -58, 'forearm-far': -96, 'hand-far': 'open', 'head': 2},
+        'wave-2': {'upper-arm-far': -58, 'forearm-far': -62, 'hand-far': 'open', 'head': 2},
     }
     return {'parts': parts, 'poses': poses, 'talk': ['rest', 'offer', 'rest', 'both']}
 

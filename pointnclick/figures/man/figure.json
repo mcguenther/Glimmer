@@ -157,50 +157,6 @@
     66.44
    ]
   },
-  "upper-arm-bag": {
-   "file": "parts/upper-arm-bag.webp",
-   "size": [
-    51.92,
-    68.08
-   ],
-   "pivot": [
-    18.83,
-    18.4
-   ]
-  },
-  "forearm-bag": {
-   "file": "parts/forearm-bag.webp",
-   "size": [
-    50.77,
-    64.62
-   ],
-   "pivot": [
-    20.43,
-    20.41
-   ]
-  },
-  "hand-bag-fist": {
-   "file": "parts/hand-bag-fist.webp",
-   "size": [
-    43.85,
-    63.85
-   ],
-   "pivot": [
-    18.16,
-    14.83
-   ]
-  },
-  "bag": {
-   "file": "parts/bag.webp",
-   "size": [
-    104.62,
-    108.08
-   ],
-   "pivot": [
-    54.72,
-    6.53
-   ]
-  },
   "upper-arm-free": {
    "file": "parts/upper-arm-free.webp",
    "size": [
@@ -303,7 +259,10 @@
  },
  "views": {
   "outside": {
-   "replaces": "bedroom/man-outside.svg",
+   "replaces": [
+    "bedroom/man-outside.svg",
+    "rooftops/visitor.webp"
+   ],
    "frame": [
     -209,
     -507,
@@ -433,6 +392,7 @@
       4.74,
       -254.53
      ],
+     "show": "cap:on",
      "on": "head"
     },
     {
@@ -463,27 +423,38 @@
      "on": "forearm-near"
     },
     {
-     "id": "bag",
-     "picture": "bag",
-     "at": [
-      96.65,
-      -108.09
-     ],
-     "on": "hand-far",
-     "sway": 2
-    },
-    {
      "id": "hand-far",
-     "picture": "hand-bag-fist",
+     "picture": "hand-free-relaxed",
      "at": [
       89.7,
       -147.48
      ],
-     "on": "forearm-far"
+     "on": "forearm-far",
+     "show": "hand-far:relaxed"
+    },
+    {
+     "id": "hand-far-open",
+     "picture": "hand-free-open",
+     "at": [
+      89.7,
+      -147.48
+     ],
+     "on": "forearm-far",
+     "show": "hand-far:open"
+    },
+    {
+     "id": "cap-held",
+     "picture": "cap",
+     "at": [
+      103.97,
+      -2.64
+     ],
+     "on": "hand-far",
+     "show": "cap:off"
     },
     {
      "id": "forearm-far",
-     "picture": "forearm-bag",
+     "picture": "forearm-free",
      "at": [
       79.28,
       -183.82
@@ -492,7 +463,7 @@
     },
     {
      "id": "upper-arm-far",
-     "picture": "upper-arm-bag",
+     "picture": "upper-arm-free",
      "at": [
       65.37,
       -215.06
@@ -512,17 +483,101 @@
      "head": 3,
      "chest": 0.8
     },
-    "lift": {
-     "forearm-far": -5,
-     "bag": 5,
+    "offer": {
+     "upper-arm-far": -4,
+     "forearm-far": -66,
+     "hand-far": "open",
      "head": -2
+    },
+    "bend": {
+     "chest": -7,
+     "head": -7
+    },
+    "stoop": {
+     "chest": 3,
+     "head": 6
+    },
+    "upright": {},
+    "knock": {
+     "upper-arm-far": -46,
+     "forearm-far": -118,
+     "head": 2
+    },
+    "knock-2": {
+     "upper-arm-far": -46,
+     "forearm-far": -98,
+     "head": 2
+    },
+    "bare": {
+     "cap": "off",
+     "upper-arm-far": -34,
+     "forearm-far": -74,
+     "head": 4
+    },
+    "wave": {
+     "upper-arm-far": -46,
+     "forearm-far": -118,
+     "hand-far": "open",
+     "head": 3
+    },
+    "wave-2": {
+     "upper-arm-far": -46,
+     "forearm-far": -84,
+     "hand-far": "open",
+     "head": 3
+    },
+    "breathe": {
+     "mouth": "open",
+     "head": 5,
+     "chest": 2,
+     "move": [
+      170,
+      0
+     ]
+    },
+    "write": {
+     "upper-arm-far": -52,
+     "forearm-far": -96,
+     "head": 4,
+     "move": [
+      330,
+      0
+     ]
+    },
+    "write-2": {
+     "upper-arm-far": -40,
+     "forearm-far": -72,
+     "head": 4,
+     "move": [
+      330,
+      0
+     ]
+    },
+    "touch": {
+     "upper-arm-far": -44,
+     "forearm-far": -80,
+     "head": 5,
+     "move": [
+      330,
+      0
+     ]
     }
    },
    "talk": [
     "rest",
     "list",
     "nod",
-    "lift"
+    "offer"
+   ],
+   "idle": [
+    "rest",
+    "rest",
+    "nod",
+    "rest",
+    "touch",
+    "rest",
+    "list",
+    "rest"
    ]
   },
   "inside": {
@@ -656,6 +711,7 @@
       4.74,
       -254.53
      ],
+     "show": "cap:on",
      "on": "head"
     },
     {
@@ -931,6 +987,7 @@
       4.74,
       -254.53
      ],
+     "show": "cap:on",
      "on": "head"
     }
    ],

@@ -3,18 +3,21 @@
     <div ref="world" class="world" :style="{ width: `${scene.width}px`, height: `${scene.height}px` }">
       <img class="background" :src="pictures[scene.background]" alt="" draggable="false">
       <template v-for="piece in pieces" :key="piece.id">
-        <div v-if="puppets[piece.id]" class="piece" :class="{ swaying: sways[piece.id] }" :style="pieceStyle(piece)">
+        <div v-if="puppets[piece.id]" class="piece" :class="{ swaying: sways[piece.id], appearing: piece.appear }" :style="pieceStyle(piece)">
           <div class="figure" :style="{ transform: puppets[piece.id].transform }">
-            <Puppet :figure="puppets[piece.id].figure" :view="puppets[piece.id].view" :talking="speaker === piece.id || speaker === puppets[piece.id].figure.id" />
+            <Puppet :figure="puppets[piece.id].figure" :view="puppets[piece.id].view" :talking="speaker === piece.id || speaker === puppets[piece.id].figure.id" :gesture="gestures[puppets[piece.id].figure.id]" />
           </div>
         </div>
-        <img v-else class="piece" :class="{ swaying: sways[piece.id] }" :src="pictures[piece.src]" :style="pieceStyle(piece)" alt="" draggable="false">
+        <img v-else :ref="`piece-${piece.id}`" class="piece" :class="{ swaying: sways[piece.id], appearing: piece.appear }" :src="pictures[piece.src]" :style="pieceStyle(piece)" alt="" draggable="false">
       </template>
-      <p v-for="sign in signs" :key="sign.id" class="sign" :style="signStyle(sign)">{{ words[sign.id]?.[language] }}</p>
+      <template v-for="sign in signs" :key="sign.id">
+        <div v-if="sign.written" class="sign" :style="{ ...signStyle(sign), height: `${sign.height}px` }"><Handwriting :text="saysOf(sign)" :writing="sign.written === 'now' && !instant" /></div>
+        <p v-else class="sign" :style="signStyle(sign)">{{ saysOf(sign) }}</p>
+      </template>
       <Effects :lights="lights" :particles="particles" />
       <div ref="ring" class="ring" />
       <div v-show="!scene.closeup" ref="figure" class="figure">
-        <Puppet v-if="figures.hero" ref="hero" :figure="figures.hero" :talking="speaker === ''" shadow @step="footfall" />
+        <Puppet v-if="figures.hero" ref="hero" :figure="figures.hero" :talking="speaker === ''" :gesture="gestures[figures.hero.id]" shadow @step="footfall" />
         <Mannequin v-else ref="hero" @step="footfall" />
       </div>
       <svg v-show="overlay" class="overlay" :width="scene.width" :height="scene.height">
@@ -41,6 +44,7 @@ import { holds } from '../core/story.js';
 import { insideShape } from '../core/walkArea.js';
 import { advance, createWalker, isWalking, walkTo } from '../core/walker.js';
 import Effects from './Effects.vue';
+import Handwriting from './Handwriting.vue';
 import Mannequin from './Mannequin.vue';
 import Puppet from './Puppet.vue';
 import { sound } from './sound.js';
@@ -53,7 +57,7 @@ const FIGURE = [90, 430];
 
 export default {
   name: 'PointClickStage',
-  components: { Effects, Mannequin, Puppet },
+  components: { Effects, Handwriting, Mannequin, Puppet },
   props: {
     scene: { type: Object, required: true },
     pictures: { type: Object, required: true },
@@ -69,6 +73,8 @@ export default {
     talking: { type: String, default: null },
     /** Who is speaking now; empty for the player's figure, null for nobody. */
     speaker: { type: String, default: null },
+    /** Poses that figures hold for the moment, by the figure's id. */
+    gestures: { type: Object, default: () => ({}) },
     /** Figures in moving pieces, as `castOf` sorts them. */
     figures: { type: Object, default: () => ({ hero: null, people: {} }) },
   },
@@ -104,7 +110,7 @@ export default {
     ticks() { return Boolean(this.scene.tick) && holds(this.state, this.scene.tick.when); },
   },
   watch: {
-    pieces() { this.$nextTick(this.draw); },
+    pieces(now, before) { this.$nextTick(() => { this.draw(); this.sweep(now.filter((piece) => !before.includes(piece))); }); },
     overlay(on) { if (on) this.drawPath(); },
     figureLight() { this.draw(); },
     ticks() { this.listen(); },
@@ -133,6 +139,7 @@ export default {
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(this.$refs.root);
     this.resize();
+    this.sweep(this.pieces);
     document.addEventListener('visibilitychange', this.rest);
     this.rest();
     this.listen();
@@ -144,13 +151,25 @@ export default {
   },
   methods: {
     blockedBy,
+    saysOf(sign) { return this.words[sign.text ?? sign.id]?.[this.language]; },
+    /** Turns that a piece makes once, when it appears: a beam of light that searches, goes too far and comes back. */
+    sweep(pieces) {
+      for (const { piece, pivot, turns } of this.current('turn')) {
+        const { box } = pieces.find(({ id }) => id === piece) ?? {};
+        if (!box) continue;
+        const element = [this.$refs[`piece-${piece}`]].flat()[0];
+        const lasts = turns.at(-1)[0];
+        element.style.transformOrigin = `${pivot[0] - box[0]}px ${pivot[1] - box[1]}px`;
+        element.animate(turns.map(([ms, angle]) => ({ offset: ms / lasts, rotate: `${angle}deg`, easing: 'ease-in-out' })), { duration: this.instant || this.steady ? 0 : lasts, fill: 'both' });
+      }
+    },
     current(kind) { return (this.scene.effects?.[kind] ?? []).filter((effect) => holds(this.state, effect.when)); },
     signStyle: ({ at: [x, y], width, size, angle = 0, color, font, baseline }) => ({
       left: `${x - width / 2}px`, top: `${y}px`, width: `${width}px`, fontSize: `${size}px`, fontFamily: font, color,
       zIndex: pieceLayer({ baseline }) + 1, transform: `translateY(-50%) rotate(${angle}deg)`,
     }),
-    pieceStyle({ id, box: [left, top, right, bottom], baseline, flip }) {
-      const style = { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, zIndex: pieceLayer({ baseline }), scale: flip ? '-1 1' : null };
+    pieceStyle({ id, box: [left, top, right, bottom], baseline, flip, blend, appear }) {
+      const style = { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, zIndex: pieceLayer({ baseline }), scale: flip ? '-1 1' : null, mixBlendMode: blend, '--appear': appear && `${appear}ms` };
       const sway = this.sways[id];
       if (!sway) return style;
       const [x, y] = sway.pivot;
@@ -337,6 +356,9 @@ export default {
 .swaying { animation: swing calc(var(--period) / 2) ease-in-out infinite alternate; }
 .world.paused :deep(*) { animation-play-state: paused; }
 @keyframes swing { from { transform: rotate(calc(-1 * var(--angle))); } to { transform: rotate(var(--angle)); } }
+/* What comes into sight little by little. */
+.appearing { animation: appear var(--appear) ease-out backwards; }
+@keyframes appear { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .swaying { animation: none; } }
 .ring { box-sizing: border-box; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 0 6px #000a; opacity: 0; }
 .overlay { left: 0; top: 0; z-index: 100000; pointer-events: none; fill: none; stroke-width: 3; }

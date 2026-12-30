@@ -985,6 +985,31 @@
      "forearm-near": -14,
      "hand-near": "open",
      "head": -9
+    },
+    "pull": {
+     "upper-arm-near": -138,
+     "forearm-near": -16,
+     "hand-near": "hold",
+     "head": -8
+    },
+    "squint": {
+     "eyes": "shut",
+     "head": 5,
+     "upper-arm-far": -96,
+     "forearm-far": -44,
+     "hand-far": "open"
+    },
+    "wave": {
+     "upper-arm-near": -92,
+     "forearm-near": -66,
+     "hand-near": "open",
+     "head": -2
+    },
+    "wave-2": {
+     "upper-arm-near": -92,
+     "forearm-near": -34,
+     "hand-near": "open",
+     "head": -2
     }
    },
    "talk": [
@@ -1310,6 +1335,22 @@
      "forearm-far": -20,
      "hand-far": "open",
      "head": 3
+    },
+    "squint": {
+     "head": 4,
+     "eyes": "shut"
+    },
+    "wave": {
+     "upper-arm-far": -58,
+     "forearm-far": -96,
+     "hand-far": "open",
+     "head": 2
+    },
+    "wave-2": {
+     "upper-arm-far": -58,
+     "forearm-far": -62,
+     "hand-far": "open",
+     "head": 2
     }
    },
    "talk": [
@@ -1566,6 +1607,21 @@
      "forearm-far": -20,
      "hand-far": "open",
      "head": 3
+    },
+    "squint": {
+     "head": 4
+    },
+    "wave": {
+     "upper-arm-far": -58,
+     "forearm-far": -96,
+     "hand-far": "open",
+     "head": 2
+    },
+    "wave-2": {
+     "upper-arm-far": -58,
+     "forearm-far": -62,
+     "hand-far": "open",
+     "head": 2
     }
    },
    "talk": [

@@ -3,39 +3,51 @@
   "height": 1150,
   "closeup": true,
   "background": "background.webp",
-  "ambience": "evening",
-  "view": {"at": [850, 300], "close": 1.5},
-  "voice": [542, 520],
+  "ambience": "rain",
+  "view": {"at": [790, 440], "close": 1.36},
+  "voice": [542, 505],
+  "voices": {"bette": [660, 938]},
   "pieces": [
     {"id": "gable", "src": "gable.webp", "box": [279, 444.6, 812.6, 745], "baseline": 755},
-    {"id": "attic-lit", "src": "attic-lit.webp", "box": [447, 511, 636.6, 700.2], "baseline": 760, "when": {"evening": "dusk"}},
-    {"id": "attic-dark", "src": "attic-dark.webp", "box": [447, 511, 636.6, 700.2], "baseline": 760, "when": {"evening": ["dark", "searching"]}},
-    {"id": "attic-found", "src": "attic-found.webp", "box": [447, 511, 636.6, 700.2], "baseline": 760, "when": {"evening": "found"}},
-    {"id": "beam-search", "src": "beam-search.svg", "box": [400, 440, 1660, 990], "baseline": 765, "when": {"evening": "searching"}},
-    {"id": "beam-found", "src": "beam-found.svg", "box": [400, 440, 1660, 790], "baseline": 765, "when": {"evening": "found"}},
-    {"id": "visitor", "src": "visitor.webp", "box": [764, 482, 816, 576], "baseline": 766, "when": {"evening": "found"}}
+    {"id": "attic-lit", "src": "attic-lit.webp", "box": [415, 499, 668.2, 719], "baseline": 760, "when": {"evening": "dusk"}},
+    {"id": "attic-dark", "src": "attic-dark.webp", "box": [415, 499, 668.2, 719], "baseline": 760, "when": {"evening": ["dark", "searching"]}},
+    {"id": "attic-found", "src": "attic-found.webp", "box": [415, 499, 668.2, 719], "baseline": 760, "when": {"evening": "found"}, "appear": 500},
+    {"id": "flecks", "src": "flecks.svg", "box": [460, 590, 624, 690], "baseline": 761, "when": {"evening": "dusk", "moment": "flecks"}, "appear": 400},
+    {"id": "hand", "src": "hand.webp", "box": [488, 658.7, 513.3, 702], "baseline": 761, "when": {"evening": "dusk", "moment": "wave"}, "appear": 250},
+    {"id": "shop-off", "src": "shop-off.webp", "box": [306, 836, 760, 1022], "baseline": 762, "when": {"evening": "dusk", "moment": "off"}},
+    {"id": "beam-search-tint", "src": "beam-search-tint.svg", "box": [0, 200, 1800, 1000], "baseline": 765, "when": {"evening": "searching"}, "blend": "multiply"},
+    {"id": "beam-search-gold", "src": "beam-search-gold.svg", "box": [0, 200, 1800, 1000], "baseline": 765, "when": {"evening": "searching"}, "blend": "screen"},
+    {"id": "beam-found-tint", "src": "beam-found-tint.svg", "box": [0, 200, 1800, 1000], "baseline": 764, "when": {"evening": "found"}, "blend": "multiply"},
+    {"id": "beam-found-gold", "src": "beam-found-gold.svg", "box": [0, 200, 1800, 1000], "baseline": 764, "when": {"evening": "found"}, "blend": "screen"},
+    {"id": "beam-found", "src": "beam-found.svg", "box": [600, 200, 1800, 760], "baseline": 765, "when": {"evening": "found"}, "appear": 700},
+    {"id": "visitor-shoes", "src": "visitor-shoes.webp", "box": [721.0, 648.2, 752.8, 676.8], "baseline": 766, "when": {"evening": "found", "moment": ["shoes", "bag"]}, "appear": 500},
+    {"id": "visitor-bag", "src": "visitor-bag.webp", "box": [760.0, 649.1, 786.0, 677.1], "baseline": 766, "when": {"evening": "found", "moment": ["bag", "visitor"]}, "appear": 300},
+    {"id": "visitor", "src": "visitor.webp", "box": [686, 550, 787, 694], "baseline": 767, "when": {"evening": "found", "moment": "visitor"}, "appear": 700}
   ],
   "effects": {
     "particles": [
-      {"id": "rain", "box": [0, 300, 1700, 900], "count": 60, "size": [2, 3.4], "colors": ["#a9b8f0", "#cfd8ff"], "drift": [-24, 210], "sway": 0, "life": 1.6, "opacity": 0.6}
+      {"id": "rain", "box": [0, 40, 1760, 900], "count": 60, "size": [1.4, 2.2], "colors": ["#a9b8f0", "#cfd8ff"], "shape": "rain", "drift": [-50, 420], "sway": 0, "life": 1.1, "opacity": 0.42}
     ],
     "light": [
-      {"at": [472, 935], "radius": [230, 150], "color": "#ffb866", "strength": 0.34, "motion": "flicker"},
-      {"at": [542, 608], "radius": [130, 130], "color": "#ffce7a", "strength": 0.4, "motion": "pulse", "period": 5, "when": {"evening": "dusk"}},
-      {"at": [542, 608], "radius": [200, 190], "color": "#fff0b8", "strength": 0.7, "motion": "pulse", "period": 3, "when": {"evening": "found"}},
-      {"at": [1640, 470], "radius": [90, 90], "color": "#ffe9ae", "strength": 0.6, "motion": "pulse", "period": 4, "when": {"evening": ["searching", "found"]}}
+      {"at": [214, 802], "radius": [130, 130], "color": "#ffb866", "strength": 0.3, "motion": "flicker"},
+      {"at": [470, 930], "radius": [250, 150], "color": "#ffb04f", "strength": 0.24, "motion": "pulse", "period": 9, "when": {"moment": ["", "flecks", "wave"]}},
+      {"at": [541, 612], "radius": [170, 150], "color": "#ffbe5e", "strength": 0.3, "motion": "pulse", "period": 5, "when": {"evening": "dusk"}},
+      {"at": [541, 612], "radius": [210, 180], "color": "#ffe9ae", "strength": 0.5, "motion": "pulse", "period": 4, "when": {"evening": "found"}}
     ],
     "sway": [
-      {"piece": "beam-search", "pivot": [1640, 470], "angle": 9, "period": 3.8}
+      {"piece": "flecks", "pivot": [541, 560], "angle": 14, "period": 3.4},
+      {"piece": "hand", "pivot": [500, 706], "angle": 14, "period": 0.75}
+    ],
+    "turn": [
+      {"piece": "beam-search-tint", "pivot": [1790, 330], "turns": [[0, -21], [3900, 5.5], [4900, 5.5], [6400, 0]]},
+      {"piece": "beam-search-gold", "pivot": [1790, 330], "turns": [[0, -21], [3900, 5.5], [4900, 5.5], [6400, 0]]}
     ]
   },
-  "hotspots": [
-    {"target": "bette", "shape": [[330, 850], [618, 850], [618, 1022], [330, 1022]]}
-  ],
+  "hotspots": [],
   "exits": [],
   "signs": [
-    {"id": "title", "at": [850, 225], "width": 1100, "size": 78, "color": "#ffe9ae", "font": "Georgia, \"Times New Roman\", serif", "baseline": 900, "when": {"evening": "dusk"}},
-    {"id": "chapter", "at": [850, 350], "width": 900, "size": 30, "color": "#cfd0f5", "baseline": 900, "when": {"evening": "dusk"}},
-    {"id": "shop", "at": [543, 798], "width": 400, "size": 27, "color": "#ffe0a0", "font": "Georgia, \"Times New Roman\", serif", "baseline": 900}
+    {"id": "title", "at": [880, 170], "width": 900, "size": 70, "color": "#ffe9ae", "font": "Georgia, \"Times New Roman\", serif", "baseline": 900, "when": {"evening": "dusk"}},
+    {"id": "chapter", "at": [880, 296], "width": 900, "size": 28, "color": "#cfd0f5", "baseline": 900, "when": {"evening": "dusk"}},
+    {"id": "shop", "at": [538, 800], "width": 460, "size": 23, "color": "#ffdf9c", "font": "Georgia, \"Times New Roman\", serif", "baseline": 900}
   ]
 }

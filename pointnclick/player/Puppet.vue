@@ -16,6 +16,8 @@ import { gaitsOf, gestureAt, posePuppet, shownOf } from '../core/puppet.js';
 
 const BLEND_MS = 150;
 /** Standing about needs fewer pictures than walking. */
+/** Pixels of the figure in a millisecond. */
+const ASIDE_SPEED = .17;
 const IDLE_MS = 32;
 const mix = (a, b, share) => a + (b - a) * share;
 
@@ -47,7 +49,7 @@ export default {
   },
   created() {
     /** Shares of walking against standing and of running against walking. */
-    Object.assign(this, { weight: 0, haste: 0, phase: 0, travelled: 0, before: null, angles: {}, drawn: 0, mirrored: false, frameId: 0 });
+    Object.assign(this, { weight: 0, haste: 0, phase: 0, travelled: 0, before: null, angles: {}, drawn: 0, aside: [0, 0], hop: 0, mirrored: false, frameId: 0 });
     /** So that two figures never blink together. */
     this.seed = [...this.figure.id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 997, 0) % 17;
   },
@@ -96,6 +98,11 @@ export default {
         const value = mix(this.angles[id] ?? 0, goal, share);
         this.angles[id] = Math.abs(value - goal) < .05 ? goal : value;
       }
+      // Whoever goes aside does so at a walk, with small steps up and down.
+      const [x, y] = gesture.move ?? [0, 0];
+      const far = Math.hypot(x - this.aside[0], y - this.aside[1]);
+      this.aside = this.aside.map((value, i) => mix(value, [x, y][i], LIVELY ? Math.min(1, ms * ASIDE_SPEED / (far || 1)) : 1));
+      this.hop = far > 1 && LIVELY ? 5 * Math.abs(Math.sin(Math.hypot(...this.aside) / 15)) : 0;
     },
     draw(now = performance.now()) {
       const { parts, seed, talking } = this;
@@ -106,7 +113,8 @@ export default {
       const kind = this.shown === 'toward' || this.shown === 'away' ? this.shown : 'side';
       const placed = posePuppet(parts, { kind, phase: this.phase, weight: this.weight, haste: this.haste, angles: this.angles, time, talking, seed });
       const shows = shownOf(parts.parts, gesture, { time, talking, seed });
-      this.$refs.body.style.transform = this.mirrored && kind === 'side' && !this.view ? 'scaleX(-1)' : '';
+      const [aside, up] = [this.aside[0], this.aside[1] - this.hop].map((value) => value.toFixed(1));
+      this.$refs.body.style.transform = `translate(${aside}px, ${up}px)${this.mirrored && kind === 'side' && !this.view ? ' scaleX(-1)' : ''}`;
       for (const { id, show } of parts.parts) {
         const element = this.$refs[id]?.[0];
         if (!element) continue;

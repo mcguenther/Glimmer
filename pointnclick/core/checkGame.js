@@ -1,11 +1,12 @@
 import { checkNames } from './names.js';
+import { unwritable } from './handwriting.js';
 import { actionsOf } from './story.js';
 
 const LANGUAGES = ['de', 'en'];
 const VERBS = ['use', 'talk', 'look'];
 const FACINGS = ['left', 'right', 'toward', 'away'];
 /** What `player/sound.js` can play. */
-const SOUNDS = ['take', 'open', 'repair', 'refuse', 'reply', 'door', 'knock'];
+const SOUNDS = ['take', 'open', 'repair', 'refuse', 'reply', 'door', 'knock', 'rattle', 'drawer', 'switch', 'squeak', 'stairs'];
 
 /** What each stage direction accepts. */
 const DIRECTIONS = {
@@ -16,17 +17,21 @@ const DIRECTIONS = {
   sound: (name) => SOUNDS.includes(name),
   /** Moves the camera of a close-up; the next cue follows at once. */
   film: ({ at, close = 1, ms }) => Array.isArray(at) && at.length === 2 && at.every(Number.isFinite) && close >= 1 && ms > 0,
+  /** Shows what in the scene has this name as its condition `moment`, until the next one, a change of place or until the player is free again; `''` ends it. */
+  moment: (name) => typeof name === 'string',
+  /** Figures take a pose and keep it as long: `{ "mika": "reach" }`, `rest` for none. */
+  pose: (poses) => typeof poses === 'object' && Object.values(poses).every((pose) => typeof pose === 'string'),
   /** Skipping this step skips the one that follows by itself, too. */
   on: (value) => value === true,
 };
 
 /** Names in the conditions of a scene that the story does not know. They would hide something without a word. */
-const unknownIn = ({ pieces = [], hotspots = [], exits = [], signs = [], effects = {}, tick }, story) => unknown(
-  [...pieces, ...hotspots, ...exits, ...signs, ...Object.values(effects).flat(), tick ?? {}], story,
+const unknownIn = ({ pieces = [], hotspots = [], exits = [], signs = [], effects = {}, tick }, story, moments) => unknown(
+  [...pieces, ...hotspots, ...exits, ...signs, ...Object.values(effects).flat(), tick ?? {}], { ...story, things: { ...story.things, moment: moments } },
 );
 
 function unknown(conditional, { items, steps, things }) {
-  const known = { has: items, lacks: items, done: Object.keys(steps), undone: Object.keys(steps) };
+  const known = { has: items, lacks: items, done: Object.keys(steps), undone: Object.keys(steps), skipped: Object.keys(steps) };
   return conditional.flatMap(({ when = {} }) => Object.entries(when)
     .flatMap(([key, value]) => (known[key] || things[key] ? [value].flat().filter((name) => !(known[key] ?? things[key]).includes(name)) : [key])));
 }
@@ -50,12 +55,17 @@ export function checkGame({ story, texts, scenes, staging = {} }) {
     for (const wrong of unknown(value, story)) problems.push(`${name}: a condition names "${wrong}", which the story does not know`);
   };
 
+  const moments = Object.values(staging).flat().flatMap((cue) => cue?.moment ?? []);
   text('title', texts.title);
   for (const [id, name] of Object.entries(texts.names ?? {})) { text(id, name); text(`${id}, label`, name.label); }
   for (const place of Object.keys(story.places)) {
     if (!scenes[place]) { problems.push(`${place}: no scene`); continue; }
-    for (const name of unknownIn(scenes[place], story)) problems.push(`${place}: a condition names "${name}", which the story does not know`);
-    for (const { id } of scenes[place].signs ?? []) text(`${place}, sign ${id}`, texts.signs?.[id]);
+    for (const name of unknownIn(scenes[place], story, moments)) problems.push(`${place}: a condition names "${name}", which the story does not know`);
+    for (const { id, text: words = id, written } of scenes[place].signs ?? []) {
+      text(`${place}, sign ${id}`, texts.signs?.[words]);
+      const missing = written ? unwritable(LANGUAGES.map((language) => texts.signs?.[words]?.[language] ?? '').join('')) : [];
+      if (missing.length) problems.push(`${place}, sign ${id}: nobody can write ${missing.join(', ')}`);
+    }
     text(place, texts.places[place]?.name);
     text(`${place}, action`, texts.places[place]?.action);
     const { hotspots = [], exits = [], entries = {} } = scenes[place];
@@ -87,6 +97,7 @@ export function checkGame({ story, texts, scenes, staging = {} }) {
     if (at !== undefined && !story.places[at]) problems.push(`task ${id}: there is no place ${at}`);
     text(`task ${id}`, texts.tasks?.[id]?.name);
     text(`task ${id}, hint`, texts.tasks?.[id]?.hint);
+    if (texts.tasks?.[id]?.more) lines(`task ${id}, more`, texts.tasks[id].more);
   }
   for (const place of Object.keys(story.map?.places ?? {})) if (!story.places[place]) problems.push(`map: there is no place ${place}`);
   // Only the view of the logic shows these.

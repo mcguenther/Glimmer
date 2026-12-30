@@ -40,8 +40,9 @@ brass holder and the wheel on the star → light over four beds, and the hatch t
 
 ## Decisions taken while building
 
-- The opening (owner's wish, 2026-12-30) says who Mika is, that Bette is the great-aunt and the new school starts tomorrow, and ends with the
-  first task. Its words are a proposal of ours, not from the owner's script. The light has no visible source: Funkelfels is 400 km away.
+- The opening follows the owner's script, version 2 (2026-12-30), word for word: a talk about the break at school, two small waves, a light that
+  finds the attic window, a greeting on the pane. It ends with the first task. Whoever skips it finds the missing facts in the notes. The
+  promise at the school gate is settled in `farewell`. The light has no visible source: Funkelfels is 400 km away.
 - A bun never cools by itself, only at the two cold places (confirmed by the owner, 2026-12-30).
 - The checker finds no dead end: 134, 128,498 and 65,538 states. The large parts take about twenty seconds, so the preview checks them
   only in part and `tools/check-story.mjs` in full.
