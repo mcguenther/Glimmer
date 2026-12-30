@@ -84,6 +84,8 @@ const HOLD_MS = 450;
 /** A press that moves further than this is a drag. */
 const DRAG_PX = 10;
 const FADE_MS = 260;
+/** A speech bubble this far from its speaker, in the scene, no longer shows who is speaking. */
+const FAR = 200;
 /** How long a line stays: a moment, and time to read each letter. */
 const readingTime = (words) => 1400 + words.length * 60;
 
@@ -272,7 +274,7 @@ export default {
       this.hint = false;
       const { stage } = this.$refs;
       if (this.replies.length) {
-        if (!twice && insideShape(this.scene.floor, stage.toScene(event))) this.bye();
+        if (!twice && (!this.scene.floor || insideShape(this.scene.floor, stage.toScene(event)))) this.bye();
         return;
       }
       const spot = stage.targetAt(event);
@@ -644,6 +646,8 @@ export default {
         const head = stage.head();
         const [x, y] = speaker ? [this.centreOf(speaker)[0], Math.min(head[1], this.topOf(speaker.shape))] : head;
         this.speechAt = stage.keepVisible([x, y - 16], 360, 150);
+        // Somebody who speaks from beyond the edge of the picture is named, too.
+        if (speaker && Math.abs(this.speechAt[0] - x) > FAR) this.unseen = this.texts.targets[line.who].name[this.language];
       });
     },
   },

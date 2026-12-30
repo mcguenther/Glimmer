@@ -12,7 +12,7 @@
     {"id": "warm", "src": "warm.svg", "box": [0, 0, 1366, 768], "baseline": 0, "when": {"light": "niche"}},
     {"id": "little-light", "src": "little-light.svg", "box": [320, 320, 400, 424], "baseline": 424, "when": {"light": "niche"}},
     {"id": "juno", "src": "people/juno-dark-sit.svg", "box": [656, 352, 851, 592], "baseline": 592, "when": {"juno": "stairs"}},
-    {"id": "juno-lit", "src": "people/juno.svg", "box": [600, 310, 765, 648], "baseline": 640, "when": {"juno": "found"}}
+    {"id": "juno-lit", "footprint": [[599, 632], [766, 632], [766, 646], [599, 646]], "src": "people/juno.svg", "box": [600, 310, 765, 648], "baseline": 640, "when": {"juno": "found"}}
   ],
   "signs": [
     {"id": "niche", "at": [361, 472], "width": 98, "size": 13, "color": "#8a9ad8", "baseline": 425, "when": {"light": ["free", "baited", "caught"]}},
@@ -36,8 +36,8 @@
   "hotspots": [
     {"target": "niche", "shape": [[282, 236], [444, 236], [444, 500], [282, 500]], "stand": [380, 610], "facing": "away"},
     {"target": "stairs", "shape": [[600, 590], [640, 470], [760, 380], [700, 200], [760, 170], [1110, 270], [1140, 360], [960, 590]], "stand": [900, 650], "facing": "away"},
-    {"target": "juno", "shape": [[690, 366], [826, 366], [826, 586], [690, 586]], "stand": [540, 640], "facing": "right", "when": {"juno": "stairs"}},
-    {"target": "juno", "shape": [[620, 320], [745, 320], [745, 640], [620, 640]], "stand": [520, 650], "facing": "right", "when": {"juno": "found"}}
+    {"target": "juno", "shape": [[690, 366], [826, 366], [826, 586], [690, 586]], "stand": [480, 650], "facing": "right", "when": {"juno": "stairs"}},
+    {"target": "juno", "shape": [[620, 320], [745, 320], [745, 640], [620, 640]], "stand": [480, 650], "facing": "right", "when": {"juno": "found"}}
   ],
   "exits": [
     {"to": "fountain-square", "shape": [[1188, 356], [1330, 356], [1330, 576], [1188, 576]], "stand": [1250, 600], "facing": "right"}

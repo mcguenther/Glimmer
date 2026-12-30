@@ -45,9 +45,9 @@
   "steps": {
     "market": {"do": {"auto": true}, "at": "fountain-square", "required": true},
     "pins": {"do": {"auto": true}, "at": "fountain-square", "when": {"done": ["market"]}, "required": true},
-    "nell-pin": {"do": {"talk": "nell", "say": "pin"}, "at": "fountain-square", "when": {"pins": "none", "done": ["pins"]}},
-    "nell-four": {"do": {"talk": "nell", "say": "four"}, "at": "fountain-square", "when": {"pins": "none", "done": ["pins"]}},
-    "nell-need": {"do": {"talk": "nell", "say": "need"}, "at": "fountain-square", "when": {"pins": "none", "done": ["pins"]}},
+    "nell-pin": {"do": {"talk": "nell", "say": "pin"}, "at": "fountain-square", "when": {"pins": "none", "done": ["pins"], "undone": ["gather"]}},
+    "nell-four": {"do": {"talk": "nell", "say": "four"}, "at": "fountain-square", "when": {"pins": "none", "done": ["pins"], "undone": ["gather"]}},
+    "nell-need": {"do": {"talk": "nell", "say": "need"}, "at": "fountain-square", "when": {"pins": "none", "done": ["pins"], "undone": ["gather"]}},
     "pin-pearl": {"do": {"talk": "presser", "say": "pearl"}, "at": "fountain-square", "when": {"pins": "none", "shine": "empty"}},
     "pin-sweet": {"do": {"talk": "presser", "say": "sweet"}, "at": "fountain-square", "when": {"pins": "none", "sweet": "empty"}},
     "pin-true": {"do": {"talk": "presser", "say": "true"}, "at": "fountain-square", "when": {"pins": "none"}},
