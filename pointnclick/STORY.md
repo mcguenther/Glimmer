@@ -78,5 +78,5 @@ The scenes of the first chapter are in [CHAPTER-1.md](CHAPTER-1.md). It proposes
 One story folder per section of a chapter, so that the logic check stays complete. Chapter 1 (`stories/black-umbrella/`) comes first,
 with placeholder pictures: bedroom, umbrella shop, beam of light.
 
-**Names:** `texts.json` lists the names a player can change (Mika, Juno, Tavi); texts say `{mika}`. Write sentences that work with
+**Names:** `texts.json` lists the names a player can change (Mika, Bette, Juno, Tavi); texts say `{mika}`. Write sentences that work with
 any name: no genitive, no pronoun for Mika, no play on the sound of a name.

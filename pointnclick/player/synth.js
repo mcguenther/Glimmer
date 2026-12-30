@@ -119,6 +119,7 @@ const SHORT = {
     bar(out, rate, { hz: 220, level: .8, decay: .07 });
     bar(out, rate, { at: .13, hz: 174.6, level: .8, decay: .09 });
   }],
+  knock: [.75, .5, (out, rate) => { for (const at of [0, .19, .38]) { bar(out, rate, { at, hz: 210, level: .9, decay: .05 }); hiss(out, rate, { at, to: 1800, decay: .012, level: .5 }); } }],
   reply: [.22, .09, (out, rate) => bar(out, rate, { hz: 330, level: .8, decay: .04 })],
   door: [.8, .22, (out, rate) => {
     tone(out, rate, { hz: 420, decay: .012, level: .25 });

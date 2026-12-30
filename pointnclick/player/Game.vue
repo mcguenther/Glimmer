@@ -30,7 +30,7 @@
       </div>
     </div>
 
-    <div v-show="!replies.length" class="tools">
+    <div v-show="!replies.length && !(busy && scene.view)" class="tools">
       <button type="button" :aria-pressed="revealed" @click="revealed = !revealed">{{ text.reveal }}</button>
       <button type="button" :aria-pressed="guides" @click="guides = !guides">{{ text.guides }}</button>
       <button v-if="texts.tasks" type="button" @click="openNotes">{{ text[story.map ? 'map' : 'notes'] }}</button>
@@ -45,6 +45,7 @@
     <Replies v-if="replies.length" :replies="replies" :goodbye="texts.general.goodbye[language]" :focus="keyboard" @choose="reply" @bye="bye" />
     <button v-if="busy && skippable" type="button" class="skip" @click="tapped($event); skip()">{{ text.skip }}</button>
     <p v-if="hint && !busy && !replies.length && !state.items.length" class="hint">{{ text.hint[pointer === 'mouse' ? 'mouse' : 'touch'] }}</p>
+    <p v-if="announced" class="news" aria-live="polite"><span>{{ text.news }}</span>{{ texts.tasks[news].name[language] }}</p>
     <div class="curtain" :class="{ closed: fading }" />
     <div v-if="ended && !busy" class="end">
       <p>{{ texts.general.end[language] }}</p>
@@ -68,12 +69,12 @@ import Stage from './Stage.vue';
 const TEXT = {
   en: {
     look: 'Look at', reveal: 'Show targets', guides: 'Guides', restart: 'Start again',
-    skip: 'Skip', map: 'Map', notes: 'Notes', onward: 'Go on', useWith: (item) => `Use ${item} with …`, combine: (item, target) => `Use ${item} with ${target}`,
+    skip: 'Skip', news: 'New in your notes', map: 'Map', notes: 'Notes', onward: 'Go on', useWith: (item) => `Use ${item} with …`, combine: (item, target) => `Use ${item} with ${target}`,
     hint: { mouse: 'Click: walk and act · Double click: run · Right click: look · Hold Tab: show targets', touch: 'Tap: walk and act · Double tap: run · Hold: show targets' },
   },
   de: {
     look: 'Ansehen', reveal: 'Ziele zeigen', guides: 'Hilfslinien', restart: 'Von vorn',
-    skip: 'Überspringen', map: 'Karte', notes: 'Notizen', onward: 'Weiter', useWith: (item) => `${item} benutzen mit …`, combine: (item, target) => `${item} mit ${target} benutzen`,
+    skip: 'Überspringen', news: 'Neu in den Notizen', map: 'Karte', notes: 'Notizen', onward: 'Weiter', useWith: (item) => `${item} benutzen mit …`, combine: (item, target) => `${item} mit ${target} benutzen`,
     hint: { mouse: 'Klick: gehen und handeln · Doppelklick: rennen · Rechtsklick: ansehen · Tab halten: Ziele zeigen', touch: 'Tippen: gehen und handeln · Doppelt tippen: rennen · Halten: Ziele zeigen' },
   },
 };
@@ -88,6 +89,8 @@ const FADE_MS = 260;
 const FAR = 200;
 /** How long a line stays: a moment, and time to read each letter. */
 const readingTime = (words) => 1400 + words.length * 60;
+/** How long a new task stays on screen. */
+const NEWS_MS = 7000;
 
 export default {
   name: 'PointClickGame',
@@ -129,6 +132,8 @@ export default {
       dragging: null,
       revealed: false,
       notes: false,
+      /** A task that has just come up. */
+      news: null,
       guides: false,
       /** The line being spoken. */
       line: null,
@@ -151,6 +156,8 @@ export default {
     text() { return TEXT[this.language]; },
     rules() { return createStory(this.story); },
     scene() { return this.scenes[this.state.place]; },
+    openTasks() { return Object.entries(this.story.tasks ?? {}).filter(([, { when }]) => this.rules.holds(this.state, when)).map(([id]) => id); },
+    announced() { return Boolean(this.news) && !this.busy && !this.replies.length; },
     replies() {
       if (!this.talking || this.busy) return [];
       return this.repliesTo(this.talking)
@@ -164,6 +171,12 @@ export default {
   },
   watch: {
     line: 'showLine',
+    /** Says what has come up, once nobody talks any more. */
+    openTasks(now, before) { this.news = now.find((id) => !before.includes(id)) ?? (now.includes(this.news) ? this.news : null); },
+    announced(on) {
+      clearTimeout(this.newsTimer);
+      if (on) this.newsTimer = setTimeout(() => { this.news = null; }, NEWS_MS);
+    },
     state(state) {
       try { localStorage.setItem(this.saveKey, JSON.stringify(state)); } catch { /* The game works without saving. */ }
     },
@@ -191,6 +204,7 @@ export default {
     window.removeEventListener('keyup', this.key);
     this.halt();
     clearTimeout(this.holdTimer);
+    clearTimeout(this.newsTimer);
   },
   methods: {
     load() {
@@ -527,6 +541,7 @@ export default {
       this.pending = null;
       this.line = null;
       this.busy = false;
+      this.skipping = false;
       this.talking = null;
       this.intent = null;
       this.held = null;
@@ -553,7 +568,11 @@ export default {
       this.busy = true;
       const directions = cues.filter((cue) => !cue.de && !cue.sound).length;
       this.skippable = directions > 1 || cues.filter((cue) => cue.de).length > 3;
-      if (!cues.some((cue) => cue.then) && this.commit()) this.later(this.next);
+      if (this.skipping) {
+        this.skipping = false;
+        this.skippable = false;
+        this.rush();
+      } else if (!cues.some((cue) => cue.then) && this.commit()) this.later(this.next);
       else this.next();
     },
     next() {
@@ -572,6 +591,11 @@ export default {
         this.next();
       } else if (cue.sound) {
         sound.play(cue.sound);
+        this.next();
+      } else if (cue.film) {
+        this.$refs.stage.film(cue.film);
+        this.next();
+      } else if (cue.on) {
         this.next();
       } else if (cue.wait) {
         this.waiting = true;
@@ -603,6 +627,8 @@ export default {
         this.$refs.stage.walk(cue.walk);
         this.$refs.stage.finish();
       } else if (cue.turn) this.$refs.stage.turn(cue.turn);
+      else if (cue.film) this.$refs.stage.film({ ...cue.film, ms: 1 });
+      else if (cue.on) this.skipping = true;
       this.rush();
     },
     /** Once the page is up to date; not if the scene has been dropped in the meantime. */
@@ -646,7 +672,7 @@ export default {
         this.unseen = line.who && !speaker ? (this.texts.targets[line.who] ?? this.texts.items[line.who]).name[this.language] : '';
         // Above both heads, so that nobody is covered; the tail shows who speaks.
         const head = stage.head();
-        const [x, y] = speaker ? [this.centreOf(speaker)[0], Math.min(head[1], this.topOf(speaker.shape))] : head;
+        const [x, y] = speaker ? [this.centreOf(speaker)[0], this.scene.voice ? this.topOf(speaker.shape) : Math.min(head[1], this.topOf(speaker.shape))] : head;
         this.speechAt = stage.keepVisible([x, y - 16], 360, 150);
         // Somebody who speaks from beyond the edge of the picture is named, too.
         if (speaker && Math.abs(this.speechAt[0] - x) > FAR) this.unseen = this.texts.targets[line.who].name[this.language];
@@ -701,6 +727,12 @@ p { margin: 0; }
   position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 22px;
   background: #14161ad9; white-space: nowrap; pointer-events: none;
 }
+.news {
+  position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 58px); right: max(12px, env(safe-area-inset-right)); max-width: 420px; padding: 10px 18px; border-radius: 18px;
+  background: #f3e9d2; color: #23222b; font-weight: 600; pointer-events: none; animation: arrive .35s ease-out;
+}
+.news span { display: block; font-size: 13px; font-weight: 400; opacity: .75; }
+@keyframes arrive { from { opacity: 0; transform: translateY(-8px); } }
 .skip { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); min-height: 52px; border-radius: 26px; }
 .curtain { position: absolute; inset: 0; background: #0c0d10; opacity: 0; transition: opacity .26s; pointer-events: none; }
 .curtain.closed { opacity: 1; }

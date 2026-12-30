@@ -1,12 +1,14 @@
 {
   "next": "lantern-market",
-  "start": {"place": "bedroom", "things": {"window": "stuck", "visitor": "waiting", "bette": "asleep", "key": "sunk", "cabinet": "shut", "beam": "thin", "parting": "open"}, "items": []},
+  "start": {"place": "rooftops", "things": {"evening": "dusk", "window": "stuck", "visitor": "waiting", "bette": "asleep", "key": "sunk", "cabinet": "shut", "beam": "thin", "parting": "open"}, "items": []},
   "places": {
+    "rooftops": {},
     "bedroom": {"exits": {"umbrella-shop": {}}},
     "umbrella-shop": {"exits": {"bedroom": {}}},
     "light-beam": {}
   },
   "things": {
+    "evening": ["dusk", "dark", "searching", "found", "knocked"],
     "window": ["stuck", "hooked", "open"],
     "visitor": ["waiting", "met"],
     "bette": ["asleep", "awake"],
@@ -17,13 +19,18 @@
   },
   "items": ["hook", "rain", "parasol", "key", "black"],
   "tasks": {
-    "visitor": {"at": "bedroom", "when": {"visitor": "waiting"}},
+    "visitor": {"at": "bedroom", "when": {"evening": "knocked", "visitor": "waiting"}},
     "window": {"at": "bedroom", "when": {"window": "stuck", "done": ["meet-man"]}},
     "cabinet": {"at": "umbrella-shop", "when": {"cabinet": "shut", "done": ["explain"]}},
     "path": {"at": "bedroom", "when": {"beam": "thin", "done": ["show-beam"]}},
     "leave": {"at": "bedroom", "when": {"beam": "firm", "has": ["black"], "undone": ["step-out"]}}
   },
   "steps": {
+    "evening": {"do": {"auto": true}, "at": "rooftops", "when": {"evening": "dusk"}, "then": {"evening": "dark"}},
+    "search": {"do": {"auto": true}, "at": "rooftops", "when": {"evening": "dark"}, "then": {"evening": "searching"}},
+    "find": {"do": {"auto": true}, "at": "rooftops", "when": {"evening": "searching"}, "then": {"evening": "found"}},
+    "indoors": {"do": {"auto": true}, "at": "rooftops", "when": {"evening": "found"}, "then": {"go": "bedroom"}},
+    "knock": {"do": {"auto": true}, "at": "bedroom", "when": {"evening": "found"}, "then": {"evening": "knocked"}},
     "hello": {"do": {"talk": "man"}, "at": "bedroom", "when": {"visitor": "waiting"}, "then": {"visitor": "met"}},
     "open-window-early": {"do": {"use": "window", "with": "hook"}, "at": "bedroom", "when": {"visitor": "waiting"}, "then": {"visitor": "met"}},
     "meet-man": {"do": {"auto": true}, "at": "bedroom", "when": {"visitor": "met"}, "required": true},

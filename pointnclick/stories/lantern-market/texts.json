@@ -2,6 +2,7 @@
   "title": {"de": "Der Lichtermarkt", "en": "The market of lights"},
   "names": {
     "mika": {"label": {"de": "Hauptfigur", "en": "Main character"}, "de": "Mika", "en": "Mika"},
+    "bette": {"label": {"de": "Großtante mit Schirmladen", "en": "Great-aunt with the umbrella shop"}, "de": "Bette", "en": "Bette"},
     "juno": {"label": {"de": "Versteht Maschinen", "en": "Understands machines"}, "de": "Juno", "en": "Juno"},
     "tavi": {"label": {"de": "Spielt jede Rolle", "en": "Can play any part"}, "de": "Tavi", "en": "Tavi"}
   },
@@ -141,7 +142,7 @@
   "general": {
     "look": [{"de": "Nichts Besonderes. Heute Nacht ist das schon etwas Besonderes.", "en": "Nothing special. Tonight, that is special."}],
     "use": [{"de": "Lieber nicht.", "en": "I'd rather not."}],
-    "with": [[{"de": "Das passt nicht zusammen.", "en": "Those two don't go together."}], [{"de": "Bette sagt, ein Schirm löst fast alles. Fast.", "en": "Bette says an umbrella solves almost everything. Almost."}], [{"de": "Ich sehe noch mal nach, wo es hakt.", "en": "I'll have another look at where it sticks."}]],
+    "with": [[{"de": "Das passt nicht zusammen.", "en": "Those two don't go together."}], [{"de": "{bette} sagt, ein Schirm löst fast alles. Fast.", "en": "{bette} says an umbrella solves almost everything. Almost."}], [{"de": "Ich sehe noch mal nach, wo es hakt.", "en": "I'll have another look at where it sticks."}]],
     "exit": [{"de": "Da komme ich nicht durch.", "en": "I can't get through there."}],
     "goodbye": {"de": "Ich bin gleich wieder da.", "en": "I'll be right back."},
     "end": {"de": "Vier Kinder und eine Laterne schweben über die Stadt.", "en": "Four children and a lantern float above the town."}

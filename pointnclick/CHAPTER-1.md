@@ -8,6 +8,7 @@ with puzzles that span them. The chapter runs **from the smallest room to the wi
 
 | # | Scene | Kind | Part (`stories/`) |
 | --- | --- | --- | --- |
+| 0 | Above the roofs | Opening: title, a talk behind two windows, a light that searches; nothing to click, can be skipped | `black-umbrella` |
 | 1–3 | Bedroom, umbrella shop, beam of light | Narrow room, second room, a walk | `black-umbrella` |
 | 4 | Market of lights | Net of nine connected views, with a map | `lantern-market` |
 | 5 | Lantern shelf, cable car | Close-ups without a figure | `lantern-market` |
@@ -39,6 +40,8 @@ brass holder and the wheel on the star → light over four beds, and the hatch t
 
 ## Decisions taken while building
 
+- The opening (owner's wish, 2026-12-30) says who Mika is, that Bette is the great-aunt and the new school starts tomorrow, and ends with the
+  first task. Its words are a proposal of ours, not from the owner's script. The light has no visible source: Funkelfels is 400 km away.
 - A bun never cools by itself, only at the two cold places (confirmed by the owner, 2026-12-30).
 - The checker finds no dead end: 134, 128,498 and 65,538 states. The large parts take about twenty seconds, so the preview checks them
   only in part and `tools/check-story.mjs` in full.
@@ -52,6 +55,6 @@ brass holder and the wheel on the star → light over four beds, and the hatch t
 
 ## Still to do
 
-- Painted pictures: 17 places, the people and 19 items, in six [packages](PAINTING.md). The people are shared by all scenes (`people/`).
+- Painted pictures: 18 places, the people and 19 items, in six [packages](PAINTING.md). The people are shared by all scenes (`people/`).
 - Mika as a figure of moving pieces; the grey doll stands in. Nell already moves while standing; the others are fixed pictures.
 - `pins: tomorrow` promises pins before breakfast. Chapter 2 has to keep that promise.

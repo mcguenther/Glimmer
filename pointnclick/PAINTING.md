@@ -24,7 +24,7 @@ way to begin with; figures drawn frame by frame may come later. Plot and script 
 
 | # | Scenes | Figures | Pictures, estimated | State |
 | --- | --- | --- | --- | --- |
-| 1 | Bedroom | Mika in all views, Bette, the man at the window | 25 | open |
+| 1 | Bedroom, the roofs of the opening | Mika in all views, Bette, the man at the window | 28 | open |
 | 2 | Fountain square | Nell, Juno, Tavi (also sitting and holding), conductor, presser | 30 | open |
 | 3 | Umbrella shop, light beam, bakery lane, dark stairs | Baker, the man in the shop | 25 | open |
 | 4 | Lamp bridge, night bazaar, tailor, winter cabin | Tailor, trader | 25 | open |
@@ -38,7 +38,7 @@ way to begin with; figures drawn frame by frame may come later. Plot and script 
    dark outline our figures have, once without outlines, soft and painterly. **Show all five to the owner and wait for the choice.** Everything
    later follows it. Write the choice down here as *The look*.
 3. **Mika.** The chosen design from the side, front and back in one picture, then the pieces (prompt D). Build the figure as below.
-4. **Bedroom.** Background, then pieces on magenta sheets (prompt B). Put them into the scene.
+4. **Bedroom, then `rooftops`.** Background, then pieces on magenta sheets (prompt B). Put them into the scenes. The beams stay SVG.
 5. **Bette and the man** as figures in pieces, one view each.
 6. Checks, before and after pictures, a short film of Mika walking, briefing.
 

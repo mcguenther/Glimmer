@@ -2,6 +2,7 @@
   "title": {"de": "Das Observatorium", "en": "The observatory"},
   "names": {
     "mika": {"label": {"de": "Hauptfigur", "en": "Main character"}, "de": "Mika", "en": "Mika"},
+    "bette": {"label": {"de": "Großtante mit Schirmladen", "en": "Great-aunt with the umbrella shop"}, "de": "Bette", "en": "Bette"},
     "juno": {"label": {"de": "Versteht Maschinen", "en": "Understands machines"}, "de": "Juno", "en": "Juno"},
     "tavi": {"label": {"de": "Spielt jede Rolle", "en": "Can play any part"}, "de": "Tavi", "en": "Tavi"}
   },
@@ -63,7 +64,7 @@
   "general": {
     "look": [{"de": "Alt, schief und ab heute unseres.", "en": "Old, crooked and ours from today."}],
     "use": [{"de": "Lieber nicht.", "en": "I'd rather not."}],
-    "with": [[{"de": "Das passt nicht zusammen.", "en": "Those two don't go together."}], [{"de": "Bette sagt, ein Schirm löst fast alles. Fast.", "en": "Bette says an umbrella solves almost everything. Almost."}], [{"de": "Ich sehe noch mal nach, wo es hakt.", "en": "I'll have another look at where it sticks."}]],
+    "with": [[{"de": "Das passt nicht zusammen.", "en": "Those two don't go together."}], [{"de": "{bette} sagt, ein Schirm löst fast alles. Fast.", "en": "{bette} says an umbrella solves almost everything. Almost."}], [{"de": "Ich sehe noch mal nach, wo es hakt.", "en": "I'll have another look at where it sticks."}]],
     "exit": [{"de": "Da komme ich nicht durch.", "en": "I can't get through there."}],
     "goodbye": {"de": "Ich bin gleich wieder da.", "en": "I'll be right back."},
     "end": {"de": "Ende von Kapitel 1.", "en": "End of chapter 1."}

@@ -105,9 +105,10 @@ const checkSigns = (signs) => signs.filter(({ id, at, width, size, color, baseli
 /** Everything that is wrong with the data of a scene, as a list of sentences. A `closeup` has no figure and so no floor. */
 export function checkScene(scene) {
   const problems = checkSigns(scene.signs ?? []);
-  const { width, height, depth, floor, start, pieces = [], closeup } = scene;
+  const { width, height, depth, floor, start, pieces = [], closeup, view } = scene;
   if (!(width > 0 && height > 0)) return ['the scene needs a width and a height'];
   if (closeup) {
+    if (view && !(isPoint(view.at) && view.close >= 1)) problems.push('view: needs a point and how near the camera is, at least 1');
     for (const { target, to, shape } of [...scene.hotspots ?? [], ...scene.exits ?? []]) if (!isShape(shape)) problems.push(`${target ?? to}: the shape needs at least three points`);
     for (const { id, box, baseline } of pieces) if (!isBox(box) || !Number.isFinite(baseline)) problems.push(`${id}: needs a box and a baseline`);
     return [...problems, ...checkEffects(scene)];

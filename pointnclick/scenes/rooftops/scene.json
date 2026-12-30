@@ -1,0 +1,39 @@
+{
+  "width": 1700,
+  "height": 1150,
+  "closeup": true,
+  "background": "background.svg",
+  "ambience": "evening",
+  "view": {"at": [850, 300], "close": 1.5},
+  "voice": [545, 574],
+  "pieces": [
+    {"id": "attic-lit", "src": "attic-lit.svg", "box": [470, 560, 620, 750], "baseline": 760, "when": {"evening": "dusk"}},
+    {"id": "attic-dark", "src": "attic-dark.svg", "box": [470, 560, 620, 750], "baseline": 760, "when": {"evening": ["dark", "searching"]}},
+    {"id": "attic-found", "src": "attic-found.svg", "box": [470, 560, 620, 750], "baseline": 760, "when": {"evening": "found"}},
+    {"id": "beam-search", "src": "beam-search.svg", "box": [400, 440, 1660, 990], "baseline": 765, "when": {"evening": "searching"}},
+    {"id": "beam-found", "src": "beam-found.svg", "box": [400, 440, 1660, 790], "baseline": 765, "when": {"evening": "found"}}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "rain", "box": [0, 300, 1700, 900], "count": 60, "size": [2, 3.4], "colors": ["#a9b8f0", "#cfd8ff"], "drift": [-24, 210], "sway": 0, "life": 1.6, "opacity": 0.6}
+    ],
+    "light": [
+      {"at": [480, 945], "radius": [230, 150], "color": "#ffb866", "strength": 0.34, "motion": "flicker"},
+      {"at": [545, 655], "radius": [130, 130], "color": "#ffce7a", "strength": 0.4, "motion": "pulse", "period": 5, "when": {"evening": "dusk"}},
+      {"at": [545, 655], "radius": [200, 190], "color": "#fff0b8", "strength": 0.7, "motion": "pulse", "period": 3, "when": {"evening": "found"}},
+      {"at": [1640, 470], "radius": [90, 90], "color": "#ffe9ae", "strength": 0.6, "motion": "pulse", "period": 4, "when": {"evening": ["searching", "found"]}}
+    ],
+    "sway": [
+      {"piece": "beam-search", "pivot": [1640, 470], "angle": 9, "period": 3.8}
+    ]
+  },
+  "hotspots": [
+    {"target": "bette", "shape": [[368, 866], [590, 866], [590, 1014], [368, 1014]]}
+  ],
+  "exits": [],
+  "signs": [
+    {"id": "title", "at": [850, 225], "width": 1100, "size": 78, "color": "#ffe9ae", "font": "Georgia, \"Times New Roman\", serif", "baseline": 900, "when": {"evening": "dusk"}},
+    {"id": "chapter", "at": [850, 350], "width": 900, "size": 30, "color": "#cfd0f5", "baseline": 900, "when": {"evening": "dusk"}},
+    {"id": "shop", "at": [548, 829], "width": 330, "size": 25, "color": "#ffe0a0", "angle": -1, "font": "Georgia, \"Times New Roman\", serif", "baseline": 900}
+  ]
+}

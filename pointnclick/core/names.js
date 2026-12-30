@@ -21,7 +21,7 @@ export function checkNames(texts) {
   const { names = {}, ...rest } = texts;
   const words = JSON.stringify(rest);
   const unknown = [...new Set([...words.matchAll(GAP)].map(([, id]) => id))].filter((id) => !names[id]);
-  const fixed = Object.entries(names).filter(([, { de, en }]) => [de, en].some((name) => new RegExp(`(?<!\\p{L})${name}`, 'u').test(words)));
+  const fixed = Object.entries(names).filter(([, { de, en }]) => [de, en].some((name) => new RegExp(`(?<!\\p{L})${name}(?=s?(?!\\p{L}))`, 'u').test(words)));
   return [...unknown.map((id) => `{${id}}: there is no such name`), ...fixed.map(([id, { de }]) => `${de} is written out, use {${id}}`)];
 }
 

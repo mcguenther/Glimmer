@@ -143,7 +143,7 @@ if (typeof window !== 'undefined') {
 const audible = () => context && !muted && context.state === 'running';
 
 export const sound = {
-  /** `take`, `open`, `repair`, `refuse`, `reply` or `door`. */
+  /** `take`, `open`, `repair`, `refuse`, `reply`, `door` or `knock`. */
   play(name) {
     if (audible()) quietly(() => once(bufferOf(name, (rate) => short(rate, name))));
   },
