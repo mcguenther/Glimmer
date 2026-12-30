@@ -27,7 +27,7 @@ way to begin with; figures drawn frame by frame may come later. Plot and script 
 
 | # | Scenes | Figures | Pictures, estimated | State |
 | --- | --- | --- | --- | --- |
-| 1 | Bedroom, the roofs of the opening | Mika in all views, Bette, the man at the window | 28 | look chosen, Mika and bedroom done; roofs, Bette and the man in work |
+| 1 | Bedroom, the roofs of the opening | Mika in all views, Bette, the man at the window | 28 | look chosen, Mika, bedroom and roofs done; Bette and the man in work |
 | 2 | Fountain square | Nell, Juno, Tavi (also sitting and holding), conductor, presser | 30 | open |
 | 3 | Umbrella shop, light beam, bakery lane, dark stairs | Baker, the man in the shop | 25 | open |
 | 4 | Lamp bridge, night bazaar, tailor, winter cabin | Tailor, trader | 25 | open |
@@ -172,10 +172,18 @@ a scene, such as bed, casements and items lying about, are painted like the scen
 | 20 | 3 | [Shop, umbrellas](painting/prompts/shop-umbrellas.txt): tub, hook, rain, parasol, bowl, nervous one, table | 13, model of the pieces | violet and pink things need `cut_violet` in [sheets.py](painting/sheets.py) | yes, first attempt |
 | 21 | 3 | [Shop, vase](painting/prompts/shop-vase.txt), flowers twice, cork with key | 13, model of the pieces | the tube in one flat colour lets code fill in water and cork: three states from one picture | yes, first attempt |
 | 22 | 3 | [Black umbrella](painting/prompts/shop-black.txt) for the bag | 19 | matches the one in the cabinet | yes, first attempt |
+| 23 | 1 | [Roofs](painting/prompts/rooftops-background.txt), whole | 13, `scene.png` | clean; attic about 50 px higher than in the model, `scene.json` follows it | yes, first attempt |
+| 24 | 1 | [The shop from nearer](painting/prompts/rooftops-shop.txt) | cut from 23 and enlarged | lies on the original within a few pixels, adds shingles and grain | yes, first attempt |
+| 25 | 1 | [Attic lit](painting/prompts/rooftops-attic-lit.txt) | cut from 24 and enlarged, 13 | the room behind the panes matches the bedroom | yes, first attempt |
+| 26 | 1 | [Attic dark](painting/prompts/rooftops-attic-dark.txt) | 25 | same picture within a pixel | yes, first attempt |
+| 27 | 1 | [Attic found](painting/prompts/rooftops-attic-found.txt) | 25 | same picture within a pixel | yes, first attempt |
 
 The bedrooms were painted after the empty background instead of `scene.png`, so that the chosen one can serve as the background itself.
 
 **Items for the bag** are cut from the same sheets by [shop.py](painting/shop.py), so that they look like the thing that was taken.
+
+**Where the camera moves in,** paint the scene again from nearer, with the enlarged crop attached, and lay it on the wide picture
+([rooftops.py](painting/rooftops.py)). That stays sharp at twice the size without the enlarging model.
 
 **Repairing a part:** cut it out, enlarge it, have only that part painted again and set it in with [bedroom.py](painting/bedroom.py), the seam
 running through something wooden. That kept the rest of the picture. The same script cuts, darkens and glazes the pieces and paints their

@@ -1,7 +1,7 @@
 {
   "evening": [{"wait": 2600}, {"film": {"at": [640, 768], "close": 1.5, "ms": 5200}}, {"wait": 5000}, "line", "line", "line", "line", "line", "line", {"then": true}, {"wait": 1500}, {"on": true}],
   "search": [{"then": true}, {"film": {"at": [900, 768], "close": 1.5, "ms": 2600}}, {"wait": 3300}, {"film": {"at": [640, 768], "close": 1.5, "ms": 2600}}, {"wait": 2700}, {"on": true}],
-  "find": [{"then": true}, {"film": {"at": [545, 700], "close": 2.1, "ms": 3200}}, {"wait": 1700}, "line", "line", {"wait": 500}, {"on": true}],
+  "find": [{"then": true}, {"film": {"at": [545, 635], "close": 2.1, "ms": 3200}}, {"wait": 1700}, "line", "line", {"wait": 500}, {"on": true}],
   "indoors": [{"wait": 200}, {"then": true}],
   "knock": [{"turn": "left"}, {"wait": 900}, {"turn": "away"}, {"wait": 500}, "line", {"sound": "knock"}, {"wait": 900}, {"then": true}, {"wait": 1300}, "line", "line"],
   "meet-man": ["line", "line", "line", "line", "line", "line", {"sound": "refuse"}, "line"],
