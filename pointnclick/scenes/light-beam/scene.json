@@ -1,43 +1,44 @@
 {
   "width": 2200,
   "height": 768,
-  "background": "background.svg",
+  "background": "background.webp",
   "floorSound": "wood",
   "ambience": "evening",
-  "depth": {"far": {"y": 480, "scale": 0.52}, "near": {"y": 680, "scale": 0.76}, "foreshortening": 1.6},
+  "depth": {"far": {"y": 538, "scale": 0.22}, "near": {"y": 680, "scale": 0.832}, "foreshortening": 1.6},
   "zoom": {"along": "x", "stops": [[420, 1.35], [1500, 1]]},
-  "floor": [[40, 592], [460, 566], [720, 560], [1120, 524], [1380, 513], [1696, 486], [1730, 500], [1696, 518], [1380, 580], [1120, 598], [720, 656], [460, 664], [40, 690]],
-  "start": {"at": [190, 640], "facing": "right"},
+  "floor": [[40, 618], [400, 614], [800, 602], [1200, 579], [1500, 554], [1640, 540], [1800, 537], [1806, 543], [1720, 551], [1640, 566], [1500, 586], [1200, 625], [800, 658], [400, 676], [40, 683]],
+  "start": {"at": [190, 650], "facing": "right"},
   "pieces": [
-    {"id": "home-still", "src": "home-still.svg", "box": [356, 386, 444, 474], "baseline": 15, "when": {"undone": ["sky-home"]}},
-    {"id": "home", "src": "home.svg", "box": [356, 386, 444, 474], "baseline": 15, "when": {"done": ["sky-home"]}},
-    {"id": "town", "src": "town.svg", "box": [1290, 0, 2200, 768], "baseline": 10},
-    {"id": "path", "src": "path.svg", "box": [0, 380, 1830, 768], "baseline": 20},
-    {"id": "man", "src": "man.svg", "box": [730, 375, 850, 606], "baseline": 592, "footprint": [[744, 584], [838, 584], [840, 594], [742, 594]]}
+    {"id": "home-still", "src": "home-still.svg", "box": [356, 430, 444, 518], "baseline": 15, "when": {"undone": ["sky-home"]}},
+    {"id": "home", "src": "home.svg", "box": [356, 430, 444, 518], "baseline": 15, "when": {"done": ["sky-home"]}},
+    {"id": "rays", "src": "rays.svg", "box": [820, 0, 2200, 768], "baseline": 10},
+    {"id": "path", "src": "path.svg", "box": [0, 440, 1860, 768], "baseline": 20},
+    {"id": "man", "src": "man.svg", "box": [742, 428, 840, 618], "baseline": 606, "footprint": [[752, 604], [830, 604], [832, 614], [750, 614]]}
   ],
   "effects": {
     "particles": [
-      {"id": "dust", "box": [40, 470, 900, 660], "count": 36, "size": [2, 4.5], "colors": ["#fff6d8", "#ffe29a"], "drift": [9, -6], "sway": 10, "life": 11, "opacity": 0.85},
-      {"id": "dust-far", "box": [900, 420, 1700, 560], "count": 26, "size": [1.8, 3.5], "colors": ["#fff6d8", "#ffd978"], "drift": [7, -6], "sway": 8, "life": 12, "opacity": 0.8},
-      {"id": "newest", "box": [1070, 470, 1128, 530], "count": 9, "size": [2, 3.5], "colors": ["#ffe29a", "#ffc52e"], "shape": "glow", "drift": [1, -5], "sway": 6, "life": 5, "opacity": 0.95},
-      {"id": "floating", "box": [1520, 160, 2180, 470], "count": 22, "size": [3, 6], "colors": ["#ffdc8a", "#ffb86a", "#fff0b8"], "shape": "glow", "drift": [2, -7], "sway": 20, "life": 16, "opacity": 0.95},
-      {"id": "stars", "box": [20, 200, 1400, 400], "count": 12, "size": [1.5, 2.5], "colors": ["#dfe6ff"], "shape": "glow", "drift": [0, 0], "sway": 1, "life": 9, "opacity": 0.7}
+      {"id": "dust", "box": [40, 540, 900, 700], "count": 36, "size": [2, 4.5], "colors": ["#fff6d8", "#ffe29a"], "drift": [9, -6], "sway": 10, "life": 11, "opacity": 0.85},
+      {"id": "dust-far", "box": [900, 480, 1700, 640], "count": 26, "size": [1.8, 3.5], "colors": ["#fff6d8", "#ffd978"], "drift": [7, -6], "sway": 8, "life": 12, "opacity": 0.8},
+      {"id": "newest", "box": [1072, 506, 1128, 562], "count": 9, "size": [2, 3.5], "colors": ["#ffe29a", "#ffc52e"], "shape": "glow", "drift": [1, -5], "sway": 6, "life": 5, "opacity": 0.95},
+      {"id": "floating", "box": [1480, 120, 2180, 470], "count": 22, "size": [3, 6], "colors": ["#ffdc8a", "#ffb86a", "#fff0b8"], "shape": "glow", "drift": [2, -7], "sway": 20, "life": 16, "opacity": 0.95},
+      {"id": "stars", "box": [20, 60, 1400, 400], "count": 12, "size": [1.5, 2.5], "colors": ["#dfe6ff"], "shape": "glow", "drift": [0, 0], "sway": 1, "life": 9, "opacity": 0.7}
     ],
     "light": [
-      {"at": [1949, 110], "radius": [210, 170], "color": "#ffe9a0", "strength": 0.65, "motion": "pulse", "period": 6},
+      {"at": [2013, 147], "radius": [190, 160], "color": "#ffe9a0", "strength": 0.65, "motion": "pulse", "period": 6},
       {"at": [1900, 440], "radius": [380, 240], "color": "#ff9f5a", "strength": 0.16, "motion": "pulse", "period": 11},
-      {"at": [1746, 470], "radius": [80, 80], "color": "#ffc56a", "strength": 0.4, "motion": "flicker"},
-      {"at": [400, 635], "radius": [460, 100], "color": "#ffd27a", "strength": 0.18, "motion": "pulse", "period": 7},
-      {"at": [1200, 560], "radius": [400, 90], "color": "#ffd27a", "strength": 0.18, "motion": "pulse", "period": 9}
+      {"at": [1821, 425], "radius": [60, 60], "color": "#ffdf9a", "strength": 0.5, "motion": "pulse", "period": 5},
+      {"at": [1826, 505], "radius": [90, 70], "color": "#ffb45a", "strength": 0.4, "motion": "flicker"},
+      {"at": [400, 648], "radius": [460, 90], "color": "#ffd27a", "strength": 0.18, "motion": "pulse", "period": 7},
+      {"at": [1200, 602], "radius": [400, 75], "color": "#ffd27a", "strength": 0.18, "motion": "pulse", "period": 9}
     ],
     "figureLight": [
       {"along": "x", "stops": [[40, 1.06, 0.3], [1400, 1.0, 0.24], [1700, 1.05, 0.4]]}
     ]
   },
   "hotspots": [
-    {"target": "forest", "shape": [[80, 698], [460, 674], [780, 664], [1150, 616], [1470, 590], [1500, 752], [80, 752]], "stand": [520, 645], "facing": "toward"},
-    {"target": "lighthouse", "shape": [[1860, 30], [2040, 30], [2030, 350], [1870, 350]], "stand": [1680, 508], "facing": "right"},
-    {"target": "man", "shape": [[738, 380], [842, 380], [842, 598], [738, 598]], "stand": [650, 628], "facing": "right"}
+    {"target": "forest", "shape": [[60, 716], [460, 700], [800, 682], [1200, 642], [1500, 600], [1610, 600], [1600, 752], [60, 752]], "stand": [520, 660], "facing": "toward"},
+    {"target": "lighthouse", "shape": [[1946, 42], [2070, 42], [2064, 200], [2060, 355], [1944, 355]], "stand": [1782, 541], "facing": "right"},
+    {"target": "man", "shape": [[742, 428], [840, 428], [840, 618], [742, 618]], "stand": [668, 638], "facing": "right"}
   ],
   "exits": []
 }

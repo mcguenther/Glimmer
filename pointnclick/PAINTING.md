@@ -23,13 +23,13 @@ way to begin with; figures drawn frame by frame may come later. Plot and script 
 ## Packages
 
 **First a prototype** (owner decision, 2026-12-30): from the opening to the bridge of light, that is `rooftops`, `bedroom`, `umbrella-shop` and
-`light-beam`. Then the owner tries changes of style. Do not paint anything else before that.
+`light-beam`. All four are painted. Now the owner tries changes of style. Do not paint anything else before that.
 
 | # | Scenes | Figures | Pictures, estimated | State |
 | --- | --- | --- | --- | --- |
-| 1 | Bedroom, the roofs of the opening | Mika in all views, Bette, the man at the window | 28 | look chosen, Mika, bedroom and roofs done; Bette and the man in work |
+| 1 | Bedroom, the roofs of the opening | Mika in all views, Bette, the man at the window | 28 | done |
 | 2 | Fountain square | Nell, Juno, Tavi (also sitting and holding), conductor, presser | 30 | open |
-| 3 | Umbrella shop, light beam, bakery lane, dark stairs | Baker, the man in the shop | 25 | open |
+| 3 | Umbrella shop, light beam, bakery lane, dark stairs | Baker, the man in the shop | 25 | umbrella shop and light beam done, the rest open |
 | 4 | Lamp bridge, night bazaar, tailor, winter cabin | Tailor, trader | 25 | open |
 | 5 | Workshop, lantern shelf, lost office, cable car | Master, clerk, Funzel | 25 | open |
 | 6 | Observatory door, observatory, roof, 14 items, map | none | 25 | open |
@@ -177,8 +177,21 @@ a scene, such as bed, casements and items lying about, are painted like the scen
 | 25 | 1 | [Attic lit](painting/prompts/rooftops-attic-lit.txt) | cut from 24 and enlarged, 13 | the room behind the panes matches the bedroom | yes, first attempt |
 | 26 | 1 | [Attic dark](painting/prompts/rooftops-attic-dark.txt) | 25 | same picture within a pixel | yes, first attempt |
 | 27 | 1 | [Attic found](painting/prompts/rooftops-attic-found.txt) | 25 | same picture within a pixel | yes, first attempt |
+| 28 | 3 | [Light beam, the whole](painting/prompts/light-beam-draft.txt) | 13, `scene.png` | the town fills the full height, so the draft became the right part as it is | yes, first attempt |
+| 29 | 3 | [Light beam, left part](painting/prompts/light-beam-left.txt), with the whole draft attached as well | left strip of 28 on magenta, 28 | painted the whole land again with a second town | no |
+| 30 | 3 | the same, without the draft and with "only sky and forest" | left strip of 28 on magenta | continues the draft without any shift; blended over the shared two fifths | yes |
+| 31 | 1 | [Bette](painting/prompts/bette-design.txt), whole figure | front view cut from 5, `bette.png` | true to the model; the mug is in the other hand | yes, first attempt |
+| 32 | 1 | [The little man](painting/prompts/man-design.txt), whole figure | front view cut from 5, `man-outside.png` | true to the model | yes, first attempt |
+| 33 | 1 | [Bette's body](painting/prompts/bette-parts-body.txt): gown, belt ends, sleeve, three hands, hand with mug, boots | 31 | all pieces clean; the open cuff lets the hand come out without a seam | yes, first attempt |
+| 34 | 1 | [The man's body](painting/prompts/man-parts-body.txt): coat, sleeve, three hands, hand with list, bag, legs | 32 | all pieces clean; the fist with the bag shows four alike knuckles | yes, first attempt |
+| 35 | 1 | [Bette's head](painting/prompts/bette-parts-head.txt): face, hair in two pieces, bun, eyes, spectacles, three mouths, neck | head cut from 31 and enlarged, 31 | clean; scales differ a little, evened out by code | yes, first attempt |
+| 36 | 1 | [The man's head](painting/prompts/man-parts-head.txt): face, hair, cap, moustache, eyes, three mouths | head cut from 32 and enlarged, 32 | clean; scales differ a little, evened out by code | yes, first attempt |
+| 37 | 1 | [The long list](painting/prompts/man-parts-scroll.txt) in both hands, for the light beam | 32, `man.png` | clean; the wrists are cut off by code | yes, first attempt |
 
 The bedrooms were painted after the empty background instead of `scene.png`, so that the chosen one can serve as the background itself.
+
+**One figure for several pictures:** the man has a view for each picture he `replaces` ([man.py](painting/man.py)). The replaced SVGs stay in
+their scenes, because their names are the key; whoever changes a `box` changes the `frame`, unless the shape stays the same.
 
 **Items for the bag** are cut from the same sheets by [shop.py](painting/shop.py), so that they look like the thing that was taken.
 

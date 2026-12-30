@@ -12,7 +12,8 @@
     {"id": "attic-dark", "src": "attic-dark.webp", "box": [447, 511, 636.6, 700.2], "baseline": 760, "when": {"evening": ["dark", "searching"]}},
     {"id": "attic-found", "src": "attic-found.webp", "box": [447, 511, 636.6, 700.2], "baseline": 760, "when": {"evening": "found"}},
     {"id": "beam-search", "src": "beam-search.svg", "box": [400, 440, 1660, 990], "baseline": 765, "when": {"evening": "searching"}},
-    {"id": "beam-found", "src": "beam-found.svg", "box": [400, 440, 1660, 790], "baseline": 765, "when": {"evening": "found"}}
+    {"id": "beam-found", "src": "beam-found.svg", "box": [400, 440, 1660, 790], "baseline": 765, "when": {"evening": "found"}},
+    {"id": "visitor", "src": "visitor.webp", "box": [764, 482, 816, 576], "baseline": 766, "when": {"evening": "found"}}
   ],
   "effects": {
     "particles": [

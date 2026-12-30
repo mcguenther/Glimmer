@@ -1,0 +1,21 @@
+Wide picture, 16:9. The attached picture shows a finished, approved character of a hand-painted 2D cartoon adventure game from the front. Paint separate pieces of this character, taken apart like a paper puppet, so that code can move them. All pieces share one scale, about the same size as in the attached picture. Each piece is complete, also where another piece covered it. Generous gaps, none touching another or the edge.
+
+On the left, large:
+1. the COAT alone from shoulders to hem, exactly from the front, WITHOUT any arm, sleeve or armhole: plain closed teal cloth at both sides, round sloping shoulders, collar, white shirt collar and red tie, two rows of three brass buttons, the brown belt with its buckle, complete also where the paper covered it. No head, no legs.
+
+To the right of it, upper row, from left to right:
+2. one whole SLEEVE of the coat, empty, hanging straight down and exactly upright: teal, one smooth straight tube of the same width everywhere, round at the shoulder, without an elbow, without folds, with the plain cuff at the lower end, no hand;
+3. the relaxed HAND, fingers pointing down, lightly curled, with a long piece of bare wrist and forearm above it;
+4. the same hand stretched OPEN, as if offering something: fingers pointing down, a little apart, the thumb spread, with the same long piece of wrist above it;
+5. the same hand CLOSED as in the attached picture around the handle of the bag, seen from the back of the hand, but WITHOUT the bag and without the handle, with the same long piece of wrist above it;
+6. the HAND WITH THE LIST: the cream sheet with its three grey lines and the green tick upright, complete, held at its left edge by the hand as in the attached picture, with a long piece of bare wrist and forearm leading straight DOWN.
+
+Lower row, from left to right:
+7. the raspberry-red travel BAG alone, upright, with its golden strap, brass clasp and the complete brown handle, one closed bow;
+8. both LEGS side by side at the same distance as in the attached picture: dark blue trouser legs, one third longer at the top, and the brown shoes.
+
+HANDS: every hand has exactly THREE fingers and a thumb. No balls, knobs, pins or holes at the ends of the pieces.
+
+Same character, unchanged: same proportions, same colours, same slim dark brown outline of varying width closed around every piece, same soft light from the upper left, same two or three calm tones, light visible brushwork. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, gradient or texture. No magenta, pink or violet in the pieces. No lettering, no numbers, no lines between the pieces, no frame, no whole figure.

@@ -1,0 +1,20 @@
+Wide picture, 16:9. The first attached picture shows the head of a finished, approved character of a hand-painted 2D cartoon adventure game from the front, enlarged; the second one the whole character. Paint this head taken apart into separate pieces like a paper puppet, so that code can lay them on top of each other and change eyes and mouth. All pieces share one scale and are seen exactly from the front. Generous gaps, none touching another or the edge.
+
+Upper row, four large pieces from left to right:
+1. the FACE: the bare round head without cap and without any hair, a smooth round skull in skin colour with the round nose, the rosy cheeks, a round chin and small ears, but WITHOUT eyes, WITHOUT eyebrows, WITHOUT moustache and WITHOUT mouth: there is only plain skin. No neck;
+2. the WHITE HAIR: both tufts at the sides at their right distance, joined behind the head into one closed shape, complete in the middle where the face will cover it;
+3. the dark blue CAP with red band, brass button and short brim;
+4. the enormous white MOUSTACHE alone, with both curled tips.
+
+Lower row, five small pieces from left to right:
+5. both open EYES together at their right distance, each with its bushy white eyebrow, looking at us;
+6. the same two eyes SHUT, the lids in skin colour closed with calm curved dark lash lines, with the same eyebrows;
+7. the MOUTH, closed: only a small lower lip, one curved dark line;
+8. the mouth a little open, small and round, dark red-brown inside;
+9. the mouth wide open while speaking, dark red-brown inside with a bit of tongue.
+
+No balls, knobs, pins or holes at the ends of the pieces.
+
+Same character, unchanged: same proportions, same colours, same slim dark brown outline of varying width closed around every piece, same soft light from the upper left, same two or three calm tones, light visible brushwork. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, gradient or texture. No magenta, pink or violet in the pieces. No lettering, no numbers, no lines between the pieces, no frame, no whole figure.

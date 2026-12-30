@@ -1,0 +1,21 @@
+Wide picture, 16:9. The attached picture shows a finished, approved character of a hand-painted 2D cartoon adventure game from the front. Paint separate pieces of this character, taken apart like a paper puppet, so that code can move them. All pieces share one scale, about the same size as in the attached picture. Each piece is complete, also where another piece covered it. Generous gaps, none touching another or the edge.
+
+On the left, almost as tall as the picture:
+1. the DRESSING GOWN alone from shoulders to hem, exactly from the front, WITHOUT any arm, sleeve or armhole: plain closed wine-red cloth at both sides, narrow rounded shoulders, the cream shawl collar, the pale blue nightshirt in the neckline, the ochre belt lying around the waist as a plain band WITHOUT knot and WITHOUT hanging ends, the long skirt with the five small cream umbrellas. No neck, no head, no boots, no mug.
+
+To the right of it, upper row, from left to right:
+2. the KNOT of the ochre belt with its two hanging ends, the left one longer, alone;
+3. one whole SLEEVE of the gown, empty, hanging straight down and exactly upright: wine red, one smooth straight tube of the same width everywhere, round at the shoulder, without an elbow, without folds, without pattern, with the plain cuff at the lower end, no hand;
+4. the relaxed HAND of the hanging arm, fingers pointing down, lightly curled, with a long piece of bare wrist and forearm above it;
+5. the same hand stretched OPEN, as if offering something: fingers pointing down, a little apart, the thumb spread, with the same long piece of wrist above it;
+6. the same hand POINTING: the index finger stretched straight down, the other two fingers folded in, the thumb beside them, with the same long piece of wrist above it.
+
+Lower row, from left to right:
+7. the HAND WITH THE MUG exactly as in the attached picture: closed around the handle, the white mug with the blue stripe upright to the right of it, and a long piece of bare wrist and forearm leading horizontally to the LEFT;
+8. both green rubber BOOTS side by side at the same distance as in the attached picture, with shafts one third longer, open at the top.
+
+HANDS: every hand has exactly THREE fingers and a thumb. No balls, knobs, pins or holes at the ends of the pieces.
+
+Same character, unchanged: same proportions, same colours, same slim dark brown outline of varying width closed around every piece, same soft light from the upper left, same two or three calm tones, light visible brushwork. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, gradient or texture. No magenta, pink or violet in the pieces. No lettering, no numbers, no lines between the pieces, no frame, no whole figure.

@@ -49,7 +49,7 @@ export default {
     /** Shares of walking against standing and of running against walking. */
     Object.assign(this, { weight: 0, haste: 0, phase: 0, travelled: 0, before: null, angles: {}, drawn: 0, mirrored: false, frameId: 0 });
     /** So that two figures never blink together. */
-    this.seed = [...this.figure.id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 17;
+    this.seed = [...this.figure.id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 997, 0) % 17;
   },
   mounted() {
     this.draw();

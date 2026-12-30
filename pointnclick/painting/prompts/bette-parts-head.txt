@@ -1,0 +1,22 @@
+Wide picture, 16:9. The first attached picture shows the head of a finished, approved character of a hand-painted 2D cartoon adventure game from the front, enlarged; the second one the whole character. Paint this head taken apart into separate pieces like a paper puppet, so that code can lay them on top of each other and change eyes and mouth. All pieces share one scale and are seen exactly from the front. Generous gaps, none touching another or the edge.
+
+Upper row, four large pieces from left to right:
+1. the FACE: the bare long narrow head without any hair, a smooth round skull in skin colour with ears, nose, pointed chin and the calm wrinkles, but WITHOUT eyes, WITHOUT eyebrows, WITHOUT spectacles and WITHOUT mouth: there is only plain skin. No neck;
+2. the BACK HAIR: the silver-grey hair as it is seen behind the head at both sides and above, one closed shape, complete in the middle where the face will cover it, without bun and needle;
+3. the FRONT HAIR: the silver-grey hair that lies on the skull and sweeps across the forehead as in the attached picture, as one cap that covers the top of the bare skull down to the temples and leaves the face free, without bun and needle;
+4. the BUN with the long wooden knitting needle stuck through it.
+
+Lower row, seven small pieces from left to right:
+5. both open EYES together at their right distance, each with its eyebrow, the right one raised, looking at us;
+6. the same two eyes SHUT, the lids in skin colour closed with calm curved dark lash lines, with the same eyebrows;
+7. the thin half-moon SPECTACLES alone, only the rims and the bridge, the two lenses are empty holes that show the magenta background;
+8. the MOUTH, closed: the dry smile, one curved dark line;
+9. the mouth a little open, small, dark red-brown inside;
+10. the mouth open while speaking, dark red-brown inside with a bit of tongue;
+11. the bare NECK alone, a plain slim tube in skin colour, longer than one sees it.
+
+No balls, knobs, pins or holes at the ends of the pieces.
+
+Same character, unchanged: same proportions, same colours, same slim dark brown outline of varying width closed around every piece, same soft light from the upper left, same two or three calm tones, light visible brushwork. Add no detail.
+
+BACKGROUND: one completely flat, pure magenta (#FF00FF) without shadow, gradient or texture. No magenta, pink or violet in the pieces. No lettering, no numbers, no lines between the pieces, no frame, no whole figure.

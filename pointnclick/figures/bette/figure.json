@@ -1,0 +1,565 @@
+{
+ "id": "bette",
+ "name": "Bette",
+ "height": 420,
+ "joints": {
+  "boots": {
+   "file": "parts/boots.webp",
+   "size": [
+    103.46,
+    89.62
+   ],
+   "pivot": [
+    52.31,
+    88.08
+   ]
+  },
+  "robe-back": {
+   "file": "parts/robe-back.webp",
+   "size": [
+    28.08,
+    16.54
+   ],
+   "pivot": [
+    13.87,
+    88.83
+   ]
+  },
+  "robe": {
+   "file": "parts/robe.webp",
+   "size": [
+    107.69,
+    245.77
+   ],
+   "pivot": [
+    54.64,
+    88.83
+   ]
+  },
+  "neck": {
+   "file": "parts/neck.webp",
+   "size": [
+    17.31,
+    26.92
+   ],
+   "pivot": [
+    8.72,
+    17.27
+   ]
+  },
+  "belt": {
+   "file": "parts/belt.webp",
+   "size": [
+    35.38,
+    85.38
+   ],
+   "pivot": [
+    17.97,
+    7.08
+   ]
+  },
+  "hair-back": {
+   "file": "parts/hair-back.webp",
+   "size": [
+    70.0,
+    68.08
+   ],
+   "pivot": [
+    35.64,
+    79.92
+   ]
+  },
+  "bun": {
+   "file": "parts/bun.webp",
+   "size": [
+    71.15,
+    44.23
+   ],
+   "pivot": [
+    37.36,
+    39.67
+   ]
+  },
+  "head": {
+   "file": "parts/head.webp",
+   "size": [
+    60.38,
+    73.08
+   ],
+   "pivot": [
+    31.03,
+    68.77
+   ]
+  },
+  "hair-front": {
+   "file": "parts/hair-front.webp",
+   "size": [
+    77.31,
+    60.38
+   ],
+   "pivot": [
+    38.34,
+    80.69
+   ]
+  },
+  "eyes-open": {
+   "file": "parts/eyes-open.webp",
+   "size": [
+    42.69,
+    27.31
+   ],
+   "pivot": [
+    21.8,
+    54.54
+   ]
+  },
+  "eyes-shut": {
+   "file": "parts/eyes-shut.webp",
+   "size": [
+    42.31,
+    24.23
+   ],
+   "pivot": [
+    20.64,
+    53.0
+   ]
+  },
+  "glasses": {
+   "file": "parts/glasses.webp",
+   "size": [
+    45.0,
+    11.92
+   ],
+   "pivot": [
+    22.18,
+    28.77
+   ]
+  },
+  "mouth-shut": {
+   "file": "parts/mouth-shut.webp",
+   "size": [
+    23.08,
+    6.92
+   ],
+   "pivot": [
+    11.41,
+    15.31
+   ]
+  },
+  "mouth-small": {
+   "file": "parts/mouth-small.webp",
+   "size": [
+    17.69,
+    8.46
+   ],
+   "pivot": [
+    8.72,
+    14.54
+   ]
+  },
+  "mouth-open": {
+   "file": "parts/mouth-open.webp",
+   "size": [
+    18.46,
+    13.85
+   ],
+   "pivot": [
+    9.11,
+    16.08
+   ]
+  },
+  "upper-arm-near": {
+   "file": "parts/upper-arm-near.webp",
+   "size": [
+    43.85,
+    53.85
+   ],
+   "pivot": [
+    33.59,
+    9.17
+   ]
+  },
+  "cuff-near": {
+   "file": "parts/cuff-near.webp",
+   "size": [
+    10.38,
+    29.23
+   ],
+   "pivot": [
+    -9.92,
+    13.45
+   ]
+  },
+  "forearm-near": {
+   "file": "parts/forearm-near.webp",
+   "size": [
+    31.15,
+    29.23
+   ],
+   "pivot": [
+    12.39,
+    13.45
+   ]
+  },
+  "hand-near-mug": {
+   "file": "parts/hand-near-mug.webp",
+   "size": [
+    61.54,
+    40.38
+   ],
+   "pivot": [
+    10.93,
+    28.24
+   ]
+  },
+  "upper-arm-far": {
+   "file": "parts/upper-arm-far.webp",
+   "size": [
+    33.85,
+    59.62
+   ],
+   "pivot": [
+    9.92,
+    9.94
+   ]
+  },
+  "cuff-far": {
+   "file": "parts/cuff-far.webp",
+   "size": [
+    30.38,
+    21.54
+   ],
+   "pivot": [
+    7.78,
+    -24.74
+   ]
+  },
+  "forearm-far": {
+   "file": "parts/forearm-far.webp",
+   "size": [
+    35.0,
+    54.62
+   ],
+   "pivot": [
+    12.39,
+    12.18
+   ]
+  },
+  "hand-far-relaxed": {
+   "file": "parts/hand-far-relaxed.webp",
+   "size": [
+    28.85,
+    51.15
+   ],
+   "pivot": [
+    9.04,
+    10.72
+   ]
+  },
+  "hand-far-open": {
+   "file": "parts/hand-far-open.webp",
+   "size": [
+    35.38,
+    52.69
+   ],
+   "pivot": [
+    10.19,
+    11.11
+   ]
+  },
+  "hand-far-point": {
+   "file": "parts/hand-far-point.webp",
+   "size": [
+    29.23,
+    54.62
+   ],
+   "pivot": [
+    9.42,
+    11.49
+   ]
+  }
+ },
+ "views": {
+  "stand": {
+   "replaces": "bedroom/bette.svg",
+   "frame": [
+    -82,
+    -421,
+    84.5,
+    15.3
+   ],
+   "parts": [
+    {
+     "id": "boots",
+     "picture": "boots",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "bun",
+     "picture": "bun",
+     "at": [
+      1.98,
+      -382.64
+     ],
+     "on": "head",
+     "sway": 1.6
+    },
+    {
+     "id": "hair-back",
+     "picture": "hair-back",
+     "at": [
+      1.41,
+      -316.23
+     ],
+     "on": "head"
+    },
+    {
+     "id": "robe-back",
+     "picture": "robe-back",
+     "at": [
+      -1.13,
+      -221.56
+     ],
+     "on": "chest"
+    },
+    {
+     "id": "neck",
+     "picture": "neck",
+     "at": [
+      1.41,
+      -299.27
+     ],
+     "on": "chest"
+    },
+    {
+     "id": "chest",
+     "picture": "robe",
+     "at": [
+      -1.13,
+      -221.56
+     ]
+    },
+    {
+     "id": "belt",
+     "picture": "belt",
+     "at": [
+      0.28,
+      -220.99
+     ],
+     "on": "chest",
+     "sway": 2
+    },
+    {
+     "id": "head",
+     "picture": "head",
+     "at": [
+      1.41,
+      -316.23
+     ],
+     "on": "neck"
+    },
+    {
+     "id": "eyes-open",
+     "picture": "eyes-open",
+     "at": [
+      1.41,
+      -316.23
+     ],
+     "on": "head",
+     "show": "eyes:open"
+    },
+    {
+     "id": "eyes-shut",
+     "picture": "eyes-shut",
+     "at": [
+      1.41,
+      -316.23
+     ],
+     "on": "head",
+     "show": "eyes:shut"
+    },
+    {
+     "id": "mouth-shut",
+     "picture": "mouth-shut",
+     "at": [
+      1.41,
+      -316.23
+     ],
+     "on": "head",
+     "show": "mouth:shut"
+    },
+    {
+     "id": "mouth-small",
+     "picture": "mouth-small",
+     "at": [
+      1.41,
+      -316.23
+     ],
+     "on": "head",
+     "show": "mouth:small"
+    },
+    {
+     "id": "mouth-open",
+     "picture": "mouth-open",
+     "at": [
+      1.41,
+      -316.23
+     ],
+     "on": "head",
+     "show": "mouth:open"
+    },
+    {
+     "id": "glasses",
+     "picture": "glasses",
+     "at": [
+      1.41,
+      -316.23
+     ],
+     "on": "head"
+    },
+    {
+     "id": "hair-front",
+     "picture": "hair-front",
+     "at": [
+      1.41,
+      -316.23
+     ],
+     "on": "head"
+    },
+    {
+     "id": "cuff-near",
+     "picture": "cuff-near",
+     "at": [
+      -48.0,
+      -250.01
+     ],
+     "on": "forearm-near"
+    },
+    {
+     "id": "hand-near",
+     "picture": "hand-near-mug",
+     "at": [
+      -31.76,
+      -248.3
+     ],
+     "on": "forearm-near"
+    },
+    {
+     "id": "forearm-near",
+     "picture": "forearm-near",
+     "at": [
+      -48.0,
+      -250.01
+     ],
+     "on": "upper-arm-near"
+    },
+    {
+     "id": "upper-arm-near",
+     "picture": "upper-arm-near",
+     "at": [
+      -24.87,
+      -284.3
+     ],
+     "on": "chest"
+    },
+    {
+     "id": "cuff-far",
+     "picture": "cuff-far",
+     "at": [
+      34.7,
+      -244.74
+     ],
+     "on": "forearm-far"
+    },
+    {
+     "id": "hand-far",
+     "picture": "hand-far-relaxed",
+     "at": [
+      42.12,
+      -206.59
+     ],
+     "on": "forearm-far",
+     "show": "hand-far:relaxed"
+    },
+    {
+     "id": "hand-far-open",
+     "picture": "hand-far-open",
+     "at": [
+      42.12,
+      -206.59
+     ],
+     "on": "forearm-far",
+     "show": "hand-far:open"
+    },
+    {
+     "id": "hand-far-point",
+     "picture": "hand-far-point",
+     "at": [
+      42.12,
+      -206.59
+     ],
+     "on": "forearm-far",
+     "show": "hand-far:point"
+    },
+    {
+     "id": "forearm-far",
+     "picture": "forearm-far",
+     "at": [
+      34.7,
+      -244.74
+     ],
+     "on": "upper-arm-far"
+    },
+    {
+     "id": "upper-arm-far",
+     "picture": "upper-arm-far",
+     "at": [
+      22.61,
+      -284.3
+     ],
+     "on": "chest"
+    }
+   ],
+   "poses": {
+    "rest": {},
+    "offer": {
+     "upper-arm-far": -6,
+     "forearm-far": -62,
+     "hand-far": "open",
+     "head": -2
+    },
+    "point": {
+     "upper-arm-far": -8,
+     "forearm-far": -74,
+     "hand-far": "point",
+     "head": 2
+    },
+    "mug": {
+     "upper-arm-near": 5,
+     "forearm-near": -17,
+     "hand-near": 12,
+     "head": 2.5
+    },
+    "both": {
+     "upper-arm-near": 4,
+     "forearm-near": -10,
+     "hand-near": 6,
+     "upper-arm-far": -4,
+     "forearm-far": -48,
+     "hand-far": "open",
+     "chest": 0.6
+    }
+   },
+   "talk": [
+    "rest",
+    "offer",
+    "mug",
+    "both",
+    "rest"
+   ]
+  }
+ }
+}
