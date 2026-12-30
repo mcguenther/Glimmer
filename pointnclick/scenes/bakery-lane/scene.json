@@ -1,0 +1,52 @@
+{
+  "width": 1600,
+  "height": 768,
+  "background": "background.svg",
+  "floorSound": "stone",
+  "ambience": "evening",
+  "depth": {"far": {"y": 500, "scale": 0.62}, "near": {"y": 748, "scale": 0.96}, "foreshortening": 1.6},
+  "floor": [[30, 508], [1310, 508], [1330, 524], [1560, 524], [1570, 748], [30, 748]],
+  "start": {"at": [180, 610], "facing": "right"},
+  "entries": {
+    "fountain-square": {"at": [190, 600], "facing": "right"},
+    "night-bazaar": {"at": [1092, 560], "facing": "toward"}
+  },
+  "pieces": [
+    {"id": "way-feast", "src": "way-feast.svg", "box": [836, 160, 1304, 620], "baseline": 400, "when": {"lamp": "feast"}},
+    {"id": "way-evening", "src": "way-evening.svg", "box": [836, 160, 1304, 620], "baseline": 400, "when": {"lamp": "evening"}},
+    {"id": "baker", "src": "people/baker.svg", "box": [330, 148, 526, 540], "baseline": 540, "footprint": [[274, 510], [620, 510], [626, 566], [266, 566]]},
+    {"id": "counter", "src": "counter.svg", "box": [262, 356, 628, 570], "baseline": 562, "footprint": [[274, 510], [620, 510], [626, 566], [266, 566]]},
+    {"id": "foreground", "src": "foreground.svg", "box": [1420, 610, 1600, 768], "baseline": 900}
+  ],
+  "signs": [
+    {"id": "buns", "at": [556, 432], "width": 72, "size": 12, "color": "#4a2430", "baseline": 563},
+    {"id": "mat", "at": [1208, 432], "width": 72, "size": 13, "color": "#4a2430", "angle": 3, "baseline": 401}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "snow", "box": [743, 320, 786, 372], "count": 14, "size": [2, 4], "colors": ["#ffffff", "#cfeaff"], "drift": [-14, 16], "sway": 9, "life": 3, "baseline": 500},
+      {"id": "steam", "box": [520, 300, 600, 385], "count": 7, "size": [8, 14], "colors": ["#fff0dc"], "drift": [2, -16], "sway": 6, "life": 5, "opacity": 0.22, "shape": "glow", "baseline": 563},
+      {"id": "sparks", "box": [640, 380, 700, 440], "count": 6, "size": [2, 3], "colors": ["#ffc050", "#ff8a30"], "drift": [0, -22], "sway": 6, "life": 2.4, "shape": "glow", "baseline": 500}
+    ],
+    "light": [
+      {"at": [920, 292], "radius": [120, 120], "color": "#ffc870", "strength": 0.5, "motion": "flicker", "baseline": 500},
+      {"at": [668, 434], "radius": [90, 70], "color": "#ff9a3c", "strength": 0.55, "motion": "flicker", "baseline": 500},
+      {"at": [430, 330], "radius": [220, 140], "color": "#ffb457", "strength": 0.3, "motion": "pulse", "period": 7, "baseline": 563},
+      {"at": [1092, 330], "radius": [140, 260], "color": "#f4f8ff", "strength": 0.28, "motion": "pulse", "period": 3.4, "baseline": 500, "when": {"lamp": "feast"}},
+      {"at": [1092, 380], "radius": [100, 180], "color": "#8a6cff", "strength": 0.35, "motion": "pulse", "period": 5, "baseline": 500, "when": {"lamp": "evening"}}
+    ],
+    "figureLight": [
+      {"along": "x", "stops": [[40, 0.94, -0.05], [430, 1.05, 0.25], [700, 1.05, 0.3], [920, 1, 0.18], [1100, 0.84, -0.2], [1340, 0.9, -0.1], [1570, 0.82, -0.25]]}
+    ]
+  },
+  "hotspots": [
+    {"target": "mat", "shape": [[990, 505], [1196, 505], [1196, 590], [990, 590]], "stand": [1094, 610], "facing": "away", "when": {"lamp": "feast"}},
+    {"target": "baker", "shape": [[350, 172], [506, 172], [506, 410], [350, 410]], "stand": [420, 620], "facing": "away"},
+    {"target": "buns", "shape": [[494, 358], [612, 358], [612, 448], [494, 448]], "stand": [566, 620], "facing": "away"},
+    {"target": "hatch", "shape": [[724, 308], [798, 308], [798, 404], [724, 404]], "stand": [752, 540], "facing": "away"}
+  ],
+  "exits": [
+    {"to": "fountain-square", "shape": [[34, 170], [198, 170], [198, 505], [34, 505]], "stand": [110, 540], "facing": "left"},
+    {"to": "night-bazaar", "shape": [[1012, 176], [1170, 176], [1170, 530], [1012, 530]], "stand": [1092, 516], "facing": "away", "when": {"lamp": "evening"}}
+  ]
+}

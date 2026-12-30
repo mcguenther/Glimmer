@@ -1,0 +1,18 @@
+{
+  "door": ["line", "line", "line", "line", "line", "line", "line", "line", "line", "line", "line", "line", "line", {"then": true}],
+  "door-open": ["line", {"sound": "door"}, {"then": true}, {"wait": 600}],
+  "pull-pipe": ["line", {"sound": "repair"}, {"then": true}, {"wait": 900}],
+  "pull-strap": ["line", {"sound": "repair"}, {"then": true}, {"wait": 900}],
+  "move-bed": ["line", "line", {"sound": "repair"}, {"then": true}],
+  "flap-open": ["line", {"sound": "open"}, {"then": true}],
+  "flap-ask-open": ["line", {"sound": "open"}, {"then": true}],
+  "flap-late": ["line", {"sound": "open"}, {"then": true}],
+  "air": [{"sound": "open"}, {"then": true}, {"wait": 900}, "line", "line", "line", {"wait": 2200}],
+  "place-funzel": ["line", "line", "line", {"sound": "take"}, {"then": true}, {"wait": 700}],
+  "mirror-eye": [{"sound": "repair"}, {"then": true}, {"wait": 300}, "line", "line", "line"],
+  "mirror-star": [{"sound": "repair"}, {"then": true}, {"wait": 300}, "line"],
+  "mirror-moon": [{"sound": "repair"}, {"then": true}, {"wait": 300}, "line", "line"],
+  "light": [{"wait": 900}, "line", "line", "line", "line", {"sound": "door"}, {"then": true}, "line"],
+  "roof": [{"wait": 2200}, "line", {"wait": 700}, "line", "line", {"wait": 1400}, "line", "line"],
+  "roof-paper": [{"wait": 1100}, "line", "line", "line", "line", {"wait": 900}, "line", "line", "line", "line", "line", "line", "line", {"wait": 600}, "line", "line", "line", "line", {"wait": 3800}]
+}

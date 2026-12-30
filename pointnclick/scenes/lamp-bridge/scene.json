@@ -1,0 +1,59 @@
+{
+  "width": 1700,
+  "height": 768,
+  "background": "background.svg",
+  "floorSound": "stone",
+  "ambience": "evening",
+  "depth": {
+    "far": {"y": 560, "scale": 0.62},
+    "near": {"y": 750, "scale": 0.9},
+    "foreshortening": 1.6
+  },
+  "floor": [[24, 578], [60, 564], [1676, 564], [1682, 750], [18, 750]],
+  "start": {"at": [220, 660], "facing": "right"},
+  "entries": {
+    "fountain-square": {"at": [190, 630], "facing": "right"},
+    "lost-office": {"at": [1540, 630], "facing": "left"}
+  },
+  "pieces": [
+    {"id": "beam-feast", "src": "beam-feast.svg", "box": [0, 300, 680, 560], "baseline": 2, "when": {"lamp": "feast"}},
+    {"id": "beam-evening", "src": "beam-evening.svg", "box": [660, 30, 1450, 390], "baseline": 2, "when": {"lamp": "evening"}},
+    {"id": "lights", "src": "lights.svg", "box": [180, 484, 342, 556], "baseline": 3, "when": {"lamp": "feast"}},
+    {"id": "net", "src": "net.svg", "box": [1066, 300, 1180, 562], "baseline": 558, "when": {"undone": ["take-net"]}},
+    {"id": "lamp-feast", "src": "lamp-feast.svg", "box": [500, 240, 780, 626], "baseline": 606, "when": {"lamp": "feast"}, "footprint": [[534, 590], [746, 590], [746, 616], [534, 616]]},
+    {"id": "lamp-evening", "src": "lamp-evening.svg", "box": [500, 240, 780, 626], "baseline": 606, "when": {"lamp": "evening"}, "footprint": [[534, 590], [746, 590], [746, 616], [534, 616]]},
+    {"id": "crank-out", "src": "crank-out.svg", "box": [724, 394, 930, 624], "baseline": 610, "when": {"crank": ["loose", "held"]}, "footprint": [[746, 596], [912, 596], [912, 620], [746, 620]]},
+    {"id": "crank-in", "src": "crank-in.svg", "box": [724, 394, 930, 624], "baseline": 610, "when": {"crank": "set"}, "footprint": [[746, 596], [912, 596], [912, 620], [746, 620]]},
+    {"id": "nell", "src": "people/nell-hold.svg", "box": [889, 313, 1052, 646], "baseline": 642, "footprint": [[920, 632], [1030, 632], [1030, 648], [920, 648]], "when": {"crank": "held"}}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "stars", "box": [500, 20, 1300, 220], "count": 9, "size": 2.6, "colors": ["#eef6ff"], "shape": "glow", "drift": [0, 0], "sway": 1, "life": 8, "baseline": 4},
+      {"id": "town", "box": [60, 330, 1500, 440], "count": 14, "size": [2, 3], "colors": ["#ffd985", "#ffb45a"], "shape": "glow", "drift": [0, 0], "sway": 1, "life": 6, "baseline": 4},
+      {"id": "drifting", "box": [80, 330, 1100, 490], "count": 14, "size": [4, 8], "colors": ["#ffe59a", "#fff0b8"], "shape": "glow", "drift": [5, -3], "sway": 24, "life": 11, "when": {"lamp": "evening"}, "baseline": 4},
+      {"id": "motes", "box": [120, 380, 640, 540], "count": 22, "size": [2, 3.5], "colors": ["#ffffff", "#fff0c8"], "drift": [-7, 6], "sway": 8, "life": 8, "when": {"lamp": "feast"}, "baseline": 4}
+    ],
+    "light": [
+      {"at": [1426, 62], "radius": [110, 80], "color": "#ffe6a0", "strength": 0.45, "motion": "pulse", "period": 6, "baseline": 1},
+      {"at": [650, 370], "radius": [170, 150], "color": "#ffd88a", "strength": 0.24, "motion": "pulse", "period": 5, "baseline": 607},
+      {"at": [1664, 400], "radius": [80, 90], "color": "#ffc766", "strength": 0.4, "motion": "flicker", "baseline": 4},
+      {"at": [260, 520], "radius": [120, 56], "color": "#ffdc80", "strength": 0.45, "motion": "pulse", "period": 3.4, "when": {"lamp": "feast"}, "baseline": 4},
+      {"at": [52, 540], "radius": [80, 100], "color": "#ffb458", "strength": 0.3, "motion": "flicker", "baseline": 4}
+    ],
+    "figureLight": [
+      {"along": "x", "stops": [[40, 1, 0.18], [300, 0.9, -0.05], [650, 0.95, 0.06], [1000, 0.88, -0.2], [1450, 0.9, -0.15], [1640, 1.08, 0.24]]},
+      {"at": [640, 640], "radius": [280, 120], "brightness": 1.22, "warmth": 0.15},
+      {"at": [320, 640], "radius": [280, 130], "brightness": 1.3, "warmth": -0.1, "when": {"lamp": "feast"}}
+    ]
+  },
+  "hotspots": [
+    {"target": "crank", "shape": [[738, 480], [790, 480], [800, 402], [900, 398], [924, 470], [900, 520], [884, 616], [800, 616]], "stand": [838, 704], "facing": "away"},
+    {"target": "net", "shape": [[1066, 320], [1182, 320], [1182, 558], [1066, 558]], "stand": [1140, 600], "facing": "away", "when": {"undone": ["take-net"]}},
+    {"target": "nell", "shape": [[924, 330], [1036, 330], [1036, 644], [924, 644]], "stand": [1124, 682], "facing": "left", "when": {"crank": "held"}},
+    {"target": "lights", "shape": [[178, 478], [346, 478], [346, 556], [178, 556]], "stand": [300, 592], "facing": "away", "when": {"lamp": "feast"}}
+  ],
+  "exits": [
+    {"to": "fountain-square", "shape": [[0, 414], [106, 414], [106, 582], [0, 582]], "stand": [96, 606], "facing": "left"},
+    {"to": "lost-office", "shape": [[1550, 354], [1658, 354], [1658, 562], [1550, 562]], "stand": [1604, 590], "facing": "away"}
+  ]
+}

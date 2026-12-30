@@ -2,7 +2,8 @@ import { between } from './stops.js';
 
 /**
  * The camera looks at a point of the scene, `x` and `y`, from as near as `close`: at 1 the scene just covers the
- * window, at 1.5 everything is half as large again. There are never bars. Lengths are in pixels of the scene.
+ * window, at 1.5 everything is half as large again. Only a scene that must be seen whole, such as a
+ * close-up, may leave bars. Lengths are in pixels of the scene.
  */
 
 /** The figure moves freely in the middle of the screen, this share of its width. Outside it the camera follows. */
@@ -24,7 +25,7 @@ const inside = (centre, size, whole) => within(centre, size / 2, whole - size / 
 
 /** What a camera shows in a window `[width, height]`; `zoom`: screen pixels for each pixel of the scene. */
 export function viewOf({ x, y, close }, [windowWidth, windowHeight], scene) {
-  const zoom = Math.max(windowWidth / scene.width, windowHeight / scene.height) * close;
+  const zoom = Math[scene.closeup || scene.whole ? 'min' : 'max'](windowWidth / scene.width, windowHeight / scene.height) * close;
   const [width, height] = [windowWidth / zoom, windowHeight / zoom];
   return { zoom, width, height, left: inside(x, width, scene.width) - width / 2, top: inside(y, height, scene.height) - height / 2 };
 }

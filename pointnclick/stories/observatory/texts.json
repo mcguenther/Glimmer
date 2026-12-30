@@ -1,0 +1,469 @@
+{
+  "title": {"de": "Das Observatorium", "en": "The observatory"},
+  "names": {
+    "mika": {"label": {"de": "Hauptfigur", "en": "Main character"}, "de": "Mika", "en": "Mika"},
+    "juno": {"label": {"de": "Versteht Maschinen", "en": "Understands machines"}, "de": "Juno", "en": "Juno"},
+    "tavi": {"label": {"de": "Spielt jede Rolle", "en": "Can play any part"}, "de": "Tavi", "en": "Tavi"}
+  },
+  "places": {
+    "observatory-door": {"name": {"de": "Vor dem Observatorium", "en": "Outside the observatory"}, "action": {"de": "Hinausgehen", "en": "Go outside"}},
+    "observatory": {"name": {"de": "Observatorium", "en": "Observatory"}, "action": {"de": "Hineingehen", "en": "Go inside"}},
+    "observatory-roof": {"name": {"de": "Dach", "en": "Roof"}, "action": {"de": "Auf das Dach klettern", "en": "Climb onto the roof"}}
+  },
+  "signs": {
+    "porter": {"de": "Nachtportier", "en": "Night porter"},
+    "flap": {"de": "Schlafraum", "en": "Dormitory"}
+  },
+  "things": {
+    "pledge": {"states": {"none": {"de": "keins", "en": "none"}, "choosing": {"de": "wird gewählt", "en": "being chosen"}, "patience": {"de": "Geduld", "en": "patience"}, "manners": {"de": "Manieren", "en": "manners"}, "caution": {"de": "Vorsicht", "en": "caution"}}, "name": {"de": "Pfand", "en": "Deposit"}},
+    "pins": {"states": {"none": {"de": "noch keine", "en": "none yet"}, "made": {"de": "angesteckt", "en": "pinned on"}, "tomorrow": {"de": "für morgen bestellt", "en": "ordered for tomorrow"}}, "name": {"de": "Nadeln", "en": "Pins"}},
+    "motto": {"states": {"open": {"de": "offen", "en": "open"}, "up": {"de": "„Wir fahren zusammen hoch“", "en": "“We're going up together”"}, "well": {"de": "„Wir haben uns am Brunnen getroffen“", "en": "“We met at the fountain”"}}, "name": {"de": "Gravur", "en": "Engraving"}},
+    "who": {"states": {"open": {"de": "offen", "en": "open"}, "names": {"de": "vier Namen", "en": "four names"}, "lantern": {"de": "vier Kinder und eine Laterne", "en": "four children and a lantern"}, "guild": {"de": "Gesellschaft für Türen", "en": "society for doors"}}, "name": {"de": "Hausbuch: Wer", "en": "House book: who"}},
+    "need": {"states": {"open": {"de": "offen", "en": "open"}, "beds": {"de": "warme Betten", "en": "warm beds"}, "wall": {"de": "ein Weg durch die Wand", "en": "a way through the wall"}, "light": {"de": "ein Licht für die Nacht", "en": "a light for the night"}}, "name": {"de": "Hausbuch: Was", "en": "House book: what"}},
+    "wake": {"states": {"open": {"de": "offen", "en": "open"}, "quiet": {"de": "leise", "en": "quietly"}, "applause": {"de": "mit Applaus", "en": "with applause"}, "late": {"de": "zu spät", "en": "too late"}}, "name": {"de": "Hausbuch: Wecken", "en": "House book: waking"}},
+    "pipe": {"states": {"planter": {"de": "läuft in den Blumenkasten", "en": "runs into the flower box"}, "boiler": {"de": "läuft in den Kessel", "en": "runs into the boiler"}}},
+    "bed": {"states": {"grate": {"de": "auf dem Gitter", "en": "on the grate"}, "aside": {"de": "zur Seite geschoben", "en": "pushed aside"}}},
+    "flap": {"states": {"shut": {"de": "verriegelt", "en": "bolted"}, "waiting": {"de": "{tavi} hält sich bereit", "en": "{tavi} is standing by"}, "open": {"de": "offen", "en": "open"}}},
+    "holder": {"states": {"empty": {"de": "leer", "en": "empty"}, "funzel": {"de": "Funzel steht darin", "en": "Funzel is in it"}}},
+    "mirror": {"states": {"moon": {"de": "Mond", "en": "moon"}, "eye": {"de": "Auge", "en": "eye"}, "star": {"de": "Stern", "en": "star"}}},
+    "breakfast": {"states": {"open": {"de": "offen", "en": "open"}, "staying": {"de": "bleibt", "en": "staying"}, "unsure": {"de": "weiß noch nicht", "en": "not sure yet"}, "washing": {"de": "denkt an die Wäsche", "en": "thinking of the washing"}}, "name": {"de": "Morgen früh", "en": "Tomorrow morning"}}
+  },
+  "targets": {
+    "door": {"name": {"de": "Haustür", "en": "Front door"}, "action": {"de": "Mit der Tür reden", "en": "Talk to the door"}, "refuse": [{"who": "door", "when": {"done": ["door-open"]}, "de": "Tretet ein. Ich halte mich schon auf.", "en": "Do come in. I'm holding myself open."}, {"who": "door", "when": {"undone": ["door-open"]}, "de": "Noch ist im Hausbuch etwas frei.", "en": "There's still a blank in the house book."}]},
+    "book": {"name": {"de": "Gästebuch", "en": "Guest book"}, "action": {"de": "Hineinschauen", "en": "Look inside"}, "refuse": [{"de": "Zu hoch. Die Feder schreibt sowieso von allein.", "en": "Too high. The quill writes by itself anyway."}]},
+    "nell": {"name": {"de": "Nell", "en": "Nell"}, "action": {"de": "Mit Nell reden", "en": "Talk to Nell"}, "refuse": [{"who": "nell", "when": {"undone": ["air"]}, "de": "Warm ist es noch nicht. Aber es ist unseres.", "en": "It isn't warm yet. But it's ours."}, {"who": "nell", "when": {"done": ["air"]}, "de": "Ich nehm das Bett neben deinem, ja?", "en": "I'll take the bed next to yours, all right?"}]},
+    "juno": {"name": {"de": "{juno}", "en": "{juno}"}, "action": {"de": "Mit {juno} reden", "en": "Talk to {juno}"}, "refuse": [{"who": "juno", "de": "Hörst du das? Das ganze Haus tickt richtig.", "en": "Do you hear that? The whole house is ticking properly."}]},
+    "tavi": {"name": {"de": "{tavi}", "en": "{tavi}"}, "action": {"de": "Mit {tavi} reden", "en": "Talk to {tavi}"}, "refuse": [{"who": "tavi", "de": "Ich hatte mir ein leeres Zimmer vorgestellt. Das hier ist keins.", "en": "I had imagined an empty room. This isn't one."}]},
+    "panel": {"name": {"de": "Bildtafel", "en": "Picture board"}, "action": {"de": "Tafel lesen", "en": "Read the board"}},
+    "pipe": {"name": {"de": "Regenrohr mit Ring", "en": "Rain pipe with a ring"}, "action": {"de": "Am Ring ziehen", "en": "Pull the ring"}, "refuse": [{"when": {"pipe": "planter"}, "de": "Der Ring ist zu hoch. Ich brauche einen gebogenen Griff, wie zu Hause.", "en": "The ring is too high. I need a curved handle, like at home."}, {"when": {"pipe": "boiler"}, "de": "Das läuft. Da stelle ich nichts mehr um.", "en": "It's running. I won't change that again."}]},
+    "boiler": {"name": {"de": "Blauer Kessel", "en": "Blue boiler"}, "action": {"de": "Dagegenklopfen", "en": "Knock on it"}, "refuse": [{"when": {"pipe": "planter"}, "de": "Klingt hohl. Da muss Wasser rein.", "en": "Sounds hollow. It needs water."}, {"when": {"pipe": "boiler"}, "de": "Klingt satt.", "en": "Sounds full."}]},
+    "flap": {"name": {"de": "Klappe", "en": "Flap"}, "action": {"de": "Klappe öffnen", "en": "Open the flap"}, "refuse": [{"who": "tavi", "when": {"flap": "waiting"}, "de": "Ich hab die Haarnadel schon drin. Erst muss oben das Bett vom Gitter.", "en": "I've got the hairpin in already. First the bed up there has to come off the grate."}, {"when": {"flap": "open"}, "de": "Die bleibt offen.", "en": "That stays open."}]},
+    "bed": {"name": {"de": "Bett mit schwerer Matratze", "en": "Bed with a heavy mattress"}, "action": {"de": "Bett schieben", "en": "Push the bed"}, "refuse": [{"de": "Da steht es gut.", "en": "It's fine there."}]},
+    "holder": {"name": {"de": "Messinghalter", "en": "Brass holder"}, "action": {"de": "Anfassen", "en": "Touch it"}, "refuse": [{"when": {"undone": ["light"]}, "de": "Da fehlt etwas Leuchtendes. Mit eigener Meinung.", "en": "Something that shines is missing here. With opinions of its own."}, {"when": {"done": ["light"]}, "de": "Sie hat ihre Schicht hinter sich.", "en": "She has done her shift."}]},
+    "mirror": {"name": {"de": "Spiegel mit Stellrad", "en": "Mirror with a wheel"}, "action": {"de": "Rad weiterdrehen", "en": "Turn the wheel"}, "refuse": [{"de": "Der Stern ist richtig. Da drehe ich nicht mehr dran.", "en": "The star is right. I won't touch it again."}]},
+    "funzel": {"name": {"de": "Funzel", "en": "Funzel"}, "action": {"de": "Mit Funzel reden", "en": "Talk to Funzel"}, "refuse": [{"who": "funzel", "de": "Nicht jetzt. Ich arbeite.", "en": "Not now. I'm working."}]},
+    "town": {"name": {"de": "Der Markt", "en": "The market"}, "action": {"de": "Hinunterwinken", "en": "Wave"}, "refuse": [{"de": "Die Bäckerin winkt zurück. Mit der Markise.", "en": "The baker waves back. With the awning."}]},
+    "forest": {"name": {"de": "Dämmerwald", "en": "Dusk Forest"}, "action": {"de": "Lauschen", "en": "Listen"}, "refuse": [{"de": "Ganz still. Als ob da jemand mithört.", "en": "Quite still. As if somebody were listening too."}]}
+  },
+  "items": {
+    "hook": {"name": {"de": "Krückschirm", "en": "Crook umbrella"}, "look": [{"de": "Der Griff ist ein ausgezeichneter Haken.", "en": "The handle makes an excellent hook."}]},
+    "black": {"name": {"de": "Schwarzer Schirm", "en": "Black umbrella"}, "look": [{"de": "Wenn ich ihn halte, wird das Licht um meine Hand ein bisschen leiser.", "en": "When I hold it, the light around my hand gets a little quieter."}]},
+    "funzel": {"name": {"de": "Funzel", "en": "Funzel"}, "look": [{"who": "funzel", "de": "Ich nehme an, wir suchen einen Platz mit Aussicht.", "en": "I assume we are looking for a place with a view."}]},
+    "lens": {"name": {"de": "Lupe für guten Geschmack", "en": "Lens of good taste"}, "look": [{"who": "lens", "de": "Diese Tür habe ich mir größer vorgestellt.", "en": "I had imagined this door to be bigger."}]},
+    "pin": {"name": {"de": "Turmnadel", "en": "Tower pin"}, "look": [{"when": {"motto": ["open", "up"]}, "de": "Ein kleiner Turm. Hinten steht: „Wir fahren zusammen hoch.“", "en": "A little tower. On the back it says: “We're going up together.”"}, {"when": {"motto": "well"}, "de": "Ein kleiner Turm. Hinten steht: „Wir haben uns am Brunnen getroffen.“", "en": "A little tower. On the back it says: “We met at the fountain.”"}]}
+  },
+  "tasks": {
+    "door": {"name": {"de": "Die Tür füllt ihr Hausbuch aus", "en": "The door is filling in its house book"}, "hint": {"de": "Rede mit der Tür. Alle Antworten gelten.", "en": "Talk to the door. Every answer counts."}},
+    "enter": {"name": {"de": "Die Tür steht offen", "en": "The door is open"}, "hint": {"de": "Geh hinein.", "en": "Go inside."}},
+    "water": {"name": {"de": "Der Kessel braucht Wasser", "en": "The boiler needs water"}, "hint": {"de": "Zieh mit dem Krückschirm am Ring oben am Regenrohr. Oder frag {tavi}.", "en": "Use the crook umbrella to pull the ring at the top of the rain pipe. Or ask {tavi}."}},
+    "air": {"name": {"de": "Warme Luft für den Schlafraum", "en": "Warm air for the dormitory"}, "hint": {"de": "Das Rohr endet unter dem Bett mit der schweren Matratze. Schieb es weg und lass {tavi} im Keller die Klappe öffnen.", "en": "The pipe ends under the bed with the heavy mattress. Push it away and have {tavi} open the flap in the cellar."}},
+    "light": {"name": {"de": "Licht für den Stern", "en": "Light for the star"}, "hint": {"de": "Stell Funzel in den Messinghalter und dreh das Rad am Spiegel auf den Stern.", "en": "Put Funzel into the brass holder and turn the wheel of the mirror to the star."}},
+    "roof": {"name": {"de": "Die Dachluke ist offen", "en": "The roof hatch is open"}, "hint": {"de": "Klettere oben in der Kuppel hinaus.", "en": "Climb out, up in the dome."}}
+  },
+  "general": {
+    "look": [{"de": "Alt, schief und ab heute unseres.", "en": "Old, crooked and ours from today."}],
+    "use": [{"de": "Lieber nicht.", "en": "I'd rather not."}],
+    "with": [[{"de": "Das passt nicht zusammen.", "en": "Those two don't go together."}], [{"de": "Bette sagt, ein Schirm löst fast alles. Fast.", "en": "Bette says an umbrella solves almost everything. Almost."}], [{"de": "Ich sehe noch mal nach, wo es hakt.", "en": "I'll have another look at where it sticks."}]],
+    "exit": [{"de": "Da komme ich nicht durch.", "en": "I can't get through there."}],
+    "goodbye": {"de": "Ich bin gleich wieder da.", "en": "I'll be right back."},
+    "end": {"de": "Ende von Kapitel 1.", "en": "End of chapter 1."}
+  },
+  "steps": {
+    "door": {
+      "lines": [
+        {"when": {"pledge": ["none", "choosing"]}, "de": "Guten Abend.", "en": "Good evening."},
+        {"when": {"pledge": "patience"}, "de": "Wir würden gern heute noch rein.", "en": "We'd like to get in some time today."},
+        {"when": {"pledge": "manners"}, "de": "Du brauchst dringend frische Farbe.", "en": "You badly need a coat of paint."},
+        {"when": {"pledge": "caution"}, "de": "Was passiert, wenn ich an beiden Klinken gleichzeitig ziehe?", "en": "What happens if I pull both handles at once?"},
+        {"who": "door", "when": {"pledge": ["patience", "manners", "caution"]}, "de": "Einen Moment. Die Pfandmarke, bitte. Und das sprechende Glas.", "en": "One moment. The deposit token, please. And the talking glass."},
+        {"when": {"pledge": ["patience", "manners", "caution"]}, "de": "Oh. Ich glaube, ich hätte vorhin gern ein paar Sachen anders gesagt.", "en": "Oh. I think I'd have liked to say a few things differently earlier."},
+        {"who": "door", "de": "Nenne mir den Grund eures Kommens.", "en": "State the reason for your coming."},
+        {"de": "Wir wohnen hier.", "en": "We live here."},
+        {"who": "door", "de": "Endlich. Ich muss für das Hausbuch drei Dinge eintragen. Wer zieht ein, was braucht ihr, und wie soll ich euch morgen wecken?", "en": "At last. I have to enter three things in the house book. Who is moving in, what do you need, and how shall I wake you tomorrow?"},
+        {"who": "door", "de": "Ihr dürft euch das aussuchen. Der letzte Bewohner hat in allen drei Feldern „Professor Halm“ eingetragen.", "en": "You may choose. The last resident wrote “Professor Halm” in all three boxes."},
+        {"who": "tavi", "de": "Wie haben Sie den denn geweckt?", "en": "So how did you wake him?"},
+        {"who": "door", "de": "Jeden Morgen kam Professor Halm von gegenüber und klopfte. Sechs Jahre lang.", "en": "Every morning Professor Halm came over from across the way and knocked. For six years."},
+        {"who": "door", "de": "Also. Wer zieht ein?", "en": "Well then. Who is moving in?"}
+      ]
+    },
+    "who-names": {
+      "reply": {"de": "{mika}, {juno}, {tavi} und Nell.", "en": "{mika}, {juno}, {tavi} and Nell."},
+      "lines": [
+        {"who": "door", "de": "Vier Namen. Danke. Ich musste das Buch schon quer legen.", "en": "Four names. Thank you. I had to turn the book sideways for this."},
+        {"who": "door", "de": "Und was braucht ihr?", "en": "And what do you need?"}
+      ]
+    },
+    "who-lantern": {
+      "reply": {"de": "Vier Kinder und eine sehr kleine Laterne.", "en": "Four children and a very small lantern."},
+      "lines": [
+        {"who": "funzel", "de": "Eine reisegeeignete Laterne.", "en": "A lantern suitable for travel."},
+        {"who": "door", "de": "Und was braucht ihr?", "en": "And what do you need?"}
+      ]
+    },
+    "who-guild": {
+      "reply": {"de": "Eine Gesellschaft zur beruflichen Erforschung von Türen.", "en": "A society for the professional study of doors."},
+      "lines": [
+        {"who": "door", "de": "In dem Fall zeige ich euch morgen mein Kniegelenk.", "en": "In that case I shall show you my knee joint tomorrow."},
+        {"who": "door", "de": "Und was braucht ihr?", "en": "And what do you need?"}
+      ]
+    },
+    "need-beds": {
+      "reply": {"de": "Vier warme Betten.", "en": "Four warm beds."},
+      "lines": [
+        {"who": "door", "de": "Die stehen oben. Mit der Wärme müsst ihr unten anfangen.", "en": "They're upstairs. For the warmth you'll have to start at the bottom."},
+        {"who": "door", "de": "Und wie soll ich euch wecken?", "en": "And how shall I wake you?"}
+      ]
+    },
+    "need-wall": {
+      "reply": {"de": "Einen Weg durch die Wand. Du sahst einfacher aus.", "en": "A way through the wall. You looked easier."},
+      "lines": [
+        {"who": "door", "de": "Ihr habt Glück. Ich geh ganz auf.", "en": "You're in luck. I open all the way."},
+        {"who": "door", "de": "Und wie soll ich euch wecken?", "en": "And how shall I wake you?"}
+      ]
+    },
+    "need-light": {
+      "reply": {"de": "Ein Licht, das die ganze Nacht anbleibt.", "en": "A light that stays on all night."},
+      "lines": [
+        {"who": "door", "de": "Am Schlafsaal sitzt ein Nachtglas. Das lässt sich von unten füllen.", "en": "There's a night glass in the dormitory. It can be filled from below."},
+        {"who": "door", "de": "Und wie soll ich euch wecken?", "en": "And how shall I wake you?"}
+      ]
+    },
+    "wake-quiet": {
+      "reply": {"de": "Leise, bitte.", "en": "Quietly, please."},
+      "lines": [
+        {"who": "door", "de": "Ich schiebe euch ein wenig Sonne unter der Tür durch.", "en": "I'll push a little sunshine under the door for you."}
+      ]
+    },
+    "wake-applause": {
+      "reply": {"de": "Mit Applaus.", "en": "With applause."},
+      "lines": [
+        {"who": "door", "de": "Dafür nehme ich beide Briefklappen.", "en": "I'll use both letter flaps for that."}
+      ]
+    },
+    "wake-late": {
+      "reply": {"de": "So spät, dass wir rennen müssen.", "en": "So late that we have to run."},
+      "lines": [
+        {"who": "door", "de": "Ich kenne den Stundenplan. Das lässt sich einrichten.", "en": "I know the timetable. That can be arranged."}
+      ]
+    },
+    "door-open": {
+      "lines": [
+        {"who": "door", "de": "Eingetragen. Füße abtreten, Träume bitte leise. Willkommen zu Hause.", "en": "Entered. Wipe your feet, dream quietly, please. Welcome home."}
+      ]
+    },
+    "try-riddle": {
+      "lines": [
+        {"who": "door", "de": "Bitte am Eingang keine Instrumente einführen. Das Hausbuch liegt schon bereit.", "en": "Kindly insert no instruments into the entrance. The house book is ready."}
+      ]
+    },
+    "house": {
+      "lines": [
+        {"de": "Man sieht ja den Atem. Und wo haben die Bilder gehangen?", "en": "You can see your breath in here. And where are the pictures that used to hang there?"},
+        {"who": "juno", "de": "Das ist ein altes Warmlufthaus! Bei uns haben sie das ausgebaut, als mein Vater klein war.", "en": "This is an old warm-air house! They took ours out when my father was little."},
+        {"who": "tavi", "de": "Kriegst du es an?", "en": "Can you get it going?"},
+        {"who": "juno", "de": "Wenn ihr mir helft. Erst Wasser in den Kessel. Der macht warme Luft. Die dreht oben das Rad für den Spiegel.", "en": "If you help me. First water into the boiler. That makes warm air. Up there it turns the wheel for the mirror."},
+        {"who": "funzel", "de": "Und wer macht das Licht?", "en": "And who does the light?"},
+        {"who": "juno", "de": "Du, wenn du möchtest.", "en": "You, if you like."}
+      ]
+    },
+    "water-where": {
+      "reply": {"de": "Wo muss das Wasser hin?", "en": "Where does the water have to go?"},
+      "lines": [
+        {"who": "juno", "de": "Zum blauen Kessel. Die Leitung endet unten am Schauglas.", "en": "To the blue boiler. The pipe ends down there at the gauge."}
+      ]
+    },
+    "water-pull": {
+      "reply": {"de": "Woran ziehe ich?", "en": "What do I pull on?"},
+      "lines": [
+        {"who": "nell", "de": "An dem Ring über mir. So einen gebogenen Griff hab ich vorhin an deiner Tasche gesehen.", "en": "On the ring above me. I saw a curved handle like that on your bag earlier."}
+      ]
+    },
+    "water-rain": {
+      "reply": {"de": "Die ganze Dachrinne läuft in eine einzige Geranie.", "en": "The whole gutter runs into one single geranium."},
+      "lines": [
+        {"who": "nell", "de": "Die Erde schwimmt schon. Ich halt die Schüssel drunter, wenn du umstellst.", "en": "The soil's afloat already. I'll hold the bowl under it when you switch it over."}
+      ]
+    },
+    "pull-pipe": {
+      "lines": [
+        {"who": "nell", "de": "Ich hab die Schüssel. Zieh!", "en": "I've got the bowl. Pull!"}
+      ]
+    },
+    "pull-strap": {
+      "reply": {"de": "Kommst du an den Ring oben am Rohr?", "en": "Can you reach the ring up there on the pipe?"},
+      "lines": [
+        {"who": "tavi", "de": "Mit der Schlaufe von deiner Tasche. Halt mal, eins, zwei …", "en": "With the strap of your bag. Hold this, one, two …"}
+      ]
+    },
+    "water": {
+      "lines": [
+        {"who": "tavi", "de": "Es gluckert! Und der Stein glüht. Hier unten ist es jetzt herrlich.", "en": "It's gurgling! And the stone is glowing. It's lovely down here now."},
+        {"who": "juno", "de": "Dann lass mal was davon nach oben.", "en": "Then let some of it come up here."}
+      ]
+    },
+    "air-find": {
+      "reply": {"de": "Wo kommt die warme Luft raus?", "en": "Where does the warm air come out?"},
+      "lines": [
+        {"who": "juno", "de": "Folge dem roten Rohr bis unters Bett. Das gestreifte Band muss dort flattern.", "en": "Follow the red pipe until it goes under the bed. The striped ribbon there has to flutter."}
+      ]
+    },
+    "move-bed": {
+      "lines": [
+        {"who": "nell", "de": "Moment, ich fass am anderen Ende an.", "en": "Wait, I'll take the other end."},
+        {"who": "nell", "de": "Eins, zwei, schieb!", "en": "One, two, push!"}
+      ]
+    },
+    "flap-wait": {
+      "lines": [
+        {"who": "tavi", "de": "Das Schloss schon. Aber dann drücken wir die ganze heiße Luft gegen die Matratze oben.", "en": "The lock, yes. But then we push all that hot air against the mattress up there."},
+        {"who": "tavi", "de": "Räumt das Bett vom Gitter. Ich bleib so lange hier dran.", "en": "Get the bed off the grate. I'll stay here on the lock."}
+      ]
+    },
+    "flap-ask-wait": {
+      "reply": {"de": "Kannst du die Klappe öffnen?", "en": "Can you open the flap?"},
+      "lines": [
+        {"who": "tavi", "de": "Das Schloss schon. Aber dann drücken wir die ganze heiße Luft gegen die Matratze oben.", "en": "The lock, yes. But then we push all that hot air against the mattress up there."},
+        {"who": "tavi", "de": "Räumt das Bett vom Gitter. Ich bleib so lange hier dran.", "en": "Get the bed off the grate. I'll stay here on the lock."}
+      ]
+    },
+    "flap-open": {
+      "lines": [
+        {"who": "tavi", "de": "Mit einer Haarnadel. Alte Theaterregel, irgendwo klemmt immer was.", "en": "With a hairpin. Old rule of the theatre, something always sticks somewhere."}
+      ]
+    },
+    "flap-ask-open": {
+      "reply": {"de": "Jetzt ist oben frei. Machst du die Klappe auf?", "en": "It's clear up here now. Will you open the flap?"},
+      "lines": [
+        {"who": "tavi", "de": "Mit einer Haarnadel. Alte Theaterregel, irgendwo klemmt immer was.", "en": "With a hairpin. Old rule of the theatre, something always sticks somewhere."}
+      ]
+    },
+    "flap-late": {
+      "lines": [
+        {"who": "tavi", "de": "Oben frei? Dann los!", "en": "Clear up there? Off we go!"}
+      ]
+    },
+    "air": {
+      "lines": [
+        {"who": "juno", "de": "Das obere Band flattert! Und in der Kuppel dreht sich das Rad.", "en": "The upper ribbon is fluttering! And the wheel in the dome is turning."},
+        {"who": "nell", "de": "Komm mal mit den Füßen hierher. Genau auf die Stelle.", "en": "Come and put your feet here. Right on this spot."},
+        {"de": "Oh.", "en": "Oh."}
+      ]
+    },
+    "light-mirror": {
+      "reply": {"de": "Was macht der große Spiegel?", "en": "What does the big mirror do?"},
+      "lines": [
+        {"who": "juno", "de": "Er sammelt das bisschen Licht und schickt es gebündelt zurück. Wir brauchen den Stern.", "en": "It gathers what little light there is and sends it back in one beam. We need the star."}
+      ]
+    },
+    "place-funzel": {
+      "lines": [
+        {"who": "funzel", "de": "Von hier unten bis unters Dach? Das schaffe ich nie.", "en": "From down here all the way up to the roof? I'll never manage that."},
+        {"de": "Wir probieren erst mal bis zur Zimmerdecke.", "en": "Let's just try as far as the ceiling."},
+        {"who": "funzel", "de": "Gut. Stell mich in den Ring. Dann hab ich beide Seiten frei.", "en": "All right. Put me in the ring. Then I have both sides free."}
+      ]
+    },
+    "mirror-eye": {
+      "lines": [
+        {"de": "Rad auf „Auge“ gestellt.", "en": "Wheel set to “eye”."},
+        {"when": {"holder": "funzel", "done": ["air"]}, "de": "Das Auge. Da oben klimpert jemand mit riesigen Wimpern.", "en": "The eye. Somebody up there is batting enormous eyelashes."},
+        {"who": "tavi", "when": {"holder": "funzel", "done": ["air"]}, "de": "Wartet. Ich möchte sehen, wie ich zwinkere.", "en": "Wait. I want to see myself wink."}
+      ]
+    },
+    "mirror-star": {
+      "lines": [
+        {"de": "Rad auf „Stern“ gestellt.", "en": "Wheel set to “star”."}
+      ]
+    },
+    "mirror-moon": {
+      "lines": [
+        {"de": "Rad auf „Mond“ gestellt.", "en": "Wheel set to “moon”."},
+        {"when": {"holder": "funzel", "done": ["air"]}, "de": "Der Mond. Auf der alten Karte geht er richtig auf.", "en": "The moon. It's really rising on the old map."}
+      ]
+    },
+    "light": {
+      "lines": [
+        {"who": "nell", "de": "Die kleinen Kugeln über den Betten! Alle vier!", "en": "The little globes over the beds! All four of them!"},
+        {"who": "funzel", "de": "Bis zur Zimmerdecke, ja?", "en": "As far as the ceiling, was it?"},
+        {"de": "Ich hab mich mit der Höhe verschätzt.", "en": "I misjudged the height."},
+        {"who": "funzel", "de": "Vier Regenbogen. Auf jedem Kopfkissen einer. Nur zur Eingewöhnung.", "en": "Four rainbows. One on every pillow. Just to help you settle in."},
+        {"who": "juno", "de": "Oben ist gerade ein Riegel aufgesprungen. Die Dachluke!", "en": "A bolt just sprang open up there. The roof hatch!"}
+      ]
+    },
+    "try-pot": {
+      "lines": [
+        {"who": "juno", "de": "Der Deckel bleibt zu. Das Regenrohr oben könnte uns die ganze Nacht versorgen.", "en": "The lid stays shut. The rain pipe up there could keep us going all night."}
+      ]
+    },
+    "try-heat": {
+      "lines": [
+        {"who": "funzel", "de": "Ich würde mich gern erst auf die Stelle im Messingring bewerben.", "en": "I would rather apply for the position in the brass ring first."}
+      ]
+    },
+    "try-dark": {
+      "lines": [
+        {"de": "Jetzt kann ich genau sehen, wie das Zimmer ohne Licht aussieht.", "en": "Now I can see exactly what the room looks like without light."}
+      ]
+    },
+    "roof": {
+      "lines": [
+        {"de": "Die Bäckerin baut ihren Stand ab. Die Markise klappt erst beim dritten Mal.", "en": "The baker is taking down her stall. The awning only folds at the third try."},
+        {"who": "nell", "de": "Ich hab die Birnen in Viertel geschnitten. Welche von den beiden war für morgen?", "en": "I cut the pears into quarters. Which of the two was for tomorrow?"},
+        {"de": "Die, die du gerade isst.", "en": "The one you're eating."},
+        {"de": "Nimm ruhig das letzte Viertel. Isst du morgen mit mir Frühstück? Ich muss um neun kurz zum Brunnen.", "en": "Go on, have the last quarter. Will you have breakfast with me tomorrow? I have to go to the fountain at nine."},
+        {"who": "nell", "de": "Willst du zurück?", "en": "Do you want to go back?"}
+      ]
+    },
+    "back-tell": {
+      "reply": {"de": "Ich will dem Mann sagen, dass er nicht warten muss.", "en": "I want to tell the man he needn't wait."},
+      "lines": [
+        {"who": "nell", "de": "Dann gehen wir nach dem Frühstück zusammen hin.", "en": "Then we'll go there together after breakfast."}
+      ]
+    },
+    "back-unsure": {
+      "reply": {"de": "Ich weiß noch nicht, wie ich mich morgen fühle.", "en": "I don't know yet how I'll feel tomorrow."},
+      "lines": [
+        {"who": "nell", "de": "Dann hol ich dich um halb neun. Entscheiden kannst du auch beim Essen.", "en": "Then I'll fetch you at half past eight. You can decide while you eat."}
+      ]
+    },
+    "back-washing": {
+      "reply": {"de": "Ich muss jemanden an seine Wäsche erinnern.", "en": "I have to remind somebody of his washing."},
+      "lines": [
+        {"who": "nell", "de": "Gut. Ich dachte schon, du fährst.", "en": "Good. I thought you were leaving."}
+      ]
+    },
+    "roof-paper": {
+      "lines": [
+        {"who": "tavi", "de": "Ist das der Stundenplan?", "en": "Is that the timetable?"},
+        {"who": "juno", "de": "Die Orte, die wir ohne Begleitung nicht betreten dürfen.", "en": "The places we are not allowed to enter unaccompanied."},
+        {"who": "nell", "de": "Ist das Dach dabei?", "en": "Is the roof on it?"},
+        {"who": "juno", "de": "Ja.", "en": "Yes."},
+        {"de": "Was ist denn ein Flüstergewächshaus?", "en": "What is a whispering greenhouse?"},
+        {"who": "juno", "de": "Seite sechs. Da muss man ganz leise sein, sonst wachsen die Hecken zu.", "en": "Page six. You have to be very quiet in there, or the hedges grow shut."},
+        {"who": "tavi", "de": "Das würde ich mir gern ansehen.", "en": "I'd like to see that."},
+        {"who": "nell", "de": "Dann gehen wir hin. Wir können doch fragen, ob uns jemand mitnimmt.", "en": "Then let's go. We can always ask if somebody will take us."},
+        {"de": "Und die anderen?", "en": "And the others?"},
+        {"who": "nell", "de": "Die können wir auch fragen.", "en": "We can ask them too."},
+        {"de": "Ich meine die anderen Orte.", "en": "I mean the other places."},
+        {"who": "juno", "de": "Elf Seiten. Wenn wir jede Woche zwei schaffen …", "en": "Eleven pages. If we do two every week …"},
+        {"who": "tavi", "de": "Abgemacht. Bis zum letzten Schultag waren wir überall.", "en": "It's a deal. By the last day of school we'll have been everywhere."},
+        {"who": "nell", "de": "Alle vier?", "en": "All four of us?"},
+        {"de": "Alle vier.", "en": "All four of us."}
+      ]
+    },
+    "look-door": {
+      "lines": [
+        {"de": "Eine Tür mit sehr viel Gesicht. „Nachtportier“ steht auf dem Schild.", "en": "A door with a great deal of face. The plate says “night porter”."}
+      ]
+    },
+    "look-book": {
+      "lines": [
+        {"de": "Ein aufgeschlagenes Gästebuch. Seite um Seite „Professor Halm“.", "en": "An open guest book. Page after page of “Professor Halm”."}
+      ]
+    },
+    "look-nell": {
+      "lines": [
+        {"de": "Nell krempelt schon wieder die Ärmel hoch.", "en": "Nell is turning up her sleeves again."}
+      ]
+    },
+    "look-juno": {
+      "lines": [
+        {"de": "{juno} leuchtet am ganzen Mantel. Vor Freude, glaube ich.", "en": "The coat {juno} wears is glowing all over. With joy, I think."}
+      ]
+    },
+    "look-tavi": {
+      "lines": [
+        {"de": "{tavi} hat die Krone aufbehalten. Zu Recht.", "en": "{tavi} kept the crown on. Rightly so."}
+      ]
+    },
+    "look-panel": {
+      "lines": [
+        {"de": "Drei Fenster: eine leere Wanne, ein stiller Lüfter, ein dunkler Stern. Von jedem führt eine Leitung weg, blau, rot und gelb.", "en": "Three windows: an empty tub, a silent fan, a dark star. A pipe leads away from each of them, blue, red and yellow."}
+      ]
+    },
+    "look-panel-water": {
+      "lines": [
+        {"de": "Das Wasser läuft. Der Lüfter steht noch, und der Stern ist dunkel.", "en": "The water is running. The fan is still, and the star is dark."}
+      ]
+    },
+    "look-panel-air": {
+      "lines": [
+        {"de": "Wasser und Luft. Fehlt nur noch der Stern.", "en": "Water and air. Only the star is missing."}
+      ]
+    },
+    "look-panel-light": {
+      "lines": [
+        {"de": "Alle drei Fenster leuchten. Das Haus ist wach.", "en": "All three windows are lit. The house is awake."}
+      ]
+    },
+    "look-pipe": {
+      "lines": [
+        {"de": "Der Regen läuft in den Blumenkasten. Zum blauen Kessel ginge es andersherum. Am Hebel fehlt der Griff, da ist nur ein Ring.", "en": "The rain runs into the flower box. The other way leads to the blue boiler. The lever has lost its handle, there's only a ring."}
+      ]
+    },
+    "look-pipe-done": {
+      "lines": [
+        {"de": "Es rauscht nach unten. Die Geranie atmet auf.", "en": "It's rushing downwards. The geranium is relieved."}
+      ]
+    },
+    "look-boiler": {
+      "lines": [
+        {"de": "Der Kessel ist leer. Das Schauglas auch.", "en": "The boiler is empty. So is the gauge."}
+      ]
+    },
+    "look-boiler-full": {
+      "lines": [
+        {"de": "Er brummt. Es klingt zufrieden.", "en": "It's humming. It sounds content."}
+      ]
+    },
+    "look-flap": {
+      "lines": [
+        {"de": "„Schlafraum. Vor dem Öffnen oberen Auslass freilegen.“", "en": "“Dormitory. Clear the upper outlet before opening.”"}
+      ]
+    },
+    "look-flap-open": {
+      "lines": [
+        {"de": "Offen. Das Band davor weht ganz waagerecht.", "en": "Open. The ribbon in front of it is blowing quite level."}
+      ]
+    },
+    "look-bed": {
+      "lines": [
+        {"de": "Ein Bett mit einer sehr schweren Matratze. Es steht genau auf einem Gitter im Boden.", "en": "A bed with a very heavy mattress. It stands right on top of a grate in the floor."}
+      ]
+    },
+    "look-bed-aside": {
+      "lines": [
+        {"de": "In der Ecke stört sie keinen. Nur den Bären.", "en": "In the corner it's in nobody's way. Except the bear's."}
+      ]
+    },
+    "look-holder": {
+      "lines": [
+        {"de": "Ein Messingring mit dem Umriss einer Laterne. Daneben ist ein Strahl gezeichnet, nach oben, über den Spiegel, zum Stern.", "en": "A brass ring with the outline of a lantern. Next to it somebody has drawn a beam: up, over the mirror, to the star."}
+      ]
+    },
+    "look-mirror": {
+      "lines": [
+        {"de": "Er steckt noch in seiner Hülle. Am Rad kann ich trotzdem schon drehen: Mond, Auge, Stern.", "en": "It's still in its cover. I can turn the wheel all the same: moon, eye, star."}
+      ]
+    },
+    "look-mirror-up": {
+      "lines": [
+        {"de": "Der Spiegel ist wach. Sein Rad rastet ein bei Mond, Auge und Stern.", "en": "The mirror is awake. Its wheel clicks in at moon, eye and star."}
+      ]
+    },
+    "look-funzel": {
+      "lines": [
+        {"de": "Sie leuchtet, als hätte sie nie etwas anderes vorgehabt.", "en": "She is shining as if she had never meant to do anything else."}
+      ]
+    },
+    "look-town": {
+      "lines": [
+        {"de": "Der Markt wird dunkel, Licht für Licht. Am Brunnen sitzen noch die Kleinen.", "en": "The market is going dark, light by light. The little ones are still sitting on the fountain."}
+      ]
+    },
+    "look-forest": {
+      "lines": [
+        {"de": "Der Dämmerwald. Von hier oben sieht er fast freundlich aus.", "en": "The Dusk Forest. From up here it looks almost friendly."}
+      ]
+    }
+  }
+}

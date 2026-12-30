@@ -1,0 +1,37 @@
+{
+  "width": 1366,
+  "height": 768,
+  "background": "background.svg",
+  "floorSound": "wood",
+  "ambience": "room",
+  "depth": {"far": {"y": 540, "scale": 0.8}, "near": {"y": 740, "scale": 1.04}, "foreshortening": 1.6},
+  "floor": [[404, 544], [956, 544], [1070, 748], [298, 748]],
+  "start": {"at": [480, 660], "facing": "right"},
+  "entries": {"tailor": {"at": [470, 650], "facing": "right"}},
+  "pieces": [
+    {"id": "bench", "src": "bench.svg", "box": [426, 430, 644, 596], "baseline": 578, "footprint": [[432, 556], [636, 556], [642, 582], [426, 582]]},
+    {"id": "snow", "src": "snow.svg", "box": [766, 470, 1026, 608], "baseline": 588, "footprint": [[774, 558], [1016, 558], [1022, 592], [768, 592]]}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "snow-back", "box": [400, 20, 966, 480], "count": 34, "size": [2, 4], "colors": ["#ffffff", "#cfe4ff"], "drift": [2, 34], "sway": 12, "life": 12, "opacity": 0.85, "baseline": 500},
+      {"id": "snow-front", "box": [320, 0, 1060, 640], "count": 22, "size": [3, 7], "colors": ["#ffffff"], "drift": [-4, 58], "sway": 16, "life": 10, "opacity": 0.9, "baseline": 900},
+      {"id": "steam", "box": [740, 210, 850, 300], "count": 8, "size": [6, 12], "colors": ["#ffe8cc"], "drift": [-4, -20], "sway": 8, "life": 5, "opacity": 0.3, "shape": "glow", "baseline": 500}
+    ],
+    "light": [
+      {"at": [791, 304], "radius": [170, 150], "color": "#ffb45a", "strength": 0.4, "motion": "flicker", "baseline": 500},
+      {"at": [340, 420], "radius": [130, 220], "color": "#ffb45a", "strength": 0.22, "motion": "pulse", "period": 8}
+    ],
+    "figureLight": [
+      {"along": "x", "stops": [[300, 1.05, 0.25], [520, 0.98, -0.15], [720, 1.05, 0.05], [1070, 0.9, -0.35]]},
+      {"at": [791, 570], "radius": [170, 90], "brightness": 1.15, "warmth": 0.3}
+    ]
+  },
+  "hotspots": [
+    {"target": "snow", "shape": [[778, 490], [1010, 490], [1010, 594], [778, 594]], "stand": [760, 650], "facing": "right"},
+    {"target": "hatch", "shape": [[700, 232], [880, 232], [880, 384], [700, 384]], "stand": [712, 640], "facing": "away"}
+  ],
+  "exits": [
+    {"to": "tailor", "shape": [[286, 170], [394, 170], [394, 600], [286, 600]], "stand": [420, 640], "facing": "left"}
+  ]
+}

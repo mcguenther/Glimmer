@@ -9,12 +9,17 @@
   "start": {"at": [540, 656], "facing": "toward"},
   "entries": {"umbrella-shop": {"at": [1556, 530], "facing": "toward"}},
   "pieces": [
+    {"id": "beam-far-thin", "src": "beam-far-thin.svg", "box": [660, 150, 1060, 450], "baseline": 429, "when": {"beam": "thin"}},
+    {"id": "beam-far-firm", "src": "beam-far-firm.svg", "box": [660, 150, 1060, 450], "baseline": 429, "when": {"beam": "firm"}},
     {"id": "man-outside", "src": "man-outside.svg", "box": [665, 165, 865, 450], "baseline": 430, "when": {"window": "stuck"}},
+    {"id": "greeting", "src": "greeting.svg", "box": [864, 320, 1064, 426], "baseline": 431, "when": {"window": "stuck"}},
     {"id": "window-shut", "src": "window-shut.svg", "box": [645, 65, 1080, 460], "baseline": 440, "when": {"window": "stuck"}},
     {"id": "window-open", "src": "window-open.svg", "box": [555, 65, 1170, 495], "baseline": 440, "when": {"window": "open"}},
     {"id": "shaft", "src": "shaft.svg", "box": [600, 430, 1070, 725], "baseline": 450},
     {"id": "beam-thin", "src": "beam-thin.svg", "box": [560, 425, 1060, 745], "baseline": 460, "when": {"beam": "thin"}},
     {"id": "beam-firm", "src": "beam-firm.svg", "box": [500, 420, 1100, 760], "baseline": 460, "when": {"beam": "firm"}},
+    {"id": "bag", "src": "bag.svg", "box": [620, 385, 706, 460], "baseline": 465, "when": {"window": "open"}},
+    {"id": "cord", "src": "cord.svg", "box": [912, 436, 1026, 468], "baseline": 466, "when": {"beam": "thin"}},
     {"id": "moth", "src": "moth.svg", "box": [925, 95, 1035, 200], "baseline": 470},
     {"id": "bed", "src": "bed.svg", "box": [20, 395, 465, 668], "baseline": 640, "footprint": [[40, 590], [448, 590], [462, 640], [40, 640]]},
     {"id": "man-inside", "src": "man-inside.svg", "box": [1060, 335, 1220, 580], "baseline": 566, "footprint": [[1080, 558], [1214, 558], [1218, 570], [1076, 570]], "when": {"window": "open"}},
@@ -22,7 +27,7 @@
   ],
   "effects": {
     "particles": [
-      {"id": "dust-thin", "box": [640, 150, 1010, 660], "count": 22, "size": [2, 4.5], "colors": ["#fff6d8", "#ffe6a8"], "drift": [-3, 4], "sway": 10, "life": 13, "opacity": 0.8, "baseline": 462, "when": {"beam": "thin"}},
+      {"id": "dust-thin", "box": [890, 220, 1000, 320], "count": 20, "size": [3, 5.5], "colors": ["#ffd23f", "#ffb31c", "#fff3b0"], "drift": [-3, 3], "sway": 10, "life": 13, "opacity": 0.8, "baseline": 462, "when": {"beam": "thin"}},
       {"id": "dust-firm", "box": [640, 140, 1020, 680], "count": 44, "size": [2.5, 6], "colors": ["#fffbe8", "#ffd978", "#fff0b8"], "drift": [-4, 3], "sway": 12, "life": 12, "opacity": 1, "baseline": 462, "when": {"beam": "firm"}},
       {"id": "motes-firm", "box": [610, 480, 940, 700], "count": 16, "size": [2, 3.5], "colors": ["#fff3c0"], "shape": "glow", "drift": [2, -12], "sway": 8, "life": 7, "opacity": 0.9, "when": {"beam": "firm"}}
     ],
@@ -30,6 +35,7 @@
       {"at": [930, 215], "radius": [300, 260], "color": "#ffe9ae", "strength": 0.42, "motion": "pulse", "period": 8, "baseline": 465},
       {"at": [790, 620], "radius": [330, 130], "color": "#ffd58a", "strength": 0.16, "motion": "pulse", "period": 8, "when": {"beam": "thin"}},
       {"at": [800, 610], "radius": [380, 170], "color": "#ffc966", "strength": 0.34, "motion": "pulse", "period": 6, "when": {"beam": "firm"}},
+      {"at": [868, 147], "radius": [52, 52], "color": "#ffd257", "strength": 0.6, "motion": "pulse", "period": 3, "baseline": 465, "when": {"window": "stuck"}},
       {"at": [354, 226], "radius": [90, 90], "color": "#ffc27a", "strength": 0.45, "motion": "flicker"},
       {"at": [1556, 480], "radius": [130, 80], "color": "#ffb066", "strength": 0.3, "motion": "flicker"}
     ],
@@ -54,5 +60,8 @@
   ],
   "exits": [
     {"to": "umbrella-shop", "shape": [[1462, 170], [1652, 170], [1652, 508], [1462, 508]], "stand": [1556, 520], "facing": "away"}
+  ],
+  "signs": [
+    {"id": "greeting", "at": [964, 371], "width": 150, "size": 24, "color": "#33506e", "angle": -4, "font": "\"Segoe Print\", \"Bradley Hand\", \"Chalkboard SE\", cursive", "baseline": 431, "when": {"window": "stuck"}}
   ]
 }

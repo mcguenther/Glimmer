@@ -1,0 +1,42 @@
+{
+  "width": 1700,
+  "height": 768,
+  "background": "background.svg",
+  "floorSound": "stone",
+  "ambience": "evening",
+  "depth": {"far": {"y": 508, "scale": 0.62}, "near": {"y": 748, "scale": 0.95}, "foreshortening": 1.6},
+  "floor": [[40, 510], [1640, 510], [1660, 540], [1480, 600], [1470, 748], [40, 748]],
+  "start": {"at": [240, 600], "facing": "right"},
+  "entries": {"bakery-lane": {"at": [240, 590], "facing": "right"}},
+  "pieces": [
+    {"id": "trader", "src": "people/trader.svg", "box": [590, 156, 806, 588], "baseline": 584, "footprint": [[622, 568], [774, 568], [780, 590], [616, 590]]},
+    {"id": "tavi", "src": "people/tavi-play.svg", "box": [1000, 170, 1136, 448], "baseline": 544, "footprint": [[906, 540], [1236, 540], [1244, 582], [898, 582]], "when": {"tavi": ["stage", "freed"]}},
+    {"id": "theatre", "src": "theatre.svg", "box": [900, 76, 1240, 582], "baseline": 578, "footprint": [[906, 540], [1236, 540], [1244, 582], [898, 582]]},
+    {"id": "kids", "src": "kids.svg", "box": [1216, 470, 1420, 660], "baseline": 652, "footprint": [[1216, 622], [1420, 622], [1424, 658], [1212, 658]], "when": {"undone": ["truth"]}},
+    {"id": "kids-crown", "src": "kids-crown.svg", "box": [1216, 470, 1420, 660], "baseline": 652, "footprint": [[1216, 622], [1420, 622], [1424, 658], [1212, 658]], "when": {"done": ["truth"]}},
+    {"id": "foreground", "src": "foreground.svg", "box": [1470, 560, 1700, 768], "baseline": 900}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "motes", "box": [300, 180, 760, 480], "count": 14, "size": [2, 4], "colors": ["#ffc0e0", "#ffd890"], "drift": [2, -8], "sway": 10, "life": 9, "shape": "glow", "opacity": 0.7, "baseline": 510},
+      {"id": "snow", "box": [930, 240, 1220, 580], "count": 36, "size": [2.5, 5], "colors": ["#ffffff", "#fff2c8"], "drift": [-6, 34], "sway": 12, "life": 7, "baseline": 660, "when": {"done": ["truth"]}}
+    ],
+    "light": [
+      {"at": [1070, 500], "radius": [230, 150], "color": "#ffc060", "strength": 0.5, "motion": "flicker", "baseline": 579},
+      {"at": [1070, 600], "radius": [260, 80], "color": "#ffae52", "strength": 0.28, "motion": "flicker"},
+      {"at": [486, 350], "radius": [200, 130], "color": "#ff9ad0", "strength": 0.28, "motion": "pulse", "period": 6, "baseline": 510},
+      {"at": [146, 360], "radius": [120, 200], "color": "#ffd890", "strength": 0.4, "motion": "pulse", "period": 4, "baseline": 510}
+    ],
+    "figureLight": [
+      {"along": "x", "stops": [[40, 1.05, 0.35], [360, 0.72, -0.35], [760, 0.74, -0.25], [1000, 0.95, 0.25], [1300, 0.85, 0.05], [1660, 0.65, -0.4]]}
+    ]
+  },
+  "hotspots": [
+    {"target": "trader", "shape": [[652, 200], [752, 200], [752, 580], [652, 580]], "stand": [528, 616], "facing": "right"},
+    {"target": "stage", "shape": [[930, 440], [1210, 440], [1210, 566], [930, 566]], "stand": [1000, 624], "facing": "away"},
+    {"target": "tavi", "shape": [[1006, 180], [1132, 180], [1132, 424], [1006, 424]], "stand": [836, 630], "facing": "right", "when": {"tavi": ["stage", "freed"]}}
+  ],
+  "exits": [
+    {"to": "bakery-lane", "shape": [[88, 182], [206, 182], [206, 512], [88, 512]], "stand": [150, 530], "facing": "left"}
+  ]
+}

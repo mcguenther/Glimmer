@@ -1,8 +1,14 @@
 {
-  "open-window": ["line", { "sound": "open" }, { "then": true }, "line", "line", "line"],
-  "take-rain": [{ "sound": "take" }, "line"],
-  "fill-vase": [{ "sound": "open" }, "line", { "then": true }, "line", "line"],
-  "open-cabinet": [{ "sound": "door" }, "line", "line"],
-  "dust-beam": [{ "sound": "open" }, "line", { "then": true }, "line", "line"],
-  "step-out": ["line", { "then": true }]
+  "meet-man": ["line", "line", "line", "line", "line", "line", {"sound": "refuse"}, "line"],
+  "open-window": [{"sound": "open"}, {"then": true}, {"wait": 700}, "line", "line", {"wait": 500}, "line"],
+  "explain": ["line", "line", "line", "line", "line", "line", "line", "line", "line", "line", "line", "line", "line", "line", "line", "line", {"wait": 1200}, "line", "line", "line", "line", "line"],
+  "dust-beam": [{"sound": "open"}, {"then": true}, {"wait": 1300}, "line", "line", {"sound": "repair"}, {"wait": 500}, "line"],
+  "farewell": ["line", "line", "line", "line", {"wait": 700}, "line", "line", "line", "line", "line", {"wait": 900}, {"then": true}],
+  "step-out": ["line", "line", {"then": true}],
+  "take-rain": [{"sound": "take"}, {"then": true}, "line", "line"],
+  "fill-vase": [{"sound": "open"}, "line", {"then": true}, "line"],
+  "open-cabinet": [{"sound": "door"}, {"then": true}, "line", {"wait": 600}, "line"],
+  "read-list": [{"wait": 900}, {"walk": [1180, 640]}, {"turn": "right"}, "line", "line", "line", "line", {"wait": 1500}, "line"],
+  "sky-home": ["line", {"turn": "left"}, {"then": true}, {"wait": 2600}, "line"],
+  "arrive": [{"wait": 1600}, "line", "line", "line", "line"]
 }

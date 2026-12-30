@@ -1,0 +1,85 @@
+{
+  "width": 2400,
+  "height": 768,
+  "background": "background.svg",
+  "floorSound": "stone",
+  "ambience": "evening",
+  "depth": {"far": {"y": 520, "scale": 0.4}, "near": {"y": 750, "scale": 0.7}, "foreshortening": 1.6},
+  "floor": [[24, 546], [60, 528], [470, 528], [480, 522], [2380, 522], [2390, 750], [24, 750]],
+  "start": {"at": [360, 620], "facing": "right"},
+  "entries": {
+    "dark-stairs": {"at": [200, 590], "facing": "right"},
+    "lamp-bridge": {"at": [400, 576], "facing": "toward"},
+    "bakery-lane": {"at": [1398, 566], "facing": "toward"},
+    "workshop": {"at": [1560, 572], "facing": "toward"},
+    "tailor": {"at": [1936, 572], "facing": "toward"}
+  },
+  "pieces": [
+    {"id": "feast-ground", "src": "feast-ground.svg", "box": [0, 0, 2400, 768], "baseline": 1, "when": {"lamp": "feast"}},
+    {"id": "searchlight-down", "src": "searchlight-down.svg", "box": [256, 70, 396, 192], "baseline": 2, "when": {"lamp": "feast"}},
+    {"id": "searchlight-away", "src": "searchlight-away.svg", "box": [256, 70, 396, 192], "baseline": 2, "when": {"lamp": "evening"}},
+    {"id": "confetti", "src": "confetti.svg", "box": [560, 200, 1500, 512], "baseline": 3, "when": {"lamp": "feast"}},
+    {"id": "lights-arch", "src": "lights-arch.svg", "box": [60, 420, 222, 520], "baseline": 4, "when": {"lamp": "feast"}},
+    {"id": "car", "src": "car.svg", "box": [2178, 316, 2378, 512], "baseline": 505},
+    {"id": "fountain", "src": "fountain.svg", "box": [556, 384, 884, 636], "baseline": 608, "footprint": [[566, 568], [640, 552], [800, 552], [874, 568], [884, 604], [800, 634], [640, 634], [562, 604]]},
+    {"id": "lights-rim", "src": "lights-rim.svg", "box": [560, 500, 884, 608], "baseline": 609, "when": {"lamp": "evening", "light": ["free", "baited"]}},
+    {"id": "bait", "src": "bait.svg", "box": [690, 562, 756, 606], "baseline": 610, "when": {"light": "baited"}},
+    {"id": "presser", "src": "people/presser.svg", "box": [966, 287, 1098, 551], "baseline": 548},
+    {"id": "stall", "src": "stall.svg", "box": [906, 170, 1156, 590], "baseline": 576, "footprint": [[918, 556], [1144, 556], [1148, 582], [914, 582]]},
+    {"id": "dragon", "src": "dragon.svg", "box": [1150, 458, 1300, 602], "baseline": 590, "footprint": [[1152, 574], [1300, 574], [1300, 598], [1152, 598]]},
+    {"id": "sweet-empty", "src": "sweet-empty.svg", "box": [1118, 556, 1166, 610], "baseline": 600, "when": {"sweet": "empty"}, "footprint": [[1122, 590], [1162, 590], [1162, 602], [1122, 602]]},
+    {"id": "sweet-full", "src": "sweet-full.svg", "box": [1118, 556, 1166, 610], "baseline": 600, "when": {"sweet": "full"}, "footprint": [[1122, 590], [1162, 590], [1162, 602], [1122, 602]]},
+    {"id": "shine-empty", "src": "shine-empty.svg", "box": [1162, 570, 1210, 624], "baseline": 614, "when": {"shine": "empty"}, "footprint": [[1166, 603], [1206, 603], [1206, 616], [1166, 616]]},
+    {"id": "shine-full", "src": "shine-full.svg", "box": [1162, 570, 1210, 624], "baseline": 614, "when": {"shine": "full"}, "footprint": [[1166, 603], [1206, 603], [1206, 616], [1166, 616]]},
+    {"id": "nell", "src": "people/nell.svg", "box": [459, 402, 589, 668], "baseline": 664, "footprint": [[458, 657], [590, 657], [590, 670], [458, 670]], "when": {"crank": ["loose", "set"]}, "flip": true},
+    {"id": "juno", "src": "people/juno.svg", "box": [866, 398, 994, 659], "baseline": 656, "footprint": [[865, 649], [995, 649], [995, 662], [865, 662]], "when": {"juno": "car"}, "flip": true},
+    {"id": "tavi", "src": "people/tavi.svg", "box": [1280, 393, 1401, 641], "baseline": 638, "footprint": [[1268, 631], [1412, 631], [1412, 644], [1268, 644]], "when": {"tavi": "stall"}},
+    {"id": "conductor", "src": "people/conductor.svg", "box": [2049, 293, 2187, 569], "baseline": 566, "footprint": [[2062, 559], [2174, 559], [2174, 572], [2062, 572]]},
+    {"id": "feast-beam", "src": "feast-beam.svg", "box": [0, 0, 2400, 768], "baseline": 900, "when": {"lamp": "feast"}}
+  ],
+  "signs": [
+    {"id": "stall", "at": [1032, 196], "width": 112, "size": 14, "color": "#3a1a22", "baseline": 577},
+    {"id": "lost", "at": [498, 391], "width": 88, "size": 14, "color": "#3a1a22", "baseline": 4}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "glints", "box": [600, 440, 840, 560], "count": 10, "size": [2, 3.5], "colors": ["#d8f0ff", "#ffffff"], "shape": "glow", "drift": [0, 8], "life": 3},
+      {"id": "steam", "box": [1360, 300, 1440, 480], "count": 8, "size": [7, 12], "colors": ["#ffe4c8"], "drift": [2, -16], "sway": 8, "life": 6, "opacity": 0.3},
+      {"id": "smoke-glow", "box": [1540, 120, 2060, 260], "count": 10, "size": [2, 3], "colors": ["#ffd66e"], "shape": "glow", "drift": [4, -6], "sway": 10, "life": 8},
+      {"id": "wanderers", "box": [520, 300, 1320, 520], "count": 9, "size": [5, 8], "colors": ["#ffe59a", "#fff0b8"], "shape": "glow", "drift": [3, -3], "sway": 26, "life": 11, "when": {"lamp": "evening"}},
+      {"id": "festive", "box": [380, 120, 1400, 560], "count": 36, "size": [2, 4], "colors": ["#ffffff", "#fff0c8", "#ffd0e0"], "drift": [6, 22], "sway": 10, "life": 9, "when": {"lamp": "feast"}}
+    ],
+    "light": [
+      {"at": [1700, 470], "radius": [130, 120], "color": "#ffb850", "strength": 0.3, "motion": "flicker", "baseline": 4},
+      {"at": [1401, 450], "radius": [100, 130], "color": "#ffa850", "strength": 0.28, "motion": "pulse", "period": 5, "baseline": 4},
+      {"at": [1000, 330], "radius": [150, 120], "color": "#ffc870", "strength": 0.26, "motion": "flicker", "baseline": 578},
+      {"at": [376, 330], "radius": [90, 110], "color": "#ffc870", "strength": 0.3, "motion": "pulse", "period": 6, "baseline": 4},
+      {"at": [2275, 416], "radius": [140, 100], "color": "#ffd080", "strength": 0.3, "motion": "pulse", "period": 8, "baseline": 506},
+      {"at": [1148, 96], "radius": [110, 70], "color": "#ffe6a0", "strength": 0.4, "motion": "pulse", "period": 7, "baseline": 4},
+      {"at": [720, 572], "radius": [230, 80], "color": "#ffdc80", "strength": 0.34, "motion": "pulse", "period": 4, "when": {"lamp": "evening", "light": ["free", "baited"]}},
+      {"at": [340, 130], "radius": [110, 110], "color": "#ffffff", "strength": 0.6, "motion": "pulse", "period": 3, "when": {"lamp": "feast"}},
+      {"at": [900, 620], "radius": [520, 170], "color": "#fff4d8", "strength": 0.2, "when": {"lamp": "feast"}}
+    ],
+    "figureLight": [
+      {"along": "x", "stops": [[30, 0.66, -0.3], [250, 0.78, -0.15], [400, 0.95, 0.1], [700, 0.86, -0.22], [1050, 1, 0.14], [1400, 1.08, 0.26], [1700, 1.06, 0.22], [2100, 0.95, 0.05], [2380, 0.88, -0.12]]},
+      {"at": [900, 630], "radius": [460, 150], "brightness": 1.32, "warmth": -0.05, "when": {"lamp": "feast"}},
+      {"at": [720, 610], "radius": [220, 80], "brightness": 1.1, "warmth": 0.2, "when": {"lamp": "evening", "light": ["free", "baited"]}}
+    ]
+  },
+  "hotspots": [
+    {"target": "fountain", "shape": [[566, 556], [640, 520], [690, 400], [750, 400], [800, 520], [876, 556], [868, 610], [720, 636], [574, 608]], "stand": [720, 678], "facing": "away"},
+    {"target": "presser", "shape": [[994, 292], [1072, 292], [1072, 490], [994, 490]], "stand": [1100, 690], "facing": "away"},
+    {"target": "dragon", "shape": [[1150, 462], [1304, 462], [1304, 600], [1150, 600]], "stand": [1236, 682], "facing": "away"},
+    {"target": "nell", "shape": [[486, 412], [562, 412], [562, 668], [486, 668]], "stand": [376, 692], "facing": "right", "when": {"crank": ["loose", "set"]}},
+    {"target": "juno", "shape": [[896, 412], [966, 412], [966, 660], [896, 660]], "stand": [856, 704], "facing": "right", "when": {"juno": "car"}},
+    {"target": "tavi", "shape": [[1304, 394], [1378, 394], [1378, 642], [1304, 642]], "stand": [1484, 676], "facing": "left", "when": {"tavi": "stall"}},
+    {"target": "conductor", "shape": [[2082, 300], [2156, 300], [2156, 568], [2082, 568]], "stand": [1996, 610], "facing": "right"}
+  ],
+  "exits": [
+    {"to": "dark-stairs", "shape": [[50, 516], [50, 340], [90, 270], [140, 262], [190, 270], [222, 340], [222, 516]], "stand": [140, 546], "facing": "away"},
+    {"to": "lamp-bridge", "shape": [[294, 516], [294, 330], [326, 262], [374, 250], [424, 262], [454, 330], [454, 516]], "stand": [374, 544], "facing": "away"},
+    {"to": "bakery-lane", "shape": [[1326, 280], [1478, 280], [1478, 516], [1326, 516]], "stand": [1402, 534], "facing": "away"},
+    {"to": "workshop", "shape": [[1530, 370], [1616, 370], [1616, 520], [1530, 520]], "stand": [1573, 536], "facing": "away"},
+    {"to": "tailor", "shape": [[1890, 378], [1974, 378], [1974, 520], [1890, 520]], "stand": [1930, 536], "facing": "away"}
+  ]
+}

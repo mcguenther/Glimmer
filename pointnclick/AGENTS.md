@@ -15,7 +15,12 @@ own scenes, figures and texts. Work here starts from `dev-pointnclick` and goes 
 - `stories/<id>/`: `story.json` is the logic, `texts.json` every word in both languages, `items/` the pictures of the items,
   `staging.json` (optional) when figures walk, turn or wait between the lines of a step, and when its effect shows.
   `checkStory` checks the logic, `checkGame` whether story, texts and scenes fit together. A place has the name of its scene.
-  `node pointnclick/tools/check-story.mjs` prints findings with an example route.
+  `node pointnclick/tools/check-story.mjs [story.json]` prints findings with an example route. It takes up to half a minute.
+- Steps with `do: { auto: true }` happen by themselves, once, as soon as their condition holds in their place. `use`, `talk` and `with` may be lists.
+  A line with `when` is only said if the condition held before the step. `tasks` and `map` fill the notes the player can open.
+- A chapter is a chain of stories: `next` names the following part, `start.carry` the things and items it takes over.
+- In `scene.json`, `signs` are places for words from `texts.json` (never paint words into a picture), `closeup` is a view without a figure,
+  and `whole` shows the entire scene even if bars remain. Pictures of people are shared and lie in `people/`.
 - After every new or changed scene run `node pointnclick/tools/check-layers.mjs`: it finds places where a figure would
   jump in front of a picture. Split what hangs over people, such as a tree's crown, into a piece of its own.
 - Nothing in the site imports from here. From the rest of the project the kit uses only what `KIT_SHARED` in

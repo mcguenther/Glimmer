@@ -1,0 +1,49 @@
+{
+  "width": 1500,
+  "height": 768,
+  "background": "background.svg",
+  "floorSound": "stone",
+  "ambience": "evening",
+  "depth": {"far": {"y": 565, "scale": 0.56}, "near": {"y": 745, "scale": 0.92}, "foreshortening": 1.6},
+  "floor": [[20, 590], [240, 578], [1480, 578], [1480, 752], [20, 752]],
+  "start": {"at": [390, 680], "facing": "right"},
+  "entries": {"cable-car": {"at": [200, 660], "facing": "right"}, "observatory": {"at": [770, 615], "facing": "toward"}},
+  "pieces": [
+    {"id": "door-shut", "src": "door-shut.svg", "box": [660, 272, 884, 566], "baseline": 558, "when": {"undone": ["door-open"]}},
+    {"id": "door-open", "src": "door-open.svg", "box": [660, 272, 884, 566], "baseline": 558, "when": {"done": ["door-open"]}},
+    {"id": "post", "src": "post.svg", "box": [268, 406, 376, 634], "baseline": 622, "footprint": [[284, 612], [392, 612], [394, 626], [282, 626]]},
+    {"id": "nell", "src": "people/nell.svg", "box": [446, 331, 593, 633], "baseline": 628, "footprint": [[458, 618], [582, 618], [582, 632], [458, 632]], "flip": true},
+    {"id": "juno", "src": "people/juno.svg", "box": [901, 325, 1046, 622], "baseline": 618, "footprint": [[913, 608], [1035, 608], [1035, 622], [913, 622]]},
+    {"id": "tavi", "src": "people/tavi.svg", "box": [1030, 331, 1186, 651], "baseline": 646, "footprint": [[1028, 636], [1190, 636], [1196, 650], [1022, 650]]}
+  ],
+  "signs": [
+    {"id": "porter", "at": [771, 527], "width": 92, "size": 15, "color": "#4a2418", "baseline": 559, "when": {"undone": ["door-open"]}}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "drips", "box": [560, 170, 990, 300], "count": 10, "size": [1.6, 2.6], "colors": ["#cfe4ff"], "drift": [0, 90], "sway": 0, "life": 2.4, "opacity": 0.8, "baseline": 557},
+      {"id": "fireflies", "box": [20, 520, 1480, 700], "count": 12, "size": [3, 5], "colors": ["#ffe89a", "#c8f0a0"], "shape": "glow", "drift": [2, -3], "sway": 22, "life": 9, "baseline": 900}
+    ],
+    "light": [
+      {"at": [624, 335], "radius": [90, 100], "color": "#ffc468", "strength": 0.35, "motion": "flicker", "baseline": 560},
+      {"at": [916, 335], "radius": [90, 100], "color": "#ffc468", "strength": 0.35, "motion": "flicker", "baseline": 560},
+      {"at": [771, 200], "radius": [120, 100], "color": "#ffc468", "strength": 0.25, "motion": "pulse", "period": 8, "baseline": 560},
+      {"at": [355, 515], "radius": [90, 90], "color": "#ffb04a", "strength": 0.45, "motion": "flicker", "baseline": 624},
+      {"at": [772, 590], "radius": [210, 110], "color": "#ffc468", "strength": 0.4, "motion": "pulse", "period": 4, "when": {"done": ["door-open"]}}
+    ],
+    "figureLight": [
+      {"along": "x", "stops": [[20, 0.85, -0.2], [355, 1.05, 0.2], [520, 0.95, 0], [770, 1.1, 0.25], [1000, 0.95, 0], [1480, 0.82, -0.25]]}
+    ]
+  },
+  "hotspots": [
+    {"target": "door", "shape": [[678, 284], [862, 284], [862, 560], [678, 560]], "stand": [770, 598], "facing": "away", "when": {"undone": ["door-open"]}},
+    {"target": "door", "shape": [[670, 292], [720, 292], [720, 560], [670, 560]], "stand": [682, 592], "facing": "away", "when": {"done": ["door-open"]}},
+    {"target": "book", "shape": [[704, 142], [846, 142], [846, 262], [704, 262]], "stand": [650, 590], "facing": "right"},
+    {"target": "nell", "shape": [[486, 340], [566, 340], [566, 628], [486, 628]], "stand": [506, 690], "facing": "away"},
+    {"target": "juno", "shape": [[940, 340], [1012, 340], [1012, 618], [940, 618]], "stand": [940, 688], "facing": "away"},
+    {"target": "tavi", "shape": [[1068, 340], [1168, 340], [1168, 646], [1068, 646]], "stand": [1256, 668], "facing": "left"}
+  ],
+  "exits": [
+    {"to": "observatory", "shape": [[722, 290], [866, 290], [866, 562], [722, 562]], "stand": [780, 592], "facing": "away", "when": {"done": ["door-open"]}}
+  ]
+}

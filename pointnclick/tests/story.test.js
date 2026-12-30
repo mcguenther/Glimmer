@@ -66,3 +66,26 @@ test('a reply is a step of its own, and the checker sees through it', () => {
   const found = checkStory(data).findings.filter(({ level }) => level === 'error').map(({ kind, subject }) => `${kind} ${subject}`);
   expect(found).toEqual(['unreachable never', 'dead-end pay']);
 });
+
+test('some steps happen by themselves, may take one of several things, and a later part remembers', () => {
+  const data = {
+    start: { place: 'hall', things: { door: 'shut' }, items: ['key', 'pin'], carry: ['door', 'pin'] },
+    places: { hall: { exits: { attic: { when: { door: 'open' } } } }, attic: {} },
+    things: { door: ['shut', 'open'] },
+    items: ['key', 'pin'],
+    steps: {
+      greet: { do: { auto: true }, at: 'hall' },
+      unlock: { do: { use: ['door', 'lock'], with: ['key', 'pin'] }, when: { door: 'shut' }, then: { door: 'open' } },
+      marvel: { do: { auto: true }, at: 'attic' },
+    },
+    end: { done: ['marvel'] },
+  };
+  expect(checkStory(data).findings.filter(({ level }) => level === 'error')).toEqual([]);
+  const story = createStory(data);
+  expect(story.auto(story.start())).toBe('greet');
+  const greeted = story.perform(story.start(), { auto: true }).state;
+  expect(story.auto(greeted)).toBe(null);
+  const opened = story.perform(greeted, { use: 'lock', with: 'pin' }).state;
+  expect(story.auto(story.go(opened, 'attic'))).toBe('marvel');
+  expect(story.start({ ...opened, items: ['key'] })).toMatchObject({ things: { door: 'open' }, items: ['key'] });
+});

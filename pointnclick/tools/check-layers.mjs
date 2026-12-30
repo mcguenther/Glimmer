@@ -15,15 +15,16 @@ const kit = join(import.meta.dirname, '..');
 const folders = process.argv.length > 2 ? process.argv.slice(2) : globSync('scenes/*/', { cwd: kit }).map((folder) => join(kit, folder));
 
 /** Which pixels of a picture hide something, one per scene pixel. */
-const readMask = (page, file, [left, top, right, bottom]) => page.evaluate(async ([src, width, height]) => {
+const readMask = (page, file, [left, top, right, bottom], flip = false) => page.evaluate(async ([src, width, height, mirrored]) => {
   const image = new Image();
   image.src = src;
   await image.decode();
   const context = new OffscreenCanvas(width, height).getContext('2d');
+  if (mirrored) context.setTransform(-1, 0, 0, 1, width, 0);
   context.drawImage(image, 0, 0, width, height);
   const { data } = context.getImageData(0, 0, width, height);
   return Array.from({ length: width * height }, (_, i) => (data[i * 4 + 3] > 140 ? '1' : '0')).join('');
-}, [`data:${TYPES[extname(file)]};base64,${readFileSync(file, 'base64')}`, right - left, bottom - top]);
+}, [`data:${TYPES[extname(file)]};base64,${readFileSync(file, 'base64')}`, right - left, bottom - top, flip]);
 
 /** Pixels of the picture under a figure at the point: slim above, as wide as its stride below. */
 function touched(mask, { box: [left, top, right, bottom] }, [x, y], scale) {
@@ -41,6 +42,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 for (const folder of folders) {
   const scene = JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
+  if (scene.closeup) continue;
   const area = walkAreaOf(scene);
   const [xs, ys] = [0, 1].map((axis) => scene.floor.map((point) => point[axis]));
   const points = [];
@@ -49,7 +51,7 @@ for (const folder of folders) {
   }
   let faults = 0;
   for (const piece of scene.pieces) {
-    const mask = await readMask(page, join(folder, piece.src), piece.box);
+    const mask = await readMask(page, join(piece.src.startsWith('people/') ? kit : folder, piece.src), piece.box, piece.flip);
     let worst = { pixels: 0 };
     for (const at of points) {
       for (const next of [[at[0] + STEP[0], at[1]], [at[0], at[1] + STEP[1]]]) {

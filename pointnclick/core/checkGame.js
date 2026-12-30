@@ -1,4 +1,5 @@
 import { checkNames } from './names.js';
+import { actionsOf } from './story.js';
 
 const LANGUAGES = ['de', 'en'];
 const VERBS = ['use', 'talk', 'look'];
@@ -16,9 +17,13 @@ const DIRECTIONS = {
 };
 
 /** Names in the conditions of a scene that the story does not know. They would hide something without a word. */
-function unknownIn({ pieces = [], hotspots = [], exits = [], effects = {}, tick }, { items, steps, things }) {
+const unknownIn = ({ pieces = [], hotspots = [], exits = [], signs = [], effects = {}, tick }, story) => unknown(
+  [...pieces, ...hotspots, ...exits, ...signs, ...Object.values(effects).flat(), tick ?? {}], story,
+);
+
+function unknown(conditional, { items, steps, things }) {
   const known = { has: items, lacks: items, done: Object.keys(steps), undone: Object.keys(steps) };
-  return [...pieces, ...hotspots, ...exits, ...Object.values(effects).flat(), tick ?? {}].flatMap(({ when = {} }) => Object.entries(when)
+  return conditional.flatMap(({ when = {} }) => Object.entries(when)
     .flatMap(([key, value]) => (known[key] || things[key] ? [value].flat().filter((name) => !(known[key] ?? things[key]).includes(name)) : [key])));
 }
 
@@ -32,13 +37,21 @@ export function checkGame({ story, texts, scenes, staging = {} }) {
   const text = (name, value) => {
     for (const language of LANGUAGES) if (!value?.[language]?.trim()) problems.push(`${name}: no text in "${language}"`);
   };
-  const lines = (name, value) => (value?.length ? value.forEach((line) => text(name, line)) : problems.push(`${name}: nothing to say`));
+  const lines = (name, value) => {
+    if (!value?.length) { problems.push(`${name}: nothing to say`); return; }
+    for (const line of value) {
+      text(name, line);
+      if (line.who && !texts.targets[line.who] && !texts.items[line.who]) problems.push(`${name}: nobody is called ${line.who}`);
+    }
+    for (const wrong of unknown(value, story)) problems.push(`${name}: a condition names "${wrong}", which the story does not know`);
+  };
 
   text('title', texts.title);
   for (const [id, name] of Object.entries(texts.names ?? {})) { text(id, name); text(`${id}, label`, name.label); }
   for (const place of Object.keys(story.places)) {
     if (!scenes[place]) { problems.push(`${place}: no scene`); continue; }
     for (const name of unknownIn(scenes[place], story)) problems.push(`${place}: a condition names "${name}", which the story does not know`);
+    for (const { id } of scenes[place].signs ?? []) text(`${place}, sign ${id}`, texts.signs?.[id]);
     text(place, texts.places[place]?.name);
     text(`${place}, action`, texts.places[place]?.action);
     const { hotspots = [], exits = [], entries = {} } = scenes[place];
@@ -48,11 +61,16 @@ export function checkGame({ story, texts, scenes, staging = {} }) {
     }
     for (const to of ways) if (!exits.some((exit) => exit.to === to)) problems.push(`${place}: no exit to ${to} in the scene`);
     for (const { to } of exits) if (!ways.includes(to)) problems.push(`${place}: the story knows no exit to ${to}`);
-    for (const to of ways) if (scenes[to] && !scenes[to].entries?.[place]) problems.push(`${to}: no entry from ${place}`);
-    for (const [id, step] of Object.entries(story.steps)) {
-      const target = VERBS.map((verb) => step.do[verb]).find(Boolean);
-      if (![step.at ?? place].flat().includes(place) || story.items.includes(target)) continue;
-      if (!hotspots.some((hotspot) => hotspot.target === target)) problems.push(`${id}: ${place} has no hotspot for ${target}`);
+    for (const to of ways) if (scenes[to] && !scenes[to].closeup && !scenes[to].entries?.[place]) problems.push(`${to}: no entry from ${place}`);
+  }
+  for (const [id, step] of Object.entries(story.steps)) {
+    if (step.do.auto) continue;
+    const targets = actionsOf(step.do).flatMap((action) => VERBS.map((verb) => action[verb]).filter(Boolean));
+    const lacking = [step.at ?? Object.keys(story.places)].flat().filter((place) => scenes[place]
+      && !targets.some((target) => story.items.includes(target) || scenes[place].hotspots?.some((hotspot) => hotspot.target === target)));
+    // A step that may happen anywhere needs its target somewhere.
+    if (step.at === undefined ? lacking.length === Object.keys(story.places).length : lacking.length) {
+      problems.push(`${id}: ${step.at === undefined ? 'no place' : lacking.join(', ')} has a hotspot for ${targets.join(' or ')}`);
     }
   }
   for (const [target, { name, action, refuse }] of Object.entries(texts.targets)) {
@@ -60,6 +78,13 @@ export function checkGame({ story, texts, scenes, staging = {} }) {
     text(`${target}, action`, action);
     if (refuse) lines(target, refuse);
   }
+  for (const name of unknown(Object.values(story.tasks ?? {}), story)) problems.push(`tasks: a condition names "${name}", which the story does not know`);
+  for (const [id, { at }] of Object.entries(story.tasks ?? {})) {
+    if (at !== undefined && !story.places[at]) problems.push(`task ${id}: there is no place ${at}`);
+    text(`task ${id}`, texts.tasks?.[id]?.name);
+    text(`task ${id}, hint`, texts.tasks?.[id]?.hint);
+  }
+  for (const place of Object.keys(story.map?.places ?? {})) if (!story.places[place]) problems.push(`map: there is no place ${place}`);
   // Only the view of the logic shows these.
   for (const [thing, states] of Object.entries(story.things)) {
     for (const state of states) text(`${thing}, ${state}`, texts.things[thing]?.states[state]);

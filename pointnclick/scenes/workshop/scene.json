@@ -1,0 +1,407 @@
+{
+ "width": 1500,
+ "height": 768,
+ "background": "background.svg",
+ "floorSound": "wood",
+ "ambience": "room",
+ "depth": {
+  "far": {
+   "y": 500,
+   "scale": 0.56
+  },
+  "near": {
+   "y": 740,
+   "scale": 1
+  },
+  "foreshortening": 1.6
+ },
+ "floor": [
+  [
+   40,
+   520
+  ],
+  [
+   110,
+   498
+  ],
+  [
+   600,
+   498
+  ],
+  [
+   1100,
+   500
+  ],
+  [
+   1420,
+   510
+  ],
+  [
+   1470,
+   560
+  ],
+  [
+   1470,
+   748
+  ],
+  [
+   40,
+   748
+  ]
+ ],
+ "start": {
+  "at": [
+   300,
+   600
+  ],
+  "facing": "right"
+ },
+ "entries": {
+  "fountain-square": {
+   "at": [
+    238,
+    566
+   ],
+   "facing": "right"
+  },
+  "lantern-shelf": {
+   "at": [
+    780,
+    570
+   ],
+   "facing": "toward"
+  }
+ },
+ "pieces": [
+  {
+   "id": "master",
+   "src": "people/master.svg",
+   "box": [
+    1146,
+    162,
+    1346,
+    562
+   ],
+   "baseline": 558,
+   "footprint": [
+    [
+     1206,
+     550
+    ],
+    [
+     1286,
+     550
+    ],
+    [
+     1290,
+     566
+    ],
+    [
+     1202,
+     566
+    ]
+   ]
+  },
+  {
+   "id": "bench",
+   "src": "bench.svg",
+   "box": [
+    1074,
+    366,
+    1368,
+    608
+   ],
+   "baseline": 588,
+   "footprint": [
+    [
+     1096,
+     556
+    ],
+    [
+     1356,
+     556
+    ],
+    [
+     1364,
+     592
+    ],
+    [
+     1086,
+     592
+    ]
+   ]
+  },
+  {
+   "id": "bellows",
+   "src": "bellows.svg",
+   "box": [
+    416,
+    440,
+    580,
+    562
+   ],
+   "baseline": 546,
+   "footprint": [
+    [
+     414,
+     524
+    ],
+    [
+     578,
+     524
+    ],
+    [
+     580,
+     550
+    ],
+    [
+     414,
+     550
+    ]
+   ]
+  },
+  {
+   "id": "foreground",
+   "src": "foreground.svg",
+   "box": [
+    1220,
+    600,
+    1500,
+    768
+   ],
+   "baseline": 900
+  }
+ ],
+ "effects": {
+  "light": [
+   {
+    "at": [
+     396,
+     420
+    ],
+    "radius": [
+     110,
+     100
+    ],
+    "color": "#ff8a30",
+    "strength": 0.5,
+    "motion": "flicker"
+   },
+   {
+    "at": [
+     396,
+     560
+    ],
+    "radius": [
+     230,
+     80
+    ],
+    "color": "#ff8a30",
+    "strength": 0.25,
+    "motion": "flicker"
+   },
+   {
+    "at": [
+     815,
+     285
+    ],
+    "radius": [
+     280,
+     190
+    ],
+    "color": "#ffbe5e",
+    "strength": 0.18,
+    "motion": "pulse",
+    "period": 7
+   },
+   {
+    "at": [
+     1237,
+     412
+    ],
+    "radius": [
+     60,
+     60
+    ],
+    "color": "#ffd870",
+    "strength": 0.55,
+    "motion": "flicker",
+    "baseline": 589
+   },
+   {
+    "at": [
+     520,
+     84
+    ],
+    "radius": [
+     60,
+     60
+    ],
+    "color": "#ffb0a0",
+    "strength": 0.35,
+    "motion": "pulse",
+    "period": 5
+   }
+  ],
+  "particles": [
+   {
+    "id": "sparks",
+    "box": [
+     356,
+     300,
+     440,
+     430
+    ],
+    "count": 9,
+    "size": [
+     2,
+     3
+    ],
+    "colors": [
+     "#ffd56a",
+     "#ff9a40"
+    ],
+    "drift": [
+     2,
+     -24
+    ],
+    "sway": 8,
+    "life": 3,
+    "shape": "glow"
+   },
+   {
+    "id": "dust",
+    "box": [
+     560,
+     120,
+     1400,
+     600
+    ],
+    "count": 20,
+    "size": [
+     1.6,
+     3
+    ],
+    "colors": [
+     "#ffe9b0",
+     "#fff6dc"
+    ],
+    "drift": [
+     -4,
+     5
+    ],
+    "sway": 8,
+    "life": 13,
+    "opacity": 0.5
+   }
+  ],
+  "figureLight": [
+   {
+    "at": [
+     396,
+     550
+    ],
+    "radius": [
+     260,
+     130
+    ],
+    "brightness": 1.15,
+    "warmth": 0.35
+   },
+   {
+    "at": [
+     1220,
+     590
+    ],
+    "radius": [
+     260,
+     130
+    ],
+    "brightness": 1.12,
+    "warmth": 0.2
+   }
+  ]
+ },
+ "hotspots": [
+  {
+   "target": "master",
+   "shape": [
+    [
+     1192,
+     200
+    ],
+    [
+     1310,
+     200
+    ],
+    [
+     1310,
+     450
+    ],
+    [
+     1192,
+     450
+    ]
+   ],
+   "stand": [
+    1010,
+    600
+   ],
+   "facing": "right"
+  }
+ ],
+ "exits": [
+  {
+   "to": "fountain-square",
+   "shape": [
+    [
+     52,
+     150
+    ],
+    [
+     244,
+     150
+    ],
+    [
+     244,
+     500
+    ],
+    [
+     52,
+     500
+    ]
+   ],
+   "stand": [
+    160,
+    520
+   ],
+   "facing": "away"
+  },
+  {
+   "to": "lantern-shelf",
+   "shape": [
+    [
+     560,
+     110
+    ],
+    [
+     1064,
+     110
+    ],
+    [
+     1064,
+     482
+    ],
+    [
+     560,
+     482
+    ]
+   ],
+   "stand": [
+    806,
+    514
+   ],
+   "facing": "away"
+  }
+ ]
+}

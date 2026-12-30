@@ -1,0 +1,47 @@
+{
+  "width": 1600,
+  "height": 768,
+  "background": "background.svg",
+  "floorSound": "wood",
+  "ambience": "room",
+  "depth": {"far": {"y": 486, "scale": 0.56}, "near": {"y": 740, "scale": 1}, "foreshortening": 1.6},
+  "floor": [[40, 506], [120, 494], [1500, 494], [1562, 520], [1570, 748], [40, 748]],
+  "start": {"at": [240, 560], "facing": "right"},
+  "entries": {"fountain-square": {"at": [215, 545], "facing": "right"}, "winter-cabin": {"at": [1380, 540], "facing": "left"}},
+  "pieces": [
+    {"id": "table", "src": "table.svg", "box": [380, 420, 712, 632], "baseline": 612, "footprint": [[388, 590], [706, 590], [712, 618], [382, 618]]},
+    {"id": "tailor", "src": "people/tailor.svg", "box": [701, 152, 911, 572], "baseline": 568, "footprint": [[739, 558], [873, 558], [873, 572], [739, 572]]},
+    {"id": "coat", "src": "coat.svg", "box": [1070, 350, 1224, 590], "baseline": 576, "footprint": [[1070, 564], [1216, 564], [1222, 582], [1064, 582]]},
+    {"id": "slip", "src": "slip.svg", "box": [1154, 426, 1198, 496], "baseline": 577, "when": {"undone": ["take-slip"]}},
+    {"id": "nell", "src": "people/nell.svg", "box": [1195, 270, 1353, 594], "baseline": 590, "footprint": [[1207, 580], [1341, 580], [1341, 594], [1207, 594]], "when": {"crank": ["loose", "set"]}},
+    {"id": "foreground", "src": "foreground.svg", "box": [874, 632, 1074, 768], "baseline": 900}
+  ],
+  "signs": [
+    {"id": "coat", "at": [1152, 329], "width": 118, "size": 22, "color": "#4a2440", "angle": 1, "baseline": 487}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "snow", "box": [1350, 200, 1544, 500], "count": 26, "size": [2, 4], "colors": ["#ffffff", "#cfe4ff"], "drift": [-4, 26], "sway": 8, "life": 8, "opacity": 0.9, "baseline": 492},
+      {"id": "snow-floor", "box": [1330, 450, 1560, 520], "count": 8, "size": [2, 3], "colors": ["#ffffff"], "drift": [-22, 6], "sway": 6, "life": 5, "opacity": 0.8, "baseline": 500},
+      {"id": "dust", "box": [430, 160, 700, 470], "count": 12, "size": [1.6, 3], "colors": ["#ffe0a0"], "drift": [3, 4], "sway": 8, "life": 14, "opacity": 0.6, "baseline": 500}
+    ],
+    "light": [
+      {"at": [561, 150], "radius": [190, 160], "color": "#ffbe5e", "strength": 0.35, "motion": "flicker", "baseline": 613},
+      {"at": [1446, 420], "radius": [150, 170], "color": "#a8d0ff", "strength": 0.28, "motion": "pulse", "period": 7, "baseline": 492}
+    ],
+    "figureLight": [
+      {"at": [560, 590], "radius": [320, 180], "brightness": 1.15, "warmth": 0.25},
+      {"at": [1450, 520], "radius": [190, 120], "brightness": 1, "warmth": -0.35},
+      {"along": "x", "stops": [[60, 0.95, 0.08], [800, 1, 0.1], [1570, 0.92, -0.1]]}
+    ]
+  },
+  "hotspots": [
+    {"target": "coat", "shape": [[1074, 354], [1220, 354], [1220, 584], [1074, 584]], "stand": [1110, 650], "facing": "away"},
+    {"target": "tailor", "shape": [[764, 165], [850, 165], [850, 566], [764, 566]], "stand": [806, 628], "facing": "away"},
+    {"target": "nell", "shape": [[1232, 300], [1322, 300], [1322, 590], [1232, 590]], "stand": [1432, 600], "facing": "left", "when": {"crank": ["loose", "set"]}}
+  ],
+  "exits": [
+    {"to": "fountain-square", "shape": [[60, 160], [232, 160], [232, 486], [60, 486]], "stand": [160, 515], "facing": "away"},
+    {"to": "winter-cabin", "shape": [[1350, 140], [1542, 140], [1542, 490], [1350, 490]], "stand": [1446, 515], "facing": "away"}
+  ]
+}

@@ -1,0 +1,474 @@
+{
+ "width": 1500,
+ "height": 768,
+ "background": "background.svg",
+ "floorSound": "wood",
+ "ambience": "room",
+ "depth": {
+  "far": {
+   "y": 500,
+   "scale": 0.56
+  },
+  "near": {
+   "y": 740,
+   "scale": 1
+  },
+  "foreshortening": 1.6
+ },
+ "floor": [
+  [
+   40,
+   520
+  ],
+  [
+   110,
+   496
+  ],
+  [
+   600,
+   496
+  ],
+  [
+   940,
+   496
+  ],
+  [
+   1420,
+   506
+  ],
+  [
+   1470,
+   560
+  ],
+  [
+   1470,
+   748
+  ],
+  [
+   40,
+   748
+  ]
+ ],
+ "start": {
+  "at": [
+   300,
+   600
+  ],
+  "facing": "right"
+ },
+ "entries": {
+  "lamp-bridge": {
+   "at": [
+    250,
+    576
+   ],
+   "facing": "right"
+  }
+ },
+ "pieces": [
+  {
+   "id": "clerk",
+   "src": "people/clerk.svg",
+   "box": [
+    695,
+    164,
+    881,
+    538
+   ],
+   "baseline": 534
+  },
+  {
+   "id": "counter",
+   "src": "counter.svg",
+   "box": [
+    560,
+    310,
+    976,
+    608
+   ],
+   "baseline": 578,
+   "footprint": [
+    [
+     566,
+     500
+    ],
+    [
+     974,
+     500
+    ],
+    [
+     970,
+     582
+    ],
+    [
+     570,
+     582
+    ]
+   ]
+  },
+  {
+   "id": "mirror",
+   "src": "mirror.svg",
+   "box": [
+    1044,
+    236,
+    1216,
+    570
+   ],
+   "baseline": 552,
+   "footprint": [
+    [
+     1054,
+     540
+    ],
+    [
+     1208,
+     540
+    ],
+    [
+     1208,
+     562
+    ],
+    [
+     1054,
+     562
+    ]
+   ]
+  },
+  {
+   "id": "reflection",
+   "src": "reflection.svg",
+   "box": [
+    1044,
+    236,
+    1216,
+    570
+   ],
+   "baseline": 553,
+   "when": {
+    "undone": [
+     "loan"
+    ]
+   }
+  },
+  {
+   "id": "pohl",
+   "src": "pohl.svg",
+   "box": [
+    1185,
+    160,
+    1399,
+    588
+   ],
+   "baseline": 584,
+   "footprint": [
+    [
+     1260,
+     574
+    ],
+    [
+     1330,
+     574
+    ],
+    [
+     1334,
+     592
+    ],
+    [
+     1256,
+     592
+    ]
+   ],
+   "when": {
+    "undone": [
+     "loan"
+    ]
+   }
+  },
+  {
+   "id": "foreground",
+   "src": "foreground.svg",
+   "box": [
+    1300,
+    560,
+    1500,
+    768
+   ],
+   "baseline": 900
+  }
+ ],
+ "signs": [
+  {
+   "id": "office",
+   "at": [
+    768,
+    103
+   ],
+   "width": 150,
+   "size": 12,
+   "color": "#3b2219",
+   "baseline": 400
+  }
+ ],
+ "effects": {
+  "light": [
+   {
+    "at": [
+     767,
+     270
+    ],
+    "radius": [
+     150,
+     170
+    ],
+    "color": "#ffbe5e",
+    "strength": 0.28,
+    "motion": "pulse",
+    "period": 6,
+    "baseline": 400
+   },
+   {
+    "at": [
+     930,
+     362
+    ],
+    "radius": [
+     38,
+     38
+    ],
+    "color": "#8ac8ff",
+    "strength": 0.5,
+    "motion": "pulse",
+    "period": 3,
+    "baseline": 579
+   },
+   {
+    "at": [
+     462,
+     110
+    ],
+    "radius": [
+     200,
+     70
+    ],
+    "color": "#d0a0ff",
+    "strength": 0.2,
+    "motion": "pulse",
+    "period": 5
+   },
+   {
+    "at": [
+     1094,
+     140
+    ],
+    "radius": [
+     200,
+     70
+    ],
+    "color": "#8ee6b0",
+    "strength": 0.2,
+    "motion": "pulse",
+    "period": 7
+   },
+   {
+    "at": [
+     1256,
+     371
+    ],
+    "radius": [
+     46,
+     46
+    ],
+    "color": "#ffd45a",
+    "strength": 0.45,
+    "motion": "flicker",
+    "baseline": 585,
+    "when": {
+     "undone": [
+      "loan"
+     ]
+    }
+   }
+  ],
+  "particles": [
+   {
+    "id": "motes",
+    "box": [
+     300,
+     60,
+     1260,
+     420
+    ],
+    "count": 18,
+    "size": [
+     2,
+     3.6
+    ],
+    "colors": [
+     "#ffd45a",
+     "#d0a0ff",
+     "#8ee6b0",
+     "#8ac8ff"
+    ],
+    "drift": [
+     2,
+     -6
+    ],
+    "sway": 10,
+    "life": 10,
+    "shape": "glow",
+    "opacity": 0.8
+   }
+  ],
+  "sway": [
+   {
+    "piece": "pohl",
+    "pivot": [
+     1292,
+     584
+    ],
+    "angle": 0.8,
+    "period": 0.5
+   }
+  ],
+  "figureLight": [
+   {
+    "at": [
+     766,
+     620
+    ],
+    "radius": [
+     280,
+     120
+    ],
+    "brightness": 1.14,
+    "warmth": 0.28
+   },
+   {
+    "at": [
+     150,
+     520
+    ],
+    "radius": [
+     150,
+     90
+    ],
+    "brightness": 1.05,
+    "warmth": -0.25
+   }
+  ]
+ },
+ "hotspots": [
+  {
+   "target": "spoons",
+   "shape": [
+    [
+     592,
+     318
+    ],
+    [
+     706,
+     318
+    ],
+    [
+     706,
+     396
+    ],
+    [
+     592,
+     396
+    ]
+   ],
+   "stand": [
+    494,
+    596
+   ],
+   "facing": "right"
+  },
+  {
+   "target": "clerk",
+   "shape": [
+    [
+     738,
+     170
+    ],
+    [
+     844,
+     170
+    ],
+    [
+     844,
+     384
+    ],
+    [
+     738,
+     384
+    ]
+   ],
+   "stand": [
+    790,
+    630
+   ],
+   "facing": "away"
+  },
+  {
+   "target": "pohl",
+   "shape": [
+    [
+     1232,
+     180
+    ],
+    [
+     1352,
+     180
+    ],
+    [
+     1352,
+     586
+    ],
+    [
+     1232,
+     586
+    ]
+   ],
+   "stand": [
+    1160,
+    650
+   ],
+   "facing": "right",
+   "when": {
+    "undone": [
+     "loan"
+    ]
+   }
+  }
+ ],
+ "exits": [
+  {
+   "to": "lamp-bridge",
+   "shape": [
+    [
+     54,
+     146
+    ],
+    [
+     234,
+     146
+    ],
+    [
+     234,
+     500
+    ],
+    [
+     54,
+     500
+    ]
+   ],
+   "stand": [
+    150,
+    524
+   ],
+   "facing": "away"
+  }
+ ]
+}

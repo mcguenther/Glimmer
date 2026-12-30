@@ -66,9 +66,8 @@ The scenes of the first chapter are in [CHAPTER-1.md](CHAPTER-1.md). It proposes
 
 ## Open points
 
-- **The empty line.** In the prologue somebody is missing from the list, but Nell is only forgotten in chapter 4.
-  **Proposal**, used in chapter 1: Nell is on the list as if by the way, the empty line is a *fifth* child, and the fifth bed of the
-  epilogue gains a second meaning.
+- **The empty line.** Settled by the owner's script of chapter 1 (2026-12-30): the observatory has exactly four beds, and there is no
+  fifth child. The little man's list only has one tick he cannot explain.
 - **Nell's handwriting** is in the investigators' book, which is begun after she is forgotten. **Proposal:** the book starts in
   chapter 3 as the list of forbidden places.
 - **Doors that opened by themselves** were Nell's work on the other side. That needs a time: after chapter 4 she is in the

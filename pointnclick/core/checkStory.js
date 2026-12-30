@@ -1,4 +1,4 @@
-import { RESERVED, VERBS } from './story.js';
+import { ACTION, RESERVED, VERBS, actionsOf, createStory, isOnce } from './story.js';
 
 const list = (value) => [value].flat();
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -58,6 +58,7 @@ function brokenLinks(data) {
     for (const thing of Object.keys(things)) if (!Object.hasOwn(start.things, thing)) report('start', 'missing-state', thing);
   }
   each('start', start.items ?? [], 'items', item);
+  each('start', start.carry ?? [], 'carry', (subject, name) => { if (!Object.hasOwn(things, name)) item(subject, name); });
 
   for (const [name, value] of Object.entries(places)) {
     if (!isObject(value) || (value.exits !== undefined && !isObject(value.exits))) { report(name, 'malformed', 'exits'); continue; }
@@ -74,9 +75,11 @@ function brokenLinks(data) {
     for (const key of ['once', 'required']) if (value[key] !== undefined && typeof value[key] !== 'boolean') report(id, 'malformed', key);
     const action = isObject(value.do) ? value.do : {};
     const verbs = Object.keys(action).filter((key) => key !== 'with' && key !== 'say');
-    if (verbs.length !== 1 || !VERBS.includes(verbs[0]) || !isName(action[verbs[0]]) || ('with' in action && verbs[0] !== 'use')
+    if (verbs[0] === 'auto') {
+      if (Object.keys(action).length !== 1 || action.auto !== true) report(id, 'malformed', 'do');
+    } else if (verbs.length !== 1 || !VERBS.includes(verbs[0]) || !(isName(action[verbs[0]]) || (isNames(action[verbs[0]]) && action[verbs[0]].length > 1)) || ('with' in action && (verbs[0] !== 'use' || !list(action.with).length))
       || ('say' in action && (verbs[0] !== 'talk' || !isName(action.say)))) report(id, 'malformed', 'do');
-    else if ('with' in action) item(id, action.with);
+    else if ('with' in action) list(action.with).forEach((name) => item(id, name));
     if (value.at !== undefined) {
       if (Array.isArray(value.at) && !value.at.length) report(id, 'malformed', 'at');
       else list(value.at).forEach((name) => place(id, name));
@@ -107,7 +110,8 @@ function brokenLinks(data) {
 
 /**
  * The story as numbers: a state is [place, a state per thing, bits of items, bits of the steps worth remembering].
- * The rules are those of story.js, only fast enough to visit every state.
+ * The rules are those of story.js, only fast enough to visit every state. Where the figure can walk to and fro nothing
+ * depends on where exactly it stands, so all these places count as one: `settle` moves it to the first of them.
  */
 function compile(data) {
   const places = Object.keys(data.places);
@@ -115,10 +119,10 @@ function compile(data) {
   const ids = Object.keys(data.steps);
   const steps = ids.map((id) => data.steps[id]);
   const conditions = [data.end, ...steps.map((step) => step.when), ...places.flatMap((name) => Object.values(data.places[name].exits ?? {}).map((exit) => exit.when))];
-  const remembered = [...new Set([
-    ...ids.filter((id) => data.steps[id].once),
-    ...conditions.flatMap((condition) => [...(condition?.done ?? []), ...(condition?.undone ?? [])]),
-  ])];
+  const named = new Set([...(data.order ?? []).flat(), ...conditions.flatMap((condition) => [...(condition?.done ?? []), ...(condition?.undone ?? [])])]);
+  // Steps that only talk and that nothing asks about: whether they have happened makes no difference.
+  const idle = ids.map((id) => !data.steps[id].then && !data.steps[id].required && !named.has(id));
+  const remembered = ids.filter((id, i) => named.has(id) || (isOnce(data.steps[id]) && !idle[i]));
   const itemsAt = 1 + things.length;
   const doneAt = itemsAt + Math.ceil(data.items.length / 16);
   const length = doneAt + Math.ceil(remembered.length / 16);
@@ -143,13 +147,14 @@ function compile(data) {
   });
   const all = (demands) => (state) => demands.every((demand) => demand.test(state));
 
-  const actions = new Map();
+  // Per place, the steps that share one action.
+  const groups = places.map(() => new Map());
+  const autos = places.map(() => []);
   const compiled = steps.map((step, index) => {
     const id = ids[index];
     const demands = parts(step.when);
     if (step.at !== undefined) demands.push(inPlaces(list(step.at)));
-    if (step.do.with) demands.push(flag(itemBit(step.do.with), true, { need: 'has', item: step.do.with }));
-    const open = all(step.once ? [...demands, flag(doneBit(id), false)] : demands);
+    const free = all(isOnce(step) && !idle[index] ? [...demands, flag(doneBit(id), false)] : demands);
     const { gain = [], lose = [], go, ...changes } = step.then ?? {};
     const sets = Object.entries(changes).map(([thing, name]) => [thingAt(thing), stateOf(thing, name)]);
     if (go !== undefined) sets.push([0, places.indexOf(go)]);
@@ -163,10 +168,22 @@ function compile(data) {
       for (const [at, mask] of off) next[at] &= ~mask;
       return next;
     };
-    const key = JSON.stringify([...VERBS, 'with', 'say'].map((part) => step.do[part]));
-    if (!actions.has(key)) actions.set(key, []);
-    actions.get(key).push(index);
-    return { demands, open, apply };
+    for (const name of step.at === undefined ? places : list(step.at)) {
+      const place = places.indexOf(name);
+      if (step.do.auto) { autos[place].push(index); continue; }
+      for (const action of actionsOf(step.do)) {
+        const key = JSON.stringify(ACTION.map((part) => action[part]));
+        const held = action.with && flag(itemBit(action.with), true);
+        const open = held ? (state) => held.test(state) && free(state) : free;
+        if (!groups[place].has(key)) groups[place].set(key, []);
+        groups[place].get(key).push({ index, open });
+      }
+    }
+    if (step.do.with) {
+      const items = list(step.do.with).map((name) => flag(itemBit(name), true));
+      demands.push({ need: { need: 'has', item: list(step.do.with).join(' or ') }, test: (state) => items.some((one) => one.test(state)) });
+    }
+    return { demands, open: free, apply };
   });
 
   const exits = places.map(() => []);
@@ -174,17 +191,72 @@ function compile(data) {
   places.forEach((from, place) => {
     for (const [to, exit] of Object.entries(data.places[from].exits ?? {})) {
       const target = places.indexOf(to);
-      exits[place].push({ label: moves.length, open: all(parts(exit.when)), apply: (state) => { const next = state.slice(); next[0] = target; return next; } });
+      exits[place].push({ label: moves.length, demands: parts(exit.when), open: all(parts(exit.when)), to: target });
       moves.push({ go: to, from });
     }
   });
 
-  const start = new Array(length).fill(0);
-  start[0] = places.indexOf(data.start.place);
-  for (const thing of things) start[thingAt(thing)] = stateOf(thing, data.start.things[thing]);
-  for (const [at, mask] of (data.start.items ?? []).map(itemBit)) start[at] |= mask;
+  // What is carried over from the part before may come in any state.
+  const plain = (data.start.carry ?? []).reduce((all, name) => all.flatMap((one) => (data.items.includes(name)
+    ? [[...one.items], one.items.includes(name) ? one.items.filter((item) => item !== name) : [...one.items, name]].map((items) => ({ ...one, items }))
+    : data.things[name].map((state) => ({ ...one, things: { ...one.things, [name]: state } })))), [createStory(data).start()]);
+  const encode = ({ place, things: states, items }) => {
+    const state = new Array(length).fill(0);
+    state[0] = places.indexOf(place);
+    for (const thing of things) state[thingAt(thing)] = stateOf(thing, states[thing]);
+    for (const [at, mask] of items.map(itemBit)) state[at] |= mask;
+    return state;
+  };
 
-  return { places, things, ids, steps: compiled, actions: [...actions.values()], exits, moves, start, isEnd: all(parts(data.end)), thingAt, stateOf, itemBit };
+  const inPlace = (state, place) => {
+    if (state[0] === place) return state;
+    const next = state.slice();
+    next[0] = place;
+    return next;
+  };
+  const openAutos = (state, place) => (autos[place].length ? autos[place].filter((step) => compiled[step].open(inPlace(state, place))) : []);
+  /** The step that happens by itself in a place, or undefined. Until it has happened nobody leaves. */
+  const autoAt = (state, place) => openAutos(state, place).find((step) => !idle[step]);
+  const idleAt = (state, place) => openAutos(state, place).filter((step) => idle[step]);
+  /**
+   * The places the figure can walk to without anything happening, the ways that lead somewhere else for good, and the
+   * place that stands for all from which one can come back. It depends only on which ways are open and where something
+   * would happen by itself, so it is worked out once for each such case.
+   */
+  const conditional = places.flatMap((_, place) => exits[place].filter((exit) => exit.demands.length));
+  const known = new Map();
+  function surroundings(state) {
+    let key = state[0];
+    let busy = '';
+    for (const exit of conditional) key = key * 2 + (exit.open(state) ? 1 : 0);
+    autos.forEach((list, place) => { if (list.length) busy += autoAt(state, place) === undefined ? 0 : 1; });
+    key = `${key}/${busy}`;
+    if (!known.has(key)) {
+      const from = (start) => {
+        const near = new Set([start]);
+        const ways = [];
+        for (const place of near) {
+          for (const exit of exits[place]) {
+            if (!exit.open(state)) continue;
+            if (autoAt(state, exit.to) === undefined) near.add(exit.to);
+            ways.push({ label: exit.label, to: exit.to });
+          }
+        }
+        return { near: [...near], ways };
+      };
+      const here = from(state[0]);
+      const home = autoAt(state, state[0]) !== undefined ? state[0]
+        : Math.min(...here.near.filter((place) => place === state[0] || from(place).near.includes(state[0])));
+      known.set(key, { ...here, home });
+    }
+    return known.get(key);
+  }
+  const settle = (state) => inPlace(state, surroundings(state).home);
+
+  return {
+    places, things, ids, steps: compiled, moves, starts: plain, encoded: plain.map(encode).map(settle), isEnd: all(parts(data.end)), thingAt, stateOf, itemBit,
+    actionsAt: (place) => groups[place].values(), autoAt, idleAt, surroundings, settle, inPlace,
+  };
 }
 
 /**
@@ -192,15 +264,21 @@ function compile(data) {
  * higher for an exit; the edges of state n are those from first[n] up to first[n + 1].
  */
 function explore(story, limit) {
-  const states = [story.start];
-  const index = new Map([[String.fromCharCode(...story.start), 0]]);
-  const parent = [-1];
-  const via = [-1];
+  const index = new Map();
+  const states = [];
+  story.encoded.forEach((state) => {
+    const key = String.fromCharCode(...state);
+    if (!index.has(key)) index.set(key, states.push(state) - 1);
+  });
+  const starts = states.length;
+  const parent = states.map(() => -1);
+  const via = states.map(() => -1);
   const first = [0];
   const to = [];
   const labels = [];
   const ends = [];
   const performed = new Set();
+  const visited = new Set();
   const ambiguous = new Map();
   // Edges that change nothing only matter where an order asks whether the step can happen at all.
   const watched = new Set(story.watched);
@@ -223,42 +301,49 @@ function explore(story, limit) {
       labels.push(label);
     };
     ends.push(story.isEnd(state));
-    if (!ends[from]) {
-      for (const action of story.actions) {
-        let winner = -1;
-        let others = null;
-        for (const step of action) {
-          if (!story.steps[step].open(state)) continue;
-          if (winner < 0) winner = step;
-          else (others ??= []).push(step);
+    const auto = ends[from] ? undefined : story.autoAt(state, state[0]);
+    if (auto !== undefined) {
+      visited.add(state[0]);
+      performed.add(auto);
+      follow(auto, story.settle(story.steps[auto].apply(state)));
+    } else if (!ends[from]) {
+      const { near, ways } = story.surroundings(state);
+      for (const place of near) {
+        visited.add(place);
+        const here = story.inPlace(state, place);
+        story.idleAt(here, place).forEach((step) => performed.add(step));
+        for (const action of story.actionsAt(place)) {
+          const steps = action.filter(({ open }) => open(here)).map(({ index }) => index);
+          if (!steps.length) continue;
+          if (steps.length > 1 && !ambiguous.has(String(steps))) ambiguous.set(String(steps), { steps, at: from });
+          performed.add(steps[0]);
+          follow(steps[0], story.settle(story.steps[steps[0]].apply(here)));
         }
-        if (winner < 0) continue;
-        if (others) {
-          const steps = [winner, ...others];
-          if (!ambiguous.has(String(steps))) ambiguous.set(String(steps), { steps, at: from });
-        }
-        performed.add(winner);
-        follow(winner, story.steps[winner].apply(state));
       }
-      for (const exit of story.exits[state[0]]) if (exit.open(state)) follow(exit.label, exit.apply(state));
-    }
+      for (const way of ways) {
+        const there = story.settle(story.inPlace(state, way.to));
+        if (there[0] !== state[0]) follow(way.label, there);
+      }
+    } else visited.add(state[0]);
     first.push(to.length);
   }
-  return { states, parent, via, first, to, labels, ends, performed, ambiguous: [...ambiguous.values()], complete };
+  return { states, starts, parent, via, first, to, labels, ends, performed, visited, ambiguous: [...ambiguous.values()], complete };
 }
 
+/** The labels on the way to a state, after the number of the start it begins with. */
 function routeTo(parent, via, state) {
   const route = [];
-  for (let at = state; parent[at] >= 0; at = parent[at]) route.push(via[at]);
-  return route.reverse();
+  let at = state;
+  for (; parent[at] >= 0; at = parent[at]) route.push(via[at]);
+  return [at, ...route.reverse()];
 }
 
-/** The shortest way that never takes `blocked` and ends with an edge that `goal` accepts, or null. */
-function search({ first, to, labels, ends }, blocked, goal) {
-  if (goal(ends[0], -1)) return [];
-  const parent = new Map([[0, -1]]);
+/** The shortest way that never takes `blocked` and ends with an edge that `goal` accepts, like `routeTo`, or null. */
+function search({ starts, first, to, labels, ends }, blocked, goal) {
+  const queue = Array.from({ length: starts }, (_, i) => i);
+  const parent = new Map(queue.map((i) => [i, -1]));
   const via = [];
-  const queue = [0];
+  for (const i of queue) if (goal(ends[i], -1)) return [i];
   for (const from of queue) {
     for (let edge = first[from]; edge < first[from + 1]; edge += 1) {
       const label = labels[edge];
@@ -266,8 +351,9 @@ function search({ first, to, labels, ends }, blocked, goal) {
       const target = to[edge];
       if (goal(ends[target], label)) {
         const route = [label];
-        for (let at = from; at > 0; at = parent.get(at)) route.push(via[at]);
-        return route.reverse();
+        let at = from;
+        for (; parent.get(at) >= 0; at = parent.get(at)) route.push(via[at]);
+        return [at, ...route.reverse()];
       }
       if (parent.has(target)) continue;
       parent.set(target, from);
@@ -304,7 +390,7 @@ function useless(data) {
     ...Object.values(data.places).flatMap((place) => Object.values(place.exits ?? {}).map((exit) => exit.when ?? {})),
   ];
   const needed = new Set([
-    ...Object.values(data.steps).map((step) => step.do.with),
+    ...Object.values(data.steps).flatMap((step) => step.do.with ?? []),
     ...conditions.flatMap((condition) => [...(condition.has ?? []), ...(condition.lacks ?? [])]),
   ]);
   const hint = (subject, detail) => ({ kind: 'useless', level: 'hint', subject, detail });
@@ -330,10 +416,28 @@ export function checkStory(data, { limit = 200000 } = {}) {
   story.watched = order.map(([, second]) => number(second));
   const graph = explore(story, limit);
   const { states, complete } = graph;
-  const named = (labels) => labels.map((label) => {
-    const move = story.moves[label];
-    return move.step === undefined ? { go: move.go } : { step: move.step };
-  });
+  const rules = createStory(data);
+  /** A route in words, with the ways in between that the search takes for granted. */
+  const named = ([start, ...labels]) => {
+    let state = story.starts[story.encoded.findIndex((one) => String(one) === String(states[start]))];
+    const moves = [];
+    const walk = (place) => {
+      for (const go of rules.route(state, place) ?? []) {
+        moves.push({ go });
+        state = { ...state, place: go };
+      }
+    };
+    for (const label of labels) {
+      const { step, go } = story.moves[label];
+      if (step === undefined) { walk(go); continue; }
+      const { at, do: action } = data.steps[step];
+      const near = list(at ?? state.place).map((place) => [place, rules.route(state, place)]).filter(([, way]) => way);
+      if (near.length) walk(near.sort((a, b) => a[1].length - b[1].length)[0][0]);
+      moves.push({ step });
+      state = actionsOf(action).map((one) => rules.perform(state, one)).find((result) => result?.step === step)?.state ?? state;
+    }
+    return moves;
+  };
   const findings = [];
   const error = (kind, subject, extra) => findings.push({ kind, level: 'error', subject, ...extra });
 
@@ -355,7 +459,7 @@ export function checkStory(data, { limit = 200000 } = {}) {
     const reached = (test) => states.some(test);
     story.steps.forEach(({ demands }, step) => {
       if (graph.performed.has(step)) return;
-      const never = demands.filter((demand) => !reached(demand.test)).map((demand) => demand.need);
+      const never = demands.filter((demand) => (demand.need.places ? !demand.need.places.some((name) => graph.visited.has(story.places.indexOf(name))) : !reached(demand.test))).map((demand) => demand.need);
       error('unreachable', story.ids[step], { detail: { type: 'step', ...(never.length && { never }) } });
     });
     for (const [thing, names] of Object.entries(data.things)) {
@@ -368,11 +472,11 @@ export function checkStory(data, { limit = 200000 } = {}) {
       if (!reached((vector) => vector[at] & mask)) error('unreachable', item, { detail: { type: 'item' } });
     }
     story.places.forEach((place, i) => {
-      if (!reached((vector) => vector[0] === i)) error('unreachable', place, { detail: { type: 'place' } });
+      if (!graph.visited.has(i)) error('unreachable', place, { detail: { type: 'place' } });
     });
 
     const winnable = winnableStates(graph);
-    if (!winnable[0]) error('unreachable', 'end', { detail: { type: 'end' } });
+    if (winnable.slice(0, graph.starts).includes(false)) error('unreachable', 'end', { detail: { type: 'end' } });
     else {
       const lost = new Set();
       for (let from = 0; from < states.length; from += 1) {
@@ -390,10 +494,16 @@ export function checkStory(data, { limit = 200000 } = {}) {
       }
     }
   }
-  findings.push(...useless(data));
-  // A step the end cannot do without, whether or not the author marked it as required.
-  const needed = complete ? story.ids.filter((id) => graph.performed.has(number(id)) && !search(graph, number(id), (isEnd) => isEnd)) : [];
-  return { complete, states: states.length, findings, needed };
+  findings.push(...useless(data).filter(({ subject }) => !data.start.carry?.includes(subject)));
+  // A step the end cannot do without, whether or not the author marked it as required. Takes a while, so only on demand.
+  let needed = null;
+  return {
+    complete, states: states.length, findings,
+    get needed() {
+      needed ??= complete ? story.ids.filter((id) => graph.performed.has(number(id)) && !search(graph, number(id), (isEnd) => isEnd)) : [];
+      return needed;
+    },
+  };
 }
 
 const demand = (part) => {

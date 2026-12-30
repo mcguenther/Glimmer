@@ -1,0 +1,45 @@
+{
+  "width": 1366,
+  "height": 768,
+  "background": "background.svg",
+  "floorSound": "stone",
+  "ambience": "evening",
+  "depth": {"far": {"y": 566, "scale": 0.7}, "near": {"y": 748, "scale": 0.95}, "foreshortening": 1.6},
+  "floor": [[50, 570], [556, 570], [582, 606], [996, 606], [1030, 570], [1330, 570], [1340, 748], [50, 748]],
+  "start": {"at": [1180, 620], "facing": "left"},
+  "entries": {"fountain-square": {"at": [1140, 620], "facing": "left"}},
+  "pieces": [
+    {"id": "warm", "src": "warm.svg", "box": [0, 0, 1366, 768], "baseline": 0, "when": {"light": "niche"}},
+    {"id": "little-light", "src": "little-light.svg", "box": [320, 320, 400, 424], "baseline": 424, "when": {"light": "niche"}},
+    {"id": "juno", "src": "people/juno-dark-sit.svg", "box": [656, 352, 851, 592], "baseline": 592, "when": {"juno": "stairs"}},
+    {"id": "juno-lit", "src": "people/juno.svg", "box": [600, 310, 765, 648], "baseline": 640, "when": {"juno": "found"}}
+  ],
+  "signs": [
+    {"id": "niche", "at": [361, 472], "width": 98, "size": 13, "color": "#8a9ad8", "baseline": 425, "when": {"light": ["free", "baited", "caught"]}},
+    {"id": "niche", "at": [361, 472], "width": 98, "size": 13, "color": "#4a2a18", "baseline": 425, "when": {"light": "niche"}}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "motes", "box": [240, 220, 520, 520], "count": 16, "size": [2, 4], "colors": ["#ffe9a0", "#ffc860"], "drift": [3, -10], "sway": 9, "life": 8, "shape": "glow", "baseline": 570, "when": {"light": "niche"}},
+      {"id": "drip", "box": [1040, 120, 1110, 500], "count": 3, "size": 2.6, "colors": ["#8aa8ff"], "drift": [0, 120], "sway": 0, "life": 2.6, "baseline": 570, "when": {"light": ["free", "baited", "caught"]}}
+    ],
+    "light": [
+      {"at": [360, 370], "radius": [200, 190], "color": "#ffd070", "strength": 0.55, "motion": "pulse", "period": 4, "baseline": 570, "when": {"light": "niche"}},
+      {"at": [520, 640], "radius": [460, 140], "color": "#ffae52", "strength": 0.25, "motion": "flicker", "when": {"light": "niche"}},
+      {"at": [1256, 500], "radius": [130, 170], "color": "#8a9aff", "strength": 0.3, "motion": "pulse", "period": 7, "baseline": 578, "when": {"light": ["free", "baited", "caught"]}}
+    ],
+    "figureLight": [
+      {"along": "x", "stops": [[50, 0.55, -0.45], [700, 0.5, -0.5], [1100, 0.65, -0.4], [1330, 0.85, -0.2]], "when": {"light": ["free", "baited", "caught"]}},
+      {"along": "x", "stops": [[50, 1.05, 0.35], [360, 1.15, 0.45], [1000, 1, 0.3], [1330, 0.9, 0.05]], "when": {"light": "niche"}}
+    ]
+  },
+  "hotspots": [
+    {"target": "niche", "shape": [[282, 236], [444, 236], [444, 500], [282, 500]], "stand": [380, 610], "facing": "away"},
+    {"target": "stairs", "shape": [[600, 590], [640, 470], [760, 380], [700, 200], [760, 170], [1110, 270], [1140, 360], [960, 590]], "stand": [900, 650], "facing": "away"},
+    {"target": "juno", "shape": [[690, 366], [826, 366], [826, 586], [690, 586]], "stand": [540, 640], "facing": "right", "when": {"juno": "stairs"}},
+    {"target": "juno", "shape": [[620, 320], [745, 320], [745, 640], [620, 640]], "stand": [520, 650], "facing": "right", "when": {"juno": "found"}}
+  ],
+  "exits": [
+    {"to": "fountain-square", "shape": [[1188, 356], [1330, 356], [1330, 576], [1188, 576]], "stand": [1250, 600], "facing": "right"}
+  ]
+}

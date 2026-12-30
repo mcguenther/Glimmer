@@ -1,35 +1,41 @@
 {
-  "title": { "de": "Der schwarze Schirm", "en": "The black umbrella" },
+  "title": {"de": "Der schwarze Schirm", "en": "The black umbrella"},
   "names": {
-    "mika": { "label": { "de": "Hauptfigur", "en": "Main character" }, "de": "Mika", "en": "Mika" },
-    "juno": { "label": { "de": "Kennt jede Regel", "en": "Knows every rule" }, "de": "Juno", "en": "Juno" },
-    "tavi": { "label": { "de": "Redet mit jedem", "en": "Talks to everybody" }, "de": "Tavi", "en": "Tavi" }
+    "mika": {"label": {"de": "Hauptfigur", "en": "Main character"}, "de": "Mika", "en": "Mika"},
+    "juno": {"label": {"de": "Versteht Maschinen", "en": "Understands machines"}, "de": "Juno", "en": "Juno"},
+    "tavi": {"label": {"de": "Spielt jede Rolle", "en": "Can play any part"}, "de": "Tavi", "en": "Tavi"}
   },
   "places": {
-    "bedroom": {"name": {"de": "Schlafzimmer", "en": "Bedroom"}, "action": {"de": "Nach oben gehen", "en": "Go upstairs"}},
+    "bedroom": {"name": {"de": "Dachzimmer", "en": "Attic room"}, "action": {"de": "Nach oben gehen", "en": "Go upstairs"}},
     "umbrella-shop": {"name": {"de": "Schirmladen", "en": "Umbrella shop"}, "action": {"de": "Runter in den Laden gehen", "en": "Go down to the shop"}},
     "light-beam": {"name": {"de": "Lichtstrahl", "en": "Beam of light"}, "action": {"de": "Auf den Strahl steigen", "en": "Step onto the beam"}}
   },
+  "signs": {
+    "greeting": {"de": "GUTEN\nABEND", "en": "GOOD\nEVENING"}
+  },
   "things": {
-    "window": {"states": {"stuck": {"de": "klemmt", "en": "stuck"}, "open": {"de": "offen", "en": "open"}}},
+    "window": {"states": {"stuck": {"de": "klemmt", "en": "stuck"}, "hooked": {"de": "Riegel am Haken", "en": "bolt on the hook"}, "open": {"de": "offen", "en": "open"}}},
+    "visitor": {"states": {"waiting": {"de": "wartet draußen", "en": "waiting outside"}, "met": {"de": "hat sich vorgestellt", "en": "has introduced himself"}}, "name": {"de": "Besuch", "en": "Visitor"}},
     "bette": {"states": {"asleep": {"de": "schläft", "en": "asleep"}, "awake": {"de": "wach", "en": "awake"}}},
     "key": {"states": {"sunk": {"de": "liegt unten in der Vase", "en": "at the bottom of the vase"}, "afloat": {"de": "schwimmt oben", "en": "floating"}, "taken": {"de": "mitgenommen", "en": "taken"}}},
     "cabinet": {"states": {"shut": {"de": "abgeschlossen", "en": "locked"}, "open": {"de": "offen", "en": "open"}}},
-    "beam": {"states": {"thin": {"de": "zu dünn", "en": "too thin"}, "firm": {"de": "trägt", "en": "solid"}}}
+    "beam": {"states": {"thin": {"de": "letztes Stück ohne Staub", "en": "last bit without dust"}, "firm": {"de": "trägt", "en": "solid"}}},
+    "parting": {"states": {"open": {"de": "steht aus", "en": "still to come"}, "asked": {"de": "hat begonnen", "en": "has begun"}, "said": {"de": "verabschiedet", "en": "said goodbye"}}, "name": {"de": "Abschied", "en": "Farewell"}}
   },
   "targets": {
-    "window": {"name": {"de": "Fenster", "en": "Window"}, "action": {"de": "Fenster öffnen", "en": "Open the window"}, "refuse": [{"de": "Klemmt. Mit den Fingern ist da nichts zu machen, ich bräuchte einen Haken.", "en": "Stuck. Fingers won't do it, I'd need a hook."}]},
-    "man": {"name": {"de": "Kleiner Mann", "en": "Little man"}, "action": {"de": "Mit dem kleinen Mann reden", "en": "Talk to the little man"}, "refuse": [{"de": "Er blättert in seiner Liste und möchte nicht gestört werden.", "en": "He's leafing through his list and doesn't want to be disturbed."}]},
-    "bette": {"name": {"de": "Großtante Bette", "en": "Great-aunt Bette"}, "action": {"de": "Mit Großtante Bette reden", "en": "Talk to great-aunt Bette"}, "refuse": [{"de": "Sie hat alles gesagt. Für ihre Verhältnisse sogar sehr viel.", "en": "She has said everything. Quite a lot, by her standards."}]},
-    "beam": {"name": {"de": "Lichtstrahl", "en": "Beam of light"}, "action": {"de": "Auf den Strahl treten", "en": "Step on the beam"}, "refuse": [{"de": "Mein Fuß geht einfach hindurch. Es ist zu wenig Licht zum Drauftreten.", "en": "My foot goes straight through. There isn't enough light to stand on."}]},
+    "window": {"name": {"de": "Fenster", "en": "Window"}, "action": {"de": "Fenster öffnen", "en": "Open the window"}, "refuse": [{"when": {"window": "stuck"}, "de": "Mit den Fingern erreiche ich die Öse oben nicht.", "en": "I can't reach the ring up there with my fingers."}, {"when": {"window": "open"}, "de": "Das bleibt offen. Es ist die Haustür für heute Abend.", "en": "That stays open. It's the front door for tonight."}]},
+    "man": {"name": {"de": "Kleiner Mann", "en": "Little man"}, "action": {"de": "Mit dem kleinen Mann reden", "en": "Talk to the little man"}, "refuse": [{"de": "Ich kann ihn noch mal nach dem Lichtweg fragen.", "en": "I can ask him about the path of light again."}]},
+    "bette": {"name": {"de": "Großtante Bette", "en": "Great-aunt Bette"}, "action": {"de": "Mit Großtante Bette reden", "en": "Talk to great-aunt Bette"}, "refuse": [{"de": "Bette faltet zum dritten Mal denselben Pullover zusammen.", "en": "Bette is folding the same jumper for the third time."}]},
+    "beam": {"name": {"de": "Lichtstrahl", "en": "Beam of light"}, "action": {"de": "Auf den Strahl treten", "en": "Step on the beam"}, "refuse": [{"when": {"window": "stuck"}, "de": "Erst mal das Fenster.", "en": "The window first."}, {"when": {"window": "open"}, "de": "Die Tasche sinkt hier durch. Ich brauche Staub für das letzte Stück.", "en": "The bag sinks through here. I need dust for the last bit."}]},
     "bed": {"name": {"de": "Bett", "en": "Bed"}, "action": {"de": "Wieder hinlegen", "en": "Lie down again"}, "refuse": [{"de": "Mit einem Mann vor dem Fenster? Nein.", "en": "With a man outside the window? No."}]},
     "moth": {"name": {"de": "Motte", "en": "Moth"}, "action": {"de": "Motte fangen", "en": "Catch the moth"}, "refuse": [{"de": "Sie hat heute Größeres vor.", "en": "It has bigger plans tonight."}]},
     "rack": {"name": {"de": "Schirmständer", "en": "Umbrella rack"}, "action": {"de": "Krückschirm nehmen", "en": "Take the crook umbrella"}, "refuse": [{"de": "Ein Schirm mit Griff reicht. Man soll nicht übertreiben.", "en": "One umbrella with a crook is enough. No need to overdo it."}]},
     "rail": {"name": {"de": "Regenschirm an der Stange", "en": "Rain umbrella on the rail"}, "action": {"de": "Regenschirm herunterholen", "en": "Get the rain umbrella down"}, "refuse": [{"de": "Zu hoch. Ich bräuchte etwas Langes mit Haken.", "en": "Too high. I'd need something long with a hook."}]},
-    "parasol": {"name": {"de": "Sonnenschirm", "en": "Parasol"}, "action": {"de": "Sonnenschirm nehmen", "en": "Take the parasol"}},
-    "vase": {"name": {"de": "Messingvase", "en": "Brass vase"}, "action": {"de": "Hineingreifen", "en": "Reach inside"}, "refuse": [{"de": "Mein Arm ist zu kurz. Ganz unten glänzt etwas.", "en": "My arm is too short. Something glints at the very bottom."}]},
-    "cabinet": {"name": {"de": "Schrank", "en": "Cabinet"}, "action": {"de": "Schrank öffnen", "en": "Open the cabinet"}, "refuse": [{"de": "Abgeschlossen. Bette meint es ernst.", "en": "Locked. Bette means it."}]},
+    "parasol": {"name": {"de": "Gelber Sonnenschirm", "en": "Yellow parasol"}, "action": {"de": "Sonnenschirm nehmen", "en": "Take the parasol"}},
+    "vase": {"name": {"de": "Messingvase", "en": "Brass vase"}, "action": {"de": "Hineingreifen", "en": "Reach inside"}, "refuse": [{"when": {"key": "sunk"}, "de": "Der Hals ist so eng, da passen gerade zwei Finger rein. Der Korken müsste hochschwimmen.", "en": "The neck is so narrow that only two fingers fit. The cork would have to float up."}, {"when": {"key": "taken"}, "de": "Da ist nur noch Wasser drin. Die Seidenblumen werden sich wundern.", "en": "There's only water in there now. The silk flowers will be surprised."}]},
+    "cabinet": {"name": {"de": "Schrank", "en": "Cabinet"}, "action": {"de": "Schrank öffnen", "en": "Open the cabinet"}, "refuse": [{"when": {"cabinet": "shut"}, "de": "Abgeschlossen. Bette meint es ernst.", "en": "Locked. Bette means it."}, {"when": {"cabinet": "open"}, "de": "Den Schirm hab ich. Mehr war nicht drin.", "en": "I've got the umbrella. There was nothing else in there."}]},
     "nervous": {"name": {"de": "Nervöser Schirm", "en": "Nervous umbrella"}, "action": {"de": "Schirm streicheln", "en": "Stroke the umbrella"}, "refuse": [{"de": "Klapp! Er ist zu. Er hat mich vermutlich für Wetter gehalten.", "en": "Snap! It's shut. It probably took me for weather."}]},
+    "sink": {"name": {"de": "Waschbecken", "en": "Sink"}, "action": {"de": "Wasser holen", "en": "Get some water"}},
     "lighthouse": {"name": {"de": "Leuchtturm", "en": "Lighthouse"}, "action": {"de": "Weitergehen", "en": "Walk on"}},
     "forest": {"name": {"de": "Dämmerwald", "en": "Dusk Forest"}, "action": {"de": "Hinunterrufen", "en": "Call down"}, "refuse": [{"de": "Hallo? … Etwas hat zurückgewinkt. Glaube ich.", "en": "Hello? … Something waved back. I think."}]}
   },
@@ -40,63 +46,428 @@
     "key": {"name": {"de": "Schlüssel", "en": "Key"}, "look": [{"de": "Klein, alt, mit Korken. Riecht nach Pfütze.", "en": "Small, old, with a cork. Smells of puddle."}]},
     "black": {"name": {"de": "Schwarzer Schirm", "en": "Black umbrella"}, "look": [{"de": "Wenn ich ihn halte, wird das Licht um meine Hand ein bisschen leiser.", "en": "When I hold it, the light around my hand gets a little quieter."}]}
   },
+  "tasks": {
+    "visitor": {"name": {"de": "Draußen klopft jemand", "en": "Somebody is knocking outside"}, "hint": {"de": "Rede am Fenster mit dem kleinen Mann.", "en": "Talk to the little man at the window."}},
+    "window": {"name": {"de": "Das Fenster klemmt oben am Riegel", "en": "The window is stuck at the top bolt"}, "hint": {"de": "Im Schirmständer im Laden steckt ein Schirm mit gebogenem Griff. Damit lässt sich der Ring am Fenster ziehen.", "en": "In the rack in the shop there is an umbrella with a curved handle. Use it to pull the ring at the window."}},
+    "cabinet": {"name": {"de": "Der schwarze Schirm steht im Schrank", "en": "The black umbrella is in the cabinet"}, "hint": {"de": "Der Schlüssel hängt am Korken in der Vase. Angle mit dem Krückschirm den Regenschirm von der Stange und lass es in die Vase regnen.", "en": "The key hangs on the cork in the vase. Use the crook umbrella to get the rain umbrella off the rail and let it rain into the vase."}},
+    "path": {"name": {"de": "Dem Lichtweg fehlt Staub", "en": "The path of light needs dust"}, "hint": {"de": "Der gelbe Sonnenschirm im Schaufenster ist voller Staub. Spann ihn oben im Licht auf.", "en": "The yellow parasol in the shop window is full of dust. Open it upstairs in the light."}},
+    "leave": {"name": {"de": "Alles ist bereit", "en": "Everything is ready"}, "hint": {"de": "Verabschiede dich von Bette und tritt auf den Strahl.", "en": "Say goodbye to Bette and step onto the beam."}}
+  },
   "general": {
     "look": [{"de": "Nichts Besonderes. Heute Nacht ist das schon etwas Besonderes.", "en": "Nothing special. Tonight, that is special."}],
     "use": [{"de": "Lieber nicht.", "en": "I'd rather not."}],
-    "with": [[{"de": "Das passt nicht zusammen.", "en": "Those two don't go together."}], [{"de": "Bette sagt, ein Schirm löst fast alles. Fast.", "en": "Bette says an umbrella solves almost everything. Almost."}], [{"de": "Nette Idee. Aber nein.", "en": "Nice idea. But no."}]],
+    "with": [[{"de": "Das passt nicht zusammen.", "en": "Those two don't go together."}], [{"de": "Bette sagt, ein Schirm löst fast alles. Fast.", "en": "Bette says an umbrella solves almost everything. Almost."}], [{"de": "Ich sehe noch mal nach, wo es hakt.", "en": "I'll have another look at where it sticks."}]],
     "exit": [{"de": "Da komme ich nicht durch.", "en": "I can't get through there."}],
-    "goodbye": {"de": "Einen Moment noch.", "en": "Just a moment."},
-    "end": {"de": "Ende des ersten Teils. Funkelfels wartet.", "en": "End of the first part. Funkelfels is waiting."}
+    "goodbye": {"de": "Ich bin gleich wieder da.", "en": "I'll be right back."},
+    "end": {"de": "Funkelfels liegt vor dir.", "en": "Funkelfels lies before you."}
   },
   "steps": {
-    "meet-man": {"action": {"de": "Mit dem kleinen Mann reden", "en": "Talk to the little man"}, "lines": [{"who": "man", "de": "{mika}?", "en": "{mika}?"}, {"de": "Ja?", "en": "Yes?"}, {"who": "man", "de": "Ausgezeichnet. Dann wären wir bis auf einen vollständig.", "en": "Excellent. Then we are complete, except for one."}, {"de": "Wer fehlt denn noch?", "en": "Who's still missing?"}, {"who": "man", "de": "Wenn ich das wüsste, wäre ich erheblich weniger beunruhigt.", "en": "If I knew that, I would be considerably less worried."}, {"who": "man", "de": "Würdest du das Fenster öffnen? Ich stehe hier auf Licht, und es zieht.", "en": "Would you open the window? I'm standing on light out here, and there's a draught."}]},
-    "ask-window": {"reply": {"de": "Das Fenster klemmt.", "en": "The window is stuck."}, "lines": [{"de": "Das Fenster klemmt.", "en": "The window is stuck."}, {"who": "man", "de": "Dann zieh. Mit etwas, das einen Haken hat und keine Widerworte gibt.", "en": "Then pull. With something that has a hook and doesn't answer back."}, {"who": "man", "de": "Unter dir ist ein Schirmladen, wenn ich richtig informiert bin. Ich bin immer richtig informiert.", "en": "There is an umbrella shop below you, if I'm correctly informed. I'm always correctly informed."}]},
-    "ask-standing": {"reply": {"de": "Worauf stehen Sie da eigentlich?", "en": "What are you actually standing on?"}, "lines": [{"de": "Worauf stehen Sie da eigentlich?", "en": "What are you actually standing on?"}, {"who": "man", "de": "Auf einem Leuchtturmstrahl. Erstklassige Verbindung, dreimal die Nacht.", "en": "On a lighthouse beam. A first-class connection, three times a night."}, {"de": "Wir wohnen vierhundert Kilometer vom Meer entfernt.", "en": "We live four hundred kilometres from the sea."}, {"who": "man", "de": "Darum hat es auch etwas gedauert.", "en": "Which is why it took a while."}]},
-    "take-hook": {"action": {"de": "Krückschirm nehmen", "en": "Take the crook umbrella"}, "lines": [{"de": "Großvaters Krückschirm. Der Griff hat schon Hüte, Äpfel und einmal einen Briefträger gefangen.", "en": "Grandfather's crook umbrella. The handle has caught hats, apples and, once, a postman."}]},
-    "open-window-early": {"lines": [{"de": "Erst will ich wissen, wer da mitten in der Nacht klopft.", "en": "First I want to know who's knocking in the middle of the night."}]},
-    "open-window": {"lines": [{"de": "Hau … ruck!", "en": "Heave … ho!"}, {"who": "man", "de": "Verbindlichsten Dank. Drei Minuten Verspätung. Das gibt einen Vermerk.", "en": "Much obliged. Three minutes late. That will go on record."}, {"who": "bette", "de": "{mika}, warum ist es hier drin …", "en": "{mika}, why is it so …"}, {"who": "bette", "de": "Ach. Ich hatte gehofft, sie hätten dich übersehen.", "en": "Oh. I had hoped they'd overlooked you."}]},
-    "explain": {"action": {"de": "Mit Großtante Bette reden", "en": "Talk to great-aunt Bette"}, "lines": [{"de": "Du kennst den Mann?", "en": "You know this man?"}, {"who": "bette", "de": "Die Tasche kenne ich. Den Mann trägt sie nur spazieren.", "en": "I know the bag. It merely takes the man for walks."}, {"who": "bette", "de": "Es gibt eine Schule, {mika}. In einem Leuchtturm, mitten im Wald. Man kann sie nicht suchen. Sie sucht dich.", "en": "There is a school, {mika}. In a lighthouse, in the middle of a forest. You can't look for it. It looks for you."}, {"de": "Und du hast mir nie davon erzählt.", "en": "And you never told me."}, {"who": "bette", "de": "Ich habe dir jeden Tag gesagt, du sollst einen Schirm mitnehmen. Das war im Grunde dasselbe.", "en": "I told you every day to take an umbrella. That was more or less the same thing."}, {"who": "bette", "de": "Wenn du gehst, dann nicht ohne den schwarzen. Er ist im Schrank hinter dem Tresen.", "en": "If you go, you don't go without the black one. It's in the cabinet behind the counter."}]},
-    "ask-key": {"reply": {"de": "Wo ist der Schlüssel zum Schrank?", "en": "Where is the key to the cabinet?"}, "lines": [{"de": "Wo ist der Schlüssel zum Schrank?", "en": "Where is the key to the cabinet?"}, {"who": "bette", "de": "In die große Messingvase gefallen. Vor Jahren. Mit Absicht.", "en": "It fell into the big brass vase. Years ago. On purpose."}, {"de": "Da komme ich nie ran.", "en": "I'll never reach it."}, {"who": "bette", "de": "Das war die Absicht. Ein Korken hängt auch dran. Das war ein Versehen.", "en": "That was the purpose. There's a cork on it, too. That was an accident."}]},
-    "ask-black": {"reply": {"de": "Was ist so besonders an dem schwarzen Schirm?", "en": "What's so special about the black umbrella?"}, "lines": [{"de": "Was ist so besonders an dem schwarzen Schirm?", "en": "What's so special about the black umbrella?"}, {"who": "bette", "de": "Er hält mehr ab als Regen.", "en": "It keeps off more than rain."}, {"de": "Was denn noch?", "en": "What else?"}, {"who": "bette", "de": "Mach ihn nicht auf, bevor du musst. Dann weißt du es.", "en": "Don't open it until you have to. Then you'll know."}]},
-    "ask-school": {"reply": {"de": "Warst du selbst an dieser Schule?", "en": "Were you at this school yourself?"}, "lines": [{"de": "Warst du selbst an dieser Schule?", "en": "Were you at this school yourself?"}, {"who": "bette", "de": "Lange genug, um zu wissen, wo man dort guten Kuchen bekommt.", "en": "Long enough to know where to get good cake there."}, {"de": "Und warum bist du gegangen?", "en": "And why did you leave?"}, {"who": "bette", "de": "Hast du warme Socken an?", "en": "Are you wearing warm socks?"}]},
-    "ask-beam": {"reply": {"de": "Wie komme ich da rüber?", "en": "How do I get across?"}, "lines": [{"de": "Wie komme ich da rüber?", "en": "How do I get across?"}, {"who": "man", "de": "Zu Fuß, natürlich. Nur ist der Strahl ein wenig dünn geworden.", "en": "On foot, of course. It's just that the beam has worn a little thin."}, {"who": "man", "de": "Licht trägt nur, wo man es sieht. Und man sieht es nur, wenn etwas darin schwebt.", "en": "Light only bears you where you can see it. And you only see it when something floats in it."}, {"de": "Staub?", "en": "Dust?"}, {"who": "man", "de": "Viel Staub. Alten, wenn es geht. Der ist zuverlässiger.", "en": "Plenty of dust. Old dust, if possible. It's more reliable."}]},
-    "ask-missing": {"reply": {"de": "Wer fehlt denn nun auf Ihrer Liste?", "en": "So who is missing from your list?"}, "lines": [{"de": "Wer fehlt denn nun auf Ihrer Liste?", "en": "So who is missing from your list?"}, {"who": "man", "de": "Fünf Betten sind bestellt. Ich habe vier Namen.", "en": "Five beds are ordered. I have four names."}, {"de": "Vielleicht hat sich jemand verzählt.", "en": "Maybe somebody miscounted."}, {"who": "man", "de": "Ich verzähle mich nicht. Das ist ja das Unheimliche.", "en": "I never miscount. That's what is so eerie."}]},
-    "take-rain": {"lines": [{"de": "Hab ihn! Er tropft. Er ist zugeklappt, und er tropft.", "en": "Got it! It's dripping. It's closed, and it's dripping."}]},
-    "take-parasol": {"action": {"de": "Sonnenschirm nehmen", "en": "Take the parasol"}, "lines": [{"de": "Hatschi! Ein Sonnenschirm. Bettes ältester Ladenhüter.", "en": "Atishoo! A parasol. Bette's oldest shelf-warmer."}]},
-    "fill-vase": {"lines": [{"de": "Schirm auf, Wolkenbruch an.", "en": "Umbrella up, cloudburst on."}, {"de": "Da kommt etwas hoch. Ein Korken. Mit Schlüssel!", "en": "Something's coming up. A cork. With a key!"}, {"de": "Der Schirm bleibt hier. Ich bin nass genug.", "en": "The umbrella stays here. I'm wet enough."}]},
-    "take-key": {"action": {"de": "Schlüssel herausfischen", "en": "Fish out the key"}, "lines": [{"de": "Jahrelang getaucht und kein bisschen Rost.", "en": "Years under the brass, and not a speck of rust."}]},
-    "open-cabinet-early": {"lines": [{"de": "Unter keinen Umständen, hat Bette gesagt. Dafür müssten sich erst die Umstände ändern.", "en": "Under no circumstances, Bette said. The circumstances would have to change first."}]},
-    "open-cabinet": {"lines": [{"de": "Da ist er. Schwarz wie … schwärzer.", "en": "There it is. Black as … blacker."}, {"de": "Komisch. Um ihn herum ist es ganz still.", "en": "Odd. It's completely quiet around it."}]},
-    "dust-beam-early": {"lines": [{"de": "Bei geschlossenem Fenster staube ich nur mein Bett ein.", "en": "With the window shut I'd only dust my own bed."}]},
-    "dust-beam": {"lines": [{"de": "Schirm auf und …", "en": "Umbrella up and …"}, {"who": "bette", "de": "Dreißig Jahre Staub. Ich wusste, dass er sich eines Tages auszahlt.", "en": "Thirty years of dust. I knew it would pay off one day."}, {"de": "Der Strahl ist fest! Er fühlt sich an wie warmes Holz.", "en": "The beam is solid! It feels like warm wood."}]},
-    "dust-beam-first-bette": {"lines": [{"de": "Bette sieht mich an, als hätte sie etwas zu erklären. Das zuerst.", "en": "Bette is looking at me as if she had some explaining to do. That comes first."}]},
-    "farewell": {"reply": {"de": "Ich glaube, ich muss jetzt los.", "en": "I think I have to go now."}, "lines": [{"de": "Ich glaube, ich muss jetzt los.", "en": "I think I have to go now."}, {"who": "bette", "de": "Ich weiß.", "en": "I know."}, {"who": "bette", "de": "Iss etwas Warmes. Widersprich nur, wenn du recht hast. Und wenn dir jemand sagt, etwas sei schon immer so gewesen …", "en": "Eat something warm. Only talk back when you're right. And if somebody tells you that something has always been that way …"}, {"de": "Ja?", "en": "Yes?"}, {"who": "bette", "de": "… dann frag nach.", "en": "… then ask again."}, {"de": "Bis Weihnachten, Tante Bette.", "en": "See you at Christmas, Aunt Bette."}]},
-    "need-umbrella": {"lines": [{"de": "Nicht ohne den schwarzen Schirm. Bette steht genau in der Fluglinie.", "en": "Not without the black umbrella. Bette is standing right in the flight path."}]},
-    "need-farewell": {"lines": [{"de": "Ich gehe doch nicht, ohne mich zu verabschieden.", "en": "I'm not leaving without saying goodbye."}]},
-    "step-out": {"action": {"de": "Auf den Strahl steigen", "en": "Step onto the beam"}, "lines": [{"de": "Ein Schritt. Nicht nach unten sehen. Ich habe nach unten gesehen.", "en": "One step. Don't look down. I looked down."}]},
-    "read-list": {"action": {"de": "Mit dem kleinen Mann reden", "en": "Talk to the little man"}, "lines": [{"who": "man", "de": "{juno}, abgeholt. {tavi}, abgeholt, behauptet er jedenfalls. Nell, schon vorgelaufen. {mika}, abgeholt.", "en": "{juno}, collected. {tavi}, collected, or so he claims. Nell, ran on ahead. {mika}, collected."}, {"who": "man", "de": "Und dann ist da noch diese Zeile.", "en": "And then there is this line."}, {"de": "Die ist leer.", "en": "It's empty."}, {"who": "man", "de": "Eben. Aber sie ist abgehakt.", "en": "Quite. But it's ticked off."}, {"who": "man", "de": "In meiner Handschrift.", "en": "In my handwriting."}]},
-    "ask-line": {"reply": {"de": "Kann ein Name einfach verschwinden?", "en": "Can a name simply disappear?"}, "lines": [{"de": "Kann ein Name einfach verschwinden?", "en": "Can a name simply disappear?"}, {"who": "man", "de": "Das Papier ist an der Stelle warm. Mehr kann ich dazu nicht sagen.", "en": "The paper is warm in that spot. That's all I can say about it."}, {"who": "man", "de": "Geh weiter. Unter uns beginnt der Dämmerwald, und der mag keine Fragen.", "en": "Keep walking. The Dusk Forest begins below us, and it doesn't care for questions."}]},
-    "arrive-early": {"lines": [{"de": "Der kleine Mann starrt auf seine Liste und rührt sich nicht. Ich frage lieber nach.", "en": "The little man is staring at his list and won't move. I'd better ask."}]},
-    "arrive": {"action": {"de": "Weitergehen", "en": "Walk on"}, "lines": [{"de": "So viele Lichter. Unter den Brücken, in den Bäumen …", "en": "So many lights. Under the bridges, in the trees …"}, {"who": "man", "de": "Funkelfels. Bitte nicht füttern, was schwebt.", "en": "Funkelfels. Please don't feed anything that floats."}, {"de": "Komisch. Ich habe das Gefühl, ich hätte mich darauf gefreut, es jemandem zu zeigen.", "en": "Strange. I feel as if I'd been looking forward to showing it to somebody."}]},
-    "look-window": {"lines": [{"de": "Es klemmt, seit ich denken kann. Und davor schwebt ein Mann.", "en": "It has been stuck for as long as I can remember. And there's a man floating outside."}]},
-    "look-open-window": {"lines": [{"de": "Offen. Es zieht nach Wald.", "en": "Open. The draught smells of forest."}]},
-    "look-man": {"lines": [{"de": "Klein, wütend, mit Reisetasche. Er klopft sehr höflich.", "en": "Small, cross, with a travelling bag. He knocks very politely."}]},
-    "look-man-inside": {"lines": [{"de": "Er wischt sich das Licht von den Schuhen.", "en": "He's wiping the light off his shoes."}]},
-    "look-bette": {"lines": [{"de": "Großtante Bette. Morgenmantel, Gummistiefel, bereit für jedes Wetter.", "en": "Great-aunt Bette. Dressing gown, wellingtons, ready for any weather."}]},
-    "look-beam": {"lines": [{"de": "Taghell, mitten in der Nacht. Staubkörner schweben darin.", "en": "Bright as day, in the middle of the night. Specks of dust float in it."}]},
-    "look-firm-beam": {"lines": [{"de": "Ein Weg aus Licht. Er knarrt sogar ein bisschen.", "en": "A path of light. It even creaks a little."}]},
-    "look-bed": {"lines": [{"de": "Noch warm. An Schlaf ist nicht mehr zu denken.", "en": "Still warm. Sleep is out of the question."}]},
-    "look-moth": {"lines": [{"de": "Endlich eine Lampe, die groß genug für ihre Pläne ist.", "en": "At last a lamp big enough for its plans."}]},
-    "look-rack": {"lines": [{"de": "Schirme für jeden Anlass, ordentlich nach schlechtem Wetter sortiert.", "en": "Umbrellas for every occasion, neatly sorted by bad weather."}]},
-    "look-rail": {"lines": [{"de": "Der Regenschirm. Also der, unter dem es regnet. Bette hat ihn hoch gehängt, damit niemand ihn kauft.", "en": "The rain umbrella. The one it rains under, that is. Bette hung it up high so nobody would buy it."}]},
-    "look-parasol": {"lines": [{"de": "Ein Sonnenschirm. Hier hat seit dreißig Jahren niemand nach Sonne gefragt.", "en": "A parasol. Nobody has asked for sunshine in here for thirty years."}]},
-    "look-vase": {"lines": [{"de": "Hoch, eng und dunkel. Ganz unten glänzt etwas.", "en": "Tall, narrow and dark. Something glints at the very bottom."}]},
-    "look-full-vase": {"lines": [{"de": "Voll bis zum Rand. Obenauf schwimmt ein Korken mit Schlüssel.", "en": "Full to the brim. A cork with a key is floating on top."}]},
-    "look-cabinet": {"lines": [{"de": "Abgeschlossen. Darin steht der schwarze Schirm, den ich unter keinen Umständen aufspannen darf.", "en": "Locked. Inside is the black umbrella I must not open under any circumstances."}]},
-    "look-open-cabinet": {"lines": [{"de": "Leer. Und trotzdem ein bisschen dunkler als der Rest.", "en": "Empty. And still a little darker than everything else."}]},
-    "look-nervous": {"lines": [{"de": "Dieser Schirm klappt bei Gefahr zusammen. Heute zittert er schon den ganzen Abend.", "en": "This umbrella snaps shut when there's danger. It has been trembling all evening."}]},
-    "look-lighthouse": {"lines": [{"de": "Ein Leuchtturm. Mitten im Wald, und kein Tropfen Meer weit und breit.", "en": "A lighthouse. In the middle of a forest, and not a drop of sea for miles."}]},
-    "look-forest": {"lines": [{"de": "Bäume bis zum Rand der Welt. Zwischen ihnen steht Nebel. Er steht wirklich, als würde er warten.", "en": "Trees to the edge of the world. Fog stands between them. It really stands there, as if it were waiting."}]},
-    "look-man-sky": {"lines": [{"de": "Er zählt an den Fingern ab. Immer wieder. Immer bis fünf.", "en": "He's counting on his fingers. Again and again. Always up to five."}]}
+    "hello": {
+      "lines": [
+        {"de": "Wer sind Sie?", "en": "Who are you?"}
+      ]
+    },
+    "open-window-early": {
+      "lines": [
+        {"de": "Erst mal fragen, wer das ist.", "en": "First I'll ask who that is."},
+        {"de": "Wer sind Sie?", "en": "Who are you?"}
+      ]
+    },
+    "meet-man": {
+      "lines": [
+        {"who": "man", "de": "Ich hole die neuen Schüler für Funkelfels ab. Bin ich hier richtig bei {mika}?", "en": "I'm collecting the new pupils for Funkelfels. Is this the right place for {mika}?"},
+        {"de": "Ja. Aber morgen fängt meine Schule hier an.", "en": "Yes. But my school here starts tomorrow."},
+        {"who": "man", "de": "Dann sollten wir wohl erst mit deiner Familie sprechen. Ist Frau Bette zu Hause?", "en": "Then we had better speak to your family first. Is Mrs Bette at home?"},
+        {"de": "Unten. Warum klingeln Sie nicht?", "en": "Downstairs. Why don't you ring the bell?"},
+        {"who": "man", "de": "Das habe ich. Eine ganze Weile sogar.", "en": "I did. For quite a while, in fact."},
+        {"de": "Ach. „Klingel kaputt. Bitte klopfen.“ Das Schild hab ich selbst gemalt. Einen Moment.", "en": "Oh. “Bell broken. Please knock.” I painted that sign myself. Just a moment."},
+        {"de": "Die Schnur ist ab. An den Ring oben komm ich so nicht ran.", "en": "The cord has come off. I can't reach the ring up there like this."}
+      ]
+    },
+    "hook-early": {
+      "lines": [
+        {"de": "Moment. Ich hab ja den Krückschirm dabei.", "en": "Wait. I've got the crook umbrella with me."}
+      ]
+    },
+    "ask-window": {
+      "reply": {"de": "Können Sie von außen aufdrücken?", "en": "Can you push it open from outside?"},
+      "lines": [
+        {"who": "man", "de": "Der Riegel sitzt innen. Siehst du den Ring? Den musst du nach unten ziehen.", "en": "The bolt is on the inside. Do you see the ring? You have to pull it down."},
+        {"de": "Dafür nimmt Bette immer irgendwas aus dem Schirmständer unten.", "en": "Bette always uses something from the umbrella rack downstairs for that."}
+      ]
+    },
+    "ask-standing": {
+      "reply": {"de": "Worauf stehen Sie da?", "en": "What are you standing on?"},
+      "lines": [
+        {"who": "man", "de": "Auf dem Licht vom Schulturm. Am besten siehst du es, wenn ich den Fuß hebe.", "en": "On the light from the school tower. You can see it best when I lift my foot."},
+        {"de": "Wir wohnen vierhundert Kilometer vom Meer entfernt.", "en": "We live four hundred kilometres from the sea."},
+        {"who": "man", "de": "Darum hat es auch etwas gedauert.", "en": "That's why it took a while."}
+      ]
+    },
+    "hook-window": {
+      "lines": [
+        {"de": "Hab den Ring. Und jetzt nach unten.", "en": "Got the ring. And now down."}
+      ]
+    },
+    "open-window": {
+      "lines": [
+        {"who": "bette", "de": "{mika}, ist dir was passiert?", "en": "{mika}, are you all right?"},
+        {"de": "Ja. Der Herr will mich zu einer Schule bringen. Kennst du Funkelfels?", "en": "Yes. This gentleman wants to take me to a school. Do you know Funkelfels?"},
+        {"who": "bette", "de": "Ja. Ich hatte gehofft, sie hätten dich übersehen.", "en": "Yes. I had hoped they'd overlooked you."}
+      ]
+    },
+    "explain": {
+      "lines": [
+        {"de": "Wieso? Was hab ich denn gemacht?", "en": "Why? What did I do?"},
+        {"who": "bette", "de": "Ach, Kind. Nichts. Rück mal ein Stück.", "en": "Oh, child. Nothing. Budge up a bit."},
+        {"who": "bette", "de": "Weißt du noch, wie im Winter der Strom ausfiel? Du hast mir beim Nähen die Lampe gehalten.", "en": "Do you remember when the power went out last winter? You held the lamp for me while I sewed."},
+        {"de": "Bis du mit dem grünen Schirm fertig warst.", "en": "Until you'd finished the green umbrella."},
+        {"who": "bette", "de": "Das war eine Stunde. Die Lampe hatte keine Batterie drin.", "en": "That was an hour. There was no battery in that lamp."},
+        {"de": "Du hast gesagt, du hättest eine reingetan.", "en": "You said you'd put one in."},
+        {"who": "bette", "de": "Ja. Das hab ich gesagt.", "en": "Yes. That's what I said."},
+        {"who": "bette", "de": "In Funkelfels lernen Kinder, wie man so was absichtlich macht. Dort steht ein Leuchtturm mitten im Wald.", "en": "In Funkelfels children learn to do that sort of thing on purpose. There is a lighthouse there, in the middle of the forest."},
+        {"who": "bette", "de": "Wenn die Schule dich einlädt, findet ihr Licht dein Fenster. Anders kommst du da kaum hin.", "en": "When the school invites you, its light finds your window. There's hardly any other way to get there."},
+        {"de": "Und warum wolltest du, dass sie mich übersehen?", "en": "And why did you want them to overlook me?"},
+        {"who": "bette", "de": "Dort ist mal etwas Schlimmes passiert. Seither hab ich Angst um jeden, der hinfährt. Um dich besonders.", "en": "Something bad happened there once. Since then I've been afraid for everyone who goes. For you most of all."},
+        {"de": "Ist es da jetzt gefährlich?", "en": "Is it dangerous there now?"},
+        {"who": "bette", "de": "Sie sagen, der Turm sei wieder sicher. Ich würde trotzdem gern wissen, was sie daran repariert haben.", "en": "They say the tower is safe again. I'd still like to know what it was they repaired."},
+        {"who": "man", "de": "Du kannst dir die Schule ansehen. Morgen früh fahre ich die Kinder zurück, die lieber zu Hause bleiben.", "en": "You can have a look at the school. Tomorrow morning I take back the children who would rather stay at home."},
+        {"de": "Auch wenn ich erst dort merke, dass ich nicht bleiben will?", "en": "Even if I only find out there that I don't want to stay?"},
+        {"who": "man", "de": "Gerade dann. Um neun am Marktbrunnen. Ich warte, bis alle gefrühstückt haben.", "en": "Especially then. Nine o'clock at the market fountain. I wait until everybody has had breakfast."},
+        {"de": "Ich will wissen, wie ich das gemacht hab.", "en": "I want to know how I did it."},
+        {"who": "bette", "de": "Gut. Ich packe dir was ein. Hol du den schwarzen Schirm aus dem Schrank hinterm Tresen.", "en": "Good. I'll pack you something. You fetch the black umbrella from the cabinet behind the counter."},
+        {"who": "bette", "when": {"key": "sunk"}, "de": "Der Schlüssel hängt an einem Korken. Er ist mir in die hohe Messingvase gefallen.", "en": "The key hangs on a cork. I dropped it into the tall brass vase."},
+        {"who": "bette", "when": {"key": "afloat"}, "de": "Den Schlüssel kannst du jetzt oben aus der Vase fischen.", "en": "You can fish the key out of the top of the vase now."},
+        {"who": "bette", "when": {"key": "taken"}, "de": "Du hast ja schon den Schlüssel.", "en": "You've already got the key, I see."}
+      ]
+    },
+    "show-beam": {
+      "lines": [
+        {"who": "man", "de": "Der Wind hat die letzten zwei Schritte blank gefegt. Sieh mal her.", "en": "The wind has swept the last two steps bare. Look here."},
+        {"de": "Der Taschengriff sinkt durch. Und da, wo Sie Staub draufklopfen, bleibt er stehen.", "en": "The handle of the bag sinks through. And where you tap dust on it, it stays up."},
+        {"who": "man", "de": "Wo Staub im Licht hängt, trägt es uns. Für die ganze Lücke reicht meiner nicht.", "en": "Where dust hangs in the light, it carries us. Mine won't do for the whole gap."},
+        {"who": "bette", "when": {"undone": ["take-parasol"]}, "de": "Im Schaufenster steht noch der gelbe Sonnenschirm. Wenn du den aufspannst, halt die Luft an.", "en": "The yellow parasol is still in the shop window. When you open that one, hold your breath."},
+        {"who": "bette", "when": {"done": ["take-parasol"]}, "de": "Den gelben hast du ja schon. Halt die Luft an, wenn du ihn aufspannst.", "en": "You've already got the yellow one. Hold your breath when you open it."}
+      ]
+    },
+    "ask-beam": {
+      "reply": {"de": "Was fehlt dem Lichtweg noch?", "en": "What is the path of light missing?"},
+      "lines": [
+        {"who": "man", "de": "Nur die letzten zwei Schritte sind blank. Wo Staub im Licht hängt, trägt es uns.", "en": "Only the last two steps are bare. Where dust hangs in the light, it carries us."},
+        {"who": "bette", "when": {"undone": ["take-parasol"]}, "de": "Der gelbe Sonnenschirm im Schaufenster. Seit Jahren nicht ausgeklopft.", "en": "The yellow parasol in the shop window. Hasn't been beaten out for years."},
+        {"who": "bette", "when": {"done": ["take-parasol"]}, "de": "Spann den gelben draußen im Licht auf. Und halt die Luft an.", "en": "Open the yellow one out there in the light. And hold your breath."}
+      ]
+    },
+    "ask-missing": {
+      "reply": {"de": "Warten noch andere Kinder draußen?", "en": "Are there other children waiting outside?"},
+      "lines": [
+        {"who": "man", "de": "Die anderen sind schon am Brunnen bei meiner Kollegin. Ich prüfe nur noch mal die Liste.", "en": "The others are already at the fountain with my colleague. I'm only checking the list once more."}
+      ]
+    },
+    "ask-key": {
+      "reply": {"de": "Warum hast du ihn da drin gelassen?", "en": "Why did you leave it in there?"},
+      "lines": [
+        {"who": "bette", "de": "Ich wollte ihn beim nächsten Blumengießen mit dem Wasser hochschwimmen lassen.", "en": "I meant to let it float up with the water the next time I watered the flowers."},
+        {"who": "bette", "de": "Dann hat mir deine Tante diese Seidenblumen geschickt. Das ist jetzt drei Jahre her.", "en": "Then your aunt sent me those silk flowers. That was three years ago."}
+      ]
+    },
+    "ask-black": {
+      "reply": {"de": "Wann soll ich den schwarzen Schirm aufmachen?", "en": "When should I open the black umbrella?"},
+      "lines": [
+        {"who": "bette", "de": "Wenn dir das Licht wehtut und du die Augen nicht mehr aufkriegst. Unter dem Schirm wird es ganz dunkel.", "en": "When the light hurts and you can't open your eyes any more. Under that umbrella it gets quite dark."},
+        {"de": "Soll ich das mal probieren?", "en": "Shall I try it?"},
+        {"who": "bette", "de": "Morgen bei Tageslicht. Hier würdest du dem Herrn den Heimweg abdrehen.", "en": "Tomorrow, in daylight. In here you'd be switching off this gentleman's way home."}
+      ]
+    },
+    "ask-school": {
+      "reply": {"de": "Bist du da auch zur Schule gegangen?", "en": "Did you go to school there too?"},
+      "lines": [
+        {"who": "bette", "de": "Ja. Mein Bett stand direkt unterm Dach. Wenn es geregnet hat, konnte ich kaum schlafen.", "en": "Yes. My bed was right under the roof. When it rained I could hardly sleep."},
+        {"de": "Du magst doch Regen.", "en": "But you like rain."},
+        {"who": "bette", "de": "Erst seit ich ein dichtes Dach habe.", "en": "Only since I've had a roof that doesn't leak."},
+        {"de": "Warum bist du weggegangen?", "en": "Why did you leave?"},
+        {"who": "bette", "de": "Ich hab mich mit einer Freundin zerstritten. Das erzähl ich dir in Ruhe. Heute würde ich bloß wieder wütend.", "en": "I fell out with a friend. I'll tell you when there's time. Tonight I'd only get angry again."}
+      ]
+    },
+    "dust-beam-early": {
+      "lines": [
+        {"de": "Der Staub müsste draußen ins Licht. Erst muss der Riegel oben runter.", "en": "The dust would have to go into the light outside. First that bolt up there has to come down."}
+      ]
+    },
+    "dust-beam": {
+      "lines": [
+        {"de": "Darf ich mal fühlen?", "en": "May I feel it?"},
+        {"who": "man", "de": "Warte. Erst die Tasche.", "en": "Wait. The bag first."},
+        {"de": "Das ist ja warm. Wie die Dielen im Sommer.", "en": "It's warm. Like the floorboards in summer."}
+      ]
+    },
+    "need-umbrella": {
+      "lines": [
+        {"de": "Der schwarze Schirm ist noch unten im Schrank hinterm Tresen.", "en": "The black umbrella is still downstairs in the cabinet behind the counter."}
+      ]
+    },
+    "need-farewell": {
+      "lines": [
+        {"de": "Ich will Bette noch was fragen.", "en": "There's something I want to ask Bette first."},
+        {"de": "Wenn ich morgen nicht am Brunnen stehe …", "en": "If I'm not at the fountain tomorrow …"}
+      ]
+    },
+    "ask-farewell": {
+      "reply": {"de": "Wenn ich morgen nicht am Brunnen stehe …", "en": "If I'm not at the fountain tomorrow …"},
+      "lines": [
+        {"de": "Bette? Wenn ich morgen nicht am Brunnen stehe …", "en": "Bette? If I'm not at the fountain tomorrow …"}
+      ]
+    },
+    "farewell": {
+      "lines": [
+        {"de": "… gehst du dann am Montag allein zum Wochenmarkt?", "en": "… will you go to the Monday market on your own?"},
+        {"who": "bette", "de": "Ja. Das werde ich wohl schaffen.", "en": "Yes. I dare say I'll manage."},
+        {"de": "Du kaufst immer zu viele Birnen.", "en": "You always buy too many pears."},
+        {"who": "bette", "de": "Dann koch ich sie ein.", "en": "Then I'll bottle them."},
+        {"de": "Nicht wieder rausnehmen. Die ist für unterwegs. Die andere ess ich morgen.", "en": "Don't take it out again. That one's for the journey. I'll eat the other one tomorrow."},
+        {"who": "bette", "de": "Schreib mir gleich morgen, ja? Auch wenn du wiederkommst. Ich hätte gern mal Post aus Funkelfels.", "en": "Write to me tomorrow, will you? Even if you come back. I'd like to get a letter from Funkelfels for once."},
+        {"de": "Mach ich.", "en": "I will."},
+        {"who": "bette", "de": "Und {mika}? Wenn dir dort einer sagt, etwas sei schon immer so gewesen …", "en": "And {mika}? If anyone there tells you that something has always been that way …"},
+        {"de": "Dann frag ich nach.", "en": "Then I'll ask."}
+      ]
+    },
+    "step-out": {
+      "lines": [
+        {"de": "Können Sie ein Stück neben mir gehen?", "en": "Could you walk beside me for a bit?"},
+        {"who": "man", "de": "Bis zum Brunnen, wenn du magst.", "en": "As far as the fountain, if you like."}
+      ]
+    },
+    "try-bed": {
+      "lines": [
+        {"de": "Auf der Matratze steht „nur Handwäsche“.", "en": "The mattress says “hand wash only”."}
+      ]
+    },
+    "try-moth": {
+      "lines": [
+        {"de": "Sie hat sich auf den Griff gesetzt. Jetzt bin ich der Aussichtsturm.", "en": "It has settled on the handle. Now I'm the lookout tower."}
+      ]
+    },
+    "try-bette": {
+      "lines": [
+        {"who": "bette", "de": "Erst zum Fenster raus, bitte. Ich hab heute schon Staub gewischt.", "en": "Out of the window first, please. I've already dusted today."}
+      ]
+    },
+    "try-window": {
+      "lines": [
+        {"de": "Die Spitze rutscht aus dem Ring. Ich brauche einen gebogenen Griff.", "en": "The tip slips out of the ring. I need a curved handle."}
+      ]
+    },
+    "try-window-parasol": {
+      "lines": [
+        {"de": "Die Spitze rutscht aus dem Ring. Ich brauche einen gebogenen Griff.", "en": "The tip slips out of the ring. I need a curved handle."}
+      ]
+    },
+    "try-rain": {
+      "lines": [
+        {"de": "Die Tropfen funkeln, fallen aber gleich durch. Ich brauche etwas, das in der Luft bleibt.", "en": "The drops sparkle, but they fall straight through. I need something that stays in the air."}
+      ]
+    },
+    "try-black": {
+      "lines": [
+        {"de": "Wenn ich den Weg ausknipse, stehen wir hier bis morgen.", "en": "If I switch the path off, we'll be standing here till tomorrow."}
+      ]
+    },
+    "take-hook": {
+      "lines": [
+        {"when": {"undone": ["meet-man"]}, "de": "Damit holt Bette immer die Schirme von der oberen Stange.", "en": "That's what Bette uses to get the umbrellas off the top rail."},
+        {"when": {"done": ["meet-man"]}, "de": "Großvaters Krückschirm. Der Griff passt prima durch so einen Ring.", "en": "Grandfather's crook umbrella. That handle would go nicely through a ring."}
+      ]
+    },
+    "take-rain": {
+      "lines": [
+        {"de": "Der macht immer noch Regen. In der Schale hüpft sogar der Korken von der Limonade.", "en": "It still makes rain. Even the lemonade cork is bobbing in the bowl."},
+        {"de": "Bette wollte ihn mal an einen Gärtner verkaufen.", "en": "Bette once wanted to sell it to a gardener."}
+      ]
+    },
+    "take-parasol": {
+      "lines": [
+        {"de": "Diesen Sommer sollte ich ihn ausklopfen. Gut, dass ich noch nicht dazu gekommen bin.", "en": "I was supposed to beat it out this summer. Good thing I never got round to it."}
+      ]
+    },
+    "fill-vase": {
+      "lines": [
+        {"de": "Blumen raus. Und jetzt schön in den Trichter regnen.", "en": "Flowers out. And now rain nicely into the funnel."},
+        {"de": "Da kommt er. Gleich … jetzt!", "en": "Here it comes. Nearly … now!"}
+      ]
+    },
+    "take-key": {
+      "action": {"de": "Korken herausfischen", "en": "Fish out the cork"},
+      "lines": [
+        {"de": "Auf dem Schildchen steht „Schrank“. In der Schrift von Bette, als sie noch Schnörkel gemacht hat.", "en": "The little label says “cabinet”. In Bette's handwriting, from when she still did curls."}
+      ]
+    },
+    "open-cabinet-early": {
+      "lines": [
+        {"de": "Ich hab Bette versprochen, dass ich vorher frage. Den Schlüssel behalte ich so lange.", "en": "I promised Bette I'd ask first. I'll hold on to the key until then."}
+      ]
+    },
+    "open-cabinet": {
+      "lines": [
+        {"de": "Der ist ja kleiner als gedacht. Und jemand hat ihn frisch geflickt.", "en": "It's smaller than I thought. And somebody has just mended it."},
+        {"de": "Grüner Faden. Den haben wir erst gestern gekauft.", "en": "Green thread. We only bought that yesterday."}
+      ]
+    },
+    "try-hook": {
+      "lines": [
+        {"de": "Der Griff ist zu breit für den Hals. Wenn der Korken höher schwimmt, komme ich mit den Fingern dran.", "en": "The handle is too wide for the neck. If the cork floats higher, I can reach it with my fingers."}
+      ]
+    },
+    "try-tap": {
+      "lines": [
+        {"de": "Den Hahn hat der Klempner mitgenommen. Seitdem tropft hier nur noch der Schirm an der Stange.", "en": "The plumber took the tap away. Since then the only thing dripping here is the umbrella on the rail."}
+      ]
+    },
+    "try-key": {
+      "lines": [
+        {"de": "Der Korken reicht gerade mal bis zu meiner Nase. Die Schlaufe da oben muss ich angeln.", "en": "The cork only comes up to my nose. I'll have to hook that loop up there."}
+      ]
+    },
+    "try-open": {
+      "lines": [
+        {"de": "Den probiere ich morgen im Hellen aus. Heute möchte ich sehen, wo ich hintrete.", "en": "I'll try it out tomorrow, in the light. Tonight I want to see where I'm stepping."}
+      ]
+    },
+    "read-list": {
+      "lines": [
+        {"who": "man", "de": "Lies mir bitte die Namen vor. Bei der letzten Böe hat es mir zwei Blätter umgedreht.", "en": "Read me the names, please. The last gust turned over two of my pages."},
+        {"de": "{juno}, {tavi}, Nell, {mika}. Das war's.", "en": "{juno}, {tavi}, Nell, {mika}. That's it."},
+        {"who": "man", "de": "Vier. Gut.", "en": "Four. Good."},
+        {"de": "Darunter ist noch ein Haken. Neben gar nichts.", "en": "There's one more tick below. Next to nothing at all."},
+        {"who": "man", "de": "Den hab ich gemacht.", "en": "I made that one."}
+      ]
+    },
+    "ask-line": {
+      "reply": {"de": "Haben Sie jemanden zurückgelassen?", "en": "Did you leave somebody behind?"},
+      "lines": [
+        {"who": "man", "de": "Das prüfe ich jetzt. Jede Abholung hinterlässt ein Licht am Geländer. Zähl mal von hier aus.", "en": "I'm checking that now. Every child I collect leaves a light on the railing. Count them from here."},
+        {"de": "Vier. Das letzte ist meins. Es hat noch den Staub vom Schirm dran.", "en": "Four. The last one is mine. It still has the dust from the parasol on it."},
+        {"who": "man", "de": "Dann sind alle vier auf dem Weg angekommen. Das Blatt bringe ich nachher ins Büro.", "en": "Then all four made it onto the path. I'll take the page to the office later."}
+      ]
+    },
+    "sky-home": {
+      "reply": {"de": "Sieht Bette uns noch?", "en": "Can Bette still see us?"},
+      "lines": [
+        {"who": "man", "de": "Siehst du das kleine Viereck hinter uns? Wink mal.", "en": "Do you see the little square behind us? Give it a wave."},
+        {"de": "Der gelbe Schirm! Auf, zu, auf, zu, auf. Das ist Bette.", "en": "The yellow parasol! Open, shut, open, shut, open. That's Bette."}
+      ]
+    },
+    "arrive": {
+      "lines": [
+        {"de": "Ich hab mir einen Turm vorgestellt. Mit vielleicht einem Häuschen für den Wärter.", "en": "I imagined a tower. With maybe a little house for the keeper."},
+        {"who": "man", "de": "Das Häuschen steht noch. Zwischen den beiden Schornsteinen, da, wo die Wäsche hängt.", "en": "The little house is still there. Between those two chimneys, where the washing hangs."},
+        {"de": "Wohnen Sie da?", "en": "Do you live there?"},
+        {"who": "man", "de": "Ja. Und wenn du morgen mit mir zurückfährst, erinner mich bitte an die Wäsche.", "en": "I do. And if you come back with me tomorrow, please remind me of the washing."}
+      ]
+    },
+    "look-window": {
+      "lines": [
+        {"de": "Die Zugschnur liegt abgerissen auf dem Brett. Oben sitzt der Ring.", "en": "The torn cord is lying on the sill. The ring is up at the top."}
+      ]
+    },
+    "look-open-window": {
+      "lines": [
+        {"de": "Offen. Es zieht nach Wald.", "en": "Open. There's a draught that smells of forest."}
+      ]
+    },
+    "look-man": {
+      "lines": [
+        {"de": "Klein, ordentlich, mit Reisetasche. Er klopft sehr höflich.", "en": "Small, tidy, with a travelling bag. He knocks very politely."}
+      ]
+    },
+    "look-man-inside": {
+      "lines": [
+        {"de": "Er wischt sich das Licht von den Schuhen.", "en": "He is wiping the light off his shoes."}
+      ]
+    },
+    "look-bette": {
+      "lines": [
+        {"de": "Großtante Bette. Morgenmantel, Gummistiefel, bereit für jedes Wetter.", "en": "Great-aunt Bette. Dressing gown, wellingtons, ready for any weather."}
+      ]
+    },
+    "look-beam": {
+      "lines": [
+        {"de": "Das letzte Stück ist ganz klar. Weiter draußen glitzert es golden.", "en": "The last bit is perfectly clear. Farther out it glitters like gold."}
+      ]
+    },
+    "look-firm-beam": {
+      "lines": [
+        {"de": "Ein Weg aus Licht. Er knarrt sogar ein bisschen.", "en": "A path made of light. It even creaks a little."}
+      ]
+    },
+    "look-bed": {
+      "lines": [
+        {"de": "Noch warm. An Schlaf ist nicht mehr zu denken.", "en": "Still warm. No chance of sleep now."}
+      ]
+    },
+    "look-moth": {
+      "lines": [
+        {"de": "Endlich eine Lampe, die groß genug für ihre Pläne ist.", "en": "At last, a lamp big enough for its plans."}
+      ]
+    },
+    "look-rack": {
+      "lines": [
+        {"de": "Schirme für jeden Anlass, ordentlich nach schlechtem Wetter sortiert.", "en": "Umbrellas for every occasion, neatly sorted by bad weather."}
+      ]
+    },
+    "look-rail": {
+      "lines": [
+        {"de": "Der Regenschirm. Also der, unter dem es regnet. Bette hat ihn hoch gehängt, damit niemand ihn kauft.", "en": "The rain umbrella. The one it rains under, that is. Bette hung it up high so nobody would buy it."}
+      ]
+    },
+    "look-parasol": {
+      "lines": [
+        {"de": "Aus den Falten rieselt Staub bis aufs Fensterbrett.", "en": "Dust trickles from its folds all the way down to the sill."}
+      ]
+    },
+    "look-vase": {
+      "lines": [
+        {"de": "Im Schauglas sehe ich unten einen Korken. An ihm hängt der Schrankschlüssel.", "en": "In the gauge I can see a cork at the bottom. The cabinet key is hanging on it."}
+      ]
+    },
+    "look-full-vase": {
+      "lines": [
+        {"de": "Voll bis zum Rand. Obenauf schwimmt ein Korken mit Schlüssel.", "en": "Full to the brim. A cork with a key is floating on top."}
+      ]
+    },
+    "look-cabinet": {
+      "lines": [
+        {"de": "Abgeschlossen. Darin steht der schwarze Schirm, an den ich nur darf, wenn ich vorher frage.", "en": "Locked. The black umbrella is in there, the one I may only touch if I ask first."}
+      ]
+    },
+    "look-open-cabinet": {
+      "lines": [
+        {"de": "Leer. Und trotzdem ein bisschen dunkler als der Rest.", "en": "Empty. And still a little darker than everything else."}
+      ]
+    },
+    "look-nervous": {
+      "lines": [
+        {"de": "Dieser Schirm klappt bei Gefahr zusammen. Heute zittert er schon den ganzen Abend.", "en": "This umbrella folds up when it senses danger. It's been trembling all evening."}
+      ]
+    },
+    "look-sink": {
+      "lines": [
+        {"de": "Ein Waschbecken ohne Hahn. Sehr sauber, seitdem.", "en": "A sink without a tap. Very clean, ever since."}
+      ]
+    },
+    "look-lighthouse": {
+      "lines": [
+        {"de": "Ein Leuchtturm. Mitten im Wald, und kein Tropfen Meer weit und breit.", "en": "A lighthouse. In the middle of the forest, and not a drop of sea for miles."}
+      ]
+    },
+    "look-forest": {
+      "lines": [
+        {"de": "Bäume bis zum Rand der Welt. Zwischen ihnen steht Nebel. Er steht wirklich, als würde er warten.", "en": "Trees to the edge of the world. Fog is standing between them. Really standing, as if it were waiting."}
+      ]
+    },
+    "look-man-sky": {
+      "lines": [
+        {"de": "Er vergleicht seine Liste mit den kleinen Lichtern am Geländer.", "en": "He is comparing his list with the little lights on the railing."}
+      ]
+    }
   }
 }

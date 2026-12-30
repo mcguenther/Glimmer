@@ -1,0 +1,39 @@
+{
+  "width": 1366,
+  "height": 768,
+  "closeup": true,
+  "background": "background.svg",
+  "ambience": "evening",
+  "floorSound": "wood",
+  "pieces": [
+    {"id": "crown", "src": "crown.svg", "box": [868, 150, 990, 246], "baseline": 10, "when": {"done": ["ride-window"]}},
+    {"id": "hook", "src": "hook.svg", "box": [500, 40, 580, 124], "baseline": 20},
+    {"id": "funzel", "src": "people/funzel.svg", "box": [484, 92, 604, 262], "baseline": 30},
+    {"id": "nell", "src": "people/nell-sit.svg", "box": [-14, 221, 324, 637], "baseline": 600, "flip": true},
+    {"id": "tavi", "src": "people/tavi-sit.svg", "box": [176, 221, 514, 637], "baseline": 610, "flip": true},
+    {"id": "juno", "src": "people/juno-sit.svg", "box": [996, 221, 1334, 637], "baseline": 600}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "town", "box": [330, 400, 1040, 520], "count": 14, "size": [2, 3.5], "colors": ["#ffd985", "#ffb45a", "#fff0b8"], "shape": "glow", "drift": [0, 0], "sway": 1, "life": 5, "baseline": 5},
+      {"id": "stars", "box": [350, 70, 1030, 250], "count": 8, "size": 2.6, "colors": ["#eef6ff"], "shape": "glow", "drift": [0, 0], "sway": 1, "life": 8, "baseline": 5},
+      {"id": "passing", "box": [330, 200, 800, 500], "count": 7, "size": [2, 4], "colors": ["#ffe59a"], "shape": "glow", "drift": [9, 6], "sway": 8, "life": 12, "baseline": 5}
+    ],
+    "light": [
+      {"at": [544, 200], "radius": [150, 140], "color": "#ffcc70", "strength": 0.42, "motion": "flicker"},
+      {"at": [280, 364], "radius": [130, 120], "color": "#ffc766", "strength": 0.25, "motion": "pulse", "period": 6, "baseline": 40},
+      {"at": [1090, 364], "radius": [130, 120], "color": "#ffc766", "strength": 0.25, "motion": "pulse", "period": 7, "baseline": 40},
+      {"at": [1166, 560], "radius": [170, 70], "color": "#ffdc80", "strength": 0.3, "motion": "pulse", "period": 4}
+    ],
+    "sway": [
+      {"piece": "funzel", "pivot": [544, 102], "angle": 3, "period": 3.2}
+    ]
+  },
+  "hotspots": [
+    {"target": "window", "shape": [[520, 270], [1030, 170], [1040, 500], [560, 500]]},
+    {"target": "funzel", "shape": [[494, 100], [594, 100], [594, 260], [494, 260]]},
+    {"target": "nell", "shape": [[56, 260], [240, 260], [240, 628], [56, 628]]},
+    {"target": "tavi", "shape": [[260, 260], [446, 260], [446, 628], [260, 628]]},
+    {"target": "juno", "shape": [[1070, 260], [1262, 260], [1262, 628], [1070, 628]]}
+  ]
+}

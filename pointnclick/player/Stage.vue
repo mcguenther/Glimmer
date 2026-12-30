@@ -6,13 +6,14 @@
         v-for="piece in pieces" :key="piece.id" class="piece" :class="{ swaying: sways[piece.id] }" :src="pictures[piece.src]"
         :style="pieceStyle(piece)" alt="" draggable="false"
       >
+      <p v-for="sign in signs" :key="sign.id" class="sign" :style="signStyle(sign)">{{ words[sign.id]?.[language] }}</p>
       <Effects :lights="lights" :particles="particles" />
       <div ref="ring" class="ring" />
-      <div ref="figure" class="figure">
+      <div v-show="!scene.closeup" ref="figure" class="figure">
         <Mannequin ref="mannequin" @step="footfall" />
       </div>
       <svg v-show="overlay" class="overlay" :width="scene.width" :height="scene.height">
-        <polygon class="floor" :points="points(scene.floor)" />
+        <polygon v-if="scene.floor" class="floor" :points="points(scene.floor)" />
         <template v-for="piece in pieces" :key="piece.id">
           <polygon v-if="piece.footprint" class="clearance" :points="points(blockedBy(piece.footprint, scene.depth))" />
           <polygon v-if="piece.footprint" class="footprint" :points="points(piece.footprint)" />
@@ -55,6 +56,9 @@ export default {
     /** Where the figure appears: `{ at, facing }`. */
     entry: { type: Object, required: true },
     overlay: Boolean,
+    /** What the signs in the scene say. */
+    words: { type: Object, default: () => ({}) },
+    language: { type: String, default: 'de' },
     /** Whom the figure is talking to: the camera comes nearer and shows both. */
     talking: { type: String, default: null },
   },
@@ -62,6 +66,7 @@ export default {
   emits: ['settle'],
   computed: {
     pieces() { return this.scene.pieces.filter((piece) => holds(this.state, piece.when)); },
+    signs() { return (this.scene.signs ?? []).filter((sign) => holds(this.state, sign.when)); },
     area() { return walkAreaOf({ ...this.scene, pieces: this.pieces }); },
     /** What can be clicked now, topmost first. */
     targets() {
@@ -91,7 +96,8 @@ export default {
   created() {
     // Per-frame state stays outside Vue's reactivity.
     this.instant = new URLSearchParams(window.location.search).has('instant');
-    this.walker = createWalker(this.entry.at, this.entry.facing);
+    const { width, height } = this.scene;
+    this.walker = createWalker(this.entry?.at ?? [width / 2, height], this.entry?.facing ?? 'toward');
     this.view = null;
     this.window = null;
     this.camera = { close: 1, x: this.walker.x, y: this.walker.y };
@@ -116,8 +122,12 @@ export default {
   methods: {
     blockedBy,
     current(kind) { return (this.scene.effects?.[kind] ?? []).filter((effect) => holds(this.state, effect.when)); },
-    pieceStyle({ id, box: [left, top, right, bottom], baseline }) {
-      const style = { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, zIndex: pieceLayer({ baseline }) };
+    signStyle: ({ at: [x, y], width, size, angle = 0, color, font, baseline }) => ({
+      left: `${x - width / 2}px`, top: `${y}px`, width: `${width}px`, fontSize: `${size}px`, fontFamily: font, color,
+      zIndex: pieceLayer({ baseline }) + 1, transform: `translateY(-50%) rotate(${angle}deg)`,
+    }),
+    pieceStyle({ id, box: [left, top, right, bottom], baseline, flip }) {
+      const style = { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`, zIndex: pieceLayer({ baseline }), scale: flip ? '-1 1' : null };
       const sway = this.sways[id];
       if (!sway) return style;
       const [x, y] = sway.pivot;
@@ -146,6 +156,7 @@ export default {
     },
     /** Where the camera would like to be when the figure is at `point`. */
     shot([x, y] = [this.walker.x, this.walker.y]) {
+      if (this.scene.closeup) return { close: 1, x: this.scene.width / 2, y: this.scene.height / 2 };
       const scene = this.steady ? { ...this.scene, zoom: null } : this.scene;
       const figure = { x, y, head: this.headAt(x, y) };
       const other = !this.steady && !isWalking(this.walker) && this.talking && this.targets.find(({ target }) => target === this.talking);
@@ -176,13 +187,14 @@ export default {
       const half = width / 2 / zoom;
       return [Math.min(left + across - half, Math.max(left + half, x)), Math.max(y, top + room / zoom)];
     },
-    headAt(x, y) { return y - FIGURE[1] * scaleAt(this.scene.depth, y); },
+    headAt(x, y) { return this.scene.closeup ? this.scene.height - 90 : y - FIGURE[1] * scaleAt(this.scene.depth, y); },
     /** The point above the figure's head. */
     head() {
       const { x, y } = this.walker;
       return [x, this.headAt(x, y)];
     },
     walk(point, run = false) {
+      if (this.scene.closeup) { this.$emit('settle'); return; }
       this.walker = walkTo(this.walker, this.area, point, run);
       if (!isWalking(this.walker)) { this.$emit('settle'); return; }
       if (this.instant) {
@@ -192,7 +204,7 @@ export default {
       } else this.animate();
     },
     /** Shows where the figure is going. */
-    mark() { this.showRing(this.walker.path.at(-1) ?? [this.walker.x, this.walker.y]); },
+    mark() { if (!this.scene.closeup) this.showRing(this.walker.path.at(-1) ?? [this.walker.x, this.walker.y]); },
     stop() { this.walker = { ...this.walker, path: [] }; },
     turn(facing) {
       this.walker = { ...this.walker, facing };
@@ -228,6 +240,7 @@ export default {
       const walking = isWalking(walker);
       if (view.zoom !== zoomed) this.$refs.world.style.setProperty('--unzoom', 1 / view.zoom);
       this.$refs.world.style.transform = `scale(${view.zoom}) translate3d(${-view.left}px, ${-view.top}px, 0)`;
+      if (scene.closeup) { this.report({ walking: false }); return false; }
       const figure = this.$refs.figure.style;
       const scale = scaleAt(scene.depth, y);
       figure.transform = `translate(${x}px, ${y}px) scale(${scale})`;
@@ -280,6 +293,7 @@ export default {
 .background, .piece, .figure, .ring, .overlay { position: absolute; display: block; }
 .background { left: 0; top: 0; width: 100%; height: 100%; }
 .figure { left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.sign { position: absolute; margin: 0; line-height: 1.1; text-align: center; white-space: pre-line; pointer-events: none; }
 .swaying { animation: swing calc(var(--period) / 2) ease-in-out infinite alternate; }
 .world.paused :deep(*) { animation-play-state: paused; }
 @keyframes swing { from { transform: rotate(calc(-1 * var(--angle))); } to { transform: rotate(var(--angle)); } }

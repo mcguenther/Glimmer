@@ -1,0 +1,96 @@
+{
+  "width": 1500,
+  "height": 1180,
+  "background": "background.svg",
+  "floorSound": "wood",
+  "ambience": "room",
+  "depth": {"far": {"y": 332, "scale": 0.36}, "near": {"y": 1132, "scale": 0.38}, "foreshortening": 1.6},
+  "floor": [[110, 1082], [120, 1082], [320, 882], [110, 882], [110, 832], [1320, 832], [1130, 632], [110, 632], [110, 582], [120, 582], [320, 382], [110, 382], [110, 332], [1390, 332], [1390, 382], [380, 382], [180, 582], [1390, 582], [1390, 632], [1190, 632], [1380, 832], [1390, 832], [1390, 882], [380, 882], [180, 1082], [1390, 1082], [1390, 1132], [110, 1132]],
+  "start": {"at": [240, 858], "facing": "right"},
+  "entries": {"observatory-door": {"at": [252, 858], "facing": "right"}},
+  "signs": [
+    {"id": "flap", "at": [876, 1028], "width": 92, "size": 14, "color": "#2b1a30", "baseline": 260}
+  ],
+  "pieces": [
+    {"id": "water-planter", "src": "water-planter.svg", "box": [812, 660, 972, 846], "baseline": 210, "when": {"pipe": "planter"}},
+    {"id": "water-boiler", "src": "water-boiler.svg", "box": [640, 640, 990, 960], "baseline": 215, "when": {"pipe": "boiler"}},
+    {"id": "gauge-empty", "src": "gauge-empty.svg", "box": [697, 974, 713, 1044], "baseline": 220, "when": {"pipe": "planter"}},
+    {"id": "gauge-full", "src": "gauge-full.svg", "box": [697, 974, 713, 1044], "baseline": 221, "when": {"pipe": "boiler"}},
+    {"id": "stone-glow", "src": "stone-glow.svg", "box": [584, 884, 690, 1060], "baseline": 225, "when": {"done": ["water"]}},
+    {"id": "flap-shut", "src": "flap-shut.svg", "box": [846, 938, 918, 1006], "baseline": 230, "when": {"flap": "shut"}},
+    {"id": "flap-waiting", "src": "flap-waiting.svg", "box": [846, 938, 920, 1008], "baseline": 231, "when": {"flap": "waiting"}},
+    {"id": "flap-open", "src": "flap-open.svg", "box": [824, 930, 906, 1008], "baseline": 232, "when": {"flap": "open"}},
+    {"id": "ribbon-cellar-limp", "src": "ribbon-cellar-limp.svg", "box": [990, 950, 1026, 1012], "baseline": 235, "when": {"flap": ["shut", "waiting"]}},
+    {"id": "ribbon-cellar-flutter", "src": "ribbon-cellar-flutter.svg", "box": [1000, 930, 1078, 990], "baseline": 236, "when": {"flap": "open"}},
+    {"id": "ribbon-bed-limp", "src": "ribbon-bed-limp.svg", "box": [874, 522, 910, 580], "baseline": 237, "when": {"undone": ["air"]}},
+    {"id": "ribbon-bed-flutter", "src": "ribbon-bed-flutter.svg", "box": [838, 500, 964, 566], "baseline": 238, "when": {"done": ["air"]}},
+    {"id": "air-to-flap", "src": "air-to-flap.svg", "box": [734, 952, 852, 984], "baseline": 205, "when": {"done": ["water"]}},
+    {"id": "air-up", "src": "air-up.svg", "box": [800, 596, 1096, 984], "baseline": 206, "when": {"flap": "open", "done": ["water"]}},
+    {"id": "bed-grate", "src": "bed-grate.svg", "box": [742, 500, 886, 586], "baseline": 240, "when": {"bed": "grate"}},
+    {"id": "bed-aside", "src": "bed-aside.svg", "box": [1060, 434, 1204, 586], "baseline": 241, "when": {"bed": "aside"}},
+    {"id": "air-squeezed", "src": "air-squeezed.svg", "box": [724, 560, 904, 600], "baseline": 242, "when": {"bed": "grate", "flap": "open", "done": ["water"]}},
+    {"id": "panel-blue", "src": "panel-blue.svg", "box": [500, 686, 562, 746], "baseline": 245, "when": {"done": ["water"]}},
+    {"id": "panel-red", "src": "panel-red.svg", "box": [536, 686, 598, 746], "baseline": 245, "when": {"done": ["air"]}},
+    {"id": "panel-star", "src": "panel-star.svg", "box": [572, 686, 634, 746], "baseline": 245, "when": {"done": ["light"]}},
+    {"id": "beam-up", "src": "beam-up.svg", "box": [704, 288, 836, 750], "baseline": 100, "when": {"holder": "funzel"}},
+    {"id": "funzel", "src": "people/funzel.svg", "box": [700, 721, 748, 789], "baseline": 250, "when": {"holder": "funzel"}},
+    {"id": "mirror-covered", "src": "mirror-covered.svg", "box": [816, 136, 906, 252], "baseline": 105, "when": {"undone": ["air"]}},
+    {"id": "mirror-moon", "src": "mirror-moon.svg", "box": [806, 126, 914, 316], "baseline": 106, "when": {"done": ["air"], "mirror": "moon"}},
+    {"id": "mirror-eye", "src": "mirror-eye.svg", "box": [806, 126, 914, 316], "baseline": 106, "when": {"done": ["air"], "mirror": "eye"}},
+    {"id": "mirror-star", "src": "mirror-star.svg", "box": [806, 126, 914, 316], "baseline": 106, "when": {"done": ["air"], "mirror": "star"}},
+    {"id": "beam-moon", "src": "beam-moon.svg", "box": [222, 150, 852, 286], "baseline": 110, "when": {"done": ["air"], "holder": "funzel", "mirror": "moon"}},
+    {"id": "beam-eye", "src": "beam-eye.svg", "box": [870, 160, 1332, 316], "baseline": 111, "when": {"done": ["air"], "holder": "funzel", "mirror": "eye"}},
+    {"id": "beam-star", "src": "beam-star-free.svg", "box": [418, 174, 1292, 592], "baseline": 251, "when": {"done": ["air"], "holder": "funzel", "mirror": "star"}},
+    {"id": "globes-lit", "src": "globes-lit.svg", "box": [398, 410, 1312, 502], "baseline": 255, "when": {"done": ["light"]}},
+    {"id": "hatch-shut", "src": "hatch-shut.svg", "box": [1072, 44, 1164, 112], "baseline": 115, "when": {"undone": ["light"]}},
+    {"id": "hatch-open", "src": "hatch-open.svg", "box": [1066, 26, 1208, 232], "baseline": 116, "when": {"done": ["light"]}},
+    {"id": "nell", "src": "people/nell.svg", "box": [971, 673, 1053, 840], "baseline": 838, "footprint": [[971, 834], [1053, 834], [1053, 841], [971, 841]]},
+    {"id": "juno", "src": "people/juno.svg", "box": [407, 673, 489, 840], "baseline": 838, "flip": true, "footprint": [[407, 834], [489, 834], [489, 841], [407, 841]]},
+    {"id": "tavi", "src": "people/tavi.svg", "box": [1088, 920, 1172, 1090], "baseline": 1088, "footprint": [[1089, 1084], [1171, 1084], [1171, 1091], [1089, 1091]]}
+  ],
+  "effects": {
+    "particles": [
+      {"id": "breath", "box": [420, 470, 1100, 560], "count": 14, "size": [5, 9], "colors": ["#dce8ff"], "drift": [3, -7], "sway": 5, "life": 4.5, "opacity": 0.35, "when": {"undone": ["air"]}},
+      {"id": "warm-bed", "box": [756, 520, 868, 578], "count": 10, "size": [2.5, 4], "colors": ["#ffc08a", "#ffe0b0"], "drift": [0, -16], "sway": 8, "life": 5, "opacity": 0.7, "when": {"done": ["air"]}},
+      {"id": "dust-dome", "box": [300, 80, 1300, 300], "count": 18, "size": [2, 3.5], "colors": ["#cfe4ff", "#e8f2ff"], "drift": [-4, 4], "sway": 7, "life": 14, "opacity": 0.5},
+      {"id": "rain", "box": [8, 200, 62, 900], "count": 14, "size": 2.2, "colors": ["#a8ccff"], "drift": [-6, 70], "life": 3, "opacity": 0.5},
+      {"id": "motes", "box": [300, 660, 1100, 830], "count": 14, "size": [2, 4], "colors": ["#ffe27a", "#fff6c8"], "drift": [1, -5], "sway": 9, "life": 9, "opacity": 0.7, "when": {"done": ["light"]}}
+    ],
+    "light": [
+      {"id": "moon", "at": [560, 170], "radius": [260, 220], "color": "#a8c4ff", "strength": 0.22, "motion": "pulse", "period": 11},
+      {"id": "door-window", "at": [176, 740], "radius": [110, 120], "color": "#8fb4ff", "strength": 0.25},
+      {"id": "cellar-lamp", "at": [290, 960], "radius": [130, 100], "color": "#ffb85c", "strength": 0.4, "motion": "flicker"},
+      {"id": "stone", "at": [640, 1020], "radius": [300, 140], "color": "#ff9a4a", "strength": 0.38, "motion": "pulse", "period": 3, "when": {"done": ["water"]}},
+      {"id": "warm-bedroom", "at": [750, 520], "radius": [720, 130], "color": "#ff9a5a", "strength": 0.24, "motion": "pulse", "period": 7, "when": {"done": ["air"]}},
+      {"id": "warm-common", "at": [750, 760], "radius": [720, 140], "color": "#ffae62", "strength": 0.24, "motion": "pulse", "period": 8, "when": {"done": ["air"]}},
+      {"id": "funzel", "at": [724, 752], "radius": [210, 130], "color": "#ffcf6a", "strength": 0.55, "motion": "flicker", "when": {"holder": "funzel"}},
+      {"id": "globes-a", "at": [510, 500], "radius": [220, 120], "color": "#ffcf6a", "strength": 0.42, "motion": "pulse", "period": 6, "when": {"done": ["light"]}},
+      {"id": "globes-b", "at": [810, 500], "radius": [190, 120], "color": "#ffcf6a", "strength": 0.38, "motion": "pulse", "period": 7, "when": {"done": ["light"]}},
+      {"id": "globes-c", "at": [1265, 500], "radius": [190, 120], "color": "#ffcf6a", "strength": 0.4, "motion": "pulse", "period": 8, "when": {"done": ["light"]}},
+      {"id": "lit-dome", "at": [750, 240], "radius": [720, 260], "color": "#ffd890", "strength": 0.2, "when": {"done": ["light"]}}
+    ],
+    "figureLight": [
+      {"box": [0, 300, 1500, 1180], "brightness": 0.9, "warmth": -0.2, "when": {"undone": ["air"]}},
+      {"box": [0, 300, 1500, 1180], "brightness": 1.04, "warmth": 0.2, "when": {"done": ["air"]}},
+      {"at": [724, 850], "radius": [220, 80], "brightness": 1.15, "warmth": 0.25, "when": {"holder": "funzel"}}
+    ]
+  },
+  "hotspots": [
+    {"target": "boiler", "shape": [[566, 930], [728, 930], [736, 1080], [560, 1080]], "stand": [640, 1108], "facing": "away"},
+    {"target": "flap", "shape": [[826, 930], [922, 930], [922, 1006], [826, 1006]], "stand": [876, 1108], "facing": "away"},
+    {"target": "panel", "shape": [[505, 672], [630, 672], [630, 828], [505, 828]], "stand": [566, 860], "facing": "away"},
+    {"target": "pipe", "shape": [[852, 668], [972, 668], [972, 832], [852, 832]], "stand": [912, 862], "facing": "away"},
+    {"target": "holder", "shape": [[686, 710], [764, 710], [764, 796], [686, 796]], "stand": [724, 860], "facing": "away"},
+    {"target": "bed", "shape": [[742, 500], [886, 500], [886, 586], [742, 586]], "stand": [800, 608], "facing": "away", "when": {"bed": "grate"}},
+    {"target": "bed", "shape": [[1062, 436], [1202, 436], [1202, 586], [1062, 586]], "stand": [1064, 608], "facing": "away", "when": {"bed": "aside"}},
+    {"target": "mirror", "shape": [[806, 134], [914, 134], [914, 322], [806, 322]], "stand": [860, 358], "facing": "away"},
+    {"target": "juno", "shape": [[414, 672], [482, 672], [482, 842], [414, 842]], "stand": [516, 864], "facing": "left"},
+    {"target": "nell", "shape": [[978, 672], [1046, 672], [1046, 842], [978, 842]], "stand": [956, 866], "facing": "right"},
+    {"target": "tavi", "shape": [[1096, 920], [1164, 920], [1164, 1092], [1096, 1092]], "stand": [1066, 1112], "facing": "right"},
+    {"target": "funzel", "shape": [[700, 721], [748, 721], [748, 789], [700, 789]], "stand": [724, 860], "facing": "away", "when": {"holder": "funzel"}}
+  ],
+  "exits": [
+    {"to": "observatory-roof", "shape": [[1070, 40], [1164, 40], [1164, 300], [1070, 300]], "stand": [1096, 358], "facing": "away", "when": {"done": ["light"]}}
+  ],
+  "whole": true
+}

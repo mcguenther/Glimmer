@@ -58,7 +58,7 @@
                   <strong>{{ names.step(node.id) }}</strong>
                   <span class="meta">
                     <span v-if="data.steps[node.id].at" class="where">{{ [data.steps[node.id].at].flat().map(names.place).join(', ') }}</span>
-                    <span v-if="data.steps[node.id].do.with" class="chip">{{ names.item(data.steps[node.id].do.with) }}</span>
+                    <span v-if="data.steps[node.id].do.with" class="chip">{{ [data.steps[node.id].do.with].flat().map(names.item).join(' / ') }}</span>
                   </span>
                   <span class="status">
                     <span :class="{ required: data.steps[node.id].required }"><Icon :name="kindOf(node.id)" />{{ ui[kindOf(node.id)] }}</span>
@@ -149,6 +149,8 @@ const stepsOf = ({ kind, subject, detail = {} }) => {
 };
 let views = 0;
 const SMALLEST = 0.8;
+/** A large story takes too long to check in full while somebody waits; `tools/check-story.mjs` does that. */
+const QUICK = 10000;
 
 export default {
   name: 'LogicView',
@@ -171,7 +173,7 @@ export default {
     /** Checking a large story takes a moment, so each is checked once. */
     report() {
       const { data } = this;
-      if (!this.reports.has(data)) this.reports.set(data, markRaw(checkStory(data)));
+      if (!this.reports.has(data)) this.reports.set(data, markRaw(checkStory(data, { limit: QUICK })));
       return this.reports.get(data);
     },
     summary() { return verdict(this.report, this.language); },
@@ -235,7 +237,7 @@ export default {
   },
   methods: {
     say(finding) { return sentence(finding, this.names, this.language); },
-    withOf(move) { return this.data.steps[move.step]?.do?.with; },
+    withOf(move) { return [this.data.steps[move.step]?.do?.with].flat()[0]; },
     kindOf(id) {
       if (this.data.steps[id].required) return 'required';
       return this.report.needed.includes(id) ? 'needed' : 'optional';
@@ -286,7 +288,8 @@ export default {
       this.note = '';
     },
     act(id) {
-      this.push(this.rules.perform(this.current, this.data.steps[id].do)?.state);
+      const { do: action } = this.open.find(({ step }) => step === id) ?? {};
+      this.push(action && this.rules.perform(this.current, action)?.state);
       this.tab = 'play';
     },
     walk(to) { this.push(this.rules.go(this.current, to)); },

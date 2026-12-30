@@ -51,7 +51,9 @@ function needsOf(data) {
   const needs = (id) => {
     if (id === 'end') return ofCondition(data.end);
     const step = data.steps[id];
-    const withItem = step.do.with && !step.when?.has?.includes(step.do.with) ? { has: [step.do.with] } : {};
+    // One of several items is enough, so none of them is drawn as a need.
+    const item = [step.do.with ?? []].flat();
+    const withItem = item.length === 1 && !step.when?.has?.includes(item[0]) ? { has: item } : {};
     return [...ofCondition(step.when), ...ofCondition(withItem)];
   };
   const toEnter = (id) => (id === 'end' || data.steps[id].at === undefined ? [] : ofPlaces(list(data.steps[id].at)));

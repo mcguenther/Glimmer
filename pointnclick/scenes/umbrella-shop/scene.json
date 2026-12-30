@@ -25,26 +25,26 @@
     {"id": "cabinet-shut", "src": "cabinet-shut.svg", "box": [1070, 192, 1206, 492], "baseline": 483, "when": {"cabinet": "shut"}},
     {"id": "cabinet-open", "src": "cabinet-open.svg", "box": [1070, 192, 1206, 492], "baseline": 483, "when": {"cabinet": "open"}},
     {"id": "parasol", "src": "parasol.svg", "box": [1482, 208, 1644, 452], "baseline": 470, "when": {"undone": ["take-parasol"]}},
-    {"id": "rain", "src": "rain.svg", "box": [366, 150, 478, 372], "baseline": 472, "when": {"undone": ["take-rain"]}},
+    {"id": "rain", "src": "rain.svg", "box": [366, 150, 478, 492], "baseline": 472, "when": {"undone": ["take-rain"]}},
     {"id": "rack", "src": "rack.svg", "box": [550, 320, 742, 584], "baseline": 562, "footprint": [[582, 544], [702, 544], [714, 566], [574, 566]]},
     {"id": "hook", "src": "hook.svg", "box": [622, 288, 772, 484], "baseline": 563, "footprint": [[582, 544], [746, 544], [756, 566], [574, 566]], "when": {"undone": ["take-hook"]}},
     {"id": "counter", "src": "counter.svg", "box": [858, 286, 1120, 608], "baseline": 588, "footprint": [[876, 556], [1114, 556], [1122, 590], [866, 590]]},
-    {"id": "vase-sunk", "src": "vase-sunk.svg", "box": [1284, 370, 1396, 646], "baseline": 630, "footprint": [[1304, 612], [1376, 612], [1382, 634], [1298, 634]], "when": {"key": "sunk"}},
-    {"id": "vase-afloat", "src": "vase-afloat.svg", "box": [1284, 370, 1396, 646], "baseline": 630, "footprint": [[1304, 612], [1376, 612], [1382, 634], [1298, 634]], "when": {"key": "afloat"}},
-    {"id": "vase-taken", "src": "vase-taken.svg", "box": [1284, 370, 1396, 646], "baseline": 630, "footprint": [[1304, 612], [1376, 612], [1382, 634], [1298, 634]], "when": {"key": "taken"}},
+    {"id": "vase-sunk", "src": "vase-sunk.svg", "box": [1270, 300, 1456, 650], "baseline": 630, "footprint": [[1300, 612], [1444, 612], [1452, 636], [1292, 636]], "when": {"key": "sunk"}},
+    {"id": "vase-afloat", "src": "vase-afloat.svg", "box": [1270, 300, 1456, 650], "baseline": 630, "footprint": [[1300, 612], [1444, 612], [1452, 636], [1292, 636]], "when": {"key": "afloat"}},
+    {"id": "vase-taken", "src": "vase-taken.svg", "box": [1270, 300, 1456, 650], "baseline": 630, "footprint": [[1300, 612], [1444, 612], [1452, 636], [1292, 636]], "when": {"key": "taken"}},
     {"id": "table", "src": "table.svg", "box": [1700, 484, 1828, 616], "baseline": 598, "footprint": [[1714, 582], [1818, 582], [1824, 602], [1708, 602]]},
     {"id": "nervous", "src": "nervous.svg", "box": [1696, 380, 1832, 516], "baseline": 599, "footprint": [[1714, 582], [1818, 582], [1824, 602], [1708, 602]]},
     {"id": "foreground", "src": "foreground.svg", "box": [344, 640, 612, 768], "baseline": 900}
   ],
   "effects": {
     "particles": [
-      {"id": "drops", "box": [399, 326, 447, 336], "count": 11, "size": [5, 8], "colors": ["#aee0ff", "#dff3ff"], "drift": [0, 128], "life": 0.8, "baseline": 473, "when": {"undone": ["take-rain"]}},
       {"id": "stars", "box": [1350, 120, 1650, 270], "count": 8, "size": 2.4, "colors": ["#eef6ff"], "shape": "glow", "drift": [0, 0], "sway": 1, "life": 9},
       {"id": "dust", "box": [1180, 200, 1700, 600], "count": 18, "size": [2, 4], "colors": ["#cfe4ff", "#e8f2ff"], "drift": [-5, 6], "sway": 8, "life": 13, "opacity": 0.55, "baseline": 500}
     ],
     "light": [
       {"at": [932, 368], "radius": [190, 160], "color": "#ffbe5e", "strength": 0.45, "motion": "flicker", "baseline": 589},
       {"at": [950, 610], "radius": [300, 95], "color": "#ffae52", "strength": 0.26, "motion": "flicker"},
+      {"at": [1406, 526], "radius": [52, 76], "color": "#ffe27a", "strength": 0.6, "motion": "pulse", "period": 2.6, "baseline": 631},
       {"at": [170, 250], "radius": [110, 130], "color": "#ffc070", "strength": 0.3, "motion": "pulse", "period": 9},
       {"at": [1720, 180], "radius": [130, 130], "color": "#b8d4ff", "strength": 0.3, "motion": "pulse", "period": 12}
     ],
@@ -61,8 +61,9 @@
     {"target": "rack", "shape": [[570, 300], [765, 300], [765, 570], [570, 570]], "stand": [522, 578], "facing": "right"},
     {"target": "rail", "shape": [[372, 150], [474, 150], [474, 350], [372, 350]], "stand": [512, 522], "facing": "left", "when": {"undone": ["take-rain"]}},
     {"target": "parasol", "shape": [[1504, 214], [1626, 214], [1626, 444], [1504, 444]], "stand": [1454, 512], "facing": "right", "when": {"undone": ["take-parasol"]}},
+    {"target": "sink", "shape": [[760, 296], [874, 296], [874, 436], [760, 436]], "stand": [750, 505], "facing": "right"},
     {"target": "cabinet", "shape": [[1078, 200], [1182, 200], [1182, 430], [1078, 430]], "stand": [1222, 508], "facing": "left"},
-    {"target": "vase", "shape": [[1298, 385], [1384, 385], [1384, 636], [1298, 636]], "stand": [1214, 636], "facing": "right"},
+    {"target": "vase", "shape": [[1296, 320], [1428, 320], [1428, 636], [1296, 636]], "stand": [1214, 636], "facing": "right"},
     {"target": "nervous", "shape": [[1712, 378], [1818, 378], [1818, 600], [1712, 600]], "stand": [1632, 602], "facing": "right"}
   ],
   "exits": [

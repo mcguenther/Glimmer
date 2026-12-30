@@ -1,0 +1,1162 @@
+{
+  "title": {"de": "Der Lichtermarkt", "en": "The market of lights"},
+  "names": {
+    "mika": {"label": {"de": "Hauptfigur", "en": "Main character"}, "de": "Mika", "en": "Mika"},
+    "juno": {"label": {"de": "Versteht Maschinen", "en": "Understands machines"}, "de": "Juno", "en": "Juno"},
+    "tavi": {"label": {"de": "Spielt jede Rolle", "en": "Can play any part"}, "de": "Tavi", "en": "Tavi"}
+  },
+  "places": {
+    "fountain-square": {"name": {"de": "Brunnenplatz", "en": "Fountain square"}, "action": {"de": "Zum Brunnenplatz", "en": "To the fountain square"}},
+    "lamp-bridge": {"name": {"de": "Lampenbrücke", "en": "Lamp bridge"}, "action": {"de": "Auf die Lampenbrücke", "en": "Onto the lamp bridge"}},
+    "bakery-lane": {"name": {"de": "Bäckergasse", "en": "Bakery Lane"}, "action": {"de": "In die Bäckergasse", "en": "Into Bakery Lane"}},
+    "workshop": {"name": {"de": "Laternenwerkstatt", "en": "Lantern workshop"}, "action": {"de": "In die Laternenwerkstatt", "en": "Into the lantern workshop"}},
+    "lantern-shelf": {"name": {"de": "Laternenregal", "en": "Lantern shelf"}, "action": {"de": "Zum Regal", "en": "To the shelf"}},
+    "lost-office": {"name": {"de": "Fundbüro", "en": "Lost property"}, "action": {"de": "Ins Fundbüro", "en": "To the lost property office"}},
+    "tailor": {"name": {"de": "Saum & Söhne", "en": "Hem & Sons"}, "action": {"de": "Zu Saum & Söhne", "en": "To Hem & Sons"}},
+    "winter-cabin": {"name": {"de": "Winterkabine", "en": "Winter cabin"}, "action": {"de": "Hinter den Vorhang", "en": "Behind the curtain"}},
+    "dark-stairs": {"name": {"de": "Dunkle Treppe", "en": "Dark stairs"}, "action": {"de": "Zur dunklen Treppe", "en": "To the dark stairs"}},
+    "night-bazaar": {"name": {"de": "Nachtbasar", "en": "Night bazaar"}, "action": {"de": "Durch den Schatten gehen", "en": "Walk through the shadow"}},
+    "cable-car": {"name": {"de": "Seilbahn", "en": "Cable car"}, "action": {"de": "Einsteigen", "en": "Get in"}}
+  },
+  "signs": {
+    "stall": {"de": "Nadeln nach Maß", "en": "Pins made to measure"},
+    "lost": {"de": "Fundbüro", "en": "Lost property"},
+    "mat": {"de": "Nachtbasar", "en": "Night bazaar"},
+    "buns": {"de": "Für die Neuen", "en": "For the new ones"},
+    "niche": {"de": "Brunnenlichter\nruhen hier", "en": "Fountain lights\nrest here"},
+    "office": {"de": "Fundbüro für abhandengekommene Eigenschaften", "en": "Lost property office for mislaid qualities"},
+    "coat": {"de": "Leihscheine\nhier", "en": "Loan slips\nhere"}
+  },
+  "things": {
+    "lamp": {"states": {"feast": {"de": "Festbeleuchtung", "en": "festive lighting"}, "evening": {"de": "Abendmarkt", "en": "evening market"}}, "name": {"de": "Scheinwerfer", "en": "Searchlight"}},
+    "crank": {"states": {"loose": {"de": "springt zurück", "en": "springs back"}, "held": {"de": "Nell hält sie", "en": "held by Nell"}, "set": {"de": "rastet ein", "en": "locks"}}, "name": {"de": "Kurbel", "en": "Crank"}},
+    "light": {"states": {"free": {"de": "frei", "en": "free"}, "baited": {"de": "nascht am Brunnen", "en": "nibbling at the fountain"}, "caught": {"de": "im Netz", "en": "in the net"}, "niche": {"de": "schläft in der Nische", "en": "asleep in the niche"}}, "name": {"de": "Brunnenlicht", "en": "Fountain light"}},
+    "sweet": {"states": {"empty": {"de": "leer", "en": "empty"}, "full": {"de": "gefüllt", "en": "filled"}}, "name": {"de": "Schale für Süßes", "en": "Bowl for sweets"}},
+    "shine": {"states": {"empty": {"de": "leer", "en": "empty"}, "full": {"de": "gefüllt", "en": "filled"}}, "name": {"de": "Schale für Leuchtendes", "en": "Bowl for glowing things"}},
+    "juno": {"states": {"stairs": {"de": "sitzt im Dunkeln", "en": "sitting in the dark"}, "found": {"de": "leuchtet wieder", "en": "glowing again"}, "car": {"de": "am Brunnen", "en": "at the fountain"}}},
+    "tavi": {"states": {"stage": {"de": "steckt im Theater fest", "en": "stuck in the theatre"}, "freed": {"de": "hat ein Ende gefunden", "en": "has found an ending"}, "stall": {"de": "am Brunnen", "en": "at the fountain"}}},
+    "motto": {"states": {"open": {"de": "offen", "en": "open"}, "up": {"de": "„Wir fahren zusammen hoch“", "en": "“We're going up together”"}, "well": {"de": "„Wir haben uns am Brunnen getroffen“", "en": "“We met at the fountain”"}}, "name": {"de": "Gravur", "en": "Engraving"}},
+    "pins": {"states": {"none": {"de": "noch keine", "en": "none yet"}, "made": {"de": "angesteckt", "en": "pinned on"}, "tomorrow": {"de": "für morgen bestellt", "en": "ordered for tomorrow"}}, "name": {"de": "Nadeln", "en": "Pins"}},
+    "funzel": {"states": {"shelf": {"de": "im Regal", "en": "on the shelf"}, "shown": {"de": "hat den Regenbogen gezeigt", "en": "has shown the rainbow"}, "won": {"de": "überzeugt", "en": "convinced"}, "with": {"de": "kommt mit", "en": "comes along"}}},
+    "pledge": {"states": {"none": {"de": "keins", "en": "none"}, "choosing": {"de": "wird gewählt", "en": "being chosen"}, "patience": {"de": "Geduld", "en": "patience"}, "manners": {"de": "Manieren", "en": "manners"}, "caution": {"de": "Vorsicht", "en": "caution"}}, "name": {"de": "Pfand", "en": "Deposit"}}
+  },
+  "targets": {
+    "nell": {"name": {"de": "Nell", "en": "Nell"}, "action": {"de": "Mit Nell reden", "en": "Talk to Nell"}, "refuse": [{"who": "nell", "when": {"crank": "held"}, "de": "Gleich. Ich halte hier noch was fest.", "en": "In a minute. I'm still holding on to something."}, {"who": "nell", "when": {"crank": ["loose", "set"]}, "de": "Geh ruhig vor. Ich bin sowieso immer irgendwo.", "en": "You go ahead. I'm always somewhere anyway."}]},
+    "presser": {"name": {"de": "Prägerin", "en": "Badge maker"}, "action": {"de": "Mit der Prägerin reden", "en": "Talk to the badge maker"}, "refuse": [{"who": "presser", "de": "Viel Spaß da oben. Und nicht draufbeißen, das macht nur er.", "en": "Have fun up there. And don't bite them, only he does that."}]},
+    "dragon": {"name": {"de": "Blechdrache", "en": "Tin dragon"}, "action": {"de": "Den Drachen antippen", "en": "Tap the dragon"}, "refuse": [{"when": {"pins": "none", "sweet": "empty", "shine": "empty"}, "de": "Er stupst gegen beide Schalen. Links Süßes, rechts Leuchtendes.", "en": "He nudges both bowls. Sweet on the left, glowing on the right."}, {"when": {"pins": "none", "sweet": "empty", "shine": "full"}, "de": "Er stupst gegen die linke Schale. Da fehlt noch was Süßes.", "en": "He nudges the left bowl. Something sweet is still missing."}, {"when": {"pins": "none", "sweet": "full", "shine": "empty"}, "de": "Er stupst gegen die rechte Schale. Da fehlt noch was Leuchtendes.", "en": "He nudges the right bowl. Something glowing is still missing."}, {"when": {"pins": "none", "sweet": "full", "shine": "full"}, "de": "Er stupst gegen den Trichter. Jetzt fehlt nur noch der Satz.", "en": "He nudges the funnel. Only the sentence is missing now."}, {"when": {"pins": ["made", "tomorrow"]}, "de": "Er schläft. Aus dem Maul raucht es nach Zimt.", "en": "He's asleep. The smoke from his mouth smells of cinnamon."}]},
+    "fountain": {"name": {"de": "Brunnen", "en": "Fountain"}, "action": {"de": "Nach den Lichtern greifen", "en": "Reach for the lights"}, "refuse": [{"when": {"lamp": "evening"}, "de": "Weg sind sie. Mit bloßen Händen erwische ich nur Wasser.", "en": "Gone. With bare hands all I catch is water."}, {"when": {"lamp": "feast"}, "de": "Hier ist nur Wasser und viel zu viel Licht.", "en": "There's only water here, and far too much light."}]},
+    "conductor": {"name": {"de": "Schaffnerin", "en": "Conductor"}, "action": {"de": "Einsteigen", "en": "Get in"}},
+    "juno": {"name": {"de": "{juno}", "en": "{juno}"}, "action": {"de": "Mit {juno} reden", "en": "Talk to {juno}"}, "refuse": [{"who": "juno", "de": "Sieh dir mal den Antrieb von der Seilbahn an. Drei Zahnräder, und keins ist gelangweilt.", "en": "Look at what drives the cable car. Three cogwheels, and not one of them is bored."}]},
+    "tavi": {"name": {"de": "{tavi}", "en": "{tavi}"}, "action": {"de": "Mit {tavi} reden", "en": "Talk to {tavi}"}, "refuse": [{"who": "tavi", "de": "Ich übe schon mal, wie man ein Zimmer betritt, in dem man noch nie war.", "en": "I'm practising how to enter a room you've never been in."}]},
+    "crank": {"name": {"de": "Kurbel", "en": "Crank"}, "action": {"de": "An der Kurbel drehen", "en": "Turn the crank"}},
+    "net": {"name": {"de": "Weiches Netz", "en": "Soft net"}, "action": {"de": "Netz nehmen", "en": "Take the net"}},
+    "lights": {"name": {"de": "Kleine Lichter", "en": "Little lights"}, "action": {"de": "Hinunterwinken", "en": "Wave to them"}, "refuse": [{"de": "Eins hat zurückgewinkt. Glaube ich.", "en": "One waved back. I think."}]},
+    "baker": {"name": {"de": "Bäckerin", "en": "Baker"}, "action": {"de": "Mit der Bäckerin reden", "en": "Talk to the baker"}},
+    "buns": {"name": {"de": "Korb mit Zimtschnecken", "en": "Basket of cinnamon buns"}, "action": {"de": "Zimtschnecke nehmen", "en": "Take a cinnamon bun"}, "refuse": [{"de": "Eine hab ich noch. Nachschub gibt es, wenn die weg ist.", "en": "I've still got one. There's more when it's gone."}]},
+    "hatch": {"name": {"de": "Kühlklappe", "en": "Cooling flap"}, "action": {"de": "Durchgucken", "en": "Look through"}, "refuse": [{"de": "Kalt an der Nase, warm an den Ohren.", "en": "Cold on the nose, warm on the ears."}]},
+    "mat": {"name": {"de": "Halbe Fußmatten", "en": "Halves of a doormat"}, "action": {"de": "Auf die Matte treten", "en": "Step on the mat"}},
+    "tailor": {"name": {"de": "Schneider", "en": "Tailor"}, "action": {"de": "Mit dem Schneider reden", "en": "Talk to the tailor"}},
+    "coat": {"name": {"de": "Grüner Probiermantel", "en": "Green trial coat"}, "action": {"de": "In die Tasche greifen", "en": "Reach into the pocket"}, "refuse": [{"de": "Die Tasche ist leer. Den Schein hab ich ja.", "en": "The pocket is empty. I've got the slip."}]},
+    "snow": {"name": {"de": "Schneehaufen", "en": "Pile of snow"}, "action": {"de": "Schneeball machen", "en": "Make a snowball"}, "refuse": [{"de": "Einer reicht. Er ist gut verpackt.", "en": "One is enough. It's well wrapped."}]},
+    "stairs": {"name": {"de": "Treppe", "en": "Stairs"}, "action": {"de": "Hinaufgehen", "en": "Go up"}, "refuse": [{"when": {"light": ["free", "baited", "caught"]}, "de": "Zu dunkel. Die Nische liegt unter dem Brückenbogen. Da kommt der Strahl in keiner Stellung hin.", "en": "Too dark. The niche is under the arch of the bridge. The beam doesn't reach it, whichever way it's turned."}, {"when": {"light": "niche"}, "de": "Oben ist der Rundgang abgebrochen. Man sieht trotzdem den ganzen Turm.", "en": "The walkway is broken off up there. You can still see the whole tower."}]},
+    "niche": {"name": {"de": "Nische mit Haken", "en": "Niche with a hook"}, "action": {"de": "Haken anfassen", "en": "Touch the hook"}, "refuse": [{"when": {"light": ["free", "baited", "caught"]}, "de": "Der Haken ist noch warm. Hier hat gern jemand gesessen.", "en": "The hook is still warm. Somebody liked sitting here."}, {"when": {"light": "niche"}, "de": "Lieber nicht. Es schnarcht so schön.", "en": "Better not. It's snoring so nicely."}]},
+    "trader": {"name": {"de": "Schattenhändler", "en": "Shadow trader"}, "action": {"de": "Den Händler ansprechen", "en": "Speak to the trader"}, "refuse": [{"who": "trader", "when": {"tavi": "stage"}, "de": "Ich warte auf den Winter. Ich habe Zeit, aber die Kinder werden müde.", "en": "I'm waiting for the winter. I have time, but the children are getting tired."}, {"who": "trader", "when": {"tavi": ["freed", "stall"]}, "de": "Das war eine gute Vorstellung. Ich nehme den Schnee mit nach Süden.", "en": "That was a good performance. I'll take the snow south with me."}]},
+    "stage": {"name": {"de": "Schattentheater", "en": "Shadow theatre"}, "action": {"de": "Hinter die Bühne gucken", "en": "Look behind the stage"}, "refuse": [{"de": "Da hinten ist alles aus Pappe. Von vorn ist es ein Schloss.", "en": "Back there it's all cardboard. From the front it's a castle."}]},
+    "master": {"name": {"de": "Werkmeisterin", "en": "Lantern master"}, "action": {"de": "Mit der Werkmeisterin reden", "en": "Talk to the lantern master"}},
+    "funzel": {"name": {"de": "Funzel", "en": "Funzel"}, "action": {"de": "Mit Funzel reden", "en": "Talk to Funzel"}, "refuse": [{"who": "funzel", "de": "Ich genieße die Aussicht. Stör mich ruhig.", "en": "I'm enjoying the view. Do disturb me."}]},
+    "wall": {"name": {"de": "Dunkle Wand", "en": "Dark wall"}, "action": {"de": "Dagegenklopfen", "en": "Knock on it"}, "refuse": [{"when": {"funzel": ["shelf", "with"]}, "de": "Eine Wand. Sehr dunkel, sehr leer.", "en": "A wall. Very dark, very bare."}, {"when": {"funzel": ["shown", "won"]}, "de": "Der Regenbogen kitzelt an den Fingern.", "en": "The rainbow tickles my fingers."}]},
+    "clerk": {"name": {"de": "Beamtin", "en": "Clerk"}, "action": {"de": "Mit der Beamtin reden", "en": "Talk to the clerk"}},
+    "pohl": {"name": {"de": "Herr Pohl", "en": "Mr Pohl"}, "action": {"de": "Zuhören", "en": "Listen"}, "refuse": [{"de": "Er bittet seinen Spiegel um eine Lohnerhöhung. Der Spiegel denkt darüber nach.", "en": "He is asking his mirror for a rise. The mirror is thinking about it."}]},
+    "spoons": {"name": {"de": "Probelöffel", "en": "Tasting spoons"}, "action": {"de": "Probieren", "en": "Have a taste"}, "refuse": [{"de": "Ein Löffelchen Entschlossenheit. Ich glaube, ich nehme noch … nein. Doch. Nein.", "en": "A little spoonful of determination. I think I'll have another … no. Yes. No."}]},
+    "window": {"name": {"de": "Fenster", "en": "Window"}, "action": {"de": "Hinausschauen", "en": "Look out"}},
+    "lamp-01": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-02": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-03": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-04": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-05": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-06": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-07": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-08": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-09": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-10": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-11": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-12": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-13": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-14": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-15": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-16": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-17": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-18": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-19": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-20": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-21": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-22": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-23": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-24": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-25": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-26": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-27": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-28": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-29": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-30": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-31": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-32": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-33": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-34": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-35": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-36": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-37": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-38": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}},
+    "lamp-39": {"name": {"de": "Laterne", "en": "Lantern"}, "action": {"de": "Zuhören", "en": "Listen"}}
+  },
+  "items": {
+    "hook": {"name": {"de": "Krückschirm", "en": "Crook umbrella"}, "look": [{"de": "Der Griff ist ein ausgezeichneter Haken.", "en": "The handle makes an excellent hook."}]},
+    "black": {"name": {"de": "Schwarzer Schirm", "en": "Black umbrella"}, "look": [{"de": "Wenn ich ihn halte, wird das Licht um meine Hand ein bisschen leiser.", "en": "When I hold it, the light around my hand gets a little quieter."}]},
+    "bun": {"name": {"de": "Heiße Zimtschnecke", "en": "Hot cinnamon bun"}, "look": [{"de": "Viel zu heiß zum Teilen. Kälte gibt es hinter der Klappe beim Ofen und in der Schneiderei.", "en": "Much too hot to share. There's cold behind the flap by the oven and at the tailor's."}]},
+    "halves": {"name": {"de": "Zwei halbe Zimtschnecken", "en": "Two halves of a cinnamon bun"}, "look": [{"de": "Zwei Hälften. Eine für jemanden mit Backenzähnen, eine für jemanden mit kleinen Füßen.", "en": "Two halves. One for somebody with molars, one for somebody with little feet."}]},
+    "half": {"name": {"de": "Halbe Zimtschnecke", "en": "Half a cinnamon bun"}, "look": [{"de": "Die andere Hälfte. Riecht nach dem, worauf ich mich freue.", "en": "The other half. It smells of what I'm looking forward to."}]},
+    "net": {"name": {"de": "Weiches Netz", "en": "Soft net"}, "look": [{"de": "So weich, dass es nicht mal ein Licht drückt.", "en": "So soft it wouldn't even squeeze a light."}]},
+    "baited-net": {"name": {"de": "Netz mit Zimtschnecke", "en": "Net with cinnamon bun"}, "look": [{"de": "Ein Picknick am Stiel.", "en": "A picnic on a stick."}]},
+    "light": {"name": {"de": "Brunnenlicht im Netz", "en": "Fountain light in the net"}, "look": [{"de": "Es kaut. Man hört es fast nicht.", "en": "It's munching. You can hardly hear it."}]},
+    "pearl": {"name": {"de": "Goldene Leuchtperle", "en": "Golden glow bead"}, "look": [{"de": "Sie leuchtet durch die Hosentasche.", "en": "It shines right through my pocket."}]},
+    "snow": {"name": {"de": "Schneeball in der Kühltasche", "en": "Snowball in a cooling bag"}, "look": [{"de": "Hält bis zum Frühjahr. Also ungefähr neun Monate.", "en": "Keeps till spring. So about nine months."}]},
+    "slip": {"name": {"de": "Leihschein", "en": "Loan slip"}, "look": [{"de": "„Guter Geschmack, 1 Stück, leihweise. Bitte am Schalter vorlegen.“", "en": "“Good taste, 1 piece, on loan. Please present at the counter.”"}]},
+    "lens": {"name": {"de": "Lupe für guten Geschmack", "en": "Lens of good taste"}, "look": [{"who": "lens", "de": "Muss das hier in der Hosentasche sein? Neben dem Kaugummi?", "en": "Does it have to be the pocket? Next to the chewing gum?"}]},
+    "funzel": {"name": {"de": "Funzel", "en": "Funzel"}, "look": [{"who": "funzel", "de": "Ich bin eine reisegeeignete Laterne. Bitte aufrecht tragen.", "en": "I am a lantern suitable for travel. Please carry upright."}]},
+    "pin": {"name": {"de": "Turmnadel", "en": "Tower pin"}, "look": [{"when": {"motto": "up"}, "de": "Ein kleiner Turm. Hinten steht: „Wir fahren zusammen hoch.“", "en": "A little tower. On the back it says: “We're going up together.”"}, {"when": {"motto": "well"}, "de": "Ein kleiner Turm. Hinten steht: „Wir haben uns am Brunnen getroffen.“", "en": "A little tower. On the back it says: “We met at the fountain.”"}]}
+  },
+  "tasks": {
+    "lantern": {"name": {"de": "Eine Schullaterne abholen", "en": "Collect a school lantern"}, "hint": {"de": "In der Laternenwerkstatt ist noch eine frei, ganz hinten im Regal. Halte sie vor die dunkle Wand und geh auf das ein, was du siehst.", "en": "There is one left in the lantern workshop, at the far end of the shelf. Hold it up to the dark wall and talk about what you see."}},
+    "juno": {"name": {"de": "{juno} ist auf der dunklen Treppe", "en": "{juno} is on the dark stairs"}, "hint": {"de": "Die Treppe geht vom Brunnenplatz ab.", "en": "The stairs start at the fountain square."}},
+    "battery": {"name": {"de": "{juno} braucht Licht auf der Treppe", "en": "{juno} needs light on the stairs"}, "hint": {"de": "Eine abgekühlte halbe Zimtschnecke lockt am Brunnen ein Licht an, wenn der Scheinwerfer auf der Brücke weggedreht ist. Mit dem Netz von der Brücke kannst du es zum Haken tragen.", "en": "A cooled half of a cinnamon bun lures a light at the fountain, once the searchlight on the bridge is turned away. Use the net from the bridge to carry it to the hook."}},
+    "juno-talk": {"name": {"de": "{juno} hat etwas für dich", "en": "{juno} has something for you"}, "hint": {"de": "Rede auf der Treppe noch einmal mit {juno}.", "en": "Talk to {juno} on the stairs again."}},
+    "tavi": {"name": {"de": "{tavi} ist im Nachtbasar", "en": "{tavi} is in the night bazaar"}, "hint": {"de": "Er liegt hinter dem Schatten in der Bäckergasse. Der ist nur lang genug, wenn der Scheinwerfer auf der Brücke weggedreht ist.", "en": "It lies behind the shadow in Bakery Lane. The shadow is only long enough when the searchlight on the bridge is turned away."}},
+    "snow": {"name": {"de": "Das Schattentheater braucht Schnee", "en": "The shadow theatre needs snow"}, "hint": {"de": "In der Schneiderei schneit es hinter dem Vorhang. Zerreibe einen Schneeball über der Bühne.", "en": "At the tailor's it is snowing behind the curtain. Crumble a snowball over the stage."}},
+    "tavi-talk": {"name": {"de": "{tavi} wartet auf eine Antwort", "en": "{tavi} is waiting for an answer"}, "hint": {"de": "Rede im Nachtbasar noch einmal mit {tavi}.", "en": "Talk to {tavi} in the night bazaar again."}},
+    "sweet": {"name": {"de": "Etwas Süßes für den Blechdrachen", "en": "Something sweet for the tin dragon"}, "hint": {"de": "Nimm in der Bäckergasse eine Zimtschnecke und lass sie an der Klappe abkühlen. Eine Hälfte genügt.", "en": "Take a cinnamon bun in Bakery Lane and let it cool at the flap. One half is enough."}},
+    "shine": {"name": {"de": "Etwas Leuchtendes für den Lack", "en": "Something that glows for the varnish"}, "hint": {"de": "Der Mantel von {juno} ist voller Leuchtperlen. Wer auf der Treppe hilft, bekommt sicher eine.", "en": "The coat {juno} wears is full of glow beads. Whoever helps on the stairs is sure to get one."}},
+    "motto": {"name": {"de": "Ein wahrer Satz für die Nadeln", "en": "A true sentence for the pins"}, "hint": {"de": "Rede am Brunnen mit Nell. Ihr sucht den Satz zusammen aus.", "en": "Talk to Nell at the fountain. You choose the sentence together."}},
+    "ride": {"name": {"de": "Hinauf ins Observatorium", "en": "Up to the observatory"}, "hint": {"de": "Alle sind da und Funzel auch. Rede mit der Schaffnerin an der Seilbahn.", "en": "Everybody is here, and so is Funzel. Talk to the conductor at the cable car."}}
+  },
+  "general": {
+    "look": [{"de": "Nichts Besonderes. Heute Nacht ist das schon etwas Besonderes.", "en": "Nothing special. Tonight, that is special."}],
+    "use": [{"de": "Lieber nicht.", "en": "I'd rather not."}],
+    "with": [[{"de": "Das passt nicht zusammen.", "en": "Those two don't go together."}], [{"de": "Bette sagt, ein Schirm löst fast alles. Fast.", "en": "Bette says an umbrella solves almost everything. Almost."}], [{"de": "Ich sehe noch mal nach, wo es hakt.", "en": "I'll have another look at where it sticks."}]],
+    "exit": [{"de": "Da komme ich nicht durch.", "en": "I can't get through there."}],
+    "goodbye": {"de": "Ich bin gleich wieder da.", "en": "I'll be right back."},
+    "end": {"de": "Vier Kinder und eine Laterne schweben über die Stadt.", "en": "Four children and a lantern float above the town."}
+  },
+  "steps": {
+    "market": {
+      "lines": [
+        {"who": "nell", "de": "Könntest du mal ziehen? Nein, an dem anderen Ende. Das da bin ich.", "en": "Could you pull? No, at the other end. That one there is me."},
+        {"who": "nell", "de": "Danke. Ich bin Nell. Kommst du auch ins alte Observatorium?", "en": "Thanks. I'm Nell. Are you coming to the old observatory too?"},
+        {"de": "{mika}. Wo steht denn, wo ich hinmuss?", "en": "{mika}. Where does it say where I have to go?"},
+        {"who": "nell", "de": "Hinten auf deiner Fahrkarte. Hier, die hast du auf dem Brunnen liegen lassen.", "en": "On the back of your ticket. Here, you left it lying on the fountain."},
+        {"de": "Vier Betten unter einer Kuppel. „Vor der Auffahrt bitte eine Schullaterne abholen. Die letzte Bahn wartet auf alle vier.“", "en": "Four beds under a dome. “Please collect a school lantern before going up. The last car waits for all four.”"},
+        {"who": "nell", "de": "Die anderen beiden sind schon los. Ich wollte uns vier von diesen kleinen Türmen machen lassen.", "en": "The other two have gone off already. I wanted to get us four of those little towers made."},
+        {"who": "nell", "de": "Bei uns zu Hause trägt jeder am ersten Tag seine alte Schulnadel. Ich hab keine. Hast du eine?", "en": "Where I come from, everybody wears their old school pin on the first day. I haven't got one. Have you?"},
+        {"de": "Zeig mal, was die kosten.", "en": "Show me what they cost."}
+      ]
+    },
+    "pins": {
+      "lines": [
+        {"who": "presser", "de": "Für eine ganze Stube reicht eine Portion. Der Kleine braucht etwas Süßes für den Antrieb und etwas Leuchtendes für den Lack.", "en": "One helping will do for a whole dormitory. The little one needs something sweet to run on and something that glows for the varnish."},
+        {"who": "presser", "de": "Und hier in den Trichter gehört ein wahrer Satz. Den prägt er auf die Rückseite. Ihr tragt ihn schließlich das ganze Jahr.", "en": "And into this funnel goes a true sentence. He stamps it on the back. You'll be wearing it all year, after all."},
+        {"de": "Was hat die Frau eben gesagt?", "en": "What did that lady just say?"},
+        {"who": "presser", "de": "„Ich hätte gern vier Stück.“ Wir haben es leider erst nach dem Prägen bemerkt.", "en": "“I'd like four of them, please.” Sadly we only noticed after the stamping."},
+        {"who": "nell", "de": "{juno} wollte die Turmoptik sehen, da die Treppe hoch. {tavi} ist dem Schild zum Nachtbasar gefolgt, hinten in der Bäckergasse.", "en": "{juno} wanted to see the tower lamp, up those stairs. {tavi} followed the sign to the night bazaar, down in Bakery Lane."}
+      ]
+    },
+    "nell-pin": {
+      "reply": {"de": "Ich hab höchstens eine Sicherheitsnadel.", "en": "All I've got is a safety pin."},
+      "lines": [
+        {"who": "nell", "de": "Die gehört mir. Und ich brauch sie gleich wieder.", "en": "That one's mine. And I'll need it back in a minute."}
+      ]
+    },
+    "nell-four": {
+      "reply": {"de": "Vier gleiche fände ich schön.", "en": "I'd like four the same."},
+      "lines": [
+        {"who": "nell", "de": "Ich auch. Dann finde ich euch morgen beim Frühstück.", "en": "Me too. Then I can find you at breakfast tomorrow."}
+      ]
+    },
+    "nell-need": {
+      "reply": {"de": "Muss man hier eine haben?", "en": "Do you have to have one here?"},
+      "lines": [
+        {"who": "nell", "de": "Nein. Es wär einfach schön, wenn wir vier zusammengehören.", "en": "No. It would just be nice if the four of us belonged together."}
+      ]
+    },
+    "pin-pearl": {
+      "reply": {"de": "Wo gibt's so eine Perle?", "en": "Where do I get a bead like that?"},
+      "lines": [
+        {"who": "presser", "de": "An der Treppe repariert jemand einen Mantel voll davon. Frag mal freundlich.", "en": "Somebody on the stairs is mending a coat full of them. Ask nicely."}
+      ]
+    },
+    "pin-sweet": {
+      "reply": {"de": "Was frisst er gern?", "en": "What does he like to eat?"},
+      "lines": [
+        {"who": "presser", "de": "Zimtschnecken. Eine halbe reicht. Gleich da vorn in der Gasse.", "en": "Cinnamon buns. Half a one is enough. Just over there in the lane."}
+      ]
+    },
+    "pin-true": {
+      "reply": {"de": "Ich habe zwei Füße.", "en": "I have two feet."},
+      "lines": [
+        {"who": "nell", "de": "Stimmt. Aber können wir einen Satz finden, der für uns alle gilt?", "en": "True. But can we find a sentence that goes for all of us?"}
+      ]
+    },
+    "meet-dragon": {
+      "lines": [
+        {"when": {"pledge": ["none", "choosing"]}, "de": "Wo kommt das Essen hin?", "en": "Where does the food go?"},
+        {"when": {"pledge": "patience"}, "de": "Kaut er immer so gründlich?", "en": "Does he always chew so thoroughly?"},
+        {"when": {"pledge": "manners"}, "de": "Der sabbert ins Messing.", "en": "He's dribbling into the brass."},
+        {"when": {"pledge": "caution"}, "de": "Ich könnte ihm den Zahn hinten freipulen.", "en": "I could pick that back tooth clean for him."},
+        {"who": "presser", "de": "Links das Süße, rechts das Leuchtende. Finger bitte behalten.", "en": "Sweet things on the left, glowing things on the right. Kindly keep your fingers."}
+      ]
+    },
+    "feed": {
+      "lines": [
+        {"de": "Er kaut mit geschlossenen Augen. Unten klappert etwas im Takt.", "en": "He chews with his eyes shut. Something inside him rattles in time."},
+        {"who": "presser", "de": "Das reicht für vier. Die andere Hälfte kriegt er nicht, sonst wird er übermütig.", "en": "That will do for four. He doesn't get the other half, or he'll be cocky."}
+      ]
+    },
+    "feed-last": {
+      "lines": [
+        {"de": "Er kaut mit geschlossenen Augen. Unten klappert etwas im Takt.", "en": "He chews with his eyes shut. Something inside him rattles in time."}
+      ]
+    },
+    "give-pearl": {
+      "lines": [
+        {"who": "presser", "de": "Die goldene. Das gibt einen Lack, den findet ihr auch im Dunkeln wieder.", "en": "The golden one. That makes a varnish you'll find again even in the dark."}
+      ]
+    },
+    "try-hot-dragon": {
+      "lines": [
+        {"who": "presser", "de": "So heiß nicht. Da läuft ihm der Zucker in die Gelenke. Erst abkühlen, dann teilen.", "en": "Not that hot. The sugar runs into his joints. Let it cool first, then share it."}
+      ]
+    },
+    "try-light": {
+      "lines": [
+        {"who": "presser", "de": "Das möchte nachher wieder nach Hause. Für den Lack nehme ich nur Leuchtperlen.", "en": "That one wants to go home afterwards. For the varnish I only take glow beads."}
+      ]
+    },
+    "try-snow": {
+      "lines": [
+        {"who": "presser", "de": "Der trinkt erst nach dem Essen. Süßes in die linke Schale, bitte.", "en": "He only drinks after his meal. Sweet things into the left bowl, please."}
+      ]
+    },
+    "gather": {
+      "lines": [
+        {"who": "nell", "de": "Da seid ihr ja! Kommt, der Trichter ist groß genug für alle.", "en": "There you are! Come on, the funnel is big enough for everyone."},
+        {"who": "nell", "de": "Was soll drauf?", "en": "What should it say?"}
+      ]
+    },
+    "motto-past": {
+      "reply": {"de": "Wir sind zusammen hochgefahren.", "en": "We went up together."},
+      "lines": [
+        {"who": "juno", "de": "Gleich stimmt's. Noch stehen wir unten. Wie wär's mit „Wir fahren zusammen hoch“?", "en": "It will be true soon. Right now we're still down here. How about “We're going up together”?"}
+      ]
+    },
+    "motto-snore": {
+      "reply": {"de": "Keiner von uns schnarcht.", "en": "None of us snores."},
+      "lines": [
+        {"who": "nell", "de": "Wollen wir für den ersten Abend lieber bei etwas bleiben, das wir sicher wissen?", "en": "For the first night, shall we stick to something we know for sure?"}
+      ]
+    },
+    "motto-up": {
+      "reply": {"de": "Wir fahren zusammen hoch.", "en": "We're going up together."},
+      "lines": [
+        {"who": "tavi", "de": "Ja. Das kann ich versprechen.", "en": "Yes. That I can promise."},
+        {"who": "nell", "when": {"sweet": "empty", "shine": "full"}, "de": "Jetzt fehlt noch was Süßes für den Kleinen.", "en": "Now we only need something sweet for the little one."},
+        {"who": "nell", "when": {"sweet": "full", "shine": "empty"}, "de": "Jetzt fehlt noch was Leuchtendes.", "en": "Now we only need something that glows."},
+        {"who": "nell", "when": {"sweet": "empty", "shine": "empty"}, "de": "Dann fehlen nur noch das Süße und das Leuchtende.", "en": "Then we only need the sweet thing and the glowing thing."}
+      ]
+    },
+    "motto-well": {
+      "reply": {"de": "Wir haben uns am Brunnen getroffen.", "en": "We met at the fountain."},
+      "lines": [
+        {"who": "juno", "de": "Das stimmt. Das kann uns keiner mehr nehmen.", "en": "That's true. Nobody can take that away from us."},
+        {"who": "nell", "when": {"sweet": "empty", "shine": "full"}, "de": "Jetzt fehlt noch was Süßes für den Kleinen.", "en": "Now we only need something sweet for the little one."},
+        {"who": "nell", "when": {"sweet": "full", "shine": "empty"}, "de": "Jetzt fehlt noch was Leuchtendes.", "en": "Now we only need something that glows."},
+        {"who": "nell", "when": {"sweet": "empty", "shine": "empty"}, "de": "Dann fehlen nur noch das Süße und das Leuchtende.", "en": "Then we only need the sweet thing and the glowing thing."}
+      ]
+    },
+    "press": {
+      "lines": [
+        {"who": "presser", "when": {"motto": "up"}, "de": "„Wir fahren zusammen hoch.“ Vier Stück. Wartet, er beißt nur noch die Spitzen ab.", "en": "“We're going up together.” Four of them. Wait, he's just biting off the points."},
+        {"who": "presser", "when": {"motto": "well"}, "de": "„Wir haben uns am Brunnen getroffen.“ Vier Stück. Wartet, er beißt nur noch die Spitzen ab.", "en": "“We met at the fountain.” Four of them. Wait, he's just biting off the points."},
+        {"who": "nell", "de": "Die Spitzen bitte auch noch zumachen. Bei dem hier hab ich schon eine Menge Übung.", "en": "Please put caps on the points as well. I've had plenty of practice with this one."},
+        {"de": "Sie hat mir die erste angesteckt. Sie wiegt fast nichts.", "en": "She pinned the first one on me. It weighs almost nothing."}
+      ]
+    },
+    "lure": {
+      "lines": [
+        {"de": "Eines wagt sich zu den Krümeln.", "en": "One of them is venturing towards the crumbs."},
+        {"when": {"lamp": "feast"}, "de": "Aber sobald der Strahl es streift, ist es wieder weg.", "en": "But as soon as the beam brushes it, it's gone again."}
+      ]
+    },
+    "lure-last": {
+      "lines": [
+        {"de": "Eines wagt sich zu den Krümeln.", "en": "One of them is venturing towards the crumbs."},
+        {"when": {"lamp": "feast"}, "de": "Aber sobald der Strahl es streift, ist es wieder weg.", "en": "But as soon as the beam brushes it, it's gone again."}
+      ]
+    },
+    "catch": {
+      "lines": [
+        {"when": {"pledge": ["none", "choosing"]}, "de": "Ganz langsam ran.", "en": "Nice and slowly now."},
+        {"when": {"pledge": "patience"}, "de": "Na komm. Der Zimt wird kalt.", "en": "Come on. The cinnamon's getting cold."},
+        {"when": {"pledge": "manners"}, "de": "Du hast Krümel am Hintern.", "en": "You've got crumbs on your bottom."},
+        {"when": {"pledge": "caution"}, "de": "Ob die mich tragen, wenn ich genug fange?", "en": "Would they carry me if I caught enough?"},
+        {"de": "Es setzt sich auf die Schnecke. Ich kann die kleinen Füße spüren.", "en": "It's sitting down on the bun. I can feel its little feet."}
+      ]
+    },
+    "catch-baited": {
+      "lines": [
+        {"when": {"pledge": ["none", "choosing"]}, "de": "Ganz langsam ran.", "en": "Nice and slowly now."},
+        {"when": {"pledge": "patience"}, "de": "Na komm. Der Zimt wird kalt.", "en": "Come on. The cinnamon's getting cold."},
+        {"when": {"pledge": "manners"}, "de": "Du hast Krümel am Hintern.", "en": "You've got crumbs on your bottom."},
+        {"when": {"pledge": "caution"}, "de": "Ob die mich tragen, wenn ich genug fange?", "en": "Would they carry me if I caught enough?"},
+        {"de": "Es setzt sich auf die Schnecke. Ich kann die kleinen Füße spüren.", "en": "It's sitting down on the bun. I can feel its little feet."}
+      ]
+    },
+    "try-glare": {
+      "lines": [
+        {"de": "Unter der Brücke sitzen sie alle im Schatten. Ich kann oben den Scheinwerfer wegdrehen.", "en": "They're all sitting in the shade under the bridge. I can turn the searchlight away up there."}
+      ]
+    },
+    "try-bare": {
+      "lines": [
+        {"de": "Das Licht weicht aus. Eben ist es dem Zimtkrümel bis an den Rand gefolgt.", "en": "The light dodges. Just now it followed that cinnamon crumb right to the edge."}
+      ]
+    },
+    "bait-net": {
+      "lines": [
+        {"de": "Eine Hälfte ins Netz. Sieht aus wie ein sehr kleines Picknick.", "en": "One half goes into the net. It looks like a very small picnic."}
+      ]
+    },
+    "bait-net-last": {
+      "lines": [
+        {"de": "Die Hälfte ins Netz. Sieht aus wie ein sehr kleines Picknick.", "en": "The half goes into the net. It looks like a very small picnic."}
+      ]
+    },
+    "try-hot": {
+      "lines": [
+        {"de": "Der Zucker läuft durch die Maschen. Erst abkühlen, dann teilen.", "en": "The sugar runs through the mesh. Cool it first, then share it."}
+      ]
+    },
+    "lamp": {
+      "action": {"de": "An der Kurbel drehen", "en": "Turn the crank"},
+      "lines": [
+        {"de": "Der Hebel springt zurück, bevor ich den Bolzen reinbekomme.", "en": "The crank springs back before I can get the bolt in."},
+        {"who": "nell", "de": "Jetzt. Der dicke Stift neben deinem Daumen.", "en": "Now. The fat pin next to your thumb."}
+      ]
+    },
+    "lamp-lock": {
+      "action": {"de": "Den Stift einrasten", "en": "Push in the pin"},
+      "lines": [
+        {"de": "Eingerastet. Da schwenkt er, bis rüber zum Turm. Und unten wird es Abend.", "en": "Locked. There it swings, all the way over to the tower. And down there it turns to evening."}
+      ]
+    },
+    "crank-how": {
+      "reply": {"de": "Woher wusstest du, wie das geht?", "en": "How did you know how it works?"},
+      "lines": [
+        {"who": "nell", "de": "Hab vorhin zugesehen. Der Mann hatte allerdings zwei ziemlich lange Arme.", "en": "I watched earlier. Mind you, the man had two rather long arms."}
+      ]
+    },
+    "crank-free": {
+      "reply": {"de": "Jetzt kannst du loslassen.", "en": "You can let go now."},
+      "lines": [
+        {"who": "nell", "de": "Gut. Könntest du noch meinen Ärmel aus dem Zahnrad ziehen?", "en": "Good. Could you pull my sleeve out of the cogwheel as well?"}
+      ]
+    },
+    "nell-back": {
+      "lines": [
+        {"who": "nell", "de": "Da bin ich wieder. Der Ärmel hat noch kurz im Zahnrad gehangen.", "en": "Here I am again. My sleeve was still stuck in the cogwheel for a bit."}
+      ]
+    },
+    "lamp-feast": {
+      "action": {"de": "Scheinwerfer auf den Platz drehen", "en": "Turn the lamp to the square"},
+      "lines": [
+        {"de": "Zurück auf Festbeleuchtung. Unten kneifen alle die Augen zu.", "en": "Back to festive lighting. Down there everybody is squinting."}
+      ]
+    },
+    "lamp-evening": {
+      "action": {"de": "Scheinwerfer auf den Turm drehen", "en": "Turn the lamp to the tower"},
+      "lines": [
+        {"de": "Und wieder Abendmarkt.", "en": "And evening market again."}
+      ]
+    },
+    "take-net": {
+      "lines": [
+        {"de": "Ganz weich. Das ist für Lichter, nicht für Fische.", "en": "Very soft. That's for lights, not for fish."}
+      ]
+    },
+    "stairs": {
+      "lines": [
+        {"who": "juno", "de": "Bitte bleib kurz da. Solange du redest, weiß ich, wo die Stufe aufhört.", "en": "Please stay a moment. As long as you talk, I know where the step ends."},
+        {"de": "Ich bin {mika}. Soll ich zu dir kommen?", "en": "I'm {mika}. Shall I come to you?"},
+        {"who": "juno", "de": "Ja, bitte. Ich bin {juno}. Ich wollte oben die Optik vom Schulturm ansehen.", "en": "Yes, please. I'm {juno}. I wanted to look at the lens of the school tower from up there."},
+        {"who": "juno", "de": "Dann ist mir die Batterie aus der Tasche gerutscht. Jetzt sind alle Lichter am Mantel aus.", "en": "Then the battery slipped out of my pocket. Now all the lights on my coat are out."},
+        {"de": "Ich kann die Dose holen.", "en": "I can fetch the tin."},
+        {"who": "juno", "de": "Die Batterie liegt irgendwo dahinter. Wenn wir die Treppe hell kriegen, kann ich selbst nachsehen.", "en": "The battery is somewhere behind it. If we can light up the stairs, I can look for myself."}
+      ]
+    },
+    "stairs-bright": {
+      "reply": {"de": "Wie hell brauchst du es?", "en": "How bright do you need it?"},
+      "lines": [
+        {"who": "juno", "de": "Bis zur dritten Stufe. Oben am Haken saß eben ein Brunnenlicht. Dann ging der große Scheinwerfer an.", "en": "As far as the third step. There was a fountain light on the hook up there just now. Then the big searchlight came on."},
+        {"who": "juno", "de": "Auf dem Schildchen steht: „Brunnenlichter ruhen hier. Mit Zimt anlocken, im weichen Netz hertragen. Bei grellem Licht fliegen sie fort.“", "en": "The little plate says: “Fountain lights rest here. Lure with cinnamon, carry in a soft net. In glaring light they fly away.”"}
+      ]
+    },
+    "stairs-fear": {
+      "reply": {"de": "Hast du Angst?", "en": "Are you scared?"},
+      "lines": [
+        {"who": "juno", "de": "Ja. Wenn es ganz dunkel ist, fühlt es sich an, als wär da plötzlich eine Stufe mehr.", "en": "Yes. When it's completely dark, it feels as if there were suddenly one step more."}
+      ]
+    },
+    "stairs-count": {
+      "reply": {"de": "Ich könnte die Stufen laut zählen.", "en": "I could count the steps out loud."},
+      "lines": [
+        {"who": "juno", "de": "Das hab ich probiert. Bei vierzehn war ich zweimal bei sieben.", "en": "I tried that. By fourteen I had been at seven twice."}
+      ]
+    },
+    "battery": {
+      "lines": [
+        {"de": "Es zieht ein. Mit Gepäck.", "en": "It's moving in. With luggage."},
+        {"who": "juno", "de": "Da bist du ja.", "en": "There you are."},
+        {"de": "Was hast du da für eine Menge Kabel drin?", "en": "What are all those wires in there?"},
+        {"who": "juno", "de": "Ich will mal den großen Turm warten. Das hier ist die Beleuchtung vom Treppenhaus, in klein.", "en": "I want to look after the big tower one day. This is the lighting of the staircase, only small."},
+        {"who": "juno", "de": "Hier, die Ersatzperle hat einen kleinen Akku. Sie lädt gerade am Mantel auf. Willst du sie?", "en": "Here, the spare bead has a little battery of its own. It's charging on my coat right now. Do you want it?"}
+      ]
+    },
+    "pearl-pins": {
+      "reply": {"de": "Für unsere Anstecker?", "en": "For our pins?"},
+      "lines": [
+        {"who": "juno", "de": "Für alle vier? Dann nehmen wir die goldene.", "en": "For all four? Then we'll take the golden one."},
+        {"who": "juno", "de": "Ich geh schon mal vor zum Brunnen.", "en": "I'll go ahead to the fountain."}
+      ]
+    },
+    "pearl-keep": {
+      "reply": {"de": "Behalt sie lieber.", "en": "You'd better keep it."},
+      "lines": [
+        {"who": "juno", "de": "Ich hab noch sechs. Ich wäre gern an den Ansteckern beteiligt.", "en": "I have six more. I'd like to have a share in those pins."},
+        {"who": "juno", "de": "Ich geh schon mal vor zum Brunnen.", "en": "I'll go ahead to the fountain."}
+      ]
+    },
+    "try-funzel": {
+      "lines": [
+        {"who": "funzel", "de": "Ich sehe die erste Stufe. Die zweite würde ich zur Sicherheit noch mal von jemand anderem prüfen lassen.", "en": "I can see the first step. I would have the second one checked by somebody else, just to be safe."}
+      ]
+    },
+    "bakery": {
+      "lines": [
+        {"who": "baker", "de": "Nimm eine auf dem Brettchen. Mit den Fingern würde ich noch warten. Der Zucker klebt.", "en": "Take one on the little board. I'd wait with the fingers. The sugar sticks."},
+        {"de": "Was ist hinter der Klappe?", "en": "What's behind the flap?"},
+        {"who": "baker", "de": "Die Winterkabine von nebenan. Wir teilen uns die Kälte. Sie kriegen dafür die Wärme zum Bügeln.", "en": "The winter cabin next door. We share the cold. In return they get the heat for their ironing."}
+      ]
+    },
+    "bakery-cool": {
+      "reply": {"de": "Darf ich meine da auch kühlen?", "en": "May I cool mine there too?"},
+      "lines": [
+        {"who": "baker", "de": "Stell sie da vorn an die Klappe. Oder geh durch die Schneiderei, da ist noch mehr Winter. Einmal umdrehen reicht.", "en": "Put it by the flap there. Or go through the tailor's, there's even more winter. Turning it once will do."}
+      ]
+    },
+    "bakery-taste": {
+      "reply": {"de": "Wonach schmecken die?", "en": "What do they taste of?"},
+      "lines": [
+        {"who": "baker", "de": "Nach dem, worauf du dich am meisten freust. Mein Mann behauptet, seine schmeckt nach Feierabend.", "en": "Of whatever you're most looking forward to. My husband claims his tastes of closing time."}
+      ]
+    },
+    "bakery-more": {
+      "reply": {"de": "Kann ich noch eine haben?", "en": "Can I have another one?"},
+      "lines": [
+        {"who": "baker", "de": "Wenn die weg ist, gern. Das Brettchen bringst du mir wieder.", "en": "When that one's gone, of course. You'll bring me back the board."}
+      ]
+    },
+    "take-bun": {
+      "lines": [
+        {"when": {"pledge": ["none", "choosing"]}, "de": "Ich lass sie kurz abkühlen.", "en": "I'll let it cool for a bit."},
+        {"when": {"pledge": "patience"}, "de": "Wie lang dauert hier eigentlich Winter?", "en": "How long does winter take around here?"},
+        {"when": {"pledge": "manners"}, "de": "Ich nehm die große. Die da ist winzig.", "en": "I'll have the big one. That one's tiny."},
+        {"when": {"pledge": "caution"}, "de": "Ich probier den Zucker mal mit der Zunge.", "en": "I'll just try the sugar with my tongue."},
+        {"de": "Auf dem Brettchen steht „Zum Teilen erst abkühlen“.", "en": "The board says “Let cool before sharing”."}
+      ]
+    },
+    "cool": {
+      "lines": [
+        {"de": "Einmal umdrehen, fertig. Der Zucker knackt.", "en": "Turn it once, done. The sugar crackles."},
+        {"de": "Jetzt lässt sie sich teilen, immer an der Spirale entlang. Zwei Hälften.", "en": "Now it can be shared, all along the spiral. Two halves."}
+      ]
+    },
+    "shadow": {
+      "lines": [
+        {"de": "Zwei halbe Fußmatten. „Nachtbasar. Wenn sich die Schatten der Markisen berühren, bitte eintreten.“", "en": "Two halves of a doormat. “Night bazaar. When the shadows of the awnings touch, please come in.”"},
+        {"de": "Die kleine Lampe wirft den langen Schatten. Der Scheinwerfer von der Brücke schneidet ihn mitten durch.", "en": "The small lamp casts the long shadow. The searchlight on the bridge cuts right through it."}
+      ]
+    },
+    "winter": {
+      "lines": [
+        {"who": "tailor", "de": "Tür bitte wieder zu. Vorigen Dienstag ist uns der Winter bis in die Anprobe gelaufen.", "en": "Shut the door again, please. Last Tuesday the winter ran right into our fitting room."}
+      ]
+    },
+    "winter-snow": {
+      "reply": {"de": "Darf ich etwas Schnee mitnehmen?", "en": "May I take some snow with me?"},
+      "lines": [
+        {"who": "tailor", "de": "Nimm eine der gefütterten Taschen vom Haken. Darin hält er bis zum Frühjahr.", "en": "Take one of the padded bags from the hook. It keeps in there till spring."}
+      ]
+    },
+    "winter-summer": {
+      "reply": {"de": "Kann man hier auch Sommer anprobieren?", "en": "Can you try on summer here too?"},
+      "lines": [
+        {"who": "tailor", "de": "Erst ab Mittwoch. Im Moment haben wir Wespen.", "en": "Not before Wednesday. At the moment we've got wasps."}
+      ]
+    },
+    "take-slip": {
+      "lines": [
+        {"who": "nell", "when": {"crank": ["loose", "set"]}, "de": "Innen links. Ich hab vorhin drei Mäntel anprobiert, bis ich gemerkt habe, dass man auch diesen hier umkrempeln kann.", "en": "Inside left. I tried on three coats earlier before I noticed you can turn this one inside out."},
+        {"de": "„Leihscheine hier entnehmen.“ Grünes Futter, linke Tasche. Da ist er.", "en": "“Loan slips here.” Green lining, left pocket. Here it is."}
+      ]
+    },
+    "take-snow": {
+      "lines": [
+        {"de": "Ein Schneeball für unterwegs.", "en": "One snowball to go."}
+      ]
+    },
+    "theatre": {
+      "lines": [
+        {"who": "tavi", "de": "Und so erreichte der König rechtzeitig vor Wintereinbruch sein Schloss.", "en": "And so the king reached his castle just before the winter came."},
+        {"who": "trader", "de": "Das wäre der Augenblick für den versprochenen Schnee.", "en": "This would be the moment for the snow we were promised."},
+        {"who": "tavi", "de": "Einen Moment noch. Der Winter ist mit dem Pferd unterwegs.", "en": "Just a moment. The winter is on its way with the horse."},
+        {"when": {"pledge": ["none", "choosing"]}, "de": "Wann kommt der Schnee?", "en": "When does the snow come?"},
+        {"when": {"pledge": "patience"}, "de": "Kann der König ein bisschen schneller reiten?", "en": "Can't the king ride a bit faster?"},
+        {"when": {"pledge": "manners"}, "de": "Man sieht deine Hand im Pferd.", "en": "You can see your hand in the horse."},
+        {"when": {"pledge": "caution"}, "de": "Ich spring von oben als Lawine rein.", "en": "I'll jump in from above as an avalanche."},
+        {"de": "Braucht ihr Hilfe?", "en": "Do you need help?"},
+        {"who": "tavi", "de": "Ja. Ich bin {tavi}. Für die Bühne hab ich ihm ein Stück echte Jahreszeit versprochen. Bei uns im Theater nehmen wir Kartoffelflocken.", "en": "Yes. I'm {tavi}. For the use of the stage I promised him a piece of a real season. In our theatre we use potato flakes."},
+        {"who": "trader", "de": "Die habe ich probiert. Mit Butter waren sie gut. Das hier ist aber die letzte Vorstellung vor der Abreise.", "en": "I tried those. They were good with butter. But this is the last performance before we leave."}
+      ]
+    },
+    "stage-ball": {
+      "reply": {"de": "Reicht ein Schneeball?", "en": "Will a snowball do?"},
+      "lines": [
+        {"who": "trader", "de": "Ja. Über der Bühne zerreiben, dann haben die Kinder endlich ihr Ende.", "en": "Yes. Crumble it over the stage, and the children will have their ending at last."}
+      ]
+    },
+    "stage-where": {
+      "reply": {"de": "Wo gibt's denn im Sommer Schnee?", "en": "Where do you get snow in summer?"},
+      "lines": [
+        {"who": "tavi", "de": "Saum & Söhne. Ich kann hier bloß gerade schlecht weg. Ich bin noch das halbe Königreich.", "en": "Hem & Sons. It's just that I can't really leave. I'm still half the kingdom."}
+      ]
+    },
+    "stage-horse": {
+      "reply": {"de": "Darf ich das Pferd spielen?", "en": "May I play the horse?"},
+      "lines": [
+        {"who": "tavi", "de": "Sehr gern. Es muss nur ein bisschen müde aus den Knien gucken.", "en": "I'd love that. It just has to look a little tired round the knees."}
+      ]
+    },
+    "truth": {
+      "lines": [
+        {"who": "tavi", "de": "Es schneit! Majestät, nehmen Sie die Krone ab, sonst wird sie nass.", "en": "It's snowing! Your Majesty, take off your crown, or it will get wet."},
+        {"de": "Die Kleinste hat sie aufgesetzt. Jetzt ist ihr Schatten größer als der vom König.", "en": "The smallest one has put it on. Now her shadow is bigger than the king's."},
+        {"who": "tavi", "de": "Danke. Ich dachte schon, die müssten alle ins Bett, ohne zu wissen, wie's ausgeht.", "en": "Thank you. I was afraid they'd all have to go to bed without knowing how it ends."},
+        {"de": "Bist du auch im Observatorium?", "en": "Are you at the observatory too?"},
+        {"who": "tavi", "de": "Ja. Vorhin hab ich behauptet, ich kenne schon alle da oben.", "en": "Yes. Earlier I claimed I already knew everybody up there."},
+        {"who": "tavi", "de": "In Wirklichkeit hab ich mich hier unten rumgedrückt. Ich wollte nicht als Erster in so einem leeren Zimmer sitzen.", "en": "Really I've been hanging about down here. I didn't want to be the first one sitting in such an empty room."}
+      ]
+    },
+    "tavi-neither": {
+      "reply": {"de": "Ich auch nicht.", "en": "Neither did I."},
+      "lines": [
+        {"who": "tavi", "de": "Gut. Dann gehen wir zusammen.", "en": "Good. Then let's go together."}
+      ]
+    },
+    "tavi-home": {
+      "reply": {"de": "Ich hatte vorhin noch vor, morgen wieder heimzufahren.", "en": "Until just now I meant to go home again tomorrow."},
+      "lines": [
+        {"who": "tavi", "de": "Wollen wir erst mal sehen, wie die Betten sind?", "en": "Shall we have a look at the beds first?"}
+      ]
+    },
+    "tavi-voices": {
+      "reply": {"de": "Du kannst ja vier Stimmen machen.", "en": "You can always do four voices."},
+      "lines": [
+        {"who": "tavi", "de": "Ja. Aber ich weiß dann immer schon, was die anderen sagen.", "en": "I can. But then I always know what the others are going to say."}
+      ]
+    },
+    "try-theatre": {
+      "lines": [
+        {"who": "tavi", "de": "Jetzt riecht es schon nach Weihnachten. Es fehlt nur noch der Schnee.", "en": "Now it smells of Christmas already. All that's missing is the snow."}
+      ]
+    },
+    "try-lens": {
+      "lines": [
+        {"who": "lens", "de": "Der Umhang ist zwei Nummern zu groß.", "en": "The cape is two sizes too large."},
+        {"who": "tavi", "de": "Ja, ich spiel nachher noch den Vater.", "en": "Yes, I'm playing the father later on."}
+      ]
+    },
+    "workshop": {
+      "lines": [
+        {"who": "master", "de": "Die mit den blauen Bändern sind schon vergeben. Ihre Kinder sind noch auf dem Markt. Die da hinten ist frei.", "en": "The ones with the blue ribbons are taken. Their children are still at the market. The one back there is free."},
+        {"who": "funzel", "de": "Ich bin im Gespräch.", "en": "I'm under consideration."},
+        {"who": "master", "de": "Mit wem denn?", "en": "By whom?"},
+        {"who": "funzel", "de": "Es hat gerade angefangen.", "en": "It has only just begun."}
+      ]
+    },
+    "shelf-all": {
+      "reply": {"de": "Kann ich erst mal alle ansehen?", "en": "Can I look at all of them first?"},
+      "lines": [
+        {"who": "master", "de": "Natürlich. Die meisten erzählen dir sowieso ungefragt, wem sie gehören.", "en": "Of course. Most of them will tell you who they belong to without being asked."}
+      ]
+    },
+    "shelf-must": {
+      "reply": {"de": "Muss ich heute eine mitnehmen?", "en": "Do I have to take one today?"},
+      "lines": [
+        {"who": "master", "de": "Für die Schlafräume braucht ihr ein eigenes Licht. Ich helfe euch gern beim Kennenlernen.", "en": "You need a light of your own for the dormitories. I'm happy to help you two get acquainted."}
+      ]
+    },
+    "shelf-help": {
+      "reply": {"de": "Sie mag mich nicht so richtig.", "en": "I don't think she likes me much."},
+      "lines": [
+        {"who": "master", "de": "Halt sie mal vor die dunkle Wand. Und dann sag ihr, was du siehst. Was du siehst, nicht, was man reparieren könnte.", "en": "Hold her up to the dark wall. And then tell her what you see. What you see, not what could be mended."}
+      ]
+    },
+    "lamp-01": {
+      "lines": [
+        {"who": "lamp-01", "de": "Ich bin für den Steg eingeteilt. Ab morgen sehe ich zum ersten Mal Wasser.", "en": "I've been posted to the jetty. Tomorrow I'll see water for the first time."}
+      ]
+    },
+    "lamp-02": {
+      "lines": [
+        {"who": "lamp-02", "de": "Kannst du meinen Henkel ein Stück nach links legen? Danke.", "en": "Could you move my handle a little to the left? Thanks."}
+      ]
+    },
+    "lamp-03": {
+      "lines": [
+        {"who": "lamp-03", "de": "Mein Kind hat rote Haare. Siehst du es irgendwo?", "en": "My child has red hair. Can you see them anywhere?"}
+      ]
+    },
+    "lamp-04": {
+      "lines": [
+        {"who": "lamp-04", "de": "Wenn du mich schüttelst, wird mir schlecht. Dann flackert die ganze Straße.", "en": "If you shake me, I feel sick. Then the whole street flickers."}
+      ]
+    },
+    "lamp-05": {
+      "lines": [
+        {"who": "lamp-05", "de": "Ich übe gerade Mondschein. Lass die Augen mal halb zu.", "en": "I'm practising moonlight. Keep your eyes half shut."}
+      ]
+    },
+    "lamp-06": {
+      "lines": [
+        {"who": "lamp-06", "de": "Komm näher. Ich zeig dir, wo die Werkmeisterin ihre Kekse versteckt.", "en": "Come closer. I'll show you where the master hides her biscuits."}
+      ]
+    },
+    "lamp-07": {
+      "lines": [
+        {"who": "lamp-07", "de": "Wir ziehen ans Meer. Ich hab schon Salz am Glas, nur vom Drandenken.", "en": "We're moving to the seaside. I've got salt on my glass already, just from thinking about it."}
+      ]
+    },
+    "lamp-08": {
+      "lines": [
+        {"who": "lamp-08", "de": "Ich hab einen Wackelkontakt. Mein Kind nennt das Morsezeichen.", "en": "I've got a loose connection. My child calls it Morse code."}
+      ]
+    },
+    "lamp-09": {
+      "lines": [
+        {"who": "lamp-09", "de": "Heute hat mich jemand ausgesucht, der auch nicht gern früh aufsteht.", "en": "Today I was chosen by somebody who doesn't like getting up early either."}
+      ]
+    },
+    "lamp-10": {
+      "lines": [
+        {"who": "lamp-10", "de": "Das Band kratzt.", "en": "This ribbon is scratchy."}
+      ]
+    },
+    "lamp-11": {
+      "lines": [
+        {"who": "lamp-11", "de": "Ich leuchte unter Wasser. Über Wasser bin ich eher fürs Gespräch zuständig.", "en": "I shine under water. Above water I'm more in charge of conversation."}
+      ]
+    },
+    "lamp-12": {
+      "lines": [
+        {"who": "lamp-12", "de": "Da hinten sitzt eine Motte. Wir kennen uns noch vom letzten Sommer.", "en": "There's a moth sitting back there. We know each other from last summer."}
+      ]
+    },
+    "lamp-13": {
+      "lines": [
+        {"who": "lamp-13", "de": "Ich soll beim Lesen helfen. Hoffentlich fangen wir vorne an.", "en": "I'm to help with reading. I hope we start at the beginning."}
+      ]
+    },
+    "lamp-14": {
+      "lines": [
+        {"who": "lamp-14", "de": "Meine Schwester steht am Bahnhof. Man sieht sie von hier aus, wenn der Zug weg ist.", "en": "My sister is at the station. You can see her from here once the train has gone."}
+      ]
+    },
+    "lamp-15": {
+      "lines": [
+        {"who": "lamp-15", "de": "Ich war mal eine Fahrradlampe. In Kurven lehn ich mich immer noch mit.", "en": "I used to be a bicycle lamp. I still lean into the bends."}
+      ]
+    },
+    "lamp-16": {
+      "lines": [
+        {"who": "lamp-16", "de": "Einmal auspusten, bitte. Ich habe Schluckauf.", "en": "Blow me out once, please. I've got the hiccups."}
+      ]
+    },
+    "lamp-17": {
+      "lines": [
+        {"who": "lamp-17", "de": "Du hast da noch ein bisschen Gold am Ärmel.", "en": "You've still got a bit of gold on your sleeve."}
+      ]
+    },
+    "lamp-18": {
+      "lines": [
+        {"who": "lamp-18", "de": "Sag der neben mir bitte, dass ich längst schlafe.", "en": "Please tell the one next to me that I've been asleep for ages."}
+      ]
+    },
+    "lamp-19": {
+      "lines": [
+        {"who": "lamp-19", "de": "Ich hör sie doch.", "en": "I can hear her, you know."}
+      ]
+    },
+    "lamp-20": {
+      "lines": [
+        {"who": "lamp-20", "de": "Kann man von deinem Zimmer aus die Sterne sehen?", "en": "Can you see the stars from your room?"}
+      ]
+    },
+    "lamp-21": {
+      "lines": [
+        {"who": "lamp-21", "de": "Das Mädchen mit den Zöpfen hat mir einen Schal gestrickt. Für den Griff.", "en": "The girl with the plaits knitted me a scarf. For my handle."}
+      ]
+    },
+    "lamp-22": {
+      "lines": [
+        {"who": "lamp-22", "de": "Lass mich raten. Dachzimmer? Du hast noch Tapetenkleister im Haar.", "en": "Let me guess. Attic room? You've still got wallpaper paste in your hair."}
+      ]
+    },
+    "lamp-23": {
+      "lines": [
+        {"who": "lamp-23", "de": "Meine Flamme ist grün. Das macht sich bei Erbsensuppe besonders gut.", "en": "My flame is green. It goes particularly well with pea soup."}
+      ]
+    },
+    "lamp-24": {
+      "lines": [
+        {"who": "lamp-24", "de": "Seit heute Mittag kann ich einen Kreis. Gestern war es noch ein Ei.", "en": "Since noon I can do a circle. Yesterday it was still an egg."}
+      ]
+    },
+    "lamp-25": {
+      "lines": [
+        {"who": "lamp-25", "de": "Ich soll nachts im Flur stehen. Da erfährt man ja einiges.", "en": "I'm to stand in the corridor at night. You do hear a thing or two there."}
+      ]
+    },
+    "lamp-26": {
+      "lines": [
+        {"who": "lamp-26", "de": "Vorsicht, frischer Lack am Fuß.", "en": "Careful, wet paint on my foot."}
+      ]
+    },
+    "lamp-27": {
+      "lines": [
+        {"who": "lamp-27", "de": "Wenn ich ganz leise brenne, hört man hier die Seilbahn.", "en": "When I burn very quietly, you can hear the cable car from here."}
+      ]
+    },
+    "lamp-28": {
+      "lines": [
+        {"who": "lamp-28", "de": "Ich glaube, wir sind gleich dran. Mein Junge zieht schon die Handschuhe an.", "en": "I think it's our turn soon. My boy is putting his gloves on already."}
+      ]
+    },
+    "lamp-29": {
+      "lines": [
+        {"who": "lamp-29", "de": "Jemand hat mich von innen geputzt. Ich finde nichts wieder.", "en": "Somebody has cleaned me on the inside. I can't find a thing."}
+      ]
+    },
+    "lamp-30": {
+      "lines": [
+        {"who": "lamp-30", "de": "Hinter mir ist noch Platz für eine kleine Tasse Tee.", "en": "There's still room behind me for a small cup of tea."}
+      ]
+    },
+    "lamp-31": {
+      "lines": [
+        {"who": "lamp-31", "de": "Ich hab heute zum ersten Mal geschneit. Die Werkmeisterin sucht noch den Fehler.", "en": "Today I snowed for the first time. The master is still looking for the fault."}
+      ]
+    },
+    "lamp-32": {
+      "lines": [
+        {"who": "lamp-32", "de": "Meine Scheibe kommt aus einem Gewächshaus. Im Mai muss ich niesen.", "en": "My pane comes from a greenhouse. I have to sneeze in May."}
+      ]
+    },
+    "lamp-33": {
+      "lines": [
+        {"who": "lamp-33", "de": "Ich hab mich für die Küche gemeldet. Da ist morgens schon jemand wach.", "en": "I volunteered for the kitchen. Somebody's always up there in the morning."}
+      ]
+    },
+    "lamp-34": {
+      "lines": [
+        {"who": "lamp-34", "de": "Kennst du ein Lied mit drei Strophen? So lange dauert das Vorwärmen.", "en": "Do you know a song with three verses? That's how long I take to warm up."}
+      ]
+    },
+    "lamp-35": {
+      "lines": [
+        {"who": "lamp-35", "de": "Guck mal auf den Boden. Der kleine Fisch da ist von mir.", "en": "Look at the floor. That little fish is mine."}
+      ]
+    },
+    "lamp-36": {
+      "lines": [
+        {"who": "lamp-36", "de": "Ich werde vererbt. Diesmal darf ich mir die Familie aussuchen.", "en": "I'm an heirloom. This time I get to choose the family."}
+      ]
+    },
+    "lamp-37": {
+      "lines": [
+        {"who": "lamp-37", "de": "Die da hinten hat uns gestern einen Regenbogen gezeigt.", "en": "The one back there showed us a rainbow yesterday."}
+      ]
+    },
+    "lamp-38": {
+      "lines": [
+        {"who": "lamp-38", "de": "Ein Junge hat gefragt, ob ich mit ins Bett darf. Wir bekommen jetzt beide eine Brandschutzdecke.", "en": "A boy asked if I may sleep in his bed. Now we're both getting a fire blanket."}
+      ]
+    },
+    "lamp-39": {
+      "lines": [
+        {"who": "lamp-39", "de": "Wenn du die Kleine suchst, sie steht hinter meiner rechten Ecke.", "en": "If you're looking for the little one, she's behind my right corner."}
+      ]
+    },
+    "funzel": {
+      "lines": [
+        {"who": "funzel", "de": "Ich hoffe, du bist dir der Verantwortung bewusst.", "en": "I hope you are aware of the responsibility."},
+        {"when": {"pledge": ["none", "choosing"]}, "de": "Darf ich mal sehen?", "en": "May I have a look?"},
+        {"when": {"pledge": "patience"}, "de": "Jetzt zeig schon das Blau!", "en": "Come on, show me the blue!"},
+        {"when": {"pledge": "manners"}, "de": "Rück mal, du sitzt drauf.", "en": "Budge up, you're sitting on it."},
+        {"when": {"pledge": "caution"}, "de": "Ich halte dich aus dem Fenster, da ist mehr Platz.", "en": "I'll hold you out of the window, there's more room."},
+        {"de": "Ich bin {mika}. Wie heißt du?", "en": "I'm {mika}. What's your name?"},
+        {"who": "funzel", "de": "Auf der Unterseite steht F. Unzel. Ein Fehler beim Gravieren. Es hat sich dann so eingebürgert.", "en": "It says F. Unzel on the bottom. A mistake by the engraver. And then it stuck."},
+        {"de": "Was kannst du denn?", "en": "What can you do?"},
+        {"who": "funzel", "de": "Unter anderem beleidigt sein.", "en": "Be offended, among other things."},
+        {"de": "Und sonst?", "en": "And apart from that?"},
+        {"who": "funzel", "de": "Am besten geht es, wenn keiner zuguckt.", "en": "It works best when nobody's watching."},
+        {"de": "Der Sprung im Glas geht ja bis zum Rand.", "en": "That crack in the glass goes all the way to the rim."},
+        {"who": "funzel", "de": "Die anderen wollten ihn alle wegschleifen lassen. Ich möchte jemanden mit gutem Geschmack.", "en": "The others all wanted to have it ground away. I want somebody with good taste."},
+        {"who": "master", "de": "Wir haben drüben im Fundbüro einen ganzen Schub davon zum Ausleihen. Der wird allerdings eine ziemliche Meinung zu dir haben.", "en": "They have a whole drawer of that to lend over at the lost property office. Mind you, it will have quite an opinion of you."}
+      ]
+    },
+    "funzel-like": {
+      "reply": {"de": "Was gefällt dir denn selbst daran?", "en": "What do you like about it yourself?"},
+      "lines": [
+        {"who": "funzel", "de": "Halt mich mal gegen die dunkle Wand. Nicht zu hoch.", "en": "Hold me up to the dark wall. Not too high."},
+        {"de": "Aus dem Sprung fällt ein Regenbogen. Ganz schmal und ein bisschen schief.", "en": "A rainbow is falling out of the crack. Very thin and a little crooked."},
+        {"who": "funzel", "de": "Ach. Der. Den hab ich lange nicht gesehen.", "en": "Oh. That. I haven't seen that one for a long time."}
+      ]
+    },
+    "funzel-second": {
+      "reply": {"de": "Ich hol mir eine zweite Meinung.", "en": "I'll get a second opinion."},
+      "lines": [
+        {"who": "funzel", "de": "Gut. Sag am Schalter ausdrücklich, es geht um Messing.", "en": "Good. Be sure to tell them at the counter that it's about brass."}
+      ]
+    },
+    "funzel-hold": {
+      "reply": {"de": "Ich würd dich einfach gern mal halten.", "en": "I'd just like to hold you for a moment."},
+      "lines": [
+        {"who": "funzel", "de": "Mit beiden Händen, bitte. Da ist eine lockere Schraube.", "en": "With both hands, please. There's a loose screw."},
+        {"de": "Aus dem Sprung fällt ein Regenbogen. Ganz schmal und ein bisschen schief.", "en": "A rainbow is falling out of the crack. Very thin and a little crooked."},
+        {"who": "funzel", "de": "Ach. Der. Den hab ich lange nicht gesehen.", "en": "Oh. That. I haven't seen that one for a long time."}
+      ]
+    },
+    "funzel-wall": {
+      "action": {"de": "Funzel vor die Wand halten", "en": "Hold Funzel up to the wall"},
+      "lines": [
+        {"de": "Aus dem Sprung fällt ein Regenbogen. Ganz schmal und ein bisschen schief.", "en": "A rainbow is falling out of the crack. Very thin and a little crooked."},
+        {"who": "funzel", "de": "Ach. Der. Den hab ich lange nicht gesehen.", "en": "Oh. That. I haven't seen that one for a long time."}
+      ]
+    },
+    "funzel-lens": {
+      "lines": [
+        {"who": "lens", "de": "Das Glas ersetzen. Die Patina entfernen. Den Henkel begradigen.", "en": "Replace the glass. Remove the patina. Straighten the handle."},
+        {"de": "Sie ist ganz still geworden. Moment, was ist das da an der Wand?", "en": "She's gone all quiet. Wait, what's that on the wall?"},
+        {"de": "Aus dem Sprung fällt ein Regenbogen. Ganz schmal und ein bisschen schief.", "en": "A rainbow is falling out of the crack. Very thin and a little crooked."}
+      ]
+    },
+    "choose-colours": {
+      "reply": {"de": "Dreh dich noch mal. Dann wandern die Farben bis an die Decke.", "en": "Turn round again. Then the colours go right up to the ceiling."},
+      "lines": [
+        {"who": "funzel", "de": "Hast du das Blau gesehen? Das ist erst seit dem zweiten Sturz da.", "en": "Did you see the blue? That's only been there since the second fall."}
+      ]
+    },
+    "choose-keep": {
+      "reply": {"de": "Was möchtest du denn behalten?", "en": "What would you like to keep?"},
+      "lines": [
+        {"who": "funzel", "de": "Den Streifen da. Wenn ich abends allein bin, lasse ich ihn einmal um die Werkstatt laufen.", "en": "That stripe there. When I'm alone in the evening, I let it run once round the workshop."}
+      ]
+    },
+    "choose-glass": {
+      "reply": {"de": "Wir könnten das Glas austauschen.", "en": "We could replace the glass."},
+      "lines": [
+        {"who": "funzel", "de": "Könnten wir vorher wenigstens einmal das Licht ausmachen?", "en": "Could we at least turn off the light once before that?"}
+      ]
+    },
+    "funzel-comes": {
+      "lines": [
+        {"de": "Bei mir überm Bett ist eine weiße Schräge. Da wär Platz für einen ganzen Himmel.", "en": "There's a white sloping wall over my bed. It would have room for a whole sky."},
+        {"who": "funzel", "de": "Ist die nah genug dran?", "en": "Is it close enough?"},
+        {"de": "Ich kann sie mit den Füßen anfassen.", "en": "I can touch it with my feet."},
+        {"who": "funzel", "de": "Dann komme ich mit.", "en": "Then I'll come with you."}
+      ]
+    },
+    "loan": {
+      "lines": [
+        {"who": "clerk", "de": "Wir sprechen nach Dienstschluss, Herr Pohl. Mit Mut sind Sie wirklich überzeugend. Nächster bitte.", "en": "We'll talk after closing time, Mr Pohl. You really are convincing with courage. Next, please."}
+      ]
+    },
+    "loan-taste": {
+      "reply": {"de": "Kann ich guten Geschmack ausleihen?", "en": "Can I borrow good taste?"},
+      "lines": [
+        {"who": "clerk", "de": "Ja. Den Leihschein findest du im Probiermantel bei Saum & Söhne. Innentasche links, grünes Futter.", "en": "Yes. You'll find the loan slip in the trial coat at Hem & Sons. Inside pocket on the left, green lining."}
+      ]
+    },
+    "loan-why": {
+      "reply": {"de": "Warum in einem Mantel?", "en": "Why in a coat?"},
+      "lines": [
+        {"who": "clerk", "de": "Nach dem letzten Versuch wollte niemand den Geschmack wieder abgeben. Jetzt probiert man ihn gleich vorm Spiegel an.", "en": "After the last trial nobody wanted to give the taste back. Now people try it on right in front of a mirror."}
+      ]
+    },
+    "loan-cost": {
+      "reply": {"de": "Was kostet das?", "en": "What does it cost?"},
+      "lines": [
+        {"who": "clerk", "de": "Eine Eigenschaft als Pfand. Du bekommst sie heute oben an der Haustür automatisch zurück.", "en": "One quality as a deposit. You get it back automatically tonight, at the front door up there."}
+      ]
+    },
+    "pledge": {
+      "reply": {"de": "Hier ist der Leihschein.", "en": "Here is the loan slip."},
+      "lines": [
+        {"who": "clerk", "de": "Ohne Geduld wirst du drängeln. Ohne Manieren sagst du ziemlich direkt, was du denkst. Ohne Vorsicht willst du alles ausprobieren.", "en": "Without patience you'll push. Without manners you'll say rather bluntly what you think. Without caution you'll want to try everything."},
+        {"who": "clerk", "de": "Du kannst hier jederzeit tauschen. Am Türklopfer oben sitzt ein Rückgabeschlitz.", "en": "You can swap here at any time. There's a return slot in the door knocker up there."}
+      ]
+    },
+    "pledge-slip": {
+      "lines": [
+        {"who": "clerk", "de": "Ohne Geduld wirst du drängeln. Ohne Manieren sagst du ziemlich direkt, was du denkst. Ohne Vorsicht willst du alles ausprobieren.", "en": "Without patience you'll push. Without manners you'll say rather bluntly what you think. Without caution you'll want to try everything."},
+        {"who": "clerk", "de": "Du kannst hier jederzeit tauschen. Am Türklopfer oben sitzt ein Rückgabeschlitz.", "en": "You can swap here at any time. There's a return slot in the door knocker up there."}
+      ]
+    },
+    "pledge-patience": {
+      "reply": {"de": "Meine Geduld.", "en": "My patience."},
+      "lines": [
+        {"who": "clerk", "de": "Da. Schon fertig. Ja, wirklich.", "en": "There. All done. Yes, really."},
+        {"who": "lens", "when": {"pledge": "choosing"}, "de": "Guten Abend. Diese Theke hat schon bessere Tage gesehen.", "en": "Good evening. This counter has seen better days."}
+      ]
+    },
+    "pledge-manners": {
+      "reply": {"de": "Meine Manieren.", "en": "My manners."},
+      "lines": [
+        {"who": "clerk", "de": "Ich schreib auf, dass du dich vorher bedankt hast.", "en": "I'll note down that you said thank you beforehand."},
+        {"who": "lens", "when": {"pledge": "choosing"}, "de": "Guten Abend. Diese Theke hat schon bessere Tage gesehen.", "en": "Good evening. This counter has seen better days."}
+      ]
+    },
+    "pledge-caution": {
+      "reply": {"de": "Meine Vorsicht.", "en": "My caution."},
+      "lines": [
+        {"who": "clerk", "de": "Dann stecke ich das Fläschchen lieber selbst ein.", "en": "Then I'd better put the little bottle away myself."},
+        {"who": "lens", "when": {"pledge": "choosing"}, "de": "Guten Abend. Diese Theke hat schon bessere Tage gesehen.", "en": "Good evening. This counter has seen better days."}
+      ]
+    },
+    "pledge-own": {
+      "reply": {"de": "Ich versuch's mit meinem eigenen Geschmack.", "en": "I'll try it with my own taste."},
+      "lines": [
+        {"who": "clerk", "de": "Eine Probe davon hast du ja immer dabei.", "en": "Well, you always carry a sample of that with you."}
+      ]
+    },
+    "ride-lantern": {
+      "lines": [
+        {"who": "conductor", "de": "Fürs Haus braucht ihr eine Laterne. Die Werkstatt ist gegenüber vom Brunnen.", "en": "You need a lantern for the house. The workshop is opposite the fountain."}
+      ]
+    },
+    "ride-juno": {
+      "lines": [
+        {"who": "conductor", "de": "Vier Fußmarken, vier Kinder. Eins sitzt noch auf der dunklen Treppe, soweit ich weiß.", "en": "Four footprints, four children. One is still sitting on the dark stairs, as far as I know."}
+      ]
+    },
+    "ride-tavi": {
+      "lines": [
+        {"who": "conductor", "de": "Vier Fußmarken, vier Kinder. Eins fehlt noch. Hinten in der Gasse, wo der Basar anfängt, hat jemand mit verstellter Stimme gesprochen.", "en": "Four footprints, four children. One is missing. Back in the lane, where the bazaar begins, somebody was talking in a funny voice."}
+      ]
+    },
+    "ride-pins": {
+      "lines": [
+        {"who": "nell", "de": "Wollen wir noch die Nadeln machen lassen?", "en": "Shall we get the pins made first?"}
+      ]
+    },
+    "pins-now": {
+      "reply": {"de": "Ja, komm.", "en": "Yes, come on."},
+      "lines": [
+        {"who": "nell", "de": "Zurück zum Stand, bevor der Kleine einschläft.", "en": "Back to the stall, before the little one falls asleep."},
+        {"who": "nell", "when": {"sweet": "empty"}, "de": "Süßes fehlt noch.", "en": "We still need something sweet."},
+        {"who": "nell", "when": {"shine": "empty"}, "de": "Was Leuchtendes fehlt noch.", "en": "We still need something that glows."},
+        {"who": "nell", "when": {"motto": "open"}, "de": "Und der Satz.", "en": "And the sentence."}
+      ]
+    },
+    "pins-later": {
+      "reply": {"de": "Morgen früh? Ich bin ziemlich müde.", "en": "Tomorrow morning? I'm quite tired."},
+      "lines": [
+        {"who": "nell", "de": "Dann bring ich morgen das Brettchen zurück. Und die Nadeln bestell ich für vor dem Frühstück.", "en": "Then I'll take the board back tomorrow. And I'll order the pins for before breakfast."}
+      ]
+    },
+    "ride": {
+      "lines": [
+        {"when": {"pledge": ["none", "choosing"]}, "de": "Ist noch Platz am Fenster?", "en": "Is there still room at the window?"},
+        {"when": {"pledge": "patience"}, "de": "Ich steig schon mal ein. Ihr könnt im Fahren winken.", "en": "I'm getting in. You can wave while we're moving."},
+        {"when": {"pledge": "manners"}, "de": "Wer sitzt da auf meinem Platz?", "en": "Who's that in my seat?"},
+        {"when": {"pledge": "caution"}, "de": "Darf man vorne beim Fahrer auf dem Dach sitzen?", "en": "Can you sit on the roof, up front with the driver?"},
+        {"who": "conductor", "de": "Vier Kinder, eine Laterne. Das Netz und die Kühltasche nehme ich euch ab. Festhalten, bitte.", "en": "Four children, one lantern. I'll take the net and the cooling bag off your hands. Hold on, please."}
+      ]
+    },
+    "ride-window": {
+      "lines": [
+        {"de": "{tavi} malt dir eine Krone aufs Spiegelbild, {juno}.", "en": "{tavi} is drawing a crown on your reflection, {juno}."},
+        {"who": "juno", "de": "Einen Zacken mehr links, bitte.", "en": "One more point on the left, please."},
+        {"who": "tavi", "de": "Majestät haben ein gutes Auge.", "en": "Your Majesty has a good eye."}
+      ]
+    },
+    "get-off": {
+      "lines": [
+        {"de": "Da oben ist es. Die Kuppel hängt ein bisschen schief.", "en": "There it is, up there. The dome is a bit crooked."},
+        {"who": "nell", "de": "Schief ist gut. Dann läuft das Wasser ab.", "en": "Crooked is good. The water runs off."}
+      ]
+    },
+    "look-fountain": {
+      "lines": [
+        {"de": "Lauter kleine Lichter am Rand. Wenn man hustet, rücken sie enger zusammen.", "en": "Lots of little lights along the rim. When you cough, they huddle closer."}
+      ]
+    },
+    "look-fountain-feast": {
+      "lines": [
+        {"de": "Kein einziges Brunnenlicht. Die hocken alle unter der Brücke, im Schatten.", "en": "Not a single fountain light. They're all crouching under the bridge, in the shade."}
+      ]
+    },
+    "look-nell": {
+      "lines": [
+        {"de": "Kurze dunkle Haare, Zahnlücke, Ärmel für drei.", "en": "Short dark hair, a gap in her teeth, sleeves enough for three."}
+      ]
+    },
+    "look-presser": {
+      "lines": [
+        {"de": "An ihrer Schürze stecken so viele Türme, dass man eine Stadt draus bauen könnte.", "en": "There are so many towers on her apron you could build a town."}
+      ]
+    },
+    "look-dragon": {
+      "lines": [
+        {"de": "Ein Blechdrache. Er presst mit den Backenzähnen und schaut dabei sehr ernst.", "en": "A sheet-metal dragon. He presses with his molars and looks very serious about it."}
+      ]
+    },
+    "look-conductor": {
+      "lines": [
+        {"de": "Sie hat eine Pfeife, die sie nie benutzt. Man spurt auch so.", "en": "She has a whistle she never uses. People behave anyway."}
+      ]
+    },
+    "look-juno": {
+      "lines": [
+        {"de": "{juno} hat einen Schraubenzieher in der Brusttasche. Und einen zweiten für den ersten.", "en": "{juno} has a screwdriver in the breast pocket. And a second one for the first."}
+      ]
+    },
+    "look-tavi": {
+      "lines": [
+        {"de": "{tavi} trägt eine Papierkrone, als wäre das völlig normal. Bei {tavi} ist es das auch.", "en": "{tavi} wears a paper crown as if it were perfectly normal. On {tavi} it is."}
+      ]
+    },
+    "look-crank": {
+      "lines": [
+        {"de": "Zwei Bilder. „Festbeleuchtung“ zeigt den hellen Platz. „Abendmarkt“ zeigt den Strahl am Turm, Lichter am Brunnen und einen langen Schatten in der Gasse.", "en": "Two pictures. “Festive lighting” shows the bright square. “Evening market” shows the beam at the tower, lights at the fountain and a long shadow in the lane."}
+      ]
+    },
+    "look-net": {
+      "lines": [
+        {"de": "„Für verlaufene Lichter. Bitte zurückbringen, auch das Netz.“", "en": "“For lights that have lost their way. Please return, the net as well.”"}
+      ]
+    },
+    "look-lights": {
+      "lines": [
+        {"de": "Da unten hocken sie. Der Strahl ist ihnen zu grell.", "en": "There they are, crouching down there. The beam is too bright for them."}
+      ]
+    },
+    "look-baker": {
+      "lines": [
+        {"de": "Mehl bis hinter die Ohren. Sie wirkt damit sehr zufrieden.", "en": "Flour right up behind her ears. She seems very happy about it."}
+      ]
+    },
+    "look-buns": {
+      "lines": [
+        {"de": "„Für die Neuen.“ Das bin ich.", "en": "“For the new ones.” That's me."}
+      ]
+    },
+    "look-hatch": {
+      "lines": [
+        {"de": "Auf der einen Seite schneit es, auf der anderen riecht es nach Zimt.", "en": "On one side it's snowing, on the other it smells of cinnamon."}
+      ]
+    },
+    "look-niche": {
+      "lines": [
+        {"de": "Ein leerer Haken. „Brunnenlichter ruhen hier. Mit Zimt anlocken, im weichen Netz hertragen. Bei grellem Licht fliegen sie fort.“", "en": "An empty hook. “Fountain lights rest here. Lure with cinnamon, carry in a soft net. In glaring light they fly away.”"}
+      ]
+    },
+    "look-niche-lit": {
+      "lines": [
+        {"de": "Es schläft schon. Im Licht vom Licht sieht man jede Stufe.", "en": "It's asleep already. In the light of the light you can see every step."}
+      ]
+    },
+    "look-stairs": {
+      "lines": [
+        {"de": "Eine Treppe, von der man nur weiß, dass sie da ist.", "en": "A staircase you only know is there."}
+      ]
+    },
+    "look-stairs-lit": {
+      "lines": [
+        {"de": "Einundzwanzig Stufen. Und keine ist zu viel.", "en": "Twenty-one steps. And not one too many."}
+      ]
+    },
+    "look-trader": {
+      "lines": [
+        {"de": "Ein Schatten mit Manieren. Er hält mir die Kulisse so hin, dass ich auch etwas sehe.", "en": "A shadow with manners. He is holding the scenery so that I can see it too."}
+      ]
+    },
+    "look-stage": {
+      "lines": [
+        {"de": "Ein ganzes Königreich, so groß wie ein Schuhkarton.", "en": "A whole kingdom, the size of a shoebox."}
+      ]
+    },
+    "look-master": {
+      "lines": [
+        {"de": "Die Werkmeisterin. Ruß bis zum Ellbogen und eine Lupe auf der Stirn.", "en": "The lantern master. Soot up to her elbows and a lens on her forehead."}
+      ]
+    },
+    "look-funzel": {
+      "lines": [
+        {"de": "Klein, verbeult, mit einem Sprung im Glas. Und sie schaut zurück.", "en": "Small, dented, with a crack in the glass. And she's looking back."}
+      ]
+    },
+    "look-wall": {
+      "lines": [
+        {"de": "Eine leere, dunkle Wand. Man könnte etwas draufleuchten.", "en": "A bare, dark wall. You could shine something on it."}
+      ]
+    },
+    "look-clerk": {
+      "lines": [
+        {"de": "An ihrem Gürtel hängen Probelöffel. Für jede Eigenschaft einer.", "en": "There are tasting spoons on her belt. One for every quality."}
+      ]
+    },
+    "look-spoons": {
+      "lines": [
+        {"de": "„Mut, bitte nur einen halben Löffel.“", "en": "“Courage: half a spoonful only, please.”"}
+      ]
+    },
+    "look-tailor": {
+      "lines": [
+        {"de": "Er spricht mit Nadeln im Mund und hat sich noch nie verschluckt. Sagt er.", "en": "He talks with pins in his mouth and has never swallowed one. So he says."}
+      ]
+    },
+    "look-coat": {
+      "lines": [
+        {"de": "Der grüne Probiermantel. Aus der Innentasche schaut ein Zettel.", "en": "The green trial coat. A slip of paper is peeping out of the inside pocket."}
+      ]
+    },
+    "look-snow": {
+      "lines": [
+        {"de": "Es schneit aus dem Nichts, und das Nichts hört nicht auf.", "en": "It's snowing from nowhere, and nowhere doesn't stop."}
+      ]
+    },
+    "look-window": {
+      "lines": [
+        {"de": "Die Stadt wird klein. Man sieht jetzt, wo überall noch Licht brennt.", "en": "The town is getting small. Now you can see where the lights are still on."}
+      ]
+    }
+  }
+}

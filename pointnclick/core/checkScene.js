@@ -98,11 +98,20 @@ function checkEffects({ effects = {}, pieces = [], floorSound, ambience, tick })
 const isZoom = ({ along, stops }) => ['x', 'y'].includes(along) && Array.isArray(stops) && stops.length > 0
   && stops.every((stop, i) => isPoint(stop) && stop[1] >= 1 && stop[1] <= 2 && (i === 0 || stop[0] > stops[i - 1][0]));
 
-/** Everything that is wrong with the data of a scene, as a list of sentences. */
+/** Writing in the picture; the words are in the texts, so that they exist in every language. */
+const checkSigns = (signs) => signs.filter(({ id, at, width, size, color, baseline }) => !(id && isPoint(at) && width > 0 && size > 0 && color && Number.isFinite(baseline)))
+  .map(({ id }) => `sign ${id}: needs id, at (its centre), width, size, color and baseline`);
+
+/** Everything that is wrong with the data of a scene, as a list of sentences. A `closeup` has no figure and so no floor. */
 export function checkScene(scene) {
-  const problems = [];
-  const { width, height, depth, floor, start, pieces = [] } = scene;
+  const problems = checkSigns(scene.signs ?? []);
+  const { width, height, depth, floor, start, pieces = [], closeup } = scene;
   if (!(width > 0 && height > 0)) return ['the scene needs a width and a height'];
+  if (closeup) {
+    for (const { target, to, shape } of [...scene.hotspots ?? [], ...scene.exits ?? []]) if (!isShape(shape)) problems.push(`${target ?? to}: the shape needs at least three points`);
+    for (const { id, box, baseline } of pieces) if (!isBox(box) || !Number.isFinite(baseline)) problems.push(`${id}: needs a box and a baseline`);
+    return [...problems, ...checkEffects(scene)];
+  }
   if (!isShape(floor)) return ['the floor needs at least three points'];
   const within = ([x, y]) => x >= 0 && x <= width && y >= 0 && y <= height;
   if (!floor.every(within)) problems.push('the floor leaves the picture');

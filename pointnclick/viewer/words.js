@@ -65,8 +65,8 @@ export function namer(data, texts = {}, language = 'de') {
     if (reply) return language === 'de' ? `„${reply}“` : `“${reply}”`;
     const own = said(texts.steps?.[id]?.action);
     if (own || !step?.do) return own ?? id;
-    if (step.do.look) return language === 'de' ? `${target(step.do.look)} ansehen` : `Look at: ${target(step.do.look)}`;
-    return said(texts.targets?.[step.do.use ?? step.do.talk]?.action) ?? id;
+    if (step.do.look) return language === 'de' ? `${target([step.do.look].flat()[0])} ansehen` : `Look at: ${target([step.do.look].flat()[0])}`;
+    return said(texts.targets?.[[step.do.use ?? step.do.talk].flat()[0]]?.action) ?? id;
   };
   // Two steps must not carry one name, or a route cannot be read.
   const names = new Map();

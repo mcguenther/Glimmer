@@ -2,7 +2,7 @@
   <div class="game" :class="{ aiming: (hover && !busy && !replies.length) || dragging }" @click="letGo" @pointerdown.capture="keyboard = false">
     <Stage
       ref="stage" :key="visit" :scene="scene" :pictures="pictures[state.place]" :state="state" :entry="entry" :overlay="guides" :talking="talking"
-      @settle="settle" @click="click" @contextmenu.prevent="look" @pointerdown="press" @pointermove="move" @pointerup="release"
+      :words="texts.signs" :language="language" @settle="settle" @click="click" @contextmenu.prevent="look" @pointerdown="press" @pointermove="move" @pointerup="release"
       @pointercancel="release" @pointerleave="hover = null"
     >
       <span v-for="spot in marks" :key="keyOf(spot)" class="pinned mark" :class="{ strong: spot === menu || spot === hover }" :style="pin(centreOf(spot))">
@@ -12,7 +12,7 @@
         <button type="button" class="main" @click.stop="choose('main', $event)">{{ phraseOf(menu) }}</button>
         <button v-if="menu.target" type="button" @click.stop="choose('look', $event)">{{ text.look }}</button>
       </div>
-      <p v-if="line" class="pinned speech" :class="{ other: line.who }" :style="pin(speechAt)" aria-live="polite">{{ line[language] }}</p>
+      <p v-if="line" class="pinned speech" :class="{ other: line.who, unseen: unseen }" :style="pin(speechAt)" aria-live="polite"><b v-if="unseen">{{ unseen }}</b>{{ line[language] }}</p>
     </Stage>
 
     <p v-show="hover && pointer === 'mouse' && !busy && !replies.length" ref="label" class="label">{{ hover && phraseOf(hover) }}</p>
@@ -33,17 +33,23 @@
     <div v-show="!replies.length" class="tools">
       <button type="button" :aria-pressed="revealed" @click="revealed = !revealed">{{ text.reveal }}</button>
       <button type="button" :aria-pressed="guides" @click="guides = !guides">{{ text.guides }}</button>
+      <button v-if="texts.tasks" type="button" @click="openNotes">{{ text[story.map ? 'map' : 'notes'] }}</button>
       <slot name="tools" :state="state" :jump="jump" :language="language" />
       <SoundButton :language="language" />
       <button type="button" @click="restart">{{ text.restart }}</button>
     </div>
+    <Notes
+      v-if="notes" :story="story" :texts="texts" :rules="rules" :state="state" :picture="map" :language="language"
+      @close="notes = false" @travel="travel"
+    />
     <Replies v-if="replies.length" :replies="replies" :goodbye="texts.general.goodbye[language]" :focus="keyboard" @choose="reply" @bye="bye" />
     <button v-if="busy && skippable" type="button" class="skip" @click="tapped($event); skip()">{{ text.skip }}</button>
-    <p v-if="hint" class="hint">{{ text.hint[pointer === 'mouse' ? 'mouse' : 'touch'] }}</p>
+    <p v-if="hint && !busy && !replies.length" class="hint">{{ text.hint[pointer === 'mouse' ? 'mouse' : 'touch'] }}</p>
     <div class="curtain" :class="{ closed: fading }" />
     <div v-if="ended && !busy" class="end">
       <p>{{ texts.general.end[language] }}</p>
-      <button type="button" @click="restart">{{ text.restart }}</button>
+      <button v-if="story.next" type="button" class="onward" @click="$emit('onward', state)">{{ text.onward }}</button>
+      <button v-else type="button" @click="restart">{{ text.restart }}</button>
     </div>
   </div>
 </template>
@@ -53,6 +59,7 @@ import { detectLanguage } from '../../src/engine/language.js';
 import { restore } from '../core/save.js';
 import { createStory } from '../core/story.js';
 import { insideShape } from '../core/walkArea.js';
+import Notes from './Notes.vue';
 import Replies from './Replies.vue';
 import { sound } from './sound.js';
 import SoundButton from './SoundButton.vue';
@@ -61,12 +68,12 @@ import Stage from './Stage.vue';
 const TEXT = {
   en: {
     look: 'Look at', reveal: 'Show targets', guides: 'Guides', restart: 'Start again',
-    skip: 'Skip', useWith: (item) => `Use ${item} with …`, combine: (item, target) => `Use ${item} with ${target}`,
+    skip: 'Skip', map: 'Map', notes: 'Notes', onward: 'Go on', useWith: (item) => `Use ${item} with …`, combine: (item, target) => `Use ${item} with ${target}`,
     hint: { mouse: 'Click: walk and act · Double click: run · Right click: look · Hold Tab: show targets', touch: 'Tap: walk and act · Double tap: run · Hold: show targets' },
   },
   de: {
     look: 'Ansehen', reveal: 'Ziele zeigen', guides: 'Hilfslinien', restart: 'Von vorn',
-    skip: 'Überspringen', useWith: (item) => `${item} benutzen mit …`, combine: (item, target) => `${item} mit ${target} benutzen`,
+    skip: 'Überspringen', map: 'Karte', notes: 'Notizen', onward: 'Weiter', useWith: (item) => `${item} benutzen mit …`, combine: (item, target) => `${item} mit ${target} benutzen`,
     hint: { mouse: 'Klick: gehen und handeln · Doppelklick: rennen · Rechtsklick: ansehen · Tab halten: Ziele zeigen', touch: 'Tippen: gehen und handeln · Doppelt tippen: rennen · Halten: Ziele zeigen' },
   },
 };
@@ -82,7 +89,7 @@ const readingTime = (words) => 1400 + words.length * 60;
 
 export default {
   name: 'PointClickGame',
-  components: { Replies, SoundButton, Stage },
+  components: { Notes, Replies, SoundButton, Stage },
   props: {
     story: { type: Object, required: true },
     texts: { type: Object, required: true },
@@ -94,9 +101,15 @@ export default {
     icons: { type: Object, required: true },
     /** Name under which the browser keeps the progress. */
     saveKey: { type: String, required: true },
+    /** The picture under the places of `story.map`. */
+    map: { type: String, default: null },
+    /** The state in which the part of the story before this one ended. */
+    before: { type: Object, default: null },
   },
+  /** `onward`: to the part of the story that comes next, with the state this one ended in. */
+  emits: ['onward'],
   data() {
-    const state = this.load() ?? createStory(this.story).start();
+    const state = this.load() ?? createStory(this.story).start(this.before);
     return {
       language: detectLanguage(navigator.languages),
       state,
@@ -111,9 +124,12 @@ export default {
       held: null,
       dragging: null,
       revealed: false,
+      notes: false,
       guides: false,
       /** The line being spoken. */
       line: null,
+      /** The name of a speaker who is not in the picture. */
+      unseen: '',
       /** A step is being acted out: lines and stage directions one after another. */
       busy: false,
       skippable: false,
@@ -164,6 +180,7 @@ export default {
     document.documentElement.lang = this.language;
     window.addEventListener('keydown', this.key);
     window.addEventListener('keyup', this.key);
+    this.chain();
   },
   beforeUnmount() {
     window.removeEventListener('keydown', this.key);
@@ -197,8 +214,9 @@ export default {
       return (this.texts.steps[step]?.action ?? this.texts.targets[spot.target].action)[this.language];
     },
     mainAction(target) {
-      const talks = Object.values(this.story.steps).some((step) => step.do.talk === target);
-      return { [talks ? 'talk' : 'use']: target };
+      const verb = ['talk', 'use'].find((key) => Object.values(this.story.steps).some((step) => [step.do[key]].flat().includes(target) && !step.do.with));
+      // What can only be looked at is looked at by a plain click as well.
+      return { [verb ?? (this.texts.targets[target].refuse ? 'use' : 'look')]: target };
     },
 
     // Pointer
@@ -313,6 +331,10 @@ export default {
     key(event) {
       if (this.$el.inert) return;
       if (event.type === 'keydown') this.keyboard = true;
+      if (this.notes) {
+        if (event.key === 'Escape' && event.type === 'keydown') this.notes = false;
+        return;
+      }
       if (event.key === 'Escape' && event.type === 'keydown') {
         if (this.busy && this.skippable) { this.skip(); return; }
         if (this.replies.length) { this.bye(); return; }
@@ -389,17 +411,25 @@ export default {
       intent.then();
     },
     act(action) {
-      const result = this.rules.perform(this.state, action);
+      const { use, with: item } = action;
+      // It makes no difference which of two items is put onto the other.
+      const result = this.rules.perform(this.state, action) ?? (this.story.items.includes(use) && item ? this.rules.perform(this.state, { use: item, with: use }) : null);
       if (!result) {
         if (!action.look) sound.play('refuse');
         this.say(this.refusal(action));
         return;
       }
       const lines = [...this.texts.steps[result.step].lines];
+      // A line that does not fit the state is left out, wherever it stands in the running order.
+      const said = (line) => this.rules.holds(this.state, line.when);
+      if (action.auto) this.talking = lines.find((line) => line.who && this.$refs.stage.targets.some(({ target }) => target === line.who))?.who ?? null;
       const staged = this.staging[result.step];
       if (!staged && result.state.items.some((item) => !this.state.items.includes(item))) sound.play('take');
-      this.play(staged?.map((cue) => (cue === 'line' ? lines.shift() : cue)) ?? lines, result);
+      this.play((staged?.map((cue) => (cue === 'line' ? lines.shift() : cue)) ?? lines).filter((cue) => !cue.de || said(cue)), result);
     },
+
+    /** What happens by itself now. */
+    chain() { if (this.rules.auto(this.state) && !this.ended) this.act({ auto: true }); },
 
     // Talking
     repliesTo(target) {
@@ -449,6 +479,35 @@ export default {
         this.state = next;
         this.enter(place);
         this.fading = false;
+        this.$nextTick(this.chain);
+      }, FADE_MS);
+    },
+    openNotes() {
+      if (this.busy || this.fading) return;
+      this.menu = null;
+      this.held = null;
+      this.notes = true;
+    },
+    /** Off to a place on the map, or as far as something happens on the way. */
+    travel(place) {
+      this.notes = false;
+      const way = this.rules.route(this.state, place) ?? [];
+      let from = this.state.place;
+      let { state } = this;
+      for (const to of way) {
+        if (this.rules.auto(state)) break;
+        from = state.place;
+        state = this.rules.go(state, to);
+      }
+      if (state === this.state) return;
+      this.intent = null;
+      this.talking = null;
+      this.fading = true;
+      setTimeout(() => {
+        this.state = state;
+        this.enter(from);
+        this.fading = false;
+        this.$nextTick(this.chain);
       }, FADE_MS);
     },
     enter(from) {
@@ -470,11 +529,12 @@ export default {
       this.state = state;
       this.ended = this.rules.isEnd(state);
       this.enter(null);
+      this.$nextTick(this.chain);
     },
-    restart() { this.jump(this.rules.start()); },
+    restart() { this.jump(this.rules.start(this.before)); },
 
     // Scenes
-    say(lines) { this.play([...lines]); },
+    say(lines) { this.play(lines.filter((line) => this.rules.holds(this.state, line.when))); },
     /**
      * Acts out lines and stage directions. The effect of `result` shows at once, or at the `then` direction; the saved
      * state follows it, so it is always the one before or after the step.
@@ -570,6 +630,7 @@ export default {
       this.busy = false;
       this.skippable = false;
       if (this.talking && !this.replies.length) this.talking = null;
+      this.chain();
     },
 
     // Speech
@@ -578,6 +639,7 @@ export default {
       this.$nextTick(() => {
         const { stage } = this.$refs;
         const speaker = line.who && stage.targets.find(({ target }) => target === line.who);
+        this.unseen = line.who && !speaker ? (this.texts.targets[line.who] ?? this.texts.items[line.who]).name[this.language] : '';
         // Above both heads, so that nobody is covered; the tail shows who speaks.
         const head = stage.head();
         const [x, y] = speaker ? [this.centreOf(speaker)[0], Math.min(head[1], this.topOf(speaker.shape))] : head;
@@ -615,6 +677,8 @@ p { margin: 0; }
 .speech::after {
   content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -10px; border: solid transparent; border-width: 10px 10px 0; border-top-color: #fffdf6;
 }
+.speech b { display: block; font-size: 14px; opacity: .7; }
+.speech.unseen::after { display: none; }
 .speech.other { background: #fbe3c4; }
 .speech.other::after { border-top-color: #fbe3c4; }
 .inventory {
