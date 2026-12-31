@@ -241,7 +241,7 @@ bring the flat stage back. The new words help too: they account for the better l
 | 71 | 1 | [Mika's walk, phases 1, 3 … 15 of 16](painting/prompts/trials/m2-walk.txt) | guide from the puppet, E's Mika | every phase met; jacket greyer, evened out by code | yes, first attempt |
 | 72 | 1 | [the phases between](painting/prompts/trials/m3-walk-between.txt) | guide from the puppet, the sheet before | fits the first sheet; same correction | yes, first attempt |
 | 73 | 1 | [The film frame pushed a little](painting/prompts/trials/i3-between.txt) | E, Mika, the man | every place kept | yes, E2 |
-| 74–76 | 1 | [E2, E3 and E4 without figures]((painting/prompts/trials/e2-empty.txt) | the frame itself | figures gone, places kept | yes |
+| 74–76 | 1 | [E2, E3 and E4 without figures](painting/prompts/trials/e2-empty.txt) | the frame itself | figures gone, places kept | yes |
 | 77 | 1 | [The man, eight poses](painting/prompts/trials/m4-man.txt) | E's man | one wave has the cap on the head and in the hand as well | seven of eight |
 | 78 | 1 | [Mika standing, blinking, waving, talking, from behind](painting/prompts/trials/m5-stand.txt) | E's Mika | the two waves use different hands; the second half of the wave is made by code | yes, first attempt |
 
