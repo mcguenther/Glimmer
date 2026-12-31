@@ -100,3 +100,17 @@ Sheet of 16 (`compare/traveller-sheet-16`, plans `walk-16.json` and `head-16.jso
 at 1.06 pixels for each pixel of the figure and sharpened, so on a tablet with double density it is softer than the single frames.
 
 Not tried: front and back, turning, standing, blinking, speaking, `SpriteFigure` in the game's own stage, a real tablet.
+
+## Painted poses lit by code (`lab/styles`, 2026-12-31)
+
+One bedroom in eleven manners to switch between. `npx vite --config pointnclick/lab/styles/vite.config.js` (port 4406), the same with `build` for one
+HTML file. `cut.py` cuts the sheets, `rooms.js` holds what each picture needs, `?debug` draws those shapes over it.
+
+- How the poses of a film frame move: eight poses of *one* movement on one sheet, the frame as the manner. Played with hard cuts, 130 to
+  170 ms for a movement and long holds, plus a small squash on arrival, it reads as a cartoon. Nothing is blended between drawings.
+- The walk is the puppet's own walk repainted on two sheets of eight. It advances with the distance walked, 232 units a cycle.
+- Walk and poses differ in colour from sheet to sheet. `tuned` evens out hair, jacket, trousers, boots and skin one by one.
+- Two waves on one sheet used different hands. Ask for one hand by name, or turn the forearm by code as here.
+- Light: the blurred outline gives a relief, the relief a direction. The beam is geometry: a point is lit if the light passing it reaches the
+  lit floor. The shadow uses the same direction and starts from a line through both soles. New rooms need a few points, no picture.
+- Costs per movement: one sheet, one call. The puppet needs none, but shows its joints next to a painted room.

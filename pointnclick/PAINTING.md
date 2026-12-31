@@ -159,8 +159,12 @@ flat vector model, and each step kept its flat wall, the even spacing and the fe
 bring the flat stage back. The new words help too: they account for the better light and the lived-in room.
 **An attached picture passes on its weaknesses too.** Attach only what is good enough to be copied, and say what to take from it.
 
-- Proposed way, waiting for the owner's choice: bold pencil layout of a *moment of the story* with the figures → painted film frame → the same
-  picture without figures → one more picture for each state, such as the window open. Pieces are cut from the differences, so they share light and shadow.
+- Way of working: bold pencil layout of a *moment of the story* with the figures → painted film frame → the same picture without figures →
+  one more picture for each state, such as the window open. Pieces are cut from the differences, so they share light and shadow.
+- **Owner decisions, 2026-12-31:** the film frame (E), pushed a little towards the crooked, colourful manner of the third game of the old
+  pirate series; B to E are liked too; the bold drawing (G) is out, too simple and its strokes too thick. Figures are lit by code.
+  Which of E2, E3 and E4 becomes the manner of the game is open. Until then the game keeps its pictures.
+- [lab/styles](lab/styles) shows the bedroom in all manners with Mika walking, lit by code, and compares painted poses with the puppet.
 - Where a riddle fixes places, a grey 3D model gives camera and positions: `node pointnclick/painting/room/render.mjs <room.glsl> <out.png> 64 960`.
 - Describe light and dark masses, depth and character before the manner. Words such as airbrushed or glowing led to plastic.
 
@@ -230,6 +234,16 @@ bring the flat stage back. The new words help too: they account for the better l
 | 64 | 1 | Trial G, [bold drawing](painting/prompts/trials/g1-drawing.txt) with figures | 5, 32 | sweeping shapes, wit | yes |
 | 65 | 1 | Trial G, [painted](painting/prompts/trials/g2-paint.txt) | 64, 5, 32 | clear shapes, closest to what the owner asks for; the stairs lead up, the cord became a rod | yes, to be revised |
 | 66 | 1 | [Control](painting/prompts/trials/h-control.txt): the words of 55 with the old picture attached | 40 | better light and more life than 40, but the flat wall, pipe-like beams and centred window are back | no |
+| 67 | 1 | [The film frame pushed hard: swinging wood in bands of green and violet, curled clouds](painting/prompts/trials/i1-pushed.txt) | E, Mika, the man | figures kept, every place kept | yes, E3 |
+| 68 | 1 | [The same moment composed anew in that manner](painting/prompts/trials/i2-anew.txt) | Mika, the man | own room, richest of all; embroidered umbrella, ivy | yes, E4 |
+| 69 | 1 | [The bold drawing without figures, thin cord](painting/prompts/trials/g3-empty.txt) | G | clean | only to compare |
+| 70 | 1 | [Mika at the lamp, eight poses of one movement](painting/prompts/trials/m1-cord.txt) | E's Mika | all hands right; feet and size agree within a few pixels | yes, first attempt |
+| 71 | 1 | [Mika's walk, phases 1, 3 … 15 of 16](painting/prompts/trials/m2-walk.txt) | guide from the puppet, E's Mika | every phase met; jacket greyer, evened out by code | yes, first attempt |
+| 72 | 1 | [the phases between](painting/prompts/trials/m3-walk-between.txt) | guide from the puppet, the sheet before | fits the first sheet; same correction | yes, first attempt |
+| 73 | 1 | [The film frame pushed a little](painting/prompts/trials/i3-between.txt) | E, Mika, the man | every place kept | yes, E2 |
+| 74–76 | 1 | [E2, E3 and E4 without figures]((painting/prompts/trials/e2-empty.txt) | the frame itself | figures gone, places kept | yes |
+| 77 | 1 | [The man, eight poses](painting/prompts/trials/m4-man.txt) | E's man | one wave has the cap on the head and in the hand as well | seven of eight |
+| 78 | 1 | [Mika standing, blinking, waving, talking, from behind](painting/prompts/trials/m5-stand.txt) | E's Mika | the two waves use different hands; the second half of the wave is made by code | yes, first attempt |
 
 The bedrooms were painted after the empty background instead of `scene.png`, so that the chosen one can serve as the background itself.
 

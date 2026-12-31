@@ -1,0 +1,23 @@
+:root { color-scheme: dark; --ink: #f0e7d6; --soft: #b7ab98; --ground: #15161d; --panel: #20222c; --gold: #f2bd57; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ground); color: var(--ink); font: 15px/1.35 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+main { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+#stage { position: relative; margin: auto; aspect-ratio: 1672 / 941; width: min(100vw, calc((100dvh - var(--bar, 132px)) * 1672 / 941)); touch-action: none; user-select: none; -webkit-user-select: none; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#air { mix-blend-mode: screen; pointer-events: none; }
+#wait { position: absolute; inset: 0; margin: auto; height: 1.4em; text-align: center; }
+#bar { display: flex; gap: 16px; align-items: center; padding: 10px max(12px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-bottom)); background: var(--panel); }
+#rooms { display: flex; gap: 6px; overflow-x: auto; flex: 0 1 auto; min-width: 0; padding: 2px; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 8px; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#rooms button { flex: none; width: 84px; padding: 3px 3px 4px; background: transparent; color: var(--soft); text-align: center; font-weight: 600; }
+#rooms img { display: block; width: 78px; height: 44px; object-fit: cover; border-radius: 5px; margin-bottom: 3px; }
+#rooms [aria-pressed=true] { background: var(--gold); color: #241a08; }
+#side { flex: 1 0 470px; }
+#about { margin: 0 0 8px; height: 2.7em; overflow: hidden; color: var(--soft); }
+#about b { color: var(--ink); font-weight: 600; }
+#switches { display: flex; flex-wrap: wrap; gap: 6px; }
+#switches button { min-height: 36px; padding: 6px 12px; background: #323544; }
+#switches [aria-pressed=true] { background: #4b4f66; box-shadow: inset 0 -2px var(--gold); }
+#switches .play { background: var(--gold); color: #241a08; font-weight: 600; }
+@media (max-width: 1240px) { :root { --bar: 174px; } #bar { flex-direction: column; align-items: stretch; gap: 8px; } #side { flex: none; } #about { height: 1.35em; white-space: nowrap; text-overflow: ellipsis; } }
