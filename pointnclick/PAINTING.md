@@ -152,6 +152,18 @@ picture of the same scene goes second, for the drawing. The prompts in `painting
 drawn. [light.py](painting/light.py) does both. Laid over the night in one half-transparent colour, a golden beam turns grey: take the blue
 away first (`blend: "multiply"`), then add gold (`"screen"`). Words on a pane are strokes of a finger, never a font (`written` in `signs`).
 
+## Trials of the way of working (2026-12-31)
+
+The owner found all scenes cheap and suspected the pictures we attach. The trials confirm it: 40 descends from 38, 13, 9 and in the end from the
+flat vector model, and each step kept its flat wall, the even spacing and the few plain objects. The same room from words alone (55) is far better; the same words with 40 attached (66)
+bring the flat stage back. The new words help too: they account for the better light and the lived-in room.
+**An attached picture passes on its weaknesses too.** Attach only what is good enough to be copied, and say what to take from it.
+
+- Proposed way, waiting for the owner's choice: bold pencil layout of a *moment of the story* with the figures → painted film frame → the same
+  picture without figures → one more picture for each state, such as the window open. Pieces are cut from the differences, so they share light and shadow.
+- Where a riddle fixes places, a grey 3D model gives camera and positions: `node pointnclick/painting/room/render.mjs <room.glsl> <out.png> 64 960`.
+- Describe light and dark masses, depth and character before the manner. Words such as airbrushed or glowing led to plastic.
+
 ## Log
 
 | # | Package | Picture | Attached | Result | Usable |
@@ -206,6 +218,18 @@ away first (`blend: "multiply"`), then add gold (`"screen"`). Words on a pane ar
 | 50 | 1 | [The shop from nearer](painting/prompts/clear/rooftops-shop.txt) | cut from 44 and enlarged | lies on the original | yes, first attempt |
 | 51 | 3 | [Black umbrella](painting/prompts/clear/shop-black.txt) for the bag | 46 | clean | yes, first attempt |
 | 52–54 | 1 | Attic [lit](painting/prompts/clear/attic-lit.txt), [dark](painting/prompts/clear/attic-dark.txt), [found](painting/prompts/clear/attic-found.txt) | cut from 50 and enlarged; 52; 52 | all three lie on each other | yes, first attempts |
+| 55 | 1 | Trial A, [words only](painting/prompts/trials/a-words.txt) | none | depth, one path of light, a lived-in room; far better than 40 | yes |
+| 56 | 1 | Trial F, [miniature set](painting/prompts/trials/f-miniature.txt) | none | convincing, but a photograph beside drawn figures | no |
+| 57 | 1 | Trial D, [drawing](painting/prompts/trials/d1-drawing.txt) | none | clean pencil layout with light laid in | yes |
+| 58 | 1 | Trial E, [film frame](painting/prompts/trials/e-frame.txt) | 5, 32 | room, light and figures belong together; poses act | yes |
+| 59 | 1 | Trial D, [painted](painting/prompts/trials/d2-paint.txt) | 57 | follows the drawing exactly, a little tidy | yes |
+| 60 | 1 | Trial C, [light sketch](painting/prompts/trials/c-light.txt) | blurred colour sketch | the pattern of light is kept, forms are free | yes |
+| 61 | 1 | Trial B, [grey model](painting/prompts/trials/b-blockout.txt) | picture of the 3D model | window, door, bed and camera sit where the model has them | yes |
+| 62 | 1 | Trial E, [without figures](painting/prompts/trials/e2-empty.txt) | 58 | lies on 58 within two pixels; what was hidden is completed | yes |
+| 63 | 1 | Trial E, [window open](painting/prompts/trials/e3-open.txt) | 62 | only the window has changed | yes |
+| 64 | 1 | Trial G, [bold drawing](painting/prompts/trials/g1-drawing.txt) with figures | 5, 32 | sweeping shapes, wit | yes |
+| 65 | 1 | Trial G, [painted](painting/prompts/trials/g2-paint.txt) | 64, 5, 32 | clear shapes, closest to what the owner asks for; the stairs lead up, the cord became a rod | yes, to be revised |
+| 66 | 1 | [Control](painting/prompts/trials/h-control.txt): the words of 55 with the old picture attached | 40 | better light and more life than 40, but the flat wall, pipe-like beams and centred window are back | no |
 
 The bedrooms were painted after the empty background instead of `scene.png`, so that the chosen one can serve as the background itself.
 
